@@ -1,0 +1,1768 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 9dcb8de8e457988e4652ab1eb15eef835bd6d661..696d8fef1d8f8749c4fa5944ee38acfb77c97c95 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -154,7 +154,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentResponseCheckpoints` | A server-held draft of one student's answer to one question, finalised later if the student never submits. Record id: checkpoint id derived from student, assignment and question. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentRetentionSchedules` | One student's schedule of when each mastered skill is due for a retention check. Record id: student id. | ID, grades | teacher emails of who may see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSessionSummaries` | A summary of one student work session on one assignment: time active, questions answered and correct, focus losses. Record id: session key (student + assignment + start time). | name, ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentSubmissionReceipts` | A receipt that one submitted action from a student's device was received and how it was handled. Record id: studentId__actionId. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentSubmissionReceipts` | A receipt that one submitted action from a student's device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it. Record id: studentId__actionId. | ID, work | class id; the email of the teacher who decided a late answer | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSupportEvents` | One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record. Record id: random id. | name, ID, work, messages | teacher emails; teacher summary and note; attendance and integrity incidents | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentWorkspaceDrafts` | A server copy of one student's in-progress work on one assignment, so it can be recovered on another device. Record id: studentId__assignmentId. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `teacherDirectory` | One teacher account: email, access level, active flag and last sign-in. Record id: teacher email. | none | teacher email and Firebase uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..253311f0df684e0e7b2a1505efa2a596a3b2c866 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
+ - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
+ 
+ <!-- generated:touched-before-refusing:start -->
+-173 driven callables; 722 refused calls, 559 of them refused for who the caller is (signed out, or the wrong role), 163 by relationship.
+-Of the 559 refused for who the caller is: 557 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
++174 driven callables; 726 refused calls, 562 of them refused for who the caller is (signed out, or the wrong role), 164 by relationship.
++Of the 562 refused for who the caller is: 560 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+ 
+ ### The five worst (refused for who the caller is, touching something else first)
+ 
+@@ -102,7 +102,7 @@ None.
+ 
+ - get liveChallengeInvites/{caller}: 2 — ensureLiveChallengeFinalStandings (district B's student), ensureLiveChallengeFinalStandings (district A's student)
+ 
+-### Refused by relationship (out of the proposal's scope): what was read to decide (158 refused calls)
++### Refused by relationship (out of the proposal's scope): what was read to decide (159 refused calls)
+ 
+ | callable | refused to | reads/writes/Auth | touched |
+ |---|---|---|---|
+@@ -215,6 +215,7 @@ None.
+ | resolveTeamsNotice | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
+ | retryClassroomGradeSync | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get classroomLinks/{id} |
+ | reverseClassPointAward | district B's teacher | 5/0/0 | get classPointAccounts/{id}, get classPointTransactions/{id}, get classes/{id}, get grades/{id} |
++| reviewLateAnswers | district B's teacher | 1/0/0 | get classes/{id} |
+ | reviewRetroactiveAccommodation | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get grades/{id} |
+ | revokeRewardGrant | district B's teacher | 3/0/0 | get classes/{id}, get grades/{id}, get rewardGrants/{id} |
+ | runTestCycleBulkAction | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+@@ -384,6 +385,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | recordClosedPractice | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
+ | resolveHeldSectionRecovery | teacher | 0/0/0* | 7/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | resolveStudentPersistenceHold | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
++| reviewLateAnswers | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | reviewRetroactiveAccommodation | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index c0717b2772618612eaf6cd41d419e2965a624b84..cdf177ea687f7bddf11e97c23ddd92d5e7259660 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,10 +1,25 @@
+ [
+ {"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"69583b702de31747","at":"+616","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"7ed9499a8a620587","at":"+767,9","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"a201e65f74f94492","at":"+763","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"a8d81445d455b382","at":"+581,21","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"ce4d559ff56ca99d","at":"+736,3","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"d3e0143d864f6606","at":"+3616,112","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f20b314fa95bde9231f139fbf0d742fd9d000f77
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1562b8086f7289ab","at":"+1,104 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json b/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a833ef0d828ec6a6b21288919c9c46b57867c9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"676ae17f6234d20c","at":"+94,4","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..272ace06375cd73be5cc4264e5ebd84b8a774895
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1120018ae1b7cdb1","at":"+50","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"1120018ae1b7cdb1#2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"55985409228de687","at":"+29,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"ca13fb13423ebfd3","at":"+23,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"d1a2be11bea76066","at":"+39","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/notes/late-arrivals.md b/docs/plans/switch-ledger/notes/late-arrivals.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf856dacb7f51a7bac13cdef741429d689f8822f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-arrivals.md
+@@ -0,0 +1,17 @@
++# Switch ledger notes: LATE-ARRIVALS
++
++Box (a): the owner's yes to Q276. An answer that reaches the server more than 10 minutes after the assignment
++closed for that student waits for the teacher, unless the server already held the same answer, saved with its own
++clock before the close. The rule is in `functions/shared/lateArrivals.mjs`.
++
++The answer is kept whole in its receipt (`studentSubmissionReceipts`, disposition `held-for-teacher`): no new
++collection, rule or index. `reviewLateAnswers` lists what waits in the caller's classes, without the answers, and
++counts the ones the teacher chooses through the ordinary path. An answer the teacher does not count stays in its
++receipt. Nothing already recorded is marked again.
++
++The close is the assignment's own. A section closed earlier, a Warm-Up's window and Tests are as before.
++
++**The student reads:** "Your answer arrived after the assignment closed. Your teacher will decide if it counts."
++
++**The teacher sees** "Answers that arrived after the close" on Home, only when some wait and never while the room
++is projected or a class is in session, and in Grading, To review.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 7b13d96476a6a3672fbd16492c19b254da188d2a..39a64039f2c95fc297eae81b2a38cf54cd343752 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"}
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..38b12df8b3f3c10031deab740eb6399c7f12436f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bc6d6e48481f55d4f5e4c1080d37fcac6f082bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"f868239bf30fa682","at":"+35","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b94a187ce9882b1439df1bbe290eb5a1f50aa16a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a7552a4f699ac326","at":"+71,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4695a144f7d1189b27b86d96765d5b33cba80503
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0dceeb340676662b80e471eb698dda3a8c893af
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"10982d6f38481c6a","at":"+21,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"4d187fff26220ad8","at":"+12,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"5aaa85cd99fa89bc","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"796aa4ecf807653b","at":"+137,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"fe6804330898cf5b","at":"+89,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
+index 364cad1bedb078be9a026b7acef661809a352b3e..e21fab22b92824dba9383337a8c43a9eb0a6d76c 100644
+--- a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
++++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"08396c8acf4ef751","at":"+1097","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"32426a7c0865f174","at":"+1158","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..39f5c2a7eff4dec82ff2ddfda53f95fd1ce0e782
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"37478eba8565e71d","at":"+310,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"56800e9d5043807e","at":"+95,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"5c066beae4936429","at":"+14,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"6ea2fc6e4392211d","at":"+282","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"bd7e7463f3b463a4","at":"+208","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"e3b3ce7c301e4fd0","at":"+175","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"ed4a02f3b41b2c9c","at":"+37","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..baaae0b932e779c45d15bcd6eb4b9fb23d2166ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/lateAnswers.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb7358209fb765b8","at":"+1,39 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/docs/plans/switch-ledger/src/services/persistenceRecoveryService.js.json b/docs/plans/switch-ledger/src/services/persistenceRecoveryService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a0b2f39bee0c6a2563653322464a2f1b67d91af
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/persistenceRecoveryService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5bf25fd765b470d1","at":"+101,8","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce002da213 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -581,6 +581,27 @@ async function submissionDisposition() {
+ 
+ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+ 
++/**
++ * Did the server hold this same answer before the close? The checkpoint first;
++ * the student's saved work on the assignment is read only when that says no.
++ */
++async function answerSavedBeforeClose({ db, transaction, envelope, checkpointSnapshot, finalCloseAtMs, lateArrivals }) {
++  const checkpointData = checkpointSnapshot?.exists ? checkpointSnapshot.data() || {} : null;
++  const checkpoint = checkpointData ? { data: checkpointData, savedAtMs: millisOf(checkpointData.serverAcknowledgedAt) } : null;
++  if (lateArrivals.savedBeforeClose({ envelope, finalCloseAtMs, checkpoint })) return true;
++  if (!envelope.response) return false;
++  const snapshot = await transaction.get(db.collection("studentWorkspaceDrafts").doc(`${envelope.studentId}__${envelope.assignmentId}`));
++  const draft = snapshot.exists ? snapshot.data() || {} : null;
++  if (!draft || draft.studentId !== envelope.studentId) return false;
++  const recovery = await workspaceDraftRecovery();
++  const { readWorkspaceDraftEntries } = await import("./shared/workspaceDraftSchema.mjs");
++  const entries = readWorkspaceDraftEntries(draft)
++    // The key and the entry each name the question; both must agree, as in draft recovery.
++    .filter((entry) => !recovery.draftKeyIsPracticeBucket(entry.key) && [null, entry.questionIndex].includes(recovery.questionIndexFromDraftKey(entry.key)))
++    .map((entry) => ({ questionIndex: entry.questionIndex, variantIndex: entry.variantIndex, response: recovery.responseFromDraftEntry(entry) }));
++  return lateArrivals.savedBeforeClose({ envelope, finalCloseAtMs, drafts: { entries, savedAtMs: millisOf(draft.updatedAt) } });
++}
++
+ /**
+  * Ingest ONE envelope inside a transaction and return its receipt.
+  *
+@@ -589,11 +610,13 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+  * together — so a teacher never sees a grade without its evidence, and a
+  * deadline can never turn one response into two attempts.
+  */
+-async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
++// `teacherReview` is set only by reviewLateAnswers: the teacher counted an answer held in its receipt.
++async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null }) {
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+   const solutions = await import("./shared/solutionsOpened.mjs");
++  const lateArrivals = await import("./shared/lateArrivals.mjs");
+   const reviewMyWork = require("./lib/reviewMyWork");
+   const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
+ 
+@@ -612,6 +635,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+   const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
+   const stamp = await districtStampFor();
+ 
++  const reviewedBy = teacherReview ? { classId: teacherReview.classId, teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() } } : {};
++
+   let answerHistoryInput = null;
+   const receipt = await db.runTransaction(async (transaction) => {
+     answerHistoryInput = null;
+@@ -637,8 +662,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+      * outcome is carried alongside, for the recovery report rather than for
+      * the queue.
+      */
+-    if (receiptSnapshot.exists) {
+-      const previous = receiptSnapshot.data() || {};
++    const previous = receiptSnapshot.exists ? receiptSnapshot.data() || {} : null;
++    const held = lateArrivals.receiptIsHeld(previous);
++    if (held && !teacherReview) {
++      return { actionId: envelope.actionId, disposition: previous.disposition, reason: previous.reason || null, receiptId: receiptSnapshot.id };
++    }
++    if (previous && !held) {
+       return {
+         actionId: envelope.actionId,
+         disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE,
+@@ -705,8 +734,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
+     // Whether this student had the solutions before this answer arrived
+     // (solutionsOpened.mjs), from the server's own records. A teacher's draft
+-    // recovery is not a delivery: its time is the server's own save time.
+-    const solutionsOpenedAtMs = historySource === "draft-recovery" ? null : solutions.solutionsOpenedAt({
++    // recovery is not a delivery: its time is the server's own save time. An
++    // answer the teacher counts passed this check when it arrived.
++    const solutionsOpenedAtMs = historySource === "draft-recovery" || teacherReview ? null : solutions.solutionsOpenedAt({
+       open: openSnapshot.exists ? openSnapshot.data() || {} : null,
+       unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
+       now,
+@@ -731,10 +761,19 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       deliveryAttempts: envelope.deliveryAttempts || 0,
+       now,
+     });
+-    const decision = solutions.decideAfterSolutionsOpened({
++    const openedDecision = solutions.decideAfterSolutionsOpened({
+       decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
+       warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
+     });
++    // An answer that arrives after the close waits for the teacher, unless the
++    // server held the same answer before it (lateArrivals.mjs).
++    const late = historySource === "submission" && !teacherReview
++      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
++    const decision = lateArrivals.decideLateArrival({
++      decision: openedDecision,
++      late,
++      saved: late && await answerSavedBeforeClose({ db, transaction, envelope, checkpointSnapshot, finalCloseAtMs, lateArrivals }),
++    });
+ 
+     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
+       // Nothing is written for a non-acceptance except, for a PROVEN one, the
+@@ -743,7 +782,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
+         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
+       }
++      const heldFields = decision.disposition === dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER
++        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs })
++        : {};
++      if (!heldFields) {
++        return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: "late-answer-too-large" };
++      }
+       transaction.set(receiptRef, stamp(receiptRef, {
++        ...heldFields,
+         studentId,
+         actionId: envelope.actionId,
+         assignmentId: envelope.assignmentId,
+@@ -752,6 +798,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         reason: decision.reason || null,
+         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+         issuedAt: FieldValue.serverTimestamp(),
++        ...reviewedBy,
+       }, { stored: receiptSnapshot }));
+       return {
+         actionId: envelope.actionId,
+@@ -799,6 +846,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+           reason: "practice-pass-redeemed",
+           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+           issuedAt: FieldValue.serverTimestamp(),
++          ...reviewedBy,
+         }, { stored: receiptSnapshot }));
+         return {
+           actionId: envelope.actionId,
+@@ -900,6 +948,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         reason: built.reason,
+         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+         issuedAt: FieldValue.serverTimestamp(),
++        ...reviewedBy,
+       }, { stored: receiptSnapshot }));
+       return {
+         actionId: envelope.actionId,
+@@ -1011,6 +1060,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       // the gap between them rather than by moving the grade.
+       academicOccurredAt: new Date(built.academicAt),
+       issuedAt: FieldValue.serverTimestamp(),
++      ...reviewedBy,
+     }, { stored: receiptSnapshot }));
+ 
+     answerHistoryInput = {
+@@ -3572,6 +3622,118 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+   };
+ }));
+ 
++/*
++ * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
++ *
++ * Only classes the caller teaches. `list` returns what waits in them (question
++ * numbers and times, never a response). `decide` counts one class's named
++ * answers or does not.
++ * Counting runs each through the ordinary path, in the order the student gave
++ * them, so attempts, credit and a newer answer are judged as for any
++ * submission; not counting writes only the receipt, which keeps the answer.
++ */
++const LATE_ANSWERS_LIST_LIMIT = 300;
++const LATE_ANSWERS_DECIDE_LIMIT = 100;
++const LATE_ANSWERS_CLASS_LIMIT = 30;
++
++exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("reviewLateAnswers", async (request) => {
++  const action = String(request.data?.action || "list");
++  const classIds = Array.isArray(request.data?.classIds)
++    ? [...new Set(request.data.classIds.map((value) => String(value || "").trim()).filter(Boolean))]
++    : [];
++  if (!classIds.length || classIds.length > LATE_ANSWERS_CLASS_LIMIT || !["list", "decide"].includes(action)) {
++    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_CLASS_LIMIT} classes, and an action.`);
++  }
++  const [classId] = classIds;
++  if (action === "decide" && classIds.length !== 1) throw new HttpsError("invalid-argument", "Decide one class's answers at a time.");
++  const receiptIds = Array.isArray(request.data?.receiptIds)
++    ? [...new Set(request.data.receiptIds.map((value) => String(value || "")).filter((value) => value && !value.includes("/")))]
++    : [];
++  if (action === "decide" && (!receiptIds.length || receiptIds.length > LATE_ANSWERS_DECIDE_LIMIT || typeof request.data?.count !== "boolean")) {
++    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_DECIDE_LIMIT} answers, and whether they count.`);
++  }
++  let email = null;
++  for (const id of classIds) {
++    // eslint-disable-next-line no-await-in-loop
++    ({ email } = await requireClassTeacher(request, id));
++  }
++  const db = getFirestore();
++  const dispositions = await submissionDisposition();
++  const lateArrivals = await import("./shared/lateArrivals.mjs");
++  const HELD = dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
++
++  if (action === "list") {
++    const snapshots = await Promise.all(classIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
++      .where("classId", "==", id).where("disposition", "==", HELD)
++      .limit(LATE_ANSWERS_LIST_LIMIT + 1).get()));
++    return {
++      truncated: snapshots.some((snapshot) => snapshot.size > LATE_ANSWERS_LIST_LIMIT),
++      answers: snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT)).map((entry) => {
++        const data = entry.data() || {};
++        return {
++          receiptId: entry.id,
++          classId: data.classId,
++          studentId: data.studentId,
++          assignmentId: data.assignmentId,
++          questionNumber: Number(data.questionIndex) + 1,
++          arrivedAt: millisOf(data.issuedAt),
++          deviceSaysAt: millisOf(data.capturedAt),
++          closedAt: millisOf(data.closedAt),
++        };
++      }),
++    };
++  }
++
++  const count = request.data.count;
++  const snapshots = await db.getAll(...receiptIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(id)));
++  const mine = snapshots.filter((entry) => entry.exists && entry.data()?.classId === classId);
++  if (mine.length !== receiptIds.length) throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
++  for (const studentId of new Set(mine.map((entry) => entry.data().studentId))) {
++    // eslint-disable-next-line no-await-in-loop
++    const grade = await db.collection("grades").doc(studentId).get();
++    if (!grade.exists || authoritativeStudentClassId(grade.data() || {}) !== classId) {
++      throw new HttpsError("permission-denied", "A student in this list is no longer in this class.");
++    }
++  }
++
++  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
++  const teacherReview = { classId, count, reviewedByEmail: email };
++  const ordered = mine.map((entry) => ({ ref: entry.ref, data: entry.data() }))
++    .sort((left, right) => (millisOf(left.data.capturedAt) || 0) - (millisOf(right.data.capturedAt) || 0)
++      || (millisOf(left.data.issuedAt) || 0) - (millisOf(right.data.issuedAt) || 0));
++  const results = [];
++  for (const { ref, data } of ordered) {
++    let result;
++    try {
++      const envelope = count ? lateArrivals.heldEnvelopeOf(data) : null;
++      if (envelope) {
++        // eslint-disable-next-line no-await-in-loop
++        result = await ingestOneSubmission({ db, studentId: data.studentId, envelope, now: Date.now(), serverGradingSettings, teacherReview });
++      } else if (count) {
++        result = { disposition: lateArrivals.receiptIsHeld(data) ? "unreadable" : dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
++      } else {
++        // eslint-disable-next-line no-await-in-loop
++        result = await db.runTransaction(async (transaction) => {
++          const current = await transaction.get(ref);
++          if (!lateArrivals.receiptIsHeld(current.data())) return { disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
++          transaction.update(ref, {
++            disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
++            reason: lateArrivals.LATE_ARRIVAL_DECLINED_REASON,
++            teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() },
++          });
++          return { disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID };
++        });
++      }
++    } catch (error) {
++      logger.error("Could not decide a late answer", { classId, studentId: data.studentId, errorMessage: error?.message, errorCode: error?.code ?? null });
++      result = { disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE };
++    }
++    results.push({ receiptId: ref.id, disposition: result.disposition });
++  }
++  logger.info("Late answers decided", { classId, count, answers: results.length });
++  return { classId, count, results };
++}));
++
+ /*
+  * HOW A CLASS DID ON EACH STAGE OF A CALCULATOR TECHNIQUE ITEM.
+  *
+diff --git a/functions/shared/lateArrivals.mjs b/functions/shared/lateArrivals.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6206c0bd9570fc1985deac9cc4aa69866d9ed0d7
+--- /dev/null
++++ b/functions/shared/lateArrivals.mjs
+@@ -0,0 +1,104 @@
++/*
++ * AN ANSWER THAT REACHES THE SERVER AFTER THE ASSIGNMENT CLOSED.
++ *
++ * The device says when an answer was finished; the server knows only when it
++ * arrived. An answer that arrives by the close, or within a short allowance
++ * for a slow connection, counts as it always has. A later one counts by itself
++ * when the server already held the same answer, saved with the server's own
++ * clock before the close. Any other waits for the teacher: it is kept whole in
++ * its receipt, ungraded, until they count it or do not.
++ *
++ * The close is this student's final close as it stands now (extensions, extra
++ * time and Late Passes included). Nothing already recorded is marked again.
++ */
++import { SUBMISSION_DISPOSITION } from './studentSubmissionDisposition.mjs';
++import { normalizeStoredResponse } from './responseCheckpointSchema.mjs';
++
++export const LATE_ARRIVAL_ALLOWANCE_MS = 10 * 60_000;
++export const LATE_ARRIVAL_REASON = 'arrived-after-close';
++export const LATE_ARRIVAL_DECLINED_REASON = 'teacher-did-not-count';
++/** Firestore's limit is 1 MiB a document; past this the device keeps the answer. */
++export const MAX_HELD_ENVELOPE_LENGTH = 700_000;
++
++const present = (value) => value !== null && value !== undefined;
++
++/**
++ * Did this answer arrive after the close, past the allowance? An answer the
++ * device itself stamps after the close is not judged here: only a section the
++ * teacher reopened accepts one.
++ */
++export const arrivedAfterClose = ({ capturedAt = null, finalCloseAtMs = null, now = Date.now() } = {}) => {
++  if (!present(finalCloseAtMs)) return false;
++  const close = Number(finalCloseAtMs);
++  return Number(now) > close + LATE_ARRIVAL_ALLOWANCE_MS && Number(capturedAt || now) <= close;
++};
++
++const stable = (value) => {
++  if (Array.isArray(value)) return value.map(stable);
++  if (!value || typeof value !== 'object') return value;
++  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
++};
++// A field's `isComplete` is the page's note about itself, not the answer.
++const answerOf = (response) => {
++  const stored = normalizeStoredResponse(response);
++  return JSON.stringify(stable(Array.isArray(stored.fields)
++    ? { ...stored, fields: stored.fields.map(({ isComplete: _isComplete, ...field }) => field) }
++    : stored));
++};
++/** The same answer, whichever of the two forms it was stored in. */
++export const sameAnswer = (left, right) => Boolean(left && right) && answerOf(left) === answerOf(right);
++
++/**
++ * Did the server hold this same answer by the close?
++ *
++ * `checkpoint` is `{ data, savedAtMs }`; `drafts` is `{ entries, savedAtMs }`
++ * with each entry's response already read (workspaceDraftRecovery.mjs). Both
++ * times are the server's.
++ */
++export const savedBeforeClose = ({ envelope, finalCloseAtMs = null, checkpoint = null, drafts = null } = {}) => {
++  if (!envelope?.response || !present(finalCloseAtMs)) return false;
++  const inTime = (savedAtMs) => present(savedAtMs) && Number(savedAtMs) > 0 && Number(savedAtMs) <= Number(finalCloseAtMs);
++  const variant = Number(envelope.variantIndex) || 0;
++  const saved = checkpoint?.data;
++  if (saved && inTime(checkpoint.savedAtMs)
++    && saved.isComplete === true
++    && saved.studentId === envelope.studentId
++    && saved.assignmentId === envelope.assignmentId
++    && Number(saved.questionIndex) === Number(envelope.questionIndex)
++    && (Number(saved.variantIndex) || 0) === variant
++    && sameAnswer(saved.response, envelope.response)) return true;
++  if (!drafts || !inTime(drafts.savedAtMs)) return false;
++  return (drafts.entries || []).some((entry) => Number.isInteger(entry.questionIndex) && entry.questionIndex === Number(envelope.questionIndex)
++    && (Number(entry.variantIndex) || 0) === variant
++    && sameAnswer(entry.response, envelope.response));
++};
++
++/**
++ * The decision for one answer that arrived after the close.
++ *
++ * Held: an answer that would be recorded, and one that only waits for an
++ * earlier answer, or an earlier new question, that is itself held. Everything
++ * else keeps its decision.
++ */
++export const decideLateArrival = ({ decision, late = false, saved = false } = {}) => {
++  if (!late || saved) return decision;
++  const waits = decision?.disposition === SUBMISSION_DISPOSITION.ACCEPTED
++    || decision?.reason === 'awaiting-earlier-attempt' || decision?.reason === 'variant-superseded';
++  return waits ? { disposition: SUBMISSION_DISPOSITION.HELD_FOR_TEACHER, reason: LATE_ARRIVAL_REASON } : decision;
++};
++
++/** What a held receipt keeps beside its ordinary fields, or null when the answer is too large to keep. */
++export const heldReceiptFields = ({ envelope, classId, finalCloseAtMs }) => {
++  const heldEnvelope = JSON.stringify(envelope);
++  if (heldEnvelope.length > MAX_HELD_ENVELOPE_LENGTH) return null;
++  // Text, because an answer may hold lists inside lists, which Firestore does not store.
++  return { classId, heldEnvelope, closedAt: new Date(Number(finalCloseAtMs)) };
++};
++
++export const receiptIsHeld = (receipt) => receipt?.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
++
++/** The answer a held receipt keeps, or null. */
++export const heldEnvelopeOf = (receipt) => {
++  if (!receiptIsHeld(receipt) || typeof receipt.heldEnvelope !== 'string') return null;
++  try { return JSON.parse(receipt.heldEnvelope); } catch { return null; }
++};
+diff --git a/functions/shared/persistencePending.mjs b/functions/shared/persistencePending.mjs
+index ee55c59d6f483263b928afa1f07c9ef0f8ec8abd..d35332bdb18f2615cf1a0785a066f6f0263a54f9 100644
+--- a/functions/shared/persistencePending.mjs
++++ b/functions/shared/persistencePending.mjs
+@@ -91,8 +91,10 @@ export const assessPersistencePending = ({
+  * WHY `unresolvedReceipts` IS NOT A FINALITY BLOCKER.
+  *
+  * `studentSubmissionReceipts` cannot hold an unresolved ingestion. A receipt
+- * is written only for a TERMINAL outcome — accepted, duplicate, superseded, or
+- * permanently-invalid (see `RETIRING_DISPOSITIONS`). An ingestion the server
++ * is written only for a TERMINAL outcome — accepted, duplicate, superseded,
++ * permanently-invalid, or held for the teacher (see `RETIRING_DISPOSITIONS`).
++ * A held answer waits on a person, not on delivery: it is listed for the
++ * teacher (reviewLateAnswers), and counting it corrects the grade then. An ingestion the server
+  * could NOT resolve writes no receipt at all, on purpose: the device keeps the
+  * work and retries it.
+  *
+diff --git a/functions/shared/studentSubmissionDisposition.mjs b/functions/shared/studentSubmissionDisposition.mjs
+index 90943eb09ef733347509bd85ab928ecaecee1c72..656c72e572df3e8e6d4ac54abacbe8deb5b70afa 100644
+--- a/functions/shared/studentSubmissionDisposition.mjs
++++ b/functions/shared/studentSubmissionDisposition.mjs
+@@ -20,12 +20,14 @@
+  *                       out-of-order attempt. Retire it.
+  *   PERMANENTLY_INVALID proven, from the capture-time evidence, that this work
+  *                       was never eligible for credit. Retire it.
++ *   HELD_FOR_TEACHER    the server has it, whole and ungraded, for the
++ *                       teacher to count or not (lateArrivals.mjs). Retire it.
+  *   NEEDS_REVIEW        cannot be proven either way and retrying will not
+  *                       change that. KEEP it, as teacher-reviewable evidence.
+  *   RETRYABLE           might still succeed. KEEP it and try again.
+  *
+- * Only DUPLICATE, SUPERSEDED and PERMANENTLY_INVALID may retire academic work,
+- * and even then the retired envelope is kept as recovery evidence rather than
++ * Only DUPLICATE, SUPERSEDED, PERMANENTLY_INVALID and HELD_FOR_TEACHER may
++ * retire academic work, and even then the retired envelope is kept as recovery evidence rather than
+  * erased. Everything else stays queued. That is the whole safety property.
+  */
+ 
+@@ -34,6 +36,7 @@ export const SUBMISSION_DISPOSITION = Object.freeze({
+   DUPLICATE: 'duplicate',
+   SUPERSEDED: 'superseded',
+   PERMANENTLY_INVALID: 'permanently-invalid',
++  HELD_FOR_TEACHER: 'held-for-teacher',
+   NEEDS_REVIEW: 'needs-review',
+   RETRYABLE: 'retryable',
+ });
+@@ -44,6 +47,7 @@ export const TERMINAL_DISPOSITIONS = Object.freeze([
+   SUBMISSION_DISPOSITION.DUPLICATE,
+   SUBMISSION_DISPOSITION.SUPERSEDED,
+   SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
++  SUBMISSION_DISPOSITION.HELD_FOR_TEACHER,
+ ]);
+ 
+ /**
+@@ -57,6 +61,7 @@ export const RETIRING_DISPOSITIONS = Object.freeze([
+   SUBMISSION_DISPOSITION.DUPLICATE,
+   SUBMISSION_DISPOSITION.SUPERSEDED,
+   SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
++  SUBMISSION_DISPOSITION.HELD_FOR_TEACHER,
+ ]);
+ 
+ export const isTerminalDisposition = (disposition) => TERMINAL_DISPOSITIONS.includes(String(disposition || ''));
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index a419e9cdbe462e04838b6745b54ebc77471dcef9..086384048504a792f7d9013843cb1e654d8642ff 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1215,11 +1215,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentSubmissionReceipts: {
+-    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled.',
++    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it.',
+     keyedBy: 'studentId__actionId',
+     studentData: ['ids', 'work'],
+-    other: '',
+-    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission)',
++    other: 'class id; the email of the teacher who decided a late answer',
++    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission, reviewLateAnswers)',
+     confirmed: true,
+   },
+   studentSupportEvents: {
+diff --git a/src/App.jsx b/src/App.jsx
+index ef6128ea5debe59fa3360fe12ceb56b51a703982..0e3d015bae5e5e5f0e972e177312930c9f1d45b3 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2138,7 +2138,7 @@ function App() {
+   // What the save line says aloud: only when the student must act.
+   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
+     ? 'This change was not accepted because the assignment is no longer available.'
+-    : ['offline', 'needs-review'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
++    : ['offline', 'needs-review', 'held'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+   // From the subject the line shows (the fold's), not the state it last started from.
+   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
+   // The line is about this student's work in this assignment: it starts over
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 73c6a439ddebc2e86b0fdc73407f0d68fe01cc76..20dbba83c6a1f67de81b09e50fddfa30f7c86611 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -11,7 +11,7 @@ import NeedsAttentionQueue from './components/teacher/NeedsAttentionQueue';
+ import StudentSupportDashboard from './components/teacher/StudentSupportDashboard';
+ // Submission recovery's panel, drawn once a class and an assignment are chosen
+ // in its fold: on demand (app/teacher/teacherPanels.js, teacher's first load).
+-import { StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
++import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
+ import StudentQuestionsPanel from './components/teacher/StudentQuestionsPanel.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
+@@ -61,6 +61,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+     Boolean(entry?.classId)
+     && (isRootAdmin || recoveryAllowedClassIds.has(entry.classId))
+   ));
++  const lateClassIds = classIdsForTeacher(classOptions, teacherEmail).filter(Boolean).slice(0, 30);
+   const todaysClasses = classOptions
+     .map((classRecord) => {
+       const period = classRecord.period;
+@@ -247,6 +248,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+         onOpenStudent={onOpenStudent}
+       />
+ 
++      {/* Answers that arrived after their assignment closed, for this teacher's
++          own classes: drawn only when some wait, and never to the room. */}
++      {!teachingNow && !roomProjected && lateClassIds.length > 0 && (
++        <LateAnswersPanel quiet classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
++      )}
++
+       {currentClass ? (
+         <section aria-labelledby="home-class-now" className="tw-card" style={{ marginBottom: 16, padding: '14px 16px' }}>
+           <div className="tw-row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
+index f042c092e2adb6859e25336ffa187149cd0fb1b9..8a20ac581d81e5bf2fa8608487fdd3b5dddee3d9 100644
+--- a/src/app/teacher/teacherPanelPrefetch.js
++++ b/src/app/teacher/teacherPanelPrefetch.js
+@@ -25,14 +25,14 @@
+ import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
+ import { whenOnline } from './onDemandCode.js';
+ import {
+-  AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LiveAttendancePanel, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
++  AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LateAnswersPanel, LiveAttendancePanel, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
+   StudentProfileDrawer, StudentSpotlightView, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
+   gradebookView, promptMath,
+ } from './teacherPanels.js';
+ 
+ // In the order a teacher is likeliest to want them.
+ export const TEACHER_PANEL_PREFETCH = Object.freeze([
+-  AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
++  LateAnswersPanel, AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
+   StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill,
+ ]);
+ 
+diff --git a/src/app/teacher/teacherPanels.js b/src/app/teacher/teacherPanels.js
+index 66516075d454a87b0692a5599be55c99d4dacc22..1baa8ad33a4cb9f6dea12a1a11d2424be0193895 100644
+--- a/src/app/teacher/teacherPanels.js
++++ b/src/app/teacher/teacherPanels.js
+@@ -68,6 +68,8 @@ export const LiveAttendancePanel = drawnPanel(() => import('../../components/tea
+ export const ClassPointsHistoryPanel = drawnPanel(() => import('../../components/teacher/ClassPointsHistoryPanel.jsx'), "This device is offline. Class points activity shows when it is back online.");
+ // Submission recovery's panel (src/TeacherHome.jsx), mounted again for each class and assignment chosen.
+ export const StudentPersistenceRecoveryPanel = drawnPanel(() => import('../../components/teacher/StudentPersistenceRecoveryPanel.jsx'), "This device is offline. Submission recovery shows when it is back online.");
++// Answers that arrived after the close (src/TeacherHome.jsx, components/teacher/next/ToReview.jsx).
++export const LateAnswersPanel = drawnPanel(() => import('../../components/teacher/LateAnswersPanel.jsx'), "");
+ // The gradebook's JSX, under the Grades screen's heading (app/teacher/TeacherWorkspace.jsx, ./gradebookTabView.jsx).
+ export const gradebookView = onDemandCode(() => import('./gradebookTabView.jsx'));
+ // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.
+diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f6623724623acb3ff539f72b8160688e2d30491
+--- /dev/null
++++ b/src/components/teacher/LateAnswersPanel.jsx
+@@ -0,0 +1,114 @@
++/*
++ * ANSWERS THAT ARRIVED AFTER THE CLOSE. They are not in the grade until the
++ * teacher counts them. The server decides what is listed and what counting
++ * does (functions/gradingFunctions.js reviewLateAnswers).
++ */
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { decideLateAnswers, listLateAnswers } from '../../services/persistenceRecoveryService.js';
++import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
++import './teacherWorkspace.css';
++import './next/teacherNext.css';
++import { LATE_ANSWERS_PER_REQUEST, decisionText, groupLateAnswers, questionsText } from '../../platform/teacher/lateAnswers.js';
++
++const clock = (value) => (value ? new Date(value).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'an unknown time');
++
++/**
++ * `classIds` the classes to list; `identityIndex` and `assignments` the page's
++ * own, which name each student and assignment. `quiet` draws nothing until something waits.
++ */
++export default function LateAnswersPanel({ classIds = [], identityIndex = null, assignments = [], quiet = false }) {
++  const wanted = classIds.join('|');
++  const [state, setState] = useState({ status: 'loading', answers: [], truncated: false });
++  const [busy, setBusy] = useState('');
++  const [asking, setAsking] = useState('');
++  const [notice, setNotice] = useState('');
++  const latest = useRef(0);
++
++  const load = useCallback(async () => {
++    latest.current += 1;
++    const request = latest.current;
++    const ids = wanted ? wanted.split('|') : [];
++    setState((current) => ({ ...current, status: 'loading' }));
++    try {
++      const list = ids.length ? await listLateAnswers({ classIds: ids }) : { answers: [], truncated: false };
++      if (request === latest.current) setState({ status: 'ready', answers: list.answers, truncated: list.truncated });
++    } catch {
++      if (request === latest.current) setState({ status: 'failed', answers: [], truncated: false });
++    }
++  }, [wanted]);
++  useEffect(() => {
++    load();
++    return () => { latest.current += 1; };
++  }, [load]);
++
++  const nameOf = (studentId) => {
++    const name = resolveRosterStudentName({ studentId, index: identityIndex instanceof Map ? identityIndex : null, lastFirst: false });
++    return name === STUDENT_NAME_UNAVAILABLE ? `${name} · ${studentIdLabel(String(studentId))}` : name;
++  };
++  const titleOf = (assignmentId) => assignments.find((assignment) => assignment.id === assignmentId)?.title || 'An assignment';
++  const rows = useMemo(() => groupLateAnswers(state.answers), [state.answers]);
++
++  const decide = async (row, count) => {
++    if (busy) return;
++    setBusy(row.key);
++    setNotice('');
++    try {
++      const results = [];
++      for (let at = 0; at < row.receiptIds.length; at += LATE_ANSWERS_PER_REQUEST) {
++        // eslint-disable-next-line no-await-in-loop
++        const done = await decideLateAnswers({ classId: row.classId, receiptIds: row.receiptIds.slice(at, at + LATE_ANSWERS_PER_REQUEST), count });
++        results.push(...done.results);
++      }
++      setNotice(`${nameOf(row.studentId)}: ${decisionText({ count, results })}`);
++    } catch (error) {
++      setNotice(`${nameOf(row.studentId)}: ${error?.code === 'functions/permission-denied' ? 'this student is no longer in this class.' : 'this could not be saved. Try again.'}`);
++    }
++    setAsking('');
++    setBusy('');
++    await load();
++  };
++
++  if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
++  return (
++    <section aria-labelledby="late-answers-title" className="tn-needs">
++      <h3 id="late-answers-title" className="tn-needs__title">
++        Answers that arrived after the close {state.status === 'ready' && <span className="tw-muted">({rows.length}{state.truncated ? '+' : ''})</span>}
++      </h3>
++      <details className="tn-help">
++        <summary>How this works</summary>
++        <p>
++          These answers reached MathMaster after the assignment closed, and MathMaster had no saved copy from before the close.
++          They are not in the grade. The time a student finished comes from the student&apos;s own device, so MathMaster cannot check it.
++          If you count them, they are marked like any other answer.
++        </p>
++      </details>
++      {state.status === 'loading' && <p role="status" className="tn-empty">Checking for late answers…</p>}
++      {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
++      {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
++      <p role="status" className="tw-small">{notice}</p>
++      <ul className="tn-needs__list">
++        {rows.map((row) => (
++          <li key={row.key} className="tn-needs__row">
++            <span className="tn-needs__what">
++              <strong>{nameOf(row.studentId)}</strong>
++              <span> · {titleOf(row.assignmentId)} · {questionsText(row.questions)}</span>
++              <span className="tw-muted"> · closed {clock(row.closedAt)} · the device says finished {clock(row.deviceSaysAt)} · arrived {clock(row.arrivedAt)}</span>
++            </span>
++            {asking === row.key ? (
++              <span className="tw-row">
++                <span className="tw-small">This cannot be undone here.</span>
++                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => decide(row, false)}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
++                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => setAsking('')}>Cancel</button>
++              </span>
++            ) : (
++              <span className="tw-row">
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={() => decide(row, true)}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
++                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={() => setAsking(row.key)}>Do not count</button>
++              </span>
++            )}
++          </li>
++        ))}
++      </ul>
++    </section>
++  );
++}
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 86fa55d0ccc2708b9745873db7057e5c08c49904..0824a4cdfee9835c2bbea1893e5cb71821ecfd91 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -9,6 +9,8 @@
+  *                       assignment, where the consequence form is (closed
+  *                       until asked for). "Close review" is the classic
+  *                       button: the same event Student Support records.
++ *   Late answers        answers that arrived after an assignment closed and
++ *                       wait for the teacher to count them or not.
+  *   Questions           what students left outside class ("Ask my teacher"):
+  *                       the same panel as Home, with the same rule (a count
+  *                       only while a class is in session).
+@@ -16,13 +18,14 @@
+  *                       folded: its own review and note tools, unchanged.
+  *   Restore work        the classic Submission recovery tool, folded.
+  *
+- * It reads what Home reads (the same props) and asks for nothing new.
++ * It reads what Home reads (the same props); the late answers are asked of the
++ * server, as they are on the classic Home.
+  */
+ import { useMemo, useState } from 'react';
+ // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
+ import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
+ import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
+-import { StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
++import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from '../../../app/teacher/teacherPanels.js';
+ import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
+ import { classIdsForTeacher, studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { STUDENT_NAME_UNAVAILABLE, buildStudentIdentityIndex, formatStudentName } from '../../../platform/studentName.js';
+@@ -83,6 +86,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+   // Restore work: the classes this teacher may recover for, as the classic Home lists them.
+   const ownClassIds = new Set(classIdsForTeacher(classes, teacherEmail));
+   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
++  // Late answers: the class in the top bar, or every class of this teacher's own.
++  const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
+   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
+   const recoveryAssignments = recoveryClass
+     ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
+@@ -129,6 +134,8 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+         </ul>
+       </section>
+ 
++      <LateAnswersPanel classIds={lateClassIds} identityIndex={identityIndex} assignments={assignments} />
++
+       <section aria-labelledby="tn-review-questions" className="tn-needs">
+         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
+         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
+diff --git a/src/platform/performance/durableActionOutbox.js b/src/platform/performance/durableActionOutbox.js
+index 1343c43b58d3359635faf4ab498726b3c3dcd9e3..bdbf18cd26010caa4413abedae648fd86d616754 100644
+--- a/src/platform/performance/durableActionOutbox.js
++++ b/src/platform/performance/durableActionOutbox.js
+@@ -1094,6 +1094,7 @@ const emptyTally = () => ({
+   duplicate: 0,
+   superseded: 0,
+   permanentlyInvalid: 0,
++  heldForTeacher: 0,
+   needsReview: 0,
+   retryable: 0,
+   failed: 0,
+@@ -1154,6 +1155,7 @@ export const drainDurableActions = ({
+           if (normalized.disposition === SUBMISSION_DISPOSITION.ACCEPTED) tally.accepted += 1;
+           if (normalized.disposition === SUBMISSION_DISPOSITION.DUPLICATE) tally.duplicate += 1;
+           if (normalized.disposition === SUBMISSION_DISPOSITION.SUPERSEDED) tally.superseded += 1;
++          if (normalized.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) tally.heldForTeacher += 1;
+           if (normalized.disposition === SUBMISSION_DISPOSITION.PERMANENTLY_INVALID) {
+             tally.permanentlyInvalid += 1;
+             rejected += 1;
+diff --git a/src/platform/student/saveStatusModel.js b/src/platform/student/saveStatusModel.js
+index f9675e41cb3e65a8ff9f60fd737ddef588849218..6c362efd118a7a9c6cb549d0852496e5bbcda235 100644
+--- a/src/platform/student/saveStatusModel.js
++++ b/src/platform/student/saveStatusModel.js
+@@ -11,6 +11,8 @@
+  *   durable       recorded by the server
+  *   submitted     recorded by the server, nothing left to send
+  *   rejected      not accepted — the assignment is no longer available
++ *   held          MathMaster has it, and it waits for the teacher: it arrived
++ *                 after the assignment closed
+  *   volatile      the device queue could not be written; the work is only on
+  *                 screen, so the tab must stay open
+  *
+@@ -32,6 +34,7 @@ export const SAVE_STATUS_TEXT = Object.freeze({
+   offline: 'Offline — your work is saved on this device and will send when you reconnect',
+   attention: 'Some work needs attention — keep this tab open',
+   rejected: 'Some work could not be saved because the assignment has closed',
++  held: 'Your answer arrived after the assignment closed. Your teacher will decide if it counts.',
+ });
+ 
+ const count = (value) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0);
+@@ -89,8 +92,8 @@ export const describeSaveStatus = ({
+   if (status === 'volatile' || status === 'needs-review') {
+     return { tone: SAVE_TONE.ATTENTION, text: attentionText({ status, needsReviewTitles }) };
+   }
+-  if (status === 'rejected') {
+-    return { tone: SAVE_TONE.ATTENTION, text: SAVE_STATUS_TEXT.rejected };
++  if (status === 'rejected' || status === 'held') {
++    return { tone: SAVE_TONE.ATTENTION, text: SAVE_STATUS_TEXT[status] };
+   }
+   if (draftsUnsaved) {
+     return { tone: SAVE_TONE.ATTENTION, text: attentionText({ draftsUnsaved, unsavedDraftTitles }) };
+@@ -166,6 +169,7 @@ export const persistenceStatusAfterDrain = ({
+   if (current === 'volatile' && (owed || !refused)) return 'volatile';
+   if (owed) return count(tally?.needsReview) ? 'needs-review' : (online ? 'syncing' : 'offline');
+   if (refused) return 'rejected';
++  if (count(tally?.heldForTeacher) > 0) return 'held';
+   if (drainDelivered(tally) > 0 || WAITING_ON_THE_QUEUE.has(current)) return successStatus;
+   return current;
+ };
+@@ -198,7 +202,7 @@ export const persistenceStatusAfterDrain = ({
+  * refusing work ('rejected') is not kept: that work was retired, and nothing
+  * the student does now stores it.
+  */
+-const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected']);
++const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected', 'held']);
+ 
+ export const persistenceStatusOnAssignmentChange = (status) => {
+   const current = String(status || 'idle');
+@@ -272,7 +276,7 @@ export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
+   if (status === 'durable' || status === 'submitted') {
+     return { pendingAnswer: false, lastRecorded: current.pendingAnswer ? SAVE_SUBJECT.ANSWER : SAVE_SUBJECT.DRAFT, status };
+   }
+-  if (status === 'volatile' || status === 'rejected') return { ...current, pendingAnswer: false, status };
++  if (status === 'volatile' || status === 'rejected' || status === 'held') return { ...current, pendingAnswer: false, status };
+   return { ...current, status };
+ };
+ 
+@@ -303,6 +307,8 @@ export const describeRuntimeSaveLine = ({
+         : 'Draft saved on this device. It will sync when you are back online.';
+     case 'needs-review':
+       return `Needs review · ${plural(owed || 1, 'saved item has', 'saved items have')} not been recorded yet. You may keep working.`;
++    case 'held':
++      return SAVE_STATUS_TEXT.held;
+     case 'durable':
+     case 'submitted':
+       return subject?.lastRecorded === SAVE_SUBJECT.ANSWER ? 'Answer recorded by MathMaster.' : 'Draft saved.';
+diff --git a/src/platform/teacher/lateAnswers.js b/src/platform/teacher/lateAnswers.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..afe0c547c68fd40c1c555079c3c87a5f636f4d8b
+--- /dev/null
++++ b/src/platform/teacher/lateAnswers.js
+@@ -0,0 +1,39 @@
++/*
++ * The teacher's list of answers that arrived after the close, one row per
++ * student and assignment (functions/gradingFunctions.js reviewLateAnswers).
++ */
++export const LATE_ANSWERS_PER_REQUEST = 100;
++
++export const groupLateAnswers = (answers = []) => {
++  const rows = new Map();
++  (Array.isArray(answers) ? answers : []).forEach((answer) => {
++    const key = `${answer.classId}::${answer.studentId}::${answer.assignmentId}`;
++    if (!rows.has(key)) {
++      rows.set(key, { key, classId: answer.classId, studentId: answer.studentId, assignmentId: answer.assignmentId, receiptIds: [], questions: [], arrivedAt: null, deviceSaysAt: null, closedAt: null });
++    }
++    const row = rows.get(key);
++    row.receiptIds.push(answer.receiptId);
++    if (!row.questions.includes(answer.questionNumber)) row.questions.push(answer.questionNumber);
++    // The latest of each: the least favorable reading, and the one to ask about.
++    ['arrivedAt', 'deviceSaysAt', 'closedAt'].forEach((field) => { row[field] = Math.max(row[field] || 0, Number(answer[field]) || 0) || null; });
++  });
++  return [...rows.values()]
++    .map((row) => ({ ...row, questions: row.questions.sort((left, right) => left - right) }))
++    .sort((left, right) => (left.arrivedAt || 0) - (right.arrivedAt || 0));
++};
++
++export const questionsText = (questions = []) => `${questions.length === 1 ? 'Question' : 'Questions'} ${questions.join(', ')}`;
++
++/** What happened to one row's answers, in a sentence. */
++export const decisionText = ({ count, results = [] }) => {
++  const total = results.length;
++  const did = results.filter((result) => result.disposition === (count ? 'accepted' : 'permanently-invalid')).length;
++  const settled = results.filter((result) => ['duplicate', 'superseded'].includes(result.disposition)).length;
++  const left = total - did - settled;
++  const answers = (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`;
++  return [
++    did ? `${answers(did)} ${count ? 'counted' : 'not counted'}.` : '',
++    settled ? `${answers(settled)} changed nothing: already decided, or the student has a newer answer.` : '',
++    left ? `${answers(left)} could not be decided. Try again.` : '',
++  ].filter(Boolean).join(' ');
++};
+diff --git a/src/services/persistenceRecoveryService.js b/src/services/persistenceRecoveryService.js
+index 8547a9ada2f726a04088e1868f3bb09f520f5537..591bab1e7f9e885cac9e95fa48c1c114f388b8c3 100644
+--- a/src/services/persistenceRecoveryService.js
++++ b/src/services/persistenceRecoveryService.js
+@@ -98,3 +98,11 @@ export const resolveStudentPersistenceHold = ({
+   studentId, assignmentId, classId, reason,
+   acknowledgedWorked, acknowledgedCanonicalAttempted,
+ });
++
++/*
++ * Answers that reached MathMaster after their assignment closed
++ * (functions/shared/lateArrivals.mjs): what waits in the classes, and the
++ * teacher's decision to count the named answers or not.
++ */
++export const listLateAnswers = ({ classIds }) => call('reviewLateAnswers', { action: 'list', classIds });
++export const decideLateAnswers = ({ classId, receiptIds, count }) => call('reviewLateAnswers', { action: 'decide', classIds: [classId], receiptIds, count });
+diff --git a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
+index 6521ede21c259a9c3b9d05824863c042e4b20def..d0c0655ccf36c03346e5170d7a35b632006d0cbf 100644
+--- a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
++++ b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
+@@ -4,8 +4,9 @@
+  * HOW TO RUN: npm run test:callable-boundaries:emulator
+  *
+  * Signed-in students send answers for a closed assignment to the real
+- * ingestStudentSubmissions callable. Work finished before the close and sent
+- * late still counts, until that student has opened the solutions.
++ * ingestStudentSubmissions callable. Work sent late, whose answer the server
++ * saved before the close (lateArrivals.test.mjs says why it needs that), still
++ * counts, until that student has opened the solutions.
+  * The rule at unit speed: tests/platform/answersAfterSolutions.test.mjs.
+  */
+ import test, { after, before } from 'node:test';
+@@ -34,7 +35,7 @@ const indexOf = (role, n) => ROLES.indexOf(role) * 2 + n;
+ const answer = (name, { role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID, previousTotalAttempts = 0, tag = '', ...over } = {}) => buildSubmissionEnvelope({
+   actionId: `${name}-${assignmentId}-${role}-${n}${tag}`, kind: 'ordinarySubmission', studentId: idOf(name), assignmentId,
+   questionIndex: indexOf(role, n), questionId: `s-${role}-${n}`, activityRole: role, capturedAt: answeredAt,
+-  previousTotalAttempts, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, ...over,
++  checkpointDocumentId: `saved-${idOf(name)}-${indexOf(role, n)}`, previousTotalAttempts, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, ...over,
+ });
+ const send = async (name, ...submissions) => (await callers[name].call('ingestStudentSubmissions', { submissions })).receipts.map((receipt) => [receipt.disposition, receipt.reason]);
+ const recordOf = async (name, role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID) => (
+@@ -65,6 +66,13 @@ before(async () => {
+     await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
+     await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
+     callers[name] = await signedIn({ label: idOf(name), email });
++    // Every answer below, as the server saved it before the close.
++    for (let index = 0; index < ROLES.length * 2; index += 1) {
++      await db.collection('studentResponseCheckpoints').doc(`saved-${idOf(name)}-${index}`).set({
++        studentId: idOf(name), assignmentId: ASSIGNMENT_ID, questionIndex: index, variantIndex: 0, isComplete: true, status: 'active',
++        response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, serverAcknowledgedAt: new Date(closedAt - 60_000),
++      });
++    }
+   }
+ });
+ after(shutdown);
+diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6224391cdfa688e62f2890ca8dbf79c93b43d256
+--- /dev/null
++++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+@@ -0,0 +1,173 @@
++/*
++ * AN ANSWER THAT ARRIVES AFTER THE CLOSE WAITS FOR THE TEACHER.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Signed-in students send answers to the real ingestStudentSubmissions, and
++ * signed-in teachers decide them with the real reviewLateAnswers.
++ * The rules at unit speed: tests/platform/lateArrivals.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++const { studentAssignmentOverrideId, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION } = await import('../../../functions/shared/studentAssignmentOverrides.mjs');
++
++const MINUTE = 60_000;
++const HOUR = 60 * MINUTE;
++const CLASS_ID = 'late-arrivals-class';
++const OTHER_CLASS_ID = 'late-arrivals-other-class';
++const closedAt = Date.now() - HOUR;
++const CLOSED = 'late-arrivals-closed';
++const JUST_CLOSED = 'late-arrivals-just-closed';
++const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'extended', 'quick', 'moved', 'opens'];
++const idOf = (name) => `late-arrivals-${name}`;
++const people = {};
++const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
++const WRONG = { ...RIGHT, value: '7x' };
++
++const answer = (name, { n = 0, tag = '', assignmentId = CLOSED, response = RIGHT, ...over } = {}) => buildSubmissionEnvelope({
++  actionId: `${name}-${assignmentId}-${n}${tag}`, kind: 'ordinarySubmission', studentId: idOf(name), assignmentId,
++  questionIndex: n, questionId: `q-${n}`, activityRole: 'classwork', capturedAt: closedAt - HOUR,
++  previousTotalAttempts: 0, record: null, response, ...over,
++});
++const send = async (name, ...submissions) => (await people[name].call('ingestStudentSubmissions', { submissions })).receipts.map((receipt) => [receipt.disposition, receipt.reason]);
++const recordOf = async (name, n = 0, assignmentId = CLOSED) => (await db.collection('grades').doc(idOf(name)).get()).data().gradesByAssignment?.[assignmentId]?.[String(n)];
++const waiting = async (name) => (await people.teacher.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] })).answers.filter((entry) => entry.studentId === idOf(name));
++const decide = (name, answers, count, by = 'teacher') => people[by].call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: answers.map((entry) => entry.receiptId), count });
++const checkpoint = (name, { n = 0, response = RIGHT, savedAt = closedAt - MINUTE, over = {} } = {}) => db.collection('studentResponseCheckpoints').doc(`cp-${name}-${n}`).set({
++  studentId: idOf(name), assignmentId: CLOSED, questionIndex: n, variantIndex: 0, response, isComplete: true, status: 'active', serverAcknowledgedAt: new Date(savedAt), ...over,
++});
++const COUNTS = [['accepted', null]];
++const HELD = [['held-for-teacher', 'arrived-after-close']];
++
++before(async () => {
++  for (const [id, email] of [[CLASS_ID, 'late.arrivals.teacher'], [OTHER_CLASS_ID, 'late.arrivals.other']]) {
++    await db.collection('classes').doc(id).set({
++      name: id, course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: `${email}@district-one.test`, status: 'active',
++    });
++  }
++  people.teacher = await signedIn({ label: 'late-arrivals-teacher', email: 'late.arrivals.teacher@district-one.test', claims: { role: 'teacher' } });
++  people.other = await signedIn({ label: 'late-arrivals-other', email: 'late.arrivals.other@district-one.test', claims: { role: 'teacher' } });
++  for (const [id, close] of [[CLOSED, closedAt], [JUST_CLOSED, Date.now() - 2 * MINUTE]]) {
++    await db.collection('assignments').doc(id).set({
++      title: id, assignedClassIds: [CLASS_ID], schemaVersion: 5,
++      releaseAt: new Date(close - 72 * HOUR).toISOString(), dueAt: new Date(close).toISOString(), lateDueAt: new Date(close).toISOString(),
++      sections: [{ id: 's', role: 'classwork', title: 'Classwork', questions: [0, 1, 2, 3].map((n) => ({
++        questionId: `q-${n}`, id: `q-${n}`, type: 'literal', activityRole: 'classwork', prompt: `Question ${n}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++      })) }],
++      sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++    });
++  }
++  for (const name of STUDENTS) {
++    const email = `late.arrivals.${name}@district-one.test`;
++    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
++    await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
++    people[name] = await signedIn({ label: idOf(name), email });
++  }
++});
++after(shutdown);
++
++test('an answer that arrives after the close is kept whole and changes no grade until the teacher counts it', async () => {
++  const was = await projectSnapshot();
++  assert.deepEqual(await send('offline', answer('offline'), answer('offline', { n: 1, response: WRONG })), [...HELD, ...HELD]);
++  const changes = changesBetween(was, await projectSnapshot());
++  assert.deepEqual([changes.changed, changes.removed, changes.added.length], [[], [], 2], 'one receipt each');
++  assert.deepEqual(await send('offline', answer('offline')), HELD, 'sent again: the same reply');
++
++  const rows = await waiting('offline');
++  assert.deepEqual(rows.map((row) => row.questionNumber).sort(), [1, 2]);
++  assert.equal(rows[0].closedAt, closedAt);
++  assert.ok(rows[0].arrivedAt > closedAt && rows[0].deviceSaysAt < closedAt);
++  assert.ok(!JSON.stringify(rows).includes('2x+1'), 'no answer is in the list');
++
++  assert.deepEqual((await decide('offline', rows, true)).results.map((result) => result.disposition), ['accepted', 'accepted']);
++  assert.equal((await recordOf('offline')).status, 'correct');
++  assert.equal((await recordOf('offline', 1)).status, 'attempted', 'marked like any answer: the wrong one is wrong');
++  const receipt = (await db.collection('studentSubmissionReceipts').doc(rows[0].receiptId).get()).data();
++  assert.equal(receipt.teacherReview.count, true);
++  assert.equal(receipt.heldEnvelope, undefined);
++  assert.deepEqual(await waiting('offline'), []);
++  assert.deepEqual((await decide('offline', rows, false)).results.map((result) => result.disposition), ['duplicate', 'duplicate'], 'a second decision changes nothing');
++  assert.equal((await recordOf('offline')).status, 'correct');
++  assert.deepEqual((await send('offline', answer('offline'))).map(([disposition]) => disposition), ['duplicate']);
++});
++
++test('the same answer saved on the server before the close counts by itself', async () => {
++  await checkpoint('saved');
++  assert.deepEqual(await send('saved', answer('saved', { checkpointDocumentId: 'cp-saved-0' })), COUNTS);
++  assert.equal((await recordOf('saved')).status, 'correct');
++
++  await checkpoint('saved', { n: 1, response: WRONG });
++  await checkpoint('saved', { n: 2, savedAt: closedAt + MINUTE });
++  await checkpoint('saved', { n: 3, over: { studentId: idOf('quick') } });
++  for (const n of [1, 2, 3]) {
++    assert.deepEqual(await send('saved', answer('saved', { n, checkpointDocumentId: `cp-saved-${n}` })), HELD, ['', 'another answer', 'saved after the close', "a classmate's"][n]);
++  }
++});
++
++test("the student's saved work before the close is the other proof", async () => {
++  const draft = (name, savedAt) => db.collection('studentWorkspaceDrafts').doc(`${idOf(name)}__${CLOSED}`).set({
++    studentId: idOf(name), assignmentId: CLOSED, classId: CLASS_ID, documentId: `${idOf(name)}__${CLOSED}`, schemaVersion: 1, secure: false, updatedAt: new Date(savedAt),
++    entries: [{ key: `draft:live:${idOf(name)}:${CLOSED}:0:0:literal`, valueJson: '"2x+1"', questionIndex: 0, variantIndex: 0, savedAt }],
++  });
++  await draft('drafted', closedAt - MINUTE);
++  assert.deepEqual(await send('drafted', answer('drafted')), COUNTS);
++  await draft('quick', closedAt + MINUTE);
++  assert.deepEqual(await send('quick', answer('quick')), HELD);
++});
++
++test('a second try waits with the first, and both are counted in order', async () => {
++  assert.deepEqual(await send('tries', answer('tries', { response: WRONG }), answer('tries', { tag: '-again', previousTotalAttempts: 1, capturedAt: closedAt - MINUTE })), [...HELD, ...HELD]);
++  const rows = await waiting('tries');
++  assert.deepEqual((await decide('tries', [...rows].reverse(), true)).results.map((result) => result.disposition), ['accepted', 'accepted']);
++  const record = await recordOf('tries');
++  assert.deepEqual([record.status, record.totalAttempts], ['correct', 2]);
++});
++
++test('an answer the teacher does not count is kept and never graded', async () => {
++  await send('declined', answer('declined'));
++  const rows = await waiting('declined');
++  assert.deepEqual((await decide('declined', rows, false)).results.map((result) => result.disposition), ['permanently-invalid']);
++  assert.equal(await recordOf('declined'), undefined);
++  const receipt = (await db.collection('studentSubmissionReceipts').doc(rows[0].receiptId).get()).data();
++  assert.deepEqual([receipt.reason, receipt.teacherReview.count, JSON.parse(receipt.heldEnvelope).response.value], ['teacher-did-not-count', false, '2x+1']);
++  assert.deepEqual((await decide('declined', rows, true)).results.map((result) => result.disposition), ['duplicate']);
++  assert.equal(await recordOf('declined'), undefined);
++});
++
++test('a slow connection at the close, and a teacher who gave more time, count as they did', async () => {
++  assert.deepEqual(await send('quick', answer('quick', { assignmentId: JUST_CLOSED, capturedAt: Date.now() - 5 * MINUTE })), COUNTS);
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('extended'), CLOSED)).set({
++    studentId: idOf('extended'), assignmentId: CLOSED, classId: CLASS_ID, lateDueAt: new Date(Date.now() + HOUR).toISOString(),
++  });
++  assert.deepEqual(await send('extended', answer('extended')), COUNTS);
++});
++
++test("only the class's own teacher sees or decides them, and only for a student still in the class", async () => {
++  await send('moved', answer('moved'));
++  const rows = await waiting('moved');
++  const refused = (promise, code) => assert.rejects(promise, (error) => String(error.code).endsWith(code));
++  await refused(people.other.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] }), 'permission-denied');
++  await refused(people.other.call('reviewLateAnswers', { action: 'list', classIds: [OTHER_CLASS_ID, CLASS_ID] }), 'permission-denied');
++  await refused(people.other.call('reviewLateAnswers', { action: 'decide', classIds: [OTHER_CLASS_ID], receiptIds: [rows[0].receiptId], count: true }), 'not-found');
++  await refused(people.moved.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId], count: true }), 'permission-denied');
++  await refused(people.teacher.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId] }), 'invalid-argument');
++  await db.collection('grades').doc(idOf('moved')).update({ classId: OTHER_CLASS_ID });
++  await refused(decide('moved', rows, true), 'permission-denied');
++  assert.equal(await recordOf('moved'), undefined);
++});
++
++// Last: opening the solutions needs every student's work closed.
++test('an answer that arrived before the student opened the solutions can still be counted; a later one cannot', async () => {
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('extended'), CLOSED)).delete();
++  assert.deepEqual(await send('opens', answer('opens')), HELD);
++  await people.opens.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'seeSolutions' });
++  assert.deepEqual(await send('opens', answer('opens', { n: 1 })), [['permanently-invalid', 'solutions-already-opened']]);
++  assert.deepEqual(await send('opens', answer('opens')), HELD, 'sent again: it still waits');
++  const rows = await waiting('opens');
++  assert.equal(rows.length, 1);
++  assert.deepEqual((await decide('opens', rows, true)).results.map((result) => result.disposition), ['accepted']);
++  assert.equal((await recordOf('opens')).status, 'correct');
++});
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index e2efa40c6cbfc1962f1dc21abc10c7eb12a908ed..7c070616c76f56d0e35a97141189b7d6436cedee 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -6127,6 +6127,58 @@
+       },
+       "class": "onlyAdministrator"
+     },
++    "reviewLateAnswers": {
++      "module": "gradingFunctions.js",
++      "takes": [
++        "classIds"
++      ],
++      "teacher": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "student": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "administrator": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": true,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerTeacher": {
++        "outcome": "accepted",
++        "readA": false,
++        "dependsOnA": true,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "ownerStudent": {
++        "outcome": "refused: permission-denied",
++        "readA": false,
++        "dependsOnA": false,
++        "wroteA": false,
++        "namedA": false,
++        "wroteOther": false,
++        "outside": 0
++      },
++      "class": "onlyAdministrator"
++    },
+     "reviewRetroactiveAccommodation": {
+       "module": "gradingFunctions.js",
+       "takes": [
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 9ee2579359b4b34ca66eb45ce7038151aa3d6c65..e9641d2ea5350a54ec2b2988b8cade5ac05da17d 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -536,6 +536,7 @@ export const CALLABLES = Object.freeze({
+   getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
+   listClassTechniqueStages: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'Refused to everyone while CALCULATOR_TECHNIQUES is off (as shipped), before it reads anything.' }) },
+   applyWorkspaceDraftRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'A dry run (the default): it reports what it would recover and writes nothing.' }) },
++  reviewLateAnswers: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ action: 'list', classIds: [A.class] }), note: 'The list; deciding needs an answer that arrived late (callableBoundaries/lateArrivals.test.mjs).' }) },
+   listGradeTransferState: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ classIds: [A.class] }) }) },
+   persistGradeTransferSnapshot: { module: 'gradingFunctions.js', ...drive({ takes: ['snapshot.classId', 'snapshot.assignmentId'], data: (A) => ({ snapshot: transferSnapshot(A, 'transfer_isoA0001') }) }) },
+   confirmGradeTransferUploaded: { module: 'gradingFunctions.js', ...drive({ takes: ['transferId'], prepare: ({ call, A }) => call('persistGradeTransferSnapshot', { snapshot: transferSnapshot(A, 'transfer_isoA0002') }), data: () => ({ transferId: 'transfer_isoA0002' }) }) },
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index f567b40c1ba70ff319033834168ffbb9ece0eb67..31adcefd9c78b5a55a2a4de5c043636b3ca0ac33 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -4920,6 +4920,46 @@
+         }
+       }
+     },
++    "reviewLateAnswers": {
++      "module": "gradingFunctions.js",
++      "audience": "teacher",
++      "refused": {
++        "signedOut": {
++          "outcome": "refused: unauthenticated",
++          "kind": "signedOut",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "teacher": {
++          "outcome": "refused: permission-denied",
++          "kind": "relationship",
++          "reads": 1,
++          "writes": 0,
++          "auth": 0,
++          "touched": [
++            "get classes/{id}"
++          ]
++        },
++        "student": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        },
++        "ownerStudent": {
++          "outcome": "refused: permission-denied",
++          "kind": "role",
++          "reads": 0,
++          "writes": 0,
++          "auth": 0,
++          "touched": []
++        }
++      }
++    },
+     "reviewRetroactiveAccommodation": {
+       "module": "gradingFunctions.js",
+       "audience": "teacher",
+diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
+index 37b6077201d0a46c19745e5960f5956f653dd83d..e951f8a3b38f695e49c7bddaecef3ee050721c44 100644
+--- a/tests/integration/studentAssignmentOverrides.test.mjs
++++ b/tests/integration/studentAssignmentOverrides.test.mjs
+@@ -415,11 +415,17 @@ test('9. a forged payload cannot claim a later deadline, a reopen, an excusal, e
+   assert.equal(legacy.disposition, 'permanently-invalid');
+ });
+ 
+-test('11. work captured before the class closed and delivered late still counts', async () => {
++test('11. work captured before the class closed and delivered late still counts, once the teacher says so', async () => {
+   // Captured in the late window (between due and the class final), delivered now.
+   const capturedAt = NOW - 1.5 * DAY;
+   const [receipt] = await ingest(S2, [envelope({ actionId: `${P}s2-offline`, assignmentId: CLOSED, questionIndex: 1, value: 'x+5', capturedAt })]);
+-  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
++  assert.equal(receipt.disposition, 'held-for-teacher', JSON.stringify(receipt));
++  assert.equal((await readRecord(S2, CLOSED, 1)).status, undefined, 'nothing is recorded until the teacher decides');
++  const review = (data) => fns.reviewLateAnswers.run(teacherRequest({ classIds: [CLASS_A], ...data }, TEACHER_A));
++  const waiting = (await review({ action: 'list' })).answers;
++  assert.deepEqual(waiting.map((entry) => entry.studentId), [S2]);
++  const decided = await review({ action: 'decide', receiptIds: [waiting[0].receiptId], count: true });
++  assert.equal(decided.results?.[0]?.disposition, 'accepted', JSON.stringify(decided));
+   assert.equal((await readRecord(S2, CLOSED, 1)).status, 'correct');
+ });
+ 
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 38be7cf75ef76309a99c3ccb3efb885b095e8022..0c76a8d8b2e747b5c3eea913c2fd1738c682fba4 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -97,7 +97,7 @@ export const WRAPPED = Object.freeze([
+   'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+   'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
+   'reconcileAssignmentActivityProjection', 'recordClosedPractice', 'reportStudentDeviceQueue', 'requestMyTeamsSend', 'resolveHeldSectionRecovery',
+-  'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
++  'resolveStudentPersistenceHold', 'reviewLateAnswers', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
+   'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
+   'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
+   // functions/testCycleFunctions.js: thirty-three callables and the abandoned-exam job.
+@@ -188,7 +188,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 252, wrapped: 252 },
++    callable: { functions: 253, wrapped: 253 },
+     event: { functions: 9, wrapped: 8 },
+     schedule: { functions: 16, wrapped: 16 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtWrappedGrading.test.mjs b/tests/platform/districtWrappedGrading.test.mjs
+index e868a2921b778f4d5550699c0a59e94cb95c8b23..316c7b870f094fd0aa55888d15340884f870d108 100644
+--- a/tests/platform/districtWrappedGrading.test.mjs
++++ b/tests/platform/districtWrappedGrading.test.mjs
+@@ -114,6 +114,7 @@ const TABLES = {
+   sweepStudentResponseCheckpoints: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   getStudentPersistenceRecoveryReport: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   applyWorkspaceDraftRecovery: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
++  reviewLateAnswers: { 'its own input': 'U P P A A A P A A P P', 'no input': 'I I I I I I I I I I I' },
+   // With CALCULATOR_TECHNIQUES on (SWITCHED_ON below): the class's teacher and the root administrator are answered.
+   listClassTechniqueStages: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U I I I I I I I I I I' },
+   listGradeTransferState: { 'its own input': 'U P P A A A P A A P P', 'no input': 'U P P A A A A A A P P' },
+@@ -158,8 +159,8 @@ const withSwitchOn = async (name, run) => {
+   try { return await run(); } finally { delete globalThis[flag]; }
+ };
+ 
+-test('gradingFunctions: the forty-two callables, wrapped, behave exactly as before', async () => {
+-  assert.equal(GRADING_CALLABLES.length, 42);
++test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {
++  assert.equal(GRADING_CALLABLES.length, 43);
+   const tables = {};
+   for (const name of GRADING_CALLABLES) {
+     const inputs = inputsOf(name) ?? OWN_INPUTS[name];
+@@ -170,7 +171,7 @@ test('gradingFunctions: the forty-two callables, wrapped, behave exactly as befo
+     tables[name] = tableOf(inputs, await withSwitchOn(name, () => proveIdentical(GRADING, name, inputs, () => documentDb(seed), { extraCallers: STUDENTS })), STUDENTS);
+   }
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify(tables));
+-  assert.equal(Object.keys(tables).length, 42);
++  assert.equal(Object.keys(tables).length, 43);
+   assert.deepEqual(tables, TABLES);
+   // Every callable but requestMyTeamsSend answered its own caller here (that one is driven below).
+   GRADING_CALLABLES.filter((name) => name !== 'requestMyTeamsSend')
+@@ -372,6 +373,17 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
+     }, TEACHER_OF_RECORD, draftPreview.seed, 'commit'),
+     (answer) => answer?.committed);
+ 
++  // Ada's answer from Wednesday reaches the server today, after the close: it
++  // is kept for the teacher, who counts it.
++  const arrived = await step(GRADING, 'ingestStudentSubmissions', { submissions: [{
++    kind: 'ordinarySubmission', actionId: 'grading-proof-late', assignmentId: A.lateAssignment, questionIndex: 0, questionId: 'c1', activityRole: 'classwork',
++    variantIndex: 0, previousTotalAttempts: 0, capturedAt: WEDNESDAY - 1000, response: { kind: 'scalar', type: 'literal', value: '3/4' },
++  }] }, ADA, BASE);
++  assert.equal(arrived.answered.receipts[0].disposition, 'held-for-teacher');
++  record('reviewLateAnswers', 'the teacher counts the late answer',
++    await drive(GRADING, 'reviewLateAnswers', { action: 'decide', classIds: [A.class], receiptIds: [arrived.answered.receipts[0].receiptId], count: true }, TEACHER_OF_RECORD, arrived.seed, 'count'),
++    (answer) => answer?.results?.[0]?.disposition);
++
+   // Ada practises for her Warm-Up Recovery: the teacher upgraded the lesson's
+   // Recovery content (authoringFunctions.js) and taught its Warm-Up yesterday;
+   // her browser deals the next Practice item, by its own code, and she gives it up.
+@@ -403,6 +415,7 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
+     ['reviewRetroactiveAccommodation', 'the teacher approves the previewed row', 'applied', 'wrote'],
+     ['reconcileAssignmentActivityProjection', 'her classwork complete', 100, 'wrote'],
+     ['applyWorkspaceDraftRecovery', 'the teacher recovers the previewed answer', true, 'wrote'],
++    ['reviewLateAnswers', 'the teacher counts the late answer', 'accepted', 'wrote'],
+     ['advanceSectionRecovery', 'Ada gives up a Practice item', 'practicing', 'wrote'],
+   ]);
+ });
+@@ -419,5 +432,5 @@ test('gradingFunctions: which functions reached a write in this proof, and why t
+   ];
+   if (process.env.PRINT_TABLES) console.log(JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() }));
+   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS].sort());
+-  assert.equal(RAN.size, 45);
++  assert.equal(RAN.size, 46);
+ });
+diff --git a/tests/platform/gradeSplitSwitch.test.mjs b/tests/platform/gradeSplitSwitch.test.mjs
+index 72de23aff378b704ec65f18a7b9ff0721e7fc6af..921e73327d2e8109d0ffd6b1ddf3c0eb0a36612d 100644
+--- a/tests/platform/gradeSplitSwitch.test.mjs
++++ b/tests/platform/gradeSplitSwitch.test.mjs
+@@ -265,18 +265,18 @@ test('every writer of a question record passes the switch, read from settings/se
+   assert.match(grading, /splitInlineRecords\(\{ db, studentId, settings: serverGradingSettings \}\)/);
+   assert.match(grading, /\(recordPolicy\.splitAll \|\| recordPolicy\.nearCap\)/, 'records are moved only when they would split');
+ 
+-  // The scheduler, a teacher's sweep, the submission queue and a teacher's
+-  // draft recovery each read the switch once and hand it to every finalizer
++  // The scheduler, a teacher's sweep, the submission queue, a teacher's draft
++  // recovery and their decision on late answers each read the switch once and hand it to every finalizer
+   // and every ingestion they run.
+   // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
+-  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
++  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 5);
+   const finalizerCalls = callsOf(grading, 'await finalizeOneResponseCheckpoint');
+   assert.equal(finalizerCalls.length, 2);
+   finalizerCalls.forEach((call) => assert.match(call, /serverGradingSettings/));
+   const ingestionCalls = callsOf(grading, 'await ingestOneSubmission');
+-  assert.equal(ingestionCalls.length, 2, 'the submission queue and a teacher\'s draft recovery');
++  assert.equal(ingestionCalls.length, 3, 'the submission queue, a teacher\'s draft recovery and the late answers they count');
+   ingestionCalls.forEach((call) => assert.match(call, /\bserverGradingSettings\b/));
+-  assert.equal(grading.split('ingestOneSubmission(').length - 1, 3, 'its definition and those two calls: no other caller');
++  assert.equal(grading.split('ingestOneSubmission(').length - 1, 4, 'its definition and those three calls: no other caller');
+ 
+   const trackerCalls = callsOf(authoring, 'writeSplitTracker', ');');
+   assert.equal(trackerCalls.length, 2, 'the content upgrade and a teacher\'s question repair');
+diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
+index 78db0da93774334590eddf3962eb4483369a2376..1332f093122b9399fe025f10f360352864f15093 100644
+--- a/tests/platform/helpers/wrappedFunctionsProof.mjs
++++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
+@@ -170,7 +170,7 @@ export const ROLE_REFUSAL_EXCEPTIONS = Object.freeze({
+     'advanceLiveChallenge', 'finishLiveChallenge', 'ensureLiveChallengeFinalStandings', 'publishLiveChallengeStandings',
+     'swapChallengeDryRunRound', 'gradeChallengeDryRunResponse',
+     'getWeeklyPathClassroomSync', 'setWeeklyPathClassroomSync', 'runWeeklyPathClassroomSyncNow',
+-    'resolveStudentPersistenceHold', 'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery',
++    'resolveStudentPersistenceHold', 'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'reviewLateAnswers',
+   ].map((name) => [name, { allows: ['input first'], reason: INPUT_FIRST }])),
+ });
+ 
+diff --git a/tests/platform/lateArrivals.test.mjs b/tests/platform/lateArrivals.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc4e20c3f4be58292517728c3754cacac834742d
+--- /dev/null
++++ b/tests/platform/lateArrivals.test.mjs
+@@ -0,0 +1,108 @@
++/*
++ * An answer that arrives after the close waits for the teacher
++ * (functions/shared/lateArrivals.mjs), and what the student and the teacher
++ * are told. With real sign-ins and a real database:
++ * tests/integration/callableBoundaries/lateArrivals.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  LATE_ARRIVAL_ALLOWANCE_MS, MAX_HELD_ENVELOPE_LENGTH, arrivedAfterClose, decideLateArrival, heldEnvelopeOf, heldReceiptFields, sameAnswer, savedBeforeClose,
++} from '../../functions/shared/lateArrivals.mjs';
++import { SUBMISSION_DISPOSITION as D, isTerminalDisposition, normalizeReconcileOutcome } from '../../functions/shared/studentSubmissionDisposition.mjs';
++import { createMemoryOutboxStorage, drainDurableActions, enqueueDurableAction, listDurableActions } from '../../src/platform/performance/durableActionOutbox.js';
++import {
++  describeRuntimeSaveLine, describeSaveStatus, initialSaveSubject, nextSaveSubject, persistenceStatusAfterDrain, persistenceStatusOnAssignmentChange, saveLineIsRoutine,
++} from '../../src/platform/student/saveStatusModel.js';
++import { decisionText, groupLateAnswers, questionsText } from '../../src/platform/teacher/lateAnswers.js';
++
++const CLOSE = 1_800_000_000_000;
++const HOUR = 3_600_000;
++const typed = (value) => ({ kind: 'scalar', type: 'literal', value, fields: [] });
++const envelope = { studentId: 's1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, capturedAt: CLOSE - HOUR, response: typed('2x+1') };
++const saved = (over = {}, savedAtMs = CLOSE) => ({ savedAtMs, data: { studentId: 's1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, isComplete: true, response: typed('2x+1'), ...over } });
++const HELD = { disposition: D.HELD_FOR_TEACHER, reason: 'arrived-after-close' };
++
++test('late is judged by the time the server received it, past a ten-minute allowance', () => {
++  const at = (now, over = {}) => arrivedAfterClose({ capturedAt: CLOSE - HOUR, finalCloseAtMs: CLOSE, now, ...over });
++  assert.equal(LATE_ARRIVAL_ALLOWANCE_MS, 600_000);
++  assert.deepEqual([at(CLOSE - 1), at(CLOSE + LATE_ARRIVAL_ALLOWANCE_MS), at(CLOSE + LATE_ARRIVAL_ALLOWANCE_MS + 1), at(CLOSE + 24 * HOUR)], [false, false, true, true]);
++  assert.equal(at(CLOSE + HOUR, { finalCloseAtMs: null }), false, 'an assignment with no close is never late');
++  assert.equal(at(CLOSE + HOUR, { finalCloseAtMs: CLOSE + 2 * HOUR }), false, 'more time from the teacher');
++  assert.equal(at(CLOSE + HOUR, { capturedAt: CLOSE + 1 }), false, 'a section the teacher reopened judges its own answers');
++});
++
++test('only the same answer, saved by the server before the close, is proof', () => {
++  const proof = (checkpoint, over = {}) => savedBeforeClose({ envelope: { ...envelope, ...over }, finalCloseAtMs: CLOSE, checkpoint });
++  assert.equal(proof(saved()), true);
++  for (const [why, checkpoint] of Object.entries({
++    'no save': null, 'saved after the close': saved({}, CLOSE + 1), 'no server time': saved({}, null), 'another answer': saved({ response: typed('2x-1') }),
++    unfinished: saved({ isComplete: false }), "a classmate's": saved({ studentId: 's2' }), 'another assignment': saved({ assignmentId: 'a2' }),
++    'another question': saved({ questionIndex: 1 }), 'an earlier version of the question': saved({ variantIndex: 1 }),
++  })) assert.equal(proof(checkpoint), false, why);
++  assert.equal(proof(saved(), { response: null }), false, 'an answer with nothing to compare');
++
++  const draft = (over = {}, savedAtMs = CLOSE) => savedBeforeClose({ envelope, finalCloseAtMs: CLOSE, drafts: { savedAtMs, entries: [{ questionIndex: 0, variantIndex: 0, response: typed('2x+1'), ...over }] } });
++  assert.deepEqual([draft(), draft({}, CLOSE + 1), draft({ response: null }), draft({ questionIndex: 1 }), draft({ questionIndex: null }), draft({ variantIndex: 1 })], [true, false, false, false, false, false]);
++});
++
++test("an answer's parts are compared, not the page's notes about them", () => {
++  const fields = (value, isComplete) => ({ kind: 'fields', type: 'table', value: '', fields: [{ id: 'a', value: '1', isComplete }, { id: 'b', value, isComplete }] });
++  assert.equal(sameAnswer(fields('2', true), fields('2', false)), true);
++  assert.equal(sameAnswer(fields('2', true), fields('3', true)), false);
++  assert.equal(sameAnswer(null, null), false);
++});
++
++test('a late answer that would count is held; every other decision stands', () => {
++  const late = (decision) => decideLateArrival({ decision, late: true });
++  assert.deepEqual(late({ disposition: D.ACCEPTED, reason: null }), HELD);
++  assert.deepEqual(late({ disposition: D.RETRYABLE, reason: 'awaiting-earlier-attempt' }), HELD);
++  assert.deepEqual(late({ disposition: D.NEEDS_REVIEW, reason: 'variant-superseded' }), HELD);
++  for (const decision of [
++    { disposition: D.DUPLICATE, reason: 'already-canonical' }, { disposition: D.SUPERSEDED, reason: 'newer-canonical-attempt' },
++    { disposition: D.PERMANENTLY_INVALID, reason: 'solutions-already-opened' }, { disposition: D.RETRYABLE, reason: 'grade-record-missing' },
++  ]) assert.equal(late(decision), decision);
++  const accepted = { disposition: D.ACCEPTED, reason: null };
++  assert.equal(decideLateArrival({ decision: accepted, late: false }), accepted);
++  assert.equal(decideLateArrival({ decision: accepted, late: true, saved: true }), accepted);
++});
++
++test('a held receipt keeps the whole answer, lists inside lists included', () => {
++  const work = { ...envelope, response: { points: [[1, 2], [3, 4]] } };
++  const fields = heldReceiptFields({ envelope: work, classId: 'c1', finalCloseAtMs: CLOSE });
++  assert.deepEqual([fields.classId, fields.closedAt.getTime()], ['c1', CLOSE]);
++  assert.deepEqual(heldEnvelopeOf({ ...fields, disposition: D.HELD_FOR_TEACHER }), work);
++  assert.equal(heldEnvelopeOf({ ...fields, disposition: D.PERMANENTLY_INVALID }), null, 'decided: not offered again');
++  assert.equal(heldReceiptFields({ envelope: { ...work, note: 'x'.repeat(MAX_HELD_ENVELOPE_LENGTH) }, classId: 'c1', finalCloseAtMs: CLOSE }), null);
++});
++
++test('the device lets go of a held answer and says who decides', async () => {
++  assert.equal(isTerminalDisposition(D.HELD_FOR_TEACHER), true);
++  assert.equal(normalizeReconcileOutcome(HELD).disposition, D.HELD_FOR_TEACHER);
++  const storage = createMemoryOutboxStorage();
++  await enqueueDurableAction({ actionId: 'one', kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, payload: {} }, { storage });
++  const drained = await drainDurableActions({ storage, studentId: 's1', reconcile: async () => HELD });
++  assert.deepEqual([drained.tally.heldForTeacher, drained.tally.accepted, drained.remaining], [1, 0, 0]);
++  assert.deepEqual(await listDurableActions({ storage, studentId: 's1' }), []);
++
++  const status = persistenceStatusAfterDrain({ status: 'syncing', remaining: 0, tally: drained.tally });
++  assert.equal(status, 'held');
++  assert.equal(persistenceStatusAfterDrain({ status, remaining: 0, tally: {} }), 'held', 'the next, empty drain does not call it recorded');
++  assert.equal(persistenceStatusOnAssignmentChange(status), 'idle');
++  const subject = nextSaveSubject(nextSaveSubject(initialSaveSubject(), { type: 'answer-sent' }), { type: 'status', status });
++  assert.equal(subject.pendingAnswer, false);
++  assert.equal(describeRuntimeSaveLine({ persistenceStatus: status, subject }), 'Your answer arrived after the assignment closed. Your teacher will decide if it counts.');
++  assert.equal(saveLineIsRoutine({ persistenceStatus: status }), false, 'shown on a phone too');
++  assert.equal(describeSaveStatus({ persistenceStatus: status }).text, 'Your answer arrived after the assignment closed. Your teacher will decide if it counts.');
++});
++
++test("the teacher's list has one row per student and assignment", () => {
++  const row = (receiptId, questionNumber, over = {}) => ({ receiptId, questionNumber, classId: 'c1', studentId: 's1', assignmentId: 'a1', arrivedAt: CLOSE + HOUR, deviceSaysAt: CLOSE - HOUR, closedAt: CLOSE, ...over });
++  const rows = groupLateAnswers([row('r3', 3), row('r1', 1), row('r1b', 1, { deviceSaysAt: CLOSE - 1 }), row('r9', 1, { studentId: 's2', arrivedAt: CLOSE + 1 })]);
++  assert.deepEqual(rows.map((entry) => [entry.studentId, entry.receiptIds, entry.questions, entry.deviceSaysAt]), [['s2', ['r9'], [1], CLOSE - HOUR], ['s1', ['r3', 'r1', 'r1b'], [1, 3], CLOSE - 1]]);
++  assert.deepEqual([questionsText([1]), questionsText([1, 3])], ['Question 1', 'Questions 1, 3']);
++  const results = (...dispositions) => dispositions.map((disposition) => ({ disposition }));
++  assert.equal(decisionText({ count: true, results: results('accepted', 'accepted') }), '2 answers counted.');
++  assert.equal(decisionText({ count: false, results: results('permanently-invalid') }), '1 answer not counted.');
++  assert.equal(decisionText({ count: true, results: results('accepted', 'superseded', 'retryable') }), '1 answer counted. 1 answer changed nothing: already decided, or the student has a newer answer. 1 answer could not be decided. Try again.');
++});
+diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
+index 6980e49501f3ab90d630da50c9f216e08a56536c..8a1a9160dff09947119ffc4279f7a723051aa60d 100644
+--- a/tests/platform/sharedSettingsStep3.test.mjs
++++ b/tests/platform/sharedSettingsStep3.test.mjs
+@@ -168,6 +168,7 @@ const PINNED = [
+   'functions/gradingFunctions.js get serverGrading',
+   'functions/gradingFunctions.js get serverGrading',
+   'functions/gradingFunctions.js get serverGrading',
++  'functions/gradingFunctions.js get serverGrading',
+   'functions/lib/disciplineFormBatch.js get classSchedule',
+   'functions/lib/disciplineFormBatch.js get familyMessaging',
+   'functions/lib/disciplineFormBatch.js set disciplineForm merge',
+@@ -241,7 +242,7 @@ const withSwitches = async (switches, run) => {
+ test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
+   const found = serverReferences().map(label);
+   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
+-  assert.equal(found.length, 37);
++  assert.equal(found.length, 38);
+   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
+ });
+ 
+@@ -510,7 +511,7 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
+   'finalizeStudentResponseCheckpoints', 'publishTeamsSyncTargetsOnSchedule', 'submitDisciplineFormsOnSchedule', 'syncGradeToClassroom',
+   // functions/gradingFunctions.js.
+   'ingestStudentSubmissions', 'advanceSectionRecovery', 'resolveHeldSectionRecovery', 'loadMyReviewWork', 'resolveStudentPersistenceHold',
+-  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'getMyTeamsGrades',
++  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'reviewLateAnswers', 'getMyTeamsGrades',
+   'getClassTeamsOutlook', 'getStudentTeamsGrades', 'familyOutreach',
+   // functions/testCycleFunctions.js (through readBellSchedule).
+   'startSecureExamSession', 'issueSecureExamQuestion', 'saveSecureExamDraft', 'submitSecureExamResponse', 'finalizeSecureExam',
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 44bc0b292d2ebe2dfdbbbd17bac66195fc8b6fff..da79e16aab2043fffb98040ca3a493844c45cf96 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -298,7 +298,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
+   const region2 = region(workspace, '{!preview && (\n              <span role="status" aria-live="polite" data-save-line-announcement=""', '</span>', 'the save announcement');
+   assert.match(region2, /\{studentSaveLineAnnouncement\}/);
+   const said = region(app, 'const studentSaveLineAnnouncement = ', ";\n", 'what is said');
+-  assert.match(said, /\['offline', 'needs-review'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
++  assert.match(said, /\['offline', 'needs-review', 'held'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
+   assert.doesNotMatch(said, /volatile/, 'not stored: the question\'s alert says it already');
+ });
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 24fd6c7ce23c3ea593bf5b9d65f3dbb4fbddbb30..3baa50151dea5fd94de24681ca7792ef7c437011 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -350,7 +350,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     resolveDisciplineFormState resolveFamilyMessage resolveHeldSectionRecovery
+     resolveStudentPersistenceHold resolveTeamsNotice resolveWeeklyPathGoalSnapshot
+     retryAllClassroomGradeSyncs retryClassroomGradeSync retryLiveChallengeAchievementJobs
+-    reverseClassPointAward reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
++    reverseClassPointAward reviewLateAnswers reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
+     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
+     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
+     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail

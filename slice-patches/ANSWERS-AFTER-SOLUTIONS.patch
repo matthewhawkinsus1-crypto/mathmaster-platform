@@ -1,0 +1,646 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 908c37b0490215f33d7417020c18bcb2ba9de2f5..c0717b2772618612eaf6cd41d419e2965a624b84 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,4 +1,10 @@
+ [
++{"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a020eda26b5bbbcc84c1736cf8d20a35d6a6e47d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d4866b99f9e300f5","at":"+780","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e62dde9a3f5f825a2068f68dc7592c2f2df8d4a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json b/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d7caf0d159c80775ef31ee5ffafcc6eb18ac4f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f5f91f934380afe","at":"+1,60 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/notes/answers-after-solutions.md b/docs/plans/switch-ledger/notes/answers-after-solutions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..da3d99bf0bdc488fd729769681322b28417a6aa0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answers-after-solutions.md
+@@ -0,0 +1,12 @@
++# Switch ledger notes: ANSWERS-AFTER-SOLUTIONS
++
++Box (a), and it waits for the owner's yes. Once the server has shown a student the solutions of a closed
++assignment, an answer that arrives later for that assignment is not counted. The receipt says so
++(`solutions-already-opened`) and the student's page shows the sentence it already has for closed work.
++
++The rule compares two times the server owns: the opening, and the assignment's close for that student as it
++stands now (`functions/shared/solutionsOpened.mjs`). More time from a teacher after the opening reopens the work.
++A Warm-Up that was held back when the solutions opened, and a teacher's own recovery of a saved draft, are as before.
++
++Before the solutions open, the page waits for this device's own queued answers on that assignment to be sent, so
++work a student finished offline is in first.
+diff --git a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..305d411f3c224f96c179a4574877c882b4c6b4bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"857f2dc45b2da897","at":"+15,6","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..364cad1bedb078be9a026b7acef661809a352b3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json b/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..69417cfe57c2f2a2f4b396f8b9dfc760051abd5c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3454972cc56fa32e","at":"+1,10 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json b/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2340a845084ac097b774e81807f75774856b5a84
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7c89ad378d938742","at":"+1,41 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json b/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..538ee4c8ffa7d70f85a2a812e97b7a387350ced8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ed314f031af132b2","at":"+1,9 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json b/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9c79b78acfca3d27bdcec606320c59bcb6b15e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fe902ff89b28740d","at":"+15,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 94b5894912e6c3896d6208515733f4771482ee89..3ef52aa4bba68c0d7a294f97430c9a50decb66f5 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -593,9 +593,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
++  const solutions = await import("./shared/solutionsOpened.mjs");
++  const reviewMyWork = require("./lib/reviewMyWork");
++  const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
+ 
+   const gradeRef = db.collection("grades").doc(studentId);
+   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
++  const openRef = gradeRef.collection(reviewMyWork.REVIEW_MY_WORK_OPENS_COLLECTION).doc(envelope.assignmentId);
++  const unlockRef = gradeRef.collection(solutions.LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(envelope.assignmentId);
+   const receiptRef = db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(
+     `${encodeURIComponent(studentId)}__${encodeURIComponent(envelope.actionId)}`.slice(0, 1400),
+   );
+@@ -610,12 +615,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+   let answerHistoryInput = null;
+   const receipt = await db.runTransaction(async (transaction) => {
+     answerHistoryInput = null;
+-    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
++    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot, openSnapshot, unlockSnapshot] = await Promise.all([
+       transaction.get(assignmentRef),
+       transaction.get(gradeRef),
+       transaction.get(receiptRef),
+       checkpointRef ? transaction.get(checkpointRef) : Promise.resolve(null),
+       overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
++      transaction.get(openRef),
++      transaction.get(unlockRef),
+     ]);
+     const privateOverride = privateOverrideFrom(overrideSnapshot);
+ 
+@@ -696,7 +703,15 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
+     // student's dashboard and the checkpoint finalizer give.
+     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
+-    const decision = ingestion.decideSubmissionIngestion({
++    // Whether this student had the solutions before this answer arrived
++    // (solutionsOpened.mjs), from the server's own records. A teacher's draft
++    // recovery is not a delivery: its time is the server's own save time.
++    const solutionsOpenedAtMs = historySource === "draft-recovery" ? null : solutions.solutionsOpenedAt({
++      open: openSnapshot.exists ? openSnapshot.data() || {} : null,
++      unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
++      now,
++    });
++    const ordinaryDecision = ingestion.decideSubmissionIngestion({
+       envelope,
+       assignmentExists: assignmentSnapshot.exists,
+       gradeRecordExists: gradeSnapshot.exists,
+@@ -716,6 +731,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       deliveryAttempts: envelope.deliveryAttempts || 0,
+       now,
+     });
++    const decision = solutions.decideAfterSolutionsOpened({
++      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
++      warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
++    });
+ 
+     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
+       // Nothing is written for a non-acceptance except, for a PROVEN one, the
+diff --git a/functions/lib/reviewMyWork.js b/functions/lib/reviewMyWork.js
+index f4e59eb4f365b1cae8dd6ba0ec381500a9896222..02537b345aa2275133d244ab73094356ee84ab0d 100644
+--- a/functions/lib/reviewMyWork.js
++++ b/functions/lib/reviewMyWork.js
+@@ -779,6 +779,7 @@ module.exports = {
+   PART_VERDICT,
+   SOLUTION_SOURCE,
+   reviewMyWorkDeps,
++  warmupReopenPending,
+   assignmentAudience,
+   sanitizeSubmittedResponse,
+   projectReviewMyWork,
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index fb48924d57889d8b1235153a542b621cf701489c..8d92b8abf2698a33cd92fb291667e3c2882ad14f 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -34,6 +34,7 @@
+  * conflict: Firestore retries the later one, which then sees the first's
+  * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
+  */
++import { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION } from './solutionsOpened.mjs';
+ import { createHash } from 'node:crypto';
+ import { FieldPath, FieldValue } from 'firebase-admin/firestore';
+ import { authorizeClassPointsActor, classPointsAuthorizationContext } from './classPoints.mjs';
+@@ -1110,7 +1111,7 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
+  * again, the lock is written again.
+  * ========================================================================= */
+ 
+-export const LATE_PASS_SOLUTION_UNLOCKS_COLLECTION = 'latePassSolutionUnlocks';
++export { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION };
+ /** How many locks and unlocks a teacher is shown for one student (most recent first). */
+ export const LATE_PASS_SOLUTION_LOCKS_SHOWN = 30;
+ const UNLOCK_HISTORY_KEPT = 20;
+diff --git a/functions/shared/solutionsOpened.mjs b/functions/shared/solutionsOpened.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc0a72f502a060db67a38c8ff552bb50ec88c5ee
+--- /dev/null
++++ b/functions/shared/solutionsOpened.mjs
+@@ -0,0 +1,60 @@
++/*
++ * AN ANSWER THAT ARRIVES AFTER THE STUDENT OPENED THE SOLUTIONS.
++ *
++ * The server writes down the first time it shows a student the worked
++ * solutions of a closed assignment (functions/lib/reviewMyWork.js), with its
++ * own clock. An answer for that assignment that reaches the server later is
++ * not counted: nothing the server holds says it was finished first.
++ *
++ * One comparison decides it, of two times the server owns: the opening
++ * against the assignment's close for this student as it stands now. A teacher
++ * who moves the close past the opening (an extension, a Late Pass they
++ * allowed) reopened the work knowing the solutions were seen, so its answers
++ * count again.
++ *
++ * When a teacher allows a Late Pass after the solutions were seen, the opening
++ * record is removed and its time is kept in the unlock's history
++ * (latePassStore.mjs allowLatePassAfterSolutions), so both are read.
++ */
++import { SUBMISSION_DISPOSITION } from './studentSubmissionDisposition.mjs';
++
++/** Where a teacher's unlock is kept: grades/{sid}/latePassSolutionUnlocks/{aid}. */
++export const LATE_PASS_SOLUTION_UNLOCKS_COLLECTION = 'latePassSolutionUnlocks';
++export const SOLUTIONS_OPENED_REASON = 'solutions-already-opened';
++
++const time = (value) => {
++  const ms = typeof value === 'number' ? value : Date.parse(value || '');
++  return Number.isFinite(ms) && ms > 0 ? ms : null;
++};
++
++/**
++ * When this student last came to have the solutions, or null if never.
++ * `open` and `unlock` are the stored documents, or null.
++ * A record with no readable time counts as opened at `now`.
++ */
++export const solutionsOpenedAt = ({ open = null, unlock = null, now = Date.now() } = {}) => {
++  const times = [];
++  if (open) times.push(time(open.firstOpenedAtMs) ?? now);
++  if (unlock) {
++    const entries = Array.isArray(unlock.unlocks) ? unlock.unlocks : [];
++    const last = entries[entries.length - 1] || {};
++    times.push(time(last.solutionsFirstOpenedAtMs) ?? time(last.at) ?? time(unlock.lastAt) ?? now);
++  }
++  return times.length ? Math.max(...times) : null;
++};
++
++/**
++ * The decision for one submission, once the opening is known.
++ *
++ * Only an answer that would be recorded, or that waits for an earlier answer
++ * to be, changes. A duplicate, a superseded answer and work held for a teacher
++ * keep the decision they have. So does a Warm-Up when Review My Work was
++ * holding Warm-Ups back as the solutions opened: it was not shown.
++ */
++export const decideAfterSolutionsOpened = ({ decision, openedAtMs = null, finalCloseAtMs = null, activityRole = null, warmupsWithheld = false } = {}) => {
++  if (openedAtMs === null || finalCloseAtMs === null) return decision;
++  if (!(openedAtMs > Number(finalCloseAtMs))) return decision;
++  if (activityRole === 'warmup' && warmupsWithheld) return decision;
++  const counts = decision?.disposition === SUBMISSION_DISPOSITION.ACCEPTED || decision?.reason === 'awaiting-earlier-attempt';
++  return counts ? { disposition: SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: SOLUTIONS_OPENED_REASON } : decision;
++};
+diff --git a/src/components/student/ClosedWorkLatePass.jsx b/src/components/student/ClosedWorkLatePass.jsx
+index 24c8fb6c2dd3bad231a754b8fef9382c7d2bd56e..3d370708ee7e51a642cb9f24e43c5eac4478e1c2 100644
+--- a/src/components/student/ClosedWorkLatePass.jsx
++++ b/src/components/student/ClosedWorkLatePass.jsx
+@@ -12,7 +12,12 @@ import {
+ // shows the solutions, and the pass is refused on that work from then on
+ // (functions/lib/reviewMyWork.js recordClosedPracticeHandler). Here, not in
+ // rewardsClient.js, so it joins no first load.
+-const recordClosedPractice = async ({ assignmentId }) => (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
++const recordClosedPractice = async ({ assignmentId }) => {
++  // This device's own answers go in first.
++  const { sendMyAnswersFirst } = await import('../../services/answersBeforeSolutionsService.js');
++  await sendMyAnswersFirst(assignmentId);
++  return (await httpsCallable(functions, 'recordClosedPractice')({ assignmentId: String(assignmentId || '') })).data || {};
++};
+ 
+ // The confirm step (#694), loaded only when "Use a Late Pass" is pressed.
+ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+@@ -143,8 +148,8 @@ export default function ClosedWorkLatePass({
+         // next question asks the server again.
+         answers.delete(assignmentId);
+         setAcknowledged(true);
+-      } catch {
+-        setError(LATE_PASS_OFFER.lockFailed);
++      } catch (failure) {
++        setError(failure?.answersStillSending === true ? failure.message : LATE_PASS_OFFER.lockFailed);
+       } finally {
+         inFlight.current = false;
+         setBusy(false);
+diff --git a/src/platform/performance/durableActionOutbox.js b/src/platform/performance/durableActionOutbox.js
+index d80fd9a057e6528d3a4784a58994dc47dd1cf35d..1343c43b58d3359635faf4ab498726b3c3dcd9e3 100644
+--- a/src/platform/performance/durableActionOutbox.js
++++ b/src/platform/performance/durableActionOutbox.js
+@@ -27,6 +27,7 @@
+  */
+ import { recordPerformanceSample, startPerformanceSpan } from './performanceTelemetry.js';
+ import { generateRuntimeUUID } from '../../utils/idUtils.js';
++import { setOutboxReader } from './outboxReader.js';
+ import {
+   RETIRING_DISPOSITIONS,
+   SUBMISSION_DISPOSITION,
+@@ -1502,4 +1503,8 @@ export const createMemoryOutboxStorage = (initial = [], { retired: initialRetire
+   };
+ };
+ 
++/** An answer still to be sent. Work already with a teacher is not: sending it again changes nothing. */
++export const isAnswerWaiting = (action) => isGradeBearingAction(action) && action.delivery?.disposition !== SUBMISSION_DISPOSITION.NEEDS_REVIEW;
++setOutboxReader(async (query) => (await listDurableActions(query)).filter(isAnswerWaiting));
++
+ export { SUBMISSION_DISPOSITION };
+diff --git a/src/platform/performance/outboxReader.js b/src/platform/performance/outboxReader.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f41b7c7f9ec5daae29ca0b6173a714a7cb3688bc
+--- /dev/null
++++ b/src/platform/performance/outboxReader.js
+@@ -0,0 +1,10 @@
++/*
++ * A screen loaded later asks for this device's queued answers through here.
++ * Importing durableActionOutbox.js from such a screen would split it out of the
++ * student's first load, which makes that load larger
++ * (scripts/check-first-load-budget.mjs). The outbox sets the reader when it loads.
++ */
++let reader = null;
++export const setOutboxReader = (read) => { reader = read; };
++/** This student's answers still waiting to be sent, or none where no outbox is loaded. */
++export const readQueuedAnswers = async (query) => (reader ? reader(query) : []);
+diff --git a/src/platform/student/answersBeforeSolutions.js b/src/platform/student/answersBeforeSolutions.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3d51e09b530ae3aea6975a90d4e01736e2edaec
+--- /dev/null
++++ b/src/platform/student/answersBeforeSolutions.js
+@@ -0,0 +1,41 @@
++import { readQueuedAnswers } from '../performance/outboxReader.js';
++
++/*
++ * THE STUDENT'S OWN ANSWERS GO IN BEFORE THE SOLUTIONS OPEN.
++ *
++ * Once the server has shown a student the solutions of a closed assignment, an
++ * answer that arrives later does not count (functions/shared/solutionsOpened.mjs).
++ * A student who answered offline before the close still has that answer on this
++ * device. So the page waits for this device's answers to be sent, and asks the
++ * student to try again if they are not in yet.
++ *
++ * Which answers are waiting is the outbox's own word (durableActionOutbox.js).
++ * A queue that cannot be read does not stop the student.
++ */
++export const ANSWERS_STILL_SENDING = 'Your answers on this assignment are still being sent. Wait a moment, then try again.';
++
++const waiting = async ({ studentId, assignmentId, list }) => {
++  try {
++    return (await list({ studentId })).some((action) => String(action.assignmentId || '') === String(assignmentId));
++  } catch {
++    return false;
++  }
++};
++
++export const sendAnswersFirst = async ({
++  studentId,
++  assignmentId,
++  list = readQueuedAnswers,
++  waitMs = 12_000,
++  everyMs = 400,
++  pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
++} = {}) => {
++  if (!studentId || !assignmentId) return;
++  for (let waited = 0; await waiting({ studentId, assignmentId, list }); waited += everyMs) {
++    if (waited >= waitMs) {
++      // The shape of a server refusal the page already shows, with "Try again".
++      throw Object.assign(new Error(ANSWERS_STILL_SENDING), { code: 'failed-precondition', details: { retry: true }, answersStillSending: true });
++    }
++    await pause(everyMs);
++  }
++};
+diff --git a/src/services/answersBeforeSolutionsService.js b/src/services/answersBeforeSolutionsService.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccf00d58829dad99c8a21d635207821fe1a5262c
+--- /dev/null
++++ b/src/services/answersBeforeSolutionsService.js
+@@ -0,0 +1,9 @@
++import { auth } from '../firebase.js';
++import { sendAnswersFirst } from '../platform/student/answersBeforeSolutions.js';
++
++/** The signed-in student's queued answers on this assignment (answersBeforeSolutions.js). */
++export const sendMyAnswersFirst = async (assignmentId) => {
++  // The same claim the server reads the student from.
++  const token = await auth.currentUser?.getIdTokenResult().catch(() => null);
++  await sendAnswersFirst({ studentId: token?.claims?.studentId || null, assignmentId });
++};
+diff --git a/src/services/reviewMyWorkService.js b/src/services/reviewMyWorkService.js
+index 82d94a4e1250e82fafeb518386ff37ccc2700c7a..dab647a5ad9cadbaae465da654bb20d3afa93d3c 100644
+--- a/src/services/reviewMyWorkService.js
++++ b/src/services/reviewMyWorkService.js
+@@ -12,6 +12,9 @@ import { functions } from '../firebase.js';
+ // shows nothing) or 'seeSolutions' (the student chose "See the solutions
+ // anyway"). ReviewMyWork.jsx always sends one.
+ export const loadMyReviewWork = async (assignmentId, choice) => {
++  // This device's own answers go in first. Loaded here, not with Home's first load.
++  const { sendMyAnswersFirst } = await import('./answersBeforeSolutionsService.js');
++  await sendMyAnswersFirst(assignmentId);
+   const result = await httpsCallable(functions, 'loadMyReviewWork')({ assignmentId, ...choice });
+   return result.data;
+ };
+diff --git a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6521ede21c259a9c3b9d05824863c042e4b20def
+--- /dev/null
++++ b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
+@@ -0,0 +1,125 @@
++/*
++ * ONCE THE SOLUTIONS ARE OPEN, A LATER ANSWER DOES NOT COUNT.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Signed-in students send answers for a closed assignment to the real
++ * ingestStudentSubmissions callable. Work finished before the close and sent
++ * late still counts, until that student has opened the solutions.
++ * The rule at unit speed: tests/platform/answersAfterSolutions.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++const { studentAssignmentOverrideId, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION } = await import('../../../functions/shared/studentAssignmentOverrides.mjs');
++
++const HOUR = 3_600_000;
++const CLASS_ID = 'after-solutions-class';
++const ASSIGNMENT_ID = 'after-solutions-assignment';
++const WARMUP_ID = 'after-solutions-warmup';
++const ROLES = ['classwork', 'practice', 'dol', 'warmup'];
++const STUDENTS = ['late', 'opened', 'practised', 'extended', 'unlocked', 'warm'];
++const idOf = (name) => `after-solutions-${name}`;
++const closedAt = Date.now() - HOUR;
++const answeredAt = closedAt - HOUR;
++const callers = {};
++
++const question = (role, n) => ({
++  questionId: `s-${role}-${n}`, id: `s-${role}-${n}`, type: 'literal', activityRole: role,
++  prompt: `Question ${n}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++});
++const indexOf = (role, n) => ROLES.indexOf(role) * 2 + n;
++const answer = (name, { role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID, previousTotalAttempts = 0, tag = '', ...over } = {}) => buildSubmissionEnvelope({
++  actionId: `${name}-${assignmentId}-${role}-${n}${tag}`, kind: 'ordinarySubmission', studentId: idOf(name), assignmentId,
++  questionIndex: indexOf(role, n), questionId: `s-${role}-${n}`, activityRole: role, capturedAt: answeredAt,
++  previousTotalAttempts, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, ...over,
++});
++const send = async (name, ...submissions) => (await callers[name].call('ingestStudentSubmissions', { submissions })).receipts.map((receipt) => [receipt.disposition, receipt.reason]);
++const recordOf = async (name, role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID) => (
++  (await db.collection('grades').doc(idOf(name)).get()).data().gradesByAssignment?.[assignmentId]?.[String(indexOf(role, n))]);
++const openSolutions = (name, assignmentId = ASSIGNMENT_ID) => callers[name].call('loadMyReviewWork', { assignmentId, latePass: 'seeSolutions' });
++const COUNTS = [['accepted', null]];
++const REFUSED = [['permanently-invalid', 'solutions-already-opened']];
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({
++    name: 'After solutions', course: 'algebra1', courseLevel: 'standard', period: 'Period 2',
++    teacherOfRecord: 'after.solutions.teacher@district-one.test', status: 'active',
++  });
++  const assignment = {
++    title: 'After solutions', assignedClassIds: [CLASS_ID], schemaVersion: 5,
++    releaseAt: new Date(closedAt - 72 * HOUR).toISOString(),
++    dueAt: new Date(closedAt).toISOString(), lateDueAt: new Date(closedAt).toISOString(),
++    sections: ROLES.map((role) => ({ id: `s-${role}`, role, title: role, questions: [0, 1].map((n) => question(role, n)) })),
++    sectionAccess: Object.fromEntries(ROLES.map((role) => [role, { defaultState: 'open', overridesByClassId: {} }])),
++  };
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignment);
++  // The same work, its Warm-Up open again for the class today.
++  await db.collection('assignments').doc(WARMUP_ID).set({
++    ...assignment, warmup: { autoCloseByClassId: { [CLASS_ID]: { closesAt: new Date(Date.now() + HOUR).toISOString() } } },
++  });
++  for (const name of STUDENTS) {
++    const email = `after.solutions.${name}@district-one.test`;
++    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
++    await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
++    callers[name] = await signedIn({ label: idOf(name), email });
++  }
++});
++after(shutdown);
++
++test('work finished before the close and sent late counts while the solutions are unopened', async () => {
++  assert.deepEqual(await send('late', ...['classwork', 'practice', 'dol'].map((role) => answer('late', { role }))), [...COUNTS, ...COUNTS, ...COUNTS]);
++  assert.equal((await recordOf('late')).status, 'correct');
++});
++
++test('after the student opens the solutions, an answer changes nothing but its receipt, in every section', async () => {
++  assert.deepEqual(await send('opened', answer('opened')), COUNTS, 'sent before they opened');
++  await openSolutions('opened');
++  const was = await projectSnapshot();
++  const later = [answer('opened', { n: 1 }), answer('opened', { role: 'practice' }), answer('opened', { role: 'dol' })];
++  assert.deepEqual(await send('opened', ...later, answer('opened', { role: 'dol', previousTotalAttempts: 1, tag: '-again' })), [...REFUSED, ...REFUSED, ...REFUSED, ...REFUSED]);
++  const changes = changesBetween(was, await projectSnapshot());
++  assert.deepEqual([changes.changed, changes.removed, changes.added.length], [[], [], 4], 'one receipt each');
++  assert.deepEqual((await send('opened', answer('opened'), later[0])).map(([disposition]) => disposition), ['duplicate', 'duplicate'], 'sent again: the device may let go');
++  assert.equal((await recordOf('opened')).status, 'correct', 'what counted before still counts');
++});
++
++test('the no-credit copy, which shows the answers, is the same', async () => {
++  assert.equal((await callers.practised.call('recordClosedPractice', { assignmentId: ASSIGNMENT_ID })).recorded, true);
++  assert.deepEqual(await send('practised', answer('practised')), REFUSED);
++  assert.equal(await recordOf('practised'), undefined);
++});
++
++test('a classmate who opened nothing is not touched', async () => {
++  assert.deepEqual(await send('late', answer('late', { n: 1 })), COUNTS);
++});
++
++test('allowing a Late Pass again does not by itself reopen the work', async () => {
++  await openSolutions('unlocked');
++  const grade = db.collection('grades').doc(idOf('unlocked'));
++  const opened = await grade.collection('reviewMyWorkOpens').doc(ASSIGNMENT_ID).get();
++  await grade.collection('latePassSolutionUnlocks').doc(ASSIGNMENT_ID).set({
++    unlocks: [{ at: new Date().toISOString(), solutionsFirstOpenedAtMs: opened.data().firstOpenedAtMs }],
++  });
++  await opened.ref.delete();
++  assert.deepEqual(await send('unlocked', answer('unlocked')), REFUSED);
++});
++
++test('a Warm-Up that is open again was not shown, and still counts', async () => {
++  await openSolutions('warm', WARMUP_ID);
++  const timed = { role: 'warmup', status: 'active', teacherTimerScheduled: true, endsAt: new Date(Date.now() + HOUR).toISOString() };
++  assert.deepEqual(await send('warm', answer('warm', { role: 'warmup', assignmentId: WARMUP_ID, capturedAt: Date.now(), timedSectionAccess: timed })), COUNTS);
++  assert.deepEqual(await send('warm', answer('warm', { assignmentId: WARMUP_ID })), REFUSED, 'its other sections were shown');
++});
++
++// Last: while one student has more time, nobody in the class is shown the solutions.
++test('a teacher who gives more time after the opening gets the work', async () => {
++  await openSolutions('extended');
++  assert.deepEqual(await send('extended', answer('extended')), REFUSED);
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('extended'), ASSIGNMENT_ID)).set({
++    studentId: idOf('extended'), assignmentId: ASSIGNMENT_ID, classId: CLASS_ID, lateDueAt: new Date(Date.now() + HOUR).toISOString(),
++  });
++  assert.deepEqual(await send('extended', answer('extended', { n: 1, capturedAt: Date.now() })), COUNTS);
++});
+diff --git a/tests/platform/answersAfterSolutions.test.mjs b/tests/platform/answersAfterSolutions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4c9c0f2c9d8670f527c3ffcb74211cc4959848b
+--- /dev/null
++++ b/tests/platform/answersAfterSolutions.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * ONCE THE SOLUTIONS ARE OPEN, A LATER ANSWER DOES NOT COUNT.
++ * The rule (functions/shared/solutionsOpened.mjs) and the page's side of it:
++ * this device's own answers are sent before the solutions open.
++ * Through the real callables: tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { decideAfterSolutionsOpened, solutionsOpenedAt, SOLUTIONS_OPENED_REASON } from '../../functions/shared/solutionsOpened.mjs';
++import { isAnswerWaiting } from '../../src/platform/performance/durableActionOutbox.js';
++import { readQueuedAnswers } from '../../src/platform/performance/outboxReader.js';
++import { ANSWERS_STILL_SENDING, sendAnswersFirst } from '../../src/platform/student/answersBeforeSolutions.js';
++import { describeReviewLoadError } from '../../src/platform/student/reviewMyWorkModel.js';
++
++const CLOSE = Date.parse('2026-11-12T20:00:00Z');
++const OPENED = CLOSE + 3_600_000;
++const NOW = CLOSE + 7_200_000;
++const ACCEPTED = { disposition: 'accepted', reason: null };
++const REFUSED = { disposition: 'permanently-invalid', reason: SOLUTIONS_OPENED_REASON };
++const decide = (over = {}) => decideAfterSolutionsOpened({ decision: ACCEPTED, openedAtMs: OPENED, finalCloseAtMs: CLOSE, ...over });
++
++test('an answer that arrives after the solutions opened is refused', () => {
++  assert.deepEqual(decide(), REFUSED);
++  assert.deepEqual(decide({ decision: { disposition: 'retryable', reason: 'awaiting-earlier-attempt' } }), REFUSED, 'the second try behind a refused first one does not wait for ever');
++});
++
++test('everything else keeps its decision', () => {
++  assert.equal(decide({ openedAtMs: null }), ACCEPTED, 'never opened');
++  assert.equal(decide({ finalCloseAtMs: null }), ACCEPTED, 'never closes');
++  assert.equal(decide({ finalCloseAtMs: OPENED + 1 }), ACCEPTED, 'reopened by the teacher after the opening');
++  assert.equal(decide({ activityRole: 'warmup', warmupsWithheld: true }), ACCEPTED, 'a Warm-Up that was not shown');
++  assert.deepEqual(decide({ activityRole: 'warmup' }), REFUSED, 'a Warm-Up that was');
++  assert.deepEqual(decide({ activityRole: 'dol', warmupsWithheld: true }), REFUSED, 'only the Warm-Up was held back');
++  for (const decision of [
++    { disposition: 'duplicate', reason: 'already-canonical' },
++    { disposition: 'superseded', reason: 'newer-canonical-attempt' },
++    { disposition: 'needs-review', reason: 'question-identity-mismatch' },
++    { disposition: 'retryable', reason: 'grade-record-missing' },
++    { disposition: 'permanently-invalid', reason: 'assignment-closed-at-capture' },
++  ]) assert.equal(decide({ decision }), decision, decision.reason);
++});
++
++test('the opening is read from the record, or from the unlock that replaced it', () => {
++  assert.equal(solutionsOpenedAt({ now: NOW }), null);
++  assert.equal(solutionsOpenedAt({ open: { firstOpenedAtMs: OPENED }, now: NOW }), OPENED);
++  assert.equal(solutionsOpenedAt({ unlock: { unlocks: [{ solutionsFirstOpenedAtMs: 5 }, { solutionsFirstOpenedAtMs: OPENED, at: '2027-01-01T00:00:00Z' }] }, now: NOW }), OPENED, 'the latest unlock');
++  assert.equal(solutionsOpenedAt({ open: { firstOpenedAtMs: OPENED + 9 }, unlock: { unlocks: [{ solutionsFirstOpenedAtMs: OPENED }] }, now: NOW }), OPENED + 9, 'opened again since');
++  assert.equal(solutionsOpenedAt({ unlock: { unlocks: [{ at: new Date(OPENED).toISOString() }] }, now: NOW }), OPENED);
++  for (const record of [{ open: {} }, { open: { firstOpenedAtMs: 'soon' } }, { unlock: {} }]) {
++    assert.equal(solutionsOpenedAt({ ...record, now: NOW }), NOW, 'a record with no time still says they were opened');
++  }
++});
++
++const queued = (over = {}) => ({ actionId: 'q1', kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, ...over });
++const sending = (lists) => {
++  let pauses = 0;
++  const run = sendAnswersFirst({
++    studentId: 's1', assignmentId: 'a1', waitMs: 1000, everyMs: 400,
++    list: async () => lists[Math.min(pauses, lists.length - 1)].filter(isAnswerWaiting),
++    pause: async () => { pauses += 1; },
++  });
++  return run.then(() => pauses);
++};
++
++test('the page waits for this assignment\'s queued answers, and for nothing else', async () => {
++  assert.equal(await sending([[]]), 0);
++  assert.equal(await sending([[queued()], [queued()], []]), 2, 'sent while it waited');
++  assert.equal(await sending([[queued({ assignmentId: 'a2' })]]), 0, 'another assignment');
++  assert.equal(await sending([[queued({ kind: 'responseCheckpoint' })]]), 0, 'a draft');
++  assert.equal(await sending([[queued({ delivery: { disposition: 'needs-review' } })]]), 0, 'already with the teacher');
++  assert.equal(await sending([[queued({ delivery: { disposition: 'retryable' } })], []]), 1);
++});
++
++test('the outbox is what the page reads', async () => {
++  // No browser storage here, so the outbox's own error is the proof.
++  await assert.rejects(readQueuedAnswers({ studentId: 's1' }), /Durable browser storage is unavailable/);
++});
++
++test('answers that do not go in stop the solutions, in one sentence, with Try again', async () => {
++  const failure = await sending([[queued()]]).then(() => null, (error) => error);
++  assert.deepEqual(describeReviewLoadError(failure), { kind: 'refused', text: ANSWERS_STILL_SENDING, retry: true });
++});
++
++test('a queue that cannot be read, or no signed-in student, stops nothing', async () => {
++  await sendAnswersFirst({ studentId: 's1', assignmentId: 'a1', list: async () => { throw new Error('blocked'); } });
++  await sendAnswersFirst({ studentId: null, assignmentId: 'a1', list: async () => assert.fail('not read') });
++});

@@ -303,9 +303,36 @@ Raised only.
 
 ## Step credit for real progress
 
-`slice-patches/STEP-CREDIT-FOR-PROGRESS.md` (box a; needs a Functions deploy).
+`slice-patches/STEP-CREDIT-FOR-PROGRESS.md` (box a; needs a Functions deploy). This is the second cut. The first
+said every solve ended at the same credit; an auditor found honest solves that did not, and they do now.
 
-**For the owner to decide:** in Step Algebra, a student who solves the usual way sees the same step credit as today.
-A student who takes a roundabout way sees less credit partway, and the same credit once it is solved. Example:
-3x + 6 = 21, taking the 6 off in two goes, shows 33% where it showed 67% after the second go, and 90% when solved, as
-before. Final answers are marked as before, and no stored credit changes. The table is in the patch's note.
+**For the owner to decide:** in Step Algebra, a student who solves a usual way sees the same step credit as today, at
+every step. A correct step that leads nowhere no longer adds credit. One honest habit still ends one step lower:
+writing x + 2x as 1x + 2x before adding (x + 2x = 9 ends at 67% where it was 83%). Final answers are marked as
+before, and no stored credit changes. The table is in the patch's note.
+
+## Work that reaches the server late
+
+The server trusts a time the device sends. Three patches, in this order:
+
+| Patch | What it does | Owner's yes |
+| --- | --- | --- |
+| `COUNT-LATE-ARRIVALS` | A read-only count for the owner's own terminal. Run by nobody yet. | none needed to merge a tool; running it is the owner's |
+| `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | **not yet** |
+| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276, yes |
+
+The last two need a Functions deploy, before Hosting. `LATE-ARRIVALS` adds one function, `reviewLateAnswers`.
+The count: `node scripts/count-late-arrivals.mjs --project <id> --confirm-project <id>`. It prints numbers only.
+
+**For the owner to decide:**
+
+1. After a student has opened the solutions, an answer that arrives later is not counted. Work finished before the
+   close still counts while the solutions are unopened. The page first waits for that device's own answers to be
+   sent. A student whose answers sit on a second device that is offline loses them. Yes or no?
+2. An answer that arrives within 10 minutes of the close still counts by itself, for a slow connection. Is 10 right?
+3. Until the teacher decides, a waiting question stays unanswered in the gradebook. Is that right?
+
+**The words.** A student reads "Your answer arrived after the assignment closed. Your teacher will decide if it
+counts." Before the solutions, if answers are still on the device: "Your answers on this assignment are still being
+sent. Wait a moment, then try again." A teacher reads "Answers that arrived after the close", with Count and Do not
+count for each student and assignment.
