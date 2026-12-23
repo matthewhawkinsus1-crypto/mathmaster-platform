@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 18:21 UTC: all 80 browser jobs run on main `716113f5d045`; the 9 finished ones run again too
+
+By point 2 of the lanes lead's ruling of 18:25. My 9 finished jobs open screens it names, read from their drivers: the step solver (`ratchet`, `keyboard-and-names`, and the large-text driver, which `contrast-and-targets` runs too), the systems workspace (the same two drivers) and Pre-Flight (`accessibilityTeacherScreens.mjs`, `accessibilityTeacherLandmarks.mjs`). I did not prove it for each of the nine; `contrast-dark` showed no such line of its own. They all run again, so **the whole list of 80 rests on one tree, `7f4404b707bf`.** Their passes on `634e01a55a76` (`dc8f618d28a3`) stay on record.
+
+**Owed before READY, by point 4:** one run of the platform suite and the server suites on the newest main. The runs on `6cfea1a5890e` stand for now with that main named.
+
 ## 2026-12-23, 18:19 UTC: main is now `716113f5d045`: every patch applies unchanged; the 71 browser jobs left run there
 
 `716113f5d0452951832e8eec3ae37fb07db82e22` (#949). No patch of mine touches a file it changes. Every apply exit 0, nothing re-cut:
