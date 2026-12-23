@@ -27,25 +27,27 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 ## The recut
 
-`main` moved, and the fourteen no longer went on cleanly. They are cut again on `main` `6cfea1a5890e`, to apply in this order:
+`main` moved, and the fourteen no longer went on cleanly. They were cut again on `main` `6cfea1a5890e`. Audit ten took all fourteen there (tree `43ef899d2094`).
+
+**`main` is now `5083a3cd6`,** and these are the trees on it. Thirteen are the same files. LESSON-LINKS has the same code: only its switch-ledger list was joined with `main`'s. They apply in this order:
 
 | Patch | Tree after it | Against the cut the audit read |
 | --- | --- | --- |
-| PROVIDER-MOVE | `c63712c3eabd` | the same code |
-| LESSON-LINKS | `ca73a8fffe2c` | one place moved, one test added |
-| INSTRUCTION-ALARMS | `3d203eeb2972` | the same code |
-| TEST-NETWORK-GUARD | `135ff1720c79` | the same code |
-| AUTHORING-CARDS | `27fa1e6a854a` | one line fewer |
-| CARDS-CORRECTIONS | `de4c08ee5420` | one line fewer |
-| ANSWER-CHECK | `9d5f68927fcb` | the same code |
-| ANSWER-CHECK-2 | `70752a548cd3` | the same code |
-| CARDS-PREDICT | `ffb178a469dc` | the note says what is mended |
-| ANSWER-CHECK-3 | `eade7ff807b9` | the same code |
-| ANSWER-CHECK-4 | `24d3b37aa3f9` | the same code |
-| ANSWER-CHECK-5 | `d2a5c821614a` | the same code |
-| ANSWER-CHECK-6 | `124664b1f2dc` | the same code |
-| ANSWER-CHECK-7 | `43ef899d2094` | the same code |
-| ANSWER-CHECK-8 | `a05c789b5274` | new. Audit ten asked for changes; **do not take it yet** |
+| PROVIDER-MOVE | `89254726b604` | the same code |
+| LESSON-LINKS | `7bbbb672395e` | one place moved, one test added |
+| INSTRUCTION-ALARMS | `2bbb83becdf1` | the same code |
+| TEST-NETWORK-GUARD | `1de616a31aa6` | the same code |
+| AUTHORING-CARDS | `0057b25624e0` | one line fewer |
+| CARDS-CORRECTIONS | `a39fe5f2750e` | one line fewer |
+| ANSWER-CHECK | `4eda5de8c0c3` | the same code |
+| ANSWER-CHECK-2 | `b40ac305f9d3` | the same code |
+| CARDS-PREDICT | `49c8e1a50749` | the note says what is mended |
+| ANSWER-CHECK-3 | `3ea613d4e353` | the same code |
+| ANSWER-CHECK-4 | `075e0b16ae06` | the same code |
+| ANSWER-CHECK-5 | `5fffec8c8ebc` | the same code |
+| ANSWER-CHECK-6 | `5d902fb2542a` | the same code |
+| ANSWER-CHECK-7 | `f6f5cc79013d` | the same code |
+| ANSWER-CHECK-8 | `fecd6fb4924f` | new cut after audit ten's changes; **not taken yet** |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -258,18 +260,20 @@ Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or
 
 ## ANSWER-CHECK-8 (slice A5, part 8)
 
-The check now works out **answer boxes that state their own problem**: "√63 =", "x² + 4x − 5 =", or "Simplified" under a sentence with one expression. On the same 1,826 questions, **314 are checked** (192 before), 1,512 need a look, none is refused.
+The check now works out **answer boxes that state their own problem**: "√63 =", "x² + 4x − 5 =", or "Simplified" under one expression. On the same 1,826 questions, **311 are checked** (192 before), 1,515 need a look, none is refused.
 
-1. **It works out the problem and the key itself,** at sixteen sets of numbers, some far from zero. It shares no code with the marking.
-2. **A key that is not equal refuses the question,** and the reason names the box. That holds even when another box is not read.
-3. **A close number goes to the teacher,** because it may be rounded on purpose. So does a step in solving an equation.
-4. **"Checked" needs every box finished:** √72 = 3√8, 12/8 = 6/4 and 2(x² − 4) are equal and go to the teacher.
+1. **It works out the problem and the key itself.** Whole numbers and fractions are compared exactly. Letters are tried at 72 sets of numbers, some far larger than any in the problem. It shares no code with the marking.
+2. **Every sentence must be one it knows.** "0.75 =" may want 3/4, so any other sentence goes to the teacher. So does a label with other words in it ("Conjugate: 2 + √3 =").
+3. **A key that is not equal refuses the question,** and the reason names the box. A rounded key, a step in solving an equation, and a letter below zero go to the teacher.
+4. **"Checked" needs every box finished.** √72 = 3√8, 1/2 + 1/3 and 2(x² − 4) go to the teacher. So does the problem written again.
 5. **Right only above zero** (√(x²) = x) needs the sentence to say that the letter is positive.
-6. **The sentence, steps, hints, other choices and listed mistakes** are held against the mathematics. If the marking takes the problem itself as the answer, the teacher is told.
+6. **The steps, hints, other choices and listed mistakes** are held against the mathematics. If the marking takes the problem itself as the answer, the teacher is told.
 
-**Not read:** text with two readings (1/2x, √xy), units, i, rules such as f(2), sets, and boxes that ask in words. **Still not caught:** a wrong hint in words.
+**Not read:** text with two readings (1/2x, √xy, 3\frac{1}{2}), units, i, rules such as f(2), sets, and boxes that ask in words. **Still not caught:** a wrong hint in words.
 
-**Gates.** Tree `a05c789b5274`. Ledger 0, lint 0; the check is in no page. 22 of 23 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). One number or sign changed in the 122 new questions' keys: 1,333 wrong keys, none stayed checked. Full run: after the one on the fourteen.
+**After audit ten's first reading.** Wrong keys that came out "checked" were found in four ways and unfinished ones in two, and two right keys were refused. All eight points are mended and each has a test. This lane found two more: a long decimal passed for √2, and a right key of −1/2 could be refused.
+
+**Gates.** Tree `fecd6fb4924f`. Ledger 0; the check is in no page. One number or sign changed in the 119 new questions' keys: 1,281 wrong keys, none stayed checked. Planted faults, lint, build and the full run of all fifteen: going now.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
@@ -306,7 +310,7 @@ sha256:
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
 3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
-f8da5991f86c34f335883c786d5e92cdcce2c8beed28dad8511de7104e3f1b9e  LESSON-LINKS.patch
+a269d473a61e4dfde746f062de45a1ee049c3a156be021a763be42b9266c7693  LESSON-LINKS.patch
 17da6b165b816d9005d4908bbb4b6f3eb079fd4a36801367eafe62a246c53135  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 b67962bd49e93a98c5fe4ec2355d3089079b19f472b6ca4c89e3f4bf9d69c723  AUTHORING-CARDS.patch
@@ -319,7 +323,7 @@ dc3352d3ea77279710bf732529a3e59325bc4d0cb7f6afdeb87daf0ec0b1a4e1  ANSWER-CHECK-4
 c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5.patch
 8f3d38ba48b2ebcf04bbbde70f75d4efa15572fd412117f82469555117d05bcc  ANSWER-CHECK-6.patch
 e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
-eb87ea63ee36ecf89b1f420008c277a4f278228922f2688f6f6ec9c54d3b53d3  ANSWER-CHECK-8.patch
+73895623595f270c73bd5bb11f6c43249b0e3c483c7c958eb41d3a00a363f9d5  ANSWER-CHECK-8.patch
 ```
 
 **The build, compared by file size (783 files).**
