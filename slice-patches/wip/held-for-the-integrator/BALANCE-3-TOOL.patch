@@ -90,12 +90,12 @@ index 000000000..b755d1f34
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
-index 000000000..ad87f2229
+index 000000000..cb41d9591
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"87baba9353c03cfe","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"434bf1503d76fd43","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
@@ -541,7 +541,7 @@ index 000000000..f4b302695
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..257bba585
+index 000000000..7248697d3
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
 @@ -0,0 +1,293 @@
@@ -818,7 +818,7 @@ index 000000000..257bba585
 +            {moves.length ? moves.map((made, index) => `${index + 1}. ${moveText(made)}`).join('; ') : 'none yet.'}
 +          </p>
 +          <div className="bs-row">
-+            <button type="button" className="bs-submit" data-mm-enter-action="submit" data-balance-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
++            <button type="button" className="bs-submit" data-mm-enter-action="submit" data-balance-submit="" disabled={locked} onClick={check}><SubmitText>Check my work</SubmitText></button>
 +            <button type="button" data-balance-reset="" disabled={locked || (!pending && moves.length === 0)} onClick={startOver}>Start over</button>
 +          </div>
 +          <p className="bs-note" role="alert" data-balance-note="">{note}</p>
@@ -2262,10 +2262,10 @@ index 000000000..c3f5a6fb6
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..7c3274cff
+index 000000000..87ff0a126
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,149 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -2411,6 +2411,8 @@ index 000000000..7c3274cff
 +  // Pressing a pan is a mouse's way to press its button. It is drawn as part of the picture, and both do the same thing.
 +  assert.match(read('src/tools/balanceScale/BalanceScalePicture.jsx'), /<g className=\{`bs-pan[^>]*role="presentation" onClick=\{canPress \? \(\) => onPress\(name\)/);
 +  assert.match(component, /onPress=\{put\}[^]*onClick=\{\(\) => put\(side\)\}>Place on/);
++  // Where a press spends no try it says Check, as in every tool (studentToolWords.test.mjs reads it once the switch is on).
++  assert.match(component, /data-balance-submit="" disabled=\{locked\} onClick=\{check\}><SubmitText>Check my work<\/SubmitText>/);
 +  assert.match(component, /data-math-state=\{JSON\.stringify\(\[moves, half\]\)\}/);
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs

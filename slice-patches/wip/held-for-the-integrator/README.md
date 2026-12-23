@@ -16,9 +16,9 @@ Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run led
 | --- | --- | --- | --- | --- |
 | 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `0f8c666611d60a2952cec1b2f522268734c17660` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
 | 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `8c7099c48a6f6d547b1fd710628d61afe42974d9` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
-| 3 | `BALANCE-3-TOOL.patch` | `c8fb57acd29e9c991467e46af7f9a1ac734ff89f26c44a9452c50ee7148f3f38` | `b4417f6993fff76f40937a3e4c92b97e3f56a938` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
-| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `089c930068a34935a9d81ce2363d6f2d3c4cded4` | re-placed: the same seven added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `4a6bdefce3c33d9b233b7a364fd06f81eea4a982` | same bytes |
+| 3 | `BALANCE-3-TOOL.patch` | `e6178defa424967b0d7030595e84512197b4001907a474e0b00d12f5daa2b8de` | `efb0f266e16e07fca997e3c68d02d161a83539a6` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
+| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `51aa1ca4fe8e6c7849ed7387d773dcadb77cb27f` | re-placed: the same seven added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `ac2309979b0f8c9490aad0d50916309ca5d8c8cc` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -26,7 +26,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `b68805f3917149fe2f3566b1f330e93bad925ea5`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `ef8f207c74a634619dc957247bd5d83b88158230`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
@@ -51,6 +51,24 @@ Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections
 - The check is in the teacher's screens. The server would mark a Balance answer in an Exit Ticket stored some other way, such as by a script.
 - A pasted lesson whose section role the platform does not know, and whose title says nothing, becomes a real Classwork section for every tool, and may hold a Balance question as one.
 - A title is only a sign. One the rule does not read, such as "Friday check", passes, and the section runs as the classwork its role says it is.
+
+## The day the switch goes on
+
+Not faults now. The platform and tools suites were run with the switch on (23 December, main `5083a3cd6aac`): 22,518 platform tests with 18 red, and all 2,054 tools tests green; the plain checks and lint 0. One of the 18 was a fault and is fixed (a press that spends no try now says "Check my work"). **The other 17 are red by design, and the change that turns the switch on must answer each:**
+
+| Test file | What is red | What the change must do |
+| --- | --- | --- |
+| `balanceScaleSwitch.test.mjs` (5) | it holds the off state: off as shipped, registered nowhere, not assignable, a lesson's block not read, a submission held | rewrite it for a switch that ships on |
+| `switchLedger.test.mjs` | the switch table says "off" | change its row |
+| `toolDraftSyncContract.test.mjs` | `toolDraftSyncFindings.json` has no row for the tool | run `node tests/browser/toolDraftSyncSweep.mjs --write` and carry the file |
+| `enterContractSurvey.test.mjs` | the Enter survey has no row for it | run `node tests/browser/enterContractSurvey.mjs --write`, read what it finds, carry the file |
+| `serverGradingCoverageGate.test.mjs` (2) | the coverage page is stale; its reader of the registry cannot see a loader spread in behind a switch | run `node scripts/report-server-grading-coverage.mjs --write`; name the loader in `toolRegistry.js` directly |
+| `drawnQuestionKind.test.mjs`, `toolDraftPersistenceContract.test.mjs` | the same reader of the registry | the same direct loader |
+| `assignmentKeySplitCoverageGate.test.mjs` | no example question reaches its grader | add one to `EXAMPLES` |
+| `toolUndoDamagedRestore.test.mjs` | a pinned list of tools that keep an Undo history | add the tool |
+| `accessibilityCertificationContract.test.mjs` (2), `studentFocusNotObscured.test.mjs` | pinned counts of Lab tools and Work Views, 26 | 27, with the reason |
+
+It must also take EXIT-TICKET-TIMING-ENDS first, and the owner's yes for what students would see.
 
 ## With Gate Rider, in either order
 

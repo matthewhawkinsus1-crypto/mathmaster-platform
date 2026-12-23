@@ -97,9 +97,11 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Done:** `panIsItsButton` in `tests/browser/balanceScale.mjs`. Both pans, four boards (level, one pan changed, the same pan again, a different move): the whole tool, its words and its stored draft are the same by mouse and by key. "Next to the picture" is read this way: from the picture Tab meets only the controls beside it, and the two buttons follow each other; the choice of a move stands between, as it must be made first. Five broken versions each turn it red: the other side, nothing, sound turned on too, the amount changed too, the button renamed. It passed by itself. The check also loads its page once before it starts.
 
-**Patch 3, `c8fb57acd29e9c991467e46af7f9a1ac734ff89f26c44a9452c50ee7148f3f38`, is not for audit until the tool's whole browser check has run on it.** The last full run had eight page-load timeouts while four things ran at once on this machine, which was this lane's own doing. On `5083a3cd6aac` the whole stack is `4a6bdefce3c33d9b233b7a364fd06f81eea4a982`; ledger 0.
+**Then a real fault, found by running the platform suite with the switch on** (asked for by the lead, 20:44 UTC): `studentToolWords.test.mjs` says a tool's last button reads "Check" where a press spends no try, such as in the teacher's preview, and "Submit" with its cost where it spends one. This tool always said "Submit". It says "Check my work" now, and the test passes with the switch on. **The other 17 tests that go red with the switch on are red by design;** what the switch's own change must do for each is in the held folder's README.
 
-**Not counted either way:** keyboard sweep chromebook 3, switch on, went red with "page.reload: Timeout 8000ms" on five graph scenes in the same overload. It runs again.
+**Patch 3 is now `e6178defa424967b0d7030595e84512197b4001907a474e0b00d12f5daa2b8de`.** Not for audit until the tool's whole browser check has run on it; that check passed 11 of 11 on the bytes just before (all but this one button's words). On `5083a3cd6aac` the whole stack is `ac2309979b0f8c9490aad0d50916309ca5d8c8cc`; ledger 0.
+
+**Not counted either way:** keyboard sweeps chromebook 2 and 3, switch on, went red only with "page.reload: Timeout 8000ms", on three and five scenes that are not this tool's, in the same overload. In the first of them The Balance itself passed, mouseOnly 0. Both are being run again with nothing beside them.
 
 ## CI's browser checks (23 December 2026, being run)
 
