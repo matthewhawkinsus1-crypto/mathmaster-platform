@@ -2,7 +2,7 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## EV-1, teachers' screens count lessons, fourth cut on the new main (23 December 2026, 11:15 UTC)
+## EV-1, teachers' screens count lessons, fourth cut on the new main (23 December 2026, 11:06 UTC)
 
 **Covers:** branch `claude/lane-coordinator-reports-design` at `c8447978e`, applied from scratch on main `c9734b4b6bbe`, in this order. Every tree is the lane's.
 
