@@ -62,7 +62,7 @@ page, not a running game. Its full suite is the whole set's, below.
 `3c11bfcef`: 22,232 passed, 0 failed, 2 skipped; browser 716 of 716. It says the set also applies on main `870b3d781`. **Still not checked by anyone: a real
 Graph the Line round with the new view on.** Waiting: SV-2e; 2g is with the audit.
 
-**`SV-2g-full-screen-refused.patch`: GATED, lands after T-3; with audit eleven.** (The owner's yes to Q239.)
+**`SV-2g-full-screen-refused.patch`: GATED, lands after T-3. Audit eleven, 23 December: TAKE once its own full suite ends, nothing owed.** (The owner's yes to Q239.)
 sha256 `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4`, on the whole list below on main `3c11bfcef`, tree `372df11d` to `7b0bf399`. Main `870b3d781` does
 not touch its files.
 
@@ -73,7 +73,10 @@ not touch its files.
   Switch-off build identical with and without it, 783 files. Four planted faults caught.
 - Not checked: a real device policy (the refusal is simulated), a screen reader. No check covers the line that focuses the button on a click for Safari.
 
-**A Live Challenge round in the ordinary page (audit eleven's note): 2f does not cover it, and no patch is owed.** 2f hides the places only under the two full-screen games, which
+- For the next cut of these files, not owed: a check that a click goes through the words to the card under them; Escape could take the words away (after a mouse click they stay
+  until the student clicks elsewhere).
+
+**A Live Challenge round in the ordinary page (audit eleven's note): 2f does not cover it, and no patch is owed; audit eleven agrees.** 2f hides the places only under the two full-screen games, which
 cover them. In an ordinary round the places are on the screen, so Tab must reach them. Driven on the places lane's copy `cd2309bbf` at 1366x768: focus starts on the game's
 heading, its own buttons come first, and the places only after Tab has gone round the page. Leaving by a place loses an answer picked but not locked in, as today's "Back to Grades" does;
 Home, Grades and Assignments each show the way back in. Hiding the places during a round would be a design choice for the owner.
