@@ -2,6 +2,41 @@
 
 Newest first.
 
+## 2026-12-23, 11:48 UTC: every pair of the twenty-one, against main
+
+The lead, 11:40 UTC, in full: "Good find on ledger:switches for a pair in one pull request; it becomes a rule for every lane (whole stack against main, not only on the parent). Send LEDGER-REPAIR-PAIR-TOGETHER 38e5595f2b3b to audit two (session_01L3q7PNVcmD93AuaAVGWHfb); I have sent LEDGER-EXIT-TICKET-PAIR-TOGETHER 645afa01a87c to audit three. Check every other stacked pair among your 21 the same way and list the exit codes in your status file. REVIEW-ASKS-FIRST e34352b38b52 and the two alone re-cuts noted. Main is now 5e709c6d28ac: see my 11:36 note."
+
+- LEDGER-REPAIR-PAIR-TOGETHER went to audit two.
+- **Every two patches that change the same product file, both on `5e709c6d28ac`, checked against main.** Only the two known pairs fail, alone or with a third patch, and their joins mend them. No product or test file conflicts anywhere. "Records meet": both patches write in the same ledger file, so in one pull request every row of both has to be kept, in key order.
+
+| Together | Records meet | `ledger:switches` | `switchLedger.test.mjs` |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS + ASSIGNMENT-MENU-EDIT-QUESTIONS | yes | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET + REVIEW-FIRST-BOX-WORDS | yes | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET + REVIEW-ASKS-FIRST | yes | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS + REVIEW-ASKS-FIRST | yes | 0 | 0 |
+| REVIEW-TITLE-ONCE + EXIT-TICKET-TIMING-ENDS | yes | 0 | 0 |
+| REVIEW-TITLE-ONCE + EXIT-TICKET-TIMING-ENDS + EXIT-TICKET-BACK-UNTIMED | yes | 1 | 0 |
+| EXIT-TICKET-TIMING-ENDS + EXIT-TICKET-BACK-UNTIMED | no | 1 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + REPAIR-IMPORT-KEEPS-SECTION | no | 1 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + HELD-EDITOR-SHOWS-THE-QUESTION | yes | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + HELD-CLIPBOARD-REFUSED-IN-WORDS | yes | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + HELD-EDITOR-COUNTS-QUESTIONS | yes | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + HELD-EDITOR-NAMES-GRADE-EXPORT | yes | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION + REPAIR-IMPORT-KEEPS-SECTION + HELD-REPAIR-SAYS-WHAT-CHANGED | yes | 1 | 0 |
+| LIBRARY-FILTERS-SAID + HELD-LIBRARY-OPENS-ITS-LESSON | yes | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION + HELD-CLIPBOARD-REFUSED-IN-WORDS | yes | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION + HELD-EDITOR-COUNTS-QUESTIONS | yes | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION + HELD-EDITOR-NAMES-GRADE-EXPORT | yes | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS + HELD-REPAIR-SAYS-WHAT-CHANGED | yes | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS + HELD-REPAIR-CENTER-PLAIN-WORDS | yes | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS + HELD-EDITOR-COUNTS-QUESTIONS | yes | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS + HELD-EDITOR-NAMES-GRADE-EXPORT | yes | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED + HELD-REPAIR-CENTER-PLAIN-WORDS | yes | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS + HELD-EDITOR-NAMES-GRADE-EXPORT | yes | 0 | 0 |
+
+Pairs not listed share no product file.
+
 ## 2026-12-23, 11:43 UTC: main moved again, to `5e709c6d28ac`
 
 The lead, 11:36 UTC, in full: "to every lane. MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe: functionOperationsMath.mjs, its switch-ledger file, one note and one new tools test. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends (or now, if you are idle): re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green. Write this base change in your status file. No reply needed unless something does not apply."
