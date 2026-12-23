@@ -1,0 +1,21 @@
+{"replay":"A"}
+{"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
+{"script":"look.mjs","requests_by_host":{"127.0.0.1:5188":1516}}
+{"script":"look2.mjs","requests_by_host":{"127.0.0.1:5188":4878}}
+{"script":"look3.mjs","requests_by_host":{"127.0.0.1:5188":2662}}
+{"script":"look4.mjs","requests_by_host":{"127.0.0.1:5188":5247}}
+{"replay":"B"}
+{"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
+{"script":"rows-run.mjs","requests_by_host":{"127.0.0.1:5202":2248,"127.0.0.1:5188":1124}}
+{"script":"shots.mjs","requests_by_host":{"127.0.0.1:5201":1125}}
+{"script":"shots2.mjs","requests_by_host":{"127.0.0.1:5188":4872,"127.0.0.1:5203":7489}}
+{"replay":"C"}
+{"at":"2026-12-23T01:14:21.301Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:14:21.319Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:14:21.330Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:14:21.333Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:14:21.336Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T01:14:21.341Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"mark":"block proven; the app opens here"}
+{"script":"prove.mjs","requests_by_host":{"127.0.0.1:5188":1,"identitytoolkit.googleapis.com":1,"firestore.googleapis.com":1,"us-central1-none.cloudfunctions.net":1,"securetoken.googleapis.com":1,"firebasestorage.googleapis.com":1,"apis.google.com":1}}
+{"script":"shots4.mjs","requests_by_host":{"127.0.0.1:5203":10155,"127.0.0.1:5188":14649,"127.0.0.1:5204":7860}}
