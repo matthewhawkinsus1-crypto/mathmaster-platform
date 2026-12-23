@@ -3,8 +3,8 @@
 Audit eight's fault, "Found on main".
 
 - **Base:** `main` `c9734b4b6bbe`. Recut on 23 December; the code is what was audited.
-- **Patch:** `setup-edit-guard.patch`, sha256 `6ba77ae64d7b1f94cf1865cb044b4b4333a2783783d29cce4cb49e5dc04f3868`, resulting tree `e024e3a77cf9`
-- **Owner's yes needed:** the new words, listed on `docs/handoffs/lanes/grades-6-8-tools.md`. No switch.
+- **Patch:** `setup-edit-guard.patch`, sha256 `8fefaad047b9ad4812a1051c2e68396f5c12449996485fa7a50427f299b0a7bd`, resulting tree `490ac156e5aa`
+- **Owner's yes:** given to the words, Q280, 23 December. No switch.
 - **What it does, its limits and its reads:** `docs/plans/switch-ledger/notes/setup-edit-guard.md`, inside the patch
 
 **Reproduced on `5f52032a5c5c`.** The new walk, run on the unpatched code, stored a new calculator rule on a lesson a student had worked in, and the screen said nothing.
@@ -23,7 +23,7 @@ Audit eight's fault, "Found on main".
 - First load against `44403d0d1`: teacher's Home about +84 compressed bytes, within the baseline. The student's Home gains no code.
 - Lint has no errors, the build passes, and the switch ledger exits 0.
 
-**Audit eight: TAKE**, with the owner's yes on the words. It ran the real callable on the Firestore emulator with 301 records and found the moved student.
+**Audit eight: TAKE**. It ran the real callable on the Firestore emulator with 301 records and found the moved student.
 
 **For the owner:** a teacher of none of a lesson's classes can no longer add their own class to it here.
 

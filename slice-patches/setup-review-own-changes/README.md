@@ -1,7 +1,7 @@
 # Review / Edit Setup: Save is held only by what this review changes
 
-- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `e024e3a77cf9`). Recut on 23 December; the code is what was audited.
-- **Patch:** `setup-review-own-changes.patch`, sha256 `7c7e1d5aa777ee4f8e9b7e4dc88855c406d9c11593e60086e203870c4d3630d8`, resulting tree `a94290de4357`
+- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `490ac156e5aa`). Recut on 23 December; the code is what was audited.
+- **Patch:** `setup-review-own-changes.patch`, sha256 `1ac10b730c8a03bc8cfd9003e6992a72871962d0ce7fc5ca879c11e44c9b9e0a`, resulting tree `4e1b70564488`
 - **Owner's yes needed:** none. No new words, no switch.
 - **What it does, rule by rule, and its limit:** `docs/plans/switch-ledger/notes/setup-review-own-changes.md`, inside the patch
 

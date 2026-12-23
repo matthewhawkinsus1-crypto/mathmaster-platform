@@ -1,7 +1,7 @@
 # Delete: a lesson a moved student has worked in cannot be deleted
 
-- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `e024e3a77cf9`). It does not need `setup-review-own-changes`; all six teacher patches merge cleanly together.
-- **Patch:** `delete-sees-moved-students.patch`, sha256 `864d3cd1c607436cac8b49ea62e46cb3bcf1721d9e62107b0fb1f5f38a49e57d`, resulting tree `84565311821c`
+- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `490ac156e5aa`). It does not need `setup-review-own-changes`; all six teacher patches merge cleanly together.
+- **Patch:** `delete-sees-moved-students.patch`, sha256 `6988757d9ab47715a891f290530574b0670d7579eda2683937503924f3034603`, resulting tree `d2c09f252dc9`
 - **Owner's yes needed:** none. No new words, no switch.
 - **What it does and its reads:** `docs/plans/switch-ledger/notes/delete-sees-moved-students.md`, inside the patch
 

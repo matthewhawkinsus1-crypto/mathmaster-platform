@@ -1,4 +1,4 @@
-From 63cad6c12a1f7a1bdb4e7d5d55c79a42dec8f4c1 Mon Sep 17 00:00:00 2001
+From fde180ed03d8ddaf7212c21c97f16e9ec7eab6c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:18:35 +0000
 Subject: [PATCH] Emptying a class's TEAMS section asks before it unlinks the
@@ -18,13 +18,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 
 diff --git a/docs/plans/switch-ledger/notes/teams-unlink-asks.md b/docs/plans/switch-ledger/notes/teams-unlink-asks.md
 new file mode 100644
-index 000000000..d3238104b
+index 000000000..0d8ac82d3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teams-unlink-asks.md
 @@ -0,0 +1,20 @@
 +# Emptying a class's TEAMS section asks before it unlinks (review of a new teacher's first hour, finding 58)
 +
-+**Three hunks, box a. WAITS FOR THE OWNER'S YES on the words.** No switch: Grade Export and the new view's TEAMS tabs share this card.
++**Three hunks, box a. Owner's yes to the words: Q280, 23 December.** No switch: Grade Export and the new view's TEAMS tabs share this card.
 +
 +**Before.** Emptying the box and pressing "Save sections" unlinked the class at once, and its grades stopped going to TEAMS. With nothing linked, it said "Unlinked from TEAMS" though nothing had been.
 +
@@ -44,14 +44,14 @@ index 000000000..d3238104b
 +**Tests.** `tests/platform/teamsUnlinkAsks.test.mjs`; T1 in `tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
 new file mode 100644
-index 000000000..7858e19f0
+index 000000000..228725372
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
-+{"key":"a30d719188116c44","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
-+{"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
++{"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
 +]
 diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
 index c68fb9a6a..b954a6256 100644

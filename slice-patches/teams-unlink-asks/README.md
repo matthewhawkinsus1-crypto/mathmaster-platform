@@ -1,8 +1,8 @@
 # Finding 58: emptying the TEAMS section asks before it unlinks the class
 
 - **Base:** `main` `c9734b4b6bbe`. Recut on 23 December; the code is what was audited.
-- **Patch:** `teams-unlink-asks.patch`, sha256 `0daeda6940ca0b20be7637aaf53ae31abb4ae57ffd56c7686acbfbf655e80474`, resulting tree `efe6f64a676f`
-- **Owner's yes needed:** the new words, listed on `docs/handoffs/lanes/grades-6-8-tools.md`. No switch.
+- **Patch:** `teams-unlink-asks.patch`, sha256 `a544b12c035620b0aa4600f485cc5ebc2ba87f4b40c063591caab997f751d37a`, resulting tree `8aace1e098c4`
+- **Owner's yes:** given to the words, Q280, 23 December. No switch.
 
 **Before.** Emptying a class's TEAMS section and saving unlinked the class without a word. I did not drive this on `main` separately: planted fault A puts the old behaviour back, and the walk then shows the class unlinked with no question.
 
@@ -12,6 +12,6 @@
 
 **Full test run:** on the earlier base, 22,127 tests, 22,125 passed, 0 failed, 2 skipped. On this one: running.
 
-**Audit nine: TAKE**, with the owner's yes on the words.
+**Audit nine: TAKE**.
 
 **Landing.** With #926, one ledger record stops the merge: keep both sides. If this patch is cut again, the comment in `teamsUnlinkAsks.test.mjs` should name `teamsRemovalJourneys.mjs`.

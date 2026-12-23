@@ -28,7 +28,7 @@ Separate patches, all on `main` `c9734b4b6bbe`. The first three can go in any or
 | Audit eight | "Save Setup" is held only by what this review changes, so an Honors lesson without depth can have its due date moved | `slice-patches/setup-review-own-changes/` |
 | Integrator | A lesson a moved student has worked in cannot be deleted | `slice-patches/delete-sees-moved-students/` |
 
-**New words for the owner to approve.** 56 and the last two add none.
+**New words. The owner said yes to all of them: Q280, 23 December.** 56 and the last two add none.
 
 - 57, title: "Submit Digital SAT Math for Parker Adler?" (the test's and the student's own names)
 - 57, text: "This ends the test now, and you cannot undo it." "Answered so far: 0 of 10. A question with no answer earns no credit."
