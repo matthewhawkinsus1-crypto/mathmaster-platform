@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
+| LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
 | DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
 | Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. One verdict waits: WORKSHEET-3 |
 | REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
@@ -98,6 +100,33 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## COMBINED-NINETEEN and ONE-SUBMIT, the next re-cuts: read right, the verdict held
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `2229a0ea2`, `slice-patches/`.
+
+| Patch | sha256 | On `0d0883f236ff` | On `dc8f618d28a3`, newest |
+| --- | --- | --- | --- |
+| ONE-SUBMIT-IN-WORK-VIEW | `f74d7552c546733dc8b18d30c490ed98bdcba371a108393eaaffc7e9fab4ad6d` | `ee0d38044616` | `548960705a23` |
+| COMBINED-NINETEEN | `d2a546340d01cede533ccb49b0049abf1ca28f99d659bc4511d834431d4b28b6` | `a2f3eca139df` | `0d86e7837b3f` |
+
+Every tree the lane named is mine too. Everything below ran on the newest main, in CI's fonts with the math fonts loaded, in the sealed browser.
+
+- **What changed since the cuts I confirmed:** one style rule, which makes the tool's own unseen Submit one pixel; one new check on every tool; and a sentence in the note. Nothing else, line for line. The other ten single patches I hold are the same bytes.
+- **Stage 4, the CI job that was red, passes:** 26 tools each at chromebook, laptop and tablet-portrait, and at chromebook with ONE-SUBMIT alone.
+- **I took the one-pixel rule out.** Stage 4 goes red at chromebook on exactly four tools: the function builder, step algebra, the interval number line and the mapping diagram, each "1 controls are clipped: Submit". The lane's new check goes red too, on those four and on systems of inequalities.
+- **A screen reader is given exactly one Submit** in Work View, on all 32 kinds of question in the lane's check, at 1366 by 633. I read it from the browser's own accessibility tree.
+- **A keyboard reaches exactly one Submit,** the one in the side list, on the 18 kinds where Submit is ready as the question opens. On the other 14 it is switched off until there is an answer, so Tab passes over it, and no hidden one is reached either.
+- **Pressed there, it submits:** `oneSubmitInWorkView`, 178 checks, all pass. The fifteen other cases of that driver, 72 checks, all pass.
+- **Also run on COMBINED-NINETEEN:** `tests/tools` and the 16 plain checks, all 0; ledger 0; 521 nearby platform tests, 0 fail; first load 0 bytes. On ONE-SUBMIT alone: ledger 0, 74 tests, 0 fail.
+
+**Not run by me:** the whole platform suite (the lane's, on `0d0883f236ff`: 22,288 of 22,290, 0 fail) and CI's other browser jobs. Two earlier cuts were caught by those jobs and not by me, so I say no more than "read right" until they are in. The owner's questions are the same as before.
+
+## LETTER-ALONE and the checker on the new main, whose marking changed
+
+- **LETTER-ALONE-FINISHES** `cebaa97c8c26…` and its words `8ca1e400c053…`: tree `0416edcde57a`, ledger 0, `tests/tools` and the 16 plain checks all 0, 2,039 platform tests about algebra, solving and marking, 0 fail.
+- **WHOLE-BANK-CHECKER** `d3d76b7b7b8c…` on the two SECURE-TEST patches: tree `9444bc20d2a4`, ledger 0, its 54 tests pass, and the checker finds the same 148 known faults and nothing new.
+- Not run there: the whole platform suite and the browser jobs. Neither verdict changes.
 
 ## DEMO-ONE-PLACE: TAKE. And two more overlaps in the demo, older than it
 
