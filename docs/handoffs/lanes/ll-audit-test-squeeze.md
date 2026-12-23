@@ -11,7 +11,7 @@
 
 ## Patch 2 today: when the open tool hides the question
 
-"Hidden" means the student cannot read the whole task, use the answer box or press Next until they close the tool. "Beside" means everything can be reached, by scrolling if needed.
+"Hidden" means the student cannot read the whole task, use the answer box or press Next until they close the tool. "Beside" means the tool does not cover the question. In both Tests everything can then be reached, by scrolling if needed.
 
 | Device | Text | Practice test: calculator or sheet | Teacher's own Test: calculator | Ordinary assignment: reference sheet |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@
 
 - **Today, without the patch,** a Test hides the question only on the phone. Everywhere else the student can reach the task, the four data points, the answer box and Next with the tool open.
 - **Today's price is a thin question:** 2.5 words a line beside the calculator on the upright tablet, about one word at 200% text.
+- **On the ordinary assignment, "beside" is not always enough at large text.** At 1366 with 200% text, and at 1024 and 125% zoom with 150%, the task, the table and Submit can be reached but the answer box stays under the page's own button bar. It is the same with and without the patch, and at 1366 also with the sheet closed ([picture](ll-audit-test-squeeze/shots/06-assignment-buttons-over-answer.jpg)). I scrolled by script and did not try "Hide task".
 - **The clock** is in sight in every Test case, before and after.
 - **Both tools at 1366:** at 100% text both stay open, as today. At 150% and 200% the second closes the first, and the question goes from 348 to 707 pixels wide. This is the clear gain.
 - **The assignment's own calculator** floats, and is the same before and after in all 21 cases.
@@ -63,7 +64,7 @@ On the lane's own base `5f52032a5c5c` I get its two trees exactly. These orders 
 ## What I ran
 
 - **The shared rig,** proved sealed before any app page opened. No app page tried an outside address.
-- **Cases:** 420 screens, half on main and half with both patches: 7 window sizes, 3 text sizes, 3 places.
+- **Cases:** 420 screens, half on main and half with both patches: 7 window sizes, 3 text sizes, 3 places. Then 42 more on the assignment, scrolling each part into sight.
 - **Tests:** the 119 test files nearest the change, on both patches: 1,381 run, 1,380 passed. The one failure needed the full git history, which my copy lacked. With the history it passes, on main and with the patches.
 
 ## Not run
@@ -80,4 +81,5 @@ The scripts are in `ll-audit-test-squeeze/rig/`.
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Ordinary assignment, upright tablet or 175% zoom, press References | The sheet covers half of the task, the table and the answer box | yes | student | `src/App.css:1091` at 768 upright; the rule at 781 not found | made-up lesson with a table |
+| Ordinary assignment, 1366 wide, browser text at 200%, scroll to the answer box | The button bar at the bottom covers the answer box | yes | student | the bar is `mathmaster-desktop-action-bar`; line not looked for | the same |
 | The same sheet | "Close" runs over the edge of its button | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | the same |
