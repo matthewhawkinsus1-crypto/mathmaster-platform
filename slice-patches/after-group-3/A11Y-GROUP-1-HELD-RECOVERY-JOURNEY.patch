@@ -1,0 +1,54 @@
+From 280888ab39884da85f9b433a6d3c55c8528ef367 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:18:06 +0000
+Subject: [PATCH] Held Recovery journey: the DOL column is counted with the
+ student's name as a row header
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
+---
+ tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+index 31e20562b69d376c6691c819de3e3fccb54e80f1..4ba669a3f3182f7694e085896c5022cb77aee10e 100644
+--- a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+@@ -415,7 +415,7 @@ const journeys = {
+     await studentRow(page, HELD_STUDENT_ID).waitFor({ timeout: 20000 * SLOW_FACTOR });
+     const heldMark = studentRow(page, HELD_STUDENT_ID).locator('[data-held-recovery-section="dol"]');
+     expect(where, await heldMark.count() === 1, 'Imani\'s DOL is marked Held in the gradebook');
+-    const heldCell = squash(await studentRow(page, HELD_STUDENT_ID).locator('td').nth(5).innerText());
++    const heldCell = squash(await studentRow(page, HELD_STUDENT_ID).locator('td, th').nth(5).innerText());
+     expect(where, /^30%\s*Held$/.test(heldCell), `the DOL column keeps the original 30% while held — never a Recovery score (${heldCell})`);
+     await studentRow(page, SUBMITTING_STUDENT_ID).waitFor({ timeout: 20000 * SLOW_FACTOR });
+     expect(where, await studentRow(page, SUBMITTING_STUDENT_ID).locator('[data-held-recovery-section]').count() === 0, 'a Recovery still in progress is not');
+@@ -461,7 +461,7 @@ const journeys = {
+     await row.waitFor({ timeout: 20000 * SLOW_FACTOR });
+     expect(where, await row.locator('[data-held-recovery-section]').count() === 0, 'the Held mark is gone');
+     expect(where, await row.locator('[data-recovered-section="dol"]').count() === 1, 'and the ordinary Recovery mark is there');
+-    const dolCell = squash(await row.locator('td').nth(5).innerText());
++    const dolCell = squash(await row.locator('td, th').nth(5).innerText());
+     expect(where, dolCell.startsWith('90%'), `the DOL column shows the recorded 90% (${dolCell})`);
+ 
+     const db = await harnessDb(page);
+@@ -570,7 +570,7 @@ const journeys = {
+     await openTeacherGradebook(page, RECOVERY_SHARED_ASSIGNMENT_ID);
+     const row = studentRow(page, LEGACY_STUDENT_ID);
+     await row.waitFor({ timeout: 20000 * SLOW_FACTOR });
+-    const cellBefore = squash(await row.locator('td').nth(5).innerText());
++    const cellBefore = squash(await row.locator('td, th').nth(5).innerText());
+     expect(where, cellBefore.startsWith('70%'), `the DOL column shows what the old rule recorded (${cellBefore})`);
+     const audit = await openStudentDetail(page, LEGACY_STUDENT_ID);
+     const notice = squash(await audit.locator('[data-recovery-legacy-notice="dol"]').innerText());
+@@ -597,7 +597,7 @@ const journeys = {
+     await shot(page, 't3-legacy-corrected');
+     await page.getByRole('button', { name: 'Back to class list' }).click();
+     await studentRow(page, LEGACY_STUDENT_ID).waitFor({ timeout: 20000 * SLOW_FACTOR });
+-    const cellAfter = squash(await studentRow(page, LEGACY_STUDENT_ID).locator('td').nth(5).innerText());
++    const cellAfter = squash(await studentRow(page, LEGACY_STUDENT_ID).locator('td, th').nth(5).innerText());
+     expect(where, cellAfter.startsWith('90%'), `the DOL column shows the corrected 90% (${cellAfter})`);
+     const db = await harnessDb(page);
+     const after = recoveryRecord(db, LEGACY_STUDENT_ID, RECOVERY_SHARED_ASSIGNMENT_ID);
+-- 
+2.43.0
+

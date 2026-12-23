@@ -24,7 +24,7 @@ With the redraw cured, TEAMS and today's Grade Export could still open on the cl
 | Ledger, lint, `audit:theme-colors`, build and budget, on `14ba2d47c` and merged with main `5f52032a5` (tree `0c52ad0ed09ae445c1dd9b4c0269e05941813512`) | exit 0 |
 | First load, as written, for the fix alone | sign-in 0, a student's Home +14, a teacher's Home +114 |
 | First load of groups 1, 2, 3 and the fix, measured on one tree against main `32a5b9bb4` | as written: sign-in +1,520, a student's Home +3,983, a teacher's Home +4,824; as downloaded: +398, +1,426, +1,749 |
-| Full `npm run -s test:platform`, on both trees | running |
+| Full `npm run -s test:platform` | on main `5f52032a5` with #928 and the fix: 22,123 pass, 0 fail, 2 skipped; on the fix alone: running |
 
 **First load, held as written (the owner's yes, Q256).** All on one tree, against main `32a5b9bb4`:
 
@@ -50,6 +50,18 @@ The three groups are the same bytes as written as when the owner accepted them (
 | Every screen of both views, a class chosen while it opens (by hand, 30 screens, 20 of them caught opening) | none stuck, no endless redraw |
 | A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | each lands where it should |
 | The other teacher journeys, and the full suite | running. `innerScreenBackJourneys` failed here on three fonts the test server would not serve from a linked `node_modules`; served, it passes 162 of 162 |
+
+## 2a. `A11Y-GROUP-1-HELD-RECOVERY-JOURNEY.patch`: #928 needs this with the fix, or CI fails
+
+sha256 `edf04e354ca51e5d4ab289419f9b7ea0f382e2f9a876edece43c09809792bf95`, 3,738 bytes. A test only: no product code. It goes on after 1 (tree `31d9ddd3e21a5997d27c1a1a7177ddd35ac92688`), after 2 (tree `5b1f6b4fe1fdc7e0377cd35d0aeb772fb5775d9b`), or on main.
+
+Group 1 made the student's name in the gradebook a row header. `recoveryHoldJourneys.mjs`, which CI runs, finds the DOL column by counting the other cells, so it read one column too far (audit nine). The four places now count both kinds of cell. They read the same column as before.
+
+| Check | Result |
+| --- | --- |
+| The whole journey, on the join | 450 checks pass, no findings |
+| T1 and T3 on main `06dfdc163`, which has no row header | 51 checks pass |
+| DOL column drawn from another section, on purpose | all four checks fail |
 
 ## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page of the new view
 
