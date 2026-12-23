@@ -43,21 +43,16 @@
  *     Space item. A Warm-Up Plane Space question with fixed numbers is not
  *     dealt again: a Recovery of that Warm-Up either leaves it out or deals
  *     the bound family's question, which is not Plane Space;
- *   - the refusal is the tool's own declared capability
- *     (toolCapabilities.js, supportsAssessmentMode: false). When the words
- *     are reworked for graded use, that one line is what changes.
- *
- * Nothing here needs an answer key, because the item has none: the server
- * works the verdict out from what the student builds or the moves they make.
- *
- * Pure: no React, no Firestore.
+ *   - the refusal is one constant, PLANE_SPACE_FIT_FOR_GRADED_CHECKS
+ *     (planeSpaceMath.mjs), which a test holds equal to the tool's declared
+ *     capability (toolCapabilities.js, supportsAssessmentMode: false). When
+ *     the words are reworked for graded use, those two change together.
  */
 import { PLANE_SPACE_TOOL, isPlaneSpaceItem } from '../../../functions/shared/learningDesignSwitches.mjs';
-import { planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
+import { PLANE_SPACE_FIT_FOR_GRADED_CHECKS, planeSpaceQuestionProblems } from '../../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
 import { ACTIVITY_POLICIES, getEffectiveActivityPolicy, isActivityRole } from '../../../functions/shared/activityPolicies.mjs';
 import { resolveQuestionActivityRole } from '../policies/activityPolicies.js';
-import { getToolCapabilities } from '../../tools/toolCapabilities.js';
 import { RECOVERY_SECTIONS } from '../../../functions/shared/recoveryPolicy.mjs';
 import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
 import { assessRecoverySlot } from '../../../functions/shared/sectionRecoveryReadiness.mjs';
@@ -71,8 +66,14 @@ const GIVEN_WORDS = 'Warm-Up, Classwork and Practice';
 const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
 const sectionWords = (role) => SECTION_WORDS[role] || `a ${ACTIVITY_POLICIES[role]?.name || role}`;
 
-/** Is the tool declared fit for a graded check with one try? (toolCapabilities.js) */
-export const planeSpaceFitForGradedChecks = () => getToolCapabilities(PLANE_SPACE_TOOL).supportsAssessmentMode === true;
+/**
+ * Is the tool fit for a graded check with one try? One constant says so
+ * (planeSpaceMath.mjs), and a test holds the tool's declared capability
+ * (toolCapabilities.js, supportsAssessmentMode) equal to it. That file is not
+ * imported here: it registers tools as it loads, so importing it would put it
+ * in the built app of a switch-off build.
+ */
+export const planeSpaceFitForGradedChecks = () => PLANE_SPACE_FIT_FOR_GRADED_CHECKS === true;
 
 /** Could a Section Recovery deal this Plane Space item again? Read as Recovery reads it (sectionRecoveryReadiness.mjs). */
 export const planeSpaceComesBackInRecovery = (question = {}, { assignment = {}, role = '' } = {}) => {

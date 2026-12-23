@@ -270,12 +270,17 @@ test('Section Recovery counts as one try: a Warm-Up Plane Space item that a Reco
   assert.ok(model.errors.some((error) => error.startsWith('Question 1 is a Plane Space item that can come back in Section Recovery')), model.errors.join(' | '));
 });
 
-test('the refusal is the tool\'s own declared capability, and something reads it', async () => {
+test('the refusal is one constant that Pre-Flight reads, held equal to the tool\'s declared capability', async () => {
   const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
   const { planeSpaceFitForGradedChecks } = await import('../../src/platform/preflight/planeSpacePreflight.js');
-  assert.equal(getToolCapabilities('planeSpace').supportsAssessmentMode, false);
+  const { PLANE_SPACE_FIT_FOR_GRADED_CHECKS } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
+  assert.equal(PLANE_SPACE_FIT_FOR_GRADED_CHECKS, false);
+  assert.equal(getToolCapabilities('planeSpace').supportsAssessmentMode, PLANE_SPACE_FIT_FOR_GRADED_CHECKS, 'the declared capability and the constant change together');
   assert.equal(planeSpaceFitForGradedChecks(), false);
-  assert.match(readFileSync(new URL('../../src/platform/preflight/planeSpacePreflight.js', import.meta.url), 'utf8'), /getToolCapabilities\(PLANE_SPACE_TOOL\)\.supportsAssessmentMode === true/);
+  const source = readFileSync(new URL('../../src/platform/preflight/planeSpacePreflight.js', import.meta.url), 'utf8');
+  assert.match(source, /planeSpaceFitForGradedChecks = \(\) => PLANE_SPACE_FIT_FOR_GRADED_CHECKS === true/);
+  // Pre-Flight is in the built app whatever the switch is, so it must not import a file that registers tools as it loads.
+  assert.doesNotMatch(source, /^import [^\n]*toolCapabilities/m);
 });
 
 test('Pre-Flight blocks an item no student could do, in the item\'s own terms', () => {

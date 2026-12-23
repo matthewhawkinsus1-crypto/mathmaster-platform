@@ -87,6 +87,15 @@ test('Pre-Flight refuses a system with no known route, and tells the teacher wha
   assert.deepEqual(planeSpaceQuestionErrors(turn(TOO_LONG), { questionNumber: 4 }), ['Question 4: planeSpace system could not be finished in 40 moves by any route the tool knows. Use a system with smaller numbers.']);
 });
 
+test('Pre-Flight refuses a system that opens with a letter already alone: that part would be marked right for nothing', () => {
+  // x = 1 is given. The other two still need work, so the system is not solved.
+  const given = [[1, 0, 0, 1], [3, -2, 2, -3], [1, 4, 3, 6]];
+  assert.deepEqual(planeSpaceQuestionErrors(turn(given), { questionNumber: 2 }), ['Question 2: planeSpace system must not start with a letter already alone in an equation (such as x = 4): that part of the answer would be given away. Use a system where every equation has at least two letters.']);
+  // One letter with a number in front (2x = 2) is not yet alone, and is allowed.
+  assert.deepEqual(planeSpaceQuestionErrors(turn([[2, 0, 0, 2], [3, -2, 2, -3], [1, 4, 3, 6]])), []);
+  assert.deepEqual(planeSpaceQuestionErrors(turn(LESSON)), []);
+});
+
 test('an already solved system needs no moves, and something that is not a system has no route', () => {
   assert.deepEqual(findTurnRoute([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, -1]]), []);
   assert.equal(findTurnRoute([[1, 0, 0, 1]]), null);
