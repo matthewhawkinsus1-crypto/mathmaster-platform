@@ -4,6 +4,15 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The shared rig's REACHED alarm, second cut, 2026-12-23, 21:30 UTC: TAKE
+
+Read: `alarm-NOT-IN-USE.patch`, sha256 `018e552042413dd0f2e5f02700d82204f57cde7bfe171e1148ce76a565df4524`, at `53bfe70de`. `block.mjs`, `ci-node/node` and `alarm.sh` are byte for byte the first cut with my change; only the proofs grew. So the attacks and the `teams-family-emails` pass in the entry below hold for it.
+
+- **I wrote the change in `block.mjs`, so mine is not a fresh pair of eyes on it.** The runner lane read it critically and found nothing that makes it quiet.
+- **Its proofs:** 27 of 27 here. I took parts of the change out one at a time: the mark not taken off, 10 red; the driver's own fetch not heard, 3; not primed, 1; the `route.fetch` half only, 1. Marking a handed-on real answer as a stand-in stays green, because the fetch itself already rings.
+- **The two things the lane knew from reading only, tried here:** a persistent context rings falsely on a first stand-in, and rings and blocks as it should otherwise. An address that goes local, outside and back to local inside one driver fetch is quiet in the alarm; in a rig run the Node guard refuses and logs it. No test or script in the repository opens a persistent context.
+- **Still open, older than this patch:** the shared worker and the driver's own websocket, below. **Not run:** Firefox, Safari, CI jobs other than `teams-family-emails`.
+
 ### The student screens lane's 28 browser jobs that rest on `7ce89961f5ce`, 2026-12-23, 21:30 UTC: they may stand
 
 The lane kept 28 finished jobs (tree `cc74c092faba`, all exit 0, as it reports) when main moved to `5083a3cd6aac`. **None of them loads a file that move changed.** I followed every import, lazy ones too, from each job's drivers through the test page it opens into the app, 32 drivers and scripts in all. As a control the same search does find the changed files from three jobs that open the whole app. The one changed server file, `classModel.mjs`, does something new only for a flag the teacher screens set. The other 54 jobs run on `5083a3cd6aac`, tree `31a7c19c3bce`, confirmed.
