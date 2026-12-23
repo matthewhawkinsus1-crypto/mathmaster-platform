@@ -10,6 +10,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
+| Design page: the parent login, last tip (`04c9f062fe17`) | **CONFIRMED but for the limits**: the count does not see what a graph loses, and that reaches the 95% line |
 | Design page: the parent login, with the count as a file (`672fd2b43945`) | **CONFIRMED but for the count's one blind spot**: 8 questions called whole are not |
 | The same page (`92f7517cf9d8`) | CONFIRMED, with three small corrections; I missed the blind spot above |
 | Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
@@ -40,6 +41,40 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE PARENT LOGIN DESIGN, tip `04c9f062fe17`: CONFIRMED but for the limits, and two sentences that lean on them
+
+**Covers:** `claude/lane-parent-access-design` at `04c9f062fe17cf19454c7e6651627c20a8d3af2d`, the change from `672fd2b43945`, read against main `870b3d781`. No product patch, so no tree to rebuild. sha256: the page `c1c943108aee…`, the count file `ce7e6b08894b…`, the list `f81c53e5f232…`.
+
+**Confirmed:**
+
+- **The count.** Run by me on a clean checkout: 754 whole, 816 with parts missing, 159 that cannot be done. My list, question by question, is the same file byte for byte as the lane's. A second made-up viewer gives the same totals. The checkout is clean afterwards.
+- **The 10 that moved: all rightly out of "whole".** Two matrix questions (`l3m-cw-1`, `l3m-cw-2`) say "each named element" and name none. Of the 8 function graphs, one asks nothing at all (the gym fee), four say "describe completely" without a list, and three say "find the intercepts and zeros" but also ask how the function behaves. So "never say what the student must find" is too strong for those three; "do not say everything they ask" is right for all 8.
+- **The safe list hides no other loss that I could find.** For every whole question I listed the text left off the sheet. The two likely hiding places, systems of equations and matrix equations, are fine: each system is in the prompt or on a "Given" line.
+- **The three wording corrections** are in.
+- **The safeguard's four points** are in: the provider account's id is kept; the account goes only if nobody else uses the address and it has no role and no password; the reason is right for a password and for Google; the answer is never shown or logged for a district.
+
+**What is left: the count cannot see what a graph loses, and that reaches the 95% line.**
+
+The printed graph draws no dots at the ends of a line, no names on the axes, and no names beside points or lines. I read this in `graphVisual` in `src/platform/resources/assignmentWorksheetVisuals.js`; I printed no page. Using the worksheet lane's rules on the new count:
+
+| Among the questions | Lose part of the graph itself | Lose only the place to draw one |
+| --- | --- | --- |
+| The 754 called whole | 19 | 167 |
+| The 1,663 that "words or a simple table" would make whole | **53** | not counted here: a parent only looks |
+
+The worksheet lane's 189 was taken from the old 772. On the new 754 it is 186, plus up to 2 with a wrong grid, which I did not repeat.
+
+- **The margin is 20 questions, and 53 are in doubt.** If all 53 fail, words and tables alone reach 1,610, or **93.1%, under the line**. Not all will fail: some prompts say in words what the graph leaves out. But others turn on it, such as "Its left end is an open circle", or two lines called Plan A and Plan B.
+- **So "44% whole is a floor. The true share is higher" is not safe to say.** The labels push the true share up, and the graphs push it down.
+
+**Three changes to `docs/plans/2026-12-22-parent-access-design.md`:**
+
+1. **In the limits, beside line 497, add:** "The count reads words and choices only. It does not see what a graph loses. The worksheet lane looked at real printed pages and found graphs with no end dots, axis names or line names, and questions with no grid or number line to draw on: 189 of the 772 first called whole."
+2. **Line 444:** replace "So 44% whole is a floor. The true share is higher, but the worksheet" with "So 44% is not exact. Missing labels make it look too low, and missing parts of graphs make it look too high. Either way, the worksheet".
+3. **Line 445, and PA17 on line 265:** say that 53 of the 1,663 also need their graphs completed, so words and tables alone may not reach 95%. In PA17, "some pictures may be needed" becomes "the graphs must be completed too", and "as few as 44%" becomes "about 44%". Slice L4 should include it.
+
+PA17's condition itself is sound: the count is repeated, and the work stops for the owner under 95%. The repeat must also check the graphs, or it could pass while the dots are missing.
 
 ## TWO RE-CUTS CONFIRMED: REVIEW-ASKS-FIRST and OLDER-LESSON-WORDS
 
