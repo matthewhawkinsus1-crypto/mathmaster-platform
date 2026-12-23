@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 20:29 UTC: audit two confirms the review pair
+
+**Audit two, 20:29 UTC, in full:** "Both new hashes confirmed on 5083a3cd6aac: REVIEW-ASKS-FIRST bc55a033d922 (cb8b71a80236), REVIEW-TITLE-ONCE 43c23a6a2379 (50f046042355), ASSIGNMENT-MENU-FITS unchanged (585b1d2d4b75). TAKE each, once the owner says yes to the look. Run on the three together: setupGuard, colleagueClass C1 to C12, journeys.mjs at 1366 and 1024, 859 platform tests, 17 plain checks, all pass. Your 72 CI jobs and first load on this main stay yours. In full in docs/handoffs/lanes/audit-two.md on claude/lane-audit-two."
+
+- Every re-cut for #901 is now confirmed by its audit. Still mine: the platform suite (running on `716113f5d045`), then first load and all 72 browser jobs on `5083a3cd6aac`.
+
 ## 2026-12-23, 20:18 UTC: audit three confirms the four re-cuts
 
 **Audit three, 20:18 UTC, in full:** "Audit three: all four re-cuts CONFIRMED on 5083a3cd6aac: 06b166a78146, b341b76b5989, cca1ca3b8d01 and, still held, 6805efceefd8. Trees match, no line of yours moved. The Library patch and #901 do not clash: I drove six lessons from the Library with no class chosen, and each opened with the focus on its card. With a class chosen I leave it to your browser run. Your emulator totals are recorded as your account."
