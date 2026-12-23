@@ -1,6 +1,6 @@
-From b3ae7b6bfca0b7b1cbe447ceb9d0f7245021c1ff Mon Sep 17 00:00:00 2001
+From ba353c89b952d0279343b873b5c5e0297b94c5fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:44:36 +0000
+Date: Wed, 23 Dec 2026 13:41:30 +0000
 Subject: [PATCH 1/2] Submit stays on once an answer is finished
 
 On a personalized question the first saved draft made the engine take the same
@@ -11,12 +11,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |   5 +
  .../switch-ledger/notes/submit-stays-ready.md |  11 ++
- src/QuestionEngine.jsx                        |  24 +++-
+ src/QuestionEngine.jsx                        |  24 ++-
  .../teacherWorkflow/submitStaysReady.html     |   3 +
- .../submitStaysReadyJourneys.mjs              | 131 ++++++++++++++++++
- .../teacherWorkflow/submitStaysReadyMain.jsx  |  55 ++++++++
+ .../submitStaysReadyJourneys.mjs              | 157 ++++++++++++++++++
+ .../teacherWorkflow/submitStaysReadyMain.jsx  |  67 ++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
- 7 files changed, 230 insertions(+), 1 deletion(-)
+ 7 files changed, 268 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/submit-stays-ready.md
  create mode 100644 tests/browser/teacherWorkflow/submitStaysReady.html
  create mode 100644 tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
@@ -115,10 +115,10 @@ index 0000000000000000000000000000000000000000..dd0583c35d79a46459c48d885ff5dfca
 +<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx"></script></body></html>
 diff --git a/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs b/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..769c30c127088d61d019fab3ceb32a5a5fa31f50
+index 0000000000000000000000000000000000000000..c8e8303f0960f0c54b8225a449072465a93a8935
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/submitStaysReadyJourneys.mjs
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,157 @@
 +// A FINISHED ANSWER STAYS READY TO SUBMIT (polish walk, row 499), in the real
 +// App (in-memory Firebase, synthetic school, `questions=family`), as 910003.
 +//
@@ -137,7 +137,9 @@ index 0000000000000000000000000000000000000000..769c30c127088d61d019fab3ceb32a5a
 +//   another one    the next question starts empty, with Submit off
 +//   changed        a question the teacher changes while it is open shows the change
 +//   dealt again    the engine alone (submitStaysReady.html): the same version
-+//                  dealt again keeps the answer, and a new version takes it back
++//                  dealt again keeps the answer, and a new version takes it back;
++//                  a changed question is dealt from the newest pin; a new
++//                  version in the same sentence is still a new version
 +//
 +// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/submitStaysReady.
 +import { mkdirSync } from 'node:fs';
@@ -237,10 +239,34 @@ index 0000000000000000000000000000000000000000..769c30c127088d61d019fab3ceb32a5a
 +  await bare.evaluate(() => window.__deal('again'));
 +  await bare.waitForTimeout(800);
 +  check(await garden() === first && await typed() === '7' && await send.isEnabled(), `${name}, the same version dealt again: the answer stays and Submit is on`, `${await garden()} | ${await typed()} | ${await send.isEnabled()}`);
++  await bare.evaluate(() => window.__change());
++  await bare.waitForTimeout(800);
++  const words = async () => (await bare.locator('#root').innerText()).replace(/\s+/g, ' ').trim();
++  const held = await words();
++  await bare.evaluate(() => window.__fresh());
++  await bare.waitForTimeout(1200);
++  check(held === await words() && !held.includes(first), `${name}, the question changed under the same pin: it is dealt as a new engine deals it`, `${held.slice(0, 160)} | ${(await words()).slice(0, 160)}`);
++  await bare.goto(`${ORIGIN}/tests/browser/teacherWorkflow/submitStaysReady.html`);
++  await field.waitFor({ timeout: 30_000 });
++  await field.click();
++  await bare.keyboard.type('7', { delay: 40 });
 +  await bare.evaluate(() => window.__deal('new'));
 +  await bare.waitForTimeout(800);
 +  check(await garden() !== first, `${name}, a new version: its own numbers are shown`, await garden());
 +  check(!await send.isEnabled(), `${name}, a new version: the old answer cannot be submitted`);
++
++  // A new version with the same sentence, so only the rest of it says it is new.
++  await bare.goto(`${ORIGIN}/tests/browser/teacherWorkflow/submitStaysReady.html?same-words`);
++  await field.waitFor({ timeout: 30_000 });
++  const lengths = async () => /Area of \d+ m by \d+ m/.exec(await words())?.[0];
++  const before = await lengths();
++  await field.click();
++  await bare.keyboard.type('7', { delay: 40 });
++  await bare.waitForTimeout(300);
++  check(Boolean(before) && await send.isEnabled(), `${name}, the same sentence: a full answer turns Submit on`, before);
++  await bare.evaluate(() => window.__deal('new'));
++  await bare.waitForTimeout(800);
++  check(await lengths() !== before && !await send.isEnabled(), `${name}, a new version in the same sentence: its own lengths are shown, and the old answer cannot be submitted`, `${before} | ${await lengths()} | ${await send.isEnabled()}`);
 +  await bare.context().close();
 +}
 +
@@ -252,10 +278,10 @@ index 0000000000000000000000000000000000000000..769c30c127088d61d019fab3ceb32a5a
 +console.log('\nA finished answer stays ready to submit: all checks pass.');
 diff --git a/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx b/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..a7f004d274013b482f1d9d248b595a5737f9522e
+index 0000000000000000000000000000000000000000..f643f25c6b336b83c06337d4c6195d8346363ffe
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/submitStaysReadyMain.jsx
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,67 @@
 +/*
 + * ONE PERSONALIZED QUESTION, DEALT AGAIN AND DEALT ANEW (row 499).
 + *
@@ -263,7 +289,10 @@ index 0000000000000000000000000000000000000000..a7f004d274013b482f1d9d248b595a57
 + * new version a new engine, so what the engine itself does can be seen only
 + * here. `__deal('again')` pins the version on screen, as the first saved draft
 + * does; `__deal('new')` deals another version of the same question. Everything
-+ * else the engine is given stays as it is. Driven by submitStaysReadyJourneys.mjs.
++ * else the engine is given stays as it is. `__change()` changes the question
++ * with that context held still, and `__fresh()` starts a new engine on both. With
++ * `?same-words` every version has the same sentence, and only the lengths
++ * beside the box and the answer differ. Driven by submitStaysReadyJourneys.mjs.
 + */
 +import { useState } from 'react';
 +import { createRoot } from 'react-dom/client';
@@ -278,13 +307,14 @@ index 0000000000000000000000000000000000000000..a7f004d274013b482f1d9d248b595a57
 +
 +const STUDENT = 'harness-student';
 +const CLASS_ID = 'class-a';
++const sameWords = window.location.search.includes('same-words');
 +const question = {
 +  questionId: 'q-area',
 +  type: 'multiAnswer',
-+  prompt: 'A garden is {{w}} m wide and {{l}} m long. What is its area in square meters?',
++  prompt: sameWords ? 'What is the area of this garden in square meters?' : 'A garden is {{w}} m wide and {{l}} m long. What is its area in square meters?',
 +  activityRole: 'classwork',
 +  generator: { parameters: { w: { type: 'int', min: 3, max: 12 }, l: { type: 'int', min: 4, max: 15 } }, derived: { area: 'w*l' }, constraints: ['w!=l'] },
-+  answerFields: [{ id: 'area', label: 'Area', inputProfile: 'number', answer: '{{area}}' }],
++  answerFields: [{ id: 'area', label: sameWords ? 'Area of {{w}} m by {{l}} m' : 'Area', inputProfile: 'number', answer: '{{area}}' }],
 +  questionFamily: { scope: 'assignment' },
 +};
 +const assignment = { id: 'a-deal', schemaVersion: 5, generationSeats: { version: 1, byClassId: {} } };
@@ -292,14 +322,22 @@ index 0000000000000000000000000000000000000000..a7f004d274013b482f1d9d248b595a57
 +const profile = {};
 +let delivered = null;
 +
++const contextFor = (record) => buildStudentFamilyContext({ assignment, question, storageIndex: 0, studentId: STUDENT, classId: CLASS_ID, record, store: null });
++const changed = { ...question, generator: { ...question.generator, parameters: { w: { type: 'int', min: 23, max: 32 }, l: { type: 'int', min: 34, max: 45 } } } };
++
 +function Page() {
-+  const [record, setRecord] = useState(null);
-+  window.__deal = (which) => setRecord(which === 'new' ? { variantIndex: 1 } : { variantIndex: 0, familyDelivery: normalizeDeliveryPin(delivered) });
++  const [context, setContext] = useState(() => contextFor(null));
++  const [shown, setShown] = useState(question);
++  const [engine, setEngine] = useState(0);
++  window.__deal = (which) => setContext(contextFor(which === 'new' ? { variantIndex: 1 } : { variantIndex: 0, familyDelivery: normalizeDeliveryPin(delivered) }));
++  window.__change = () => setShown(changed);
++  window.__fresh = () => setEngine((count) => count + 1);
 +  return (
 +    <QuestionEngine
-+      question={question}
++      key={engine}
++      question={shown}
 +      generationKey="one-key"
-+      familyContext={buildStudentFamilyContext({ assignment, question, storageIndex: 0, studentId: STUDENT, classId: CLASS_ID, record, store: null })}
++      familyContext={context}
 +      onFamilyDelivery={(delivery) => { delivered = delivery; }}
 +      onGrade={() => null}
 +      studentProfile={profile}
@@ -328,9 +366,9 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..4ce4fad2e0933f5fcd5b50bf62cb9f63
 2.43.0
 
 
-From eeaa4dbed4f5653e1b7812984360d06c42028567 Mon Sep 17 00:00:00 2001
+From 2bdc1db6a2fee6f5cf50a97331c4d4fbdde756b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:44:37 +0000
+Date: Wed, 23 Dec 2026 13:41:31 +0000
 Subject: [PATCH 2/2] Ledger: Submit stays on once an answer is finished, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9

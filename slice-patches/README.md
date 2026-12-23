@@ -73,7 +73,7 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 | `ONE-NEXT-BUTTON` | `a9a29c5a2d55d54ff35bf87b6eef5a4f3e3554e2bf94f4c9b4528993205f5a48` | `017edc852c82f91f2bbc17f0a6d260729dcbe17c` |
 | `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec2791a5773e9f8291d1586c620c00db512b458af85a414121affb826` | `5b11e08c59c291c5724a6b785751945976b14b47` |
 | `HOME-LEVEL-ONLY-WHEN-KNOWN` | `54bafdab66226c54f3dc2a64626d65478c50f7a548abd0c157b707b09d416450` | `b478824d1299500ab7c9030000744cd152b4342e` |
-| `SUBMIT-STAYS-READY` | `b04d7e50c85a3b981a314350eeda4f6747c52253f2a486afd7ec322ce874ea8b` | `f7d08c201d6df2b01848def70034a133dd7e328a`, on `5e709c6d28ac` |
+| `SUBMIT-STAYS-READY` | `95d7958ae83c5093534507eeb93088d6696f090fea9c182c26dab0440447fbc5` | `671dfbf906f68adb150229ab21ce78ca0642886f`, on `5e709c6d28ac` |
 | `GRADES-OPENS-ON-WORK` | `9ee8cc3736f6abf7e728adf006538616988cd0abc8666c871726d8487f3573bf` | `a091f19fb9dd8450fac39311f88041278da6894d` |
 
 | First load, against main, as written / as downloaded | Sign-in | Student home | Teacher home |
@@ -88,7 +88,7 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 
 **`PATH-WRONG-CHOICE-NO-TICK` changes no grade.** The grade was always right. The right choice is still not marked among the cards: the server does not say which one it is. The letters B, C and D, white on white today, are fixed by the accessibility lane's `02-A11Y-K-PATH-LETTERS`.
 
-**`SUBMIT-STAYS-READY` compares, and resets on any difference.** The first saved draft pins the version on screen, and the question is dealt again. If everything dealt is the same (words, numbers, answers and version), the engine keeps the student's answer. If anything differs, it resets as before. It does not meet `GREYED-SUBMIT-IS-REACHABLE`, which changes the tools' own Submit button and never `QuestionEngine.jsx`. Its check fails on main (6 checks) and on the opposite fault: when every deal is taken for the same, a new version keeps the old numbers and the old answer can be submitted (4 checks).
+**`SUBMIT-STAYS-READY` compares, and resets on any difference.** The first saved draft pins the version on screen, and the question is dealt again. If everything dealt is the same (words, numbers, answers and version), the engine keeps the student's answer. If anything differs, it resets as before. It does not meet `GREYED-SUBMIT-IS-REACHABLE`, which changes the tools' own Submit button and never `QuestionEngine.jsx`. Its check fails on main (6 checks) and on the opposite fault: when every deal is taken for the same, a new version keeps the old numbers and the old answer can be submitted (4 checks). The last cut has the same program as the one audits ten and eleven took, and two more checks: a question that changes under the same pin, and a new version in the same sentence. Each is red on its own planted fault.
 
 **Seen on the way, not changed:** if one engine is handed a new version in place, the old answer is dropped and Submit goes off, but the old text stays in its box. Main does the same. In an assignment the app starts a new engine for a new version, so a student does not meet this there.
 

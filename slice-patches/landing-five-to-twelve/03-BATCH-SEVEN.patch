@@ -1,4 +1,4 @@
-From 9b8cfb447a5e99b445f7ba161bc885f37f183215 Mon Sep 17 00:00:00 2001
+From 3e31d10906b3de93a46bea2a54b116e841c5399e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch seven
@@ -45,10 +45,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/finishedRecoverySaysItsLimit.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 80ff553e2ebd06a09c5dbcea06b5bc93f136019a..ce1aaad9a58258304dbd58f5f06b7693a7bbd299 100644
+index ec0e74a2c1f93d457147d7e7a0b32db8518fdae1..cb4fee99a1b1399b7b704377f01da0a6e0f716d2 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -858,6 +858,21 @@ jobs:
+@@ -860,6 +860,21 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs

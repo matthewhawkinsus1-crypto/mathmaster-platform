@@ -1,4 +1,4 @@
-From bc46cec79f94acf85a8bae027c7902dfc8fbabe3 Mon Sep 17 00:00:00 2001
+From ada35f81a063380a541111232e41731ed771f105 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch ten
@@ -61,10 +61,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f18104539d645a4824a417bd1299caec43f65740..d0363b8aac36407ade37c86d5e54d9e3d330e4f6 100644
+index 04c7c8ef70e8593d1e73338c826339b6b01d920e..e0b2b81b2950e05d3c47b7e90ca88692b0dcada4 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -923,6 +923,36 @@ jobs:
+@@ -925,6 +925,36 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
@@ -226,17 +226,17 @@ index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d6983
 +{"key":"f1a6ed8db1c9196f","at":"+33,2","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 0e94597a922dee2779a017f3898c3381816869d4..8e8932045460bd98b9eeb281d097b8eabdafc806 100644
+index 4d7346c70ad791b929f07b7bc830f8af7da180d6..ae48ca61b38bebcda6ef35edd550212356dd330f 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -6,6 +6,7 @@
+@@ -10,6 +10,7 @@
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
- ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 index 484948b45b8982b48937e685205871a2351268c3..51200aa3eee1ef045d85a6ed0207e665daf93701 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
@@ -262,17 +262,17 @@ index 0000000000000000000000000000000000000000..c3e48f7d094ffbb6cb91665193e68a94
 +{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 8a6d3a02787aedb87cf00bb50891d37cb684cf8f..8895d1b12ea642fa41452c877b9917e2a1edf2bf 100644
+index d7d0c9cb8208473f936e861ca7f57589c33c2aae..c21f97bee9cfa1ee209be0bf6ec2ea1a32598afb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -8,6 +8,7 @@
- {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+@@ -18,6 +18,7 @@
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
- {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..819011ed8a02e712c19abcf3b5c853c54c5968c5
@@ -331,10 +331,10 @@ index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a5
    grades: { scopeLabel: 'Showing grades' },
    weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 74533ab32715c95894d27367dda95109735204f7..466213d9bbd0a75d07f27d74aad59124f2a964b4 100644
+index ee0f70f840ec874ee5f1f2bc6d98f2042e23f6a5..edb9ce9141d790eb22464171947755aff56405b5 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -1055,7 +1055,7 @@ export default function TeacherWorkspace({
+@@ -1057,7 +1057,7 @@ export default function TeacherWorkspace({
              >
                <span aria-hidden="true">🔍</span>
                <span>Find…</span>
@@ -401,10 +401,10 @@ index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..9a69e032f582f42844881c643c522bfa
                        {option.label}
                      </button>
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 3c814ed6919f8c86fb1fad460003255dc1246b16..6b713d61ca58fe45a69098b14fb81f10bec58a1c 100644
+index f810351976fc1aacf0230d4baa96baa61cbc3a45..8b08645acf3fa86cdff79c7a20a75415db2bf216 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1577,7 +1577,7 @@ export const LessonPreflightModal = ({
+@@ -1597,7 +1597,7 @@ export const LessonPreflightModal = ({
              return (
                <label key={classRecord.classId || classRecord.period} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '0 14px', background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', borderRadius: 999, fontWeight: 800, cursor: 'pointer' }}>
                  <input type="checkbox" style={checkboxStyle} checked={selected} onChange={() => toggleClassChoice(classRecord)} />

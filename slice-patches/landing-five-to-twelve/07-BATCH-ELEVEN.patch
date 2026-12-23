@@ -1,4 +1,4 @@
-From 6b303619ba5f3d2511839b27a0d10382c2adcffa Mon Sep 17 00:00:00 2001
+From 76701ac0d307396abc8d307e918d016b9b07f256 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch eleven
@@ -59,10 +59,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index d0363b8aac36407ade37c86d5e54d9e3d330e4f6..48803a2ea52549fcc4538e35488169f5059fe1a8 100644
+index e0b2b81b2950e05d3c47b7e90ca88692b0dcada4..9f1866e04043f499f13258c2bb2973cfa981498b 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -953,6 +953,36 @@ jobs:
+@@ -955,6 +955,36 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
@@ -232,17 +232,17 @@ index 0000000000000000000000000000000000000000..5c1a257a2dbfeef7feda87dac5e3d679
 +{"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 8895d1b12ea642fa41452c877b9917e2a1edf2bf..2bef89e57aa50a8be8187e4ad9b3ec8286882236 100644
+index c21f97bee9cfa1ee209be0bf6ec2ea1a32598afb..3d8723c0de11ca08b32f41201d645f8f90fa0302 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"1ed7f612c4906727","at":"+2744","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+@@ -2,6 +2,7 @@
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
 +{"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
- {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
- {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..669b5314870ff86f27d9d1783ad562c385c5e19e
@@ -337,10 +337,10 @@ index 085ed30eddb227f9dd8a1f50c6cd57d61d7ec801..399ad44a75391641c6c28e8e5e5d389f
    const updateDayPeriod = (period, field, value) => {
      push({
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 6b713d61ca58fe45a69098b14fb81f10bec58a1c..5b6138c689f10df63cb76d226a827c5910c6449d 100644
+index 8b08645acf3fa86cdff79c7a20a75415db2bf216..e9f24504c9bf06a4af3834f9d5fdf38da5ca5785 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1999,8 +1999,8 @@ export const LessonPreflightModal = ({
+@@ -2019,8 +2019,8 @@ export const LessonPreflightModal = ({
  
    const demoControls = (
      <>

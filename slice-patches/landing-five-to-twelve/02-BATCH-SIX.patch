@@ -1,4 +1,4 @@
-From 9067c04b2c5d1919352b2ad94c0fdad87cd7c890 Mon Sep 17 00:00:00 2001
+From ea8a8886b46d6f8f870df46e027070cac64b30a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch six
@@ -51,10 +51,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index c52aca3ae5d28fc7a737b3ed9864c916da2067f7..80ff553e2ebd06a09c5dbcea06b5bc93f136019a 100644
+index dfc7fcdd0581af16eb259a9cf371282ce29738ae..ec0e74a2c1f93d457147d7e7a0b32db8518fdae1 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -838,6 +838,26 @@ jobs:
+@@ -840,6 +840,26 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs

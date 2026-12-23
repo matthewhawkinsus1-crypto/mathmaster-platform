@@ -1,4 +1,4 @@
-From 42996f6e00d2cc53efcc09bc2900bd6a088c4d48 Mon Sep 17 00:00:00 2001
+From 71aa15d396f947a51ebdbd9128829bfee8b54e88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch eight
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../components/student/MyMathPathApp.jsx.json |  8 +-
  .../student/StudentGlobalNav.jsx.json         |  5 ++
  .../teacher/LiveClassMonitor.jsx.json         |  1 +
- .../teacher/next/NewTeacherHome.jsx.json      |  5 ++
+ .../teacher/next/NewTeacherHome.jsx.json      |  5 +-
  .../switch-ledger/src/livePresence.js.json    |  3 +
  .../platform/path/weekShapeByClass.js.json    |  3 +
  .../platform/teacher/leftTheLesson.js.json    |  3 +
@@ -53,14 +53,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  tests/platform/leftTheLesson.test.mjs         | 48 ++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  8 ++
  tests/platform/weekShapeByClass.test.mjs      | 36 ++++++++
- 42 files changed, 747 insertions(+), 48 deletions(-)
+ 42 files changed, 746 insertions(+), 49 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/admin-answer-in-sight.md
  create mode 100644 docs/plans/switch-ledger/notes/left-the-lesson.md
  create mode 100644 docs/plans/switch-ledger/notes/one-colour-menu.md
  create mode 100644 docs/plans/switch-ledger/notes/weekly-count-as-set.md
  create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/livePresence.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
@@ -77,10 +76,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/weekShapeByClass.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index ce1aaad9a58258304dbd58f5f06b7693a7bbd299..1761744f5c1089473b41ddcdc63e590c8680deb6 100644
+index cb4fee99a1b1399b7b704377f01da0a6e0f716d2..a173960a5cf397bf9e977629daeb3d5939a21448 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -873,6 +873,26 @@ jobs:
+@@ -875,6 +875,26 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
@@ -188,17 +187,17 @@ index 0000000000000000000000000000000000000000..cfb6bd1498e7a5dec657c8d252305d5d
 +
 +Held by `tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs` and `tests/platform/weekShapeByClass.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index b9272e9b526a08e36504a6ea59fff6f7ff46d372..a8f5122a5338394fb8bb2b9d904867d179f1f035 100644
+index 4e73ae64c49cf992088ca2e5ae86455a12f1e098..cffe8197ce5a69a06bb09bed30e98b4b8f5651c6 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -2,6 +2,7 @@
- {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -3,6 +3,7 @@
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 +{"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
- {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"}
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..b8f3d4d85bbd7e70def125ede3615e9de83fb0fb
@@ -280,16 +279,17 @@ index 5dab8658d3d40c0c72458c16599aabefeb339578..026357a4fc6f766fa03e9d31d244ad3e
  {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..76ac0006982742a70eb11237d97ffb87dd9ec642
---- /dev/null
+index bba5fa56b8e6233d22877c5c2b56bf62a22d4d23..54a874e45fb434f9c18713fee84700d9b1624e96 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,3 +1,6 @@
+ [
+-{"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"}
 +{"key":"243a2e7a4468f500","at":"+75,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
 +{"key":"6036ac42cb1a8c5f","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 +{"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..24ca70ee3c03feb36cf4c8d95b1db29e0da27211
@@ -348,7 +348,7 @@ index 0000000000000000000000000000000000000000..45aed1111955b8b430f9fe9708cbc41f
 +{"key":"d01da7fb2ac10f81","at":"+134","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 63dbd866d994c65d9628f325f51105bb33bdf7ec..74d67e516c758b8b32716488af7860aa552b3271 100644
+index 2e879f21820bc25b343a296ca6723c79dca61155..ed22416718ff8cb2edf5522c932344373c9ee208 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4401,6 +4401,7 @@ function App() {
@@ -620,7 +620,7 @@ index 58a862f8c8ce991f735b8d40ac5c59cb31211bc6..877593a3b4cb8e9ae21d086be0cef5d8
  
        {suggestion && (
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index dbf268a49686c827e46cede276fac9f36e264b98..7cc3951d9be8479371343da578884c1bca721c86 100644
+index 2859909dc9a71c5d00cd8df1355907fce9e5424b..5f96e20729941be21a545f734b54d8c07fd9d5fe 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
 @@ -30,6 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
@@ -906,7 +906,7 @@ index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..5997993b0d4785d54ba9e41c3c7888fb
    if (servedByOpenListener(ref)) bump(stats.readsServedByListener, ref.path);
    else billDocuments(ref.path, [ref.path]);
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index fd62feaa1ff929e070f238b25222ad16a8a9d253..cd509a15299a15d20e00500ad8b2b3832b6dd943 100644
+index 51273d3d98df154d76b05b6563c9614490776099..25a4948066e90bbf7cc2dbbaf77f80072927abdf 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -126,6 +126,7 @@ import {
@@ -917,7 +917,7 @@ index fd62feaa1ff929e070f238b25222ad16a8a9d253..cd509a15299a15d20e00500ad8b2b383
  import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
  import {
    HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
-@@ -698,6 +699,25 @@ const handlers = {
+@@ -708,6 +709,25 @@ const handlers = {
        bootstrapTeachers: [],
      };
    },
@@ -943,7 +943,7 @@ index fd62feaa1ff929e070f238b25222ad16a8a9d253..cd509a15299a15d20e00500ad8b2b383
    // setStudentName (functions/index.js): the same authorization (root admin,
    // the roster teacher, or the class's teacher of record), the same field-mask
    // read, the same validation against both ids, and the same write — the three
-@@ -1461,6 +1481,30 @@ const handlers = {
+@@ -1471,6 +1491,30 @@ const handlers = {
      }
      return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
    },

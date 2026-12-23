@@ -1,11 +1,12 @@
-From 3ddde8a9810dce297b62f687ddcb1fd545c79d36 Mon Sep 17 00:00:00 2001
+From 2e1f9639c1ddc4d6f7b05c30d13e457b61540144 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch five
 
 One commit for these patches of the polish fixes lane, each audited on its own:
 - UPGRADE-SAYS-IT-ONCE (c20f2efde84a)
-- NOTICES-ABOVE-THE-BUTTONS (524258a3a257)
+- NOTICES-ABOVE-THE-BUTTONS (524258a3a257), joined with #944: a notice also
+  sits above the reason a setup was not saved
 - PUBLISHED-COMES-FIRST (5dbab76735c3)
 - MATRIX-TOO-FEW (900f03616025)
 - HOME-BEFORE-FIRST-CLASS (8459e0e5ec7f)
@@ -13,43 +14,43 @@ One commit for these patches of the polish fixes lane, each audited on its own:
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../workflows/student-teacher-journeys.yml    |  30 ++++++
+ .../workflows/student-teacher-journeys.yml    |  30 +++++
  .../notes/home-before-first-class.md          |  11 ++
  .../switch-ledger/notes/matrix-too-few.md     |  11 ++
- .../notes/notices-above-the-buttons.md        |  11 ++
+ .../notes/notices-above-the-buttons.md        |  13 ++
  .../notes/published-comes-first.md            |  11 ++
  .../notes/tools-list-stays-put.md             |  11 ++
  .../notes/upgrade-says-it-once.md             |  11 ++
  .../src/AssignmentQuestionEditorBase.jsx.json |   4 +
- .../switch-ledger/src/TeacherHome.jsx.json    |   6 ++
+ .../switch-ledger/src/TeacherHome.jsx.json    |   6 +
  .../src/TexasStandardsDashboard.jsx.json      |   3 +
  .../src/app/teacher/AnsweredNotices.jsx.json  |   3 +
  .../src/app/teacher/TeacherWorkspace.jsx.json |   8 ++
- .../workspaceAssignmentActions.js.json        |  19 +++-
+ .../workspaceAssignmentActions.js.json        |  17 +++
  .../AssignmentContentUpgradeModal.jsx.json    |   3 +
- .../teacher/LessonPreflightModal.jsx.json     |   2 +
+ .../teacher/LessonPreflightModal.jsx.json     |   3 +
  .../src/dev/MathToolsLab.css.json             |   3 +
  .../src/ui/noticesAboveFooter.js.json         |   3 +
  src/AssignmentQuestionEditorBase.jsx          |   3 +-
  src/TeacherHome.jsx                           |  10 +-
  src/TexasStandardsDashboard.jsx               |   5 +-
- src/app/teacher/AnsweredNotices.jsx           |  28 +++++
+ src/app/teacher/AnsweredNotices.jsx           |  28 ++++
  src/app/teacher/TeacherWorkspace.jsx          |  23 ++--
- src/app/teacher/workspaceAssignmentActions.js |  31 +++---
+ src/app/teacher/workspaceAssignmentActions.js |  31 +++--
  .../teacher/AssignmentContentUpgradeModal.jsx |   2 +-
- .../teacher/LessonPreflightModal.jsx          |   3 +-
+ .../teacher/LessonPreflightModal.jsx          |   5 +-
  src/dev/MathToolsLab.css                      |  10 ++
- src/ui/noticesAboveFooter.js                  |  35 ++++++
- .../contentUpgradeSaidOnceJourneys.mjs        |  87 +++++++++++++++
+ src/ui/noticesAboveFooter.js                  |  35 +++++
+ .../contentUpgradeSaidOnceJourneys.mjs        |  87 ++++++++++++
  .../browser/teacherWorkflow/fakeFunctions.js  |   8 ++
- .../homeBeforeFirstClassJourneys.mjs          |  60 +++++++++++
- .../mathToolsListStaysPutJourneys.mjs         |  80 ++++++++++++++
- .../matrixTooFewQuestionsJourneys.mjs         |  78 ++++++++++++++
- .../noticesAboveFooterJourneys.mjs            | 100 ++++++++++++++++++
- .../publishedComesFirstJourneys.mjs           |  77 ++++++++++++++
+ .../homeBeforeFirstClassJourneys.mjs          |  60 +++++++++
+ .../mathToolsListStaysPutJourneys.mjs         |  80 +++++++++++
+ .../matrixTooFewQuestionsJourneys.mjs         |  78 +++++++++++
+ .../noticesAboveFooterJourneys.mjs            | 127 ++++++++++++++++++
+ .../publishedComesFirstJourneys.mjs           |  77 +++++++++++
  .../assignmentContentVersionUi.test.mjs       |  10 +-
- .../platform/pass3BrowserDriversInCi.test.mjs |  12 +++
- 36 files changed, 777 insertions(+), 35 deletions(-)
+ .../platform/pass3BrowserDriversInCi.test.mjs |  12 ++
+ 36 files changed, 807 insertions(+), 35 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/home-before-first-class.md
  create mode 100644 docs/plans/switch-ledger/notes/matrix-too-few.md
  create mode 100644 docs/plans/switch-ledger/notes/notices-above-the-buttons.md
@@ -73,10 +74,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..c52aca3ae5d28fc7a737b3ed9864c916da2067f7 100644
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..dfc7fcdd0581af16eb259a9cf371282ce29738ae 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -808,6 +808,36 @@ jobs:
+@@ -810,6 +810,36 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
            VIEWPORTS: "1366x768,390x844"
          run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
@@ -149,10 +150,10 @@ index 0000000000000000000000000000000000000000..163016faf29bacfe6ca6830c39e9b468
 +Held by `tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/notices-above-the-buttons.md b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a23b8ed8fd15c9f38da3aceb4a2ff74c372f3e2a
+index 0000000000000000000000000000000000000000..c7325f51498e7942ae9d4f256058002907f69a27
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# A notice never covers a dialog's buttons (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -162,6 +163,8 @@ index 0000000000000000000000000000000000000000..a23b8ed8fd15c9f38da3aceb4a2ff74c
 +**What changes:** in both dialogs the notice stands above the row of buttons.
 +
 +**What does not:** every notice's words and how long it stays, and where notices stand everywhere else.
++
++**With #944:** when Review / Edit Setup says above its buttons why nothing was saved, a notice sits above that reason too. The words of the reason are #944's and do not change.
 +
 +Held by `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/published-comes-first.md b/docs/plans/switch-ledger/notes/published-comes-first.md
@@ -256,48 +259,62 @@ index 0000000000000000000000000000000000000000..bf753406ac8b5c5e53bf8b4367797a64
 +{"key":"7ecf3ad58da751ff","at":"+1,28 (added)","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 048a92efc23743363f05cf5da295d549210b10be..0e94597a922dee2779a017f3898c3381816869d4 100644
+index 7e2f51559f21a780e2d373b5b5f364cbe02027f7..4d7346c70ad791b929f07b7bc830f8af7da180d6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -1,3 +1,11 @@
+@@ -1,8 +1,16 @@
  [
+ {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
 +{"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 9caabf74e518f9780df66f5ef3e6b0ac358a9fda..477b86a90e7b9a47a00f42e38c32be3916ea7e1f 100644
+index 1aba51bcbf37c1bb6ddadf7182a7a2676a63bda4..7a208ed04760ae1ebf323664c1c2e4246cac9181 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,5 +1,22 @@
+@@ -1,15 +1,32 @@
  [
  {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
--{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"}
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"3d5a0967a3bd96c5","at":"+648","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"ec076468762065b2#2","at":"+650","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
++{"key":"ec076468762065b2#2","at":"+650","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 new file mode 100644
@@ -309,22 +326,29 @@ index 0000000000000000000000000000000000000000..aaa51dc2a18a010979ae3510a142b51e
 +{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 124dd3e23dea35bace5ff54f178fc1622c6fd1fb..8a6d3a02787aedb87cf00bb50891d37cb684cf8f 100644
+index b99c9232bb24d0a2f3f4b32b078a72ab49f5a698..d7d0c9cb8208473f936e861ca7f57589c33c2aae 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"1ed7f612c4906727","at":"+2744","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
- {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
- {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+@@ -8,16 +8,19 @@
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
-@@ -7,5 +8,6 @@
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"70743c6faf3fb9a5","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
- {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
- ]
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..c6422f141d8bf9fad27a07ce9e6c33433df8482d
@@ -457,7 +481,7 @@ index 0000000000000000000000000000000000000000..6180775e4857b87a57c7dab82f71744a
 +  return null;
 +}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109735204f7 100644
+index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f2042e23f6a5 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -37,6 +37,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
@@ -468,7 +492,7 @@ index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109
  import { useOnDemandCode } from './onDemandCode.js';
  import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
  import { teacherTabOn } from '../../platform/district/districtProfile.js';
-@@ -321,9 +322,11 @@ export default function TeacherWorkspace({
+@@ -322,9 +323,11 @@ export default function TeacherWorkspace({
    const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
    // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
    // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
@@ -480,7 +504,7 @@ index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109
      </Suspense>
    );
    // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
-@@ -371,6 +374,7 @@ export default function TeacherWorkspace({
+@@ -372,6 +375,7 @@ export default function TeacherWorkspace({
      authoringKit,
      autoPublishAssignmentPackageToClassroom,
      classes,
@@ -488,7 +512,7 @@ index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109
      confirmAction,
      editingAssignmentDates,
      fetchAssignments,
-@@ -514,10 +518,10 @@ export default function TeacherWorkspace({
+@@ -516,10 +520,10 @@ export default function TeacherWorkspace({
      setAssignmentSearch('');
      beginEditAssignmentDates(assignment);
      setTeacherTab('assignments');
@@ -501,7 +525,7 @@ index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109
    };
  
    const selectedAssignment = assignments.find((assignment) => assignment.id === gradebookFilter.assignmentId) || null;
-@@ -781,17 +785,12 @@ export default function TeacherWorkspace({
+@@ -783,17 +787,12 @@ export default function TeacherWorkspace({
            assignment={contentUpgradeRequest.assignment}
            targetAssignment={contentUpgradeRequest.targetAssignment}
            onClose={() => setContentUpgradeRequest(null)}
@@ -525,10 +549,10 @@ index dd775b26eccba365b8ebf5cf9115c74637a3dd3f..74533ab32715c95894d27367dda95109
          />
        )}
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c79cd0cb05 100644
+index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d2a8074da 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -51,6 +51,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+@@ -53,6 +53,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
  
  export function createAssignmentActions(scope) {
    const {
@@ -536,7 +560,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
      allStudents,
      assignmentFolderPaths,
      assignmentPreflight,
-@@ -261,6 +262,9 @@ export function createAssignmentActions(scope) {
+@@ -263,6 +264,9 @@ export function createAssignmentActions(scope) {
      // created nothing and leaves the review open to try again; a failure after
      // it must never read as "not created", or a second press duplicates it.
      let committed = false;
@@ -546,7 +570,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
      try {
        const {
          assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
-@@ -640,27 +644,27 @@ export function createAssignmentActions(scope) {
+@@ -642,27 +646,27 @@ export function createAssignmentActions(scope) {
              // eslint-disable-next-line no-await-in-loop
              const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
              if (classroomResult.status === 'needs-mapping') {
@@ -582,7 +606,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
            }
          }
        }
-@@ -692,12 +696,14 @@ export function createAssignmentActions(scope) {
+@@ -694,12 +698,14 @@ export function createAssignmentActions(scope) {
  
        const repairMessage = '';
        const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
@@ -597,7 +621,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
  
      } catch (error) {
        if (committed) {
-@@ -706,6 +712,7 @@ export function createAssignmentActions(scope) {
+@@ -708,6 +714,7 @@ export function createAssignmentActions(scope) {
          console.error('Created the assignment, but a step after saving it failed:', error);
          setAssignmentPreflight(null);
          toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
@@ -605,7 +629,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
        } else {
          toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
        }
-@@ -1422,10 +1429,10 @@ export function createAssignmentActions(scope) {
+@@ -1441,10 +1448,10 @@ export function createAssignmentActions(scope) {
            dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
          });
          setEditingAssignmentId(null);
@@ -618,7 +642,7 @@ index dfee658026acd965a8cdf39d5876331aa3f090f3..e4e5a30df5f9cea07cf6dbfdf89fe0c7
        } catch (error) {
          toastError('Could not open assignment Preflight', error.message);
        }
-@@ -1459,10 +1466,10 @@ export function createAssignmentActions(scope) {
+@@ -1478,10 +1485,10 @@ export function createAssignmentActions(scope) {
            dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
          });
          setEditingAssignmentId(null);
@@ -645,7 +669,7 @@ index e38a1767bcf7f839f95fa4d8af8a101d3a66de56..633b5573a9fa38fe4e7ddaf6ac3b1ade
  
        try {
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index e3be69b97da9d4fbba6e7d3456324c6be473c455..3c814ed6919f8c86fb1fad460003255dc1246b16 100644
+index c801bf6c1231dd23ae516c5b6f8e507d59991d08..f810351976fc1aacf0230d4baa96baa61cbc3a45 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -68,6 +68,7 @@ import {
@@ -656,12 +680,18 @@ index e3be69b97da9d4fbba6e7d3456324c6be473c455..3c814ed6919f8c86fb1fad460003255d
  import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
  import RepresentationAudit from './RepresentationAudit';
-@@ -2753,7 +2754,7 @@ export const LessonPreflightModal = ({
-           ))}
+@@ -2774,12 +2775,12 @@ export const LessonPreflightModal = ({
          </div>
  
+         {saveProblem && (
+-          <div role="alert" data-preflight-save-problem style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
++          <div ref={noticesAboveFooter} role="alert" data-preflight-save-problem style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
+             <strong>{saveProblem.title}</strong>
+             <div>{saveProblem.message}</div>
+           </div>
+         )}
 -        <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
-+        <footer ref={noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
++        <footer ref={saveProblem ? null : noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
            <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
              {readiness.total === 0
                // While the form gate holds Create back, its line, never "Ready to create".
@@ -818,7 +848,7 @@ index 0000000000000000000000000000000000000000..63f498bb3d6cc854f1e526c99aecfa64
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe upgrade says it saved once, and Done is in the clear.');
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 0e03b0fd38f2c419b8bce731ce3d2a4af85b9fb5..fd62feaa1ff929e070f238b25222ad16a8a9d253 100644
+index 21acc621e8c17d798362c9b0ee1df6442343752c..51273d3d98df154d76b05b6563c9614490776099 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -340,6 +340,14 @@ const MIGRATION_COUNTERS = [
@@ -1074,10 +1104,10 @@ index 0000000000000000000000000000000000000000..56029f1f1f63f44fc71a82e4e37c554e
 +console.log('\nToo few questions reads as too few questions.');
 diff --git a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d969a0d0088c000d32ed7755465c1da9803194a8
+index 0000000000000000000000000000000000000000..b04885ab1a2617a916a0038952ff9e05d733a084
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,127 @@
 +// A NOTICE NEVER COVERS THE BUTTONS OF THE DIALOG IT IS ABOUT.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -1089,7 +1119,8 @@ index 0000000000000000000000000000000000000000..d969a0d0088c000d32ed7755465c1da9
 +// "Save Assignment Questions when you are ready" lay over "Save Assignment
 +// Questions", and "Review before assigning" over "Create & Assign". At three
 +// sizes, in both dialogs: a press on each footer button reaches that button,
-+// with the notice on screen. Closed again, the notices are back in the corner.
++// with the notice on screen. When a save fails, the reason above the buttons
++// is clear of the notice as well. Closed again, the notices are back in the corner.
 +//
 +// Exit code 1 on any finding.
 +import { mkdirSync } from 'node:fs';
@@ -1173,6 +1204,32 @@ index 0000000000000000000000000000000000000000..d969a0d0088c000d32ed7755465c1da9
 +  const inReview = await reachable(page, 'Lesson pre-flight review');
 +  check(inReview.toasts > 0 && inReview.onScreen && inReview.buttons.length >= 2 && !inReview.covered.length, `${label}: Assignment Review's buttons are clear of its notice`, JSON.stringify(inReview));
 +  await shot(page, `review-${label}`);
++
++  // Review / Edit Setup says above its buttons why nothing was saved. A notice the teacher is still reading is clear of that too.
++  await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  await editor.getByRole('button', { name: /Copy Safe Repair Pack Prompt|Copy AI Weight Review/ }).first().click();
++  // The pointer rests on the notice, so it stays.
++  await page.locator('.mm-toast').first().dispatchEvent('mouseover');
++  await editor.getByRole('button', { name: 'Close', exact: true }).click();
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).first().click();
++  const review = page.getByRole('dialog', { name: 'Lesson pre-flight review' });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Delivery/ }).click({ timeout: 60000 });
++  const calculator = review.locator('[data-preflight-calculator] select');
++  const now = await calculator.inputValue();
++  await calculator.selectOption((await calculator.locator('option').evaluateAll((options) => options.map((option) => option.value))).find((value) => value !== now));
++  await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
++  await review.locator('footer').getByRole('button', { name: 'Save Setup' }).click({ timeout: 60000 });
++  await page.locator('[data-preflight-save-problem]').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(500);
++  const refused = await reachable(page, 'Lesson pre-flight review');
++  const reason = await page.evaluate(() => ({ top: document.querySelector('[data-preflight-save-problem]').getBoundingClientRect().top, notices: [...document.querySelectorAll('.mm-toast')].map((toast) => toast.getBoundingClientRect().bottom) }));
++  check(refused.toasts > 0 && refused.onScreen && !refused.covered.length && reason.notices.every((bottom) => bottom <= reason.top), `${label}: why nothing was saved, and the buttons under it, are clear of a notice`, JSON.stringify({ refused, reason }));
++  await shot(page, `setup-refused-${label}`);
 +  await context.close();
 +}
 +await browser.close();

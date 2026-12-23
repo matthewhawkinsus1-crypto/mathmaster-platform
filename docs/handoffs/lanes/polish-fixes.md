@@ -103,12 +103,12 @@
 | 248 | | Left: hiding a 100% leaves an empty list with a sentence that would be wrong |
 | 277 | | Left: it needs a sentence from the owner |
 | N73 | | Left: the help panel it names is not on main |
-| 415 | ONE-NEXT-BUTTON | Batch thirteen: with audit nine |
-| 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: with audit nine. Later idea, needs the owner's yes: mark the right choice too once the question is closed; that would send the right choice to the browser after close |
+| 415 | ONE-NEXT-BUTTON | Batch thirteen: audited, TAKE once a full run is clean |
+| 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: audited, TAKE once a full run is clean |
 | 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | Batch thirteen: audited, TAKE once a full run is clean |
 | 493 | none | Withdrawn: the goal setting lane has it (WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK) |
-| 499 | SUBMIT-STAYS-READY | Batch thirteen: with audits eleven and ten |
-| 439 | GRADES-OPENS-ON-WORK | Batch thirteen: with audit nine |
+| 499 | SUBMIT-STAYS-READY | Batch thirteen: audited, TAKE once a full run is clean |
+| 439 | GRADES-OPENS-ON-WORK | Batch thirteen: audited, TAKE once a full run is clean |
 | 157 | STUDENT-ACCESS-READS-LEFT | Batch fourteen: with audit eleven. Explaining the whole way of getting students in needs words from the owner |
 | 482 | REFERENCE-CLOSE-FITS | Batch fourteen: with audit eleven |
 | 442 | ONE-UNIQUE-STUDENT | Batch fourteen: with audit eleven. The table is in landing group 1. The program words need the owner |
