@@ -24,15 +24,16 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | passed by audits eight and ten; cut again with one more test and no question changed; gated |
 | CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; passed by audits seven, eight and ten, if the two land together; gated |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | gated; tried in a browser; passed by audit ten |
-| CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | gated; with audit eight |
-| CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | gated; with audit eight |
-| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 31 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | gated; with audit eight |
-| CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | gated; with audit eight |
+| CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | gated; passed by audit eight |
+| CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | gated; passed by audit eight, SAT-1 and SAT-2 with the changes in 16 |
+| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 31 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | gated; passed by audit eight |
+| CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | gated; passed by audit eight |
 | CONTENT-FIXES-14-TOOL-TESTS | the test audit ten asked for on 7, and one on 6 | gated; passed by audit ten |
 | CONTENT-FIXES-15-MARKED-POINT | the marked point is refused as a student's own point | gated; passed by audit ten |
+| CONTENT-FIXES-16-HINT-WORDS | five exam hints that did not fit every number drawn, and a test, both from audit eight | with audit eight; its full run is queued |
 | PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | gated: one full run on the last, which holds all four |
 | PR-5-TEST-PREP | 2-EXAM and 3-TO-5-EXAM as one file, on PR-4 | gated: its own full run is clean |
-| PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audit ten as separate patches; its own full run is to come |
+| PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audits eight and ten as separate patches; its own full run is going |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.

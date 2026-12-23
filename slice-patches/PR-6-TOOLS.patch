@@ -171,6 +171,18 @@ index 000000000..f07915e20
 +[
 +{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
 +]
+diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
+index e1d0f7c26..1d0e85c2b 100644
+--- a/docs/platform/writing-standard/long-explanations.txt
++++ b/docs/platform/writing-standard/long-explanations.txt
+@@ -2770,7 +2770,6 @@ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.j
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:2afc6fa25cdb  18  platform
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:a4052e2c647e  21  platform
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:b358829358dd  27  platform
+-teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:b4cd1e3226ce  18  lesson
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:3a5ee4b5da5c  32  platform
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:3a5ee4b5da5c  32  platform
+ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:4fb5c8ede056  40  platform
 diff --git a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
 index b4250b770..037d9e7bd 100644
 --- a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
