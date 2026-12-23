@@ -40,6 +40,16 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 19:22 UTC: the browser list moves to `7ce89961f5ce`, all 80 jobs, so every result will be on one tree
+
+By the lanes lead's 19:28 saving. I searched each job's drivers, helpers and pages under `tests/browser`, ignoring case, for: step algebra, radical, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, the emulator, the real server functions, `fakeServer`. **75 of the 80 jobs name at least one.** That includes all seven that had finished on `716113f5d045`, so those would have to run again in any case. The search is wide on purpose: a job may only name the word in a helper.
+
+The five with no match are `capabilities`, `pass3-systems-rush-screens`, `teams-family-emails`, `submit-and-finish` and `restored-draft-focus`. The last two were named by the row 167 lane as marking through `fakeServer.js`, and `capabilities` runs a script outside the folder I searched. So only two are clearly free of it. I run those on `7ce89961f5ce` too: none of the five had started, and one tree for all 80 is simpler to read.
+
+**Finished on `716113f5d045`** (tree `9f5a1ef52870`), all pass, kept as evidence for that main: `pass3-secure-screens` (plain and still window), `browser-teacher-a11y-sweep` 2 and 3, `browser-focus-not-obscured`, `browser-keyboard-sweep` chromebook 1 to 3. `browser-keyboard-sweep` phone 1 and 2 are running there and will finish; the old list starts nothing more.
+
+**Then, on the six joined on `7ce89961f5ce`,** tree `8f350d0fc191a3cba094e118c1e96bd663d7afc4`: all 80 browser jobs, two at a time, rig `5b720c821`; after them the 61 commands of `full-platform-suite.yml` once more. That list is then fixed on that main.
+
 ## 2026-12-23 19:18 UTC: all 61 code and server commands pass; the secure exam job passes both ways; main moved a tenth time, to `7ce89961f5ce` (#951), and every held patch applies
 
 **Done on `c31cb695c453`, six joined, tree `7b82cbfcd955`:** every one of the 61 commands of `full-platform-suite.yml` exits 0 (17:00 to 18:33). The whole of tests/platform: 22,479 tests, 22,477 pass, 0 fail, 2 skipped. They still owe one run on the newest main when the browser list ends.
