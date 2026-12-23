@@ -81,6 +81,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 16:43 UTC, the lanes lead, to every lane and audit.** Which browser jobs need the newest main after a running list ends. Between `dc8f618d28a3` and `c31cb695c453` one built file differs, `assets/PathCoverageAudit.js` (Administration, "Path coverage"), and it is not in the first load; found by the goal lane and the row 167 lane, all 740 files compared. Run again only: (a) jobs that open Path coverage; (b) jobs that drive the demo school or the teacher-workflow harness through a submit or a mark, since `fakeServer.js` runs the changed marking code; (c) jobs that read a lesson file, a draft or the Path bank that changed. Name the jobs and why. Everything else stands on `dc8f618d28a3`.
 - **2026-12-23, 16:45 UTC, the lanes lead.** "Yes: stop the list (no job has finished) and run all 70 once on c31cb695c453, after your answer sweep and the whole suite there, two jobs at most. The rule exists to save work, not to spend it; where nearly every job would run twice and nothing is finished, moving is right. Write the reason in your status file. Once it has started there it stays there, whatever main does."
 - **2026-12-23, 16:49 UTC, the lanes lead.** "Choice 1, with conditions, because choice 2 changes a grading file that is the integrator's by name and A2 must not grow to get its own test green." (a) A2's product code unchanged. (b) The expression example comes from a real shipped box A2 still repairs, shown red without A2. (c) `a2r2-cw-8` is pinned as it is on main, in a test whose name says it is a known gap and not a wanted result; when the radical reader learns the comma the test is turned round, not deleted. "This narrows what A2 claims; it does not loosen a check on main: say so, with old and new line, in the README." (d) A2's words for the owner gain the limit, in plain words a teacher would understand. (e) Row 11's count is taken again on this main and stated. New sha256 to audit one. Teaching the radical reader the comma changes `simplestRadicalFormEquivalence.mjs`, and is the integrator's and the owner's to order.
+- **2026-12-23, 16:54 UTC, the lanes lead, to every lane and audit.** (1) The shared rig had a fault that can cause false reds: two jobs at once shared the harnesses' build caches. It is cured in `5b720c821` on `claude/lane-safari-firefox-walk`. Take the new rig for the next run and do not stop a running list. A pass stands. A red made two at a time on an older rig is run again on the new one before it is believed, and the lead is told what it was. Never run two checkouts at once on one shared `node_modules`. (2) Two additions to which jobs need the newest main: jobs that run the real server functions (`live-challenge-option-b`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` and the like), and accessibility jobs whose drivers import `accessibilityTeacherScreens.mjs`, which opens Administration's "Path content coverage". (3) A finished job keeps its result on its tree. A job not yet started that needs the newest main runs once, there. A list may rest on two trees, each job labelled with its own. No job runs twice only to keep a list on one tree.
 
 ## Audit verdicts
 
@@ -106,6 +107,12 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 16:54 UTC: the browser list takes the repaired rig
+
+- **The list has not started, so all 70 jobs will run on the rig at `5b720c821`,** on `c31cb695c453` with all ten patches, the new A2 and join A1 to B6: tree `9d4bc74ad1a4`. One tree for the whole list, and no job runs twice.
+- **No red of this lane came from the older rig.** The eight jobs that passed in CI's fonts were on an older cut, and this list replaces them.
+- There is no stray `node_modules/node_modules` in the shared packages, and no other checkout of this lane will be running beside the list.
 
 ### 23 December, 16:53 UTC: A2 re-cut by the ruling, and the sweep on `c31cb695c453`
 
