@@ -113,7 +113,7 @@ const mount = async (run) => {
     for (let wait = 0; wait < 200 && (wait === 0 || /^(Loading|Opening)/.test(container.textContent)); wait += 1) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 50); }); });
   };
   const button = (words) => elements(container).find((element) => element.localName === 'button' && element.textContent === words);
-  try { await run({ container, draw, button, press: (node) => React.act(async () => { propsOf(node).onClick({}); }) }); } finally {
+  try { await run({ container, reactRoot, draw, button, press: (node) => React.act(async () => { propsOf(node).onClick({}); }) }); } finally {
     await React.act(async () => { reactRoot.unmount(); });
     container.remove?.();
   }
@@ -135,6 +135,36 @@ test('the open assignment waits for its code once; with it here it is drawn in t
     assert.equal(elements(container).find((element) => element.localName === 'input'), input, 'the same input, with what the student typed');
     await press(button('Submit'));
     assert.deepEqual(pressed, ['Lesson 4.2']);
+  });
+  // A new page, on a computer too busy to go on until the code is here. React then finishes the draw it had begun, with
+  // the screen it was waiting for, and from then on there are two ways to name it: changing to the other would mount the
+  // assignment again and empty it. (React's build for tests does so. The one students get begins the draw again, today.)
+  server.moduleGraph.invalidateAll();
+  const busy = await server.ssrLoadModule('/src/app/student/next/assignmentWorkspaceOnDemand.js');
+  const { unstable_scheduleCallback: schedule, unstable_ImmediatePriority: FIRST } = await import('scheduler');
+  let arrived = null;
+  const Busy = () => {
+    if (arrived === null) {
+      arrived = false;
+      const wait = () => (arrived ? undefined : wait);
+      schedule(FIRST, () => { busy.fetchAssignmentWorkspace().then(() => { arrived = true; }); return wait; });
+    }
+    return null;
+  };
+  const shell = (...screen) => React.createElement(React.Suspense, { fallback: 'Loading' }, ...screen);
+  const open = (title) => shell(React.createElement(Busy), busy.createAssignmentWorkspaceView(title)[0]());
+  await mount(async ({ container, reactRoot, draw }) => {
+    await draw(shell('Home'));
+    globalThis.IS_REACT_ACT_ENVIRONMENT = false; // act() never waits part way.
+    try {
+      React.startTransition(() => reactRoot.render(open('Lesson 4.1')));
+      for (let wait = 0; wait < 200 && container.textContent === 'Home'; wait += 1) await new Promise((resolve) => { setTimeout(resolve, 50); });
+    } finally { globalThis.IS_REACT_ACT_ENVIRONMENT = true; }
+    const input = elements(container).find((element) => element.localName === 'input');
+    assert.ok(input, 'the assignment is open');
+    await draw(open('Lesson 4.2'));
+    assert.match(container.textContent, /^Lesson 4\.2Submit$/);
+    assert.equal(elements(container).find((element) => element.localName === 'input'), input, 'the same input, with what the student typed');
   });
   // A new page, where Home fetched it first: looked at straight after the draw, before anything could have arrived.
   server.moduleGraph.invalidateAll();

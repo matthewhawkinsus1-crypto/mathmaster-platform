@@ -175,14 +175,14 @@ Devon's Home in today's view, to compare: ![](laptop-devon-6-home-in-todays-view
 
 | Part | From | Audited |
 | --- | --- | --- |
-| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`235de3542`), exactly as they would merge | yes; for group 9 (Home's loading, "Practice this skill") one more test is still to be written |
+| Home, Assignments, one assignment, the question page, Grades, Late Passes, the top bar and More, My Path, Rewards, Tests, Recovery | the places lane's nine groups ready to merge (`ac83ba34d`), exactly as they would merge | yes, all nine |
 | Moving examples, fill-in notes, and "Tips" | now in MathMaster's own code (`main`, #923), still switched off there | yes |
 | My goal, and the teacher's page of goals | goal setting lane, S1 corrections, E1, E2, E3, small numbers and its wording | the lane says E1 and E2 were; not checked here |
-| Three corrections to a teacher's view of one student (the section at the top) | goal setting lane | no; **waiting for the owner's yes** |
+| Three corrections to a teacher's view of one student (the section at the top) | goal setting lane | yes, in the form for MathMaster; not in this preview's slightly different form; **waiting for the owner's yes** |
 | The new teacher view | teacher view lane, the iPad fix (T1) and P1 to P25 | no |
 | The ten teacher guides and the "?" | teacher guides lane; the "?" cut again by the teacher view lane to fit the new view | yes |
 | Live Challenge sound (not listened to by the script) | Live Challenge sound lane | see that lane |
 
-All of it sits on `main` at `c9734b4b6`. The one thing left out is the teacher lane's switch that would make the new view the default.
+All of it sits on `main` at `5e709c6d2`. The one thing left out is the teacher lane's switch that would make the new view the default.
 
 (For whoever updates this: `node scripts/preview-new-student-view-drive.mjs`, with the school running, tries all of the above and retakes the pictures; `node scripts/preview-elements-walk.mjs` does the same for elements.md (run it again with `--phone`).)
