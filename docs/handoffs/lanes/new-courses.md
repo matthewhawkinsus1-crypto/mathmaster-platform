@@ -32,6 +32,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F2-UNIT-CIRCLE-FIXES` | on NEW-COURSES-LIVE-TITLES: what both audits asked for on the Unit Circle before the switch goes on: a swipe over the circle scrolls a phone's page, one finger drags, the labels are read aloud, and 270° is not written on the circle when it is the answer | delivered; full run clean; audits eight and ten: TAKE; audit eight's one optional test (a press with no position still marks) is in PRECALCULUS-F4-WAVES |
 | `PRECALCULUS-F3-CIRCLE-ON-PAPER` | on PRECALCULUS-F2: a printed Unit Circle question has its circle, and the key draws and names the answer | delivered; full run clean; audit eight: TAKE while the switch is off. Owed before NEW_COURSES goes on: compare each key's drawing with its question, and see that no empty answer box prints under a circle; that is PRECALCULUS-F3B-KEY-CHECK |
 | `PRECALCULUS-F3B-KEY-CHECK` | on PRECALCULUS-F3, tests only: each printed circle's key is compared with its own question | delivered; full run clean; audit eight: TAKE, nothing owed. Settles what was owed on F3 |
+| `PRECALCULUS-F5-PIECEWISE` | on PRECALCULUS-F3B, not on the waves: step and piecewise graphs, on the screen and on paper | delivered; full run clean; with audits eight and ten |
 
 - **Before `NEW_COURSES` is turned on:** the first load is under its limit once COURSES-FIRST-LOAD lands. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
@@ -40,7 +41,6 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
 - **Built, not delivered:** PRECALCULUS-F4-WAVES, sine and cosine graphs. Its full run failed one test: `siteClaimsNoTracking.test.mjs` bans the word "amplitude", which is also an analytics company's name. The change to that test (Q331) waits for a person's approval in this lane's session; the lead reports the owner's yes.
-- **Being tested:** PRECALCULUS-F5-PIECEWISE, step and piecewise graphs, on PRECALCULUS-F3B-KEY-CHECK and not on the waves.
 - **For the waves before they are delivered:** numbers of 1,000 or more on the y-axis would be cut off, and a dot on the left axis touches its number. Both are put right in the piecewise tool.
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
