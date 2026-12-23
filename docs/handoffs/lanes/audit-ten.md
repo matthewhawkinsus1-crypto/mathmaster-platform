@@ -35,7 +35,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The one thing owed is paid. Replaces `43e6fd26d09f…` |
 | Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0. **Full run** of 2, 6, 10 to 12, 13b, 14 and 15 on that main, tree `0ef74fe77a54`: 22,382 tests, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
-| Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
+| Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
+| Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**. Tests only, over 14. One line owed to a check, which may follow. My full run on this tree is going |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
@@ -59,7 +60,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | HELD-OWN-NUMBERS-KEEP-THE-ANSWER `8e74bf19423f…` (Chromebook day), on main `0d0883f23` | **TAKE THIS ONE** for rows 499 and 526, with the test files and workflow line of `95d7958ae83c…` on top, once its own browser test runs in CI and a full run is clean. The site only |
 | step-keeps-the-cursor `f049628af943…` (row 522; audit three's TAKE, the integrator's choice) | It mends Step Algebra after a first move too. Add one file from the withdrawn `e0d85554ddbf…`: `tests/platform/secureStepKeepsTheCursor.test.mjs` |
-| SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes) | **DO NOT LAND its engine code.** I take back my TAKE: it leaves the fault in place where a class has more students than the question has versions. Keep its tests |
+| SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes) | **DO NOT LAND its engine code.** I take back my TAKE: it leaves the fault in place where a class has more students than the question has versions. Keep its tests. The lane has withdrawn it |
+| SUBMIT-STAYS-READY-TESTS `7dbafcfd0c78…`, on `8e74bf19423f…` | The same tests and workflow line I ran before, as a patch of their own: the tree on `0d0883f23` is the one I tested, `481de0ada3df`. The lane's `141f4b69b572` is on main `dc8f618d2`. The row 522 fix goes on top without a clash: ledger 0, tree `4df193c4536f` |
 | CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, and the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. Live on deploy: Functions. Do not land `abad7c4cc585…` |
 | TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, final: audit four says TAKE, and the full run and emulator suites on `ae21f48092f3` are clean. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, once a full run is clean and TEST-QUESTIONS-APART, which it stands on, has its verdicts. Live on deploy: Functions |
@@ -1237,6 +1239,15 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## Tool-sample 14b, and #954 (`becf86958ff5…`; `9c3e72f1a798…`): TAKE
+
+- **What went wrong:** 14 moves the example out of the empty box. A contrast scene waited for it there, so both forced-colours jobs of #954 went red, and `figureDescriptions.mjs` would have been next. I passed 14 on the platform and emulator suites, and ran no browser check that reads a placeholder.
+- **Both ways give tree `e4f8b7afb528`:** 14b then 15, or the add-on on #954. Four test files differ from 14, and no program file.
+- **Run on it:** forced colours and accessibility for `assignment-tools`, `figureDescriptions.mjs`, and `day1SystemsJourney.mjs`, which also reads placeholders. All pass. Ledger 0, lint 0.
+- **The contrast scene is still a real check.** With the hint's contrast fix taken out it goes red on desktop and phone.
+- **The figure check:** an example back in the box is red, and so is a line pushed past the edge. **Owed:** the whole line hidden stays green, because it then measures 0 by 0. One more assertion, that the line has a width, catches it and passes on the real page.
+- **Not run by me:** the other browser jobs of #954.
 
 ## TEST-QUESTIONS-APART-2, -3 and -4: TAKE WITH CHANGES
 
