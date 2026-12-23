@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
-## 23 December 2026, 20:55 UTC: the red on the newest `main`, and slice 6, scratchpads
+## 23 December 2026, 20:42 UTC: the red on the newest `main`, and slice 6, scratchpads
 
 **A correction to the entry of 20:05 below.** Its tree `fae5ad1f2ae1` held the preview and #901 only, not `main`'s two changes between them (`716113f5d045`, `7ce89961f5ce`). So its 83 of 83 did not show the red the audit then found. The whole join is now tree `a8663cdc37b7d2e19bbf21d0fbd197cbbfb055d6` (the twenty-one with `main` `5083a3cd6aac`): 83 tests, 82 pass, 1 fail, the one below. What that entry says of the clash and of the patches applying stands.
 
@@ -29,7 +29,7 @@ sha256 `2c5eeaf9c1cd20e07d3c4abcba9da8c9dea87af9e2a8c74789ea3934d68969f2`, after
 - **Ran:** its 7 tests, and all the demo school's test files together, 90 of 90. Eight breakages, each red at the test meant for it. `ledger:switches` exit 0. On its built preview at 1366 by 768, behind the block, in CI's fonts: 64 screens (62 and the new one in both views), exit 0; the preview driver, exit 0.
 - **Not run:** the full suite, tests/tools and CI's plain checks, for it and for `DEMO-PEOPLE`.
 
-**Browser jobs, 20:29 UTC:** 4 of 31 in on `93711aa2e37c`, all pass (student-runtime, -2, -3, -4); two running.
+**Browser jobs, 20:42 UTC:** 5 of 31 in on `93711aa2e37c`, all pass (student-runtime, -2, -3, -4, and pass3-student-screens); two running.
 
 ## 23 December 2026, 20:05 UTC: `main` `5083a3cd6aac` (#901) and these patches
 
