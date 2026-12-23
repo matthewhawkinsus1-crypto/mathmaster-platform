@@ -29,7 +29,7 @@ Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections
 3. A question inside another, as a version or a stage.
 4. An assignment set up as a quiz, a test or an assessment.
 
-`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice. It also holds that create, the set-up screen, the question editor and copy each ask Pre-Flight and stop at a no before they save. Sixteen mutations of the rule and of those screens each turned it red.
+`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice. It also holds that create, the set-up screen, the question editor and copy each ask Pre-Flight and stop at a no before they save. Seventeen mutations of the rule and of those screens each turned it red.
 
 **What this does not cover.**
 
