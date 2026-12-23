@@ -61,7 +61,15 @@ Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTE
 
 **That was the one red in the platform suite on `716113f5d`** (tree `969a429cb4bf`), which was built with the older cut. It comes with the older cut alone and none of this lane's patches: 3 of 3 pass just before #941, 1 of 3 red just after it. No question was wrong. With the new cut the same test passes on `5083a3cd6`.
 
-**Ran on `5083a3cd6`, all together:** the ledger (exit 0, clean), and the choice box test, the ledger's test and the checker's two tests: 57 pass, 0 fail, 0 skipped. **Waiting to run there:** the platform suite, tests/tools, the plain checks, lint, build, first load, the emulator suites and every CI browser job.
+**Ran on `5083a3cd6`, all together (tree `842deb3d5010`):**
+
+- Platform suite, four parts: 22,555 tests, 22,553 pass, 0 fail, 2 skipped.
+- tests/tools, every plain check, the ledger, the writing check, lint, build and the first-load check: exit 0.
+- First load against `main` `5083a3cd6`, by content with file names held still: 0 bytes at sign-in, 0 on the student home, 0 on the teacher home.
+- Emulator and rules suites: 33 of 38 have finished, all exit 0.
+- **Not started:** CI's 70 browser jobs, which come next.
+
+On `716113f5d` (tree `969a429cb4bf`) the platform suite ran 22,529 tests: 22,526 pass, 2 skipped, and the 1 red explained above. Everything else that ran there exits 0. Its browser list was moved to `5083a3cd6` before any job had started.
 
 ### On `main` `7ce89961f` (19:13, 23 December)
 

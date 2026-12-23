@@ -14,6 +14,8 @@
 
 **`main` is now `5083a3cd6` (#901, 23 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting.
 
+**On `5083a3cd6` with every patch here (tree `842deb3d5010`):** the platform suite has 22,553 pass, 0 fail, 2 skipped. tests/tools, plain checks, ledger, lint and build exit 0. First load is 0 bytes against that same `main`. 33 of 38 emulator suites are done, all exit 0. CI's 70 browser jobs come next and none has started.
+
 **One red in the long run on `716113f5d`, and it was an old copy.** The stack was built with an older cut of another lane's SECURE-TEST-FACTOR-BOX-KEY, whose test held a total that #941 made out of date. That lane had already cut it again (`98497a891cb6…`, audit two: TAKE). WHOLE-BANK-CHECKER applies on the new cut unchanged. All the suites, and all of CI's browser jobs, run once on `5083a3cd6` with it when the run on `716113f5d` ends. No browser job had started, so all of them were moved. [The trees and what ran](../../../slice-patches/README.md).
 
 **`main` before that was `7ce89961f` (23 December, 19:13).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None shares a file with what changed. The switch ledger is clean. The long run is still going on the `main` before it, `716113f5d`; on `6cfea1a58` all 62 commands that ran exit 0. [The trees and what ran](../../../slice-patches/README.md).
