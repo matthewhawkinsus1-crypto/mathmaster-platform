@@ -5,6 +5,16 @@
 
 ## Latest, newest first
 
+### 2026-12-23 19:40 UTC: the queue runs on main `5083a3cd6aac`
+
+**Main moved to `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (#901, a teacher sees their own classes).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256, and share no file or ledger record with it. Trees: 1 + 2C `2979bd37076ff092f9e62f82da0ac892c51b635b`; 1 + 2C-MIN `57c0163aa51fcf23de55f501d256105d13821a91`. Ledger against this main: exit 0 for patch 1 and for each pair.
+
+**First load by content, against `5083a3cd6aac`,** compressed bytes (uncompressed in brackets), sign-in 0 for both: 1 + 2C **−3 (−1)** on each Home; 1 + 2C-MIN **+2 (+13)** on each Home. Build and budget exit 0. On `716113f5d045` they were −5 and +1: the same line compresses a little differently beside other code.
+
+**Browser jobs on `716113f5d045`:** 15 of 81 passed, no red. The run there was stopped after the two jobs that were running ended; `pass3-live-challenge-shell` had been started for a few seconds and has no result. `pass3-test-cycle-rich-tools` and `pass3-test-cycle-lifecycle` passed there while the two ended, and run again below, since they use the real server functions.
+
+**From 19:40 the queue is** (1 + 2C, rig `5b720c821`): `pass3-systems-rush-screens` and `teams-family-emails` on `716113f5d045`; then the 66 moved jobs on `5083a3cd6aac`, in place of `7ce89961f5ce` named below; then the 13 repeats there. CI's own list on the new main is the same 81 jobs, with one driver more, `colleagueClassJourneys.mjs`. After it: the emulator suites and the whole platform suite.
+
 ### 2026-12-23 19:30 UTC: jobs not yet started move to main `7ce89961f5ce`
 
 By the lanes lead's word, a job not yet started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once on the newest main in place of twice. Each driver, its helpers and the pages it opens were searched, ignoring case, for: step algebra, multi-relation, linear intercept, `equationWorkspacePlanner`, `stepAlgebraDriver`, radical, Solver Race, and the names of the test server and the server's marking code.
