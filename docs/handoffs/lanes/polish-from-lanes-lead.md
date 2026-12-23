@@ -12,6 +12,39 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Eighteenth gather, 14:15 UTC on 2026-12-23: 6 rows new since the seventeenth gather (pictures and measured layouts before 14:10 were drawn in Inter, not CI's fonts)
+
+### lane-review-student-chromebook-day @ `4ee72a410` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A question with the student's own numbers, the first time it is opened, today's view and the new one: open the scratchpad, calculator, hint or reference sheet at once | About a second later it closes by itself. Strokes drawn on the scratchpad are gone, and "Save your work first?" is not asked | yes | student, visitor | `src/QuestionEngine.jsx:943` (HELD patch, findings 28 and 29) | demo school, `Algebra1_DOL5_Review` Practice Q26, main `0d0883f236ff` |
+
+### lane-review-teacher-first-hour @ `5ba0242cd` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P72. A secure Test, a part with "First, show the step": type a run of two or more digits | After the first digit the answer box opens and takes the cursor; the other digits go into the answer (finding 77) | yes (first marked no: I had seen only a moment's clash; the audit typed as a student does) | student, visitor | `src/components/question/RichQuestionRuntime.jsx:494` | the browser check's own sample Test |
+
+### lane-polish-fixes-assignments-library @ `5c72f54de` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Assignments, a lesson's ⋮, Review / Edit Setup, main `0d0883f236ff`, 2026-12-23, by audit two; the line read by me, the screen not driven | The lesson's title twice at the top: "title · Existing · title". REVIEW-TITLE-ONCE mends the same thing for a Library lesson. The integrator's file | no | teacher | `src/app/teacher/TeacherWorkspace.jsx:495` | made-up school |
+
+### lane-audit-two @ `19d22c3ac` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Assignments, an assignment's menu, Review / Edit Setup | The line under the heading says the lesson's title twice: "title · Existing · title" | yes | teacher | `src/app/teacher/TeacherWorkspace.jsx` line 495; on main today. REVIEW-TITLE-ONCE mends the Library's line only | a lesson imported in the made-up school |
+| My Math Path, College & Career, search for a skill the class has not reached | One row says "Not started · Start assessment practice" and, under it, "Not available" | no | student, teacher | the row in `src/components/student/CCMRHub.jsx`; the words are in `src/platform/ccmr/assessmentFidelity.js` lines 138 and 139; on main today | a made-up Grade 8 student on a test page |
+
+### lane-ll-audit-worksheets @ `1aeb9f505` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, answer key, 3 Radical Expressions, practice question 2, with patch 9.R9 | The bar of √15a touches √y on the line above: it reads like y over 15a | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, the rows of the answer box | built-in lesson, "Sample Student" |
+
 ## Seventeenth gather, 13:16 UTC on 2026-12-23: 5 rows new since the sixteenth gather
 
 ### lane-review-teacher-first-hour @ `ad53668a9` (1 new)
