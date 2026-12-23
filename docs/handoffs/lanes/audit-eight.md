@@ -141,6 +141,19 @@ The first cut; the one to take is in group 1 above, with the same lines. `A11Y-K
 - Its browser check passes, and goes red when I put the white back. 818 of 818 in the platform test files that read this screen or the accessibility checks.
 - Not run: my own full suite on K alone. The lane's, on all its patches together, has 22,094 pass, 0 fail, 2 skipped.
 
+### Precalculus: exact answers (`NEW_COURSES`, off)
+
+`PRECALCULUS-E-EXACT-ANSWERS` (`be561ffd8fba`), on GEOMETRY-C and three patches from other lanes. **TAKE WITH CHANGES** for its screens. The marking is audit ten's.
+
+- **Owed: on a phone, some questions cannot be answered.** On My Math Path and in the Live Challenge, the keys take their letters from the box's label only, never from the question. A question in θ or t whose box is labelled "Answer" gets x and y keys and no θ. A phone opens no other keyboard there. In a lesson the same question has its θ. Give both places the question's words too. The other way is for Pre-Flight to refuse a box whose label leaves out a letter the answer needs.
+- **Asked: two tests.** With the lesson's pad taking its keys from the answer again, all 27 tests stay green, and that could give an answer away. With the hint taken off My Math Path's box, they stay green too. Seven other planted faults are red.
+- sha256 and tree match (`4a4930af868e`), on the exact base the note names. Two of the three patches under it have been cut again since; it also goes on with the new cuts. Ledger 0 against main, lint 0.
+- Off build: 783 of 783 files the same as its base. With the switch off nothing a student sees or is graded on changes.
+- Its browser check passes: 21 answers typed, 4 tapped on a phone, 6 held back. I drew six of the ten questions in a lesson and on My Math Path, at 1366, 390 and 320, light and dark, with text up to 200%. There is no sideways scroll, every key is at least 44 px and has a name, and key contrast is at least 6.8 to 1. By keyboard alone the sine key works and the cursor returns to the box.
+- An answer that cannot be read is held at the box with a reason and no try is used. The sentence reads the student's entry only, so it does not say whether the value is right. An equal answer in the wrong form is said only after the try.
+- The lane's full suite: 22,213 pass, 0 fail, 2 skipped. Mine is queued. Not driven by me: the Live Challenge in a browser; I read its code and called the same key list.
+- Raised, not owed: My Math Path's pad shows a logₐ key even for a question that asks for a plain number.
+
 ### Geometry: diagrams (`NEW_COURSES`, off)
 
 `GEOMETRY-C-DRAWINGS` (`0d6834dfb957`), on the Proof Builder. **TAKE WITH CHANGES.** It is a picture only; nothing marked changes.
