@@ -29,3 +29,7 @@ For each: on the head, `git merge --no-commit --no-ff <main>`; `git checkout --t
 - The workflow file, parsed: no job and no step of either side is lost.
 - First load with all three: student Home 707,535 (2,092 left), teacher Home 822,563 (6,113 left).
 - On all three together: row 494's browser check and the exit ticket timing check pass, Recovery included.
+
+## If #963 lands first
+
+#963 (head `1a341c68e7ba`, tests only, which holds the phone-round fix) shares no file with these three or with row 405. The diffs and their checksums stay; only the trees change. On `29a1c4f6fc05` with #963 (`07bed772adb9`): #934 `4089f2fba74c`, #960 `d335670b8944`, #962 `295feb743ab7`, all three `d30e99fe2486`, row 405 on that `a7596f398805`. Landing #963 after row 405 changes no tree and ends at the same `a7596f398805`. Merges and ledger checked; no tests run on these trees.
