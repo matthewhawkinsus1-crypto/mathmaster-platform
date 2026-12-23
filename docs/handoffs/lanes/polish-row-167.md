@@ -25,7 +25,11 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** Main's new test, `stepAlgebraOddRootPowers`, and `switchLedger` pass on the whole order, 22 of 22. Trees: A `00ba2e916a2f`, B `26ad6bf1d4fe`, B2 `2a5c3635f8d4`, C `32f32d1c8171`, the bar patch `3b888e20d3fa`, L `3a2bed77e107`; A, B, bar, L `760bb44c12be`; **the whole ruled order `74b60151db11`**; bell schedule `af75bd68ae54`, Action Center `e71131704a67`.
 
-**9 of the 51 browser jobs run on this main,** because they mark a step-algebra or radical answer: `radical-step-algebra` (3), `radical-server-grading`, `step-algebra-operand`, `student-teaching`, `student-replays`, and, only here because they had not started, `radical-workshop` and `capabilities`. They come last.
+**47 of the 51 browser jobs run on this main,** tree `74b60151db11`, by the lead's ruling of 18:25. Two built files differ from the main before: `stepAlgebraEquationVerdict` and `editorPreflightWorker`.
+
+- **31 that had not finished run once, here:** the 10 Work View jobs, the 6 keyboard sweeps, the 3 student large-text jobs, focus not obscured, `radical-workshop`, `response-formats`, `student-teaching`, `student-grade-journeys`, `pass3-student-journeys`, `student`, `every-question-renders`, `student-representations`, `question-family-cases`, `capabilities` and `secured-tool-browser-contract`.
+- **16 that had passed run again here,** because their drivers mark a step or open the step solver, the systems workspace, the Representation Bridge or a worked example: `radical-step-algebra` (3), `radical-server-grading`, `step-algebra-operand`, `student-replays`, the keyboard and names job, `student-runtime` 1 to 4, `pass3-student-screens` 1 and 2, `contrast-and-targets`, `live-challenge-option-b` and `pass3-live-challenge-shell`. Where I could not tell, I run it.
+- **4 keep their earlier pass:** `pass3-secure-screens`, `pass3-test-cycle-lifecycle`, `submit-and-finish` and `restored-draft-focus`. They do none of that. This is the lead's narrower reading, a judgement and not something the build proves.
 
 ## The main before it, `6cfea1a5890eb515ea1d28558202664943730452` (17:09 on 23 December)
 
@@ -264,10 +268,10 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `2e756e409ab7` on `6cfea1a5890e`, rig `8893149f8`, CI's fonts; its message of 18:18, and earlier on `a9f7a54f7263`): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
 
-**Run here so far, 19 of 51, all pass (18:08):**
+**Passed before the move to `716113f5d045`, 20 of 51, no red (18:20):**
 
 - On `20d09d1732c8`: the keyboard and names job, which holds `closedVerdictChip.mjs`; `student-runtime` 1 to 4; `pass3-student-screens`; `pass3-secure-screens`.
-- On `ff999f3812c1`: the keyboard and names job and `student-runtime` again; `contrast-and-targets`; `pass3-test-cycle-lifecycle`; `live-challenge-option-b`; `pass3-live-challenge-shell`; `radical-step-algebra` (3); `pass3-student-screens-2`; `radical-server-grading`; `submit-and-finish`; `restored-draft-focus`; `step-algebra-operand`.
+- On `ff999f3812c1`: the keyboard and names job and `student-runtime` again; `contrast-and-targets`; `pass3-test-cycle-lifecycle`; `live-challenge-option-b`; `pass3-live-challenge-shell`; `radical-step-algebra` (3); `pass3-student-screens-2`; `radical-server-grading`; `submit-and-finish`; `restored-draft-focus`; `step-algebra-operand`; `student-replays`.
 
 **Emulator suites:** the squeeze lane runs them on the top of the order, by the lead's ruling of 17:25. They are cited here once it reports.
 
