@@ -17,7 +17,7 @@ These containers draw in Inter; CI draws in DejaVu Sans, which is wider. A layou
 
 - **Kept, "drawn in Inter", they measure no box:** `submit-and-finish`, `step-algebra-operand` (thirteen, `c9734b4b6bbe`).
 - **Not counted, running again:** the other 23 browser jobs finished before 14:12 on `c9734b4b6bbe`, and `teacher` and `teacher-case-review`, which were in flight. All browser jobs of `2e9ff54b9927` are not counted either; the same jobs run on the newer base.
-- **Not counted, running again first:** our own `solverSupportNewStudentView.mjs` (16 scenes: Start on the screen, nothing over it, no sideways scroll, large text). 5F's proof that its fix holds at large text rests on it.
+- **Run again and PASSES in CI's fonts (14:24, on `0d0883f236ff`):** our own `solverSupportNewStudentView.mjs`, exit 0, all 16 scenes, large text among them. 5F's proof stands on this run.
 - **Not touched:** platform and tools tests, first load, ledger, server suites. No browser job of the letter pair had started.
 - **Pictures:** every picture of this lane, in `solver-anywhere-design/`, `slice-patches/letter-alone/` and `slice-patches/solved-board-words/`, is drawn in Inter. The ones for the owner are to be taken again.
 
@@ -27,7 +27,7 @@ These containers draw in Inter; CI draws in DejaVu Sans, which is wider. A layou
 
 - **4 did not apply** (one ledger record) and is cut again, sha256 `a95cf48761d7`, with a note and a test on what #944 means for the setting: once students have work, a teacher can turn the solver neither on nor off in that lesson. No product line changed. With audit three, who asked for it. All else applies as the same files. Trees: thirteen `a0aba4045ab1`, alternative `c7656e6ba86d`, letter pair on main `39074a521730`.
 - **`n5a`, `n5b` and `n5m` now stand on this main,** so everything below that has not started runs here, not on `474dd9eef5ed`: the emulator suites, the nearest browser jobs, `pass3-secure-screens`, the platform suite. Main's own `setupGuardJourneys.mjs` is added to the thirteen's list.
-- Light checks, both stacks: running, `$S/light7.sh`, results `$S/light7/progress`.
+- Light checks (`$S/light7.sh`, `$S/light7/progress`): the thirteen pass at 14:20: near tests 414 of 414, tool-test job 21 of 21, first load 0 files differ. The letter pair: running.
 
 ## MAIN MOVED AGAIN: `474dd9eef5ed` (#942, 13:05 UTC, 23 Dec). Its chain is `slice-patches/restack-474dd9ee/`
 

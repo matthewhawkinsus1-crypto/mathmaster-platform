@@ -23,4 +23,8 @@ Order, landing forms, what each cut does and how to try it: `../restack-c9734b4b
 
 Last trees: thirteen `a0aba4045ab1`; with the alternative records `c7656e6ba86d`; the letter pair on the thirteen `08a9770cdb15`, on main alone `39074a521730`. Switch ledger exit 0 at each step, and for the alternative form against main.
 
-Finished on this main so far: the setting's own test file, 10 of 10. The light checks that passed on `474dd9eef5ed` are running again here.
+## Results on this main
+
+The thirteen (`a0aba4045ab1`): near tests, main's own guard tests among them, 414 pass, 0 fail. CI's tool-test job, 21 of 21 commands exit 0. First load by content, switch off: 0 files differ on all three pages. Our browser check inside the new student view, in CI's fonts: exit 0, all 16 scenes.
+
+The letter pair: running. Still to run here: the 38 emulator suites, the nearest browser jobs, `pass3-secure-screens`, the full platform suite.
