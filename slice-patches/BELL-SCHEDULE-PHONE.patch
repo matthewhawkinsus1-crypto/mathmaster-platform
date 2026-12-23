@@ -1,6 +1,6 @@
-From fb500261a8fa2a494d1aefeaaefa6d6626075e9d Mon Sep 17 00:00:00 2001
+From 5d2ada4eafad0c59d539ced77a313e9e6c12fde8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:16:27 +0000
+Date: Wed, 23 Dec 2026 06:47:52 +0000
 Subject: [PATCH] The bell schedule's times are on the screen on a phone
 
 On a screen narrower than 768 each period is a card, with its times in reach
@@ -11,12 +11,12 @@ It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
- .../notes/bell-schedule-phone.md              | 11 +++
- .../teacher/ClassScheduleSettings.jsx.json    |  9 ++
- .../teacher/ClassScheduleSettings.jsx         | 45 ++++++---
- .../teacherWorkflow/bellSchedulePhone.mjs     | 94 +++++++++++++++++++
- tests/platform/bellSchedulePhone.test.mjs     | 57 +++++++++++
- 5 files changed, 202 insertions(+), 14 deletions(-)
+ .../notes/bell-schedule-phone.md              |  11 ++
+ .../teacher/ClassScheduleSettings.jsx.json    |   9 ++
+ .../teacher/ClassScheduleSettings.jsx         |  47 +++++--
+ .../teacherWorkflow/bellSchedulePhone.mjs     | 124 ++++++++++++++++++
+ tests/platform/bellSchedulePhone.test.mjs     |  58 ++++++++
+ 5 files changed, 235 insertions(+), 14 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/bell-schedule-phone.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
  create mode 100644 tests/browser/teacherWorkflow/bellSchedulePhone.mjs
@@ -41,13 +41,13 @@ index 000000000..794f5ede9
 +Held by `tests/platform/bellSchedulePhone.test.mjs` and `tests/browser/teacherWorkflow/bellSchedulePhone.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 new file mode 100644
-index 000000000..e51811749
+index 000000000..544608211
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 @@ -0,0 +1,9 @@
 +[
 +{"key":"0833c885567390c3","at":"+164","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
-+{"key":"589286819985aac0","at":"+28,16","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"1002370fbff71327","at":"+28,18","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
 +{"key":"6368d927a857197e","at":"+72","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
 +{"key":"87f3bc1319bd608a","at":"+75","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
 +{"key":"95615cdb8644b245","at":"+61,3","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
@@ -55,16 +55,17 @@ index 000000000..e51811749
 +{"key":"bd0bfbd2d68a8559","at":"+57","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"}
 +]
 diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
-index 085ed30ed..bfaf1e7ca 100644
+index 085ed30ed..11e6f2dc2 100644
 --- a/src/components/teacher/ClassScheduleSettings.jsx
 +++ b/src/components/teacher/ClassScheduleSettings.jsx
-@@ -25,26 +25,42 @@ const inputStyle = {
+@@ -25,26 +25,44 @@ const inputStyle = {
    background: 'var(--mm-surface)',
  };
  
 +// On a phone each period is a card, so its times are on the screen: the table kept 560px and they were off the edge.
 +// On screen only, and here rather than in a stylesheet, so print and the first load are unchanged. The table keeps its
-+// roles by name, because a browser may drop them once a table is not drawn as one.
++// roles by name, because a browser may drop them once a table is not drawn as one. The keyboard's ring is drawn inside
++// each time box, where the table's edge cannot cut it; #root, because index.css's own ring rule has it.
 +const PHONE_PERIODS_CSS = `@media screen and (max-width: 767.98px) {
 +.bell-periods { position: relative; }
 +.bell-periods table { min-width: 0 !important; }
@@ -75,7 +76,8 @@ index 085ed30ed..bfaf1e7ca 100644
 +.bell-periods td[data-label]::before { content: attr(data-label) ' '; content: attr(data-label) ' ' / ''; color: var(--mm-text-muted); }
 +.bell-periods input { min-height: 44px !important; max-width: 100%; box-sizing: border-box; vertical-align: middle; }
 +.bell-periods input[type='checkbox'] { width: 44px !important; height: 44px !important; }
-+.bell-periods input[type='time'] { display: block; padding: 6px 4px !important; outline-offset: -3px !important; }
++.bell-periods input[type='time'] { display: block; padding: 6px 4px !important; }
++#root .bell-periods input[type='time']:focus-visible { outline-offset: -3px !important; }
 +}`;
 +
  const clonePeriods = (periods = {}) => JSON.parse(JSON.stringify(periods));
@@ -113,7 +115,7 @@ index 085ed30ed..bfaf1e7ca 100644
                  <input
                    type="checkbox"
                    checked={Boolean(item.enabled)}
-@@ -53,10 +69,10 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
+@@ -53,10 +71,10 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
                    style={{ width: 20, height: 20 }}
                  />
                </td>
@@ -126,7 +128,7 @@ index 085ed30ed..bfaf1e7ca 100644
                  <input type="time" value={item.end || ''} onChange={(event) => onChange(period, 'end', event.target.value)} style={inputStyle} aria-label={`${period} end time`} />
                </td>
              </tr>
-@@ -145,6 +161,7 @@ export default function ClassScheduleSettings({
+@@ -145,6 +163,7 @@ export default function ClassScheduleSettings({
  
    return (
      <section style={{ marginTop: 22, border: '1px solid var(--mm-tint-border)', borderRadius: 12, background: 'var(--mm-surface)', overflow: 'hidden' }}>
@@ -136,10 +138,10 @@ index 085ed30ed..bfaf1e7ca 100644
          <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
 diff --git a/tests/browser/teacherWorkflow/bellSchedulePhone.mjs b/tests/browser/teacherWorkflow/bellSchedulePhone.mjs
 new file mode 100644
-index 000000000..47246c451
+index 000000000..315474f43
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/bellSchedulePhone.mjs
-@@ -0,0 +1,94 @@
+@@ -0,0 +1,124 @@
 +// THE BELL SCHEDULE ON A PHONE: every period's box and times are on the screen, big enough to touch, and work.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -149,6 +151,7 @@ index 000000000..47246c451
 +//
 +// The real app on the made-up school, Class & Bell Schedule, both of its tables (a normal day, and today's changed
 +// day), at 390 and 360, light, dark and with the browser's text at 200%. At 768 and 1366 it is still the table.
++// By keyboard, the ring round every box is whole.
 +// Exit code 1 on any finding.
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -217,6 +220,35 @@ index 000000000..47246c451
 +      expect(table.labels === table.rows * 3, `table ${index + 1}: ${table.labels} labels for ${table.rows} periods`);
 +      for (const control of table.controls) expect(control.inside && control.hit && control.whole && control.width >= 44 && control.height >= 44, `table ${index + 1}: "${control.name}" ${control.inside ? '' : 'is off the screen, '}${control.whole ? '' : 'cuts off its time, '}${control.hit ? '' : 'is not what a finger there touches, '}${Math.round(control.width)} by ${Math.round(control.height)}`);
 +    }
++    // By keyboard: Tab through every box of both tables; the ring round each is drawn, and whole inside the table's box.
++    for (let index = 0; !wide && index < 2; index += 1) {
++      const boxes = tables.nth(index).locator('input');
++      const count = await boxes.count();
++      await tables.nth(index).focus();
++      const ringed = new Set();
++      // A time box has a stop for the hour, the minutes, AM or PM and its picker.
++      for (let press = 0; press < count * 5 && ringed.size < count; press += 1) {
++        await page.keyboard.press('Tab');
++        const ring = await tables.nth(index).evaluate((region) => {
++          const input = document.activeElement;
++          if (!region.contains(input) || input.tagName !== 'INPUT') return null;
++          const style = getComputedStyle(input);
++          const reach = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
++          const rect = input.getBoundingClientRect();
++          const room = region.getBoundingClientRect();
++          return {
++            name: input.getAttribute('aria-label'),
++            drawn: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
++            whole: rect.left - reach >= room.left - 0.5 && rect.right + reach <= room.right + 0.5 && rect.top - reach >= room.top - 0.5 && rect.bottom + reach <= room.bottom + 0.5,
++          };
++        });
++        if (!ring || ringed.has(ring.name)) continue;
++        ringed.add(ring.name);
++        expect(ring.drawn, `table ${index + 1}: no ring round "${ring.name}"`);
++        expect(ring.whole, `table ${index + 1}: the ring round "${ring.name}" is cut off`);
++      }
++      expect(ringed.size === count, `table ${index + 1}: Tab reached ${ringed.size} of ${count} boxes`);
++    }
 +    // A screen reader still meets a table, and a time can be set.
 +    const heads = await tables.first().getByRole('columnheader').allTextContents();
 +    expect(heads.join('|') === 'Period|Meets|Start|End' && await tables.first().getByRole('cell').count() === seen[0].rows * 4, `headings for a screen reader: ${heads.join(', ')}`);
@@ -236,10 +268,10 @@ index 000000000..47246c451
 +if (findings.length) { console.log(`${findings.length} finding(s):\n${findings.join('\n')}`); process.exit(1); }
 diff --git a/tests/platform/bellSchedulePhone.test.mjs b/tests/platform/bellSchedulePhone.test.mjs
 new file mode 100644
-index 000000000..647e84a30
+index 000000000..a20145933
 --- /dev/null
 +++ b/tests/platform/bellSchedulePhone.test.mjs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,58 @@
 +// THE BELL SCHEDULE ON A PHONE: EACH PERIOD IS A CARD, STILL A TABLE TO A SCREEN READER, AND NOTHING CHANGES FROM 768 UP.
 +//
 +// What it looks like is checked in a browser (tests/browser/teacherWorkflow/bellSchedulePhone.mjs). Here: what the page is given.
@@ -292,10 +324,11 @@ index 000000000..647e84a30
 +  assert.ok(inside, 'one block, for a screen narrower than 768');
 +  const rules = inside.split('\n').map((line) => line.match(/^([^{}]+) \{ ([^{}]+) \}$/));
 +  assert.ok(rules.length > 5 && rules.every(Boolean), 'one rule to a line, none that closes the block early');
-+  for (const [, selector] of rules) assert.ok(selector.startsWith(`.${table.props.className}`), selector);
++  for (const [, selector] of rules) assert.ok(selector.replace(/^#root /, '').startsWith(`.${table.props.className} `) || selector === `.${table.props.className}`, selector);
 +  const of = (selector) => rules.find((rule) => rule[1] === selector)?.[2] || '';
 +  assert.match(of('.bell-periods table'), /min-width: 0 !important;/, 'the table asks for 560px');
 +  assert.match(of('.bell-periods input'), /min-height: 44px !important;/);
++  assert.match(of("#root .bell-periods input[type='time']:focus-visible"), /outline-offset: -3px !important;/, 'the keyboard ring is inside the box, and outweighs index.css');
 +});
 -- 
 2.43.0

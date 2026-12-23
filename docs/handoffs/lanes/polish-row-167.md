@@ -13,9 +13,9 @@
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | main `2e9ff54b9`, then landing file 04, alone or in the whole set of eight | `c74ca7383ddcd43d37ab9d11e847c8fc428d9c46b27b2caabcfdf65dcb124227` | after 04 alone `65a3839197fbdca3545f4f67cd709eac5445e073` |
 | `ACTION-CENTER-PHONE-ROWS` | main `2e9ff54b9`, then the teacher data lane's `ACTION-CENTER-TABLE` (`5cc2b7d3`), `ACTION-CENTER-EMPTY-WORDS` (`2e02a295`), `ACTION-CENTER-STILL-CHECKING` (`4a9b612b`), in that order. All three are needed | `4c3b6ddddfaf397659fcd8e56015b8d80955c2181cac083dc918eb1ae740e6c4` | `a51fbc94efe06869740b38c3d126c2e1b2b3bd41` |
 | `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | plain main `2e9ff54b9`. Only instead of the two above, never with them: none of the teacher data lane's Action Center patches applies after it | `44feab18ece9d1941fe0d582b787184700b24ac6677c31c0e57d467ecbca03ae` | `e6a72a716d6a5f3d31bacfa71590f550f5cb89a4` |
-| `BELL-SCHEDULE-PHONE` | plain main `2e9ff54b9`, or after the whole landing set and the first patch (tree `bf3ac93ed3f8999447a367dfb2974e7539df9f7e`) | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` |
+| `BELL-SCHEDULE-PHONE` | plain main `2e9ff54b9`, or after the whole landing set and the first patch (tree `9408bf36a180da8c499287578e6a94f617a6b245`) | `8c5e8caaaa5390538910671ebb2ccacfa72db2f32e25299af6be14bec1ca2b47` | `3c0e75ac2f2bd3052a75be05a3209c94294250ab` |
 
-All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979` and `dd0e1cd4`. Server functions: none. No rules, nothing under `.github/`.
+All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
 ## What a teacher sees change, on a screen narrower than 768 only
 
@@ -39,18 +39,18 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | The same at 480, 600 and 700 | Passes | Not run |
 | `actionCenterReopenJourneys.mjs` with its new part R4, at 390 and 1440 | Passes; R4 is red without the patch | Not touched |
 | Layout boxes and colours at 768, 1024 and 1366, text at 100% and 200% | The same: 382 boxes, light and dark (plain main: light) | The same: 138 boxes, light and dark; the time boxes were left out |
-| Its new platform test, and planted faults | Passes. Of 16 faults the browser check catches 14; the other 2 left the date whole, so there was nothing to catch | Passes. All 6 faults caught |
+| Its new platform test, and planted faults | Passes. Of 16 faults the browser check catches 14; the other 2 left the date whole, so there was nothing to catch | Passes. All 7 faults caught, the cut-off keyboard ring among them |
 | Switch ledger against its parent | Exit 0 | Exit 0 |
 | Build, first-load check | Exit 0 | Exit 0 |
 | First load by content, names held still | 0 bytes on sign-in, Student home and Teacher home; no file changed | The same |
 | Lint | Exit 0, whole repository, on the first cut; the changed files again after | The changed files: no error |
-| Full platform suite | Running, on the landing set with both on top (tree `8e6c7277`) | The same run |
+| Full platform suite | Running, on the landing set with both on top (tree `9408bf36`) | The same run |
 
 The layout, build and first-load checks ran on main `e9327740c`; since then main changed no file these patches touch, and the Action Center re-cut changed only browser tests.
 
 **On the whole landing set with both patches on top** (tree `8e6c7277`): all three browser checks pass, and the Action Center check is red on the set without them. 402 boxes at 768 and 1366 are the same, light and dark. 0 bytes on the first load, by content. Ledger, build, first-load check and lint exit 0. The lesson's name is in that set and is whole on a phone.
 
-**The last re-cut changed one line of one browser check,** `actionCenterPhoneRows.mjs`: it finds the button named "Open Grade Transfer" or "Open Grade Export". The demo evidence lane's `ACTION-CENTER-GRADE-EXPORT-NAME` (`a90a614c`) renames it. The check passes at all ten sizes with either name; the older line is red with the rename. That patch's ledger record needs a re-cut to go on after these. The suite and the checks above ran on trees that differ from the delivered ones by that line only.
+**The last re-cut changed one line of one browser check,** `actionCenterPhoneRows.mjs`: it finds the button named "Open Grade Transfer" or "Open Grade Export". The demo evidence lane's `ACTION-CENTER-GRADE-EXPORT-NAME` (`a90a614c`) renames it. The check passes at all ten sizes with either name; the older line is red with the rename. That patch's ledger record needs a re-cut to go on after these. The Action Center checks above ran on trees that differ from the delivered ones by that line only.
 
 - **The rows** are every kind the page can show: 12 titles over the 8 action types, open, and 3 completed. All invented.
 - **CI** runs the reopen journey already, so R4 is covered there. The two new drivers, `actionCenterPhoneRows.mjs` and `bellSchedulePhone.mjs`, are in no workflow.
@@ -58,15 +58,17 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 - **`ACTION-CENTER-STILL-CHECKING` after the first patch:** its product change applies; its ledger record does not, and needs a re-cut by its lane. `ACTION-CENTER-WORDS` also needs one.
 - **`BELL-SCHEDULE-PHONE`** changes `ClassScheduleSettings.jsx`. No open pull request and no lane's patch file I could find changes it.
 
-**Limits:** Chromium only; no real iPhone and no Safari, whose time boxes are drawn differently. The three lists above the Action Center's rows are still under 44px high.
+**Limits:** Chromium only; no real iPhone and no Safari, whose time boxes are drawn differently: **the bell schedule is to be seen on a real iPhone.** The three lists above the Action Center's rows are still under 44px high.
 
 ## Verdicts received
 
 | Patch | Verdict | What was done |
 | --- | --- | --- |
 | Action Center, first cuts `a65e7964` and `ab7a3fc6` | Take with changes, tests only (`claude/lane-ll-audit-row-167` at `98e37026`): two browser checks did not wait for the discipline rows | They now wait for a row of each source. With that answer 2.5 seconds late, the old cut is red and the new one passes. 480, 600 and 700 added. The driver's "passed" list was also wrong when settings ran side by side; its exit code was right |
-| Action Center, the re-cuts, and the one after group 4 | Waiting | |
-| `BELL-SCHEDULE-PHONE` | Waiting | |
+| Action Center, second cuts `a801cfef` and `153c5979` | Take (`f4db12bd4`) | One test line changed since, on the lead's ruling |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | Waiting | The one to land. The same phone rules, on landing file 04's lines |
+| `BELL-SCHEDULE-PHONE`, first cut `bb009332` | Take with changes (`f4db12bd4`): the keyboard ring round the time boxes was cut off, and no test saw it | The audit's cure is in, for the time boxes on a phone only; the shared rule at `src/index.css:298` is not touched. The browser check now Tabs through all 48 boxes and asks for a whole ring; with the cure out it is red, and so is the platform test |
+| `BELL-SCHEDULE-PHONE`, the re-cut | Waiting | |
 
 ## The same fault on other screens: who holds the file
 
