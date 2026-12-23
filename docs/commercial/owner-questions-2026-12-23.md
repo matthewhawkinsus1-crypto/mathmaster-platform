@@ -8,7 +8,8 @@
 - **Group 13 needs your own words.** A plain yes will not do.
 - **Groups 1, 2 and 4 are answered.** You wrote "Accept 261-271 and group 1,2,4" at about 03:45 UTC on 23 December 2026.
 - **Groups 5, 3 and 10 are answered.** You wrote "I approve 5, 3 and 10 of the groups." at about 04:00 UTC the same day.
-- **Short of time?** Do groups 11, 12 and 13 next: they finish the guides. Then 6, 7 and 8, in that order. Then 9.
+- **Groups 11 and 12 are answered, and most of 13.** At about 04:15 UTC you wrote: "Yes to group 11,12. No former teacher access to student records. I do not sell student information. Other students can not view a students grade."
+- **Still open:** 13.3, then groups 6, 7 and 8 in that order, then 9.
 - **Some words below changed on 23 December,** after I checked their claims against the law and the code. The reasons are in `docs/commercial/legal-research/18-claims-behind-the-owner-questions.md`.
 
 | Group | About | Questions |
@@ -23,9 +24,9 @@
 | 8 | The printed family report, and building | 6 |
 | 9 | Three new click games | 6 |
 | 10 | The guides: who gets them. **Answered: yes** | 5 |
-| 11 | The guides: sentences, part 1 | 6 |
-| 12 | The guides: sentences, part 2 | 4 |
-| 13 | **Needs your own words** | 3 |
+| 11 | The guides: sentences, part 1. **Answered: yes** | 6 |
+| 12 | The guides: sentences, part 2. **Answered: yes** | 4 |
+| 13 | **Needs your own words**. **13.1 and 13.2 answered; 13.3 open** | 3 |
 
 ---
 
@@ -394,7 +395,7 @@
 
 ## Group 11. The guides: sentences, part 1
 
-**Send:** "Yes to group 11"
+**ANSWERED, 23 December 2026, about 04:15 UTC.** Your words: "Yes to group 11,12." The words shown here are accepted. Nothing is published, merged or released by this.
 
 *The sentences are the public pages lane's drafts. I checked each one, and the recommendations are mine. "Yes" means the words shown here may be used. Nothing on screen changes, only what readers are told.*
 
@@ -447,7 +448,7 @@
 
 ## Group 12. The guides: sentences, part 2
 
-**Send:** "Yes to group 12"
+**ANSWERED, 23 December 2026, about 04:15 UTC.** Your words: "Yes to group 11,12." The words shown here are accepted. Nothing is published, merged or released by this.
 
 *From the same lane, on the same terms as group 11.*
 
@@ -488,6 +489,12 @@
 ## Group 13. These need your own words
 
 *A plain yes is not enough here. The recommendations are mine, after checking the law. This is research, not legal advice.*
+
+**ANSWERED IN PART, 23 December 2026, about 04:15 UTC.** Your words: "No former teacher access to student records. I do not sell student information. Other students can not view a students grade."
+
+- **13.1: stop it.** This is now a rule to build. Nothing is built, released or changed in stored records by this answer.
+- **13.2: you do not sell student information.** A guide may say exactly that: "We do not sell student information." It says nothing about renting or about the future, because you did not.
+- **13.3: still open.** Your words do not choose the short or the longer sentence, and a class game can show a score that becomes the Warm-Up grade. The integrator has asked you.
 
 **13.1 Should a former teacher still be able to open some of a student's records?** *(rubric guides 3)*
 - **Today:** the rules allow some, but the privacy draft says teachers cannot see other teachers' students. One of the two must change.

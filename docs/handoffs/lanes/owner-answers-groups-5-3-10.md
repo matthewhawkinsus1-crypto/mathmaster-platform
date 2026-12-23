@@ -56,8 +56,17 @@ The rubric guides lane is closed and handed its guides to you, so its questions 
 | 10.2 | A certified T-TESS appraiser reads it for about an hour | Prepare what the appraiser needs. **Finding one is the owner's step.** Hold the map until then |
 | 10.3 | The leader guide says the administrator account can open records across classes, and asks leaders not to use it that way | Add it. State who can see, and never how |
 | 10.4 | The district hands out the family guide, with its own contact for records | Leave a marked space for the district's contact |
-| 10.5 | A Spanish family guide | **Not yet.** It follows the owner's approval of the English, which is groups 11 to 13. A person who reads both checks it |
+| 10.5 | A Spanish family guide | **Not yet.** It follows the owner's approval of the English. Groups 11 and 12 are approved; 13.3 is still open. A person who reads both checks it |
 
 **Not granted:** publishing or handing out any of the three guides.
 
-**Before the owner answers groups 11 to 13:** I checked their claims against the law and the code. Four guide sentences need new words (11.2, 11.6, 12.3 and 13.3), and one more leader guide line, about "your district's administrator", does not hold today. See `docs/commercial/legal-research/18-claims-behind-the-owner-questions.md`. Do not change those sentences until he answers.
+**Groups 11, 12 and most of 13 were answered later, at about 04:15 UTC.** The owner's words: "Yes to group 11,12. No former teacher access to student records. I do not sell student information. Other students can not view a students grade."
+
+| Question | What you may now write in the drafts |
+| --- | --- |
+| 11.1 to 11.6, 12.1 to 12.4 | The sentences as they now stand in `docs/commercial/owner-questions-2026-12-23.md`. Three have new words: 11.2, 11.6 and 12.3 |
+| 13.1 | Nothing yet. Stopping former teachers is a rule to build, so do not say that it is done |
+| 13.2 | "We do not sell student information." Nothing about renting or the future |
+| 13.3 | **Still open.** Leave the sentence out until he chooses |
+
+One more leader guide line does not hold today: "Your district also has a MathMaster administrator." There is one administrator account for the whole platform. The reasons are in `docs/commercial/legal-research/18-claims-behind-the-owner-questions.md`.

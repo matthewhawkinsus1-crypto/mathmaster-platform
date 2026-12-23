@@ -20,6 +20,8 @@ I checked the legal and factual claims under groups 6, 7, 8, 9, 11, 12 and 13 of
 
 **The state test date is confirmed** from the state's own letter.
 
+**What the owner has answered since, about 04:15 UTC on 23 December:** "Yes to group 11,12. No former teacher access to student records. I do not sell student information. Other students can not view a students grade." Groups 11 and 12 are accepted. 13.1 is to be stopped. 13.2 may say only that he does not sell student information. 13.3 is still open.
+
 ## Groups 6 to 8: parent logins
 
 ### Who is a parent (6.1)
@@ -198,7 +200,9 @@ True, but incomplete. Our own privacy draft says that a child's grades go "to th
 
 **Recommendation: stop it.** Let a district or administrator open it again for a named reason. Confidence: medium-high. *What would change it:* a district telling us in writing that it wants past teachers to keep access.
 
-*A build caution:* some teacher screens may rely on that list. The change needs its own design and audit, and old grades must stay visible to the right people.
+**His answer:** "No former teacher access to student records." It is a rule to build.
+
+*For the builder, checked in the code and in a local test on 23 December:* this is wider than one database rule. It needs a change in the rules, in the server, and in records already stored, and the last is a production write with its own yes. The full list was sent to the integrator and is not on this public page. **One thing to settle first:** when a class is archived, its teacher still counts as the current teacher, so the build needs a date when "current" ends.
 
 ### 13.2 "We do not sell student information"
 
@@ -210,7 +214,9 @@ Page 11 explains why MathMaster is an "operator". The law has an exception for t
 
 **Recommendation: yes,** once the owner confirms that it is true today. Code cannot show it. Confidence: high on the law.
 
-> **We do not sell or rent student information.**
+**His answer:** "I do not sell student information." So the sentence is no wider than that. The law forbids renting too, but a guide should say only what he said.
+
+> **We do not sell student information.**
 
 ### 13.3 "Other students cannot open your child's grades."
 

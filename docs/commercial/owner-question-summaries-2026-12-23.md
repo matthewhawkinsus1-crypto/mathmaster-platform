@@ -1,8 +1,8 @@
-# Phone summaries: the seven groups still open
+# Phone summaries: groups 6 to 9 and 11 to 13
 
 **For the integrator to paste, one group at a time.** 23 December 2026. The full questions are in [owner-questions-2026-12-23.md](owner-questions-2026-12-23.md), and the checking behind them is in [page 18](legal-research/18-claims-behind-the-owner-questions.md). This is research, not legal advice.
 
-**Suggested order:** 11, 12, 13 (they finish the guides you just approved), then 6, 7, 8 (parent logins, in that order), then 9.
+**Answered at about 04:15 UTC on 23 December:** groups 11 and 12 (yes), 13.1 (stop it) and 13.2 (he does not sell student information). **Still open:** 13.3, then 6, 7, 8 (parent logins, in that order), then 9.
 
 A yes accepts the words or the design only. It does not merge, release, publish or turn anything on.
 
@@ -10,7 +10,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 ## Group 11: guide sentences, part 1
 
-**Reply "Yes to group 11".** Two sentences have new words, because the first drafts did not hold up.
+**ANSWERED: yes.** Two sentences have new words, because the first drafts did not hold up.
 
 1. **"MathMaster has not been through the state's review."** Readers know we claim no approval. If no: some will assume we have it. *Recommended: yes.*
 2. **New: "Student goals in MathMaster are the teacher's to use as evidence. Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser."** The state requires that plan, and the first draft seemed to deny it. If no: a principal may think we have the rule wrong. *Recommended: yes.*
@@ -23,7 +23,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 ## Group 12: guide sentences, part 2
 
-**Reply "Yes to group 12".**
+**ANSWERED: yes.**
 
 1. **"The state test is STAAR through 2027, then the Student Success Tool."** The state's own letter says the same. If no: the guide is silent on the change. *Recommended: yes.*
 2. **"Families do not have a MathMaster account today."** Families know to ask the child or teacher. If no: they may hunt for a login. *Recommended: yes.*
@@ -34,7 +34,7 @@ A yes accepts the words or the design only. It does not merge, release, publish 
 
 ## Group 13: three short replies in your own words
 
-**Reply like this: "Stop it. We do not and will not sell or rent it. Use the longer one."** Change any part that is not true for you.
+**Only item 3 is open. Reply "Use the longer one" or "Keep the short one".** Item 1 is answered: no former teacher access. Item 2 is answered: he does not sell student information. He did not speak of renting or of the future, so no guide may.
 
 1. **Should a former teacher still open some of a student's records?** Today some stay open. *Recommended: "Stop it".* Federal rules limit staff to records they have a real need for. If you keep it: our privacy page must say so, and a district may object.
 2. **Do you confirm that you do not sell or rent student information, now or later?** The family guide can then say so. *Recommended: yes, if it is true.* Texas law already forbids it. If no: the sentence stays out.
