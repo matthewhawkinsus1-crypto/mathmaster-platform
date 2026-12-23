@@ -30,13 +30,13 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 - First load by content, names still: 47 compressed bytes more on each page, all of it `google-sign-in-blocked`.
 - Not run: the emulator suites (no patch touches functions or rules).
 
-**The browser list** goes on at `dc8f618d28a3`; its table comes when it ends. **Then again on the newest main, 32 of the 80 jobs,** chosen from what each check imports:
+**The browser list moved to `c31cb695c453`** at 16:56 UTC, by the lead's rule of 16:55 (a job not yet started runs once, on the newest main), and to rig `5b720c821`, which gives each job its own build caches. All 80 jobs, on two trees:
 
-- **They draw the teacher's screens, and so can open Administration, Path coverage (12):** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-teacher-large-text/1` to `/3`, `browser-teacher-a11y-sweep/1` to `/3`, `forced-colours/desktop` and `/phone`.
-- **They run the teacher-workflow server, whose marking code changed (13):** `student-teacher-journeys/` `teacher`, `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`.
-- **They read a lesson file that changed (7):** `student-runtime`, `pass3-student-screens-2`, `radical-step-algebra/solves`, `/versions` and `/misses`, `student-teaching`, `every-question-renders`.
+- **On `dc8f618d28a3`** (tree `115174fa8155`, rig `0464cf0ad`), exit 0 each: `browser-large-text/1` and `/2`. They draw student screens only and stand.
+- **Also exit 0 there, and run again:** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`. They can open Administration, Path coverage, the one screen whose built file differs.
+- **On `c31cb695c453`** (tree `11466370c863`, rig `5b720c821`): those four and the other 74. RUNNING. Two jobs were stopped part way by the move and start afresh.
 
-**Ran on the stack on `c31cb695c453`,** exit 0 each: the 160 nearby platform test files (1,714 of 1,714), `switchLedger.test.mjs` (14 of 14), `tests/tools` (2,031 of 2,031), CI's plain checks, both builds, lint, the first-load budget. First load: the same 47 compressed bytes. Main's own two builds differ in one asset, `PathCoverageAudit.js` (seen here too). Not run there: the full platform suite, the emulator suites, the browser jobs.
+**Ran on the stack on `c31cb695c453`,** exit 0 each: the 160 nearby platform test files (1,714 of 1,714), `switchLedger.test.mjs` (14 of 14), `tests/tools` (2,031 of 2,031), CI's plain checks, both builds, lint, the first-load budget. First load: the same 47 compressed bytes. Main's own two builds differ in one asset, `PathCoverageAudit.js` (seen here too). Not run there: the full platform suite, the emulator suites.
 
 **Main's side:** neither `dc8f618d28a3` (run 51364901775) nor `c31cb695c453` (run 51382779513) had a finished CI run at 16:45 UTC; not cited.
 
