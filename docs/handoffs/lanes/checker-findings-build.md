@@ -14,7 +14,7 @@ Newest first. Raised only, unless the row is in this lane's own files.
 | Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
 | My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
 
-## A4, held (23 December, 10:15 UTC)
+## A4, held (23 December, 10:04 UTC)
 
 The rule enforced: equivalent radical forms are graded alike. A held draft on A1. It waits for the integrator's word on `simplestRadicalFormEquivalence.mjs` by name and for the owner's yes.
 
@@ -79,6 +79,14 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 10:04 UTC: the suites on group B's last cut
+
+All nine patches on main `2e9ff54b9927` (local commit `d6ffa1e77`).
+
+- **Full platform suite:** 22,199 tests, 22,197 pass, 0 fail, 2 skipped. All four shards exit 0.
+- **Emulator suites:** all 12 exit 0, 962 tests, 0 fail.
+- **Still running:** CI's other checks, then its 70 browser jobs.
 
 - **2026-12-23, about 08:45 UTC: B2 to B6 are recut so that each pays for its own first load.** Trees and sha256: `slice-patches/wip/README.md`. **No verdict changes from the cut the audit read:** 225,000 random comparisons of the kinds the tidied code reads, no difference.
 
