@@ -116,7 +116,7 @@ Every tree the lane named is mine too. Everything below ran on the newest main, 
 - **Stage 4, the CI job that was red, passes:** 26 tools each at chromebook, laptop and tablet-portrait, and at chromebook with ONE-SUBMIT alone.
 - **I took the one-pixel rule out.** Stage 4 goes red at chromebook on exactly four tools: the function builder, step algebra, the interval number line and the mapping diagram, each "1 controls are clipped: Submit". The lane's new check goes red too, on those four and on systems of inequalities.
 - **A screen reader is given exactly one Submit** in Work View, on all 32 kinds of question in the lane's check, at 1366 by 633. I read it from the browser's own accessibility tree.
-- **A keyboard reaches exactly one Submit,** the one in the side list, on the 18 kinds where Submit is ready as the question opens. On the other 14 it is switched off until there is an answer, so Tab passes over it, and no hidden one is reached either.
+- **A keyboard reaches exactly one Submit,** the one in the side list, on the 17 kinds where Submit is ready as the question opens. On the other 15 it is switched off until there is an answer, so Tab passes over it, and no hidden one is reached either.
 - **Pressed there, it submits:** `oneSubmitInWorkView`, 178 checks, all pass. The fifteen other cases of that driver, 72 checks, all pass.
 - **Also run on COMBINED-NINETEEN:** `tests/tools` and the 16 plain checks, all 0; ledger 0; 521 nearby platform tests, 0 fail; first load 0 bytes. On ONE-SUBMIT alone: ledger 0, 74 tests, 0 fail.
 
