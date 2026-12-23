@@ -85,6 +85,8 @@ Case F23-page is red without it (all four classes shown) and green with it. Ledg
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
+**To be cut again:** #922, now on main, changes the same screen. The finished merge needs a new cut of this patch, checked with #922's own journey.
+
 sha256 `d0674892904852d72890e2b5e4e633f8f05dc1113b5fb55bc17cf325b2c43562`, 13,611 bytes, on the tree of 2; with it `dc606cab3940e2534447393654b0533735867e14`. The code is the same as in its first cut. **It needs the owner's own yes.**
 
 Commit message: "Library: Assign to class takes the keyboard to the lesson's dates and classes"

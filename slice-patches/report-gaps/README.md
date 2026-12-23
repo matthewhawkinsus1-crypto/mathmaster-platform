@@ -56,4 +56,6 @@ After the first full suite, 2 also lists `purl.org` among the names that are nev
 | Ledger, each patch and all three | exit 0; box (a), each marked as needing the owner's yes |
 | First load, all three, as written | sign-in 0, a student's Home -3, a teacher's Home +80 |
 | First load, all three, as downloaded | sign-in -2, a student's Home -17, a teacher's Home +34 (a few bytes either way are file names) |
-| Full `npm run -s test:platform`, all three together | first run, on tree `21b8ab38f6ea`: stopped being clean at one test, the `purl.org` name, now fixed. The run on the fixed tree is queued |
+| Full `npm run -s test:platform`, all three together | on tree `73d1e44c145d` (main `e9327740c`): 22,165 pass, 0 fail, 2 skipped. On tree `375a38cb4f9f` (main `2e9ff54b9`), run by audit nine: 22,171 pass, 0 fail, 2 skipped. An earlier run, on the cut before, had 2 failures: the `purl.org` name, now fixed, and a timing check (101 ms against 100, on a busy machine) in code these patches do not touch |
+
+Main has moved to `c9734b4b6`: all three still apply there, together tree `3ec101158824d623bb61fa9180be320505f5e170`. The suite has not been run on that tree.
