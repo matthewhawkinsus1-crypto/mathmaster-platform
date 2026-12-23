@@ -50,7 +50,8 @@
 | Check | Result |
 | --- | --- |
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
-| Full platform run, alone, on the final tree of all eight (`16371313990a`) | **Running; counts to come** |
+| Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
+| Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
 | `REVIEW-TITLE-ONCE` | Cut and tested alone on #901's branch. In the full run its product line was on main |

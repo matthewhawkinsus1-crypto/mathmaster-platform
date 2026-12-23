@@ -15,7 +15,7 @@ Newest first.
 | REVIEW-ASKS-FIRST (row 12, half) | TAKE WITH CHANGES (one: the panel's heading level for a screen reader) | **Re-cut** with that change; both tests changed as the audit wrote |
 | OLDER-LESSON-WORDS (row 44) | TAKE, words to the owner | **Re-cut** for one comment that still quoted the old sentence (`tests/browser/accessibilityTeacherScreens.mjs`); nothing else changed |
 
-Bases, sha256 and trees are in `slice-patches/assignments-library/README.md`. **Full run on the final tree of the six** (`77d5f172cf90`), alone: 22,125 run, 22,123 pass, 0 fail, 2 skipped, exit 0. **All eight** (`16371313990a`): running, counts to come. First load of all eight together: sign-in 0; student Home and teacher Home 40 bytes smaller (4 compressed), one file, `storedAssignmentV5`.
+Bases, sha256 and trees are in `slice-patches/assignments-library/README.md`. **Full run on the final tree of the six** (`77d5f172cf90`), alone: 22,125 run, 22,123 pass, 0 fail, 2 skipped, exit 0. **All eight** (`16371313990a`), alone: 22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0. **Browser, all eight**, with every request to another machine blocked and logged: 13 of 13 journeys pass at 1366 by 768, and the app asked for nothing outside. First load of all eight together: sign-in 0; student Home and teacher Home 40 bytes smaller (4 compressed), one file, `storedAssignmentV5`.
 
 ## 2026-12-22, 23:15 UTC: six patches ready for the lead's audit
 
