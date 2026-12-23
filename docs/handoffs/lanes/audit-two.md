@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
+| WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | **NOT YET there.** It applies, but its own test is red: 132 answers are new or changed since its record |
 | COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
 | LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
 | DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
@@ -16,7 +18,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
 | REPORT-SAVED-PATH-SETTINGS, first cut `b8afdd3c003b…` | **Not to be used.** TAKE WITH CHANGES; replaced by the fourth |
-| WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
+| WHOLE-BANK-CHECKER, cut `d3d76b7b7b8c…`, on mains up to `dc8f618d28a3` | CONFIRMED there; not on the newest main, see the top |
 | LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
 | COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
 | COMBINED-NINETEEN, second re-cut `3a0e226db4b7…`, ONE-SUBMIT `1437731fcc47…`, BUILDER-OPENS-EMPTY `718bcb41569e…` | CONFIRMED. **Void for the first two**, see the top row; BUILDER-OPENS-EMPTY stands |
@@ -100,6 +102,51 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## PATH-BANK-REGRESSION-TOLERANCE: TAKE, once the owner says yes and CI's browser jobs are in
+
+**Covers:** `claude/lane-answer-checker-survey` at `c4af914a8`, `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch`, sha256 `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5`, on main `c31cb695c453` with SIMILAR-PROBLEM (`11dff8c75780…`) under it. My trees are `b70155c8cbf2` before and `2a6b321e23dd` after, both the lane's. I did not audit SIMILAR-PROBLEM here. An earlier cut had another audit's TAKE; I have no record of that one, so I read this one whole. The cut before it, `456f3e8d400a…` on `dc8f618d28a3`, differs only in the release identity and the ledger rows, and part of what follows ran on that one, as marked.
+
+**The fault is real.** Four Algebra I questions say "use ALL the data" for a regression line. I had the server mark every version of them, 572 in all. On main it marks the line through only the first and last points right on 472 of the 476 five-point versions, though that is the very mistake one of the questions is about.
+
+| Answer, five-point versions (476) | Marked right on main | With the patch |
+| --- | ---: | ---: |
+| The regression line, exact, or to hundredths or tenths | 476 | 476 |
+| The line through the two end points | 472 | **0** |
+| Slope and intercept rounded to whole numbers | 476 | **0** |
+| Line to hundredths, but the prediction rounded to a whole number | 476 | **0** |
+
+- **Nobody loses credit for a correct line.** With five points the true slope and intercept end at one decimal place, so tenths are exact.
+- **The 96 seven-point versions do not change.** They had these settings already. There a line rounded to tenths is refused, on main as with the patch, and the question does not say how far to round. That is main's, and not a condition.
+- **Only settings change:** three numbers on each of four questions, in the bank and its copies. No code. Questions already given to a student keep the marking they were given with, by the lane's account.
+- **The edited expectation is right.** "withheld: 40" becomes "withheld: 20" in `similarProblemAvoidsAnswerFraction.test.mjs`. It is named, it is the same exact count, and the test's own earlier copy is red at that line and nowhere else. With the old bank put back the new number goes red. A new test beside it is stronger: it holds that no number in an example shown is accepted as an answer to the question beside it. I read the table of the 20 examples now shown, and none gives an answer away. The nearest, a slope of 3.8667 beside 3.9, would be close enough only if a student rounded it to 3.87, and it earns nothing without the right intercept.
+- **Broken by me:** a wider slope, a wider intercept (two ways) and a wider prediction, on three of the four questions: each red. Two settings made far too narrow stay green, because the exact answers have one decimal and nothing right is lost.
+- **Run on this cut:** ledger 0 on its parent and on main; `tests/tools` and the 16 plain checks, all 0; 2,254 platform tests that touch the bank, regression or the release, 0 fail. **On the cut before it:** first load 0 bytes; the My Math Path journey in the emulator, 12 of 12.
+- **Not run by me:** the whole platform suite, CI's browser jobs, publishing the release.
+
+**For the owner:** "In four Algebra I regression questions, a line drawn through only the first and last points is marked right today. May we mark it wrong? A prediction or a line rounded to whole numbers would then be wrong too; tenths stay right."
+
+## WHOLE-BANK-CHECKER on the newest main: its record is out of date
+
+On `c31cb695c453` it applies (tree `70459882ba2f`, after the two SECURE-TEST patches), the ledger is 0, and no new fault shows: 148 known. But `wholeBankCheck.test.mjs` is red, 1 of 40, and the checker ends at 1: main's content fixes added or changed 132 questions whose answer no rule can work out. That is the tool doing its job. Somebody has to read those 132 answers and record them (`--accept-keys`, on a person's computer), and the patch needs a new cut. I have not read them.
+
+## My open patches on `c31cb695c453`
+
+All apply as they are. Rebuilt, and nothing run there but what is said above:
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-NINETEEN `d2a546340d01…`; ONE-SUBMIT `f74d7552c546…` | `1c2e01e24fda`; `3248bb319759` |
+| PATH-A; with PATH-B on it | `c25efd6c6dca`; `4e66b0ab6c11` |
+| EXAM-PRACTICE-COMES-LATER; REPORT-SAVED-PATH-SETTINGS | `416058759ffd`; `84b6e4fe5ac7` |
+| PASTED, REPAIR-IMPORT and the ledger record | `34b96815e235` |
+| REVIEW-ASKS-FIRST; REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `1752737bbfd6`; `93a09e19c596`; `ee413a74f409` |
+| CORRECT-KEEPS; STAAR; MAPPING; REGRESSION-TABLE | `6851d0cce675`; `840ad162d845`; `22a8513d18af`; `3e8cd75b7dab` |
+| CALCULATOR; POINT-CARD; LOADING; MATH-SAMPLE; BUILDER | `136538079686`; `fe30420bf162`; `4210ff3397ed`; `3ba264c521e5`; `e12478a96924` |
+| CASE-REVIEW; RECEIVED-COUNTS | `91989f217487`; `e9edcec3d33d` |
+| LETTER-ALONE and its words; the goal lane's four | `c5cdd030f375`; `41665b8aa026` |
+
+PATH-A and PATH-B read the bank, whose questions changed, so their emulator journey should run again there before they land.
 
 ## COMBINED-NINETEEN and ONE-SUBMIT, the next re-cuts: read right, the verdict held
 
