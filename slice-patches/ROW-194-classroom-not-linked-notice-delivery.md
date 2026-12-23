@@ -33,7 +33,7 @@ Pictures: `ROW-194-shots/`.
 
 ## Meets another patch
 
-`PUBLISHED-COMES-FIRST` (row 115, polish fixes lane) wraps this same message, so whichever lands second conflicts in `workspaceAssignmentActions.js` and its ledger record. To join them, keep that patch's `classroomNotices.push(() => ...)` around this patch's `toastInfo(...)`. The notice then comes after "Published". One check in its driver, `publishedComesFirstJourneys.mjs`, expects "Classroom needs a mapping" and must expect "Assigned in MathMaster". The joined version has not been built or tested.
+`PUBLISHED-COMES-FIRST` (row 115, polish fixes lane) wraps this same message, so whichever lands second conflicts in `workspaceAssignmentActions.js` and its ledger record. To join them, keep that patch's `classroomNotices.push(() => ...)` around this patch's `toastInfo(...)`. The notice then comes after "Published". One check in its driver, `publishedComesFirstJourneys.mjs`, expects "Classroom needs a mapping" and must expect "Assigned in MathMaster". Build the join on that lane's landing file, `landing-five-to-twelve/01-BATCH-FIVE.patch` (`6787c4fd`, on `claude/lane-polish-fixes`), which that lane reports applies cleanly on main `0d0883f23`. If row 194 lands first, the polish fixes lane makes the join; if it lands second, this lane does. The joined version has not been built or tested.
 
 ## Not checked
 
