@@ -1,0 +1,367 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2826a51e77f784f6abeddc23fe70dcbc46015a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+@@ -0,0 +1,10 @@
++[
++{"key":"09478252902d546c","at":"+771,0","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"1b97b3d16ad53da6","at":"+895","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"27532b43f4cf909f","at":"+886","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"29c99812bac52daf","at":"+45,2","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"50ae6e594cf73979","at":"+865,2","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"86780f4061e18b48","at":"+879","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"9702aa38df3e3eb0","at":"+331,11","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"d9ebf8da34936a9f","at":"+411","box":"d","what":"an odd root written as a power is read as a real root in the step solver"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d13ba764d3903d808186912ebac4dfb12dc40cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"16f8426a1e9f28db","at":"+272","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"5a1e1a30dfa52f56","at":"+24","box":"d","what":"an odd root written as a power is read as a real root in the step solver"},
++{"key":"72d3396318064ce8","at":"+220,48","box":"d","what":"an odd root written as a power is read as a real root in the step solver"}
++]
+diff --git a/docs/plans/switch-ledger/notes/odd-root-powers.md b/docs/plans/switch-ledger/notes/odd-root-powers.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb9caaae5e3fe3ab6c54243915d87a90f6e70104
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/odd-root-powers.md
+@@ -0,0 +1,9 @@
++# ODD-ROOT-POWERS: why the boxes
++
++Box d (always on, a real fix): in the step solver, a root written as a power, x^(1/3) = -2, was marked wrong for its answer, -8, and right for "No solution". The marking read a negative number to the power 1/3 as not real. A power p/q with q odd is a real root now, as the lessons teach it: x^(2/3) = 25 has 125 and -125, and 125 alone is not the whole answer.
++
++A power with an even root, x^(1/2) = -3, still has no solution. A formula keeps every answer it had.
++
++It applies to answers marked from now on, and no switch is behind it. No step-solver question in the repository has such a power in its equation.
++
++Proof: `tests/platform/stepAlgebraOddRootPowers.test.mjs`.
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index 72f17744277694eebc089486f769f481776f6eab..9ab88b083c77a129d341ff1f4b35431acd9b17e8 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -42,6 +42,8 @@ import { exactRationalFromNode } from '../algebra/algebraExactRational.mjs';
+ import {
+   relationStateContainsAbsoluteValue,
+   verifyRelationCandidate,
++  withRealOddRoots,
++  withRealOddRootsState,
+ } from '../toolMath/algebra-relations/algebraRelationFoundation.mjs';
+ 
+ const CONSTANT_NAMES = new Set(['e', 'pi']);
+@@ -326,6 +328,17 @@ export const compareIdentically = (leftNode, rightNode) => {
+  */
+ export const identicallyEqual = (leftNode, rightNode) => compareIdentically(leftNode, rightNode) === IDENTITY.EQUAL;
+ 
++/**
++ * With `value` in place of `variable`, are the sides equal for every value of the other letters? As written, or with odd
++ * roots read as real roots (withRealOddRoots): x^(1/3) = -2 holds at -8. Either is enough, because each reading leaves out
++ * points the other judges: x = y^(2/3) solves x^(3/2) = y only where y is not negative.
++ */
++const holdsIdentically = (sides, variable, value) => {
++  const put = sides.map((side) => substitute(side, variable, value));
++  const equal = (nodes) => nodes.slice(0, -1).every((node, index) => identicallyEqual(node, nodes[index + 1]));
++  return equal(put) || equal(put.map((node) => parseNode(withRealOddRoots(node.toString()))));
++};
++
+ // --- Equations ----------------------------------------------------------------------
+ 
+ const isolatedSide = (equation, variable) => {
+@@ -395,7 +408,7 @@ export const equationMatchesOriginal = ({ original, final, objective = {}, varia
+   const right = parseNode(original.right);
+   if (!value || !left || !right) return false;
+   if (freeSymbols(value).includes(target)) return false;
+-  return identicallyEqual(substitute(left, target, value), substitute(right, target, value));
++  return holdsIdentically([left, right], target, value);
+ };
+ 
+ /** The isolated side's numeric value (no letters), or null. */
+@@ -756,55 +769,6 @@ const constantRelationHolds = ({ k, relation }) => {
+  */
+ const FINE_WINDOW = SCAN_WINDOWS.find((window) => window.fine);
+ 
+-/*
+- * A REAL ROOT IS NOT A HOLE. In school mathematics (x^3)^(1/3) is the real cube root, -2 at
+- * x = -8; mathjs takes a negative base to a fractional power as the complex principal root
+- * (4 + 6.93i), which is not a real number and would read as a hole. For "All real numbers" the
+- * original is therefore judged with every power whose exponent is a constant rational p/q in
+- * lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs evaluates as the
+- * real root, so both the hole check and the region scan see its real VALUE (and (x^3)^(1/3) = |x|
+- * is still refused on the negatives). An even q (x^(1/2)) is left as it is: no real root of a
+- * negative, a hole.
+- */
+-const oddRootPower = (node) => {
+-  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
+-  let exponent = node.args[1];
+-  while (exponent?.isParenthesisNode) exponent = exponent.content;
+-  if (!exponent || exponent.isConstantNode || freeSymbols(exponent).length) return null;
+-  const rational = exactRationalFromNode(exponent);
+-  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
+-  return { base: node.args[0], numerator: rational.n, index: rational.d };
+-};
+-
+-// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power
+-// inside a power ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk
+-// into the node it returns).
+-const realOddRootNode = (node) => {
+-  const inner = node.map((child) => realOddRootNode(child));
+-  const power = oddRootPower(inner);
+-  if (!power) return inner;
+-  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+-};
+-
+-const withRealOddRoots = (expression) => {
+-  const node = parseNode(expression);
+-  if (!node) return expression;
+-  try {
+-    const rewritten = realOddRootNode(node).toString();
+-    return rewritten === node.toString() ? expression : rewritten;
+-  } catch {
+-    return expression;
+-  }
+-};
+-
+-const withRealOddRootsState = (state) => ({
+-  ...state,
+-  branches: (state?.branches || []).map((branch) => ({
+-    ...branch,
+-    expressions: (branch?.expressions || []).map(withRealOddRoots),
+-  })),
+-});
+-
+ /*
+  * OVERFLOW IS NOT A HOLE. 10^(x^2) - 10^(x^2) is 0 everywhere, but past |x| = 17.56 10^(x^2) is
+  * Infinity in floating point and Infinity - Infinity is not a number. Where an expression is not
+@@ -898,8 +862,8 @@ const originalHasHole = (original, variable) => {
+  */
+ export const relationMatchesOriginal = ({ original: given, final, summary } = {}) => {
+   if (!given || !final || !summary?.solved) return false;
+-  // "All real numbers" is judged with odd roots as real roots (withRealOddRoots).
+-  const original = summary.kind === 'special' && summary.special === 'allReals' ? withRealOddRootsState(given) : given;
++  // Judged with odd roots as real roots (withRealOddRoots): x^(1/3) = -2 has the solution -8.
++  const original = withRealOddRootsState(given);
+   const variable = String(original.variable || 'x');
+   const hasAbsolute = relationStateContainsAbsoluteValue(original);
+ 
+@@ -911,17 +875,14 @@ export const relationMatchesOriginal = ({ original: given, final, summary } = {}
+     // holds only for k >= 0, so the original itself never holds identically.
+     if (summary.kind !== 'exactValues') return false;
+     if ((original.branches || []).length !== 1) return false;
+-    const [branch] = original.branches;
++    const [branch] = given.branches;
+     const nodes = (branch.expressions || []).map(parseNode);
+     if (nodes.some((node) => !node) || (branch.relations || []).some((relation) => relation !== '=')) return false;
+     const signBranches = hasAbsolute ? absoluteSignBranches(nodes) : [];
+     return summary.exactValues.every((expression) => {
+       const value = parseNode(expression);
+       if (!value || freeSymbols(value).includes(variable)) return false;
+-      const holds = (sides) => sides.slice(0, -1).every((node, index) => identicallyEqual(
+-        substitute(node, variable, value),
+-        substitute(sides[index + 1], variable, value),
+-      ));
++      const holds = (sides) => holdsIdentically(sides, variable, value);
+       return holds(nodes) || signBranches.some(holds);
+     });
+   }
+@@ -930,7 +891,7 @@ export const relationMatchesOriginal = ({ original: given, final, summary } = {}
+     const values = summary.kind === 'values'
+       ? summary.values
+       : summary.exactValues.map((expression) => {
+-        const node = parseNode(expression);
++        const node = parseNode(withRealOddRoots(expression));
+         return node && !freeSymbols(node).length ? valueAt(compiled(node), {}) : null;
+       });
+     if (!values.length || !values.every(withinScan)) return false;
+diff --git a/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs b/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
+index 1873a9bbb0a04af60b74caede9c0385bd17a25fa..9b9e976fa518ed68df655f90bf68b153f5cfec75 100644
+--- a/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
++++ b/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
+@@ -21,7 +21,7 @@ import {
+   splitAdditiveTerms,
+   splitMultiplicativeFactors,
+ } from '../../algebra/algebraAstEngine.mjs';
+-import { exactRationalFromExpression } from '../../algebra/algebraExactRational.mjs';
++import { exactRationalFromExpression, exactRationalFromNode } from '../../algebra/algebraExactRational.mjs';
+ import { needsMultiRelationWorkspace, relationSourceFromQuestion } from '../../serverGrading/stepAlgebraRouting.mjs';
+ import { parseRadicalEquation, solveRadicalShape } from './radicalEquationShape.mjs';
+ 
+@@ -217,11 +217,59 @@ const relationComparisonHolds = (left, relation, right, tolerance = 1e-8) => {
+   return null;
+ };
+ 
++/*
++ * A REAL ODD ROOT. In school mathematics x^(1/3) is the real cube root, -2 at x = -8. mathjs takes a negative base to a
++ * fractional power as the complex principal root (1 + 1.73i), which is not a real number: the point read as undefined, so
++ * x^(1/3) = -2 had no solution, and x^(2/3) = 25 had 125 without -125. A relation is therefore judged with every power whose
++ * exponent is a constant rational p/q in lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs
++ * evaluates as the real root. An even q (x^(1/2)) is left as it is: a negative has no real square root.
++ */
++const oddRootPower = (node) => {
++  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
++  let exponent = node.args[1];
++  while (exponent?.isParenthesisNode) exponent = exponent.content;
++  if (!exponent || Number.isInteger(exponent.value) || exponent.filter((child) => child?.isSymbolNode).length) return null;
++  const rational = exactRationalFromNode(exponent);
++  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
++  return { base: node.args[0], numerator: rational.n, index: rational.d };
++};
++
++// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power inside a power
++// ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk into the node it returns).
++const realOddRootNode = (node) => {
++  const inner = node.map((child) => realOddRootNode(child));
++  const power = oddRootPower(inner);
++  if (!power) return inner;
++  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
++};
++
++/** The expression with its odd roots written as real roots; an expression without one comes back as it was given. */
++export const withRealOddRoots = (expression) => {
++  const text = String(expression ?? '');
++  // Only a power with a fraction or a decimal somewhere can be one: most expressions are not read at all.
++  if (!text.includes('^') || !/[/.]/.test(text)) return expression;
++  try {
++    const node = parse(text);
++    const rewritten = realOddRootNode(node).toString();
++    return rewritten === node.toString() ? expression : rewritten;
++  } catch {
++    return expression;
++  }
++};
++
++export const withRealOddRootsState = (state) => ({
++  ...state,
++  branches: (state?.branches || []).map((branch) => ({
++    ...branch,
++    expressions: (branch?.expressions || []).map(withRealOddRoots),
++  })),
++});
++
+ const evaluateRelationBranchAt = (branch, variable, candidate) => {
+   if (!branch || !Array.isArray(branch.expressions) || !Array.isArray(branch.relations)) return null;
+   try {
+     const scope = { [variable]: Number(candidate) };
+-    const values = branch.expressions.map((expression) => Number(evaluate(String(expression), scope)));
++    const values = branch.expressions.map((expression) => Number(evaluate(String(withRealOddRoots(expression)), scope)));
+     if (values.some((value) => !Number.isFinite(value))) return null;
+     const checks = branch.relations.map((relation, index) => (
+       relationComparisonHolds(values[index], relation, values[index + 1])
+diff --git a/tests/platform/stepAlgebraOddRootPowers.test.mjs b/tests/platform/stepAlgebraOddRootPowers.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1b720ceefd88e03578f4fe8d1bcdef8150a3a82
+--- /dev/null
++++ b/tests/platform/stepAlgebraOddRootPowers.test.mjs
+@@ -0,0 +1,109 @@
++/*
++ * A ROOT WRITTEN AS A POWER, IN THE STEP SOLVER'S MARKING.
++ *
++ * x^(1/3) = -2 has the solution -8. The marking read (-8)^(1/3) as a number that is not real, so -8 was wrong and "No
++ * solution" was right. Every power p/q with q odd is a real root now, in both workspaces.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { equationMatchesOriginal } from '../../functions/shared/serverGrading/stepAlgebraEquivalence.mjs';
++import { workspacePristineEquation } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++// The browser's own copy of the relation rules: it must be the one the server uses.
++import * as inBrowser from '../../src/algebraRelationFoundation.js';
++import * as onServer from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++
++const NONE = 'no solution';
++const ALL = 'all real numbers';
++const relationOf = (answer) => {
++  if (answer === NONE) return { special: 'noSolution', connective: null, branches: [] };
++  if (answer === ALL) return { special: 'allReals', connective: null, branches: [] };
++  return { special: null, connective: answer.length > 1 ? 'OR' : null, branches: answer.map((value) => ({ expressions: ['x', value], relations: ['='] })) };
++};
++const questionOf = (equation) => ({ type: 'stepAlgebra', solveFor: 'x', prompt: `Solve $${equation}$.`, equationLatex: equation });
++const inRelation = (equation, answer, candidateChecks = []) => {
++  const question = { ...questionOf(equation), relationWorkspace: true };
++  const work = { relation: relationOf(answer), awaitingSymbolDecision: false, candidateChecks, representation: null };
++  const verdict = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'stepAlgebra', contractVersion: 1, work }) });
++  assert.equal(verdict.graded, true, equation);
++  return verdict.isCorrect;
++};
++const onBalance = (equation, value, variable = 'x') => {
++  const original = workspacePristineEquation({ ...questionOf(equation), solveFor: variable });
++  return equationMatchesOriginal({ original, final: { left: variable, right: value }, objective: original.objective, variable });
++};
++
++test('an odd root of a negative number is a real solution, and "No solution" is wrong', () => {
++  for (const [equation, answer, wrong] of [
++    ['x^{\\frac{1}{3}} = -2', '-8', '8'],
++    ['x^(1/3) = -2', '-8', '8'],
++    ['(x + 6)^{\\frac{1}{3}} = -2', '-14', '2'],
++    ['2x^{\\frac{1}{3}} + 1 = -5', '-27', '27'],
++    ['x^{\\frac{1}{5}} = -2', '-32', '32'],
++    ['x^{0.2} = -1', '-1', '1'],
++    ['x^{-\\frac{1}{3}} = -\\frac{1}{2}', '-8', '8'],
++    ['x^{\\frac{1}{3}} = 2', '8', '-8'],
++  ]) {
++    assert.equal(inRelation(equation, [answer]), true, `${equation}: ${answer}`);
++    assert.equal(inRelation(equation, [wrong]), false, `${equation}: ${wrong}`);
++    assert.equal(inRelation(equation, NONE), false, `${equation}: ${NONE}`);
++    assert.equal(inRelation(equation, ALL), false, `${equation}: ${ALL}`);
++    assert.equal(onBalance(equation, answer), true, `balance, ${equation}: ${answer}`);
++    assert.equal(onBalance(equation, wrong), false, `balance, ${equation}: ${wrong}`);
++  }
++});
++
++test('an even power of an odd root has both solutions, and one alone is not the whole answer', () => {
++  const equation = 'x^{\\frac{2}{3}} = 25';
++  assert.equal(inRelation(equation, ['125', '-125']), true);
++  assert.equal(inRelation(equation, ['125']), false);
++  assert.equal(inRelation(equation, ['-125']), false);
++  assert.equal(inRelation('x^{\\frac{2}{3}} = -25', NONE), true);
++});
++
++test('an even root of a negative number is still not real', () => {
++  assert.equal(inRelation('x^{\\frac{1}{2}} = -3', NONE), true);
++  assert.equal(inRelation('x^{\\frac{1}{2}} = -3', ['9']), false);
++  assert.equal(inRelation('x^{\\frac{1}{2}} = 3', ['9']), true);
++  assert.equal(inRelation('x^{\\frac{3}{2}} = 1000', ['100']), true);
++  assert.equal(inRelation('x^{\\frac{3}{2}} = -1000', NONE), true);
++  assert.equal(onBalance('x^{\\frac{1}{2}} = -3', '9'), false);
++});
++
++test('an answer may be written as an odd root of a negative number', () => {
++  assert.equal(inRelation('x^3 = -8', ['(-8)^(1/3)']), true);
++  assert.equal(inRelation('x^3 = -8', ['(8)^(1/3)']), false);
++  assert.equal(inRelation('x^3 = -8', ['-2']), true);
++});
++
++test('an inequality with an odd root is judged on both sides of zero', () => {
++  const state = (text) => onServer.parseRelationSource(text, 'x');
++  assert.equal(onServer.verifyRelationCandidate(state('x^(1/3) > -2'), -1), true);
++  assert.equal(onServer.verifyRelationCandidate(state('x^(1/3) > -2'), -27), false);
++  assert.equal(onServer.verifyRelationCandidate(state('x^(1/2) > -2'), -1), null);
++});
++
++test('a formula keeps every answer it had', () => {
++  // True only where y is not negative, which is all the original asks.
++  assert.equal(onBalance('x^{\\frac{3}{2}} = y', 'y^(2/3)'), true);
++  assert.equal(onBalance('x^{\\frac{1}{3}} = y', 'y^3'), true);
++  assert.equal(onBalance('s^3 = V', 'V^(1/3)', 's'), true);
++  assert.equal(onBalance('s^3 = V', '-V^(1/3)', 's'), false);
++});
++
++test('the browser checks a candidate by the same rule', () => {
++  assert.equal(inBrowser.verifyRelationCandidates, onServer.verifyRelationCandidates);
++  const state = inBrowser.parseRelationSource('|x^(1/3)| = 2', 'x');
++  assert.deepEqual(inBrowser.verifyRelationCandidates(state, [8, -8, 1]).map(({ valid }) => valid), [true, true, false]);
++  const checks = (choice) => [{ candidate: '8', choice: 'valid' }, { candidate: '-8', choice }];
++  assert.equal(inRelation('|x^{\\frac{1}{3}}| = 2', ['8', '-8'], checks('valid')), true);
++  assert.equal(inRelation('|x^{\\frac{1}{3}}| = 2', ['8', '-8'], checks('extraneous')), false);
++});
++
++test('an expression without an odd root comes back as it was given', () => {
++  for (const text of ['x^2 + 1/3', 'x^(1/2)', '(x + 1)/3', 'x^(3)', 'sqrt(x) + 0.5', 'x^(6/3)', 'x^y', 'x^(y/3)', 'x^', 'x^(1/3']) {
++    assert.equal(onServer.withRealOddRoots(text), text);
++  }
++  assert.equal(onServer.withRealOddRoots('x^(2/6)'), 'nthRoot(x, 3) ^ (1)');
++});
