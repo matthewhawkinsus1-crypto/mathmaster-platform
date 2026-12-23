@@ -40,6 +40,29 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 18:18 UTC: main moved a ninth time, to `716113f5d045` (#949); every held patch applies; no browser job had started, so all 80 run there
+
+None of these patches touches `stepAlgebraEquivalence.mjs`, `algebraRelationFoundation.mjs` or their ledger records. Same six patch files, same sha256. The new test `stepAlgebraOddRootPowers.test.mjs` on the six joined: 8 pass, 0 fail.
+
+| patch | tree on `716113f5d045` |
+| --- | --- |
+| given week | `2fb9b1d88875f9d9ac6043bfa04ab8439ee6416d` |
+| teacher heading, on top of given week | `45a96a893cfafe4193d5817c340e15a84276891a` |
+| planned list | `227eb74634c124194ccf407c246fc6aa66d4c120` |
+| settings stay with their class | `d605b30c2d4fbeb49619a9f492836fc032380c00` |
+| no empty choice | `90d51bee86ef426ab42f06e2554f63c67e582237` |
+| practice exists (Q253) | `3b6cd94cf79d9b05fca687c8ed9831f4334dd8c5` |
+| all six joined, ledger exit 0 | `9f5a1ef52870b8613878aeb4e76c4cff5a83fa52` |
+
+**Built files that differ between `6cfea1a5890e` and `716113f5d045`** (both built with name and time held still, 740 files each, hashes in names left out): two scripts, `assets/stepAlgebraEquationVerdict.js` and `assets/editorPreflightWorker.js`. Neither is in the first load of sign-in, student home or teacher home. The first is loaded by step algebra, the many-relations tool, the systems workspace, the representation bridge, the example player, the editor's check, and the saved-answer words.
+
+**The run now rests on two trees, each labelled:**
+
+- `7b82cbfcd955` on `c31cb695c453`: the 61 commands of `full-platform-suite.yml`. 39 are done, all exit 0: the whole of tests/platform is 22,479 tests, 22,477 pass, 0 fail, 2 skipped. The other 22 are emulator suites, running.
+- `9f5a1ef52870` on `716113f5d045`: all 80 browser jobs, none started yet. This replaces the plan to run them on `c31cb695c453`.
+
+On `6cfea1a5890e`, six joined (`7551a1cac794`): the three tests #952 changed, 29 pass, 0 fail.
+
 ## 2026-12-23 17:18 UTC: main moved an eighth time, to `6cfea1a5890e` (#952); every held patch applies; the run stays on `c31cb695c453`
 
 Six files differ, none of them touched by these patches: `functions/authoringFunctions.js`, its ledger record, a ledger note and three platform tests. Same six patch files, same sha256. No job of the list needs this main.
