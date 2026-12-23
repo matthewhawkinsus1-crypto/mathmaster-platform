@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A late answer to a Test on hold, test only: TAKE (23 December 2026, 17:39 UTC)
+
+**Covers:** `LATE-TEST-ANSWERS-ON-HOLD-TEST`, `claude/lane-review-student-chromebook-day` at `909c5dac7`, sha256 `e5b743a749f5`, on main `6cfea1a5890e` over the four late-answer slices. Tree from scratch `eb73d9013b4c`, the lane's. Ledger 0. One new file, no product line; the four confirmed hashes do not move. It lands after the slices or not at all.
+
+- On the Firestore emulator, behind the block, it passes 2 of 2, and `lateTestAnswer.test.mjs` beside it 5 of 5, none skipped.
+- **My own breaks, one at a time, each turn both cases red, at the line that should notice:** the late answer refused during a hold (61); a new Test allowed during a hold (55); the student's card not naming the sitting during a hold (59); the teacher's row without the late answer (65).
+- CI runs it: `full-platform-suite.yml` calls `test:challenge-finish`, which takes every test in that folder.
+- **A nit, no change needed:** a comment says the answer is taken "once". The test sends it once; it does not send it twice.
+
+**The lane's account, not run by me,** all its patches together on `dc8f618d28a3`, exit 0 each: callable isolation 5, automatic turn-in 11, callable boundaries 108, two-district rehearsal 28, student purge 36. **Still the lane's:** the 39 emulator suites CI names, on `6cfea1a5890e`, and the browser list.
+
 ## The held exit-ticket patch, re-cut: CONFIRMED, still held (23 December 2026, 17:25 UTC)
 
 **Covers:** `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`, `claude/lane-polish-fixes-assignments-library` at `af8e03bb5`, sha256 `270aa3cd0a9d` (replaces `9fd427358d3c`), alone on main `6cfea1a5890e`. Tree from scratch `d65ed06f6e20`: the lane's, and the one I had joined myself. Ledger 0. Only the ledger record moved, so the 36 tests I ran on that tree hold. The lane still owes the emulator suites on this main.
