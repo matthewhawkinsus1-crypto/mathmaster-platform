@@ -2,6 +2,14 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 14:32 UTC: which fonts CI really draws
+
+Settled from the pictures CI kept from its green run on `c9734b4b6bbe`. The table is in `rig/README.md`.
+
+- **Correction to the entry on fonts below:** I said CI's font is wider than Inter. That is true of `system-ui` (DejaVu Sans) only. Most student and teacher screens ask for "Segoe UI" first, and CI draws those in Liberation Sans, which is narrower than Inter.
+- **With the font file, the rig draws every one of these as CI does**, monospace aside, which no picture of CI's shows. The runs made since `933dde7ac` stand.
+- **`ci.mjs` now asks Chromium itself**, logs each font, and runs nothing if one differs. Checked both ways. Its old log line came from another program and was wrong about `sans-serif`.
+
 ## 2026-12-23, 14:25 UTC: the secure exam's red is gone on the newest `main`, and CI is green on `480698680928`
 
 - **`secureExamNavigation.mjs` passes in this container on `main` `0d0883f236ff` alone**, plain run, CI's fonts, and so does its whole job (960 steps). `main` changed the test in `474dd9eef5ed` to resize the page, not the window. The known-red row now says it holds for `c9734b4b6bbe` and earlier only.

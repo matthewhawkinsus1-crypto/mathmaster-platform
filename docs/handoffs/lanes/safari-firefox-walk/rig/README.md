@@ -31,7 +31,7 @@ node ci.mjs <your checkout> --base origin/main --report        # exit code, seco
 - **Stopped? Run the same line again.** What passed on exactly these files is not run again. Change one file and everything is new, on purpose.
 - **Each job has its own sealed network, `/tmp` and set of programs,** all gone when it ends, so jobs cannot meet on a port. Before its first step a job proves that an outside address is refused, by the network and by the page block. If not, it runs nothing.
 - One job at a time unless you say `--shards 2`. Each command gets the limit CI gives its whole job, the nightly's too: 45 minutes for each of the four jobs CI splits `warmupReopenJourneys --slow` into (`--nightly`; in one piece it passed 50 minutes here). CI's limit also covers setting up the job, the runner's does not. `--limit 90` gives each command 90 minutes.
-- **The fonts are CI's.** This container draws text in Inter, CI in the wider DejaVu Sans. Every job draws with the checkout's `tests/browser/support/ciFonts.conf` and says so in its log; if that does not give CI's fonts, no step runs. Results from before this are kept apart (the results folder now ends in `-cifonts`), so nothing drawn in Inter is taken as passed. `in.sh` does the same for the repository's drivers. Your own scripts and the walk still draw in Inter: set `FONTCONFIG_FILE` to that file, by its full path, if it matters.
+- **The fonts are CI's.** Every job asks Chromium which fonts it draws, says so in its log, and runs no step if one differs from CI's. See "Which fonts". Results from before this are kept apart (the results folder now ends in `-cifonts`).
 - **The clock is CI's.** No workflow sets `TZ`, and GitHub's Ubuntu machines run on UTC, so every job runs on UTC. If a workflow sets `TZ` for a flow, a job or a step, that step gets it. A job on any machine but Ubuntu is refused. The log names the clock of every step.
 - **Read `KNOWN-LOCAL-RESULTS.md` before you call a red yours, or the container's.**
 - It does not run the jobs that open no browser (the platform suite, lint, build, the emulator suites); `--list` names them. The browser here is the container's, not CI's, so a pass here is strong evidence and CI still decides.
@@ -48,6 +48,26 @@ How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turn
 - Full screen is given only just after a click or a key, as a browser gives it, and refused otherwise.
 - Checked on `main` `c9734b4b6bbe`: with two planted breaks (focus not given back after the question list closes, nor after a teacher's pause) the second run went red on exactly those two steps, at both sizes. The plain run never reaches them.
 - By hand, for one driver: `PRETEND=stillwindow` with `engine.mjs`.
+
+## Which fonts
+
+`tests/browser/support/ciFonts.conf` in the checkout gives the browser CI's fonts. `ci.mjs` always uses it; `in.sh` does for the repository's drivers. Your own scripts and the walk draw in the container's fonts: set `FONTCONFIG_FILE` to that file, by its full path.
+
+| The app asks for | CI draws | This container, without the file | With it |
+|---|---|---|---|
+| `system-ui` | DejaVu Sans | Inter | DejaVu Sans |
+| `"Segoe UI", sans-serif` (most student and teacher screens) | **Liberation Sans** | Inter | Liberation Sans |
+| `"Segoe UI", system-ui, sans-serif` (the rush rounds) | DejaVu Sans | Inter | DejaVu Sans |
+| `Inter, ui-sans-serif, system-ui, sans-serif` (Math Tools Lab) | DejaVu Sans | Inter | DejaVu Sans |
+| `sans-serif`; buttons with no font of their own | Liberation Sans | Liberation Sans | Liberation Sans |
+| `serif` | Liberation Serif | Liberation Serif | Liberation Serif |
+| `monospace` | not known: no picture of CI's shows it | DejaVu Sans Mono | DejaVu Sans Mono |
+
+- **How CI's column is known:** from the pictures CI itself kept from run `51305968648` on `main` `c9734b4b6bbe`, laid over the same screens drawn here. Three pieces of text in Liberation Sans match dot for dot. The others match by eye, in shape and width.
+- **The container's columns** come from Chromium (`CSS.getPlatformFontsForNode`), not from `fc-match`, which says DejaVu Sans for `sans-serif` where Chromium draws Liberation Sans.
+- **The font file's own comment is wrong on one point:** it says CI draws "Segoe UI" in DejaVu Sans. That is so only where `system-ui` comes next in the list.
+- **So Inter was wrong in both directions.** `system-ui` text is wider on CI than in Inter, "Segoe UI" text is narrower. A pass or a red about layout, in Inter, says little about CI.
+- **One difference is left:** slanted DejaVu Sans is upright here, because the container lacks the slanted face. In the pictures compared, the widths are the same.
 
 ## Which clock
 
