@@ -202,10 +202,10 @@ index f93bc15c1f44fd7c0246c9fbbc56d8d3161271a9..ec4f24414ced681648be8584dee82644
    // Q30b: an absolute-value inequality with its sides swapped and its
 diff --git a/tests/platform/absoluteValueForms.test.mjs b/tests/platform/absoluteValueForms.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3078727b16650eac683e1402ff9bcaaa29910a9f
+index 0000000000000000000000000000000000000000..b6a08262f94a0ee7f362dca031f903912d8cf1bd
 --- /dev/null
 +++ b/tests/platform/absoluteValueForms.test.mjs
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,71 @@
 +/*
 + * AN ABSOLUTE VALUE IS ONE FACTOR (functions/shared/absoluteValueForms.mjs).
 + * The answer box turns `|x-3|/2` into a fraction, and the key's own answer was
@@ -260,6 +260,11 @@ index 0000000000000000000000000000000000000000..3078727b16650eac683e1402ff9bcaaa
 +  ['|T|/t', `\\frac{${bars('t')}}{T}`],
 +  ['|T-t|/2', `\\frac{${bars('t-T')}}{2}`],
 +  ['2|x|/3', `\\frac{2x}{3}`, `\\frac{3${bars('x')}}{2}`],
++]));
++
++test('the letter an absolute value is read as is in neither text', () => all(false, [
++  ['q|x|', `${bars('x')}${bars('x')}`],
++  ['|x|/|x|', `\\frac{q}{${bars('x')}}`],
 +]));
 +
 +test('where the same characters can be read two ways, nothing changes', () => all(false, [

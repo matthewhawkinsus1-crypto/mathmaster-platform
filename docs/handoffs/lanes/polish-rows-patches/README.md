@@ -129,9 +129,10 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 549: a key that is an absolute value over a number
 
-`ROW-549.patch` (`c9da5983f479`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `47cefff91ae9`; after rows 533, 534 and 546, `0657a39b6083`. **Needs a Functions deploy. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+`ROW-549.patch` (`03e062de413d`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `25dc42bb2aa8`; after rows 533, 534 and 546, `daee0e1f2a04`. **Needs a Functions deploy, with or before Hosting, or the page says right and the server wrong. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** in the assignment grader, the server's grader and My Math Path's server function: for the key `|x-3|/2` the student who types exactly that is marked wrong, because the box makes it a fraction and the marking did not match it. Also `|x|/2`, `y=|x|/2`, `3/|x|`, `|x+1|/|x|`, `2|x|/3`. For the key `|x|*|y|`, `|x||y|` was refused; typed with its sign it was already right.
 - **No built-in key has either shape:** teacher-written questions only.
 - **It is one more comparison after all the others have refused,** so no answer that is right today can become wrong. Checked for the other fault: 164,005 pairs of key and answer compared with their real values, none wrongly accepted; 553 answers typed as their key, 63 right before and 553 now; the 61 built-in answers with bars against each other, no verdict changes.
 - **Seen, not changed:** the key `1/2|x|` still refuses |x| over 2, because the same characters can mean 1 over 2|x|.
+- **Raised by audit ten, still refused as on main:** `||x|-3|/2` and `|x|(x+1)/2` as the box writes them.
