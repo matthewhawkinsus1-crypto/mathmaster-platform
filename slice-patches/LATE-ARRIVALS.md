@@ -63,7 +63,8 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 - Signed-in callable suite, with this lane's patches together: 141 of 141. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
-- Full platform suite with this lane's patches together: being run again on this cut.
+- Full platform suite with this lane's patches together: 22,274 tests, 22,272 pass, 2 skipped, none failed,
+  on main `c9734b4b6`.
 - The teacher's panel in a browser at 1366 by 768 and 390 by 844, against a stand-in server: list, count, do not
   count, nothing waiting, and a failure. No sideways scroll.
 - First load, gzip as the budget counts it: student home 686.5 KB, teacher home 798.1 KB. The check passes.
