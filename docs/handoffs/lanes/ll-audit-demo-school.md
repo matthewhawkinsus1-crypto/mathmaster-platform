@@ -14,7 +14,7 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 | `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `fe5bad927363f784bc448e7adbc8a6cefe3c8a35` | **TAKE**. It is my `CHANGE-3-LAST-TWO.patch`, line for line, so `HELD-DEMO-WORDS` has the change it needed |
 | `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `d69e00384b0c3342a598742b9bc9b81ea01855ab` | **TAKE** |
 
-**Changed at 09:45 UTC, after the look-back below: `DEMO-WORK` and `DEMO-FULL-CLASS` are now TAKE WITH CHANGE.** The change is `CHANGE-4-TWO-CHECKS.patch`, two test files only, put on last. What a visitor sees does not change. The other eight stay TAKE.
+**Changed at 09:35 UTC, after the look-back below: `DEMO-WORK` and `DEMO-FULL-CLASS` are now TAKE WITH CHANGE.** The change is `CHANGE-4-TWO-CHECKS.patch`, two test files only, put on last. What a visitor sees does not change. The other eight stay TAKE.
 
 **Take all ten together, in the lane's order, with that patch on.**
 
