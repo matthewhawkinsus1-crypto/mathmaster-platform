@@ -1,10 +1,10 @@
-From 1d7b47b9329b9bab19375a2dfcc9d7f9353b31b9 Mon Sep 17 00:00:00 2001
+From 7d7cddf11fd2d36763fbf7095c1afea1d27b50e9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 16:43:22 +0000
+Date: Wed, 23 Dec 2026 21:01:26 +0000
 Subject: [PATCH] An exit ticket whose timing is off closes with its lesson,
  not before the bell
 
-The server closed it five minutes before the bell, and handed in what was chosen. Waits for the owner's yes, and needs a functions deploy.
+The server closed it five minutes before the bell, and handed in what was chosen. The owner said yes (Q327). It needs a functions deploy.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
@@ -17,24 +17,24 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  create mode 100644 tests/platform/exitTicketTimingOffClose.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
-index 3b6c799c6..09f6949d0 100644
+index 3b6c799c6..f31303161 100644
 --- a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
 +{"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
-+{"key":"9b6a69ddf555b40e","at":"+608,3","box":"a","what":"NEEDS THE OWNER'S YES: An exit ticket whose timing is off is not closed before the bell: it closes when the lesson does. Touches what counts (notes/exit-ticket-timing-off.md)"}
++{"key":"9b6a69ddf555b40e","at":"+608,3","box":"a","what":"owner's yes to Q327, 23 December: An exit ticket whose timing is off is not closed before the bell: it closes when the lesson does. Touches what counts (notes/exit-ticket-timing-off.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
 new file mode 100644
-index 000000000..06fd7c6d8
+index 000000000..9ee3389dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
 @@ -0,0 +1,11 @@
 +# An exit ticket whose timing is off is not closed before the bell (polish walk row 405)
 +
-+Box **a**, a change with no switch. **It touches what counts. It waits for the owner's yes, and needs a deploy of the functions.**
++Box **a**, a change with no switch. It touches what counts. Owner's yes: Q327, 23 December. **It needs a deploy of the functions.**
 +
 +**What was wrong:** a teacher could turn an exit ticket's timing off, and the student's page then showed no closing time. The server closed it all the same, five minutes before the bell (or as the lesson sets). An answer the student had chosen but not submitted was handed in and marked, and the exit ticket's grade for the day was made final, with questions not reached counted as 0.
 +
@@ -163,8 +163,6 @@ index 000000000..e92cce103
 +    assert.equal(closeOf(offAgain, at(time)).reason, 'assignment-final-deadline', name);
 +  }
 +});
-
-base-commit: c31cb695c453567423cecdfc0fd260ceb12fc8c8
 -- 
 2.43.0
 
