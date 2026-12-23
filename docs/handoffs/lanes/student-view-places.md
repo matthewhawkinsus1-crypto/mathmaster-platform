@@ -28,7 +28,7 @@ own page whether it is gated alone.
 Each was red before its change, or with the fault put back. On the copy: 474 of 474 browser checks, 198 node tests, lint 0, ledger 0 on `SV-6-1` and
 `SV-6-2` each, switch off exact. The final verdict is still to come.
 
-Checksums are in the copy's table, rows 26, 27 and 29 to 31.
+Checksums are in the copy's table, rows 27, 28 and 30 to 32.
 
 **New: Live Challenge hands its way out to the top bar** (`SV-6-4`, `SV-6-5`). In a lobby and in
 a round the top bar's Up names where today's button goes, and presses it; today's button is not drawn a second time. A full-screen
@@ -64,18 +64,18 @@ in the combined copy, with the join.
 
 ## The patches
 
-Under `slice-patches/`, on rows 1 to 25 of the combined copy below (tree `62f83175d`). Checked in a clean worktree with
+Under `slice-patches/`, on rows 1 to 26 of the combined copy below (tree `dd4899b27`). Checked in a clean worktree with
 `git apply --index`.
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `7bb29baa53662095928e28d8d0ded10832669acb4a34a9f72451050f93dab08b` | `637647279b7196da25db64c0d5995240dee1fa01` |
-| 6 | `SV-6-2-mount.patch` | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` | `1eaab7d71b2eca9c44033badab90f7c2888afcf6` |
+| 6 | `SV-6-1-places.patch` | `defc8865f570b272ef05431189f661ac1a448164dc8288ac0e36b914a2a887da` | `a78e6282e3c9e7cc398deabd2e35428965edee96` |
+| 6 | `SV-6-2-mount.patch` | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` | `df2aa0d02a741b8693a0f4a6c3c4d2aaa222df80` |
 
-`SV-6-3-first-load-check.patch` (`43f63a1d59320082fcf1aa0ae9eb0b6310a00b6abadee53fde7af91f356dbfde`) goes on row 28, `SV-4-3`, and needs it. With the switch on, the first-load check
+`SV-6-3-first-load-check.patch` (`43f63a1d59320082fcf1aa0ae9eb0b6310a00b6abadee53fde7af91f356dbfde`) goes on row 29, `SV-4-3`, and needs it. With the switch on, the first-load check
 counts the frame and the new Home, which it did not see. With the switch off its output is the same. Five planted faults red.
 
-After it, `SV-6-4-live-challenge.patch` (`abb4dc9126d401efd9d19460328effd049c07720dba9b91a5ef8843bb130eaff`): the place and its browser check. Then
+After it, `SV-6-4-live-challenge.patch` (`92277c8d04e19a569648885354ddab951a1fc440906095d6c67a57c0466b3aa5`): the place and its browser check. Then
 `SV-6-5-live-challenge-mount.patch` (`f7cf36d7711c84112bd790c3e7fb1f09ed8e5a407df3c878957bbeede65a5a59`): one fold in `lazyScreens.js`, one mark in
 `LiveChallengeStudent.jsx`, two tests and the ledger records.
 
@@ -84,67 +84,66 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 ## The combined copy
 
-This branch's files, apart from `slice-patches/` and this page, are `main` `870b3d781` with every student-view lane's current patch
+This branch's files, apart from `slice-patches/` and this page, are `main` `5f52032a5` with every student-view lane's current patch
 on it, in the integrator's landing order. Gated as a whole, not to be merged: it is for the preview and for finding clashes early. Made
-again when lanes push. Tree without `slice-patches/` and this page: `c954afab3135d8759c3483fe6cda61ed4a0d9da3`.
+again when lanes push. Tree without `slice-patches/` and this page: `eb88ec60c848b8401c41ab083ae3cc82f8a06753`.
 
 | # | Patch | From | sha256 | Tree after it | Conflicts |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `SV-0-secure-test-takes-the-frame-away.patch` | frame `7810ff648` | `52fde61b878072761c9ddbb1f050f3f19f75a4d45002a1b6cd00be05703180b7` | `494d080bf353` | none |
-| 2 | `TV-1-no-places-over-a-practice-test.patch` | frame `7810ff648` | `6a615e9457ff2eff25a45fcac855305ab68723b55added2d5aecb69f5dd04e39` | `6550e4a1e8d2` | none |
-| 3 | `T-1-secure-navigation-check.patch` | frame `7810ff648` | `8ae4454d87a8cdbb3ec200829966e37e9312ee5c2e49cf907988d9b2633a4bb8` | `71c013a786bd` | none |
-| 4 | `SV-3-1-screens.patch` | screens `d086efb33` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `22f2e350b483` | none |
-| 5 | `SV-3-2-mount-after-TV-1.patch` | screens `d086efb33` | `444b57ede525078533ae1c7abe48bfcd723de718fa486bd40507fad6b4f98d43` | `59e738c8a014` | none |
-| 6 | `SV-3-3-hide-guard.patch` | screens `d086efb33` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `f3e0b4fc34db` | none |
-| 7 | `SV-3-4-audit.patch` | screens `d086efb33` | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` | `2ead0efc55e8` | none |
-| 8 | `SV-4-1-screen.patch` | screens `d086efb33` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `f9a2ee519259` | none |
-| 9 | `SV-4-2-mount-after-TV-1.patch` | screens `d086efb33` | `075df44363b0cc49eaccb2685e7e3e8f997e78af0d51ffa9cdc959a33eaebae6` | `906a1bfb3861` | none |
-| 10 | `SV-4-2b-estimate.patch` | screens `d086efb33` | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` | `2c1601fed250` | none |
-| 11 | `05-A-on-SV-4.patch` | question frame `7b0e1cd76` | `44420841e744a8694d8fd838db2a35756126f36ca0ddcdd94e8d4ffa63b311c5` | `844130c2982a` | none |
-| 12 | `05-C-on-SV-4.patch` | question frame `7b0e1cd76` | `45e53d65a418c96e4ea05bf095b0af9014f2c757623201368fe80b07f0e8abeb` | `4cdc1ec2c4e2` | none |
-| 13 | `SV-1c-on-05-C.patch` | question frame `7b0e1cd76` | `0213e3480fe8704a72841f863413ea2051ed9f0462b371cb47e0278d6d85b618` | `637f162fa41b` | none |
-| 14 | `05-D-one-full-screen.patch` | question frame `7b0e1cd76` | `66bbe350fa56b6ae2313efdf147973bf0f75fa7f191c2ef1212ef5f88603774f` | `4b94e987ee7b` | none |
-| 15 | `05-E-short-window.patch` | question frame `7b0e1cd76` | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | `2c7ead6264d7` | none |
-| 16 | `05-F-follow-ups.patch` | question frame `7b0e1cd76` | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | `0e017c42e4ad` | none |
-| 17 | `05-H-three-owed-checks.patch` | question frame `7b0e1cd76` | `9c54ef192b22330cfbab075883575f04d2af549c34e1d60f216d2fa718311aa3` | `1f871e0cd40b` | none |
-| 18 | `SV-2a-late-pass-for-the-new-view.patch` | frame `7810ff648` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `14dc3eeae634` | none |
-| 19 | `SV-2b-grades.patch` | frame `7810ff648` | `30e81351cde77c35c671a554c6f4aa478143c55f8ccc8befcc553bc57e693c5c` | `a34870111f63` | none |
-| 20 | `SV-2b-join-hide.patch` | screens `d086efb33` | `96080992f76fa1f6493951dc4fbadeba8b6c8bb35b061554f764aa3af86e0bd0` | `8dca193fdb2a` | none |
-| 21 | `SV-2c-late-passes.patch` | frame `7810ff648` | `6278b01a885673bc298d115aba1aa48a11bf0b95117e848fd6dba076ed2d53fd` | `a0dabbb478ed` | none |
-| 22 | `SV-2d-hand-over-the-way-out.patch` | frame `7810ff648` | `57c25ea6fe0c1f25d6953091fcf682d18c72f892c29a4b25c093532cbd92b1a8` | `450218b3709d` | none |
-| 23 | `SV-2f-under-a-live-round.patch` | frame `7810ff648` | `cada5dadb33ed2ca8083886d1c5f89dd9a9acd9f932effdef395d538cd33fa1c` | `5dc17e097892` | none |
-| 24 | `T-2-frame-tests.patch` | frame `7810ff648` | `3f7b3f71cfcf16627f710baa434a9d02a5dedae7cf186f4cf25a38bf6b61a33e` | `2bfb15f8725f` | none |
-| 25 | `T-3-grades-tests.patch` | frame `7810ff648` | `86133f85b36a8bfc60df7eeb047ffa545498568c1ee39da893f655b83d003030` | `62f83175d99d` | none |
-| 26 | `SV-6-1-places.patch` | this lane | `7bb29baa53662095928e28d8d0ded10832669acb4a34a9f72451050f93dab08b` | `637647279b71` | none |
-| 27 | `SV-6-2-mount.patch` | this lane | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` | `1eaab7d71b2e` | none |
-| 28 | `SV-4-3-home-on-demand.patch` | screens `d086efb33` | `8410e667a4227c902f1478195d6cf4221e763de90a6bd0aadcb08eb2e3c36f95` | `6fe612778fc0` | none |
-| 29 | `SV-6-3-first-load-check.patch` | this lane | `43f63a1d59320082fcf1aa0ae9eb0b6310a00b6abadee53fde7af91f356dbfde` | `81a76678fd65` | none |
-| 30 | `SV-6-4-live-challenge.patch` | this lane | `abb4dc9126d401efd9d19460328effd049c07720dba9b91a5ef8843bb130eaff` | `9b0c793c329c` | none |
-| 31 | `SV-6-5-live-challenge-mount.patch` | this lane | `f7cf36d7711c84112bd790c3e7fb1f09ed8e5a407df3c878957bbeede65a5a59` | `c954afab3135` | none |
+| 1 | `SV-M-make-room.patch` | this lane | `516ae8eff65e5ba508582b9507432879a5862bef4b1d33d9e22675afc0cd557d` | `3b2d46875e46` | none |
+| 2 | `SV-0-secure-test-takes-the-frame-away.patch` | frame `1c4efd438` | `52fde61b878072761c9ddbb1f050f3f19f75a4d45002a1b6cd00be05703180b7` | `9afed6c4e88a` | none |
+| 3 | `TV-1-no-places-over-a-practice-test.patch` | frame `1c4efd438` | `6a615e9457ff2eff25a45fcac855305ab68723b55added2d5aecb69f5dd04e39` | `b36408bb6cff` | none |
+| 4 | `T-1-secure-navigation-check.patch` | frame `1c4efd438` | `8ae4454d87a8cdbb3ec200829966e37e9312ee5c2e49cf907988d9b2633a4bb8` | `bdad707b0451` | none |
+| 5 | `SV-3-1-screens.patch` | screens `4ab302d95` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `e2c9822a198e` | none |
+| 6 | `SV-3-2-mount-after-TV-1.patch` | screens `4ab302d95` | `444b57ede525078533ae1c7abe48bfcd723de718fa486bd40507fad6b4f98d43` | `25a1b562877a` | none |
+| 7 | `SV-3-3-hide-guard.patch` | screens `4ab302d95` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `4aa0f6a81979` | none |
+| 8 | `SV-3-4-audit.patch` | screens `4ab302d95` | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` | `3b99fa29766e` | none |
+| 9 | `SV-4-1-screen.patch` | screens `4ab302d95` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `f52f38f4a73f` | none |
+| 10 | `SV-4-2-mount-after-TV-1.patch` | screens `4ab302d95` | `075df44363b0cc49eaccb2685e7e3e8f997e78af0d51ffa9cdc959a33eaebae6` | `761fff76fd32` | none |
+| 11 | `SV-4-2b-estimate.patch` | screens `4ab302d95` | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` | `3bf079eef118` | none |
+| 12 | `05-A-on-SV-4.patch` | question frame `7b0e1cd76` | `44420841e744a8694d8fd838db2a35756126f36ca0ddcdd94e8d4ffa63b311c5` | `f87f70ea9e73` | none |
+| 13 | `05-C-on-SV-4.patch` | question frame `7b0e1cd76` | `45e53d65a418c96e4ea05bf095b0af9014f2c757623201368fe80b07f0e8abeb` | `b90020d38dfb` | none |
+| 14 | `SV-1c-on-05-C.patch` | question frame `7b0e1cd76` | `0213e3480fe8704a72841f863413ea2051ed9f0462b371cb47e0278d6d85b618` | `dad807623213` | none |
+| 15 | `05-D-one-full-screen.patch` | question frame `7b0e1cd76` | `66bbe350fa56b6ae2313efdf147973bf0f75fa7f191c2ef1212ef5f88603774f` | `31583f2f46d5` | none |
+| 16 | `05-E-short-window.patch` | question frame `7b0e1cd76` | `880a2bc7560317782072cd4434805c0807b59ac059bccd5e62af2fa2700a8b55` | `e281d75425a5` | none |
+| 17 | `05-F-follow-ups.patch` | question frame `7b0e1cd76` | `13363c8f0505877c448cec5cfa870f5767e22693bf0b262a479fbd33397abfb9` | `2aa569a500e8` | none |
+| 18 | `05-H-three-owed-checks.patch` | question frame `7b0e1cd76` | `9c54ef192b22330cfbab075883575f04d2af549c34e1d60f216d2fa718311aa3` | `3e058121bb9d` | none |
+| 19 | `SV-2a-late-pass-for-the-new-view.patch` | frame `1c4efd438` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `964ca15b0b66` | none |
+| 20 | `SV-2b-grades.patch` | frame `1c4efd438` | `30e81351cde77c35c671a554c6f4aa478143c55f8ccc8befcc553bc57e693c5c` | `32465d813c30` | none |
+| 21 | `SV-2b-join-hide.patch` | screens `4ab302d95` | `96080992f76fa1f6493951dc4fbadeba8b6c8bb35b061554f764aa3af86e0bd0` | `b3e108c983e6` | none |
+| 22 | `SV-2c-late-passes.patch` | frame `1c4efd438` | `6278b01a885673bc298d115aba1aa48a11bf0b95117e848fd6dba076ed2d53fd` | `68eb2a291e2a` | none |
+| 23 | `SV-2d-hand-over-the-way-out.patch` | frame `1c4efd438` | `57c25ea6fe0c1f25d6953091fcf682d18c72f892c29a4b25c093532cbd92b1a8` | `b4bf17677669` | none |
+| 24 | `SV-2f-under-a-live-round.patch` | frame `1c4efd438` | `cada5dadb33ed2ca8083886d1c5f89dd9a9acd9f932effdef395d538cd33fa1c` | `bc8a4453f011` | none |
+| 25 | `T-2-frame-tests.patch` | frame `1c4efd438` | `3f7b3f71cfcf16627f710baa434a9d02a5dedae7cf186f4cf25a38bf6b61a33e` | `0ede565ffd90` | none |
+| 26 | `T-3-grades-tests.patch` | frame `1c4efd438` | `86133f85b36a8bfc60df7eeb047ffa545498568c1ee39da893f655b83d003030` | `dd4899b27c90` | none |
+| 27 | `SV-6-1-places.patch` | this lane | `defc8865f570b272ef05431189f661ac1a448164dc8288ac0e36b914a2a887da` | `a78e6282e3c9` | none |
+| 28 | `SV-6-2-mount.patch` | this lane | `85b03843a54b540fd089dc6ccc818875b2b38696bbb247b33b6113462ee99cf7` | `df2aa0d02a74` | none |
+| 29 | `SV-4-3-home-on-demand.patch` | screens `4ab302d95` | `ccafdc25c2e360d3da405814bb7124aae40480efbaaca7a54596dd519015a7b6` | `9c8b38cad8d0` | none |
+| 30 | `SV-6-3-first-load-check.patch` | this lane | `43f63a1d59320082fcf1aa0ae9eb0b6310a00b6abadee53fde7af91f356dbfde` | `2e3c9f1aec7e` | none |
+| 31 | `SV-6-4-live-challenge.patch` | this lane | `92277c8d04e19a569648885354ddab951a1fc440906095d6c67a57c0466b3aa5` | `c5f8bde8825f` | none |
+| 32 | `SV-6-5-live-challenge-mount.patch` | this lane | `f7cf36d7711c84112bd790c3e7fb1f09ed8e5a407df3c878957bbeede65a5a59` | `eb88ec60c848` | none |
 
-**Gated, 23 December, on this whole copy** (tree `c954afab3135`): full platform suite 22,265 tests, **22,263 pass, 0 fail**, 2 skipped, exit 0; lint 0;
-the switch ledger exits 0; every part of this lane's browser driver, 474 of 474. The other lanes' browser drivers were not run here.
+**Gated, 23 December:** full platform suite 22,283 tests, **22,281 pass, 0 fail**, 2 skipped, exit 0, on tree `c737dd82c185`, which is this copy less 15 lines of this
+lane's browser driver; the 297 test files that read the drivers again on this copy, 3,051 pass, 0 fail. On this copy: lint 0; the switch ledger exits 0; every part of
+this lane's browser driver, 480 of 480. The other lanes' browser drivers were not run here.
 
 **With the switch off, the copy is `main` + TV-1, byte for byte** (`diff -r`). TV-1 is the owner's yes to Q189: today's navigation is not drawn
 over a running practice test. The one Rewards file that differed before no longer does.
 
-**What this copy brings:** the screens lane's faster Home (`SV-4-3`, gated by them), slice 6 with audit eleven's changes, Live Challenge's way out, and
-the question lane's `05-H`. The first load and the timings below were measured on it.
+**`SV-M-make-room`, first in the row,** moves two lines of `main`'s own: the teacher guides' row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`
+and its import in `vite.config.js`. That `main` had put them right beside ours, and seven patches clashed. The build stays `main`'s byte for byte, and every other patch
+applies with the checksum its audit read.
 
-**Next copy: `main` `5f52032a5`.** That `main` added a switch right beside ours in two lists, and seven of the patches then clash. `SV-M-make-room.patch`
-(`516ae8eff65e5ba508582b9507432879a5862bef4b1d33d9e22675afc0cd557d`), first in the row, moves main's new line in
-`docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and its import in `vite.config.js` a few lines up. Nothing else, and the build is
-`main`'s byte for byte. After it **all 31 patches apply with the checksums the audits read**, with the screens lane's newest `SV-4-3` (`ccafdc25`) in row 28's place.
-Tree `3b2d46875e46` after it, `c737dd82c185` at the end. Lint 0, ledger 0, switch off exact against `main` + TV-1, 474 of 474 browser checks here and by audit eleven.
-It applies clean on `main` `06dfdc163` too.
+**The first load and the timings below** were measured on the copy before this one (`6ce7e8f10`). Audit eleven measured this set's first load: 30,645 bytes more than today's, against 30,646 here.
+
+**Next copy:** the frame lane's `SV-2g` (a refused full screen keeps its button), which applies after `T-3` with everything here on top, and `main` `06dfdc163`, on which all 32
+rows apply clean. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 **Audit eleven on that set, 23 December: `SV-M` TAKE; `SV-6-1` to `SV-6-5` TAKE WITH CHANGES, one check, made.** With the two rules that keep the top bar in its
 own column taken out, a full-screen question was squeezed into a third of the window and no check saw it. The driver now measures the bar, the question and
 every control in it, in full screen and at 200%; red with either rule out, for a Recovery, a practice and a Path question. No app line changed. New cuts:
 `SV-6-1-places` `defc8865f570b272ef05431189f661ac1a448164dc8288ac0e36b914a2a887da` and `SV-6-4-live-challenge` `92277c8d04e19a569648885354ddab951a1fc440906095d6c67a57c0466b3aa5`
-(only its place in the driver moved). End tree `eb88ec60c848`. The table above lists the cuts in the published copy, made before this.
-
-The frame lane's `SV-2g` (a refused full screen keeps its button) applies after `T-3` with slice 6 on top. It waits for its audit. `SV-2e` and `05-G` wait for `A11Y-M`.
+(only its place in the driver moved). End tree `eb88ec60c848`. 
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
