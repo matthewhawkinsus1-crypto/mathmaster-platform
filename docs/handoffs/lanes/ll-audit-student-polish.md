@@ -4,6 +4,50 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### ASSIGNMENT-SHEET-FORMULAS-FIT and the strip's fifth cut, read 2026-12-23, 16:35 UTC: no fault found. No verdict word until the lane's full suite is in, by the lead's request
+
+**1. ASSIGNMENT-SHEET-FORMULAS-FIT `9722ae5fed551e0822f08e0eadc39e2ebf61cbdca49a261c321b795406f8f0a1`,** on the three sheet patches. Tree `3fd46b4a2708` on `dc8f618d28a3`, as stated. Ledger 0 on its step, lint 0. A formula too wide for its card is drawn smaller, to fit, and never under its ordinary 18 pixels.
+
+**All sixteen formulas, measured by me** with CI's text fonts and the real math fonts, at 390 by 844, 360 by 640, 667 by 375, 844 by 390, 1366 by 768 and 1366 by 633, each at 100%, 150% and 200% text:
+
+| | The three sheet patches alone | With this patch |
+| --- | --- | --- |
+| 390 by 844, 200% | 3 past their card, by 38 to 43 pixels | none; smallest 32px |
+| 360 by 640, 200% | 8, by 3 to 73 | none; smallest 29px |
+| 667 by 375, 150% | 3, by 3 to 7, into the card's own margin | none; smallest 26px |
+| 667 by 375, 200% | 8, by 31 to 100 | none; smallest 26px |
+| every other size and text | none | none, and none made smaller |
+
+- **At ordinary text nothing moves:** place and size of all sixteen are the same to a tenth of a pixel at all six sizes.
+- **What it cures is real, and on main too.** At 390 by 844 and 200% text the first formula reads "a² + 2ab + b² = (a + b)", with the square gone. [Above, without the patches of this entry; below, with both](ll-audit-student-polish-pictures/reference-formulas-fit.jpg).
+- **No resize loop.** The patch writes inside a ResizeObserver, which the repository's own rule (`publishAfterResize.js`) warns against. I listened for the browser's loop error while opening, walking, changing the text and turning the phone, at three sizes: 0. My listener does fire on a loop planted on purpose. It writes nothing while idle.
+- **Its check:** `assignmentReferenceSheetRoom.mjs` 58 of 58.
+- **Four faults planted, all caught, but two only by hand:** no lower limit and never fitting turn the platform test red. A formula not watched, and an old value kept, turn only the hand-run browser check red. That check is in no workflow.
+
+**2. The strip, fifth cut `8543a60dc9f3dcd0012cff2f10257dbb54e3bbce121deb551b025f4310a3c284`,** on top of it. Tree `6d2552d01fcf`, as stated. Ledger 0 on its step, lint 0.
+
+- **The seven and eight formulas I counted cut at 150% are all whole,** and so is every other: 390 by 664, 390 by 844, 360 by 640 and 412 by 732, at up to 200%. The 125% on a 360 wide strip, which its check leaves out, I measured: none cut, smallest 21.6px.
+- **The smallest is 18.04 pixels,** at 360 wide and 200% text. That is ordinary size, for a student who asked for double.
+- **Its place is kept** when it is closed and opened: its check, 53 of 53, and red when I take that line out.
+- **Four faults planted, three red** in the platform test. A long name's style lost stays green there.
+- **What it costs, to be told to the owner:** at 200% text on a 390 by 844 phone the first formula is 21 pixels in the strip, where the fitted sheet draws it at 32.
+
+**Both together:** first load by content 0 / 0 / 0.
+
+**Where they sit in the landing order.** After L, one at a time, the ledger 0 at every step, on tree `20d09d1732c8`:
+
+| Step | Tree |
+| --- | --- |
+| ASSIGNMENT-SHEET-BESIDE-QUESTION | `924230d7041d` |
+| ASSIGNMENT-SHEET-ON-A-PHONE | `e0f6d80c0550` |
+| ASSIGNMENT-SHEET-BESIDE-WORK-VIEW | `dd24eb2916aa` |
+| ASSIGNMENT-SHEET-FORMULAS-FIT | `e8e3d0de6a03` |
+| the strip, if the owner chooses it | `b90a20e99a3e` |
+
+The first four belong together: ON-A-PHONE without FORMULAS-FIT cuts eight formulas on a sideways phone at 200%. As one pull request the ledger record has to be redone.
+
+**The lane's tree for all eight, `458b8924ecb7`: not rebuilt byte for byte.** It holds a ledger record redone by hand and one edit to form 2's check, and is not pushed. What I can confirm: the eight files give the same code, tests and notes whether the secure-Test patches or the sheets go first. One ledger record needs joining by hand; the scratchpad patch needs `git apply --3way`.
+
 ### The landing order on main `dc8f618d28a3`, and the font hold lifted, 2026-12-23, 15:40 UTC
 
 **The lead's order goes on from end to end,** with the ledger at 0 against the step before and against main at every step:
