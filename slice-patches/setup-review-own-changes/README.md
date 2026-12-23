@@ -15,6 +15,6 @@
 - First load: no change. The review's own file: +415 compressed bytes.
 - Lint has no errors, the build passes, and the switch ledger exits 0.
 
-**Audit eight: TAKE**, once the full run is clean. A second commit adds only the two tests it asked for. They are for the guard, and sit here so that the guard stays as it was audited and run.
+**Audit eight: TAKE.** A second commit adds only the two tests it asked for. They are for the guard, and sit here so that the guard stays as it was audited and run.
 
-**Full test run:** in progress; the result is added here when it finishes.
+**Full test run:** 22,176 tests, 22,174 passed, 0 failed, 2 skipped, on tree `efacaa81c0b5`.
