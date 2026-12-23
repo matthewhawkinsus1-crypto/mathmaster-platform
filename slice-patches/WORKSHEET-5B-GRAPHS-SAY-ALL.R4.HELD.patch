@@ -1,0 +1,661 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 7a6d8341e2ef519259b09a8b3908b7d26fdefbc4..c99858f07949edcef34ff6fa698930c7e0156d40 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for
+ - Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ - The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
+ - A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
++
++**Patch 5B, a graph says what the screen's does** (on top of patch 5). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetVisuals.js` draws the closed and open dots where a curve stops, an author's name for a line (the screen's own placer) and the axes' names with their units; it leaves off what a question has the student name or number. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
++
++A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. A graph-reading question takes its window, its curve and its ends from `graphWorkspaceModelFor`, the model its screen and its grader read. The line an exponential never meets is drawn. Two existing tests read the moved lines at their new address, every assertion kept: `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/GraphDisplay.jsx.json b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4071268434599f6323edc99649e4ac0a53624c1c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5c31268964410eeb","at":"+114,0","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"d115ae137e8012dd","at":"+11","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/graph/staticGraphEnds.js.json b/docs/plans/switch-ledger/src/platform/graph/staticGraphEnds.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f93726254b8ba9dfd4b839108671c5be27790402
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/graph/staticGraphEnds.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87b703411cedf77d","at":"+1,120 (added)","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index ff6f81a93f9a6810f4d3f64ad90e32b10b34bfdc..03f4b16376928c08e9aa839f028e3136483406e4 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0e89da9f8bba6f93","at":"+535,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"14a6c8a3c065ba4d","at":"+515","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"151c72bf3d872fa8","at":"+459","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"15602344d4aa3d24","at":"+478","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"39d2755acd42ae36","at":"+533","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"39ee1c431cc10a3d","at":"+286,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4904f9bfd8dcffc9","at":"+479,3","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+@@ -16,6 +17,7 @@
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"b81b8be10e09a504","at":"+450,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 58ccd4e6d7d88404db19333ead5680846eaa2c6d..53b72e21c2d2abd357c1bafa1689dbc30ac80d8f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,15 +1,25 @@
+ [
+ {"key":"1029f673789a747d","at":"+155","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"19f04a327529e16c","at":"+184","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"227e551019bcba9e","at":"+396","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"2974e52e6da1843d","at":"+14","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"2b1b44d834decbf1","at":"+11","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"3842d57031393cac","at":"+440,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"39c77df818a2c38e","at":"+261,24","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"42745d27a225b977","at":"+248,37","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"5fcfb9699981d97f","at":"+251,9","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"63f27981c02d58cd","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"b68eb274fde3ea5a","at":"+102,12","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"bb453eaa6e2e1dee","at":"+358","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"d6b01ae560eb11a9","at":"+162","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"f44b4cd2f28c5685","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"f55da9ca5caf1606","at":"+177","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"f607565afb6622e1","at":"+9,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"ff11ce4147c213f1","at":"+217,14","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+index 2c0fb27af60fe29ba13bb93a9bed6a7487496405..4f29193c13feb051f21511b420a6d98d04ca7f83 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
++{"key":"2b3ed41e480c32ca","at":"+16","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"7d61ca5bf3b9429f","at":"+85,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"ac923cea26760d2f","at":"+93","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+ ]
+diff --git a/src/GraphDisplay.jsx b/src/GraphDisplay.jsx
+index 97c6209e9c2f4a497b5f34c0a21c9c0578a4812c..4a3a5a44d12e285d9d2527965600e32650f746e5 100644
+--- a/src/GraphDisplay.jsx
++++ b/src/GraphDisplay.jsx
+@@ -8,6 +8,7 @@ import { formatGraphEquationLatex } from './functionGraphUtils.js';
+ import { majorTicks, niceStep } from './platform/graph/graphScaleService.js';
+ import { quadrantLabelPositions } from './platform/graph/quadrantLabels.js';
+ import { BOUNDARY_DASH } from './platform/graph/verticalLineStyle.js';
++import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from './platform/graph/staticGraphEnds.js';
+ import { boundaryIsLine, boundaryIsVertical, SHADE_OPACITY, shadingPolygon, shadingRegions } from './platform/graph/halfPlaneShading.js';
+ import { constraintColor } from './tools/systemsWorkspace/constraintPalette.js';
+ import { useCurveLabelPlacer } from './platform/graph/curveLabelPlacer.js';
+@@ -111,119 +112,6 @@ const toPathData = (points) =>
+     .map(([x, y], index) => `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`)
+     .join(' ');
+ 
+-const restrictedFunctionEndpoints = (functions = []) => functions.flatMap((spec, functionIndex) => {
+-  const domain = spec?.domain || spec?.restrictedDomain;
+-  if (!domain || typeof domain !== 'object') return [];
+-
+-  const unrestricted = { ...spec };
+-  delete unrestricted.domain;
+-  delete unrestricted.restrictedDomain;
+-
+-  const boundaries = [
+-    {
+-      side: 'min',
+-      value: Number(domain.min),
+-      closed: domain.minClosed !== false && domain.minInclusive !== false,
+-    },
+-    {
+-      side: 'max',
+-      value: Number(domain.max),
+-      closed: domain.maxClosed !== false && domain.maxInclusive !== false,
+-    },
+-  ];
+-
+-  return boundaries.flatMap((boundary) => {
+-    if (!Number.isFinite(boundary.value)) return [];
+-    const y = evaluateFunction(unrestricted, boundary.value);
+-    if (!Number.isFinite(y)) return [];
+-    return [{
+-      id: `function-${functionIndex}-${boundary.side}-boundary`,
+-      point: [boundary.value, y],
+-      marker: boundary.closed ? 'closed' : 'open',
+-      ...(spec.stroke ? { color: spec.stroke } : {}),
+-    }];
+-  });
+-});
+-
+-// Where a curve, followed in from one side, first enters the window: the
+-// point on the window's top or bottom edge, and the direction it leaves in.
+-const edgeCrossing = (spec, fromX, toX, yMin, yMax) => {
+-  const inside = (y) => Number.isFinite(y) && y >= yMin && y <= yMax;
+-  const samples = 400;
+-  let outsideX = fromX;
+-  for (let index = 1; index <= samples; index += 1) {
+-    const x = fromX + ((toX - fromX) * index) / samples;
+-    if (!inside(evaluateFunction(spec, x))) { outsideX = x; continue; }
+-    let [outX, inX] = [outsideX, x];
+-    for (let step = 0; step < 40; step += 1) {
+-      const middle = (outX + inX) / 2;
+-      if (inside(evaluateFunction(spec, middle))) inX = middle; else outX = middle;
+-    }
+-    const outY = evaluateFunction(spec, outX);
+-    if (!Number.isFinite(outY)) return null;
+-    const edgeY = outY > yMax ? yMax : yMin;
+-    return { point: [inX, edgeY], vector: [outX - inX, outY - evaluateFunction(spec, inX)] };
+-  }
+-  return null;
+-};
+-
+-const continuationFunctionEndpoints = (functions = [], xMin, xMax, yMin, yMax) => {
+-  const span = Math.max(1, Number(xMax) - Number(xMin));
+-  const probe = Math.max(span / 60, 0.05);
+-
+-  const visibleArrow = (spec, functionIndex, side, x, innerX) => {
+-    const y = evaluateFunction(spec, x);
+-    const innerY = evaluateFunction(spec, innerX);
+-    // A curve that leaves through the top or the bottom (a steep line, an
+-    // exponential, any curve in a locked window) gets its arrow where it
+-    // leaves, not nowhere (R-1; every static figure since TL14).
+-    if (Number.isFinite(y) && (y < yMin || y > yMax)) {
+-      const crossing = edgeCrossing(spec, x, side === 'left' ? xMax : xMin, yMin, yMax);
+-      return crossing ? [{ id: `function-${functionIndex}-${side}-continuation`, marker: 'arrow', ...crossing }] : [];
+-    }
+-    if (!Number.isFinite(y) || !Number.isFinite(innerY)) return [];
+-    if (y < yMin || y > yMax) return [];
+-    return [{
+-      id: `function-${functionIndex}-${side}-continuation`,
+-      point: [x, y],
+-      marker: 'arrow',
+-      vector: [x - innerX, y - innerY],
+-    }];
+-  };
+-
+-  return functions.flatMap((spec, functionIndex) => {
+-    const domain = spec?.domain || spec?.restrictedDomain || {};
+-    const hasFiniteMin = Number.isFinite(Number(domain.min));
+-    const hasFiniteMax = Number.isFinite(Number(domain.max));
+-    const unrestricted = { ...spec };
+-    delete unrestricted.domain;
+-    delete unrestricted.restrictedDomain;
+-
+-    // An arrowhead is drawn in its own curve's colour.
+-    return [
+-      ...(!hasFiniteMin ? visibleArrow(unrestricted, functionIndex, 'left', xMin, xMin + probe) : []),
+-      ...(!hasFiniteMax ? visibleArrow(unrestricted, functionIndex, 'right', xMax, xMax - probe) : []),
+-    ].map((arrow) => (spec.stroke ? { ...arrow, color: spec.stroke } : arrow));
+-  });
+-};
+-
+-/*
+- * A VERTICAL LINE ON THE FIGURE (N38): the boundary x = c of an inequality
+- * such as x < 3, which no function y = f(x) can draw. `graph.verticalLines`:
+- * [{ x, dashed?, stroke? }]. It crosses the whole window, so like every other
+- * line it gets an arrowhead where it leaves, at the top and at the bottom.
+- */
+-const readVerticalLines = (graph) => (Array.isArray(graph.verticalLines) ? graph.verticalLines : [])
+-  .filter((entry) => entry && typeof entry === 'object' && Number.isFinite(Number(entry.x)))
+-  .map((entry) => ({ x: Number(entry.x), dashed: entry.dashed === true, stroke: typeof entry.stroke === 'string' && entry.stroke ? entry.stroke : null }));
+-
+-const verticalLineEndpoints = (verticalLines, xMin, xMax, yMin, yMax) => verticalLines
+-  .filter((line) => line.x >= xMin && line.x <= xMax)
+-  .flatMap((line, index) => [
+-    { id: `vertical-${index}-top`, point: [line.x, yMax], marker: 'arrow', vector: [0, 1], ...(line.stroke ? { color: line.stroke } : {}) },
+-    { id: `vertical-${index}-bottom`, point: [line.x, yMin], marker: 'arrow', vector: [0, -1], ...(line.stroke ? { color: line.stroke } : {}) },
+-  ]);
+-
+ const axisTitle = (label, unit) => {
+   const cleanLabel = String(label || '').trim();
+   const cleanUnit = String(unit || '').trim();
+diff --git a/src/platform/graph/staticGraphEnds.js b/src/platform/graph/staticGraphEnds.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ac96aa476de7d9cf7b18d7b87a888c41552e651
+--- /dev/null
++++ b/src/platform/graph/staticGraphEnds.js
+@@ -0,0 +1,120 @@
++/*
++ * WHERE A GIVEN GRAPH'S CURVES END, AND HOW THAT IS MARKED: a closed or an open
++ * dot where the domain stops one, an arrowhead where it goes on past the
++ * window. GraphDisplay.jsx draws them on screen and the printed worksheet
++ * (assignmentWorksheetVisuals.js) on paper, from here, so the two cannot part.
++ */
++import { evaluateStaticGraphFunction as evaluateFunction } from '../../graphSpecUtils.js';
++
++export const restrictedFunctionEndpoints = (functions = []) => functions.flatMap((spec, functionIndex) => {
++  const domain = spec?.domain || spec?.restrictedDomain;
++  if (!domain || typeof domain !== 'object') return [];
++
++  const unrestricted = { ...spec };
++  delete unrestricted.domain;
++  delete unrestricted.restrictedDomain;
++
++  const boundaries = [
++    {
++      side: 'min',
++      value: Number(domain.min),
++      closed: domain.minClosed !== false && domain.minInclusive !== false,
++    },
++    {
++      side: 'max',
++      value: Number(domain.max),
++      closed: domain.maxClosed !== false && domain.maxInclusive !== false,
++    },
++  ];
++
++  return boundaries.flatMap((boundary) => {
++    if (!Number.isFinite(boundary.value)) return [];
++    const y = evaluateFunction(unrestricted, boundary.value);
++    if (!Number.isFinite(y)) return [];
++    return [{
++      id: `function-${functionIndex}-${boundary.side}-boundary`,
++      point: [boundary.value, y],
++      marker: boundary.closed ? 'closed' : 'open',
++      ...(spec.stroke ? { color: spec.stroke } : {}),
++    }];
++  });
++});
++
++// Where a curve, followed in from one side, first enters the window: the
++// point on the window's top or bottom edge, and the direction it leaves in.
++const edgeCrossing = (spec, fromX, toX, yMin, yMax) => {
++  const inside = (y) => Number.isFinite(y) && y >= yMin && y <= yMax;
++  const samples = 400;
++  let outsideX = fromX;
++  for (let index = 1; index <= samples; index += 1) {
++    const x = fromX + ((toX - fromX) * index) / samples;
++    if (!inside(evaluateFunction(spec, x))) { outsideX = x; continue; }
++    let [outX, inX] = [outsideX, x];
++    for (let step = 0; step < 40; step += 1) {
++      const middle = (outX + inX) / 2;
++      if (inside(evaluateFunction(spec, middle))) inX = middle; else outX = middle;
++    }
++    const outY = evaluateFunction(spec, outX);
++    if (!Number.isFinite(outY)) return null;
++    const edgeY = outY > yMax ? yMax : yMin;
++    return { point: [inX, edgeY], vector: [outX - inX, outY - evaluateFunction(spec, inX)] };
++  }
++  return null;
++};
++
++export const continuationFunctionEndpoints = (functions = [], xMin, xMax, yMin, yMax) => {
++  const span = Math.max(1, Number(xMax) - Number(xMin));
++  const probe = Math.max(span / 60, 0.05);
++
++  const visibleArrow = (spec, functionIndex, side, x, innerX) => {
++    const y = evaluateFunction(spec, x);
++    const innerY = evaluateFunction(spec, innerX);
++    // A curve that leaves through the top or the bottom (a steep line, an
++    // exponential, any curve in a locked window) gets its arrow where it
++    // leaves, not nowhere (R-1; every static figure since TL14).
++    if (Number.isFinite(y) && (y < yMin || y > yMax)) {
++      const crossing = edgeCrossing(spec, x, side === 'left' ? xMax : xMin, yMin, yMax);
++      return crossing ? [{ id: `function-${functionIndex}-${side}-continuation`, marker: 'arrow', ...crossing }] : [];
++    }
++    if (!Number.isFinite(y) || !Number.isFinite(innerY)) return [];
++    if (y < yMin || y > yMax) return [];
++    return [{
++      id: `function-${functionIndex}-${side}-continuation`,
++      point: [x, y],
++      marker: 'arrow',
++      vector: [x - innerX, y - innerY],
++    }];
++  };
++
++  return functions.flatMap((spec, functionIndex) => {
++    const domain = spec?.domain || spec?.restrictedDomain || {};
++    const hasFiniteMin = Number.isFinite(Number(domain.min));
++    const hasFiniteMax = Number.isFinite(Number(domain.max));
++    const unrestricted = { ...spec };
++    delete unrestricted.domain;
++    delete unrestricted.restrictedDomain;
++
++    // An arrowhead is drawn in its own curve's colour.
++    return [
++      ...(!hasFiniteMin ? visibleArrow(unrestricted, functionIndex, 'left', xMin, xMin + probe) : []),
++      ...(!hasFiniteMax ? visibleArrow(unrestricted, functionIndex, 'right', xMax, xMax - probe) : []),
++    ].map((arrow) => (spec.stroke ? { ...arrow, color: spec.stroke } : arrow));
++  });
++};
++
++/*
++ * A VERTICAL LINE ON THE FIGURE (N38): the boundary x = c of an inequality
++ * such as x < 3, which no function y = f(x) can draw. `graph.verticalLines`:
++ * [{ x, dashed?, stroke? }]. It crosses the whole window, so like every other
++ * line it gets an arrowhead where it leaves, at the top and at the bottom.
++ */
++export const readVerticalLines = (graph) => (Array.isArray(graph.verticalLines) ? graph.verticalLines : [])
++  .filter((entry) => entry && typeof entry === 'object' && Number.isFinite(Number(entry.x)))
++  .map((entry) => ({ x: Number(entry.x), dashed: entry.dashed === true, stroke: typeof entry.stroke === 'string' && entry.stroke ? entry.stroke : null }));
++
++export const verticalLineEndpoints = (verticalLines, xMin, xMax, yMin, yMax) => verticalLines
++  .filter((line) => line.x >= xMin && line.x <= xMax)
++  .flatMap((line, index) => [
++    { id: `vertical-${index}-top`, point: [line.x, yMax], marker: 'arrow', vector: [0, 1], ...(line.stroke ? { color: line.stroke } : {}) },
++    { id: `vertical-${index}-bottom`, point: [line.x, yMin], marker: 'arrow', vector: [0, -1], ...(line.stroke ? { color: line.stroke } : {}) },
++  ]);
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 68deed8b80c8d6a15e9dd93cc9c7b488c2f59bf2..b72baaabc44653b56256b3ac60baa994fdb1df30 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -447,6 +447,13 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
+   return visuals;
+ };
+ 
++// The question's own pictures, then what its screen gives. A graph the screen draws by its own model (`given`) stands in for the sheet's reading of it.
++const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
++  const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
++  const own = printableVisualsFromResolvedQuestion(question, { includeAnswers });
++  return [...(given.some((visual) => visual.given) ? own.filter(({ kind }) => kind !== 'graph') : own), ...given];
++};
++
+ export const printableQuestionFromResolved = (question = {}, {
+   sourceIndex = 0,
+   number = 1,
+@@ -468,7 +475,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   scenario: scenarioText(question),
+   givens: structuredGivenLinesFromResolvedQuestion(question),
+   choices: visibleChoices(question),
+-  visuals: [...printableVisualsFromResolvedQuestion(question, { includeAnswers }), ...workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions)],
++  visuals: visualsOf(question, { includeAnswers, includeSolutions, workspacesOf }),
+   ...partsOf(question),
+   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
+   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 0e155e3c9e156f1ae337bc30780b4ee5fc7aae41..15c41dec0808b2ba6a3a3ad417b95ce005dd7308 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -2,12 +2,16 @@ import { layoutQuestionFigure } from '../figures/questionFigure.js';
+ import { figureSvgMarkup } from '../figures/figureSvg.js';
+ import {
+   evaluateStaticGraphFunction,
++  graphAsymptoteLines,
++  STATIC_GRAPH_ASYMPTOTE_STYLE,
+   fitStaticGraphViewport,
+ } from '../../graphSpecUtils.js';
+ import { readGraphPointCoordinates } from '../../graphPointUtils.js';
+ import { normalizeIntervals } from '../../tools/intervalNumberLine/intervalMath.js';
++import { placeCurveLabels, sampleFunctionRuns } from '../graph/curveLabels.js';
+ import { niceStep } from '../graph/graphScaleService.js';
+ import { placePointLabels } from '../../tools/shared/planePointLabels.js';
++import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from '../graph/staticGraphEnds.js';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+ 
+ // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
+@@ -95,6 +99,18 @@ const appendNote = (wrap, visual) => {
+   if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', color: '#3c4043', textAlign: 'center' }, visual.note));
+ };
+ 
++// "Total sales, f(b) (dollars)": an axis's name and its unit, as the screen writes them.
++const axisTitle = (label, unit) => [String(label ?? '').trim(), String(unit ?? '').trim()].filter(Boolean)
++  .map((part, index) => (index ? `(${part})` : part)).join(' ');
++
++// How a curve ends, by the screen's own rules: a dot where it stops, an arrowhead where it goes on past the window.
++const curveEnds = (graph, { xMin, xMax, yMin, yMax }) => {
++  if (graph.ends) return graph.ends;
++  if (graph.endpointRequirements?.length) return graph.endpointRequirements;
++  const lines = readVerticalLines(graph);
++  return [...restrictedFunctionEndpoints(graph.functions), ...continuationFunctionEndpoints(graph.functions, xMin, xMax, yMin, yMax), ...verticalLineEndpoints(lines, xMin, xMax, yMin, yMax)];
++};
++
+ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   const wrap = make('div', {
+     marginTop: '11px',
+@@ -116,6 +132,12 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   appendNote(wrap, visual);
+ 
+   const source = blank ? { ...(visual.bounds || {}) } : (visual.graph || {});
++  // A question that has the student name or number an axis hides it on screen too.
++  const shows = (part) => source.axisDisplay?.[part] !== false;
++  const titles = shows('showAxisTitles') ? { x: axisTitle(source.xAxisLabel, source.xAxisUnit), y: axisTitle(source.yAxisLabel, source.yAxisUnit) } : {};
++  // Closed up to the plot, whose own margin is empty there.
++  const titleNode = (text, align) => make('div', { margin: align === 'left' ? '0 0 -14px' : '-16px 0 0',  fontSize: compact ? '10px' : '11.5px', fontWeight: '700', color: '#3c4043', width: '100%', maxWidth: compact ? '280px' : '430px', textAlign: align }, text);
++  if (titles.y) wrap.appendChild(titleNode(`↑ ${titles.y}`, 'left'));
+   // The printed plot's own proportions, so equal units stay equal (R-1).
+   const graph = normalizeGraph(source, compact ? (280 - 60) / (210 - 60) : (430 - 76) / (300 - 76));
+   let xMin = finite(graph.xMin, -10);
+@@ -152,14 +174,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'line', { x1: pad, y1: axisX, x2: pad + plotW, y2: axisX, stroke: '#5f6368', 'stroke-width': 2 });
+   addSvg(svg, 'line', { x1: axisY, y1: pad, x2: axisY, y2: pad + plotH, stroke: '#5f6368', 'stroke-width': 2 });
+ 
+-  (visual.unnumbered ? [] : xTicks).forEach((tick) => {
++  (visual.unnumbered || !shows('showXTickLabels') ? [] : xTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: xTo(tick), y: Math.min(height - 5, axisX + 16),
+       'text-anchor': 'middle', 'font-size': compact ? 8 : 9, fill: '#5f6368',
+     }, tick);
+   });
+-  (visual.unnumbered ? [] : yTicks).forEach((tick) => {
++  (visual.unnumbered || !shows('showYTickLabels') ? [] : yTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: Math.max(8, axisY - 6), y: yTo(tick) + 3,
+@@ -191,6 +213,15 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+       });
+     });
+ 
++    // The line a curve gets close to and never meets, drawn and not named, as on screen: on an axis it is clear of it by a white edge.
++    graphAsymptoteLines(graph).forEach(({ axis, value }) => {
++      const across = axis === 'horizontal';
++      if (across ? value < yMin || value > yMax : value < xMin || value > xMax) return;
++      const at = across ? { x1: pad, x2: pad + plotW, y1: yTo(value), y2: yTo(value) } : { x1: xTo(value), x2: xTo(value), y1: pad, y2: pad + plotH };
++      addSvg(svg, 'line', { ...at, stroke: STATIC_GRAPH_ASYMPTOTE_STYLE.haloStroke, 'stroke-width': 5 });
++      addSvg(svg, 'line', { ...at, stroke: STATIC_GRAPH_ASYMPTOTE_STYLE.stroke, 'stroke-width': 2.5, 'stroke-dasharray': PRINT_DASH, 'data-asymptote': axis });
++    });
++
+     (graph.functions || []).forEach((spec) => {
+       const sampleCount = compact ? 120 : 220;
+       let path = '';
+@@ -214,6 +245,43 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+       if (path) addSvg(svg, 'path', { d: path.trim(), fill: 'none', stroke: '#1a73e8', 'stroke-width': compact ? 2 : 2.5, 'stroke-dasharray': spec?.dashed === true ? PRINT_DASH : null, 'clip-path': plotClip ? `url(#${plotClip})` : null });
+     });
+ 
++    // The ends, over the curves. A dot the author lists as a point is drawn with the points.
++    const ends = curveEnds(graph, { xMin, xMax, yMin, yMax })
++      .map(({ point, marker, vector = [1, 0] }) => ({ x: Number(point?.[0]), y: Number(point?.[1]), marker, vector }))
++      .filter(({ x, y }) => x >= xMin && x <= xMax && y >= yMin && y <= yMax);
++    ends.forEach(({ x, y, marker, vector }) => {
++      if (marker === 'open' || marker === 'closed') {
++        addSvg(svg, 'circle', { cx: xTo(x), cy: yTo(y), r: compact ? 3.5 : 4.5, fill: marker === 'closed' ? '#1a73e8' : '#fff', stroke: '#1a73e8', 'stroke-width': 2, 'data-curve-end': marker });
++        return;
++      }
++      // Turned the way the curve is going, as it is drawn.
++      const angle = (Math.atan2(yTo(y + Number(vector[1])) - yTo(y), xTo(x + Number(vector[0])) - xTo(x)) * 180) / Math.PI;
++      addSvg(svg, 'polygon', { points: compact ? '7,0 -3.5,-4.5 -3.5,4.5' : '9,0 -4.5,-6 -4.5,6', transform: `translate(${xTo(x).toFixed(2)} ${yTo(y).toFixed(2)}) rotate(${angle.toFixed(2)})`, fill: '#1a73e8', 'data-curve-end': 'arrow' });
++    });
++
++    // The author's name for each line, beside its own line, by the screen's own placer.
++    const curveName = (spec) => String(spec?.label ?? '').trim();
++    if ((graph.functions || []).some(curveName)) {
++      const textSize = compact ? 9 : 11;
++      const nameSpots = placeCurveLabels({
++        curves: [
++          ...graph.functions.map((spec) => ({ label: curveName(spec), paths: sampleFunctionRuns((x) => evaluateStaticGraphFunction(spec, x), { xMin, xMax, yMin, yMax, sx: xTo, sy: yTo }) })),
++          { label: '', paths: [[[pad, axisX], [pad + plotW, axisX]]] },
++          { label: '', paths: [[[axisY, pad], [axisY, pad + plotH]]] },
++        ],
++        dots: [...ends.map(({ x, y }) => ({ x: xTo(x), y: yTo(y), radius: 6 })), ...(graph.points || []).map((point) => readGraphPointCoordinates(point)).filter(Boolean).map(([x, y]) => ({ x: xTo(x), y: yTo(y), radius: 6 }))],
++        avoid: [
++          ...xTicks.map((tick) => ({ left: xTo(tick) - 9, right: xTo(tick) + 9, top: axisX + 7, bottom: axisX + 18 })),
++          ...yTicks.map((tick) => ({ left: axisY - 26, right: axisY - 4, top: yTo(tick) - 6, bottom: yTo(tick) + 5 })),
++        ],
++        bounds: { left: pad, right: pad + plotW, top: pad, bottom: pad + plotH },
++        textSize,
++      });
++      nameSpots.forEach((spot, index) => {
++        if (spot) addSvg(svg, 'text', { x: spot.x, y: spot.y, 'text-anchor': spot.anchor, 'font-size': textSize, 'font-weight': 700, fill: '#174ea6' }, curveName(graph.functions[index]));
++      });
++    }
++
+     // A curve already sampled by its own tool's mathematics (assignmentWorksheetWorkspaces.js).
+     (graph.curves || []).forEach((sampled) => {
+       let path = '';
+@@ -287,6 +355,7 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'text', { x: width - pad + 9, y: axisX + 4, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.x ?? 'x');
+   addSvg(svg, 'text', { x: axisY + 7, y: pad - 8, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.y ?? 'y');
+   wrap.appendChild(svg);
++  if (titles.x) wrap.appendChild(titleNode(`${titles.x} →`, 'right'));
+   return wrap;
+ };
+ 
+diff --git a/src/platform/resources/assignmentWorksheetWorkspaces.js b/src/platform/resources/assignmentWorksheetWorkspaces.js
+index fef45350bc1af95e19befb1c93fc6a4d9b9bb5c5..93fe13434b76ee2cb690d54dd211aa0e58dc9dbe 100644
+--- a/src/platform/resources/assignmentWorksheetWorkspaces.js
++++ b/src/platform/resources/assignmentWorksheetWorkspaces.js
+@@ -13,6 +13,7 @@
+ import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+ import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
+ import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
++import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+ import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
+ 
+ const NUMBER_THE_AXES = 'Number the axes yourself.';
+@@ -81,7 +82,15 @@ const transformationGraph = (question) => {
+   return shown({ curves: [transformed(investigationSpec)] });
+ };
+ 
++// The graph a graph-reading question gives, from the model its screen and its grader read: the window, the curve and how it ends.
++const graphToRead = (question) => {
++  const { pointOnly, viewWindow, visiblePaths, endpointRequirements } = graphWorkspaceModelFor(question, { analysisMode: true });
++  if (pointOnly || !visiblePaths.length) return [];
++  return [{ kind: 'graph', label: 'Graph', given: true, graph: { ...question.graph, ...viewWindow, functions: [], lockViewport: true, curves: visiblePaths.map((points) => ({ points })), ends: endpointRequirements } }];
++};
++
+ const PLACES = {
++  graphAnalysis: graphToRead,
+   systemsWorkspace: systemPlane,
+   stepAlgebra: solutionLine,
+   transformationsLab: transformationGraph,
+diff --git a/tests/platform/assignmentGraphAnalysisV5Repair.test.mjs b/tests/platform/assignmentGraphAnalysisV5Repair.test.mjs
+index a2f6931c95434c58b34f61c9e9c88e631d0f7496..f67506efdeec3d189956be82a8e6c527e827353d 100644
+--- a/tests/platform/assignmentGraphAnalysisV5Repair.test.mjs
++++ b/tests/platform/assignmentGraphAnalysisV5Repair.test.mjs
+@@ -33,7 +33,12 @@ test('automatic graph asymptotes include the horizontal translation of an expone
+ });
+ 
+ test('static graph renderer owns restricted endpoints and unrestricted continuation arrows', async () => {
+-  const source = await readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8');
++  const renderer = await readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8');
++  assert.match(renderer, /\.\.\.restrictedFunctionEndpoints\(functions\)/);
++  assert.match(renderer, /\.\.\.continuationFunctionEndpoints\(functions, xMin, xMax, yMin, yMax\)/);
++  // How each end is marked is said once, for the screen and the printed sheet.
++  assert.match(renderer, /from '\.\/platform\/graph\/staticGraphEnds\.js'/);
++  const source = await readFile(new URL('../../src/platform/graph/staticGraphEnds.js', import.meta.url), 'utf8');
+   assert.match(source, /restrictedFunctionEndpoints/);
+   assert.match(source, /continuationFunctionEndpoints/);
+   assert.match(source, /marker:\s*'arrow'/);
+diff --git a/tests/platform/assignmentToolFidelity.test.mjs b/tests/platform/assignmentToolFidelity.test.mjs
+index 1685de004db05a81af475876cda5a52dcc3fad28..1195a290f991bb7eff720a8653f0a54d63dbf1d9 100644
+--- a/tests/platform/assignmentToolFidelity.test.mjs
++++ b/tests/platform/assignmentToolFidelity.test.mjs
+@@ -411,7 +411,8 @@ test('V5 uses the balance solver, faithful graph reading, and complete relation
+ test('student-facing renderers contain the fidelity safeguards', async () => {
+   const [engine, graph, relation, workflow, mathInput, interactiveGraph, enlargeable, appCss] = await Promise.all([
+     readFile(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'),
+-    readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8'),
++    // With the module that says how its curves end.
++    Promise.all(['../../src/GraphDisplay.jsx', '../../src/platform/graph/staticGraphEnds.js'].map((file) => readFile(new URL(file, import.meta.url), 'utf8'))).then((files) => files.join('\n')),
+     readFile(new URL('../../src/tools/relationMapping/RelationMapping.jsx', import.meta.url), 'utf8'),
+     readFile(new URL('../../src/platform/workflow/WorkflowRunner.jsx', import.meta.url), 'utf8'),
+     readFile(new URL('../../src/MathInput.jsx', import.meta.url), 'utf8'),
+diff --git a/tests/platform/worksheetGivesRoomToDraw.test.mjs b/tests/platform/worksheetGivesRoomToDraw.test.mjs
+index c0c7b5c4c970ceec8086ab2ccc16d46a902bd937..34cdca0f080b629f7848528b099faf881166b01d 100644
+--- a/tests/platform/worksheetGivesRoomToDraw.test.mjs
++++ b/tests/platform/worksheetGivesRoomToDraw.test.mjs
+@@ -12,6 +12,7 @@ import { buildAssignmentWorksheetModel, printableQuestionFromResolved, PRINT_OUT
+ import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+ import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWorksheetVisuals.js';
+ import { evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec, transformedSourcePoints } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
++import { graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+ import { resolveSystemsWorkspaceMode } from '../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+ 
+@@ -148,3 +149,72 @@ test('both exports go through it, and a window written in graphBounds is the one
+   assert.equal(plane.bounds.xMax, 700);
+   assert.equal(room.givesRoom, true);
+ });
++
++test('a printed graph says what the screen\'s does: its ends, its lines\' names and its axes\' names', () => {
++  const seen = { closed: 0, open: 0, arrow: 0, named: 0, titled: 0 };
++  const withArrows = new Set();
++  everyQuestion.forEach(({ question, where }) => {
++    sheetOf(question).visuals.filter((visual) => visual.kind === 'graph').forEach((visual) => {
++      const { graph } = visual;
++      const functions = graph.functions || [];
++      const nodes = nodesOf(visual);
++      const texts = nodes.map((node) => String(node.textContent)).filter(Boolean);
++      const ends = nodes.map((node) => node.attributes['data-curve-end']).filter(Boolean);
++      const expected = functions.flatMap(({ domain }) => (domain ? ['min', 'max'].filter((side) => Number.isFinite(Number(domain[side] ?? Number.NaN)))
++        .map((side) => (domain[`${side}Closed`] === false || domain[`${side}Inclusive`] === false ? 'open' : 'closed')) : []));
++      const read = question.type === 'graphAnalysis' ? graphWorkspaceModelFor(question, { analysisMode: true }) : null;
++      if (read) {
++        // The graph to read is the screen's own: its window, its curve, and each of its ends.
++        assert.deepEqual(ends, read.endpointRequirements.map(({ marker }) => marker), `${where}: its ends`);
++        for (const edge of ['xMin', 'xMax', 'yMin', 'yMax']) assert.equal(graph[edge], read.viewWindow[edge], where);
++        assert.equal(nodes.filter((node) => node.tag === 'path').length, read.visiblePaths.length, where);
++      } else {
++        assert.deepEqual(ends.filter((end) => end !== 'arrow'), expected, `${where}: its dots`);
++        // A line with no end of its own goes on both ways, and says so at both.
++        if (functions.length && functions.every(({ type, domain, restrictedDomain }) => ['line', 'linear'].includes(type) && !domain && !restrictedDomain)) assert.equal(ends.filter((end) => end === 'arrow').length, 2 * functions.length + 2 * (graph.verticalLines?.length ?? 0), `${where}: its arrowheads`);
++      }
++      nodes.filter((node) => ['open', 'closed'].includes(node.attributes['data-curve-end'])).forEach(({ attributes }) => assert.equal(attributes.fill === '#fff', attributes['data-curve-end'] === 'open', where));
++      ends.forEach((end) => { seen[end] += 1; });
++      if (ends.includes('arrow')) withArrows.add(where);
++      functions.filter(({ label }) => label).forEach(({ label }) => { assert.ok(texts.includes(label), `${where}: ${label}`); seen.named += 1; });
++      (graph.points || []).filter((point) => point.label).forEach(({ label }) => assert.ok(texts.includes(String(label)), `${where}: ${label}`));
++      for (const axis of ['x', 'y']) {
++        const [name, unit] = [graph[`${axis}AxisLabel`], graph[`${axis}AxisUnit`]];
++        if (!name) continue;
++        assert.ok(texts.some((text) => text.includes(name) && (!unit || text.includes(`(${unit})`))), `${where}: ${name}`);
++        seen.titled += 1;
++      }
++    });
++  });
++  assert.ok(seen.closed >= 98 && seen.open >= 14 && seen.named >= 24 && seen.titled >= 112, JSON.stringify(seen));
++  assert.ok(withArrows.size >= 2 * 41, `${withArrows.size} graphs that go on past their window`);
++});
++
++test('an arrowhead stands where a curve leaves the window, turned the way it goes', () => {
++  const ends = (graph) => nodesOf({ kind: 'graph', graph: { xMin: -10, xMax: 10, yMin: -10, yMax: 10, lockViewport: true, ...graph } })
++    .filter((node) => node.attributes['data-curve-end'] === 'arrow').map(({ attributes }) => attributes.transform.match(/-?[\d.]+/g).map(Number));
++  const [[leftX, leftY, left], [rightX, rightY, right]] = ends({ functions: [{ type: 'line', m: 1, b: 0 }] });
++  assert.ok(leftX < rightX && leftY > rightY, 'down on the left, up on the right');
++  assert.ok(left > 90 && left < 180 && right < 0 && right > -90, `${left} and ${right}`);
++  // One that leaves by the top is marked there, not at the side it never reaches.
++  const [, [, top, up]] = ends({ functions: [{ type: 'quadratic', a: 1, h: 0, k: 0 }] });
++  assert.ok(top < rightY + 1 && up < -60, `${top}, ${up}`);
++  // A curve with both its ends has none.
++  assert.deepEqual(ends({ functions: [{ type: 'line', m: 1, b: 0, domain: { min: -2, max: 3 } }] }), []);
++});
++
++test('the line an exponential never meets is drawn, and not named', () => {
++  const graph = { xMin: -4, xMax: 6, yMin: -2, yMax: 10, lockViewport: true, functions: [{ type: 'exponential', a: 1, base: 2, h: 0, k: 0 }] };
++  const drawn = (more) => nodesOf({ kind: 'graph', graph: { ...graph, ...more } }).filter((node) => node.attributes['data-asymptote']);
++  assert.deepEqual(drawn().map(({ attributes }) => attributes['data-asymptote']), ['horizontal']);
++  assert.ok(!textsOf({ kind: 'graph', graph }).some((text) => /y\s*=/.test(text)));
++  assert.equal(drawn({ showAsymptotes: false }).length, 0);
++});
++
++test('what a question has the student name or number on an axis is not printed for them', () => {
++  const graph = { xMin: 0, xMax: 10, yMin: 0, yMax: 10, functions: [{ type: 'line', m: 1, b: 0 }], xAxisLabel: 'Hours', yAxisLabel: 'Miles' };
++  const texts = (axisDisplay) => textsOf({ kind: 'graph', graph: { ...graph, axisDisplay } });
++  assert.ok(texts(undefined).some((text) => /Hours/.test(text)) && texts(undefined).includes('5'));
++  assert.ok(!texts({ showAxisTitles: false }).some((text) => /Hours|Miles/.test(text)));
++  assert.deepEqual(texts({ showXTickLabels: false, showYTickLabels: false }).filter((text) => /\d/.test(text)), []);
++});

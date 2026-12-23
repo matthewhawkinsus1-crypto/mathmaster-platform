@@ -4,6 +4,8 @@ Every patch here **waits for the owner's yes**.
 
 ## The stack from patch 6 on, re-cut 2026-12-23 (UTC)
 
+> **A new cut is being made, after the audit's second round.** Files named `.R4`, `WORKSHEET-P-PRINT-CODE-APART.R2` and `WORKSHEET-13-WRITING-LINES.R2` are not finished being checked: do not use them until the tables below name them. 5 to 13, 4B and 4C as named below are then withdrawn. 6, 4T, 4E and 4D stand as they are.
+
 **Use these files, in this order.** They stand on `main` `e9327740ce0d` with patches 1, 2, 2B, 3 and 4, whose files and hashes are further down and do not change. Every one waits for the owner's yes.
 
 ### These stand without the build plugin
