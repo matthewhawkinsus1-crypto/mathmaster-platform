@@ -88,6 +88,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 18:23 UTC, the lanes lead, adding to rule 2 of 18:21.** These finished jobs open the step solver, the systems workspace, the Representation Bridge or Pre-Flight, so they run again once on `716113f5d045`: the accessibility jobs (ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text/1 to /3, teacher-large-text/1 and /2, forced colours); the Lab's jobs; Work View stage 4 and the Work View matrix; `workViewOpenerCover.mjs`; `student-runtime` (`toolFocusAndUndo.mjs`); `student-teaching`. "A job you cannot place: run it again, do not guess." Earlier results stay in the file as evidence for their own mains. This lane kept no finished job, so nothing changes here.
 - **2026-12-23, 18:23 UTC, the lanes lead, one more job under rule 2.** `pass3-secure-screens`: its driver `secureExamNavigation.mjs` makes moves in Step Algebra inside a secure Test, so a finished one runs again once on `716113f5d045`. "Do not decide by the job's name or by one word in the driver; search the driver and the pages it opens, ignoring case, for step algebra, radical, systems workspace, Representation Bridge, worked example and Pre-Flight." This lane's `pass3-secure-screens` had not started, and runs there once with the rest.
 - **2026-12-23, 18:24 UTC, the lanes lead: rule 2 is turned round.** Every finished browser job runs again once on `716113f5d045`, last in the queue, unless the lane's page shows a search of its driver, its helpers and the pages it opens, ignoring case, that finds none of: step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, `equationWorkspacePlanner`, `stepAlgebraDriver`. A job that stands is listed with that search. The case that led to it: `pass3-live-challenge-shell` solves a Solver Race in Step Algebra's real workspace through the helper `equationWorkspacePlanner.mjs`. This lane leaves no job standing on an older main, so it needs no such search: all 70 run on `716113f5d045`.
+- **2026-12-23, 19:17 UTC, the lanes lead, for every lane and every later move of main.** Main moved at 19:13 UTC to `7ce89961f5ce` (#951, step credit is for progress toward the answer). (1) Stop nothing: a run that is going is fixed on its main and ends there, each result labelled with main and tree. (2) In a pause, say whether each patch applies with the same sha256, whether it touches a file the new main changed or its record, and the ledger result. A patch that does not apply, or shares a file, is re-cut from main's file, reported at once, and goes to the audit again. (3) After the list ends, on the newest main then, run again only: (a) the browser jobs that a build comparison names, by the search in the 18:24 rule; (b) the jobs whose test server or real server functions mark a step; (c) the top tree's platform suite and emulator suites, once. (4) The runner lane builds `716113f5d045` against `7ce89961f5ce`; others need not. Finished green CI is on five mains, the newest `6cfea1a5890e` (run 51390600156: 101 success, 0 failed, 3 skipped).
 
 ## Audit verdicts
 
@@ -118,6 +119,20 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 19:19 UTC: main moved to `7ce89961f5ce`; eight browser jobs have passed
+
+| On `7ce89961f5ce` | Result |
+|---|---|
+| All ten patches and both joins | apply, the same files; none touches a file #951 changed or its record |
+| Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
+| The tests #951 changed and this lane's own, on the whole stack with join A1 to B6 | 243 pass, 0 fail |
+
+Trees there: A1 `cc8ae09aae83`, A2 `afe944cb625d`, A3 `300f7f55173c`, A4 `e6dfa0cd9f7c`, B1 `afa87011dd5a`, B2 `f8a988d7cd6d`, B3 `4ee26452940b`, B4 `e19f88fd9275`, B5 `0ab78745793a`, B6 `4b8b59b4c3c7`. Join A1 to B6 `c6f099416b07`, without A4 `e3c7cba7de04`. Join B1 to B6 `724bdee379bd`, without A4 `b1023a2fa32d`.
+
+**Browser list on `716113f5d045`, tree `e7389616e22f`, CI's fonts, rig `5b720c821`, by 19:18: 8 of 70 passed, 0 failed.** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1`, `/2` and `/3`, `browser-teacher-large-text/1`. It goes on there to its end.
+
+All 29 emulator suites this lane had missed passed on `c31cb695c453`, so all 38 of CI's have passed there once.
 
 ### 23 December, 18:21 UTC: what is still owed before READY
 
