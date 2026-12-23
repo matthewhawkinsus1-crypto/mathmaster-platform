@@ -47,7 +47,7 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 ## What ran
 
-**Full platform suite, `npm run test:platform`'s own command, on both cuts together: a second full run, on the exact final tree, is still going. Do not take these until this line says it passed.**
+**Full platform suite, `npm run test:platform`'s own command, on both cuts together:** passed on the exact final tree (`6ca2f9631e00`): 22,196 tests, 22,194 passed, 0 failed, 2 skipped. The two skipped are grade tests on `main` that need the database emulator; neither is mine.
 
 The first full run found two failures, 22,191 of 22,195 passing:
 

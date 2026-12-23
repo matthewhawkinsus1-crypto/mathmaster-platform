@@ -6,7 +6,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 **Everything is in [`slice-patches/README.md`](../../../slice-patches/README.md):** the four patches, their checks, both orders with other work, pictures, and what did not run. Nothing is on `main`, in a pull request, or turned on.
 
-**Result:** a second full run, on the exact final tree, is still going. Do not take these until this line says it passed.
+**Result:** the full platform suite passed on the exact final tree (`6ca2f9631e00`): 22,196 tests, 22,194 passed, 0 failed, 2 skipped. The two skipped are grade tests on `main` that need the database emulator; neither is mine.
 
 **Waiting on the lanes lead:**
 
