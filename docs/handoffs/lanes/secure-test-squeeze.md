@@ -1,7 +1,7 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
-- **Newest (17:20 UTC):** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's browser jobs run there now, with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `716113f5d045`; everything applies.
+- **Newest (17:20 UTC):** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's 82 browser jobs run now on the same order on main `716113f5d045`, with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `7ce89961f5ce`; everything applies, ledger 0.
 - **The new patch:** `ASSIGNMENT-SHEET-FORMULAS-FIT`. With large text the reference sheet cut formulas at its edge, on main, and worse with this lane's phone patch held sideways. The three sheet patches land only with it.
 - **For the owner to choose:** [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg).
 - **The two browser jobs that were red** on `0d0883f236ff` (`student-runtime-3`, `pass3-student-screens-2`) **pass** on `5327278cb4ca`, run alone with the cured rig. The reds came while this lane ran other checkouts from the same packages; which of load or shared caches caused them is not known.

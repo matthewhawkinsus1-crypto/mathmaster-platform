@@ -413,9 +413,18 @@ On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on th
 
 If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
 
-**Main is now `716113f5d045`** (marking of step algebra; none of this lane's files). The whole order applies unchanged there: after L `74b60151db11`, the four `eb464987df64`, the strip `3e9343563d63`, then the secure Test patches `8f74735f4f4c`, `229992404229`, `4a53edbbedaf`. **Ledger exit 0 at every one of these steps** against the step before; the four also exit 0 against main. Trees: strip `3e9343563d63`, everything `4a53edbbedaf`.
+**Main is now `7ce89961f5ce`** (19:13 UTC; step credit). No file of this lane's or of the order's changed since `c31cb695c453`. The whole order applies unchanged there, ledger exit 0 at each of this lane's steps, and for the four against main:
 
-**Browser jobs, by tree** (the lead's ruling of 18:25 UTC). On `5327278cb4ca` (main `c31cb695c453`) these stand: `pass3-test-cycle-lifecycle`, pass. `student-runtime-4` was stopped there, because this lane could not place it, and runs on the new tree. These passed there, but open or mark step algebra or radicals, so they run again: `student-runtime`, `-2`, `-3`, `pass3-student-screens-2`, `pass3-test-cycle-rich-tools`. Everything else runs once, on `3e9343563d63` (main `716113f5d045`), and so do the emulator suites.
+| Step | on `716113f5d045`, where the browser jobs run | on `7ce89961f5ce` |
+| --- | --- | --- |
+| after L | `74b60151db11` | `191d9e97daca` |
+| the four sheets joined | `eb464987df64` | `082ceaef5895` |
+| the strip | `3e9343563d63` | `1d73a31df128` |
+| `TEST-TOOLS-ROOM-REMEASURED` | `8f74735f4f4c` | `ae9b51d44d18` |
+| form 2, after sheets | `229992404229` | `18dd15745616` |
+| scratchpad, after sheets | `4a53edbbedaf` | `ac17edc3ff4c` |
+
+**Browser jobs:** all 82 run on `3e9343563d63` (main `716113f5d045`), in CI's fonts; passes on older mains are not carried over. **So far 7 of 82 pass, 0 fail (19:18 UTC):** `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`. The step-algebra jobs run again after that on whatever main is newest then.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
