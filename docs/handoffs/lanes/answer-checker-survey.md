@@ -11,7 +11,7 @@ Things seen in passing that fall short of a commercial product. Newest at the to
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Any number answer box: open a question that asks for a number and type the number and its unit in words | Letters turn into math symbols while typing. "40 visitors" shows as "40visit ∨ s", "40 candles" as "40c ∧ les", "40 adults" as "40adu < s", "40 points" as "40po" and an integral sign with an empty box, "40 floors" as "40" and an s in floor brackets. The space after the number is lost as well. The unit patch marks these right; it does not change how they look | yes | student, teacher (preview), visitor | `src/platform/math/mathInlineShortcuts.js`, which already turns off two such shortcuts | the words typed into the real answer box on the test page `tests/browser/answerRoundTrip.html`, main `53cb8403c` |
+| Any math answer box, worst in a number box: open a question that asks for a number and type the number and its unit in words. Polish walk row 335; claimed above | Letters turn into math symbols while typing. "40 visitors" shows as "40visit ∨ s", "40 candles" as "40c ∧ les", "40 adults" as "40adu < s", "40 points" as "40po" and an integral sign with an empty box, "40 floors" as "40" and an s in floor brackets. The space after the number is lost as well. The unit patch marks these right; it does not change how they look | yes | student, teacher (preview), visitor | `src/platform/math/mathInlineShortcuts.js`, which already turns off two such shortcuts | the words typed into the real answer box on the test page `tests/browser/answerRoundTrip.html`, main `53cb8403c` and `870b3d781`; 121 of 215 words garbled |
 | My Math Path, Algebra I, the question about a line's intercepts and features (`mm_A_3C_v2_multi-feature-intercepts`), its 2nd version | Six answer boxes that are never marked: only the graph counts. A student can fill them wrongly and hear nothing about it | yes | student | `functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json`, from line 7767 | the bank's own question, issued and marked by the server's code; not looked at on screen |
 | Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." It is written for the teacher and shown to the student, who cannot replace a round | yes, if it appears. Main's own draws from the bank never reach it; the Live Challenge patch adds a safeguard | student | `src/components/liveChallenge/LiveChallengeFieldQuestion.jsx`, line 274 | none; read in the code |
 
@@ -42,6 +42,39 @@ Other draws gave 95 of 1,180 for the four families; the regression patch closes 
 **Lessons: none has such a question.** No file in `teacher-import-jsons` or `extensions` uses the data-modeling lab. A teacher's own lesson can.
 
 **Who sees it.** A student who opens a worked example in Classwork or Practice. My Math Path shows none.
+
+## Claim: typed words in a number box stay words (polish walk row 335)
+
+Claimed 2026-12-23 00:49 UTC. **Nothing is cut; it waits for the lead's word.** Measured on main `870b3d781`, in the real answer box in a browser window of 1366 by 768 (the test page `tests/browser/answerRoundTrip.html`, not a whole lesson screen). The fix was tried by changing the running page only.
+
+**Why it happens.** The math editor has 174 shortcuts made of letters. It swaps one for its sign as soon as its last letter lands, even inside a longer word: "or" in "visitors", "and" in "candles", "int" in "points", "lim" in "millimeters", "lt" in "adults", "floor", "log", "sub", "not", "nn", "of", "mi", "sec", "deg".
+
+**Which boxes.** Every box built on `src/MathInput.jsx`: 33 files use it. I tried ten words in six other kinds of box (expression, equation, inequality, interval, set, ordered pair) and all ten were garbled in each. The secure test's field already keeps "and" and "or" as words, for this reason, but not the rest.
+
+**Which words.** Of 215 typed (units and common nouns), 121 are garbled on main.
+
+**The smallest fix I would propose, for number boxes only:**
+
+- Drop the letter shortcuts, except the ones a number can hold: pi, theta, sqrt, cbrt, nthroot, infinity, deg, log, ln and the sine family.
+- Those (but not the roots) become a sign only when they stand alone: no letter just before, and undone when the word goes on ("pi" becomes π, "pies" goes back to letters).
+- Signs that are not letters, such as * and %, stay as they are.
+- **Why number boxes only.** In an expression or inequality box "x<3orx>5" and "2pir" are mathematics, and a "stands alone" rule would break them.
+
+| | Main | With the fix |
+| --- | --- | --- |
+| Words garbled, of 215 | 121 | 1 ("logs") |
+| Marked differently, of 1,933 typed answers | | 20, all wrong to right |
+| Right to wrong | | 0 |
+
+**It cannot keep the graded value the same, and I want that said plainly.** What the box shows and what it sends are one thing: "40 visitors" is sent today as `40visit\lor s` and would be sent as `40visitors`. There is no separate display code to change. The marking reads that text with its own code on the server. What stays the same is the verdict: nothing that was right becomes wrong. The 20 that change are a right number with the box's own unit, as the owner's Q154 asks. With the unit patch in place, 12 change.
+
+**No number answer in the content needs a dropped shortcut.** Of 381 different keys written out for number boxes, none holds a letter. Another 339 are filled in by a generator: I drew every version of every bank and secure-test question 5 times, 15,780 number keys, and none holds a letter either.
+
+**Files:** `src/platform/math/mathInlineShortcuts.js` (the rule), `src/MathInput.jsx` (apply it when told the box is a number box), and one line each in `src/MultiAnswerGrader.jsx`, `src/components/student/PathResponseFields.jsx`, `src/components/liveChallenge/LiveChallengeFieldQuestion.jsx` and `src/components/assessment/SecureMathAnswerField.jsx` to say so. Tests: `tests/platform/mathInlineShortcuts.test.mjs`, `tests/browser/mathEntryContract.mjs`. No file under `functions/`. None of these files is in a first load.
+
+**One ruling it touches.** `mathInlineShortcuts.js` records the owner's decision of 18 December 2026: every shortcut except `xx` and `+-` stays. This narrows it for number boxes, so it needs his yes.
+
+**A limit of the unit patch, found here.** It does not read back a few more words the box rewrites: coffees, offices, roofs, vacuums, grades, graduates, models, modules, deliveries, supermarkets, dividends, propellers. They are refused, as on main. This fix would settle them, because the box would no longer rewrite them.
 
 ## For the options-shuffle lane
 
@@ -88,6 +121,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 **A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
 
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-23 00:49 UTC: polish walk row 335 claimed, not cut.** Why a number box turns "40 visitors" into "40visit ∨ s", which boxes and words, and the smallest fix: see "Claim: typed words in a number box stay words" above. It needs the lead's word and the owner's yes.
 
 - **2026-12-22 23:26 UTC: the audit says take both, SIMILAR-PROBLEM and regression, with no change.** Trees on main `870b3d781`: SIMILAR-PROBLEM `5c418e96a` alone and `c58748117` on keys + sentence + labels; with regression `4f4ed2287`.
   - If keys, sentence and labels merge first and regression follows as its own pull request, the ledger check fails: two rows for `src/platform/path/pathReleaseManifest.generated.js` are keyed against today's main. I tried the re-key and it gives exit 0. I cut it when the lead says so.
