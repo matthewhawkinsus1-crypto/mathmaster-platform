@@ -12,7 +12,7 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 **Way B, drawing the text from the laid-out page, is the right one.** The teacher keeps one press and one download. Way A would be a real change for a teacher: a print dialog opens, and a file needs "Save as PDF" chosen in it.
 
-I printed today's pages the way A would. In the order a reader copies them, 1,767 questions over the 163 sheets had part of a formula outside their own question. In the tag order they never did.
+I printed today's pages the way A would. In the order a reader copies them, 1,748 questions over the 163 sheets had part of a formula outside their own question. In the tag order they never did.
 
 Seven gaps, to close in the patches:
 
