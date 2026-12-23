@@ -29,6 +29,7 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 - 684 related tests pass on this cut.
 - Against the cut before (`aeb621c6`) only the ledger record and its note differ, to say the owner's yes. No code or test line changed.
 - Full platform suite on this cut: queued.
+- Audit eleven: take on this cut, once the full suite is clean.
 - Full platform suite, the cut before with row 494, the CI check and the timing patch, tree `0aa998792886`: 22,459 tests, 22,457 pass, 0 fail, 2 skipped. Audit four ran the emulator files: 159 of 159.
 - Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 
