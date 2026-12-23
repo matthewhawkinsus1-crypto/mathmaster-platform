@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Lesson notes PDF</title></head>
+  <body>
+    <script type="module">
+      import { blobToBase64, generateLessonNotesPdfBlob } from '/src/platform/resources/lessonNotesPdf.js';
+
+      window.lessonNotesPdf = async (input) => blobToBase64((await generateLessonNotesPdfBlob(input)).blob);
+    </script>
+  </body>
+</html>
