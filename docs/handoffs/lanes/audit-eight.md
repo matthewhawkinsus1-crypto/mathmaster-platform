@@ -157,18 +157,20 @@ Raised, not owed: once a point is placed, the instruction in the enlarged view n
 
 ### Batch eleven of polish fixes, six patches (no switch)
 
-From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. All six are visible, so each needs the owner's yes. The full run (tree `e20c43d0f704`) is still going.
+From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. All six are visible, so each needs the owner's yes. The full run going now (tree `43d47ba90ebd`) holds batches seven to eleven, with the second cuts of the bell times and of `CLOSED-RECOVERY-NOT-READY`.
 
 | Patch | Verdict |
 |---|---|
 | `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **TAKE,** once the full run is clean |
-| `BELL-TIMES-FOLLOW-THE-DAY` `4d94343c80f1` | **TAKE WITH CHANGES** |
+| `BELL-TIMES-FOLLOW-THE-DAY`, second cut `08e235ba3fb2` | **TAKE,** once the full run is clean. The first cut (`4d94343c80f1`) is void |
 | `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` | **TAKE,** once the full run is clean |
 | `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` | **TAKE,** once the full run is clean |
 | `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3` | **TAKE,** once the full run is clean |
 | `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` | **TAKE,** once the full run is clean |
 
-**Owed on the bell times: "Clear Today Override".** On a Wednesday, an A Day, I pressed "Use B Day Today" and then "Clear Today Override". The page says "Wednesday, Dec 16: A Day", and the times below are B Day's. Before this patch those two presses ended on A Day, so the patch makes this one new. It is the fault its own note describes: times for one day typed into the other. Clearing must move the times to the day the pattern gives. On a Friday that gives none, they can stay. The browser check should press Clear too.
+**The second cut pays what I owed.** Tree `f43560115dd3`, ledger 0, lint 0, one built file differs. Its browser check now presses Clear and passes at 1366 and 390; with the first cut's line put back it is red at both. The lane had not tried other days, so I did, on the laptop: Thursday, Friday, and a Saturday, which has no A or B day. After each press the times are for the day the page names; where it names none, they stay.
+
+**Owed until then: "Clear Today Override".** On a Wednesday, an A Day, I pressed "Use B Day Today" and then "Clear Today Override". The page says "Wednesday, Dec 16: A Day", and the times below are B Day's. Before this patch those two presses ended on A Day, so the patch makes this one new. It is the fault its own note describes: times for one day typed into the other. Clearing must move the times to the day the pattern gives. On a Friday that gives none, they can stay. The browser check should press Clear too.
 
 - All six shas and trees match; ledger 0 and lint 0 on each, and on the six joined. The join needs both sides kept in the shared CI files. On the join all six browser checks pass at 1366 and 390, and 925 of 925 related tests.
 - Files that differ in the build: one screen's own file for each patch. `CONVERSATION-NAMES-THE-STUDENT` also changes `teacherPanels`.
