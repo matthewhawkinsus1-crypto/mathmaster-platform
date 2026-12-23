@@ -25,6 +25,25 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | **TAKE** | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Two small faults from the polish walk (no switch)
+
+From `claude/lane-build-grab-the-graph` (`f3dfb7950`), on main `5f52032a5`. Both change what people see as soon as they merge.
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| INSPECT-A-RIGHT-ANSWER (`5eb2a379b7df`) | TAKE, with the owner's yes | Nothing. |
+| ONLY-THE-CHOSEN-OPTION (`2fb149127bda`) | TAKE, with the owner's yes | Nothing. |
+
+- sha256s and all three trees match. Ledger 0 for each patch alone, all boxed (a). Lint 0. Every hunk read. Each also applies on top of the seven polish patches cut again.
+- **Built files that differ from main:** the response inspector, the question screen and the list of files. Nothing else, and nothing in the first load by name.
+- **The outline, on the student's screen at 1366 light and 390 dark.** After a miss only the chosen option is red; after a right answer only the chosen option is green. In a question with two choice boxes, the wrong box has its red on the chosen option alone. Before a mark the chosen option is blue, as on main. Main shows the fault: both options not chosen red, the chosen one blue.
+- Marks, tries, the tick, "Check this" and what a screen reader is told come from code the patch leaves alone. The outline appears only when there is a mark to show, as before.
+- The other tools that colour a marked box (graph comparison, slope and intercept, point meaning) colour the whole box, so they do not have this fault.
+- **The inspector:** its browser journeys pass, 4 of 4, at 1440 and 390. The heading follows the platform's own mark, and the lesson's id is still in the technical details. The changed browser check asks for more than the old one did.
+- **Planted faults, 5 of 5 red:** the chosen option left blue, red and green swapped, the heading following the teacher's grade, the id left out of the details, the id back beside the title. The new tests and the inspector's own: 72 of 72.
+- The lane's full suite on both: 22,132 of 22,134 pass, 0 fail, 2 skipped. The ledger records and notes came after it.
+- Not run by me: a full suite, forced colours, large text, and a second try in the browser (every question in the made-up lesson gave one try). On a new answer the page clears the mark by code this patch does not touch.
+
 ### Third batch of polish fixes, cut again (no switch)
 
 From `claude/lane-polish-fixes` (`744ef9674`). Every sha256 and tree matches, and ledger is 0 for each alone. All need the owner's yes. The table further down is for the first cuts.
@@ -191,7 +210,7 @@ On main `32a5b9bb4`, plain diffs, from `claude/lane-content-fixes` (`d59fd05a1`)
 - **On the real screens:** imported, assigned, and opened as three students at 1366 and 390, light and dark. The new prompts and hints show. The worked example opens by itself on Classwork question 2, plays all eight steps by keyboard alone, fits both sizes and closes with Escape. I put the new exit question in a Classwork place to answer it: the right choice is marked right at both sizes. Nothing scrolls sideways; no page errors.
 - Six test files that cover these: 62 of 62. The changed counts are the eight new hints and the one new key; no test was loosened. The builder still writes the review exactly.
 - **Planted faults:** 6 of 9 red: a wrong key, a point on all three planes, a hint that gives the answer, an author's note, a school district's name, and one wrong line. **Three wrong lines in the worked examples stay green** (z = 9 for 8, y = 6 for 7, 4x = 32 for 28). The test is named "line by line" but holds three lines of the first example and none of the second. The lines are right today; the lane should check them all or rename the test.
-- The answer key change is audit ten's. The lane's own full run on both together: 22,105 pass, 0 fail, 2 skipped. Mine is still to come.
+- The answer key change is audit ten's. The lane's own full run on both together: 22,105 pass, 0 fail, 2 skipped. **My own full run on both together is clean:** exit 0, 22,107 tests, 22,105 pass, 0 fail, 2 skipped.
 
 ### Accessibility fixes, in three groups (no switch)
 
