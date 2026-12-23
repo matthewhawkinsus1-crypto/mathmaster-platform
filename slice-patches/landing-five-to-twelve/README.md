@@ -7,7 +7,7 @@ One file for each batch, cut on main `5083a3cd6aac` (after #901). **The owner ha
 1. **#901.** File 1 met it in `src/TeacherHome.jsx` and `src/app/teacher/TeacherWorkspace.jsx`. On Home, a teacher who teaches none of the school's classes keeps #901's sentence saying who to ask, and no longer has an empty live room under it. Its browser check now tries that teacher too. Every other program line of the eight files is the same as before.
 2. **A fault in file 7, in every cut until now.** The name of one new step in `student-teacher-journeys.yml` held a colon and a space ("Sessions per week: each button..."). GitHub could not have read that workflow, so none of its browser checks would have run. No test looks for this. The step has a new name, and the workflow file is parsed after each of the eight files.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches. Audit eight took the third cut; this one is with it now.
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches. Audit eight: TAKE for all eight, with the owner's yes, once the full platform run and the five walks on this cut are clean. It ran 44 browser checks in GitHub's fonts, all exit 0, and parsed every workflow file.
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |

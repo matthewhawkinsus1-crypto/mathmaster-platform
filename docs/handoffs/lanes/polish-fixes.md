@@ -251,6 +251,7 @@ Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 
 | Where | What | Why it matters |
 | --- | --- | --- |
+| Home, a teacher who teaches none of the school's classes: the "Live classroom ready" card | "Choose a class above to include this week's learning-path completion", with no class to choose. On main; found by audit eight | no |
 | Review before assigning, a section's version menu, at 1366 wide | "Different versions, same difficult" is cut in the menu | A cut word on the main job's last screen |
 | Review before assigning, Delivery | "Run through the real adaptation engine…" | Written for a programmer |
 | STAAR practice, laptop, page scrolled | The task card is pinned too low, leaves a blank gap above it, and touches "Learning goal" | Hidden bars are counted as if they were there |
