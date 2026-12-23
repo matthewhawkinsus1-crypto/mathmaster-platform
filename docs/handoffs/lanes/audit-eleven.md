@@ -2226,6 +2226,38 @@ is queued, not done. Exact first-load bytes, all four together, hash names norma
 emulator checks for the two projector patches (the lane did not run them either); the four joined with the earlier
 batches; dark theme; a screen reader; a full suite.
 
+## Thirty-eighth round, 23 December: the twenty polish rows as one landing series
+
+`docs/handoffs/lanes/polish-rows-patches/LANDING/` on `claude/lane-tool-sample-never-graded` at `7748e0cdecda`. The
+lane reports the owner's yes to all twenty as one pull request (Q316, relayed by the integrator; I did not see it).
+Twenty files: `00` is audit ten's one-line follow-up, then nineteen rows. **ROW-324 is left out** (the integrator's
+ruling, the lane says: it lands after LATE-ARRIVALS).
+
+Base: #954's head `84647eb8e541`, tree `e4f8b7afb528`, which holds main `dc8f618d28a3`. I applied the twenty in
+order myself (`git apply`). **Every checksum and every tree after each file is the lane's, and the final tree is
+`f2eb32d13037`.** Ledger against the base: exit 0 after every one of the twenty.
+
+| Check on the final tree | Result |
+| --- | --- |
+| Lint | exit 0 |
+| The 30 test files the series changes | 217 of 217 |
+| First-load budget | within baseline |
+| First load, exact gzip bytes, hash names normalised, base to final | sign-in 135,389 to 135,461 (**+72**); student Home 695,155 to 695,429 (**+274**); teacher Home 805,783 to 806,065 (**+282**) |
+
+The bytes are the twenty's (+73, +297, +305) less ROW-324's, give or take a byte of compression.
+
+**Is it the same work?** Thirteen row files have the checksums I already read. Six are cut again (452, 342, 418, 485,
+237, 412): for each, every added and removed line outside `docs/plans/switch-ledger` is the same as in the cut I
+passed (452: its second cut, with the test I asked for). File `00` is new to me: one line in
+`tests/browser/figureDescriptions.mjs`, an added assertion that the example is drawn. It loosens nothing; I did not
+run that browser check.
+
+**So: the series is the work I passed, and its tree is `f2eb32d13037`.** The lane's full suite on this tree was
+running when I wrote this; I ran none. The verdicts on the rows above stand.
+
+**Not checked:** a full suite or the emulator suites on this tree; a browser on it; file `00`'s browser check;
+ROW-324 after LATE-ARRIVALS.
+
 ## Polish notes
 
 Raised only; none holds a patch.
