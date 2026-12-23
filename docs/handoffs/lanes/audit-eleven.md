@@ -28,7 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE** |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
-| question-clock-counts-in-full (CI repair lane) | `82ea56b114c211099a5025a8e98093988d086fe4f1ee59cfd3f862c7326fcd03` | main `5f52032a5` | `3e29497fd3c3` (matches) | **TAKE WITH CHANGES** (one: a run on the real student screen, tenth round). No switch; it changes what a stored field means, and adds 133 gzip bytes to a student's first load: both the owner's. Full suite queued here |
+| question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **TAKE WITH CHANGES** (one, still open: the fault did not show on plain main in my three browser runs; tenth round). No switch; it changes what a stored field means, and adds 167 gzip bytes to a student's first load: both the owner's. Full suite queued here on the first cut |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE** when the full suite running here on `c737dd82c185` ends (the same tree less 15 lines of one browser driver); the check owed is made. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -765,6 +765,29 @@ Smaller: the key is lesson and question, not student. I found no way for one stu
 clears the lesson), but did not check a sign-in that changes student without Log Out.
 
 Not checked: the readers of `timeSpent`; the emulator suites; the full suite (queued here; the lane's is running).
+
+### The second cut, `a8a33341327b`, and the browser run
+
+Lane branch at `456376dc4`. Tree `efa1b4a0981b` matches. Against the first cut: the student is in the key and in the effect's
+dependencies (three lines of code), one more test. Ledger 0, lint 0, 8 of 8; the old fault back is red, the student out of the
+key is red. My smaller point is closed. **Exact first load, gzip bytes, main then this cut: sign-in 136,886 then 136,882;
+student 707,582 then 707,749 (+167); teacher 821,357 then 821,523 (+166).**
+
+**The browser run does not show the fault here.** I ran the lane's own script (`firstAnswerAfterAWait.mjs`: the real App on
+the teacher-workflow harness, made-up student 910005, Start, think, type a first try, correct it, Submit, read the seconds
+saved) on this machine:
+
+| Tree | Wait | Submit after Start | Seconds saved |
+| --- | --- | --- | --- |
+| the patch | 12 s | 22.3 s | 22 |
+| plain main `5f52032a5` | 12 s | 22.6 s | 22 |
+| plain main, fresh server | 10 s | 20.0 s | 19 |
+| plain main, fresh server | 25 s | 35.0 s | 34 |
+
+The lane reports main saving 1 s and 2 s in the same runs. Here main saved the whole time, three times of three. So on the
+real screen I have seen the patch do no harm, and I have not seen the fault it fixes. The unit tests do show the mechanism
+with the real hook. **The change stays open:** a browser check that is red on plain main and green with the patch, that I can
+run, or the lane's account of what makes its machine differ from mine. I did not look for the cause.
 
 ## Polish notes
 
