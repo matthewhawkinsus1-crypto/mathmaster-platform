@@ -74,7 +74,7 @@ This patch moved to the worksheet audit while I was finishing it. This is the wh
 
 **Covers:** `claude/lane-worksheet-whole` at `a394ce97f0ee`, `slice-patches/WORKSHEET-3-PAGE-FLOW.patch`, sha256 `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2`. On main `5f52032a5c5c` with patches 1 and 2 (`9c378c26e716`) my tree is `3cdc347f5bad`, the lane's. Ledger 0.
 
-**One thing in the lane's account is wrong, and it makes the patch matter more.** It says all 57 student sheets print on main and no student question is parted. That holds only without the site's own stylesheet. With it, the **student sheet** of Systems of Linear Inequalities (`T2_L5`) and its honors version fail too: "Question 13 in "Classwork" is taller than one printable page." So a teacher or student cannot print those two lessons at all today. With the patch they print, and question 13 goes over two pages. The lane's browser check should load the site's stylesheet.
+**One thing in the lane's account is wrong, and it makes the patch matter more.** It says all 57 student sheets print on main and no student question is parted. That holds only without the site's own stylesheet. With it, the **student sheet** of Systems of Linear Inequalities (`T2_L5`) and its honors version fail too: "Question 13 in "Classwork" is taller than one printable page." So a teacher cannot print any copy of those two lessons today. A student's own download uses the same page maker, but I did not try it. With the patch they print, and question 13 goes over two pages. The lane's browser check should load the site's stylesheet.
 
 **What I checked**, in the sealed browser at 1366 by 768, with the site's stylesheet, all 57 lessons and all three copies, 171 exports:
 
