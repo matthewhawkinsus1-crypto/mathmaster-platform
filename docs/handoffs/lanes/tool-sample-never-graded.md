@@ -300,4 +300,4 @@ Raised by audit ten on the solveLiteral patch, not fixed:
 
 20 of the 25 rows have a patch; the list, the words and the five without are in [polish-rows-patches/README.md](polish-rows-patches/README.md). The full test run on all 20 joined (tree `bad1a1e13c9a`, main `0d0883f236ff`) is still going; lint and the switch ledger exit 0.
 
-**Patch 14 and the content fixes lane's PR-8** both edit `algebra1Module3InequalityLessons.test.mjs`. If PR-8 lands first, that lane has cut the test part of 14 again: `slice-patches/TOOL-SAMPLE-14-TEST-AFTER-PR-8.patch` (`826a753182fc`) on `claude/lane-content-fixes`. If 14 lands first, it recuts PR-8. I have not checked its cut.
+**Patch 14 lands before the content fixes lane's PR-8** (the lead, 14:25 UTC). Both edit `algebra1Module3InequalityLessons.test.mjs`; that lane recuts PR-8 on top of 14.
