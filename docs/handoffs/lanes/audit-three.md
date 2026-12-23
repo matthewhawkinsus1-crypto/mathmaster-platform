@@ -2,6 +2,39 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Own numbers, second cut: TAKE. Late answers, cut again: CONFIRMED (23 December 2026, 13:46 UTC)
+
+**Covers:** `claude/lane-review-student-chromebook-day` at `805c876ed`. Every tree on `480698680928` is the lane's; I rebuilt all of it on `474dd9eef5ed` too.
+
+### `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`: TAKE
+
+sha256 `8e74bf19423f`. Trees `c8ab38186395` on `480698680928`, `65324ed15a4f` on `474dd9eef5ed`.
+
+- **My change is in as I wrote it,** and the check now has the second student, whose question has fewer versions than the class needs.
+- **The lane found that the same fault closes what a student has open:** the calculator, a hint, the reference sheet, and the scratchpad, whose strokes are lost without being asked about. On main all four close by themselves; I saw it in their check. With the patch they stay, and a new problem still closes them.
+- **What I ran on `474dd9eef5ed`,** at 1366 by 768, outside network blocked: 21 checks pass. With main's file, 6 are red: Submit for both students, and the four panels. With the note on how a question was dealt put back, exactly one is red, the second student's.
+- 1,803 tests that read this file, 0 fail, 0 skipped; ledger exit 0; first load by content 0 bytes on every page.
+- Leaving the version's own mark out of the comparison turns nothing red. The lane says so. It costs nothing and I would keep it.
+
+**Owed by the lane:** the full suite and CI's browser jobs. **The integrator's:** a line in a workflow, or nothing in CI holds it.
+
+### Late answers, slices 1 to 4: CONFIRMED
+
+`slice-patches/on-48069868/`: `f692fb7033a8`, `793c0b185484`, `95ca8baa9ad5`, `f4388cee08cf`.
+
+| Slice | Tree on `480698680928` | Tree on `474dd9eef5ed` |
+| --- | --- | --- |
+| 1 | `fa454c997fc4` | `f099a194bdc3` |
+| 2 | `d29a6ed9fc49` | `da4d3603e522` |
+| 3 | `2f2037867bf1` | `6f93a8f6269e` |
+| 4 | `b507bf1046d5` | `9c9d5753fb06` |
+
+- Against the slices I had confirmed, only the order of rows in one ledger file moved, in slices 1 and 3. No line of code or test.
+- **With the new rule that a secure Test can be on hold (#943), the meaning is the same.** The hold stops a Test or Retest from being given or started; one already under way is finished. A late answer is taken only for a Test that was started and whose time ran out, and taking it starts nothing. So a student who sat the Test before the hold keeps the same chance.
+- On `474dd9eef5ed`, the four with the save patch and the joined records on top: ledger exit 0, 423 related tests, 0 fail, 0 skipped.
+
+**Owed by the lane:** the full suite, the emulator suites that read `functions/testCycleFunctions.js`, and CI's browser jobs on this main.
+
 ## The same good news replaces the last message; solver 5C cut again; EV-1 withdrawn (23 December 2026, 13:26 UTC)
 
 **Main for all of this:** `474dd9eef5ed`, except where a line says otherwise.
