@@ -1,23 +1,40 @@
 diff --git a/tests/browser/teacherWorkflow/demoWork/classroom.js b/tests/browser/teacherWorkflow/demoWork/classroom.js
-index 753f2e6cf..fe080b847 100644
+index b2d4fb5a1..10c40279e 100644
 --- a/tests/browser/teacherWorkflow/demoWork/classroom.js
 +++ b/tests/browser/teacherWorkflow/demoWork/classroom.js
-@@ -65,6 +65,10 @@ export const arrangeClassroom = (school) => {
+@@ -67,6 +67,10 @@ export const arrangeClassroom = (school) => {
    school['settings/classSchedule'] = { ...schedule, modifiedSchedules: Object.fromEntries(Object.entries(schedule.modifiedSchedules).map(([day, entry]) => [day, {
-     ...entry, periods: Object.fromEntries(Object.entries(TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
+     ...entry, periods: Object.fromEntries(Object.entries(BELLS_TODAY).map(([period, [start, end]]) => [period, { enabled: true, start, end }])),
    }])) };
 +  // Setup > Schedule reads each period's course and level from here, not from the classes.
 +  school['settings/courseProfiles'] = { profiles: {
 +    'Period 1': { course: 'algebra1', courseLevel: 'standard' }, 'Period 3': { course: 'algebra2', courseLevel: 'standard' }, 'Period 5': { course: 'algebra1', courseLevel: 'honors' },
 +  } };
-   // Five minutes in, so five more than demoSchoolStates.js's fifteen: it closes at the same moment.
    const today = school[`assignments/${STATES_ASSIGNMENTS.toDo}`];
-   school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, closeMinutesAfterStart: 20 } };
+   school[`assignments/${STATES_ASSIGNMENTS.toDo}`] = { ...today, warmup: { ...today.warmup, minutesBeforeStart: 20, closeMinutesAfterStart: 5 }, dol: { ...today.dol, minutesBeforeEnd: 45 } };
+   // Period 3's work of today is made again, at the times of its bell (build.mjs).
+diff --git a/tests/browser/teacherWorkflow/previewFunctions.js b/tests/browser/teacherWorkflow/previewFunctions.js
+index dad16ee52..1c57c1295 100644
+--- a/tests/browser/teacherWorkflow/previewFunctions.js
++++ b/tests/browser/teacherWorkflow/previewFunctions.js
+@@ -95,7 +95,11 @@ export const httpsCallable = (functions, name) => {
+   }
+   // Only the preview's own school holds the work the goals are read from.
+   if (window.__demoSchool && GOAL_CALLABLES.has(name)) {
+-    return async (data) => { const { callGoals } = await import('mathmaster-preview:goals'); return { data: await callGoals(name, { auth: me(), data: data || {}, school }) }; };
++    return async (data) => {
++      const { callGoals } = await import('mathmaster-preview:goals');
++      await harnessStore.settleTabs(); // a goal just set in the student's tab is on the teacher's page
++      try { return { data: await callGoals(name, { auth: me(), data: data || {}, school }) }; } finally { await harnessStore.settleTabs(); }
++    };
+   }
+   return (GUIDE_CALLABLES.has(name) ? guideCallable : goalCallable)(functions, name);
+ };
 diff --git a/tests/platform/demoSchoolClassroom.test.mjs b/tests/platform/demoSchoolClassroom.test.mjs
-index 96fa65bfa..192c53c80 100644
+index b5e003ee8..b4bf56270 100644
 --- a/tests/platform/demoSchoolClassroom.test.mjs
 +++ b/tests/platform/demoSchoolClassroom.test.mjs
-@@ -24,6 +24,7 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
+@@ -26,6 +26,7 @@ test('5.3: one student has supports, by name; each is a classroom support, and n
    assert.deepEqual(under('grades/').filter(([path]) => path.includes('/supportServiceLog/')), []);
    const plans = under('grades/910002/supportProfileRevisions/').map(([, plan]) => plan);
    assert.deepEqual(plans.map((plan) => [plan.revision, plan.sourceLabel, plan.serviceExpectations.length]), [[1, 'Support plan, yearly review', 0], [2, 'Support plan, amended', 0]]);
@@ -25,7 +42,7 @@ index 96fa65bfa..192c53c80 100644
    const words = JSON.stringify([people.map(([, student]) => student.profile), under('grades/910002/support')]);
    assert.doesNotMatch(words, /\b(IEP|504|ARD|SPED|special education|disab\w*|diagnos\w*|inclusion-\w+|inclusion teacher)\b/i);
  });
-@@ -39,6 +40,12 @@ test('5.4: Conduct holds two tardies of today, in the class that is in session,
+@@ -43,6 +44,12 @@ test('5.4: Conduct holds two tardies of today, in the class that is in session,
    });
  });
  

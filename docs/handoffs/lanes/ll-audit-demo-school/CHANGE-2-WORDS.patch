@@ -1,5 +1,5 @@
 diff --git a/docs/preview/README.md b/docs/preview/README.md
-index f28d67dd9..245e4ea15 100644
+index b4042168c..04508cecf 100644
 --- a/docs/preview/README.md
 +++ b/docs/preview/README.md
 @@ -55,7 +55,7 @@ The start page's steps, each tried by a script as they are written there:
@@ -11,17 +11,8 @@ index f28d67dd9..245e4ea15 100644
  | Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
  | Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
  | Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
-@@ -89,7 +89,7 @@ Start as **Devon Hale**, who has work in every state. Oakley Garza has extra tim
- 4. **Use a Late Pass.** Can reopen → Variables on Both Sides → **Use a Late Pass**. Devon has two. The work opens again for 24 hours, and **Home** then shows the open pass.
- 5. **The new question page.** On a laptop, the task is on the left, the work in the middle and the tools on the right. On a phone, the tools are behind the **Tools** button. **Full screen** is at the top right (in Tools on a phone). The question also says when the work is due. On a phone, **Log Out** is under **More** at the top.
- 6. **Everything in One Lesson.** One whole day of class, with every part a lesson can have. Period 1 has just begun when you press Start fresh:
--   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens after that, for 30 minutes. If you miss them, press Start fresh again.
-+   - **A Warm-Up**, open for the first 15 minutes. **An exit ticket** opens at 11:10, for 35 minutes. If you miss them, press Start fresh again.
-    - **Fill-in notes** at the start of Classwork. Choose a word for each blank, or press **Go to Classwork**.
-    - **Two examples that move**, one solving an equation and one drawing a graph. Each opens by itself before Question 1 and Question 2. Press **Next** or **Play**.
-    - **Eleven questions**: solve step by step, graph an inequality, typed, pick one, pick two, a drop-down, tiles in boxes, a table, graph a line, the balance board, and a longer one in steps.
 diff --git a/docs/preview/elements.md b/docs/preview/elements.md
-index 238ca6879..8d26ca54b 100644
+index 238ca6879..c98cd50d9 100644
 --- a/docs/preview/elements.md
 +++ b/docs/preview/elements.md
 @@ -2,7 +2,7 @@
@@ -29,7 +20,7 @@ index 238ca6879..8d26ca54b 100644
  Each row was opened in the new student view at laptop size (1366 × 768) and at phone size (390 × 844), and both pictures were looked at. On a phone the tools are behind the **Tools** button. Everything is made up, and none of the new screens are audited.
  
 -To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and then the exit ticket for 30.
-+To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Class starts when you press **Start fresh**: the Warm-Up is open for the first 15 minutes, and the exit ticket opens at 11:10, for 35.
++To see most of it in one place: **Devon Hale → New student view → Assignments → Everything in One Lesson**. It is one whole day: a Warm-Up, the notes, both moving examples, every way to answer, the tools, STAAR mode in Practice, and an exit ticket. Press **Start fresh**: the Warm-Up is open for the first 20 minutes, and then the exit ticket for 45.
  
  Some rows need a special moment (a class about to end, a full device). They were made for the picture by `node scripts/preview-elements-walk.mjs` (add `--phone` for the phone's), and are marked ◦: you will not meet them by clicking around.
  
@@ -38,7 +29,7 @@ index 238ca6879..8d26ca54b 100644
  | Accommodation: extra time ◦ | yes | Oakley Garza: later dates, and no pack-up line while the exit ticket is open | [laptop](elements/exit-ticket.jpg) · [phone](elements/phone-exit-ticket.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
  | Warm-Up and its timer | yes | Once finished, "Continue to Classwork" is cut off in the tools column on a laptop | [laptop](elements/warm-up.jpg) · [phone](elements/phone-warm-up.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
 -| Exit ticket and its timer | yes | Opens 15 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
-+| Exit ticket and its timer | yes | Opens 10 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
++| Exit ticket and its timer | yes | Opens 20 minutes after Start fresh. The pop-ups cover part of the work, most of all on a phone | [laptop](elements/exit-ticket-whole-day.jpg) · [phone](elements/phone-exit-ticket-whole-day.jpg) | question frame | `src/app/student/studentShellViews.jsx` |
  | Exit ticket after it closes ◦ | yes |  | [laptop](elements/exit-ticket-closed.jpg) · [phone](elements/phone-exit-ticket-closed.jpg) | question frame | `src/app/student/assignmentWorkspaceView.jsx` |
  | Late Pass and reopening | yes |  | [laptop](elements/late-pass.jpg) · [phone](elements/phone-late-pass.jpg) | screens | `src/components/student/rewards/UseLatePassDialog.jsx` |
  | Recovery (second chance) ◦ | yes | The door says "Recovery ready". The second try itself was not started here | [laptop](elements/recovery.jpg) · [phone](elements/phone-recovery.jpg) | question frame | `src/components/student/SectionRecoveryPanel.jsx` |
@@ -52,15 +43,15 @@ index 238ca6879..8d26ca54b 100644
  | Live Challenge sound ◦ | yes, not heard | The "Sound on" button is there, and rounds run. The script does not listen | [laptop](elements/live-challenge.jpg) · [phone](elements/phone-live-challenge.jpg) | Live Challenge sound | `src/platform/liveChallenge/liveChallengePlayerSound.js` |
  | Spotlight (presenting) ◦ | yes | The teacher's request is in full view at the top. On a phone the Warm-Up pop-up can cover its words. Presenting itself was not tried | [laptop](elements/spotlight.jpg) · [phone](elements/phone-spotlight.jpg) | question frame or frame | `src/app/student/studentShellViews.jsx` |
 diff --git a/scripts/lib/demoSchoolPreviewPage.mjs b/scripts/lib/demoSchoolPreviewPage.mjs
-index 9faadd515..da4317ea2 100644
+index b169236e7..e6544c007 100644
 --- a/scripts/lib/demoSchoolPreviewPage.mjs
 +++ b/scripts/lib/demoSchoolPreviewPage.mjs
-@@ -46,7 +46,7 @@ a.main{background:#2a4fa8;color:#fff}
- </style></head><body><main>
- <h1>MathMaster demo school</h1>
- <p>A made-up school with made-up people. Nothing here reaches the real MathMaster. Each button opens in a new tab.</p>
--<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 1 has just begun: its Warm-Up is open for 15 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
-+<section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 1 has just begun: its Warm-Up is open for 15 minutes, and its exit ticket opens at 11:10. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
+@@ -49,7 +49,7 @@ a.main{background:#2a4fa8;color:#fff}
+ <section><h2>First: start the school fresh</h2><p>The school always opens on an ordinary school day: the most recent school Wednesday, at 11:00 in the morning, Texas time. Period 3 is in class until 11:10. Period 1 is next: its Warm-Up is open for the first 20 minutes, and then its exit ticket. Press this after every update, or to begin the day again. It undoes everything done so far. The next day, the school starts fresh by itself.</p>
  ${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
  <section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
- <ol><li><b>Home</b>: the class meeting now, today's lesson, and who is working.</li>
+-<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who is stuck.</li>
++<ol><li><b>Home</b>: Algebra II, Period 3 at work, thirty students, and who has not started.</li>
+ <li><b>Plan</b> → <b>Assignments</b> → <b>Create and Assign</b>: how a new lesson is built.</li>
+ <li><b>Plan</b> → <b>Library</b> → search <b>Practice</b> → <b>Assign to class</b>. Tick Algebra I, Period 1, press <b>Save Dates</b>, look over the review, then <b>Create &amp; Assign</b>.</li></ol>
+ ${teacherButtons}</section>

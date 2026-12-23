@@ -4,16 +4,66 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 06:35 UTC: which build, and what is still to come
+### 23 December 2026, 07:15 UTC: all eight patches
 
-**Every walk and every Polish notes row here was seen on the preview's own build:** `node scripts/demo-school.mjs --new-student-view`, the script behind `npm run demo:school -- --new-student-view`, served from the folder it makes. The rig gave the sealed network only, and its `SCHOOL=1` school was never used. So no row needs opening again, and none changes.
+Branch `claude/lane-demo-sample-work` at `a270d4149`, on the preview at `19a69d6ac`. Every hash and tree was rebuilt here and is as the lane stated. Walked on the preview's own build. **This replaces the section below it, whose two change files are now the two named here.**
 
-**The demo lane has announced a fifth patch, `DEMO-FULL-CLASS`** (sha256 `dc85d1bca27a…`), on top of `DEMO-CLASSROOM`, and a new cut of `HELD-DEMO-WORDS` (`2df7d09d6b40…`). Neither was pushed when this was written. Until they are read:
-- the verdicts on `DEMO-TRUE-SCREENS-2`, `DEMO-WORK` and `DEMO-GOALS` stand, and so does change 1 to `DEMO-CLASSROOM`;
-- what is said below of class times, tardies and today's work is true without the fifth patch only;
-- the verdict on `HELD-DEMO-WORDS` is for the old cut, `fea772f5cd4d…`. The two other held patches keep their hashes and will be rebuilt in the new order.
+| Patch, in order | sha256 read | Tree after | Verdict |
+| --- | --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef8…` | `8be2b67d0342…` | **TAKE** |
+| `DEMO-WORK` | `d3ad1cbdef0c…` | `9ac7420e5a14…` | **TAKE** |
+| `DEMO-GOALS` | `da5f1bc7cb57…` | `7def53f690d7…` | **TAKE** |
+| `DEMO-CLASSROOM` | `052b5a1bee4b…` | `cc43451faf39…` | **TAKE**, only with the next one |
+| `DEMO-FULL-CLASS` | `dc85d1bca27aeba7ac900ff4718a97eadbe14426ba125cc028185713a72d4510` | `90cec631c48b…` | **TAKE WITH CHANGE** (change 1) |
+| `HELD-DEMO-WORDS`, cut again | `2df7d09d6b40dc94d9168b35092986e388734f597b6c98c99fc6b6622ac9acc2` | `ef0014d9ac5e…` | **TAKE WITH CHANGE** (change 2) |
+| `HELD-DEMO-CI-LIST` | `c631f302f942…` | `ec986c1ef439…` | **TAKE** |
+| `HELD-DEMO-RESULTS` | `87cb3c6c0699…` | `c280a7746c77…` | **TAKE** |
 
-### 23 December 2026: slices 1 (cut again) to 4, and three held patches
+**Take them together, or not yet.** The order with both changes: the first five, change 1, `HELD-DEMO-WORDS`, change 2, `HELD-DEMO-CI-LIST`, `HELD-DEMO-RESULTS`. It ends at tree `6ff369cbf6997fc6185260781311f01d2c1d08ca`.
+
+**Change 1:** [`CHANGE-1-SCHOOL.patch`](ll-audit-demo-school/CHANGE-1-SCHOOL.patch), sha256 `bf6420dd578a0875037a2ef8987fd8fb3238605718f32f47d5e977cc946f3897`, on `90cec631c48b…`, giving `6c1eb85fde28…`.
+
+| What a visitor sees | The change |
+| --- | --- |
+| Setup → Schedule calls Period 5 **Standard**, on the screen that explains Honors, and Period 3 Algebra I | Writes `settings/courseProfiles`. The screen then reads Honors and Algebra II |
+| Set a goal as Devon and go straight to the teacher's Goals page: it is missing. Seen 5 times out of 5 on the final set; there when I waited 5 seconds | Goals wait for the other tabs, as Live Challenge already does. There at once, 3 times out of 3 |
+| Nothing yet. But a plan's note naming a condition passed every test | One test line holds both notes empty |
+
+**Change 2:** [`CHANGE-2-WORDS.patch`](ll-audit-demo-school/CHANGE-2-WORDS.patch), sha256 `2dc1c9130a80243a2659ff015b8571c2b76421270c247354a7b336f43e62d415`, after `HELD-DEMO-WORDS`. Words only.
+
+| File | Says | Should say |
+| --- | --- | --- |
+| `demoSchoolPreviewPage.mjs`, start page | thirty students, and who is stuck | thirty students, and who has not started (Home names four "Not started", and nobody stuck) |
+| `docs/preview/README.md` | The Library: thirteen lessons | nineteen lessons |
+| `docs/preview/elements.md`, line 5, the exit ticket's row and My goal's row | 15 minutes, then 30; opens 15 minutes after Start fresh; Goals on a made-up class of its own | 20 minutes, then 45; opens 20 minutes after; for the class you choose |
+
+#### The owner's sentences, with the fifth patch on
+
+| Sentence | True? | Seen |
+| --- | --- | --- |
+| 5.1 The most recent school Wednesday | **Yes** | Wednesday, December 16, 11:00: opened on a real evening in the break, at an evening clock, and from New York |
+| 5.2 The demo's own students on Goals | **Yes** | Algebra II: 30 students, 17 set a goal, 1 reached it, 6 not yet, 10 running |
+| 5.3 One student with a support plan, no condition | **Yes** | Oakley Garza only |
+| 5.4 Two tardies and nothing else | **Yes** | Period 3: Yael Tran 10:17, Wren Quade 10:19. Periods 1 and 5 show 0 |
+| 5.5 No Algebra II Lab class | **Yes** | On no screen |
+| 5.6 A typed TEAMS section, nothing read back | **Yes** | Algebra II, Period 3: 21013/03 |
+| 4.6 Period 5 is Honors | **After change 1** | Students, Pacing and Weekly Path already say so |
+
+**The lanes lead's ruling, the class of thirty at work:** yes. Home opens on Algebra II, Period 3: 26 working, 4 not started. It has 10 minutes left. At 11:16 Home shows Period 1. Devon's Warm-Up is open at 11:00, and at 11:21 the exit ticket is.
+
+#### What was checked
+
+- Every changed line was read. Nothing under `src/`, `functions/`, the rules, the indexes, the workflows or `vite.config.js` changes, with or without my changes.
+- The ordinary test school is byte for byte the same in nine forms, and the video school in all 702 records, on the base, the eight patches, and the eight with my changes.
+- The new school builds on all 32 school Wednesdays to August 2027.
+- About 130 screens at 1366 by 768, both teacher views and two students.
+- 9 more faults of my own: 8 red. The ninth is the wait for other tabs, which needs two browser tabs, so no test here holds it.
+- Lint and the switch ledger, with my changes: exit 0.
+- `npm run test:platform`, all eight and both changes: running as this was written. The lane ran it on its eight: 22,502 tests, 0 failed
+
+**Not run:** Firefox, Safari, phone sizes, the emulator suites, first load, the video-school journeys, `demoEveryScreen.mjs` and the preview's driver (the lane ran those two). The video school's 99 screens were compared before the fifth patch, not after; its records were compared after.
+
+### 23 December 2026, 06:30 UTC: slices 1 (cut again) to 4, and three held patches (replaced by the section above)
 
 Branch `claude/lane-demo-sample-work` at `985a346c1`. Base: the preview at `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. Every hash and every tree below was rebuilt here and is as the lane stated.
 
@@ -31,7 +81,7 @@ Branch `claude/lane-demo-sample-work` at `985a346c1`. Base: the preview at `19a6
 
 #### Change 1, to `DEMO-CLASSROOM`
 
-[`CHANGE-DEMO-CLASSROOM.patch`](ll-audit-demo-school/CHANGE-DEMO-CLASSROOM.patch), sha256 `2488233c0bf14896635b48f9de5488406baf74eccb214010ca88802a039daf10`. It applies on `cc43451faf39…` and gives `020ef83e751aa420e49b06932cd3e6d031ecb536`.
+`CHANGE-DEMO-CLASSROOM.patch` (now part of `CHANGE-1-SCHOOL.patch`), sha256 `2488233c0bf14896635b48f9de5488406baf74eccb214010ca88802a039daf10`. It applies on `cc43451faf39…` and gives `020ef83e751aa420e49b06932cd3e6d031ecb536`.
 
 - **Why.** Setup → Schedule, "Course & rigor by class", says **Period 5: Algebra I, Standard**, on the one screen that explains what Honors is. The owner approved Period 5 as Honors, and Students and Pacing say Honors. It also calls Period 3 Algebra I, and it is Algebra II. That screen reads `settings/courseProfiles`, which the made-up school does not have.
 - **What.** Four lines write that record. With them the screen reads Algebra II for Period 3 and Honors for Period 5. No other record of the school changes.
@@ -40,7 +90,7 @@ Branch `claude/lane-demo-sample-work` at `985a346c1`. Base: the preview at `19a6
 
 #### Change 2, to `HELD-DEMO-WORDS`
 
-[`CHANGE-DEMO-WORDS.patch`](ll-audit-demo-school/CHANGE-DEMO-WORDS.patch), sha256 `cf3c814d706c2d9e7d34df9a9f89f271bfe177fccfc022f832b0cf773681d109`. It applies after `HELD-DEMO-WORDS`. Words only:
+`CHANGE-DEMO-WORDS.patch` (now `CHANGE-2-WORDS.patch`), sha256 `cf3c814d706c2d9e7d34df9a9f89f271bfe177fccfc022f832b0cf773681d109`. It applies after `HELD-DEMO-WORDS`. Words only:
 
 | File | Says | Should say |
 | --- | --- | --- |
@@ -151,6 +201,9 @@ Rows marked "after slice 4" are newest. The others were seen on `19a69d6ac`, bef
 
 | Where (screen and how to reach it) | What a visitor sees | Embarrassing in a demo | Who sees it | File and line if known | Made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| **All eight patches.** The tab opened by Start fresh, reloaded | The whole day begins again, and everything done so far is gone, because its address keeps `reset=1` | yes | visitor | `teacherQuery({ fresh: true })`, `scripts/lib/demoSchoolPreviewPage.mjs` | whole school |
+| **All eight patches.** Today's view, Home → Live Class | "class average 100%", while Class grid shows 15 to 29 for the same lesson, which nobody has finished | yes | teacher, visitor | not found | Algebra II, Period 3 |
+| **All eight patches.** Class → Attendance, Period 3 | "0 late, 30 not marked", while Conduct has two tardies and Home says "30 all here" | yes | teacher, visitor | no attendance records in the school | Yael Tran, Wren Quade |
 | **After slice 4.** Families → Failure notices, a class linked but not read | "TEAMS has not been read for this class", then "No student is below 70 in TEAMS". It cannot know. **The real product's words** | yes | teacher, visitor | Failure notices screen | Algebra II, Period 3 |
 | **After slice 4.** TEAMS → Files (CSV), Factoring Polynomials | "112 finalized grades · exported 1 time · No finalized grade could be produced yet". Two students who did nothing cause it. **The real product's words** | yes | teacher, visitor | `src/platform/gradeTransfer/gradeTransferHistory.js` line 249 | Emery Hale, Quinn Ibarra |
 | **After slice 4.** Class page against Readiness | "Inclusion supports 0" beside "Students with supports 1". They count different things. **The real product's words** | yes | teacher, visitor | not found | Oakley Garza |
