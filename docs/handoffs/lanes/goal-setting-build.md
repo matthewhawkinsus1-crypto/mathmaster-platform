@@ -40,6 +40,14 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 21:18 UTC: the browser list so far on `7ce89961f5ce`; one red, and it is the known local one
+
+The six joined, tree `8f350d0fc191`, in CI's fonts, rig `5b720c821`. Main is still `5083a3cd6aac`, no move since the last section.
+
+- **Passed:** keyboard-sweep all six (chromebook 1 to 3, phone 1 to 3; chromebook 1 and 2 shared their first two minutes with the leftover list and still pass), pass3-systems-rush-screens, certify/capabilities, student-runtime 1 to 4, pass3-student-screens, radical-step-algebra solves, versions and misses, radical-workshop.
+- **Red: `student-teacher-journeys/teams-family-emails`,** by its row in `KNOWN-LOCAL-RESULTS.md` and nothing else. Its two stand-in page drivers, `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, end 9 because the rig counts an outside address that the driver answers itself (`page.route` with `fulfill`, read in both). Every check line of both is `ok`. The job's own screen driver, `teamsFailureNotices.mjs`, ends 0. No held patch touches these files. Not run again on main alone here: the row is main's own result. CI, which has no such block, is the word on those two drivers.
+- **Still to run:** the rest of part one, then part two and the 61 commands on the newest main.
+
 ## 2026-12-23 19:46 UTC: main moved an eleventh time, to `5083a3cd6aac` (#901, teacher screens); every held patch applies; the browser list is split in two
 
 40 files differ from `7ce89961f5ce`. These patches share none of them, nor a ledger record. Same six patch files, same sha256.
