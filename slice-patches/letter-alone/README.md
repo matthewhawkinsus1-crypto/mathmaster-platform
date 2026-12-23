@@ -1,16 +1,20 @@
 # LETTER-ALONE-FINISHES (fix B)
 
-> **BOTH FILES CUT AGAIN, 23 December, 20:24 UTC, on main `5083a3cd6aac`, for two flaws in our own words** (the lead's yes, 20:13; audit two advised it). No mark, no rule and no file outside the pair changes. With audit two; not yet read.
+> **BOTH FILES CUT AGAIN, 23 December, on main `5083a3cd6aac`, for audit two's two changes** (its verdict on the 20:24 cut: TAKE WITH CHANGES). `3f9f5fec53fa` and `66224dc54f1a` are dead. The marking rule is not touched. With audit two; not yet read.
 >
 > | | sha256 | Tree on main | Tree on the thirteen |
 > |---|---|---|---|
-> | `LETTER-ALONE-FINISHES` | `3f9f5fec53fa73c881c9b360ba3ee10ce85f296733815813c53320548aac0324` | `0fbe40c8f288` | `703880e7ec49` |
-> | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` | `66224dc54f1ac9550c94cb37d0dee9ead3267abbda802ed6534e053023715bf9` | `0fa3b5da3fcc` | `f8a5b226997a` |
+> | `LETTER-ALONE-FINISHES` | `7dcef7d59c60d27e51607ca4da5723ca601b2cb1acbafc1055476c7d9453f523` | `15504b851223` | `a4a14f610336` |
+> | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` | `6cda862d4f9a845ab88f6917296d5f734c5484afac552083c84460f3416dbf99` | `bb702a73272c` | `ef50b485e253` |
 >
-> 1. **The side is written as the board draws it:** "the left side is −2w + 3w", not "−(2w) + (3w)". It starts from the board's own `presentationNode`; a fraction bar, which groups by itself on the board, gets brackets on one line: (−3w + 5w)/2.
-> 2. **A closed question is not told its letter is "not alone yet".** Work finished before the rule, standing at 3w − 2w = −25 and opened again, shows the line it shows today.
+> 1. **The sentence is true mathematics.** After −(1/4)w = 12 times −4, kept as written, it read "−4 · (−)(1/4) w"; it now reads "−4 · (−(1/4) · w)". 236000w read "2.36e+5w"; it now reads "236000w". The side is written from its parts, not mended with text searches. A new test writes 6,000 made-up sides and reads each back as mathematics: every one equals its side (outside the test, three runs of about 59,000, 0 wrong). Audit two's four stored forms are in the test by name.
+> 2. **`systemsBackSubstitutionStall.test.mjs` is green again, and not edited.** The words patch had moved the line it holds. The line keeps its shape, and the closed question is asked inside it (`unlessClosed`).
 >
-> Each has a test, and each test goes red with its mend taken out; the second draws the real board. Ledger exit 0 at each step. 467 tests around the pair, 0 fail. **Still to run on these files:** the click-through below, CI's tool-test job and first load (at the end of the queue), the browser list. What follows is about the cuts before.
+> **How the red test was missed:** I ran a ring of tests I had chosen around the pair (467), not every test that names a file I changed, and said "pass" without saying the ring was chosen. From now on every `tests/platform` and `tests/tools` file that names a changed file is run before a cut is reported. **Here: all 288 such files and `switchLedger.test.mjs`, 3,355 tests, 0 fail, exit 0 (21:24 UTC).**
+>
+> **Red without it:** the old writer turns 2 tests red; the bracket after a sign taken out, 1; large numbers left as they were, 2; the old closed-question line, the stall test; the closed question not asked, 1. Ledger exit 0: each file on its parent, on main and on the thirteen, and the one-pull-request form with the alternative records. Still running at the push: CI's tool-test job (with its plain checks) and first load, then the browser list.
+>
+> **From the 20:24 cut, kept:** the side is named as the board draws it, "−2w + 3w", not "−(2w) + (3w)"; a closed question is not told its letter is "not alone yet".
 
 
 > **On main `7ce89961f5ce` (#951, step credit is for progress; 23 December, 19:25 UTC): the words patch is cut again.** `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` is now sha256 `997881f8c412867524fb6c5b35095fb66d7a0238575fadd8ba825cad604f4f37` (it replaces `8ca1e400c053`). Main created the ledger record this patch also created; its rows and ours are joined. No other line of ours changed. `LETTER-ALONE-FINISHES` is the same file, `cebaa97c8c26`. Trees: on main `8ad221f1845a`, on the thirteen `248e14227899`; ledger exit 0. The table below is for the older main.
@@ -27,7 +31,7 @@
 >
 > Both credits were stored by the made-up server, which runs the real marking code.
 >
-> **A small flaw in our words, seen here:** the message writes the side as "−(2w) + (3w)", the board as "−2w + 3w". The brackets come from how a placed move is stored. Mended in the cut of 20:24, above, with the other words flaw (a finished question opened again).
+> **A small flaw in our words, seen here:** the message writes the side as "−(2w) + (3w)", the board as "−2w + 3w". The brackets come from how a placed move is stored. Mended above, with the other words flaw (a finished question opened again).
 >
 > **Does #951 meet the rule here?** It pays a step for progress; we decide when a board is finished. They meet at the last Simplify our rule asks for, and **that step earns credit**: `3w − 2w` to `w`, `(−3w + 5w)/2` to `w`, `(1)(w)` to `w`, and in a formula `(1)(h)` to `h`. Read from main's own `stepProgress` with our `isSolvedEquation` (`step-credit-probe.mjs`, run from a checkout with both). Tests, main's six changed files with ours: 204 pass, 0 fail.
 
@@ -130,7 +134,7 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 Read, not run, except where it says tested. Secure tests were looked at for a second marking and none was found; that code was searched, not read through.
 
-**One thing a student may see (read in the code, not opened).** A finished question reopened with 3w − 2w = −25 on its board still has its mark, but the line under the board says "w is not alone yet: … Use Simplify to finish that side.", because that line does not ask whether the question is closed. Words only. To mend with the next cut, if there is one: say nothing on a board that is closed.
+**One thing a student may see (read in the code, not opened).** A finished question reopened with 3w − 2w = −25 on its board still has its mark, but the line under the board says "w is not alone yet: … Use Simplify to finish that side.", because that line does not ask whether the question is closed. Words only. **Mended** in the cut at the top.
 
 ## Work in progress
 

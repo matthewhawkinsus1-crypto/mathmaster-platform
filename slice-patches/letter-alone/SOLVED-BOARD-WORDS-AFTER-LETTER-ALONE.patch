@@ -1,4 +1,4 @@
-From c52fc43cfde871bf77b6af8791e3ac66d7eb1cd0 Mon Sep 17 00:00:00 2001
+From 7d50051d6cf0e5a1ef6ea46146307b05869b8c1a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:09:13 +0000
 Subject: [PATCH] Step Algebra's words over a finished board: what the other
@@ -7,12 +7,12 @@ Subject: [PATCH] Step Algebra's words over a finished board: what the other
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
  .../switch-ledger/notes/solved-board-words.md |   9 +
- .../src/StepByStepAlgebraCore.jsx.json        |   4 +
+ .../src/StepByStepAlgebraCore.jsx.json        |   5 +
  .../platform/algebra/solvedBoardWords.js.json |   3 +
- src/StepByStepAlgebraCore.jsx                 |   9 +-
+ src/StepByStepAlgebraCore.jsx                 |  10 +-
  src/platform/algebra/solvedBoardWords.js      |  36 +++
  tests/platform/solvedBoardWords.test.mjs      | 243 ++++++++++++++++++
- 6 files changed, 301 insertions(+), 3 deletions(-)
+ 6 files changed, 303 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
  create mode 100644 src/platform/algebra/solvedBoardWords.js
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 
 diff --git a/docs/plans/switch-ledger/notes/solved-board-words.md b/docs/plans/switch-ledger/notes/solved-board-words.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..17c1ff52663b0b57c7bdcb12dd06453545f34fa8
+index 0000000000000000000000000000000000000000..7f6287f214389d7be9c9da1a54980149dbcf2f18
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/solved-board-words.md
 @@ -0,0 +1,9 @@
@@ -30,20 +30,21 @@ index 0000000000000000000000000000000000000000..17c1ff52663b0b57c7bdcb12dd064535
 +
 +The sentence for a finished board now says what the other side still holds: w = −9 − 16 can still be simplified, and w = −25 cannot. 2x + 3y = 6, whose target is a form, is no longer called "isolated". A board that stops short of the letter alone has the engine's own words (`finalFormIssueMessage`).
 +
-+`src/StepByStepAlgebraCore.jsx` changes in three places: one import, and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
++`src/StepByStepAlgebraCore.jsx` changes in five places: one import, the two lines for a closed question (below), and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
 +
-+**A closed question is not told that its letter is "not alone yet".** Work finished before the rule may stand at 3w − 2w = −25; opened again, its board says what it says today (`disabled`, `StepByStepAlgebraCore.jsx`). Held by a test that draws the real board.
++**A closed question is not told that its letter is "not alone yet".** Work finished before the rule may stand at 3w − 2w = −25; opened again, its board says what it says today (`unlessClosed`, `StepByStepAlgebraCore.jsx`). Held by a test that draws the real board.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..52ea3b005fa402527fc28497a8b0a74e4e8d601f 100644
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..e3b490ef6664ddbf9022987e9a867ae496e7d8ca 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -1,7 +1,11 @@
+@@ -1,7 +1,12 @@
  [
-+{"key":"15f896251c803a06","at":"+2364,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
  {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
  {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
 +{"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
++{"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
  {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
  {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
@@ -59,7 +60,7 @@ index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f6
 +{"key":"216124ef9eb4efa3","at":"+1,36 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 127205622d30a6ab412ca3eecd1771bde95d28f1..7552eaa452004cc2041e90748364f1d55706f288 100644
+index 127205622d30a6ab412ca3eecd1771bde95d28f1..0fbfc83ce6a577fda33fe927e6b8c1e12653efb4 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -42,6 +42,7 @@ import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platfor
@@ -70,7 +71,17 @@ index 127205622d30a6ab412ca3eecd1771bde95d28f1..7552eaa452004cc2041e90748364f1d5
  import {
    chooseSimplifyPart,
    openSimplify,
-@@ -1255,7 +1256,7 @@ export default function StepByStepAlgebra({
+@@ -124,6 +125,9 @@ const CANCEL_KEYS = 'Tab to one and press Enter';
+ // Simplify's parts while Simplify is closed: none are shown.
+ const NO_SIMPLIFY_PARTS = Object.freeze([]);
+ 
++// Never "not alone yet" over a closed question: it may have been finished before that rule, and nothing more can be done on it.
++const unlessClosed = (issue, closed) => (closed && issue?.kind === 'notAlone' ? null : issue);
++
+ // A record that holds the student's saved equation (both sides).
+ const recordHoldsEquation = (record) => {
+   const saved = record?.algebraState?.equation;
+@@ -1255,7 +1259,7 @@ export default function StepByStepAlgebra({
          setMessage({
            tone: 'neutral',
            text: nextSolved
@@ -79,7 +90,7 @@ index 127205622d30a6ab412ca3eecd1771bde95d28f1..7552eaa452004cc2041e90748364f1d5
              : nextFinalFormIssue
                ? finalFormIssueMessage(nextFinalFormIssue)
                : 'Move applied. Continue from the equation shown.',
-@@ -1265,7 +1266,7 @@ export default function StepByStepAlgebra({
+@@ -1265,7 +1269,7 @@ export default function StepByStepAlgebra({
        setMessage({
          tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
          text: nextSolved
@@ -88,14 +99,12 @@ index 127205622d30a6ab412ca3eecd1771bde95d28f1..7552eaa452004cc2041e90748364f1d5
            : nextFinalFormIssue
              ? finalFormIssueMessage(nextFinalFormIssue)
              : resolution === 'keep'
-@@ -2360,7 +2361,9 @@ export default function StepByStepAlgebra({
+@@ -2360,7 +2364,7 @@ export default function StepByStepAlgebra({
    }, [publishHints, strategicHint]);
    // An isolated variable whose side is not yet the final form this step
    // requires (finalFormIssue): what the board says in place of the idle rail.
 -  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
-+  const formIssue = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
-+  // Never "not alone yet" over a closed question: work finished before that rule was finished, and none can be done now.
-+  const finalFormProblem = disabled && formIssue?.kind === 'notAlone' ? null : formIssue;
++  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? unlessClosed(finalFormIssue(equation), disabled) : null), [equation, disabled]);
    // Placed after the last hook, so hook order stays identical whether or not
    // the blueprint parsed, and before anything below reads the equation. A
    // student can't repair the JSON, so this states what happened and points at
