@@ -2,6 +2,15 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23, 23:35 UTC: the first browser group is done: 40 of 41 exit 0, the other is the rig's own known row
+
+Main `7ce89961f5ce`, stack tree `8dc0fc27bab5`, rig `5b720c821`, CI's fonts. The names are in the section on `5083a3cd6aac` below.
+
+- **40 jobs: exit 0** (`pass3-live-challenge-shell` and `pass3-graph-feature-rush` on their second run, alone: next section).
+- **`teams-family-emails`: exit 1 here, with every check in it passing.** `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` end with exit 9, the rig's mark for an answer from an outside address; `teamsFailureNotices.mjs` exit 0. It is the row in the rig's `KNOWN-LOCAL-RESULTS.md`, and I checked it: both drivers answer that address themselves inside the browser (`page.route` with `fulfill`), and the job ran in a sealed network, so nothing went out. Not run on main here; the rig's row has it on main.
+- **RUNNING since 23:29 UTC: the other 39 jobs,** on main `5083a3cd6aac`, still the newest, stack tree `2c15d3882920`.
+- **Then, in this order:** the full suite once; main's own copies of the two edited browser checks on the patched code; and, asked by the lead, the two jobs that went red together, side by side again, three times on main and three times with the stack.
+
 ## 2026-12-23, 22:25 UTC: two reds in the browser list, both green when run alone
 
 Main `7ce89961f5ce`, stack tree `8dc0fc27bab5`, rig `5b720c821`, CI's fonts. Main `5083a3cd6aac` is still the newest. No patch and no check was changed.
@@ -13,7 +22,7 @@ Main `7ce89961f5ce`, stack tree `8dc0fc27bab5`, rig `5b720c821`, CI's fonts. Mai
 
 The two jobs were running side by side when both went red. The tap time is settled: alone, the stack and main measure the same. The missed-round line is one red in two runs with the stack and none in one run of main; main was not run under the same load, so load is the likely cause, not a proven one. The notice is drawn in `LiveChallengeStudent.jsx`, which no patch changes. CI's own run on a pull request decides.
 
-**The group of 41:** 17 done, each with exit 0 (these two on their second run). The other 24 are running, two at a time.
+**The group of 41** has ended since: section above.
 
 ## 2026-12-23: main is now `5083a3cd6aac`: nothing recut. The browser list is split in two
 
