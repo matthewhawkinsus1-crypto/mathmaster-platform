@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Look-back at edited checks, part one: app patches (23 December 2026)
+
+The lane rules now ask that every edit to an existing check be read and broken by itself. This looks back at patches I passed earlier. **One edit is weaker than what it replaced.**
+
+**Weaker: `SOLVER-SUPPORT-5B-PANEL` (`9299ae39dcb7`).** I had confirmed it as a re-cut only and had not read it in full.
+
+- **Which checks:** `tests/platform/solverSupportPolicy.test.mjs` line 254, and `tests/platform/solverSupportSetupCheck.test.mjs` line 274. They came with solver slices 1 and 2, not from main. Each lists every file that reaches the solver's rules before the student presses its button.
+- **Before:** any mention of the file's name counted. **After:** only an import in plain quotes that ends in `.js`.
+- **What gets through:** `import '../policies/solverSupportPolicy';`, the same for `setupCheck`, and an import in backquotes. 685 imports in `src/` leave the ending off. With the first one planted, every test that names the solver stays green (248).
+- **The change:** in both lines, `['"][^'"]*` becomes ``['"`][^'"`]*``, the closing `['"]` becomes ``['"`]``, and `\.js` before it becomes `(?:\.js)?`. Tried: green on the clean tree, red on all three and on the `.js` form.
+- No fault has got through: the lists are right today.
+
+**As strict as before, or stricter.** For each: main's own copy run against the patched app, and red only in the tests about the change that was asked for.
+
+| Patch | Edited check | Main's own copy |
+| --- | --- | --- |
+| `ACTION-CENTER-EMPTY-WORDS` `2e02a29506c3` | `actionCenterSpeed` | 1 red, the sentence |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` `64127eca9395` | `answerPlaceholderFits`, `inequalityExample`, `algebra1Module3InequalityLessons` | 3, 1 and 4 red, all on what the empty box shows |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` `cc5b33397b99` | `reducedMotionSites` | 1 red, the count |
+| `TEST-TIME-WARNING-WORDS` `9e09b7f05197` | `timeLeftAlerts` | 1 red; the new one asks for the whole sentence |
+| `LATE-TEST-ANSWERS-1-CALLABLE` `3728e49e06d1` | `districtFeatureGate`, `districtRequestCoverage`, `districtServerFeatures` | 1 red in each, the new function and switch |
+| `TEST-QUESTION-KEEPS-READABLE-WIDTH` `82723d9050e9` | `examToolLayout` | does not load, because a name it imports is gone; with that name taken out, 2 red, on the width and the text size |
+| `DEACT-2` `da8e2823ba78` | `studentDeactivationTruth` | 1 red, the second sign-out |
+| `path-coverage-words` `8be2387f0bda` | `pathReleaseV2AdminWiring`, `teacherScreensAccessibility` | 1 red in each, the words |
+| Solver 5C and 5D `53b2e6b323a2`, `78cde004d7cf` | `assignmentCalculatorSetting`, `graphingCalculatorPromptPreflight` | 1 red in each, the setting handed on |
+| Save retry version 8 | `serialDraftSaves` | 1 red, the save call; its breaks are in the section below |
+
+- **Broken by itself:** the answer box. With the example put back in the box, `answerPlaceholderFits` and `inequalityExample` go red. `algebra1Module3InequalityLessons` does not: it now accepts the example in the box or above it. The other two hold that, so nothing gets through.
+- For the other rows I read the edit and ran both copies, but have not yet broken each edited check by itself.
+
+**Still to do:** those breaks; the edited browser checks (`actionCenterReopenJourneys`, `accessibilityTeacherScreens`, `workViewOpenerCover`, `secureLateAnswer`); solver 5F; and the content patches, whose tests hold the wording of lessons.
 ## Accessibility review: the keyboard's place, four patches; and the save retry, version 8 (23 December 2026)
 
 ### Accessibility review
