@@ -1,0 +1,189 @@
+From edb835e6f86ed6e4f117571c6358b70bf352e951 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:25:44 +0000
+Subject: [PATCH] Read a simplified polynomial in one pair of brackets
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../shared/simplifiedPolynomialForm.mjs.json  |  5 ++
+ .../notes/checker-findings-a3.md              |  9 +++
+ functions/shared/simplifiedPolynomialForm.mjs | 14 +++-
+ scripts/grading-parity-real-items-review.json |  6 +-
+ .../platform/wholeBracketPolynomial.test.mjs  | 79 +++++++++++++++++++
+ 5 files changed, 107 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-a3.md
+ create mode 100644 tests/platform/wholeBracketPolynomial.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+new file mode 100644
+index 000000000..caf190dcc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"113bd00315b4eba2","at":"+443","box":"d","what":"CHECKER-FINDINGS-A3 (docs/plans/switch-ledger/notes/checker-findings-a3.md): row 29: one pair of brackets round a whole simplified sum changes nothing; every other entry reads as before. Tests: tests/platform/wholeBracketPolynomial.test.mjs, tests/platform/gradingParityRealItems.test.mjs."},
++{"key":"ce17596d6fb4ee3c","at":"+482,8","box":"d","what":"CHECKER-FINDINGS-A3 (docs/plans/switch-ledger/notes/checker-findings-a3.md): row 29: one pair of brackets round a whole simplified sum changes nothing; every other entry reads as before. Tests: tests/platform/wholeBracketPolynomial.test.mjs, tests/platform/gradingParityRealItems.test.mjs."},
++{"key":"d55219e5b512b5e4","at":"+15,2","box":"c","what":"CHECKER-FINDINGS-A3 (docs/plans/switch-ledger/notes/checker-findings-a3.md): a comment: row 29: one pair of brackets round a whole simplified sum changes nothing; every other entry reads as before."}
++]
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-a3.md b/docs/plans/switch-ledger/notes/checker-findings-a3.md
+new file mode 100644
+index 000000000..6e37e0a0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-a3.md
+@@ -0,0 +1,9 @@
++# CHECKER-FINDINGS-A3: why each box
++
++Row 29 of `docs/plans/2026-12-22-checker-findings-triage.md`. On top of CHECKER-FINDINGS-A2, whose spare bytes pay for it. **It needs the owner's own yes:** the list named below recorded this case as his to rule on.
++
++Box d (a fix to live grading; the hunk that is only a comment is box c). `functions/shared/simplifiedPolynomialForm.mjs`. No switch is possible: the lesson screen and the server share this function.
++
++- **The fix.** `(3x+5)` is right for `3x+5`. A second pair, a sign in front and a lone `(x)` are refused as before. The reader that the polynomial tools share is unchanged.
++- **How it was checked.** 400,000 made-up entries against main: 8,015 change, each of them one pair of brackets round a whole simplified sum, and none that should change was missed.
++- **The audit's review list is narrower, not empty.** `scripts/grading-parity-real-items-review.json` had 58 answers under this case. A3 makes 39 of them right. The 19 left are one term in brackets, `(-12x^7)`, and a constant written `+(-63)`; the entry now names only them.
+diff --git a/functions/shared/simplifiedPolynomialForm.mjs b/functions/shared/simplifiedPolynomialForm.mjs
+index 322058766..c57dc44dd 100644
+--- a/functions/shared/simplifiedPolynomialForm.mjs
++++ b/functions/shared/simplifiedPolynomialForm.mjs
+@@ -12,7 +12,8 @@
+ // that), AND be written so that nothing is left to do:
+ //
+ //   grouping     no brackets around letters:  (2a^2b)(4a^3b),  -(x - 4),
+-//                (x)(y),  2(x)
++//                (x)(y),  2(x). One pair round a whole sum changes nothing:
++//                (3x + 5) is 3x + 5
+ //   product      each term is ONE number times each letter at most once:
+ //                2·3x, x·x^2, aa, 2^3x, (2+3)x are all work left to do; and
+ //                ONE sign, never under the bar: \frac{3x}{-2}, -\frac{-3x}{2}
+@@ -439,7 +440,7 @@ export const readTypedPolynomial = (value, { allowZeroTerms = false } = {}) => {
+   const text = normalizeAlgebraicText(raw);
+   if (!text) return unreadable;
+   const tokens = tokenize(text);
+-  if (!tokens || !tokens.length) return unreadable;
++  if (!tokens?.length) return unreadable;
+   const split = splitTerms(tokens);
+   if (!split) return unreadable;
+ 
+@@ -478,7 +479,14 @@ export const readTypedPolynomial = (value, { allowZeroTerms = false } = {}) => {
+  * Why a typed polynomial is not in simplest form, or null when it is.
+  * Unreadable text is a problem too: it cannot be shown to be simplified.
+  */
+-export const simplifiedPolynomialProblem = (value) => readTypedPolynomial(value).problem;
++export const simplifiedPolynomialProblem = (value) => {
++  // One pair of brackets round the whole of a simplified sum changes nothing.
++  // Brackets that are not one pair, (x+1)(x+2), leave a bracket unmatched when
++  // the outer two are taken off, and that is unreadable, so still refused. So
++  // are a lone (x), a second pair, and a sign in front, -(x - 4).
++  const sum = /^\s*(?:\\left)?\((\s*\S.*[+-].+)\)\s*$/.exec(value);
++  return (!sum || readTypedPolynomial(sum[1]).problem) && readTypedPolynomial(value).problem;
++};
+ 
+ /** The terms of a polynomial written in simplest form, in written order; null otherwise. */
+ export const simplifiedPolynomialTerms = (value) => {
+diff --git a/scripts/grading-parity-real-items-review.json b/scripts/grading-parity-real-items-review.json
+index 8771cf8db..cad19690c 100644
+--- a/scripts/grading-parity-real-items-review.json
++++ b/scripts/grading-parity-real-items-review.json
+@@ -3,9 +3,9 @@
+   "entries": [
+     {
+       "signature": "right answer marked wrong | expression | simplifiedPolynomial | right | redundant brackets | screen=wrong | server=wrong",
+-      "what": "A box that asks for a polynomial in simplest form (answerForm simplifiedPolynomial) refuses the right polynomial with brackets round the whole answer, (3a^2-2a) for 3a^2-2a, or a negative constant written +(-63) for -63. 58 answers on 26 boxes of Operations on Polynomials and Dividing Polynomials, on the screen and on the server alike.",
+-      "why": "functions/shared/simplifiedPolynomialForm.mjs documents the rule (grouping: no brackets around letters) and the platform's Simplify control holds the same one. Brackets round the whole answer leave nothing to do, so the rule may be stricter than intended there, but whether '(3a^2-2a)' counts as simplest form is the owner's ruling, not a grader bug to fix in an audit. Not loosened.",
+-      "repro": { "item": "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-2", "box": "answerForm simplifiedPolynomial", "key": "3a^2-2a", "input": "(3a^2-2a)" }
++      "what": "A box that asks for a polynomial in simplest form (answerForm simplifiedPolynomial) refuses the right polynomial with brackets round an answer of one term, (-12x^7) for -12x^7, or a negative constant written +(-63) for -63. 19 answers in Operations on Polynomials and Dividing Polynomials, on the screen and on the server alike. Brackets round a whole sum, (3a^2-2a), were 39 more until CHECKER-FINDINGS-A3 (row 29) took them as right.",
++      "why": "functions/shared/simplifiedPolynomialForm.mjs documents the rule (grouping: no brackets around letters) and the platform's Simplify control holds the same one. These leave nothing to do either, so the rule may be stricter than intended there, but whether '(-12x^7)' and '+(-63)' count as simplest form is the owner's ruling, not a grader bug to fix in an audit. Not loosened.",
++      "repro": { "item": "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-1", "box": "answerForm simplifiedPolynomial", "key": "-12x^7", "input": "(-12x^7)" }
+     }
+   ]
+ }
+diff --git a/tests/platform/wholeBracketPolynomial.test.mjs b/tests/platform/wholeBracketPolynomial.test.mjs
+new file mode 100644
+index 000000000..562aa2d32
+--- /dev/null
++++ b/tests/platform/wholeBracketPolynomial.test.mjs
+@@ -0,0 +1,79 @@
++/*
++ * BRACKETS ROUND A WHOLE SIMPLIFIED POLYNOMIAL (row 29 of
++ * docs/plans/2026-12-22-checker-findings-triage.md): `(3x+5)` for `3x+5`.
++ *
++ * Each lesson answer goes through the screen's grader and the server's, on the
++ * bytes the screen sends, and the two must agree. The key is the control.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import test from 'node:test';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { readTypedPolynomial, simplifiedPolynomialProblem } from '../../functions/shared/simplifiedPolynomialForm.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++const lessonQuestions = readdirSync(path.join(ROOT, 'teacher-import-jsons'), { recursive: true })
++  .map(String).filter((name) => name.endsWith('.json')).sort()
++  .flatMap((name) => parseAssignmentBlueprintText(readFileSync(path.join(ROOT, 'teacher-import-jsons', name), 'utf8')).questions)
++  .map((authored) => plain(authored.questionFamily ? resolveFamilyPreviewInstance(authored, { index: 0 }).question : authored));
++const question = (id) => lessonQuestions.find((entry) => entry.questionId === id);
++/** One box answered, the others holding their keys: 'held', 'right' or 'wrong', the same on both graders. */
++const verdict = (asked, boxId, value) => {
++  const field = asked.answerFields.find((entry) => entry.id === boxId);
++  if (formatProblemForResponse(field, value)) return 'held';
++  const answers = { ...Object.fromEntries(asked.answerFields.map((entry) => [entry.id, String(entry.answer)])), [boxId]: value };
++  const screen = gradeMultiAnswerResponse(asked, answers);
++  const response = plain(normalizeOrdinaryResponse({ question: asked, answerState: { parts: screen.parts } }));
++  const server = gradeServerResponse({ question: deliveredQuestionForGrading(asked), response });
++  const [seen, kept] = [screen, server].map((result) => result.parts.find((part) => part.id === boxId).isCorrect === true);
++  assert.equal(seen, kept, `${asked.questionId} ${boxId} ${value}: the screen and the server differ`);
++  return seen ? 'right' : 'wrong';
++};
++
++test('every simplified-polynomial box keyed by a sum takes the sum in one pair of brackets (row 29)', () => {
++  let boxes = 0;
++  const seen = new Set();
++  for (const asked of lessonQuestions) {
++    for (const field of asked.answerFields || []) {
++      const key = String(field.answer ?? '');
++      if (field.answerForm !== 'simplifiedPolynomial' || !/.[+-]/.test(key.replace(/\s/g, ''))) continue;
++      boxes += 1;
++      seen.add(asked.questionId);
++      for (const value of [key, `(${key})`, `\\left(${key}\\right)`]) assert.equal(verdict(asked, field.id, value), 'right', `${asked.questionId} ${field.id} ${value}`);
++      assert.equal(verdict(asked, field.id, `(${key}+1)`), 'wrong', `${asked.questionId} ${field.id}: another value in brackets`);
++    }
++  }
++  assert.ok(boxes >= 39 && seen.size >= 25, `${boxes} boxes in ${seen.size} questions`);
++});
++
++test('…and brackets that leave work to do are still refused', () => {
++  const box = question('dp-pr-8');
++  for (const value of ['((3x+5))', '-(-3x-5)', '(3x+4+1)', '(x+2x+5)', '1(3x+5)', '(3x)+5', '(3x+5']) {
++    assert.equal(verdict(box, 'other', value), 'wrong', value);
++  }
++  for (const value of ['(x)', '( + x)', '(-x)', '(x)(y)', '(2)x+(3x)', '(x+1)+(x+2)', '(3x+)', '(2a^2b)(4a^3b)', '(x+1)(x+2)', '2(x+1)', '-(x-4)']) {
++    assert.notEqual(simplifiedPolynomialProblem(value), null, value);
++  }
++});
++
++test('…and only the answer box is changed: the reader the tools share reads as before', () => {
++  assert.equal(readTypedPolynomial('(3x+5)').problem, 'grouping');
++  assert.equal(simplifiedPolynomialProblem('(3x+5)'), null);
++  // The reason a refused answer is given is still the first reading's.
++  assert.equal(simplifiedPolynomialProblem('(2x+x)'), 'grouping');
++  assert.equal(simplifiedPolynomialProblem('2x+x'), 'likeTerms');
++  // Spaces round the entry change nothing, and an empty box is still unreadable.
++  assert.equal(simplifiedPolynomialProblem(' ( 3x + 5 ) '), null);
++  for (const value of ['', null, undefined]) assert.equal(simplifiedPolynomialProblem(value), 'unreadable');
++});
+
+base-commit: 2845df4a7caf7a2d1f85280fd672b628f67eb4b7
+-- 
+2.43.0
+

@@ -1,0 +1,4 @@
+// The two bracket helpers in answerEquivalence.mjs, old text against new.
+import fs from 'node:fs';const [A,B]=process.argv.slice(2);const load=async(r,names,t)=>{const p=`${r}/functions/shared/answerEquivalence.mjs`,q=`${r}/functions/shared/__b_${t}.mjs`;fs.writeFileSync(q,fs.readFileSync(p,'utf8')+`\nexport const __b={${names}};\n`);try{return (await import(q)).__b;}finally{fs.unlinkSync(q);}};
+const a=await load(A,'wholeBracketBody,braceGroupEnd,wrappedInOnePair','a'),b=await load(B,'wholeBracketBody,closingGroupEnd','b');
+let n=0,d=0;const go=(s,k)=>{n++;if(a.wholeBracketBody(s)!==b.wholeBracketBody(s))d++;if(s===s.trim()&&(a.wrappedInOnePair(s)?s.slice(1,-1):s)!==(b.wholeBracketBody(s)??s))d++;for(let i=0;i<s.length;i++)if(s[i]==='{'&&a.braceGroupEnd(s,i)!==b.closingGroupEnd(s,i))d++;if(k)for(const c of '(){}x ')go(s+c,k-1);};go('',8);console.log({everyTextUpTo8:n,different:d});

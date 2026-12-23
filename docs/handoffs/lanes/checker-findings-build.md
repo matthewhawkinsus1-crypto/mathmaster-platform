@@ -3,7 +3,7 @@
 - **Branch:** `claude/lane-checker-findings-build`, from main `3c11bfcef`.
 - **Task:** the 25 rows in `docs/plans/content-fixes-checker-findings.md` (branch `claude/lane-content-fixes`). Rows 7, 26 and 43 belong to others.
 - **Reports to:** the lanes lead.
-- **Cut so far:** nothing. Group A is ready as two stacked patches saved as drafts in `slice-patches/wip/`, waiting for the go-ahead and the owner's yes. Nothing may apply them.
+- **Cut so far:** nothing. Group A is three stacked patches, saved as drafts in `slice-patches/wip/`, waiting for the go-ahead and the owner's yes. Nothing may apply them.
 
 ## Polish notes
 
@@ -24,11 +24,30 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-22, 22:13 UTC, the lanes lead.** Push both draft patches under `slice-patches/wip/`, marked as drafts; they are not offered until the go-ahead by file and the owner's yes are both given. While waiting: the heavy runs on A1, one at a time, and the server functions it reaches; find where group B's 69 bytes come from and whether a form at 0 exists; polish rows.
 
 - **2026-12-23, 01:10 UTC, the integrator (its page, State 01:10 UTC).** "Checker group A: yes to `answerEquivalence.mjs` and `algebraicForm.mjs`. Know that my tool-sample lane works in the same typed-answer comparison [...] Checker A lands first because it is drafted; my lane re-cuts on it."
+- **2026-12-23, 01:15 UTC, the lanes lead.** Row 29 goes to the owner as its own question. Deliver A2 with row 29 and with row 11 alone, so that either can be taken. The review list may lose only the answers A2 truly fixes; the audit will check the 39 and the 19. Then: "you are right, and right to hold: the go-ahead names two files only." It is asking the integrator for the other names and the owner for rows 9, 11, 13, 29 and 33. Keep the patches as drafts; the audit can read drafts meanwhile.
 - **2026-12-23, 01:11 UTC, the lanes lead.** Cut A1 and A2 as delivered patches on main `5f52032a5c5c`, with sha256, trees, ledger, A2's full suite count, the emulator suites that reach those functions and the first load by content; it goes to audit one. Say whether A1 or A2 meets or contradicts Q247 or Q248. Group B still waits for the owner.
 
 No audit verdict yet.
 
 ## Latest, newest first
+
+- **2026-12-23, about 01:45 UTC: group A is now three stacked drafts, one question each.** Row 29 waits for its own answer, so it is its own patch. This replaces the earlier A2.
+
+  | | A1: rows 9, 33, 13 | A2: row 11 | A3: row 29 |
+  |---|---|---|---|
+  | Product files | `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js` | `answerEquivalence.mjs` | `simplifiedPolynomialForm.mjs` |
+  | Boxes newly right | 7 | 18 | 39 |
+  | Newly wrong, or a key refused | 0 | 0 | 0 |
+  | First load against main, with those before it | 0 | -47 bytes | 0 |
+  | Its own tests | 6 | 5 | 3 |
+  | Mutations caught | 13 of 13 | 14 of 14 | 7 of 7 |
+  | Ledger, against its parent and main | exit 0 | exit 0 | exit 0 |
+
+  - **Fewer files.** `algebraicForm.mjs` and `equivalentExpression.mjs` are no longer touched. The saving now comes from three second copies of helpers inside `answerEquivalence.mjs`.
+  - **The two readers rewritten or changed were compared with main's.** Bracket helpers: every text of up to eight characters from a small alphabet, 2,015,539 texts, no difference. Polynomial reader: 400,000 entries, 8,015 changed, each one pair of brackets round a simplified sum.
+  - **A weak check, redone.** My earlier comparison for group B's inequality reader used a poor random generator that repeated itself. With a proper one it still finds no difference on 247,438 texts.
+  - Trees and full sha256: `slice-patches/wip/README.md`. All three apply on top of the new-courses lane's two grader patches.
+  - **Running now:** the full platform suite on A3 (with A1 and A2) and on A2 (with A1), then twelve emulator suites on A3. A1's code is what its full suite ran on.
 
 - **2026-12-23, about 01:35 UTC: both drafts are recut on main `5f52032a5`, and still drafts.** The code is identical to the cuts whose full suites ran.
   - **Why they are not delivered.** The integrator's yes names two of the six product files, `answerEquivalence.mjs` and `algebraicForm.mjs`. This lane needs each file named. The other four, both of A1's among them, are asked for. The decisions page has no answer from the owner on rows 9, 11, 13, 29 or 33.
@@ -101,6 +120,7 @@ In `docs/handoffs/lanes/checker-findings-build/`, all read only. Set `MM_ROOT` t
 | `csi.mjs <old checkout> <new checkout>` | The one-letter inequality reader, old against new. `D` names the folder with the sweep's output |
 | `toolkeys.mjs` | Solved inequality keys inside tool questions |
 | `fnsel.mjs <base> <head>` | The server functions a change reaches. Run it from the root of a checkout |
+| `spf.mjs`, `brk.mjs <old checkout> <new checkout>` | The simplified-polynomial reader, and the bracket helpers, old against new |
 | `lib.mjs`, `lib-path.mjs` | The answer-checker lane's harness, copied unchanged |
 
 `dump.mjs` and `wide.mjs` need `scripts/lib/answerCheckerSurvey/` from `claude/lane-answer-checker-survey` in that checkout. `wide.mjs` was run on a scratch copy with the trial changes behind switches; on plain main, every "fixed" or "after" figure equals the "before" one.

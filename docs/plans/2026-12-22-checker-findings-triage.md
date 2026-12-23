@@ -68,6 +68,8 @@ The change gives lessons the second ruling. These stay refused: `2(1+√3)`, `-4
 
 ### Files for group A
 
+**Changed on 23 December:** group A is now three patches and four product files. `algebraicForm.mjs` and `equivalentExpression.mjs` are no longer needed. The current list is in `slice-patches/wip/README.md`; the table below is the first plan.
+
 | File | Rows | First load? |
 |---|---|---|
 | `functions/shared/simplestRadicalFormEquivalence.mjs` | 9, 33 | No |
