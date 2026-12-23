@@ -111,6 +111,20 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### Home: a level only when it is known (`HOME-LEVEL-ONLY-WHEN-KNOWN`, no switch)
+
+`54bafdab6622` (tree `b478824d1299`), on main `c9734b4b6bbe`. sha256, base and tree match. **TAKE, with the owner's yes,** once the lane's full platform run on it is clean. Nothing is owed.
+
+A teacher's Home and live room no longer say "Establishing Baseline" beside every student. Those screens never load the levels, so it was true of nobody.
+
+- One built file differs: `TeacherHome`. Ledger 0, both hunks box (a). Lint 0.
+- I compared all the words and controls on the page, before and after: today's Home and the new view's live room, 1366 by 768 and 390 wide, light and dark. In all eight, the one difference is that line, gone from 8 students. No sideways scroll, no page error.
+- The lane's browser check passes with the patch and fails in 4 places without it. The 410 platform tests in the files that name this screen or the badge pass. The full suite is not run by me.
+- Raised: the check says Students "still shows a level", but every student in the test school reads "Establishing Baseline" there too. One student with a known level would prove more.
+- Raised: Home never has a level to show, even after Students has loaded them. The badge's code on Home can no longer be reached. Harmless.
+
+**Batches five to twelve, the lane's results:** the shared walks I asked for on batch eleven and `CLOSED-RECOVERY-NOT-READY` all exit 0 on the landing tree `40ed712c5f5b`, with a full run of 22,275 tests, 22,273 pass, 0 fail, 2 skipped. I have not audited that joined tree.
+
 ### New courses: Home's first load (`COURSES-FIRST-LOAD`, `NEW_COURSES`, off)
 
 `1d1901d2a59b` (tree `2c17d6a0d669`), on `PRECALCULUS-E3-ENDINGS`. sha256, base and tree match. **TAKE.** Two things are owed before the switch goes on, neither before this lands.
