@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 15:54 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-23 16:41 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `0d0883f236ff`** (from `git ls-remote`), after `480698680928` (#902, #943) and `474dd9eef5ed` (#942). The held retry draft, the join, the
@@ -8,10 +8,18 @@ Q215 words and the own-numbers fix apply to all three unchanged. The late-answer
 again in `on-0d0883f2/`: ledger rows, and a paragraph in the note on a Test on hold; no line of code or test. Everything together
 on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 
+**`main` moved to `c31cb695c453` at 16:32 UTC** (#948, #941). Every patch applies unchanged, same files; no file overlaps; ledger 0 for each and for all together: `bd86823c495f`, with the
+Warm-Up and bell words `8d1f936c4d1f`. Slices 1 to 4 in order `2fce1cc9cf4b`, `d9ec989c7cc9`, `e4fad3a772be`, `65356bae0f28`; alone: own numbers `8d7556fa488c`, retry filled in
+`aa69bf037278`, Q215 `32c743b40ace`, Warm-Up `5de933777746`, bell `f7b1f8835edd`. The run on `dc8f618d28a3` finishes first.
+
+**Results on `dc8f618d28a3`, all patches together (tree `4b453f63da95`):** tests/tools 2,031 of 2,031; 21 other plain checks exit 0; CI job browser-accessibility-keyboard-and-names 21 of 21 (the bell
+words' `dolCloseCopy` among them). First load: no file more or fewer; identical by content for the slices, the retry, own numbers and the bell words; Q215 changes one file, 1,317 to
+1,288 bytes; the Warm-Up words one, 296,946 to 296,936. `newStudentViewSecureTest`: the red is chance, `main`'s own (audit three: 2 of 3 red on `main` alone); here 2 of 2 on `main` and 2 of 2 with the patches.
+
 **Everything is on `main` `dc8f618d28a3` from 15:52 UTC**, tree `4b453f63da95` (all patches), ledger 0. The run on `0d0883f236ff` was ended early: every remaining browser job loads the answer
 checking that #946 changed, so each would have run twice, and one test of this lane had to change. **Its results, all patches together (tree `e322e224dafc`):**
 tests/tools 2,031 of 2,031; 21 other plain checks exit 0; the CI browser jobs nearest the patches, in CI's fonts: 42 of 43 checks exit 0.
-- **Red, being looked at:** `newStudentViewSecureTest.mjs`, 1 of 192 ("trying every way out is as many integrity events as today"). The same tree passed 192 of 192 an hour earlier. Running twice each on `main` alone and with the patches.
+- **Red, since shown to be chance (above):** `newStudentViewSecureTest.mjs`, 1 of 192 ("trying every way out is as many integrity events as today"). The same tree passed 192 of 192 an hour earlier.
 - **Red by chance, a fault in this lane's own test, cured:** `secureLateAnswer.mjs` looked for the digits "479" in a whole reply, and a question's random id held them. It now reads the
   answer itself, and goes red when the later answer is sent instead. Slices 3 and 4 and the retry draft after the slices carry it, so they are cut again in `on-dc8f618d/`. Slices 1 and 2 are the files in `on-0d0883f2/`.
 - `secureSaveRetry` 53, `ownNumbersKeepAnswer` 21 and `secureTimeWarning` 3 checks, all pass, in CI's fonts.
