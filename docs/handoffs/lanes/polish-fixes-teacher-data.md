@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-23, 20:15 UTC: which patches audit three has read, checked against its page
+
+- **Verdict, audit three, 20:09 UTC, in full:** "Audit three: C 5f67eff6e391: TAKE once the owner says yes. Tree f6b675bc9954 matches, ledger 0, 7 pass. J 158bf53753b9 has the same verdict, sent already. I owe you nothing else."
+- **Batch six and B already have verdicts on its page,** `claude/lane-audit-three`. This lane still had them down as waiting:
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| `FAILURE-NOTICES-NOT-READ` | `092fae713174` | TAKE once the owner says yes |
+| `GRADE-EXPORT-NEEDS-REVIEW-WORDS` | `04d7f9cd05b4` | TAKE once the owner says yes |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5b5abcc081f2` | TAKE |
+| `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` | `e4a1e109293b` | CONFIRMED, lands after landing file 04 |
+| `ACTION-CENTER-WORDS-AFTER-GROUP-4` | `7ce4c36f7a96` | its ledger record must be cut again; waits for the integrator's new landing cut |
+| B `TEKS-WORDS` | `eed474506017` | TAKE once the owner says yes |
+
+- **Four cuts have been read by no audit in their present bytes.** Their hashes are on no audit's branch. Audit three is asked for them:
+
+| Patch | sha256 | Why it was cut again |
+| --- | --- | --- |
+| `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4` | #944 changed the same buttons; main's "Submit asks first" is kept |
+| L `PROCTOR-MONITOR-WORDS` | `5e68de11cd2f` | the same |
+| B's second form, `TEKS-WORDS-AFTER-ROW-4-BOTH` | `aadf58f34c40` | the words for every kind of question |
+| G's second form, `ACTION-CENTER-WORDS-AFTER-TABLE` | `42be09241860` | for landing after the table patch |
+
 ## 2026-12-23, 20:14 UTC: J and N settled with audit three; where C meets EV-1; a landing file that is not this lane's
 
 - **Direction, lanes lead, 20:10 UTC, in full:** "Audit three on your #901 re-cuts: N 83d96966317b and GRADES-DETAILS-QUESTION-TEXT 4271f8502313 CONFIRMED. STUDENT-PROFILE-WORDS (C) 572a842f9fc4: TAKE WITH ONE CHANGE, then the owner's yes: "how hard the questions are now" stands beside a number that means the hardest questions the student gets right most of the time; the audit's new wording is on its page, tried. Cut C again with it and its test; new hash to audit three and me, and give me the old and new sentence in full for the owner. Note also on your page: C clashes with the demo evidence lane's EV-1 in the same lines, so whichever lands second is cut again; tell that lane (session_01L3q7PPa99SVXNGavpporeK) which lines."
