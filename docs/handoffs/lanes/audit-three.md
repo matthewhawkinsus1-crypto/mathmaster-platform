@@ -88,7 +88,7 @@ Main has the same gap, but "No open actions match these filters." promises less.
 | Answers | Marks | Right on main, wrong now |
 |---|---|---|
 | My earlier 3,587 | 972,309 | **1**: "2Theta" with a capital, where the answer is 2θ |
-| 5,083 new ones: 229 words after four numbers, 22 values joined by "times" in every spacing, products and formulas | 6,633 | 303, every one with a letter in the answer (below) |
+| 5,083 new ones: 238 words after four numbers, 22 values joined by "times" in every spacing, products and formulas | 6,633 | 303, every one with a letter in the answer (below) |
 
 - **No word turned into a sign that main left alone.** I looked for this in all 8,670.
 - **The 303 all need an answer that holds e, x, i, r, h, θ or "cm" as a letter**, such as "etimes3" for 3e, "3timesx" for 3x, "2pirh", "pi theta". No answer made only of digits, π, roots and logs was lost.
