@@ -1,3 +1,4 @@
+import { leftOutOfTheLesson } from './leftOutOfTheLesson.js';
 import {
   AUTHORING_INTENT_V5_ACTIONS as CORE_AUTHORING_INTENT_V5_ACTIONS,
   compileAuthoringIntentV5 as compileAuthoringIntentV5Core,
@@ -220,7 +221,9 @@ const allocateCompiledQuestionValues = (compiledResult) => {
 export const compileAuthoringIntentV5 = (input = {}) => {
   const prepared = prepareInputForCore(input);
   const compiled = compileAuthoringIntentV5Core(prepared);
-  return allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const result = allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const leftOut = leftOutOfTheLesson(input?.sections, result.package?.sections);
+  return leftOut.length ? { ...result, warnings: [...(result.warnings || []), ...leftOut] } : result;
 };
 
 export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
