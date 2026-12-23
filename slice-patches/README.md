@@ -44,9 +44,11 @@ Each applies alone on main `5f52032a5`, except `REVIEW-FILLED-EXAMPLE`, which ne
 
 | Check, on main `5f52032a5` with the fourteen, batch three and these twelve (tree `c34eb17d9fc7`) | Result |
 | --- | --- |
-| Platform tests | Running now |
+| Platform tests | 22,161 run, 22,159 pass, 0 fail, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
-| Shared walks | Running now |
+| Shared walks | Pass: forced colors (388 readings of 97 screens), large text for students and teachers, target sizes, nothing hidden under a bar. The accessibility certification and the teacher screen sweep (48 screens, 0 findings) ran before the projector was cut again, the scroll fix was added and EMPTY-ANSWER-BOX was taken out |
+
+On main `e9327740c` all twelve still apply, `REVIEW-FILLED-EXAMPLE` after the fourteen. From batch three, `AI-NOT-SET-UP` and `PROJECTOR-EQUATION` clash there only in the switch ledger's records: keep both sides' lines, sorted by key.
 
 **First load, fourteen and batches three and four together, against main:** downloaded, sign-in +80 bytes, student home +302, teacher home +520. As written: +363, +724 and +1,522. No baseline was raised.
 
