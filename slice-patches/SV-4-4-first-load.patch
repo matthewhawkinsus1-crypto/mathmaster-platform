@@ -1,6 +1,6 @@
-From 5fefadd80dd762300ef18e56ca6cbd820841ad16 Mon Sep 17 00:00:00 2001
+From 21588abeb3095abed527dd5dd51f3b6bb2df7197 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:33:24 +0000
+Date: Wed, 23 Dec 2026 06:14:31 +0000
 Subject: [PATCH] The new student view's Home under the first-load ceiling:
  what it does not show at first comes later
 
@@ -34,7 +34,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../student/next/StudentNextListParts.jsx     |  63 ++++++
  .../student/next/StudentNextParts.jsx         |  60 +-----
  .../student/next/studentNextHomeLater.js      |  13 ++
- .../student/next/useStudentNextHomeLater.js   |  72 +++++++
+ .../student/next/useStudentNextHomeLater.js   |  77 +++++++
  .../student/next/useStudentNextLatePass.js    |  25 +--
  .../student/nextView/studentNextPage.js       | 104 +++++++++
  .../student/nextView/studentNextWork.js       | 113 ++--------
@@ -50,7 +50,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  tests/platform/studentNextScreens.test.mjs    |  16 ++
  tests/platform/studentNextWork.test.mjs       |   6 +-
  vite.config.js                                |   4 +-
- 44 files changed, 774 insertions(+), 234 deletions(-)
+ 44 files changed, 779 insertions(+), 234 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/AssignmentWorkspaceScreen.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/assignmentPageOnDemand.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/assignmentWorkspaceOnDemand.js.json
@@ -206,12 +206,12 @@ index 000000000..3e9aa1e2e
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextHomeLater.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextHomeLater.js.json
 new file mode 100644
-index 000000000..228d00210
+index 000000000..cf6f63bb0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/useStudentNextHomeLater.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9c3e03bfb669c7f6","at":"+1,72 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"4cc85809625fd79b","at":"+1,77 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
 index 9028e78e6..3325fd107 100644
@@ -740,10 +740,10 @@ index 000000000..56364ee2a
 +export { myTeamsGradesState, requestMyTeamsGrades, subscribeMyTeamsGrades } from '../../../platform/student/useMyTeamsGrades.js';
 diff --git a/src/components/student/next/useStudentNextHomeLater.js b/src/components/student/next/useStudentNextHomeLater.js
 new file mode 100644
-index 000000000..d934909f2
+index 000000000..c1e7f76ee
 --- /dev/null
 +++ b/src/components/student/next/useStudentNextHomeLater.js
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,77 @@
 +import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 +
 +/*
@@ -781,7 +781,12 @@ index 000000000..d934909f2
 +
 +/** TEAMS's grades for this student: asked for once per page, and shared with Grades (useMyTeamsGrades.js). */
 +const useTeams = (later, studentId) => {
-+  const subscribe = useCallback((listener) => later?.subscribeMyTeamsGrades(listener) || nothing, [later]);
++  // Named and returned plainly, so listenerLifecycleGuard.test.mjs can follow the release to React.
++  const subscribeTeams = (listener) => {
++    if (!later) return nothing;
++    return later.subscribeMyTeamsGrades(listener);
++  };
++  const subscribe = useCallback(subscribeTeams, [later]);
 +  const read = () => (studentId && later?.myTeamsGradesState(studentId).grades) || null;
 +  useEffect(() => { if (later && studentId) later.requestMyTeamsGrades(studentId); }, [later, studentId]);
 +  return useSyncExternalStore(subscribe, read, read);

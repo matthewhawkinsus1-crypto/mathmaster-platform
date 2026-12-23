@@ -7,9 +7,9 @@ With the switch on, the student Home downloaded 720.9 KB first; the ceiling is 6
 | | |
 | --- | --- |
 | File | `slice-patches/SV-4-4-first-load.patch` |
-| sha256 | `e2e29aa2154df3fcbbaecd9a27a56132f46e03006a567aa5d6600de9278e729b` |
+| sha256 | `1bff40b81537fc137297459cf367954ffc8ec44d59f6a1fc62a7556cad08da02` |
 | Goes on | tree `ac338dfcdea4`: the places lane's copy `e5d551e61` (without `slice-patches/` and its page) with `FL-1`. Last in the stack |
-| Tree after | `6037d517f0d540f3fd924d6c9177d243d343acd9`. On `main` `e9327740c` the places lane joined the ledger records: tree `800ecdd17540`, no other line changed |
+| Tree after | `9894ddab943b4b1f5929d817a2139196c41b6611`. On `main` `e9327740c` only ledger records need joining |
 | Shared files | `lazyScreens.js`, `useStudentScreenPrefetch.js`, `vite.config.js`. `App.jsx` is not touched |
 
 ## What each cut saves
@@ -67,6 +67,8 @@ My first version of cut 2 made that press 0.4 to 0.6 s slower. The cause was tha
 - Switch off: 783 files, 0 differ from the build without this patch.
 - Switch ledger 0. Lint 0.
 - **Firestore reads:** no new read. Home asks for its Late Pass uses and the TEAMS answer as before. The places lane's check counts them.
+- **The cut before, `e2e29aa2`, did not pass.** On `main` `e9327740c` with every other patch, the places lane's full suite had 1 failure in 22,330: `listenerLifecycleGuard` could not follow how Home hands its TEAMS subscription's release to React. Nothing leaked. The code now returns it plainly; the guard is untouched. This lane had not run that test: its related set was chosen by file name.
+- The timings, the screens walk and all but three of the planted faults were run on `e2e29aa2`, which differs only in those lines. The three about TEAMS and Home's later parts were run again on this cut.
 - Planted faults: 20 of 20 caught. One, the assignment mounted again on each draw, is caught by the test file stopping, not by a named check.
 - Tests that read source lines were changed to follow the new lines, none loosened: `appShellSplit`, `classworkExampleCoverage`, `studentGradeCenterRouting`, `newStudentViewFold`, and the shared reader `helpers/newStudentScreens.mjs`, which now knows one more folded shape and still checks that its off side is today's line.
 - This lane's screens walk on this cut: exit 0. 1,016 related tests, 0 fail. **The full suite and the other walks on this cut: the places lane's, running.**
