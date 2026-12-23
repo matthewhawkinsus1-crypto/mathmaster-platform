@@ -1,0 +1,297 @@
+From 3a96ad6f07a9e7ec8a688700562289cba2798150 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:33:54 +0000
+Subject: [PATCH] The Geometry and Precalculus browser checks run in CI, with
+ their switches on
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/ci.yml                    | 10 +++
+ .github/workflows/new-courses-browser.yml   | 72 +++++++++++++++++++++
+ docs/ci.md                                  | 20 ++++--
+ scripts/lib/ciAreas.mjs                     | 36 +++++++++++
+ tests/browser/diagramLooks.mjs              | 11 +++-
+ tests/platform/newCoursesBrowserCi.test.mjs | 42 ++++++++++++
+ 6 files changed, 184 insertions(+), 7 deletions(-)
+ create mode 100644 .github/workflows/new-courses-browser.yml
+ create mode 100644 tests/platform/newCoursesBrowserCi.test.mjs
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index a343aa8d6..161ca3a4e 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -156,6 +156,15 @@ jobs:
+       queue: max
+     uses: ./.github/workflows/live-challenge-option-b.yml
+ 
++  new-courses-browser:
++    name: New Courses Browser Checks
++    needs: changes
++    if: fromJSON(needs.changes.outputs.areas)['new-courses-browser']
++    concurrency:
++      group: ci-${{ github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.lanes)['new-courses-browser'] || github.run_id }}-new-courses-browser
++      queue: max
++    uses: ./.github/workflows/new-courses-browser.yml
++
+   path-tool-browser-contract:
+     name: Path Tool Browser Contract
+     needs: changes
+@@ -255,6 +264,7 @@ jobs:
+       - answer-acceptance-audit
+       - interactive-capability-certification
+       - live-challenge-option-b
++      - new-courses-browser
+       - path-tool-browser-contract
+       - question-family-cases-browser
+       - student-pass3-emulator-journeys
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+new file mode 100644
+index 000000000..55d00a2c1
+--- /dev/null
++++ b/.github/workflows/new-courses-browser.yml
+@@ -0,0 +1,72 @@
++name: New Courses Browser Checks
++
++# Geometry and Precalculus tools in real Chromium with their switches ON
++# (functions/shared/newCoursesSwitch.mjs ships them off, so no other browser
++# workflow opens them). Two jobs side by side, about six minutes each:
++#
++#   planeFigures        Shapes on the Plane by keyboard alone: place an image or
++#                       a pre-image, name the moves, write the rule; an
++#                       unfinished rule typed or pasted never submits
++#   proofBuilder        a two-column proof by keyboard alone: write it, put it
++#                       in order, name the lines a step uses; the picture stays
++#                       in a window that has room for it
++#   exactAnswers        sin x, ln 40 and the rest typed on a laptop and made on
++#                       the phone's pad, in a lesson, My Math Path, Corrections
++#   newCourseWorksheet  the printed PDF, all three copies: no word cut off
++#   diagramLooks        every geometry diagram in every theme and on paper
++#
++# ci.yml calls this when a pull request changes a file in its area
++# (scripts/lib/ciAreas.mjs), and on every push to main.
++
++on:
++  workflow_call:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  new-courses-tools:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    env:
++      PLAYWRIGHT_MODULE: playwright
++      AUDIT_ORIGIN: http://127.0.0.1:5198
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server, with the switches on
++        run: |
++          npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/new-courses-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5198/tests/browser/planeFigures.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/new-courses-vite.log; exit 1
++      - name: Shapes on the Plane
++        run: node tests/browser/planeFigures.mjs
++      - name: Proof Builder
++        if: ${{ !cancelled() }}
++        run: node tests/browser/proofBuilder.mjs
++      - name: Exact answers
++        if: ${{ !cancelled() }}
++        run: node tests/browser/exactAnswers.mjs
++
++  new-courses-pictures:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 20
++    env:
++      PLAYWRIGHT_MODULE: playwright
++      AUDIT_ORIGIN: http://127.0.0.1:5198
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server, with the switches on
++        run: |
++          npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/new-courses-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5198/tests/browser/diagramLooks.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/new-courses-vite.log; exit 1
++      - name: Printed worksheet
++        run: node tests/browser/newCourseWorksheet.mjs
++      - name: Geometry diagrams in every theme and on paper
++        if: ${{ !cancelled() }}
++        run: node tests/browser/diagramLooks.mjs
+diff --git a/docs/ci.md b/docs/ci.md
+index e28ddb544..cbaaa59fa 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -5,10 +5,11 @@ push to main. It ends in one check, **CI gate**, the only check a pull request
+ must pass. This page says what each kind of run does, how to run everything,
+ and how to clear the queue.
+ 
+-The account runs 20 jobs at a time. A full run is 104 jobs and about 835 minutes
++The account runs 20 jobs at a time. A full run is 106 jobs and about 849 minutes
+ of runner time, so one full run fills every runner for about 40 minutes
+ (main's run of 2026-12-19 was 92 jobs and 819 minutes, before the twelve jobs
+-added that day: "The longest jobs are split" below). That
++added that day, "The longest jobs are split" below, and the two of
++`new-courses-browser.yml`). That
+ is why a pull request does not run everything on every push.
+ 
+ ## What runs when
+@@ -16,10 +17,10 @@ is why a pull request does not run everything on every push.
+ | | What runs | Jobs | Runner minutes |
+ | --- | --- | --- | --- |
+ | **Draft pull request** | The fast tier: every platform test, Firestore rules, the emulator suites, tool tests, audits, both builds and lint. No browser workflow. | 13 | about 59 |
+-| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 104 | 99 to 835 |
++| **Ready pull request** | The fast tier, and every browser workflow whose area the pull request changed. | 20 to 106 | 99 to 849 |
+ | **Lessons or documents only** (draft or ready) | Platform tests, tool tests, audits, builds, lint, one integration suite, and for lessons the "every question renders" browser job. | 8 to 10 | 46 to 51 |
+-| **Pull request labelled `full-ci`** | Everything, as main. | 104 | about 835 |
+-| **Push to main** | Everything, always. Nothing below can change this. | 104 | about 835 |
++| **Pull request labelled `full-ci`** | Everything, as main. | 106 | about 849 |
++| **Push to main** | Everything, always. Nothing below can change this. | 106 | about 849 |
+ | **Nightly** | The nightly workflows, at their own times, as before. They do not go through `ci.yml`. | | |
+ 
+ The first job of every run, **Changed areas**, decides this and prints a table
+@@ -253,6 +254,15 @@ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+ the two jobs this change added by splitting the two longest, plus the twelve
+ added on 2026-12-19 (below).
+ 
++## Geometry and Precalculus
++
++`new-courses-browser.yml` opens the Geometry and Precalculus tools in a real
++browser with their switches on: they ship off, so no other browser job sees
++them. Two jobs, about 7 minutes each, 14 runner minutes. It runs on a ready
++pull request that changes those tools or what their pages are drawn with; of
++main's last 300 changes, 18 would have run it. `QuestionEngine.jsx` is left out
++of its area on purpose (it would have been 44): the push to main runs it.
++
+ ## The longest jobs are split, never trimmed
+ 
+ A run takes as long as its longest job, and the queue is shared, so a job that
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index b58d50c81..d68cb30d5 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -177,6 +177,42 @@ export const CI_AREAS = {
+     'tests/browser/liveChallengeProjectorPrivacyQa.mjs',
+     'tests/browser/emulator/**',
+   ],
++  // Geometry and Precalculus, with their switches on. Their own files, what
++  // their pages are drawn with, and no more: QuestionEngine.jsx and the rest of
++  // src/ change often and are checked by the push to main, which runs this whole.
++  'new-courses-browser': [
++    'functions/shared/newCoursesSwitch.mjs',
++    'functions/shared/toolMath/planeFigures/**',
++    'functions/shared/toolMath/proofBuilder/**',
++    'functions/shared/toolMath/partMarks.mjs',
++    'functions/shared/exactMath/**',
++    'functions/shared/pathPlaneFiguresGrading.mjs',
++    'functions/shared/pathProofBuilderGrading.mjs',
++    'functions/shared/serverGrading/declarations/planeFigures.mjs',
++    'functions/shared/serverGrading/declarations/proofBuilder.mjs',
++    'functions/shared/serverGrading/tools/planeFigures.mjs',
++    'functions/shared/serverGrading/tools/proofBuilder.mjs',
++    'src/tools/planeFigures/**',
++    'src/tools/proofBuilder/**',
++    'src/tools/shared/CoordinatePlane.jsx',
++    'src/tools/shared/ToolRuntimeContext.jsx',
++    'src/tools/shared/ToolShell*',
++    'src/tools/shared/useToolSubmission.js',
++    'src/platform/contract/newCourseIntents.js',
++    'src/platform/figures/**',
++    'src/platform/interaction/exactAnswerKeys.js',
++    'src/platform/resources/assignmentWorksheet*',
++    'src/platform/resources/newCourseWorksheet.js',
++    'src/MathInput.jsx',
++    'tests/browser/newCoursesOn.vite.config.mjs',
++    'tests/browser/planeFigures*',
++    'tests/browser/proofBuilder*',
++    'tests/browser/exactAnswers*',
++    'tests/browser/newCourseWorksheet*',
++    'tests/browser/diagramLooks*',
++    'tests/platform/fixtures/diagrams.mjs',
++    'docs/plans/new-courses/teacher-import/**',
++  ],
+   'path-tool-browser-contract': [
+     'functions/shared/pathToolContracts.mjs',
+     'functions/shared/pathToolIds.mjs',
+diff --git a/tests/browser/diagramLooks.mjs b/tests/browser/diagramLooks.mjs
+index 04242b9c8..7950f26d0 100644
+--- a/tests/browser/diagramLooks.mjs
++++ b/tests/browser/diagramLooks.mjs
+@@ -40,11 +40,18 @@ const measure = () => {
+   let board = svg;
+   while (board.parentElement && rgb(getComputedStyle(board).backgroundColor).a < 1) board = board.parentElement;
+   const behind = rgb(getComputedStyle(board).backgroundColor).c;
++  // See-through paint is judged as it looks: mixed with the board behind it.
++  const seen = (part, paint, own) => {
++    let alpha = paint.a * Number(own);
++    for (let node = part; node !== svg.parentElement; node = node.parentElement) alpha *= Number(getComputedStyle(node).opacity);
++    return paint.c.map((value, index) => value * alpha + behind[index] * (1 - alpha));
++  };
+   const parts = [...svg.querySelectorAll('[data-figure-part]')].map((part) => {
+     const style = getComputedStyle(part);
+     const isText = part.tagName === 'text';
+-    const paint = isText || style.stroke === 'none' ? style.fill : style.stroke;
+-    return { role: part.dataset.figurePart, isText, contrast: ratio(rgb(paint).c, behind), height: isText ? part.getBoundingClientRect().height : null };
++    const filled = isText || style.stroke === 'none';
++    const paint = seen(part, rgb(filled ? style.fill : style.stroke), filled ? style.fillOpacity : style.strokeOpacity);
++    return { role: part.dataset.figurePart, isText, contrast: ratio(paint, behind), height: isText ? part.getBoundingClientRect().height : null };
+   });
+   return {
+     parts, board: behind.join(),
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+new file mode 100644
+index 000000000..2df6ce5d3
+--- /dev/null
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -0,0 +1,42 @@
++/*
++ * THE GEOMETRY AND PRECALCULUS BROWSER CHECKS RUN IN CI
++ *
++ * Their tools ship behind switches that are off, so the only browser that opens
++ * them is one started with tests/browser/newCoursesOn.vite.config.mjs. A driver
++ * that server serves and no workflow runs is a check nobody makes.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { readWorkflow, runsOnPullRequest } from './helpers/ciWorkflows.mjs';
++
++const WORKFLOW = 'new-courses-browser.yml';
++const CONFIG = 'newCoursesOn.vite.config.mjs';
++const drivers = readdirSync('tests/browser')
++  .filter((name) => name.endsWith('.mjs') && name !== CONFIG && readFileSync(`tests/browser/${name}`, 'utf8').includes(CONFIG))
++  .map((name) => `tests/browser/${name}`);
++
++test('every driver that needs the switches on is run once, on a server that turns them on', () => {
++  assert.ok(drivers.length >= 5, drivers.join());
++  const jobs = readWorkflow(WORKFLOW).split(/^ {2}(?=[\w-]+:\n {4}runs-on)/m).slice(1);
++  const ran = jobs.flatMap((job) => [...job.matchAll(/^ +run: node (\S+)$/gm)].map(([, file]) => file));
++  assert.deepEqual([...ran].sort(), [...drivers].sort());
++  jobs.forEach((job) => {
++    const server = job.indexOf(`npx vite --config tests/browser/${CONFIG} `);
++    assert.ok(server > 0 && server < job.indexOf('run: node '), 'the server starts first');
++  });
++});
++
++test('a change to one of the tools runs it; a change elsewhere in the app waits for main', () => {
++  for (const file of [
++    'functions/shared/newCoursesSwitch.mjs',
++    'functions/shared/exactMath/readExact.mjs',
++    'functions/shared/toolMath/planeFigures/planeFigureMath.mjs',
++    'functions/shared/serverGrading/tools/proofBuilder.mjs',
++    'src/tools/planeFigures/PlaneFigures.jsx',
++    'src/tools/proofBuilder/ProofBuilder.jsx',
++    'src/platform/figures/figureSvg.js',
++    'src/platform/resources/newCourseWorksheet.js',
++  ]) assert.ok(runsOnPullRequest(WORKFLOW, file), file);
++  for (const file of ['src/QuestionEngine.jsx', 'src/app/teacher/index.js', 'docs/ci.md']) assert.ok(!runsOnPullRequest(WORKFLOW, file), file);
++});
+
+base-commit: 287457dfddf9ec8dd1def296ba44226c212f185b
+-- 
+2.43.0
+
