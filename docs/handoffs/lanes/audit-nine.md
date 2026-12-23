@@ -87,7 +87,21 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `716113f5d045` (#949 is in), and #958 (`8070abae66d5`) joins the set. These are the trees that count now:**
+**Newest: main `7ce89961f5ce` (#951 is in). These are the trees that count now:**
+
+| Our four first, then #958 | Tree | #958 first | Tree |
+| --- | --- | --- | --- |
+| #901 (`9e624b78bb60`) | `ce4a24d0e017` | #958 (`8070abae66d5`) | `0a818b98b0c5` |
+| the wording pull request | `e4d9041d44ce` | #901 | `10c431d3289a` |
+| #925 | `0b89255fea6d` | the wording pull request | `498dd5144843` |
+| #926 | `74a92766b67d` | #925 | `83afd95612e6` |
+| #958 | `272a602a8726` | #926 | `10b2ebfb8038` |
+
+- Each is the step on `716113f5d045` below carried to the new main; nothing stops, and the diffs are the same. #951 and the five pull requests have no file in common, and `firestore.rules` is unchanged. **The verdicts stand.**
+- #901 onto this main is git's own merge, with no diff needed.
+- **Ran:** ledger exit 0 at each of the ten steps; on `272a602a8726` lint and build exit 0, and 1,513 related tests pass, 0 fail, #951's own among them. No browser walk was repeated: no screen of the set changed.
+
+**Before that, main `716113f5d045` (#949 is in), when #958 (`8070abae66d5`) joined the set:**
 
 | Our four first, then #958 | Tree | #958 first | Tree |
 | --- | --- | --- | --- |
