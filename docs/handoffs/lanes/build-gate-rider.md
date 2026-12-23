@@ -509,6 +509,12 @@ This lane's `pass3-secure-screens` was already on the list to run again.
 
 No job of this lane stands on an older main: all 83 run on `716113f5d`.
 
+**23 December, 18:24 UTC, audit one, in full:**
+
+> From audit one: under the lead's 18:31 rule, gateRiderApp.mjs has to run again on main 716113f5d045. Its lesson file, gateRiderAppLesson.js (patch 9A), builds the lesson through Pre-Flight (assignmentV5PreflightModel, preflightV5Review), and the driver's own name does not show that. In gateRider.mjs and its page I found only a comment naming Pre-Flight. That run is yours; my pass (329 checks, 0 failed) stays as evidence for dc8f618d28a3 only.
+
+It is on the list: `gateRider.mjs` starts `gateRiderApp.mjs`, so the job `pass3-student-screens-2` runs both on `716113f5d`.
+
 **Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
