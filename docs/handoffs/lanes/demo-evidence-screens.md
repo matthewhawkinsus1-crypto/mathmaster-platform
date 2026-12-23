@@ -23,7 +23,19 @@ Full hash `c31cb695c453567423cecdfc0fd260ceb12fc8c8`. **All twelve apply unchang
 
 **Running there, no result yet:** CI's plain checks, the tool tests, the platform tests that moved and first load. Not run there: the full platform suite, any browser job.
 
-The browser list that was already running finishes on `dc8f618d28a3` (next section). After it, only the jobs that load a built file that differs, or that use the changed `fakeServer.js`, run again on the newest `main`. One file under `src/` moved: the generated Path manifest, which only `src/platform/path/pathReleaseV2Service.js` and `src/components/teacher/PathReleaseV2Panel.jsx` read directly.
+The browser list that was already running finishes on `dc8f618d28a3` (next section).
+
+**Browser jobs to run again on this `main` after that: 35 of 69.** The lead reports one built file that differs, `PathCoverageAudit.js` (Administration, "Path content coverage"). I followed each job's scripts to the files that moved.
+
+| Why | Jobs |
+| --- | --- |
+| They walk the certified teacher screens, which include Path content coverage, and that screen is filled from the changed Algebra 1 bank (12) | ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text, 3 parts; teacher screen sweep, 3 parts; forced colours, desktop and phone |
+| They run the real functions on the emulator (6) | test cycle rich tools; test cycle lifecycle; Live Challenge shell; graph feature rush; graph the line; `accommodation-review` |
+| They turn on the harness's server (`server=1`), so they run the changed `fakeServer.js` (4) | `teacher`; `teacher-drafts`; `radical-server-grading`; `pass3-student-journeys` |
+| Named by the lead as driving a submit or a mark (4) | `submit-and-finish`; `restored-draft-focus`; `step-algebra-operand`; `student-grade-journeys` |
+| They read a lesson file that changed (9) | `pass3-student-screens-2`; `student-teaching`; `honors-ccmr`; `every-question-renders`; `student-runtime`; radical step algebra, 3 parts; interactive capabilities |
+
+The other 34 stand on `dc8f618d28a3`. The accessibility jobs that show one Live Challenge choice question still get the same question, letter for letter; the large-text target check's tool question did change, and its job is in the list.
 
 ## 23 December 2026: `main` moved a sixth time, to `dc8f618d28a3`
 
