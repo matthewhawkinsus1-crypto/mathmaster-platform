@@ -319,7 +319,7 @@ The working for the keys is also in the ledger note, `docs/plans/switch-ledger/n
 ### Tests, red on main
 
 - `tests/platform/pathBankKeysSolveTheirQuestion.test.mjs`: 120 draws of each family, issued and graded by the server's own functions, and solved again from the printed text. Exactly one option must be true, and the server must accept that one only. On main's banks: 4 of 4 red. Eight mutations, two for each family: each turns its own test red and no other.
-- `tests/platform/pathRegressionUsesEveryPoint.test.mjs`: **every** version of the four families (each value of each parameter), not a sample. The two-point line is refused and the regression line is right, exact or rounded to the hundredth, and to the tenth for the five-point sets. On main's bank: 4 of 4 red. Twelve mutations, each of the three settings removed from each family: each turns its own test red and no other.
+- `tests/platform/pathRegressionUsesEveryPoint.test.mjs`: **every** version of the four families (each value of each parameter), not a sample. The regression line is right, exact or rounded to the hundredth, and to the tenth for the five-point sets. It marks more strictly: detail with the owner. On main's bank: 4 of 4 red. Twelve mutations, each of the three settings removed from each family: each turns its own test red and no other.
 
 ### How the change reaches students
 
