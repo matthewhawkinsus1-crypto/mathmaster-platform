@@ -38,9 +38,9 @@ same lines, removing the main pass's wait no longer failed a test. It does again
 | --- | --- |
 | Applies on the first patch's tree | yes; tree `f8c12c6f1…` |
 | `browserDriverPageTrail.test.mjs` | 12 of 12 |
-| Planted faults | 8 (each pass's wait, trace and trace start removed in turn), each turned a test red |
+| Planted faults | 9 (each pass's wait, trace and trace start removed in turn), each turned a test red |
 | `everyQuestionRenders.mjs --serve --only T2_L1_Solving_Systems_by_Graphing_Honors` in a real browser | 0 findings; both later passes ran (6 questions each) |
 | `npm run lint` | passed |
-| Whole platform suite and tool tests | run with all three of this lane's test patches together in a full clone; the count is sent to the auditor |
+| Whole platform suite and tool tests | all three of this lane's test patches together, in a full clone (tree `ac7ace8db…`): platform 22,122 tests, 22,120 pass, 2 skipped, 0 fail; tool tests 2,029 of 2,029 |
 
 Not run: the full every-question sample with this patch; CI's browser workflows.

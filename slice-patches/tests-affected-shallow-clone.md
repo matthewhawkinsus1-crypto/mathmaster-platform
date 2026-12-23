@@ -63,4 +63,4 @@ history. If it should run in CI, that is a workflow change for the owner's yes.
 | The same clone after the named command, `git fetch --unshallow origin` (15 s) | 6 of 6 pass, none skipped |
 | Planted faults | 7 (5 in the helper, 2 in the test's use of it), each turned the new test red |
 | `npm run lint` | passed |
-| Whole platform suite and tool tests | run with all three of this lane's test patches together in a full clone; the count is sent to the auditor |
+| Whole platform suite and tool tests | all three of this lane's test patches together, in a full clone (tree `ac7ace8db…`): platform 22,122 tests, 22,120 pass, 2 skipped, 0 fail; tool tests 2,029 of 2,029 |
