@@ -409,7 +409,11 @@ Ledger: the four exit 0 against `20d09d1732c8` and against main. The strip exits
 
 On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on the one before) and `e2137d9b2891`.
 
-**The full suite, the tools tests and the plain checks run on `5327278cb4ca`.**
+**The full suite on `5327278cb4ca`,** nothing else heavy beside it: `tests/platform` 22,490 run, 22,488 pass, 0 fail, 2 skipped, four shards, each exit 0. `tests/tools` 2,031 of 2,031. CI's plain checks: all 21 steps exit 0. **CI's browser jobs are running on the same tree.**
+
+If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
+
+**Main is now `6cfea1a5890e`** (one server file and its tests). The whole order applies unchanged there: after L `715d8ecfe52f`, the four `dd941e705a38`, the strip `ac53e1a10fe1`, then the secure Test patches `4ad3936fc460`, `96fffb9c168e`, `3c37d973cbe8`. Ledger not run again on it.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
@@ -452,7 +456,7 @@ Main is `dc8f618d28a3`. No file these patches touch changed since they were cut.
 
 That tree can be rebuilt from `checking-only/ALL-EIGHT-JOINED.patch` on `dc8f618d28a3` (sha256 `9381f5a9a010c7a7fea2d90c84fe2787e4da4e211edc11f8fa5af93edd5c4007`). **It is for checking only, not for landing:** the patches land one by one, each on its own yes.
 
-**Still to run:** the full suite, the tools tests, the plain checks and CI's browser jobs, on the landing order below, not on main alone.
+The full suite and the rest ran on the landing order below, not on main alone.
 
 Earlier results, each on the main it names:
 

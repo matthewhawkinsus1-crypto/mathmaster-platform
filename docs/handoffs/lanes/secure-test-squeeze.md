@@ -1,7 +1,11 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
-- **Newest (16:45 UTC):** main is `c31cb695c453`; every patch applies, alone and in the lead's landing order. The four sheet patches are also joined as one file, and the full suite runs on that order (README, "In the landing order"). **New: `ASSIGNMENT-SHEET-FORMULAS-FIT`.** With large text the reference sheet cut formulas at its edge, on main and worse with this lane's phone patch held sideways. The three sheet patches now land only with it. `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` is cut again on top, **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). Full suite and CI's browser jobs for both are still to run. The nearest browser jobs on `0d0883f236ff`, without the new patch and with an older strip: 14 of 16 pass, 2 red (`student-runtime-3`, `pass3-student-screens-2`), each a first page that took over 8 seconds while this lane ran other work beside them. Not counted as passes; they run again alone. Results before 14:28 UTC and pictures 01 to 16 were drawn in the wrong font. All of it: the patches' README, "On the newest main" and "Which font".
+- **Newest (17:20 UTC):** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's browser jobs run there now, with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `6cfea1a5890e`; everything applies.
+- **The new patch:** `ASSIGNMENT-SHEET-FORMULAS-FIT`. With large text the reference sheet cut formulas at its edge, on main, and worse with this lane's phone patch held sideways. The three sheet patches land only with it.
+- **For the owner to choose:** [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg).
+- **Two browser jobs were red** on `0d0883f236ff` (`student-runtime-3`, `pass3-student-screens-2`): a first page over 8 seconds, while this lane ran other work from the same packages. Not counted; running again alone.
+- **Fonts:** layout results before 14:28 UTC and pictures 01 to 16 were drawn in the wrong font. Everything else: the patches' README.
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
 ## Deliveries
