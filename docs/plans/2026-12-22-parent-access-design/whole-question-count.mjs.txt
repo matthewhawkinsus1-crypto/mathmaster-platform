@@ -14,6 +14,9 @@
  * Words nobody named fail a question (see FAIL WHAT NOBODY NAMED), so a field added later cannot pass unseen.
  * A short number can match another number on the sheet by chance, so run it with several viewer ids: the totals must agree.
  *
+ * IT DOES NOT SEE WHAT A GRAPH LOSES: words, choices and data only. A graph printed without its end dots, axis names
+ * or line names still counts as shown. A repeat of this count for a parent page must check the graphs as well.
+ *
  * IT MEASURES TODAY'S SHEET, NOT A MENDED ONE. The rules know only the fields the sheet has at main 870b3d781, and
  * some kinds are failed outright (figureMatch, transformationsLab identify, linearTableWorkbench with no table).
  * After a fix that adds a field to the sheet, teach `text` and `judge` to read it, or the count will not move.

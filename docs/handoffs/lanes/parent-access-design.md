@@ -2,11 +2,17 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: CONFIRMED again, with the limits put right
+
+- **Verdict received** on `04c9f062fe17`: **CONFIRMED** (the 10 moved, the wording, the safeguard; the audit's own run gives the same totals and the same list byte for byte), "but for the limits, which now touch the 95% line" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `b5534ea3f`).
+- **Three changes made:** the count does not see what a graph loses (186 of the 754: 19 lose part of the graph, 167 only the place to draw; found on real printed pages by the worksheet lane, counted by the audit); "a floor" is taken out, because the figure is off in both directions; words and tables alone may not reach 95% (53 graphs in doubt, margin 20, 93.1% if all fail), so L4 completes the graphs and its count checks them.
+- **PA17** says "about 44%" and "the graphs must be completed too".
+
 ## 2026-12-23 UTC: the count corrected
 
 - **Verdict received** on `672fd2b43945`: "**CONFIRMED but for the count's one blind spot**: 8 questions called whole are not" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `8d4704391`).
 - **Fixed, and the rule turned round as it advised:** words or numbers not on the sheet, and not named as safe, now fail a question.
-- **Corrected count: 754 whole (44%), 816 with parts missing (47%), 159 that cannot be done (9%).** The audit expected 764 and 806. The stricter rule found 10 more that never say what to find, or do not name the parts to find: 8 function graphs and 2 matrix questions.
+- **Corrected count: 754 whole (44%), 816 with parts missing (47%), 159 that cannot be done (9%).** The audit expected 764 and 806. The stricter rule found 10 more that do not say everything they ask: 8 function graphs and 2 matrix questions.
 - **Margin:** words and tables alone reach 96.2%, 20 questions above the 95% line. PA17 says so.
 - **Checked:** six made-up viewers, same totals; the old blind spot put back is still caught; an invented field fails all 1,729.
 - **The provider account:** its id is kept on the parent record; it is removed only with no other user, no role and no password; the answer about the address is never shown or logged for a district.
