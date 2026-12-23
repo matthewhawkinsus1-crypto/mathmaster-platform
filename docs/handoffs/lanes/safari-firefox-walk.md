@@ -2,6 +2,14 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 18:22 UTC: `main` alone, in CI's fonts, now in two parts
+
+On `dc8f618d28a3` 36 of the 85 browser jobs finished, all passed. By the lead's rule the rest run on `716113f5d045`, which changed the marking of step algebra.
+
+- **Never run yet, 49 jobs:** running now on `716113f5d045`, two at a time.
+- **Finished, and run again after them, 25 jobs,** because they mark a step or open the step solver, a systems workspace, the Representation Bridge or a check of a lesson, or because I could not rule it out: `secured-tool-browser-contract`, `journeys`, `pass3-live-challenge-shell`, `pass3-test-cycle-rich-tools`, `pass3-student-screens`, `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-workshop`, `response-formats`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `substitution-browser`, `work-view-matrix`, `work-view-opener-cover`, `certify/android-landscape`, `certify/android-narrow`, `certify/chromebook`, `certify/iphone-landscape`, `certify/iphone-portrait`, `certify/laptop`, `certify/tablet-landscape`, `certify/tablet-portrait`.
+- **Finished, and stand on `dc8f618d28a3`, 11 jobs:** `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-ratchet`, `browser-large-text/1`, `browser`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`, `pass3-test-cycle-lifecycle`, `pass3-secure-screens`, `student-runtime-4`. The accessibility and large-text ones open question screens, and so load the changed file, but mark nothing. That is my reading of the drivers' names and lists, not a trace of every request.
+
 ## 2026-12-23, 18:19 UTC: `main` is `716113f5d045`
 
 - **Two built files differ from `6cfea1a5890e`'s:** `stepAlgebraEquationVerdict` and `editorPreflightWorker`. Both mains were built with name and time held still, 784 files each, name hashes left out; one main built twice differs in nothing.

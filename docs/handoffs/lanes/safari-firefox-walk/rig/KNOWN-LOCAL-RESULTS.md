@@ -10,7 +10,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 **`c31cb695c453` (16:32 UTC): no result, and there will be none.** Its CI run `51382779513` was cancelled when `main` moved on.
 
-**`dc8f618d28a3` (15:09 UTC): green.** CI run `51364901775`, finished 17:09 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
+**`dc8f618d28a3` (15:09 UTC): green.** CI run `51364901775`, finished 17:09 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. Here, in CI's fonts, two at a time, 36 of the 85 browser jobs ran on it and passed; the other 49 are being run on `716113f5d045`.
 
 **`0d0883f236ff` (13:21 UTC): green.** CI run `51342505601`, finished 15:29 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. Here only `pass3-secure-screens` has run, plain: it passes, 960 steps, none red.
 
