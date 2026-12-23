@@ -162,6 +162,31 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 - **With that lane's `CORRECT-KEEPS-THE-WORK` (`2b894445`):** clean in both orders, the same tree each way, and all 16 laptop checks pass with both on.
 - **A correction:** I first gave the table as in sight at 820 by 1180. That was a separate test page; in the real app it is hidden there.
 
+#### The owner's choice for laptops: today, C, or a third option
+
+![Today, C and the third option at 1366 by 768, after a graph closed on its third miss](polish-row-167/laptop-three-choices.jpg)
+
+**The third option is a design in pictures, not a patch.** The page stops where it stops today. The line it stops at says the verdict first, in the words the page already uses:
+
+- "**Incorrect.** That was your last try (3 in all). The worked solution is below."
+- "**Almost.** That was your last try (3 in all). The worked solution is below." (half credit or more)
+- With one try: "**Incorrect.** That was your only try. The worked solution is below."
+
+| At the four sizes, after a choice, a graph, Work View closing and a table | Verdict word on the screen | "The worked solution is below" on the screen |
+| --- | --- | --- |
+| Today | 7 of 16 | 12 of 16 |
+| C | 16 of 16 | 3 of 16 |
+| Third option | 16 of 16 | 12 of 16 |
+
+- **After Work View closes** the page rests at the top, so the verdict is seen in its usual place and the last-try line is below. The other 12 show it in the line.
+- **After a short question** the word is on the screen twice, except at 1366 by 633.
+- **Reduced clutter keeps it.** The line is in the solution card, not the strip. Checked on a phone, where the line is still drawn with that support; not pictured on a laptop with it.
+- **On a phone it does not replace B:** after a graph the line is off the top at 390 and 360.
+- **If it is chosen,** the patch must say nothing when a question closed with nothing graded, as B2 does, and a screen reader would then hear the verdict word with that line.
+- **Counts:** one run each on the older main. Work View comes to rest at one of two places, so today's count can be 7 or fewer. The C pictures also had B and `CORRECT-KEEPS-THE-WORK` on.
+
+![The third option at all four sizes](polish-row-167/laptop-third-option-all.jpg)
+
 | Check on C | Result |
 | --- | --- |
 | `tests/browser/teacherWorkflow/closedVerdictInSight.mjs`, new, in the real app | 10 of 16 red on main, 16 of 16 pass with C |
@@ -187,6 +212,8 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 **Full platform suite with A and B**, on the eight landing files and my two phone patches (tree `b5b848fc51824644a414c2a28d1b8e0477a071c9`), finished 09:28 UTC, 23 December: **22,270 run, 22,268 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0. The two skipped are the Teams grade tests, as before.
 
 **The same with A and B2** (tree `3eda387a6c415aba2af3b737c2d744a0e998b2fe`), finished 09:59 UTC: **22,269 run, 22,267 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0.
+
+**The same with A, B and C** (tree `129eb9981db4e93880115b5dcd0e2349a6a8c7fc`), finished 10:32 UTC: **22,279 run, 22,277 pass, 0 fail, 2 skipped**, in 24 parts, each exit 0.
 
 **`closedVerdictChip.mjs` in CI:** B's longer check adds a little over a minute. Its job has a 30 minute limit and took 19 to 22 in the last three successful runs (October).
 
