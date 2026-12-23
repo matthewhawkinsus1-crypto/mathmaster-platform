@@ -1,0 +1,255 @@
+From fe3676bad211f0268924f13fc00896c4c2c2c979 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:57:25 +0000
+Subject: [PATCH] A read-only lookup of the two assignment read scope flags
+
+scripts/read-assignment-read-scope.mjs prints, for a project typed twice, the
+two switches of platformFlags/assignmentReadScope as the security rules read
+them (on only for a stored true), and nothing else on the output. It reads one
+record and writes nothing. The repository does not record the live values;
+this is how the owner reads them.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ scripts/lib/assignmentReadScopeLookup.mjs     |  38 ++++++
+ scripts/read-assignment-read-scope.mjs        |  52 +++++++++
+ .../assignmentReadScopeLookup.test.mjs        | 110 ++++++++++++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 4 files changed, 201 insertions(+)
+ create mode 100644 scripts/lib/assignmentReadScopeLookup.mjs
+ create mode 100644 scripts/read-assignment-read-scope.mjs
+ create mode 100644 tests/platform/assignmentReadScopeLookup.test.mjs
+
+diff --git a/scripts/lib/assignmentReadScopeLookup.mjs b/scripts/lib/assignmentReadScopeLookup.mjs
+new file mode 100644
+index 00000000..4df1e857
+--- /dev/null
++++ b/scripts/lib/assignmentReadScopeLookup.mjs
+@@ -0,0 +1,38 @@
++/*
++ * THE TWO ASSIGNMENT READ SCOPE FLAGS, READ (scripts/read-assignment-read-scope.mjs).
++ *
++ * platformFlags/assignmentReadScope holds two switches the security rules read: studentListScoped and
++ * studentGetScoped (functions/shared/assignmentPrivacy.mjs; firestore.rules reads each as on only when the
++ * stored value is exactly true, and as off when the record or the field is absent). This reads that one
++ * record and says what each switch is, as the rules would read it. It writes nothing.
++ *
++ * `db` is the Admin SDK's database, or anything with doc(path).get() -> { exists, data() }.
++ */
++import { ASSIGNMENT_READ_SCOPE_FLAG, STUDENT_GET_SCOPED_FIELD, STUDENT_LIST_SCOPED_FIELD } from '../../functions/shared/assignmentPrivacy.mjs';
++
++export const ASSIGNMENT_READ_SCOPE_PATH = `platformFlags/${ASSIGNMENT_READ_SCOPE_FLAG}`;
++export const READ_SCOPE_FIELDS = Object.freeze([STUDENT_LIST_SCOPED_FIELD, STUDENT_GET_SCOPED_FIELD]);
++
++const kindOf = (value) => (value === null ? 'null' : Array.isArray(value) ? 'a list' : typeof value);
++
++/** One switch as the rules read it: on only for exactly true; otherwise off, with the reason. Never the stored value itself. */
++export const switchAsRead = (record, field) => {
++  if (record === null || record === undefined) return { on: false, why: 'the record is absent' };
++  if (typeof record !== 'object' || Array.isArray(record)) return { on: false, why: 'the record is not a record' };
++  if (!Object.hasOwn(record, field)) return { on: false, why: 'the field is absent' };
++  if (record[field] === true) return { on: true, why: null };
++  if (record[field] === false) return { on: false, why: null };
++  return { on: false, why: `stored as ${kindOf(record[field])}, not true` };
++};
++
++/** The two lines, list first: "<field>: on" or "<field>: off" with the reason in brackets when it is not a plain false. */
++export const readScopeLines = (record) => READ_SCOPE_FIELDS.map((field) => {
++  const { on, why } = switchAsRead(record, field);
++  return `${field}: ${on ? 'on' : 'off'}${why ? ` (${why})` : ''}`;
++});
++
++/** Read the one record and return the two lines. One read; nothing is written. */
++export const lookUpAssignmentReadScope = async (db) => {
++  const snapshot = await db.doc(ASSIGNMENT_READ_SCOPE_PATH).get();
++  return readScopeLines(snapshot.exists ? snapshot.data() : null);
++};
+diff --git a/scripts/read-assignment-read-scope.mjs b/scripts/read-assignment-read-scope.mjs
+new file mode 100644
+index 00000000..83457439
+--- /dev/null
++++ b/scripts/read-assignment-read-scope.mjs
+@@ -0,0 +1,52 @@
++#!/usr/bin/env node
++/*
++ * PRINT the two assignment read scope flags of a project. READS ONLY: one record, nothing written.
++ *
++ *   node scripts/read-assignment-read-scope.mjs --project <project-id> --confirm-project <project-id>
++ *
++ * It prints two lines and nothing else:
++ *
++ *   studentListScoped: on | off
++ *   studentGetScoped: on | off
++ *
++ * each as the security rules read it (on only when the stored value is exactly true). When a switch is off for
++ * a reason other than a stored false, the reason follows in brackets: the record is absent, the field is
++ * absent, or the value stored is not true. The value itself is never printed.
++ *
++ * Where it reads (the live project, or the emulators for a demo- project) is said on the error stream, so the
++ * two lines stay alone on the output. Exit 0 when both were read, 2 when the command was refused, 1 when the
++ * read failed.
++ */
++import './lib/operatorLoadGuard.mjs';
++
++import { decideBackend, openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { lookUpAssignmentReadScope } from './lib/assignmentReadScopeLookup.mjs';
++
++const HELP = 'See the top of scripts/read-assignment-read-scope.mjs. It only reads.';
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++
++try {
++  console.error(decision.notice);
++  const { db } = openDatabase(project);
++  const lines = await lookUpAssignmentReadScope(db);
++  lines.forEach((line) => console.log(line));
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  console.error('Nothing was written. Nothing was printed, so neither flag is known from this run.');
++  process.exit(1);
++}
+diff --git a/tests/platform/assignmentReadScopeLookup.test.mjs b/tests/platform/assignmentReadScopeLookup.test.mjs
+new file mode 100644
+index 00000000..d2257de1
+--- /dev/null
++++ b/tests/platform/assignmentReadScopeLookup.test.mjs
+@@ -0,0 +1,110 @@
++// THE TWO ASSIGNMENT READ SCOPE FLAGS, READ (scripts/read-assignment-read-scope.mjs,
++// scripts/lib/assignmentReadScopeLookup.mjs).
++//
++// Held here, on a made-up database, never a real project:
++//   - each switch is said as the security rules read it: on only for exactly true; off for false, an absent
++//     record, an absent field, or any other stored value, and then the reason is said;
++//   - two lines and nothing else, list first; a stored value that is not a boolean is never printed;
++//   - IT ONLY READS, and reads one record. The database handed to it is a trap: every member but doc() throws,
++//     and the record's every member but get() throws;
++//   - the names are the ones the rules and the callable use (functions/shared/assignmentPrivacy.mjs), and the
++//     rules still read these two fields of this record;
++//   - the command: the project typed twice, or nothing is opened.
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++import { ASSIGNMENT_READ_SCOPE_FLAG, STUDENT_GET_SCOPED_FIELD, STUDENT_LIST_SCOPED_FIELD } from '../../functions/shared/assignmentPrivacy.mjs';
++import {
++  ASSIGNMENT_READ_SCOPE_PATH, READ_SCOPE_FIELDS, lookUpAssignmentReadScope, readScopeLines, switchAsRead,
++} from '../../scripts/lib/assignmentReadScopeLookup.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const TOOL = 'scripts/read-assignment-read-scope.mjs';
++
++test('each switch is read as the rules read it: on only for exactly true', () => {
++  const read = (record, field = STUDENT_LIST_SCOPED_FIELD) => switchAsRead(record, field);
++  assert.deepEqual(read({ studentListScoped: true }), { on: true, why: null });
++  assert.deepEqual(read({ studentListScoped: false }), { on: false, why: null });
++  assert.deepEqual(read(null), { on: false, why: 'the record is absent' });
++  assert.deepEqual(read(undefined), { on: false, why: 'the record is absent' });
++  assert.deepEqual(read({}), { on: false, why: 'the field is absent' });
++  assert.deepEqual(read({ studentGetScoped: true }), { on: false, why: 'the field is absent' }, 'the other switch does not answer for this one');
++  assert.deepEqual(read({ studentGetScoped: true }, STUDENT_GET_SCOPED_FIELD), { on: true, why: null });
++  // Anything stored that is not exactly true is off to the rules, and is said so with its kind, never its value.
++  for (const [stored, kind] of [['true', 'string'], [1, 'number'], [null, 'null'], [{ on: true }, 'object'], [[true], 'a list'], ['SECRET-VALUE', 'string']]) {
++    const found = read({ studentListScoped: stored });
++    assert.deepEqual(found, { on: false, why: `stored as ${kind}, not true` });
++    assert.ok(!JSON.stringify(found).includes('SECRET-VALUE'));
++  }
++  for (const notARecord of ['text', 7, true, [1]]) assert.deepEqual(read(notARecord), { on: false, why: 'the record is not a record' });
++});
++
++test('two lines and nothing else, the list switch first', () => {
++  assert.deepEqual(READ_SCOPE_FIELDS, ['studentListScoped', 'studentGetScoped']);
++  assert.deepEqual(readScopeLines({ studentListScoped: true, studentGetScoped: true }), ['studentListScoped: on', 'studentGetScoped: on']);
++  assert.deepEqual(readScopeLines({ studentListScoped: true, studentGetScoped: false }), ['studentListScoped: on', 'studentGetScoped: off']);
++  assert.deepEqual(readScopeLines({ studentListScoped: true }), ['studentListScoped: on', 'studentGetScoped: off (the field is absent)']);
++  assert.deepEqual(readScopeLines(null), ['studentListScoped: off (the record is absent)', 'studentGetScoped: off (the record is absent)']);
++  assert.deepEqual(readScopeLines({ studentListScoped: 'yes', studentGetScoped: 1, another: 'field' }), ['studentListScoped: off (stored as string, not true)', 'studentGetScoped: off (stored as number, not true)']);
++});
++
++test('it reads one record and writes nothing: every other member of the database, and of the record, is a trap', async () => {
++  const asked = [];
++  const trap = (name, allowed) => new Proxy({}, {
++    get(_target, member) {
++      if (member === 'then') return undefined;
++      if (Object.hasOwn(allowed, member)) return allowed[member];
++      throw new Error(`${name}.${String(member)} was reached: the lookup may only read the one record`);
++    },
++  });
++  const database = (stored) => trap('db', {
++    doc: (where) => {
++      asked.push(where);
++      return trap('record', { get: async () => ({ exists: stored !== undefined, data: () => stored }) });
++    },
++  });
++  assert.deepEqual(await lookUpAssignmentReadScope(database({ studentListScoped: true, studentGetScoped: false })), ['studentListScoped: on', 'studentGetScoped: off']);
++  assert.deepEqual(await lookUpAssignmentReadScope(database(undefined)), ['studentListScoped: off (the record is absent)', 'studentGetScoped: off (the record is absent)']);
++  assert.deepEqual(asked, ['platformFlags/assignmentReadScope', 'platformFlags/assignmentReadScope'], 'one read each time, of that record');
++  // A read that fails is not an answer: it is thrown on, never turned into "off".
++  await assert.rejects(lookUpAssignmentReadScope(trap('db', { doc: () => trap('record', { get: async () => { throw new Error('unavailable'); } }) })), /unavailable/);
++});
++
++test('the names are the rules\' and the callable\'s, and the rules still read these two fields of this record', () => {
++  assert.equal(ASSIGNMENT_READ_SCOPE_PATH, `platformFlags/${ASSIGNMENT_READ_SCOPE_FLAG}`);
++  assert.deepEqual(READ_SCOPE_FIELDS, [STUDENT_LIST_SCOPED_FIELD, STUDENT_GET_SCOPED_FIELD]);
++  const rules = readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
++  for (const field of READ_SCOPE_FIELDS) {
++    assert.ok(rules.includes(`let flag = /databases/$(database)/documents/${ASSIGNMENT_READ_SCOPE_PATH};\n      return exists(flag) && get(flag).data.get('${field}', false) == true;`), `the rules read ${field} as on only for true`);
++  }
++});
++
++test('the command: the project typed twice or nothing is opened; the two lines alone go to the output', () => {
++  const run = (args, env = {}) => spawnSync(process.execPath, [TOOL, ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, FIRESTORE_EMULATOR_HOST: '', FIREBASE_AUTH_EMULATOR_HOST: '', FIREBASE_STORAGE_EMULATOR_HOST: '', STORAGE_EMULATOR_HOST: '', ...env } });
++  for (const args of [[], ['--project', 'some-project'], ['--project', 'some-project', '--confirm-project', 'another-project'], ['--confirm-project', 'some-project'], ['--project', 'some-project', '--confirm-project', 'some-project', '--execute']]) {
++    const ran = run(args);
++    assert.equal(ran.status, 2, args.join(' '));
++    assert.equal(ran.stdout, '', 'nothing on the output');
++    assert.match(ran.stderr, /Nothing was read or written\./);
++  }
++  // A demo- project with no emulator, and a real-looking project with an emulator set: refused before anything opens.
++  const demo = run(['--project', 'demo-read-scope', '--confirm-project', 'demo-read-scope']);
++  assert.equal(demo.status, 2);
++  assert.equal(demo.stdout, '');
++  assert.match(demo.stderr, /Refused: nothing was opened\./);
++  const mixed = run(['--project', 'some-project', '--confirm-project', 'some-project'], { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' });
++  assert.equal(mixed.status, 2);
++  assert.equal(mixed.stdout, '');
++  // The tool's own text: it opens the database alone, prints only the lines, and has no write in it.
++  const source = executableSource(readFileSync(path.join(repoRoot, TOOL), 'utf8'));
++  assert.match(source, /decideBackend\(\{ project, services: \['firestore'\] \}\)/);
++  assert.match(source, /const \{ db \} = openDatabase\(project\);/);
++  assert.deepEqual(source.match(/console\.log\([^)]*\)/g), ['console.log(line)'], 'the output carries the lines and nothing else');
++  const library = executableSource(readFileSync(path.join(repoRoot, 'scripts/lib/assignmentReadScopeLookup.mjs'), 'utf8'));
++  for (const text of [source, library]) assert.doesNotMatch(text, /\.(set|update|delete|create|add|commit|batch|runTransaction)\(/);
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 201729e7..e9f1d56f 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -56,6 +56,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   // recovery-reports/ (git-ignored) in this repository: not run here, so the
+   // test leaves no file behind. It opens no project without --project.
+   'scripts/recovery-v2-upgrade.mjs': 'offline, writes a report: not run',
++  'scripts/read-assignment-read-scope.mjs': 'refuses',
+   'scripts/remove-path-choice-misses-from-mastery.mjs': 'refuses',
+   'scripts/report-assignment-calculator-settings.mjs': 'refuses',
+   'scripts/report-assignment-key-exposure.mjs': 'refuses',
+-- 
+2.43.0
+
