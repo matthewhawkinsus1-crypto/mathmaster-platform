@@ -1,6 +1,18 @@
 # Bringing main into pull request 926
 
-## Newest: main `716113f5d045` (after #949). These trees count now
+## Newest: main `7ce89961f5ce` (after #951). These trees count now
+
+Every diff is unchanged. #951 shares no file with this chain. The lead's order puts #958 last.
+
+| Step | Tree |
+|---|---|
+| #901 (`9e624b78bb60`), no stop | `ce4a24d0e01750b981138f1184aac364bfbe9bf3` |
+| the wording pull request (four patches), no stop | `e4d9041d44cee0be97597b766e6eb8d9d9eeb3a2` |
+| #925, with `on-main-dc8f618d2/925-after-901-and-wording.diff` (`02ab7d522360`) | `0b89255fea6d90be396f1a9c8107f85742af275c` |
+| #926, with `on-main-dc8f618d2/926-after-925-with-roster-fix.diff` (`39c601287589`) | `74a92766b67d2017054c57452a3e8820ce5b85d5` |
+| #958 (`8070abae66d5`), with `with-958/958-last.diff` (`574f59f48f4e`) | `272a602a87265d1b3b1f4d37493ffffbce82befd` |
+
+## Main `716113f5d045` (after #949)
 
 The same chain and **the same two diffs, unchanged**, from `on-main-dc8f618d2/`. #949 shares no file with it. Audit nine built the same four. #958 with this chain, in either order: `with-958/`.
 
