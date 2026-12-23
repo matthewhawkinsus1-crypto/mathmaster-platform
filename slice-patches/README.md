@@ -57,7 +57,7 @@ Each was checked against the server's own function in the emulator, and each has
 | EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `58f4e7929175`; `6a4427d7a415` |
 | All of them together, with the answer record written again | `fb43c14dae55`. The switch ledger is clean |
 
-The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2`, tests/tools, the plain checks, the tests near these patches and the My Math Path suites are queued.
+The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches pass there in CI's fonts, 12 of 12. On `dc8f618d2`, on the last tree in the table, tests/tools (2,031 pass), every plain check, the ledger, the writing check, lint, build, the first-load budget, 110 tests near these patches and the three My Math Path suites all exit 0. The same 12 browser jobs are running again there.
 
 ### HELD: My Math Path practice that will not open
 
