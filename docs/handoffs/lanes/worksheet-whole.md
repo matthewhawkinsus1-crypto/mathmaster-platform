@@ -30,7 +30,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 **The answers already exist.** The platform works them out for the review a student sees after a question closes, for 453 of the 674. The key simply never asked. The draft prints those, and adds the rest.
 
-**The draft** is `worksheet-whole/DRAFT-answer-key.patch.txt`, on top of patch 1. Every built-in question has an answer on the key. Its own 6 tests pass:
+**The draft** is now `slice-patches/WORKSHEET-2-ANSWER-KEY.patch`, on top of patch 1. Every built-in question has an answer on the key. Its own 6 tests pass:
 
 - every answer to a question in parts (965 questions, two viewers) is marked right by the server's own marking;
 - every card sort is marked right by the shared grader, with cards numbered as on the student's screen, which shuffles them;
@@ -117,3 +117,4 @@ Authors often write the right choice first. The screen shuffles choices for that
 | Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved` | same |
 | Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks` | same |
 | Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode` | same |
+| Answer Key and Teacher Copy export, Systems of Linear Inequalities (T2_L5) and its honors version; Teacher Copy also for Graphing Inequalities in Two Variables (T2_L4) and its honors version | No PDF: a message that a question is taller than one printable page | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
