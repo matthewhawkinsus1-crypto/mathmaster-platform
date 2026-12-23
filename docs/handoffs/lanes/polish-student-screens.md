@@ -212,6 +212,13 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## Main moved to `716113f5d045` (18:18 UTC, 23 December)
+
+#949, odd root powers in Step Algebra: six files, none mine. **All 26 apply unchanged, same sha256.** Stacked: tree `f46272cc1fdf`, `npm run ledger:switches` exit 0. Its new test and `switchLedger.test.mjs` on the stack: 22 of 22.
+
+- The browser jobs stay on `6cfea1a5890e`: **13 of the 79 finished, 13 pass, 0 red** (18:17 UTC).
+- **To run again on the newest main when they end,** because the marking of a Step Algebra or radical answer changed: the three `radical-step-algebra` jobs, `radical-workshop`, `radical-server-grading`, `step-algebra-operand`, `student-replays`. A comparison of the built files by another lane may shorten this.
+
 ## The browser jobs run on `6cfea1a5890e` (17:12 UTC, 23 December)
 
 Main moved once more before the switch: #952, six files, `functions/authoringFunctions.js` the only product file. None of them mine.
