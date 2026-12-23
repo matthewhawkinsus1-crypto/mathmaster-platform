@@ -2,6 +2,23 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 23:20 UTC: DEMO-PEOPLE and DEMO-SCRATCHPADS DELIVERED; the full suite is green on all twenty-two
+
+**Tree `de03ce9fd08edc25990314b6c7c5b411fe1b52f9`:** the preview's head `1e4c476c2673` with the twenty (`e3e8488f8e48`), then:
+
+| Patch | sha256 | What it is |
+| --- | --- | --- |
+| `DEMO-PEOPLE` | `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012` | family contacts, attendance, questions, points; its note is at 17:55 UTC below |
+| `DEMO-SCRATCHPADS` | `2c5eeaf9c1cd20e07d3c4abcba9da8c9dea87af9e2a8c74789ea3934d68969f2` | drawn working behind "View Student Work"; its note is at 20:42 UTC below |
+
+- **`npm run test:platform`:** 22,640 tests, 22,638 pass, 0 fail, 2 skipped. The twenty had 22,621; the 19 more are these two patches' own (12 and 7).
+- **`node --test tests/tools/*.test.mjs`:** 2,031 of 2,031.
+- **CI's 18 plain checks:** 17 exit 0, `lint` and `ledger:switches` among them. `audit:theme-colors` exit 1, red on the preview by itself (`GoalEvidencePage.jsx`, `teacherHelp.css`); these patches touch neither.
+- **Server functions:** none. **First load:** nothing under `src/`, `functions/` or `scripts/` is changed, so the built site is the same; not measured by content for these two.
+- **Not run for these two:** CI's browser jobs, except that the 64-screen check and the preview driver passed on their built preview (tree `64a28c178089`). Nothing here ran on `main` `5083a3cd6aac` but the demo tests.
+
+**Running:** the bare preview's `pass3-student-screens-2` inside the shared rig.
+
 ## 23 December 2026, 22:20 UTC: all 31 browser jobs of this lane are in: 30 pass, 1 red on the preview without these patches
 
 On tree `93711aa2e37cc9257fae8a64bf50deb5986fbc6f`, the twenty with `main` `7ce89961f5ce`; the shared rig, CI's fonts, two jobs at a time.
