@@ -24,7 +24,7 @@
 | `REVIEW-ASKS-FIRST` | `870b3d781` | `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba` | `a817c4d8f6f521e493fc434db76615bf3698cba0` |
 | `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
 | `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
-| `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `643fa6abfeb889c4b660f4bda556c4fa49233205bd7c30fc79c8533c233270c1` | `74bd6d5e9af523b4951e98eb4a72e2a5b329dcea` |
+| `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
@@ -46,9 +46,12 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 - **The notice's advice was followed:** one question put back, the box in Review / Edit Setup was there and unticked, and ticking it brought the DOL row back.
 - **Left alone:** a lesson that keeps an exit ticket question, and an older lesson with no exit ticket section, which may time one question on purpose.
 - **Not mended by this:** a lesson already in this state stays so until its setup is saved again. From the lesson alone it cannot be told from an older one that times a question on purpose.
-- **Not tried in the browser or a test:** the save that also changes grade weights or carries a live repair. It writes the same patch by another route.
+- **The other save, with a changed grade weight or a live repair:** the timing goes off there too. The product code did this already; three tests hold it now, and the grade weight one was done in the browser. The teacher is told both things: "Grade weights saved" and "Exit ticket timing is off".
+- **A student in the exit ticket at the moment the teacher saves:** the question goes from the screen and the list, and they are put on the lesson's last question that is left (here Practice 6). Nothing tells them why. That move is main's own and is not changed. On main the banner stays: "The exit ticket is open now. Answer all 1 question before the timer reaches zero", for Practice 1. With the patch the banner and the timer go.
+- **A student in the wrongly timed Practice 1 when the timing goes off** (a lesson left that way before this patch, whose setup is saved again): they stay on the question with the steps they had done, and the banner and timer go. A pop-up that was already open, "Exit ticket (DOL) is open… 14m remains", stays until it is closed.
+- **How the student's page was updated:** the harness's pages do not share a live database, so the record the teacher's save wrote was put into the student's open page by script. In the last case the script turned the timing off itself.
 - **Beside #901 and #923:** the product change applies on both branches as it is.
-- **Tests:** `exitTicketTimingAfterEdit.test.mjs`, 7, running the editor's real Save; six planted faults, each red. The 2,512 tests in files that name this code or the timer pass, and `switchLedger.test.mjs`. First load 0 bytes, no file changed.
+- **Tests:** `exitTicketTimingAfterEdit.test.mjs`, 10, running the editor's real Save; seven planted faults, each red. The 2,512 tests in files that name this code or the timer passed before the last three tests were added, and `switchLedger.test.mjs` after. First load 0 bytes, no file changed.
 
 ## Where `REVIEW-ASKS-FIRST` meets the teacher view lane's `P22-teks`
 
@@ -132,3 +135,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`EXIT-TICKET-TIMING-ENDS`** (left: before, a student's Practice 1 with "Exit ticket open"; right: after, what the teacher is told on Save)
 
 ![](pictures/exit-ticket-timing-ends.jpg)
+
+**`EXIT-TICKET-TIMING-ENDS`, a student who was in the exit ticket, just after the teacher's save** (left: main; right: with the patch)
+
+![](pictures/exit-ticket-student-at-the-save.jpg)

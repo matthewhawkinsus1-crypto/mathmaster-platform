@@ -1,24 +1,25 @@
-From 707f49dc7e5881eee849428d7d3a45f48e873c19 Mon Sep 17 00:00:00 2001
+From 5e88c882885d0a1b0d2fe9d524fe9ff23aced0b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:23:28 +0000
+Date: Wed, 23 Dec 2026 02:38:33 +0000
 Subject: [PATCH 1/2] Taking out a lesson's last exit ticket turns its timing
  off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../notes/exit-ticket-timing-ends.md          |  11 ++
+ .../notes/exit-ticket-timing-ends.md          |  13 ++
  src/app/teacher/workspaceAssignmentActions.js |  22 ++-
- .../exitTicketTimingAfterEdit.test.mjs        | 134 ++++++++++++++++++
- 3 files changed, 166 insertions(+), 1 deletion(-)
+ .../exitTicketTimingAfterEdit.test.mjs        | 167 ++++++++++++++++++
+ .../helpers/recordingWritesFirebase.mjs       |   8 +
+ 4 files changed, 209 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
  create mode 100644 tests/platform/exitTicketTimingAfterEdit.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 new file mode 100644
-index 000000000..c92b753d5
+index 000000000..ebe08a895
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# Taking out a lesson's last exit ticket turns its timing off (lane: polish fixes, assignments and Library)
 +
 +Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
@@ -26,6 +27,8 @@ index 000000000..c92b753d5
 +**What was wrong:** a teacher could take out a lesson's last exit ticket question in the question editor, and its exit ticket timing stayed on. The timer then timed another question: in the 3x3 Systems lesson Practice 1 was locked for students until the last minutes of class, then opened as a ten-minute exit ticket. Nothing told the teacher.
 +
 +**What changes:** the save turns the timing off, and says: "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup."
++
++The same on every save from the editor: also one that changes a grade weight or carries a live repair, which then says both things. A student who is in the exit ticket as the teacher saves is moved to the lesson's last question that is left, as before; the timer band and the "exit ticket is open" banner go.
 +
 +**What does not:** a lesson that keeps an exit ticket question; an older lesson with no exit ticket section, which may time one question on purpose; the timer itself, and grading. A lesson already left this way before this change stays so until its setup is saved again.
 +
@@ -88,10 +91,10 @@ index 74ff8bab7..31330e386 100644
      await fetchAssignments();
 diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 new file mode 100644
-index 000000000..c611796d3
+index 000000000..a22961415
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,167 @@
 +/*
 + * A LESSON WITH NO EXIT TICKET LEFT IS NOT TIMED AS IF IT HAD ONE.
 + *
@@ -149,23 +152,26 @@ index 000000000..c611796d3
 +  dol: { enabled: true, instructionDate: DAY, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 }, ...extra,
 +});
 +const roleOf = (question) => question.activityRole;
-+const save = async (assignment, change) => {
++const save = async (assignment, change, { liveRepairs = [] } = {}) => {
 +  const notices = [];
++  const successes = [];
++  const { id, ...held } = assignment;
++  app.recording.held.set(`assignments/${id}`, structuredClone(held));
 +  const actions = app.actionsModule.createAssignmentActions({
 +    authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
-+    toastSuccess: () => {}, toastError: () => {}, toastWarning: () => {}, toastInfo: (...said) => notices.push(said),
++    toastSuccess: (title) => successes.push(title), toastError: () => {}, toastWarning: () => {}, toastInfo: (...said) => notices.push(said),
 +    setQuestionEditorAssignment: () => {}, questionEditorAssignment: assignment,
 +    user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments: [assignment], allStudents: [], classes: [],
 +  });
 +  const count = app.recording.updated.length;
-+  await actions.saveQuestionEditor({ title: assignment.title, questions: change(getStoredAssignmentQuestions(assignment)) });
++  await actions.saveQuestionEditor({ title: assignment.title, questions: change(getStoredAssignmentQuestions(assignment)), liveRepairs });
 +  const writes = app.recording.updated.slice(count);
 +  assert.equal(writes.length, 1, 'one write');
 +  const { data } = writes[0];
 +  // The lesson as stored after the write: dotted fields change one entry of `dol`.
 +  const after_ = { ...assignment, dol: { ...assignment.dol } };
 +  for (const [key, value] of Object.entries(data)) { if (key.startsWith('dol.')) after_.dol[key.slice(4)] = value; else after_[key] = value; }
-+  return { data, notices, after: after_ };
++  return { data, notices, successes, after: after_ };
 +};
 +const exclude = (pick) => (questions) => { let seen = -1; return questions.map((question) => (roleOf(question) === 'dol' && pick(seen += 1) ? { ...question, teacherExcluded: true } : question)); };
 +const timerSees = (assignment) => getDOLState({ assignment, schedule: { periods: { 'Period 1': { start: '09:00', end: '09:50' } } }, classId: 'c1', classPeriod: 'Period 1', nowValue: new Date(`${DAY}T09:10:00`) });
@@ -226,13 +232,59 @@ index 000000000..c611796d3
 +  assert.deepEqual(saved.notices, []);
 +  assert.deepEqual(timerSees(saved.after).questionIndices, [1]);
 +});
++
++// A save that changes a grade weight, or carries a live repair, writes the lesson inside a transaction with the
++// students' grades: another road to the same store.
++const heavier = (questions) => questions.map((question, index) => (index === 0 ? { ...question, questionWeight: 3 } : question));
++
++test('taken out in the same save as a changed grade weight: the timing goes off there too, and both things are said', async () => {
++  const saved = await save(lesson(), (questions) => heavier(exclude(() => true)(questions)));
++  assert.deepEqual(saved.successes, ['Grade weights saved'], 'it went by the transaction');
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.equal(saved.data['dol.questionIndex'], null);
++  assert.deepEqual(saved.notices, [NOTICE]);
++  assert.equal(timerSees(saved.after).enabled, false);
++});
++
++test('taken out in the same save as a live repair: the same', async () => {
++  const stored = lesson();
++  const repaired = getStoredAssignmentQuestions(stored)[0];
++  const saved = await save(stored, exclude(() => true), { liveRepairs: [{ questionIndex: 0, questionId: repaired.questionId }] });
++  assert.deepEqual(saved.successes, ['Safe live repair saved']);
++  assert.equal(saved.data.liveRepairHistory?.length, 1, 'the repair is on the record');
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.deepEqual(saved.notices, [NOTICE]);
++});
++
++test('a changed grade weight with the exit ticket kept: its timing stays, and only the weights are spoken of', async () => {
++  const saved = await save(lesson(), heavier);
++  assert.deepEqual(saved.successes, ['Grade weights saved']);
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.deepEqual(saved.notices, []);
++});
+diff --git a/tests/platform/helpers/recordingWritesFirebase.mjs b/tests/platform/helpers/recordingWritesFirebase.mjs
+index 5d76d23e8..14d04471f 100644
+--- a/tests/platform/helpers/recordingWritesFirebase.mjs
++++ b/tests/platform/helpers/recordingWritesFirebase.mjs
+@@ -9,3 +9,11 @@ export const updateDoc = async (reference, data) => {
+   updated.push({ path: reference.path, data });
+ };
+ export const deleteField = () => ({ deleteField: true });
++
++// A transaction, for a Save that recalculates grades (exitTicketTimingAfterEdit.test.mjs): it reads what the test
++// put in `held` by path, and its updates are kept with the others.
++export const held = new Map();
++export const runTransaction = async (_db, run) => run({
++  get: async (reference) => ({ id: reference.path.split('/').pop(), exists: () => held.has(reference.path), data: () => held.get(reference.path) }),
++  update: (reference, data) => { updated.push({ path: reference.path, data }); },
++});
 -- 
 2.43.0
 
 
-From d5de8d09f4bc075950c69b67d059c2c3616346e4 Mon Sep 17 00:00:00 2001
+From 35b084b1fcd158999db91e5dbdfaf8da5b2e27bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:23:29 +0000
+Date: Wed, 23 Dec 2026 02:38:34 +0000
 Subject: [PATCH 2/2] Switch ledger: Taking out a lesson's last exit ticket
  turns its timing off
 
