@@ -187,3 +187,32 @@ Nothing went from wrong to right.
 - **Existing expectations changed:** 0.045 and 0.0499 were stated as right for 5^-2 (0.04). They are 12% and 25% off; the tests now use 0.041, and 0.5099 for 2^-1.
 - **Built-in questions:** none of the repository's bridge questions has a value under 0.2.
 - **The same fault elsewhere, not changed here:** the Sequence Explorer marks "0" right for the 8th term of 1, 1/2, 1/4 ... (1/128), run through its grader. By reading only, the polynomial workshop, function investigation, sign and solution analyzer, complex plane, parabola lab, transformations lab and step algebra (0.01), the inverse and composition lab (0.02) and the systems workspace (0.05) also use a fixed gap.
+
+## Row 556 (Q335): a tool's number box takes a fraction
+
+`ROW-556.patch` (`b9c07f97e65c`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `5fc9a3f83fe1`; after rows 533, 534, 546, 549, 554 and 555, `41ceba5c7455`. **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+
+- **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
+- **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.
+- **Data modeling** keeps its boxes and says "Type a decimal. These boxes do not take fractions."
+- **The two exact tools** (Graphing Lines, point meaning) now count 2/3 as right. A typed 0.67 or 0.6667 is still wrong there.
+- **A half-typed number** such as "2/" leaves Submit off, so no try is used.
+- **Phone keypad:** a fraction key and a new "space" key for 1 1/2. All keys fit a 320 px screen.
+- **My Math Path** marks the systems tool in its own code; it was changed too. A blank boundary point there was read as 0 and is now sent back.
+
+**What is stored:** the text as typed ("2/3"). The inequality tool's points and the function builder's numbers are stored as numbers, as before; the builder's draft also keeps the typed text.
+
+**In the made-up school, marked by the server** (each a first try, the other box right):
+
+| Tool | Typed | Shown and stored | Before | Now |
+| --- | --- | --- | --- | --- |
+| Graphing Lines, slope 2/3 | 2/3 | 2/3 | 23, wrong | right |
+| Graphing Lines, slope 2/3 | 0.6667 | 0.6667 | wrong | wrong |
+| Graphing Lines, slope 1 1/2 | 1 1/2 | 1 1/2 | 112, wrong | right |
+| Function investigation, vertex 2/3 | 2/3 | 2/3 | 23, wrong | right |
+| Function investigation, vertex 2/3 | 0.67 | 0.67 | right | right |
+
+- **First load:** no more bytes for sign-in, a student's Home or a teacher's Home.
+- **Existing expectations changed:** the patch's note under `docs/plans/switch-ledger/notes/` and the two test files say which. The main ones: a space alone in Graphing Lines was read as 0 and right for an intercept of 0, and is now blank; "1/2" for a slope of 0.5 was wrong and is now right.
+- **With the bridge patch:** no code clash. Both create `docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json`; keep both sides' entries.
+- **Seen, not changed:** Graphing Lines prints a slope the author wrote as 2/3 as 0.6666666666666666x. Worked solutions still give a rounded decimal beside a fraction.
