@@ -799,7 +799,7 @@ export const LessonPreflightModal = ({
       repairTargetIndex,
       replacement,
     );
-    const candidateModel = buildAssignmentV5PreflightModel(candidate);
+    const candidateModel = buildAssignmentV5PreflightModel(candidate, { modelNamesRequired: newAssignmentRules });
     const afterGroups = groupQuestionPreflightIssues(candidateModel.errors, candidateModel.questions);
     const afterTarget = afterGroups.find((entry) => entry.questionIndex === repairTargetIndex);
     if (afterTarget?.errors?.length) {

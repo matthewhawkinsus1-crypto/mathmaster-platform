@@ -399,7 +399,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
       titleOverride: title.trim() || assignment.title,
       questions: candidateQuestions,
     });
-    const model = buildAssignmentV5PreflightModel(candidateV5);
+    // A live repair keeps the question as it was, so it cannot add a model's name.
+    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired: liveRepair ? [] : [nextQuestion.questionId] });
     if (!model.isValid) {
       throw new Error(`MathMaster rejected the AI replacement:\n${model.errors.join('\n')}`);
     }
