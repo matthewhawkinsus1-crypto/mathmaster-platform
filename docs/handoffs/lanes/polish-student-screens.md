@@ -217,6 +217,7 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 #951, step credit is for progress toward the answer. It changes the step solver, multi-relation algebra, linear intercepts and the server's marking of a step. **None of its files is mine; all 26 apply unchanged, same sha256.** Stacked: tree `cc74c092faba`, `npm run ledger:switches` exit 0.
 
 - **The browser jobs stay on `716113f5d045`: 10 of the 75 finished, 10 pass, 0 red** (19:18 UTC).
+- **How many jobs #951 reaches:** by the lanes lead's search (step algebra, radical, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, ignoring case, in each driver, its helpers and its pages), **72 of the 82**. None found in: `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `accommodation-review`, `teacher`, `teacher-drafts`, `teams-family-emails`, `honors-ccmr`, `submit-and-finish`, `restored-draft-focus`. The search is wide: a shared helper that only names a tool counts. **Asked of the lanes lead:** whether to stop now and run all 82 once on this main.
 - **After them, on the newest main:** the full platform suite, the plain checks, `tests/tools`, `build:firebase`, all 38 emulator suites, and again the browser jobs that open or mark a step, by the lanes lead's 18:31 and 19:20 rules. I name those jobs here when the list ends.
 
 ## Main moved to `716113f5d045` (18:18 UTC, 23 December)
