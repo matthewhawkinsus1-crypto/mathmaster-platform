@@ -2,6 +2,55 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: TEKS & Mastery counts what a student submitted (HELD patch)
+
+**For the owner, in one sentence:** no grade changes; mastery and Item Analysis stop counting a question a student has only started.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/TEKS-COUNTS-SUBMITTED-WORK.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
+| sha256 | `8677ecc9366846964c1b2ed63a652636f7e9f33a337d986e434a807688b24ebe` |
+| Base, tree after | `main` `06dfdc16382ae98600e629f895a98d22be0fb378`, tree `1430e21017f766b0ac0e51c11ba7482c56af48b1` |
+| Files | `src/TexasStandardsDashboard.jsx`; new `src/platform/mastery/teksDashboardStudents.js`; its test, notes and ledger records |
+| Server functions | None |
+
+**`src/masteryEngine.js` is not changed at all.** The screen makes its own copy of the students, as it already does of the lessons, and leaves out questions only started. That one copy feeds the matrix, Item Analysis and the exports.
+
+**Who uses Item Analysis' counting (`buildItemAnalytics`):** `src/TexasStandardsDashboard.jsx:179`, and `buildStandardsExportPayload` in the same engine file, which only `TexasStandardsDashboard.jsx:312` calls. Nothing else in `src/`, `functions/` or `functions-path-admin/`.
+
+### The open point: what else can hold 0 tries
+
+Left out only when **all** are true: the record says "attempted", it holds 0 tries, it carries the mark of a saved step, and no teacher's mark is active on it.
+
+| Work | Where it is kept | With the patch |
+| --- | --- | --- |
+| A teacher's own mark on work never submitted | Beside the record, in `teacherGradeOverridesByAssignment` | Counts, as on `main` |
+| A mark the teacher took back | The same place, not active | Left out |
+| A secure Test's score | Not in the records this screen counts, on `main` or with the patch. It comes through the MathMaster record line | The same |
+| A paper score | I found no place that stores one as a question's record | Nothing to change |
+| An older record: only a word, or no tries stored | The question's record | Counts |
+| A finished question, right or out of tries, with 0 tries stored | The question's record | Counts |
+| "Attempted", 0 tries, no saved step | The question's record | Counts |
+
+**A fault beside this one, not cut:** TEKS & Mastery does not read a teacher's mark at all. A started question marked 100 by the teacher shows the steps' 33% in the matrix, on `main` and with this patch. Read in the code: only the Gradebook's readers apply those marks.
+
+### What ran
+
+| Check | Result |
+| --- | --- |
+| New tests, `teksCountsSubmittedWork` | 8 of 8. On `main`'s screen, 4 are red, the 33%, 67% and 100% case and the Item Analysis case among them |
+| Planted faults | 11, all red. Two got through at first, and a test was added for each |
+| A student's plan and week | Read exactly as on `main`; the test goes red if the shared reader is changed |
+| On the emulator, through the real server functions | One and two steps in: no score, and Item Analysis reads 1 answer, 100%, 1 try. Submitted: 100% |
+| On screen, in the made-up school behind the block | Algebra I Period 1: the three students who read 64.5, 64.5 and 76.8 read 100%. Item Analysis reads 8 and 3 answers and 1 try each ([picture](demo-evidence-screens/21-item-analysis-after.jpg)) |
+| Switch ledger, lint, build, first-load check | Exit 0 each |
+| First load, by content, names held still | 0 bytes more: 135,291, 698,395 and 808,961. No first-load file changed |
+| Full platform suite, alone, four shards | **Still running.** Not ready for the audit until its counts are here |
+
+**One student's level changes** in the made-up class, from Meets to Insufficient: only two submitted questions are left, which is the rule for too little work.
+
+**Where it meets the teacher data lane:** `TEKS-OPENS-ON-CLASS-COURSE` and `TEKS-ROW-4-BOTH` add lines directly under a line this patch changes. Git stops at that one place. Keep both sides: this patch's `itemAnalytics` line, then their lines. The other three TEKS patches apply on top. I re-cut whichever lands second.
+
 ## 23 December 2026: three patches, four claims held
 
 Base: `main` `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. **Each waits for the owner's yes and for the audit.** The Honors patch is apart from the other two. `QUESTION-BENCH-SUBMIT-COUNTS` goes on top of `QUESTION-BENCH-READS-SECTIONS`, and the two should merge together: the first opens the bench, the second makes Submit there true.
@@ -89,7 +138,7 @@ The fifth, answers on the bench recorded as skipped, is now the patch `QUESTION-
 - **The exports** (TEKS CSV, Items and Full JSON) are built from the same figures. Read in the code; I did not compare the files.
 - **It does not reach** the student learning profile's events: the adapter already leaves out work with no tries.
 - **Proposed:** a response is work with at least one submitted try, in both places. **To settle first:** work marked for a student who never submitted, such as a teacher's own mark, may also have 0 tries and should probably still count. Not checked.
-- Held with the other `masteryEngine.js` work.
+- **Now cut**, in the screen's own copy: see the top of this page.
 
 **4. A finished note, for whoever takes it. Weekly Path says "On Track" beside 0 sessions** (`src/platform/profile/studentLearningProfile.js:435`, `src/platform/path/weeklyPathGoal.js:468`)
 
@@ -304,6 +353,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 02:19 UTC, the lanes lead:** the miscounted tries: "yes, cut it your way, as a HELD patch on main 06dfdc16382a: leave the shared reader (masteryEngine.js:173) alone". Settle first what else can hold 0 tries, and test it.
 - **23 December 2026, 02:16 UTC, the lanes lead:** the three patches go to audit two. "On Track": not to be cut here; the note is offered on the lead's board. Open the Submit fix on screen. Say whether the miscounted tries is a fault on `main`.
 - **23 December 2026, 01:29 UTC, the lanes lead:** "YES, cut the Question bench Submit fix" as its own patch on the bench patch. The size of the miscounted tries goes on the page. Deliver when the suite and lint are in.
 - **23 December 2026, 01:14 UTC, the lanes lead:** the shared reader "is NOT to be changed"; the cure is choice B on the teachers' screens. The table of other readers is the deliverable for decision 69 (B).

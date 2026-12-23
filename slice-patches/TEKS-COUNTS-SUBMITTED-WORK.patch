@@ -1,0 +1,299 @@
+From 08c5633c79040ac05cc2f9371a5668dedeb00507 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:21:41 +0000
+Subject: [PATCH 1/2] TEKS & Mastery counts what a student submitted, not what
+ they have only started
+
+No grade changes; mastery and Item Analysis stop counting a question a student has only started.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/teks-counts-submitted-work.md       |  13 ++
+ src/TexasStandardsDashboard.jsx               |   9 +-
+ src/platform/mastery/teksDashboardStudents.js |  33 +++++
+ .../platform/teksCountsSubmittedWork.test.mjs | 140 ++++++++++++++++++
+ 4 files changed, 192 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+ create mode 100644 src/platform/mastery/teksDashboardStudents.js
+ create mode 100644 tests/platform/teksCountsSubmittedWork.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md b/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+new file mode 100644
+index 000000000..51b70d923
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+@@ -0,0 +1,13 @@
++# TEKS & Mastery counts what a student submitted, not what they have only started (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** no grade changes; mastery and Item Analysis stop counting a question a student has only started.
++
++**What was wrong:** a step-by-step question saves each step before Submit, with 0 tries. The screen counted it as an answer, so a student one right step in read 33% on the standard, and Item Analysis read a miss and less than one try.
++
++**What changes:** on TEKS & Mastery only, the Student Matrix, Item Analysis and the exports leave such a question out until it is submitted.
++
++**What does not:** `src/masteryEngine.js`, which also feeds a student's own plan and week; every grade; every stored record. Submitted work, finished work, older records without steps, and work a teacher has marked all count as before.
++
++Held by `tests/platform/teksCountsSubmittedWork.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..f4a845a36 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -15,6 +15,7 @@ import {
+   buildItemAnalytics,
+   buildStandardsExportPayload,
+ } from './masteryEngine.js';
++import { teksDashboardStudents } from './platform/mastery/teksDashboardStudents.js';
+ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+ import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+ import {
+@@ -174,9 +175,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   );
+   // This screen's own copy, with a v5 lesson's questions read from its sections (decision 69).
+   const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
+-  const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  // And its own copy of the students, without questions only started.
++  const masteryStudents = useMemo(() => teksDashboardStudents(students), [students]);
++  const profiles = useMemo(() => buildClassMasteryProfiles({ students: masteryStudents, assignments: masteryAssignments }), [masteryStudents, masteryAssignments]);
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+-  const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  const itemAnalytics = useMemo(() => buildItemAnalytics({ students: masteryStudents, assignments: masteryAssignments }), [masteryStudents, masteryAssignments]);
+   const courseItemAnalytics = useMemo(
+     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
+     [itemAnalytics, selectedCourseId],
+@@ -309,7 +312,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+   const exportFull = () => {
+     const payload = {
+-      ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
++      ...buildStandardsExportPayload({ students: masteryStudents, assignments: masteryAssignments }),
+       // Its own section, never merged into the assignment evidence above (F4).
+       mathMasterRecord: {
+         label: SERVER_RECORD_LABEL,
+diff --git a/src/platform/mastery/teksDashboardStudents.js b/src/platform/mastery/teksDashboardStudents.js
+new file mode 100644
+index 000000000..fc3bc63b9
+--- /dev/null
++++ b/src/platform/mastery/teksDashboardStudents.js
+@@ -0,0 +1,33 @@
++/*
++ * THE TEKS & MASTERY SCREEN'S OWN COPY OF THE STUDENTS: WORK ONLY STARTED IS NOT AN ANSWER.
++ *
++ * A step-by-step question saves each step before Submit, as "attempted" with 0 tries and the steps' credit so far.
++ * masteryEngine.js counts that record, so a student one right step in read 33% on the standard, and Item Analysis
++ * counted a miss and averaged less than one try. This leaves such a record out of what the screen counts.
++ *
++ * Only the screen's copy: the engine also feeds a student's own plan and week, which are as they were.
++ *
++ * Everything else counts as before: submitted work, a finished question whatever tries it holds, an older record that
++ * says "attempted" without steps, and work a teacher has marked (the mark is stored beside the record, not in it).
++ */
++import { normalizeQuestionRecord } from '../../attemptPolicy.js';
++
++const onlyStarted = (stored, teacherMark) => {
++  if (!stored || typeof stored !== 'object' || teacherMark?.active === true) return false;
++  const record = normalizeQuestionRecord(stored);
++  // A step leaves its own marks, one of which stays on a summary stored apart from its detail (gradeEntryStorage.mjs).
++  const hasSteps = record.stepGrades.length > 0 || record.stepCreditVersion > 0;
++  return record.status === 'attempted' && record.totalAttempts <= 0 && record.attemptCount <= 0 && hasSteps;
++};
++
++export const teksDashboardStudents = (students) => (Array.isArray(students) ? students : []).map((student) => {
++  const marks = student?.teacherGradeOverridesByAssignment || {};
++  let changed = false;
++  const gradesByAssignment = Object.fromEntries(Object.entries(student?.gradesByAssignment || {}).map(([assignmentId, tracker]) => {
++    const started = Object.keys(tracker || {}).filter((index) => onlyStarted(tracker[index], marks[assignmentId]?.[index]));
++    if (!started.length) return [assignmentId, tracker];
++    changed = true;
++    return [assignmentId, Object.fromEntries(Object.entries(tracker).filter(([index]) => !started.includes(index)))];
++  }));
++  return changed ? { ...student, gradesByAssignment } : student;
++});
+diff --git a/tests/platform/teksCountsSubmittedWork.test.mjs b/tests/platform/teksCountsSubmittedWork.test.mjs
+new file mode 100644
+index 000000000..74d8fd03e
+--- /dev/null
++++ b/tests/platform/teksCountsSubmittedWork.test.mjs
+@@ -0,0 +1,140 @@
++// TEKS & MASTERY COUNTS WHAT A STUDENT SUBMITTED, NOT WHAT THEY HAVE ONLY STARTED.
++//
++// A step-by-step question saves each step before Submit: "attempted", 0 tries, the steps' credit so far. The screen
++// counted it, so a student one right step in, with no mistake made, read 33% on the standard, and Item Analysis said
++// half the class had missed the question in 0.5 tries.
++//
++// The records here are made by the policy that makes the stored ones (attemptPolicy.mjs), whole and as split for storage.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { recordQuestionAttempt, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
++import { splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
++import { teksDashboardStudents } from '../../src/platform/mastery/teksDashboardStudents.js';
++import { buildMasteryBySkillForStudent } from '../../src/platform/path/masteryAdapter.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Dashboard;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const step = (record, number) => recordQuestionStep({
++  record, occurredAt: NOW, maximumAttempts: 3,
++  stepGrade: { earned: 1, possible: 1, productive: true, accepted: true, expectedTotalPoints: 3, equationBefore: `step ${number - 1}`, equationAfter: `step ${number}` },
++}).record;
++const oneStep = step(null, 1);
++const twoSteps = step(oneStep, 2);
++const submitted = recordQuestionAttempt({ record: twoSteps, isCorrect: true, occurredAt: NOW }).record;
++const missed = recordQuestionAttempt({ record: oneStep, isCorrect: false, occurredAt: NOW }).record;
++
++const question = { questionId: 'q1', type: 'stepAlgebra', prompt: 'Solve 3x + 6 = 21.', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] };
++const lesson = { id: 'lesson', title: 'Two-Step Equations', schemaVersion: 5, assignedClassPeriods: ['Period 1'], sections: [{ id: 'cw', role: 'classwork', questions: [question] }] };
++const student = (id, record, extra = {}) => ({ id, firstName: 'Made', lastName: id, classId: 'c1', classPeriod: 'Period 1', gradesByAssignment: { lesson: { 0: record } }, ...extra });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) { if (match(node)) found.push(node); all(node.props?.children, match, found); }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const table = (screen, label) => {
++  const [heads, ...rows] = all(findElement(screen.output, (node) => node.props['aria-label'] === label), (node) => node.type === 'tr');
++  const names = all(heads, (node) => node.type === 'th').map(words);
++  return rows.map((row) => Object.fromEntries(all(row, (node) => node.type === 'td').map((cell, index) => [names[index], words(cell)])));
++};
++const open = (...records) => {
++  const allStudents = records.map((record, index) => (record?.gradesByAssignment ? record : student(`s${index}`, record)));
++  const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents });
++  const scores = table(screen, 'Student mastery matrix').map((row) => (row['A.5A'] ? row['A.5A'].match(/^\d+%/)?.[0] ?? '—' : null));
++  findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Item Analysis').props.onClick();
++  const [item] = table(screen, 'Question item analysis');
++  return { scores, item: [item.Responses, item.Eventual, item['Avg attempts']] };
++};
++
++test('the stored shapes are the ones this is about', () => {
++  assert.deepEqual([oneStep, twoSteps, submitted].map((r) => [r.status, r.totalAttempts, r.bestPartialCredit]), [['attempted', 0, 33], ['attempted', 0, 67], ['correct', 1, 100]]);
++});
++
++test('a student one or two right steps in has no score yet, and 100% once it is submitted right', () => {
++  assert.deepEqual(open(submitted, oneStep), { scores: ['100%', '—'], item: ['1', '100%', '1'] });
++  assert.deepEqual(open(submitted, twoSteps), { scores: ['100%', '—'], item: ['1', '100%', '1'] });
++  assert.deepEqual(open(submitted, submitted), { scores: ['100%', '100%'], item: ['2', '100%', '1'] });
++});
++
++test('the same from a summary stored apart from its detail, also when the steps have earned nothing', () => {
++  const summary = (record) => splitQuestionRecord(record).summary;
++  const wrongStep = recordQuestionStep({ record: null, occurredAt: NOW, stepGrade: { earned: 0, possible: 1, productive: false, accepted: false, expectedTotalPoints: 3 } }).record;
++  assert.deepEqual(open(submitted, summary(oneStep)).scores, ['100%', '—']);
++  assert.deepEqual(open(submitted, summary(wrongStep)).scores, ['100%', '—']);
++  // Before steps left a version on the record, the steps themselves are the sign.
++  const { stepCreditVersion: _version, ...earlier } = oneStep;
++  assert.deepEqual(open(submitted, earlier).scores, ['100%', '—']);
++});
++
++test('the full export leaves it out too', async () => {
++  let saved = null;
++  const { createObjectURL, revokeObjectURL } = URL;
++  Object.assign(URL, { createObjectURL: (blob) => { saved = blob; return 'blob:made-up'; }, revokeObjectURL: () => {} });
++  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
++  try {
++    const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents: [student('s0', submitted), student('s1', oneStep)] });
++    findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Full JSON').props.onClick();
++  } finally {
++    Object.assign(URL, { createObjectURL, revokeObjectURL });
++    delete globalThis.document;
++  }
++  const file = JSON.parse(await saved.text());
++  assert.deepEqual(file.students.map((entry) => [entry.studentId, entry.evidence.length]), [['s0', 1], ['s1', 0]]);
++  assert.equal(file.itemAnalytics[0].responseCount, 1);
++});
++
++test('submitted work still counts, right or wrong, with its steps', () => {
++  assert.deepEqual(open(submitted, missed), { scores: ['100%', '33%'], item: ['2', '50%', '1'] });
++});
++
++test('work a teacher has marked still counts, though the student never submitted it', () => {
++  const marked = (active) => student('s1', oneStep, { teacherGradeOverridesByAssignment: { lesson: { 0: { active, score: 100, totalAttempts: 0, variantIndex: 0 } } } });
++  assert.deepEqual(open(submitted, marked(true)).item[0], '2');
++  assert.deepEqual(open(submitted, marked(false)).item[0], '1', 'a mark taken back is no mark');
++});
++
++test('finished work and older records with 0 tries still count', () => {
++  const kept = [
++    'correct', 'incorrect', 'attempted', // the oldest records are a word
++    { status: 'correct', attemptCount: 0, totalAttempts: 0 },
++    { status: 'expired', attemptCount: 0, totalAttempts: 0, partialCredit: 40, stepCreditVersion: 2 },
++    { status: 'attempted', partialCredit: 50 }, // no tries stored
++    { status: 'attempted', attemptCount: 0, totalAttempts: 0, partialCredit: 50 }, // no steps: not work only started
++  ];
++  kept.forEach((record) => {
++    const given = [student('s', record)];
++    assert.equal(teksDashboardStudents(given)[0], given[0], JSON.stringify(record));
++  });
++});
++
++test('the student\'s own plan and week are read as on main: from the stored record, started work included', () => {
++  // An older lesson's flat list, which the plan does read.
++  const older = { id: 'lesson', title: 'Older lesson', assignedClassPeriods: ['Period 1'], questions: [question] };
++  const given = student('s', oneStep);
++  const before = JSON.stringify(given);
++  const read = () => {
++    const options = buildStudentPathOptions({ student: given, assignments: [older], courseId: 'algebra1', nowValue: NOW });
++    return JSON.stringify(buildWeeklyPathPlan({ options, courseId: 'algebra1', now: NOW }));
++  };
++  const skills = buildMasteryBySkillForStudent({ student: given, assignments: [older] });
++  assert.equal(Math.round(Object.entries(skills).find(([id]) => id.endsWith('A.5A'))[1].mastery * 100), 33, 'the shared reader still counts it');
++  const plan = read();
++  const [copy] = teksDashboardStudents([given]);
++  assert.notEqual(copy, given);
++  assert.deepEqual(copy.gradesByAssignment.lesson, {});
++  assert.equal(JSON.stringify(given), before, 'the record the rest of the app reads is untouched');
++  assert.equal(read(), plan);
++});
+-- 
+2.43.0
+
+
+From 0b0cffb97a9e638f4792a8db8ecd7ba8c875426f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:21:42 +0000
+Subject: [PATCH 2/2] Ledger: TEKS & Mastery counts what a student submitted
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json      | 6 ++++++
+ .../src/platform/mastery/teksDashboardStudents.js.json      | 3 +++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..b1ec46236
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0065f40c89c906bf","at":"+315","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"2e5a2cf0f706d31b","at":"+178,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"32aeb2248017258f","at":"+18","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"f87746bd540fb405","at":"+182","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+new file mode 100644
+index 000000000..e18901c68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2d99accb5585a26d","at":"+1,33 (added)","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"}
++]
+-- 
+2.43.0
+
