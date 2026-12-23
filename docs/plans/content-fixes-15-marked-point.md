@@ -2,6 +2,8 @@
 
 **What reaches students, and when:** at the next site and functions deploy, in assignments already published too, a student can no longer use the point the question marked as "a point of your own". That deploy is the owner's yes.
 
+**For the release note:** a page left open from before the deploy does not show the new sentence, but the server marks by the new rule.
+
 - **Patch:** `slice-patches/CONTENT-FIXES-15-MARKED-POINT.patch`, on top of `CONTENT-FIXES-14-TOOL-TESTS.patch`.
 - **Found by:** audit ten, on 6-OWN-POINT. The integrator asked for the fix.
 

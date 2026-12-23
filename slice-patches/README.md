@@ -34,8 +34,8 @@ Each patch's ledger is exact on its own base. Put several in one pull request an
 | `CONTENT-FIXES-11-HINTS-SAT-5.patch` | `CONTENT-FIXES-11-HINTS-SAT-4` (`84bbf02ce`) | `a9d5fd1ef` | `698360528` | `551ab87b8dbf9d1d715391b23ec330737f9645e725704d2c6d2962051cdcb1c7` | gated | `docs/plans/content-fixes-10-hints-exams.md` |
 | `CONTENT-FIXES-12-NUMBERS.patch` | `CONTENT-FIXES-11-HINTS-SAT-5` (`a9d5fd1ef`) | `5f31f694e` | `d798d9718` | `805410aeafb7861f68bf7b9e3033459daf4aa5fa44cc0077c9d8a2c2b9ebd195` | gated | `docs/plans/content-fixes-12-numbers.md` |
 | `CONTENT-FIXES-13-EMPTY-BOXES.patch` | `CONTENT-FIXES-12-NUMBERS` (`5f31f694e`) | `3d705352a` | `426fd3b94` | `5f488a4d487262f088c46cef7f4fc185eefe77f7cd92d01f2904212a08aecc86` | gated | `docs/plans/content-fixes-13-empty-boxes.md` |
-| `CONTENT-FIXES-14-TOOL-TESTS.patch` | `CONTENT-FIXES-13-EMPTY-BOXES` (`3d705352a`) | `145d09011` | `dbbc2e6c4` | `5fd4ec307badf068dc962f5cabae1bcf9886e6e8492e0d18ddf27c5a644bb21f` | tests only; its full run comes with the next one | `docs/plans/content-fixes-14-tool-tests.md` |
-| `CONTENT-FIXES-15-MARKED-POINT.patch` | `CONTENT-FIXES-14-TOOL-TESTS` (`145d09011`) | `af458f042` | `5ad87d239` | `b17f68882a362cf9d5b9ae178e5f3b7ab14d3bbfafeda53cfcf361925213237d` | not yet gated; with audit ten | `docs/plans/content-fixes-15-marked-point.md` |
+| `CONTENT-FIXES-14-TOOL-TESTS.patch` | `CONTENT-FIXES-13-EMPTY-BOXES` (`3d705352a`) | `145d09011` | `dbbc2e6c4` | `5fd4ec307badf068dc962f5cabae1bcf9886e6e8492e0d18ddf27c5a644bb21f` | tests only; passed by audit ten; its full run is going | `docs/plans/content-fixes-14-tool-tests.md` |
+| `CONTENT-FIXES-15-MARKED-POINT.patch` | `CONTENT-FIXES-14-TOOL-TESTS` (`145d09011`) | `af458f042` | `5ad87d239` | `b17f68882a362cf9d5b9ae178e5f3b7ab14d3bbfafeda53cfcf361925213237d` | passed by audit ten; its full run is going | `docs/plans/content-fixes-15-marked-point.md` |
 | `HINTS-GRADES-6-TO-8-1.patch` | `CONTENT-FIXES-8-ROW-ORDER` (`0fee722e9`) | `6d4040013` | `f18f6d013` | `00d4858859aeacb2fd40366d7f3939cb0f5d000c45942b31799099c2401d2a4f` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-2.patch` | `HINTS-GRADES-6-TO-8-1` (`6d4040013`) | `1db7e906b` | `cdf6d680a` | `08c66bc240262c3afb2c2fd1c3af642f289121c76c162894a3d8371f7f370723` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-3.patch` | `HINTS-GRADES-6-TO-8-2` (`1db7e906b`) | `3348516f5` | `c8f2a9a76` | `bf83e5865e2a5a68104d3dfc95875d22402b30a7c7b327dd4fa27fa49bcc0de5` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
@@ -54,7 +54,10 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 | `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `35ce08c67` | `f29bee80b` | `c35b4dc3fc754b4cc5b8174c0ec320ba070c748398137427c4fe1d71a3d9d14e` |
 | `PR-4-TAGS.patch` | 5-TAGS | `8d4be6ae1` | `8d98028d3` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |
 | `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `3d62f73c1` | `fed4b9bc8` | `1e36559679edbf9010ee0f095e4fb8200443a09bec0992a873f46fac019ba269` |
+| `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `18a0c6074` | `ddb3deb66` | `b3d0519903749b3c07f6741b55ae13100039c8ad4130e5833e9e5dca40ad9dfc` |
 
 **Gates, PR-1 to PR-4.** One full run on the tree of PR-4, which holds all four: 22,348 tests, 22,346 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, and first load is within the baseline. The ledger exits 0 for each file on the one before it. The four also apply on `main` `44403d0d1` with #931.
 
-**Gates, PR-5.** 1,803 bank tests pass, 0 fail, and the ledger exits 0. Its own full run is going. The same content passed a full run in the first list above.
+**Gates, PR-5.** One full run on its own tree: 22,440 tests, 22,438 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, first load is within the baseline, and the ledger exits 0.
+
+**Gates, PR-6.** Lint and the ledger exit 0. Its own full run is to come. Every file is the same as in the audited stack, apart from what the hint patches 9 to 13 and #931 change.
