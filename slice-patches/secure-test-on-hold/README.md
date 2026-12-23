@@ -6,8 +6,8 @@ and the hold also stops a Test day already set and the Retest (Q274). No switch,
 | | |
 | --- | --- |
 | Base | main `e9327740ce0d` |
-| Tree after it | `c9952ab2d91d`; with TEST-SERVER-MARKED-ONLY `590ec73f153e` (the two apply cleanly) |
-| sha256 | `d61a97231f16887a4d7f5b8b1c72d1ad0c2e50547e1baa0bd1c8f61c9f766987` |
+| Tree after it | `b972ee5b6234`; with TEST-SERVER-MARKED-ONLY `60ee9c810ce3` (the two apply cleanly) |
+| sha256 | `cb92e691ea4c2c17290d0324d50372eee10ac947ac632bc46d8709e447d49650` |
 | Switch ledger | box (a), the owner's decision |
 | Deploy | **Functions.** The hold is not live until they are deployed |
 
@@ -44,7 +44,7 @@ in the patch and no question is copied. The hold ends by itself when every versi
 - **When the hold ends, a Test day that passed in the meantime counts as missed.** Those students go to the Retest, with its cap on the grade. To give them the Test itself, the teacher sets a new day, before they start the Retest.
 - The closing time for Corrections and the Retest is not moved by the hold. If it passes, the teacher sets a new one.
 - A Retest made before the hold still blocks the review of the first Test, as today, until that Retest is done.
-- Corrections go on, and they can draw on the same question families. The owner was asked about the Test day and the Retest only.
+- **For the owner: a held question can still reach a student through Corrections.** They draw on the same question families. That includes a student who never began: if a teacher submits the Test for them and releases it, Corrections open. The owner was asked about the Test day and the Retest only.
 - The student's home page can still say a Test or Retest is ready. The card and the start both say it is on hold.
 - One changed number is new enough: a question whose words have one new number and the same answers is no longer held.
 - A teacher who edits an assignment that holds this Test, even its due date, is stopped until the questions have new numbers.
@@ -54,7 +54,7 @@ in the patch and no question is copied. The hold ends by itself when every versi
 **Checks**
 
 - Its own tests: 7 of the rule, and 6 on the emulator that drive the real functions for each stored question file.
-- 45 of 45 planted faults red.
+- 48 of 48 planted faults red.
 - Two emulator tests gave a held Test and started it; they now do so the way it was before the hold. One platform test said the Test passes its check; it now says the hold is the only thing against it.
 - First load: 0 bytes. No browser file changes. Ledger 0, lint 0.
 - Audit ten found that a student added after the window closed was given the Retest at once. Refused since, with a test.

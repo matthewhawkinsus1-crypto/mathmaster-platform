@@ -25,7 +25,7 @@ index 0000000000000000000000000000000000000000..fdb297da14bb2c009e1a32199f399461
 +{"key":"6a3c5b6271b63c1c","at":"+1,59 (added)","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index d42556b45cf1b7380d69cf79b2c79332decd859e..ac5d5f88e3f65a3fc76ea4dac28474bddf314d59 100644
+index d42556b45cf1b7380d69cf79b2c79332decd859e..051697091a2a31f9fde91e2461d2600bab2bf6f0 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 @@ -1,5 +1,18 @@
@@ -34,7 +34,7 @@ index d42556b45cf1b7380d69cf79b2c79332decd859e..ac5d5f88e3f65a3fc76ea4dac28474bd
 +{"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
-+{"key":"48a78ebee43fe367","at":"+2629,13","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"4dc05c0e85697811","at":"+2629,12","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
 -{"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"}
 +{"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
@@ -206,7 +206,7 @@ index 0000000000000000000000000000000000000000..fda6a7fba944993d480299c524c76dc6
 +/** The card of a student who cannot start: the stage they have earned, with the hold in place of its button and its times. */
 +export const cardOnHold = (state) => ({ ...state, canEnter: false, actionLabel: 'On hold', detail: TEST_ON_HOLD_STUDENT });
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9bf35cbfb5 100644
+index 24ff1802c713dc8bbc588d42cad42175a81fabc6..51e3097cd63255f05b773395e12e8c9dd6244d7d 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
 @@ -45,6 +45,8 @@ const {
@@ -241,7 +241,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    const studentSnapshot = await db.collection("grades").doc(studentId).get();
    const districtStamp = await districtStampFor();
    const outcome = await mutateTestCycleRecord(db, {
-@@ -2635,6 +2646,19 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+@@ -2635,6 +2646,18 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
        state = resolveCard();
      }
    }
@@ -251,17 +251,16 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
 +    if (await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)))) {
 +      state = cardOnHold(state);
 +    } else if (!preview && !state.missedTest && !state.windowClosed && state.stage === shared.stages.TEST_CYCLE_STAGE.RETEST_READY) {
-+      const made = await ensureRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, teacherUid: null });
-+      if (made) {
-+        record = await readTestCycleRecord(db, assignmentId, studentId, shared);
-+        state = resolveCard();
-+      }
++      await ensureRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, teacherUid: null });
++      // Read either way: another call may have made it first.
++      record = await readTestCycleRecord(db, assignmentId, studentId, shared);
++      state = resolveCard();
 +    }
 +  }
  
    let corrections = null;
    const inCorrections = !preview && state.stage === shared.stages.TEST_CYCLE_STAGE.CORRECTIONS && availability.open;
-@@ -3207,6 +3231,8 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
+@@ -3207,6 +3230,8 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
    if (!generated) return null;
  
    const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(generated.blueprint));
@@ -270,7 +269,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    const plan = shared.issuance.buildSecureIssuancePlan({
      blueprint: generated.blueprint,
      families,
-@@ -3298,6 +3324,8 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+@@ -3298,6 +3323,8 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
      assignment, assignmentId, studentId: request.data?.studentId,
    });
    const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
@@ -279,7 +278,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    const families = action === "resetSecureSession" && resetStage === "test"
      ? await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint))
      : [];
-@@ -4961,7 +4989,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -4961,7 +4988,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
    const db = getFirestore();
    const assignmentSnapshot = await assignmentForTeacherCall(request, db);
    const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -288,7 +287,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    if (assignment.archived === true) {
      throw new HttpsError("failed-precondition", "This assessment is archived. Restore it before adding classes or students.");
    }
-@@ -5048,6 +5076,8 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -5048,6 +5075,8 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
    // --- write: the classes in one update, then each student's own record ----
    // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
@@ -297,7 +296,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    if (classesToAdd.length) {
      const periods = [...new Set(classesToAdd.map((entry) => entry.period).filter(Boolean))];
      await assignmentSnapshot.ref.update({
-@@ -5133,12 +5163,14 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -5133,12 +5162,14 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
   * shared assignment document, and names who made it and when.
   */
  const TEST_WINDOW_MAX_SPAN_MS = 21 * 24 * 60 * 60 * 1000;
@@ -313,7 +312,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    if (policy.externalAssessment) {
      throw new HttpsError("failed-precondition", "An external-original assessment has no class-time Test window: its one secure session is the retest.");
    }
-@@ -5147,6 +5179,9 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+@@ -5147,6 +5178,9 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
    const now = Date.now();
    const timeZone = shared.timeZone;
    const sched = shared.schedule;
@@ -323,7 +322,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    const audienceClassIds = assignmentAudience(assignment).classIds;
    const instantOf = (value, label) => {
      const at = Number(value);
-@@ -5211,7 +5246,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+@@ -5211,7 +5245,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
    }
  
    // --- a class, or the whole Test ------------------------------------------
@@ -332,7 +331,7 @@ index 24ff1802c713dc8bbc588d42cad42175a81fabc6..358bd51b2a10a81437ad232a4bbbad9b
    const todayKey = schoolTodayKey(shared, now);
    const classPeriodOf = async (classId) => {
      const classSnapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
-@@ -5352,6 +5387,10 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
+@@ -5352,6 +5386,10 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
      const windowId = String(request.data?.windowId || "").trim();
      const closesAt = instantOf(request.data?.closesAt, "A new closing time");
      if (closesAt <= now) throw new HttpsError("invalid-argument", "The new closing time has already passed.");
@@ -410,10 +409,10 @@ index dc889ec8cc48600112495140e3e99a1f5e1615b7..7359387af3375a8a68ef010bdfb163fd
    const issued = [];
 diff --git a/tests/integration/secureTestOnHold.test.mjs b/tests/integration/secureTestOnHold.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8004306eafc2ef576c1b1f7052efb37190dad726
+index 0000000000000000000000000000000000000000..a8a8e787522457c605ffaf2f8439460b928ecb83
 --- /dev/null
 +++ b/tests/integration/secureTestOnHold.test.mjs
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,235 @@
 +/*
 + * A SECURE TEST ON HOLD CANNOT BE GIVEN (the owner, 23 December 2026; functions/shared/heldSecureQuestions.mjs).
 + *
@@ -623,9 +622,22 @@ index 0000000000000000000000000000000000000000..8004306eafc2ef576c1b1f7052efb371
 +    undo = bankHolds(db, fresh);
 +    try {
 +      assert.deepEqual(await errors(), []);
-+      // The Retest the hold kept from being made is made when the student opens the card, and it starts.
-+      const open = await fns.getStudentTestCycle.run(studentRequest(STUDENT, { assignmentId }));
-+      assert.deepEqual([open.stage, open.canEnter], ['retest', true]);
++      const card = () => fns.getStudentTestCycle.run(studentRequest(STUDENT, { assignmentId }));
++      const noRetest = async (where) => assert.equal((await readRecord(assignmentId, STUDENT)).retest.examSessionId, null, where);
++      // The student's list of Tests only looks, and makes nothing. Nor does a card opened after the closing time.
++      await fns.getStudentTestCycle.run(studentRequest(STUDENT, { assignmentId, preview: true }));
++      await noRetest('the list');
++      const { testAvailability } = await readAssignment(assignmentId);
++      const homeWindow = (followUp) => db.collection('assignments').doc(assignmentId).update({ testAvailability: { ...testAvailability, followUp } });
++      await homeWindow({ mode: 'custom', closesAt: Date.now() - HOUR });
++      assert.equal((await card()).canEnter, false);
++      await noRetest('after the closing time');
++      await homeWindow(testAvailability.followUp);
++      // The Retest the hold kept from being made is made when the student opens the card, once, and every open card shows it.
++      const cards = await Promise.all([1, 2, 3, 4, 5].map(card));
++      assert.deepEqual(cards.map(({ stage, canEnter }) => [stage, canEnter]), cards.map(() => ['retest', true]));
++      assert.equal(new Set(cards.map(({ examSessionId }) => examSessionId)).size, 1);
++      const [open] = cards;
 +      await fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId: open.examSessionId }));
 +      await availability(assignmentId, openings()[2]);
 +      await fns.teacherTestCycleAction.run(teacherRequest({ assignmentId, studentId: STUDENT, action: 'resetSecureSession', stage: 'test' }));
