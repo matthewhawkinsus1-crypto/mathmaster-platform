@@ -2,6 +2,18 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 12:58 UTC: main is now `480698680928`: every patch applies unchanged
+
+Base change by the lead's ruling of 12:55 (#943 and #902; it takes the place of `5e709c6d28ac`, where the tools tests and plain checks were not run). The full id is `48069868092857b38a79a375f80ecead12663f8c`, so the 12-character form is `480698680928`. **None of my patches touches `functionsCommon.js`, `testCycleFunctions.js` or `firestore.rules`.** They do touch five other files under `functions/`, so the rules and emulator suites run again. Every apply exit 0, no file re-cut, no sha256 changed:
+
+- **The stack, trees in order:** joined `4c8f170cc77f`; 2 `c44c43a84bda`; 3 `738d7e5ccbc8`; 4 `7ae5bbbcc7d0`; 5 `35ddc54f80b9`; 6 `faf490c7f595`; 7 `a71f4ac61386`; 8 `5d5be99fb110`; 8B `426b058b07c4`; 9 `7ccb7eff97db`; 10 `988e86075008`; 11 `16a77127c846`; the test-only patch **`51c8126cccf16bd31c03b016ea49499a34c6cb48`**.
+- **One at a time:** cut 1 `85b778b83d94`, 1C `4d0b9629c200`, 1D `c6ba56af3afa`, the test `db8cd7a17249`.
+- **Ledger, each patch against the one before it:** exit 0, thirteen of thirteen. **The whole stack as one change against main: exit 1** (4 hunks without a box, 8 recorded hunks gone), as reported before: later cuts change lines earlier ones recorded. One pull request per patch passes; a single pull request needs a joined ledger, which I can cut.
+
+**Queued on that base, not yet run:** tests/tools, 144 platform files near the patches (`switchLedger` among them), CI's plain checks, `test:rules`, the emulator files that read a changed file, grade authority, Test Cycle certification, district jobs, callable isolation and callable boundaries. Then the emulator-backed browser jobs nearest Recovery.
+
+**Still on base `c9734b4b6bbe`, tree `6b48a610d996`:** 16 of the 80 browser jobs finished, all pass, 64 to go. My background task has a two-hour limit, so the run is taken up again after the checks above; what passed is not run twice. Main alone on `c9734b4b6bbe` is green in CI (run 51305968648, as the lead reports).
+
 ## 2026-12-23, 11:40 UTC: main is now `5e709c6d28ac`: every patch applies unchanged
 
 #940 changes four files, none of them mine (`functionOperationsMath.mjs`, its ledger file, a note, a tools test). Every `git apply --index` exit 0, no file re-cut:
