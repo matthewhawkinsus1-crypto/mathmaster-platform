@@ -4,6 +4,43 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167 C, VERDICT-IN-SIGHT-ON-A-LAPTOP, read 2026-12-23: read right, checks owed. TAKE, only if the owner chooses it, once the lane's full suite is in
+
+- sha256 read: `8f40878bf481fda086cda001ce33f994fa3007a6fba86db30fca1d9da0239c38`. Tree on main `2e9ff54b9`: `60b7128c0ab2855eb0ad99b3e0840d3f4001e0ee`, as stated. Ledger 0, lint 0, 0 first-load bytes by content on all three. `attemptResultsReveal.js` is untouched. No words, marks or server functions change.
+
+**The lane's claims, tested in its real-app check, run by me at 1024 by 768, 1366 by 768, 1366 by 633 and 820 by 1180:**
+
+| Claim | What I found |
+| --- | --- |
+| 10 of 16 red on main, 16 of 16 pass with C | yes |
+| Where the verdict is in sight today nothing moves | yes. The choice question at three sizes and Work View at two are at the same pixel. Work View at 1366 by 768 came to rest at one of two places, 112px apart, on main and on C alike, so that is not the patch |
+| Goes on in both orders with CORRECT-KEEPS-THE-WORK `2b894445…` | yes, the same tree, `547cb062a655` |
+| With less motion asked for | a graph and a table stop at the same places, with no smooth scroll |
+
+**With B as well**, on a phone after a graph, at 390 and 360 wide, with every tool and with reduced clutter: the verdict is on the screen in all four. That is also the graph question my B entry had not closed in the app.
+
+**A clash the lane should know.** C goes on with B in either order, the same tree. It does **not** go on after A or after B2: all three write in the same ledger record, `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`. The product code does not clash. The record needs putting together when the second of them lands.
+
+**The cost, judged on the screens.** [Main left, C right: a graph at 1366 by 768, and a short question at 1366 by 633](ll-audit-student-polish-pictures/verdict-on-a-laptop.png).
+
+- **What main shows after a miss:** the foot of the student's work, then in red "That was your last try (3 in all). The worked solution is below." The word "Incorrect" or "Almost" is off the top. So a student is not misled, and can see where the solution is. They do not see "Almost", which is the only place that says they earned half or more.
+- **What C shows:** "Incorrect — review below" or "Almost — review below", then the top of their work. The red line and the solution are below the screen: at 1366 by 768 after a graph they start about 320px below it, after a table about 420px.
+- **On a short Chromebook screen, 1366 by 633, after a short question** main already shows the answer and the red line together, and C pushes the red line off. There C loses more than it gains.
+- **My view: this is a real choice, not a cure like B.** On a phone main drops the student past the solution's steps, and B puts that right. On a laptop main stops in a sensible place. I would land B and leave the laptop as it is, unless the owner wants both to work the same way.
+
+**Tests and faults:** 9 of 9 platform tests. Faults planted: 7, all red. `closedVerdictReveal.js` works out where today's reveal will stop, and the stops I measured agree with it at every size. It depends on a second smooth scroll replacing the first, which I have seen in Chromium only, as has the lane. The new real-app check is in no workflow, so CI will not run it.
+
+**Not run:** the whole suite (the lane owes it), CI, the rules suite, build:firebase, Firefox, Safari, 200% text, the dark theme.
+
+**The question to put to the owner:** on a laptop, after a miss closes a question with a graph or a table, which should the student see first: (today) the end of their work and "That was your last try. The worked solution is below."; or (C) "Incorrect — review below" or "Almost — review below" and the start of their work, with the solution further down? I would leave it as it is today.
+
+### GRADES-BOXES-APART, second form, read 2026-12-23: TAKE, only for landing after GRADES-CAUGHT-UP, once the owner says yes
+
+- sha256 read: `eae5fe26e54a3a2ee7a300c7df303f2a10d2deb2b7bc41c6f875e1e02e933215`. On GRADES-CAUGHT-UP `6882617213ae` (tree `6fa8cc1ab264`) the tree after is `67f5e70230b69747ce94b55b90e26d647e1330e1`, as stated. Ledger 0, lint 0.
+- **The difference from the first form is the ledger row, line positions and the title.** The one product line, the note and every test line are the same. Use one form, never both: `74da28d6…3134` if it lands first, this one if GRADES-CAUGHT-UP does.
+- Run on the two together: 21 of 21 tests in the two files that hold them, and `studentGradesRaise` passes. With the gap taken out, both a platform test and the browser check go red.
+- **Not run:** first-load bytes for this form (0 for the first form, the same product line), the whole suite, Firefox, Safari. The owner's question is the one under batch 3.
+
 ### LOOK-BACK: every patch I passed that edits an existing check, 2026-12-23
 
 Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a TAKE on this page, listed every line each one removes or changes in a test that was already there, and broke each changed check by itself.
@@ -165,7 +202,7 @@ An answer could be typed at all five. Turning the screen with both open keeps ev
 
 ### Row 167, B and B2: two ways to keep the verdict in sight, one or the other, never both, read 2026-12-23
 
-Read at `claude/lane-polish-row-167-action-center-phone` @ `986145b11`, rebuilt on main `2e9ff54b9`. Trees as stated. For each: ledger 0, lint 0, 0 first-load bytes by content. **The lane's full suite was still running on both.** A, VERDICT-READABLE-IN-DARK `fdacc968…5415`, is unchanged and its TAKE stands.
+Read at `claude/lane-polish-row-167-action-center-phone` @ `986145b11`, rebuilt on main `2e9ff54b9`. Trees as stated. For each: ledger 0, lint 0, 0 first-load bytes by content. **The lane's full suite was still running on both.** (Since then, for A and B together on the landing tree `b5b848fc5182`, as the lane reports: 22,270 run, 22,268 passed, 0 failed, 2 skipped. B2's is still owed.) A, VERDICT-READABLE-IN-DARK `fdacc968…5415`, is unchanged and its TAKE stands.
 
 | Patch | sha256 read | Tree | Verdict |
 | --- | --- | --- | --- |
