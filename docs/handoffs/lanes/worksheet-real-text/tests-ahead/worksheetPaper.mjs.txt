@@ -1,0 +1,223 @@
+// THE WORKSHEET'S PDF, MADE IN A REAL BROWSER AND READ BACK.
+//
+//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
+//   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/worksheetPaper.mjs
+//
+// Every built-in lesson, three sheets each (student, teacher, answer key):
+//   1. every word on the laid-out pages is in the PDF, seen, where it stood;
+//   2. every question is there for a screen reader, in order;
+//   3. the pages break where they do laid out in the app's own page;
+//   4. no page is printed as a picture, and nothing is left behind;
+//   5. a student's sheet holds no answer, in its words, what is said for its
+//      formulas and pictures, or the file's title. The answers come from the
+//      stored questions, not from the sheet.
+// Then on a few sheets: the dark theme, a narrow window, bigger text and a true
+// screen density change no break and no word; a first PDF with slow fonts is
+// the second's; names and signs no font of ours has; and what is printed when
+// a font, a page or the whole of it fails.
+//
+// ONLY=<part of a name> takes some lessons. WORKERS (default 3). OUT keeps the PDFs.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
+import { buildTeacherAssignmentWorksheetModel, teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+import { readAloud, readPdf } from '../platform/helpers/readPdf.mjs';
+
+const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const LESSONS = fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url));
+const OUT = process.env.OUT || null;
+if (OUT) mkdirSync(OUT, { recursive: true });
+
+const failures = [];
+const check = (ok, label, detail = '') => {
+  if (!ok) { failures.push(label); console.log(`FAIL ${label}${detail ? ` — ${detail}` : ''}`); }
+  return ok;
+};
+const said = (label) => console.log(`ok   ${label}`);
+
+const student = { id: 'made-up-viewer', displayName: 'Sample Student', firstName: 'Sample', lastName: 'Student', classPeriod: 'Period 1' };
+const sheets = [];
+for (const file of readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json') && name.includes(process.env.ONLY || '')).sort()) {
+  const name = path.basename(file, '.json');
+  const text = readFileSync(path.join(LESSONS, file), 'utf8');
+  // Its real title: a long one takes two lines, and moves the page under it.
+  const { title } = JSON.parse(text).assignment;
+  const assignment = { id: name, ...parseAssignmentBlueprintText(text).assignmentV5, title };
+  const { printableEntries } = teacherWorksheetEntries({ assignment, student });
+  for (const outputMode of ['student', 'teacher', 'answerKey']) {
+    const model = await buildTeacherAssignmentWorksheetModel({ assignment, student, outputMode }, async (questions) => questions.map(answerKeyLines));
+    sheets.push({ name: `${name} ${outputMode}`, outputMode, model, stored: printableEntries.map(({ question }) => question) });
+  }
+}
+
+const squash = (text) => String(text ?? '').normalize('NFKC').replace(/[−–—]/g, '-').replace(/\\(?:left|right|d?frac|cdot|text)|[\s$\\{}\u200B]/g, '').toLowerCase();
+const ANSWERS = /^(answers?|answerSummary|accepted.*|correct.*|expected.*|solution.*|explanation|reasoning|commonError|hints?|supportHints|scaffold|optionRationales|attemptFeedback|grading.*|guidedNotes|intervals|tableAnswers|completedTable|workedSolution|inequality|inequalityText)$/;
+const shownBy = (value) => (Array.isArray(value) ? value.map(shownBy).join(' ') : value && typeof value === 'object' ? Object.entries(value).filter(([key]) => !ANSWERS.test(key)).map(([, inner]) => shownBy(inner)).join(' ') : String(value ?? ''));
+
+// Everything the file says anywhere, seen or not.
+const saidAnywhere = (file) => {
+  const alts = (node) => [node.alt, ...node.kids.filter((kid) => typeof kid !== 'string').flatMap(alts)].filter(Boolean);
+  return [file.title, file.text, ...file.pages.flatMap((page) => page.runs.map((run) => run.text)), ...alts(file.tree)];
+};
+
+const compare = ({ name, outputMode, model, stored }, made) => {
+  const file = readPdf(new Uint8Array(Buffer.from(made.file, 'base64')));
+  // 1. The words.
+  let lost = 0;
+  made.words.forEach((words, index) => {
+    const runs = [...file.pages[index].runs];
+    const stencilled = file.pages[index].drawn.filter((mark) => mark.stencil && mark.ink).length;
+    const hidden = runs.filter((run) => !run.visible).map((run) => run.text).join('');
+    if (hidden && !stencilled) check(false, `${name}, page ${index + 1}: words are in the file and cannot be seen`, hidden.slice(0, 60));
+    words.filter(({ drawing }) => !drawing).forEach(({ word, x, top, bottom }) => {
+      const at = runs.findIndex((run) => {
+        const [left, line] = [run.x / 0.75, (792 - run.y) / 0.75];
+        return run.text.trim() && word.startsWith(run.text.trim()) && Math.abs(left - x) < 1 && line > top && line < bottom + 1 && (run.visible || stencilled);
+      });
+      if (at < 0) { lost += 1; if (lost < 4) console.log(`     ${name}, page ${index + 1}: "${word}" is not where it stood`); } else runs.splice(at, 1);
+    });
+    const drawn = words.filter(({ drawing }) => drawing).map(({ word }) => word.replace(/[\s\u200B]/g, '')).join('');
+    const written = file.pages[index].runs.map((run) => run.text).join('').replace(/\s/g, '');
+    [...new Set(drawn)].forEach((letter) => { if (!written.includes(letter)) { lost += 1; console.log(`     ${name}, page ${index + 1}: the sign "${letter}" of a formula or graph is missing`); } });
+  });
+  check(lost === 0, `${name}: every word is seen where it stood`, `${lost} are not`);
+  // 2. For a screen reader.
+  const heard = readAloud(file.tree).map(([, text]) => text);
+  const questions = heard.map((text, index) => (/^Question(?!s)/i.test(text) && !/continued/i.test(text) ? heard[index - 1] : null)).filter(Boolean);
+  const wanted = model.sections.flatMap((section) => section.questions.map((question) => String(question.number)));
+  check(questions.join() === wanted.join(), `${name}: every question is read out, in order`, `${questions.length} of ${wanted.length}`);
+  // 5. No answer on a student's sheet.
+  if (outputMode === 'student') {
+    // What a question itself shows. Never the sheet's own model: a model that holds an answer would excuse it.
+    const shown = squash(shownBy(stored));
+    const all = saidAnywhere(file).map(squash);
+    stored.flatMap((question) => answerKeyLines(question)).map(squash).filter((answer) => answer.length >= 6 && !shown.includes(answer))
+      .forEach((answer) => check(!all.some((text) => text.includes(answer)), `${name}: no answer`, answer.slice(0, 60)));
+    check(!all.some((text) => /teacheruseonly|answerkey|solution\/explanation/.test(text)), `${name}: no teacher's words`);
+  }
+  check(file.title === model.title && !/Sample Student/.test(file.title) && file.properties.join() === 'Title,Producer', `${name}: the title, and nothing of the student, in the file's properties`);
+  return file;
+};
+
+const openPage = async (browser, { route, theme, ...options } = {}) => {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  page.on('pageerror', (error) => check(false, 'no page error', String(error)));
+  // Why a page or a sheet was printed as pictures.
+  page.on('console', (message) => { if (message.type() === 'warning' && /picture/.test(message.text())) console.log(`     ${message.text().split('\n')[0]}`); });
+  // The fonts themselves: a dev server also answers for their addresses, as scripts.
+  if (route) await page.route(/worksheetFonts\/.*\.ttf/, (request) => (request.request().resourceType() === 'script' ? request.continue() : route(request)));
+  await page.goto(`${ORIGIN}/tests/browser/worksheetPaper.html`);
+  await page.waitForFunction('window.worksheetPaperReady', null, { timeout: 60000 });
+  if (theme) await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
+  return page;
+};
+const make = (page, model) => page.evaluate((given) => window.worksheetPaper.make(given), model);
+const launch = (args = []) => chromium.launch({ args: ['--no-sandbox', ...args], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+
+// EVERY SHEET.
+const plain = new Map();
+const waiting = [...sheets];
+await Promise.all(Array.from({ length: Number(process.env.WORKERS || 3) }, async () => {
+  const browser = await launch();
+  const page = await openPage(browser, { viewport: { width: 1280, height: 900 } });
+  for (let sheet = waiting.shift(); sheet; sheet = waiting.shift()) {
+    const before = failures.length;
+    try {
+      const today = await page.evaluate((given) => window.worksheetPaper.today(given), sheet.model);
+      const made = await make(page, sheet.model);
+      plain.set(sheet.name, made);
+      if (check(made.pictures.length === 0 && made.words, `${sheet.name}: no page is a picture`, made.pictures.join())) {
+        // The app's title is in the device's own font: where it takes a line more there than here, page 1 has more room here.
+        const shorter = made.titleHeight < today.titleHeight - 10;
+        if (shorter) console.log(`     ${sheet.name}: its title takes a line less than today`);
+        check(shorter ? made.breaks.length <= today.breaks.length : made.breaks.join('\n') === today.breaks.join('\n'), `${sheet.name}: the pages break as they do today`, `${made.breaks.length} pages, today ${today.breaks.length}; title ${made.titleHeight} high, today ${today.titleHeight}`);
+        check(made.titleHeight < today.titleHeight + 0.1, `${sheet.name}: the title takes no more room than today`, `${made.titleHeight}, today ${today.titleHeight}`);
+        check(made.frames === 0, `${sheet.name}: no frame is left behind`);
+        compare(sheet, made);
+      }
+      if (OUT) writeFileSync(path.join(OUT, `${sheet.name}.pdf`), Buffer.from(made.file, 'base64'));
+    } catch (error) { check(false, `${sheet.name}: a PDF is made`, error.message.split('\n')[0]); }
+    if (failures.length === before) said(`${sheet.name}: ${plain.get(sheet.name).pageCount} pages`);
+  }
+  await browser.close();
+}));
+
+// THE SAME SHEET, WHATEVER IS AROUND IT.
+const few = sheets.filter(({ name }) => /^(L3_Rational_Exponents student|T1_L1_Solving_Linear_Equations answerKey|L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines student)$/.test(name));
+const some = few.length ? few : sheets.slice(0, 2);
+// The whole of what is written: each word, where it stands, and how many are pictures. (A letter from the device's own font may stand a dot away.)
+const written = (made) => { const { pages } = readPdf(new Uint8Array(Buffer.from(made.file, 'base64'))); return JSON.stringify(pages.map((page) => [page.text, page.drawn.filter((mark) => mark.stencil).length, page.runs.filter((run) => run.visible).map((run) => [run.x, run.y, run.size])])); };
+const rooms = [
+  ['the dark theme', [], { theme: 'dark', colorScheme: 'dark' }], ['a narrow window', [], { viewport: { width: 500, height: 700 } }],
+  ['a true screen density of 2', ['--force-device-scale-factor=2'], { viewport: null }], ['a true screen density of 1.25', ['--force-device-scale-factor=1.25'], { viewport: null }],
+  ['fonts that come slowly, for the first PDF of all', [], { route: async (route) => { await new Promise((resolve) => { setTimeout(resolve, 2500); }); await route.continue(); } }],
+];
+for (const [what, args, options] of rooms) {
+  const browser = await launch(args);
+  let good = true;
+  for (const { name, model } of some) {
+    const page = await openPage(browser, options);
+    const made = await make(page, model).catch((error) => ({ error: error.message }));
+    good = check(made.fontsFirst === true, `${name}: laid out once its fonts are there, with ${what}`) && good;
+    good = check(made.breaks && made.breaks.join('\n') === plain.get(name).breaks?.join('\n') && made.pictures.length === 0 && written(made) === written(plain.get(name)), `${name}: the same with ${what}`) && good;
+    await page.context().close();
+  }
+  if (good) said(`the same with ${what}, ${some.length} sheets`);
+  await browser.close();
+}
+{
+  const browser = await launch();
+  const page = await openPage(browser, {});
+  await page.evaluate(() => { document.documentElement.style.fontSize = '225%'; });
+  let good = true;
+  for (const { name, model } of some) good = check((await make(page, model)).file === plain.get(name).file, `${name}: the same with bigger text`) && good;
+  if (good) said(`the same with bigger text, ${some.length} sheets`);
+  await browser.close();
+}
+
+// WHAT NO FONT OF OURS HAS, AND WHAT FAILS. Made-up names; a table's own cell.
+try {
+  const browser = await launch();
+  const model = { title: 'Raíces', studentName: '王小明 Оля Nguyễn', classPeriod: 'Period 1', outputMode: 'student', sections: [{ label: 'Classwork', questions: [
+    { number: 1, type: 'shortAnswer', prompt: 'Find ∛8 beside $x^2$ and 王 $\\frac{1}{2}$.', givens: [], choices: [], visuals: [{ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }, { key: 'y', label: '王 y' }], rows: [{ x: '∛27', y: '3' }] } }] },
+    { number: 2, type: 'shortAnswer', prompt: 'And the words after it.', givens: [], choices: [], visuals: [] }] }] };
+  const read = (made) => readPdf(new Uint8Array(Buffer.from(made.file, 'base64')));
+  const whole = ['王小明', 'Оля', 'Nguyễn', '∛8', '王 y', '∛27', 'words after it'];
+  const page = await openPage(browser, {});
+  const names = await make(page, model);
+  const file = read(names);
+  check(names.pictures.length === 0 && whole.every((text) => file.text.replace(/\s+/g, ' ').includes(text)), 'names and signs no font has are read', file.text.slice(0, 200));
+  const cells = (node) => (node.tag === 'TD' || node.tag === 'TH' ? [readAloud(node).map(([, text]) => text).join(' ')] : node.kids.filter((kid) => typeof kid !== 'string').flatMap(cells));
+  check(cells(file.tree).join('|') === 'x|王 y|∛27|3', 'they are read in their table\'s cells', cells(file.tree).join('|'));
+  check(file.pages[0].drawn.filter((mark) => mark.stencil && mark.ink).length >= 4 && file.pages[0].runs.filter((run) => run.visible).some((run) => /after/.test(run.text)), 'they are drawn, and the words after them are seen');
+  if (OUT) writeFileSync(path.join(OUT, 'names.pdf'), Buffer.from(names.file, 'base64'));
+
+  const refused = await openPage(browser, { route: (route) => route.abort() });
+  const noFonts = await make(refused, model);
+  const fontless = read(noFonts);
+  const drawn = fontless.pages[0].drawn.filter((mark) => mark.stencil && mark.ink).length;
+  check(noFonts.pictures.length === 0 && whole.every((text) => fontless.text.replace(/\s+/g, ' ').includes(text)) && drawn > 20 && fontless.pages[0].runs.every((run) => !run.visible), 'with no font at all the sheet is drawn, and still read', `pictures ${noFonts.pictures.join()}; ${drawn} drawn; ${fontless.text.slice(0, 160)}`);
+
+  // One page holds something that cannot be read.
+  const odd = structuredClone(sheets[0].model);
+  await page.evaluate(() => { const { appendChild } = Node.prototype; window.putBack = () => { Node.prototype.appendChild = appendChild; }; let cards = 0; Node.prototype.appendChild = function append(child) { if (child?.dataset?.worksheetCard && this.ownerDocument !== document && !child.dataset.odd) { cards += 1; child.dataset.odd = 'true'; if (cards === 1) child.style.textDecoration = 'underline'; } return appendChild.call(this, child); }; });
+  const onePicture = await make(page, odd);
+  await page.evaluate(() => window.putBack());
+  const pictured = read(onePicture);
+  check(onePicture.pictures.join() === '1' && /DCTDecode/.test(pictured.pages[0].drawn[0].dict) && pictured.pages.slice(1).every((one) => one.text.length > 20), 'a page that cannot be read is a picture, and the others stay words', onePicture.pictures.join());
+  check(readAloud(pictured.tree).some(([tag, text]) => tag === 'Figure' && text === 'Page 1 is a picture.'), 'the picture says that it is one');
+
+  // The room, which is the first frame asked for, cannot be opened: today's image PDF, whole.
+  await page.evaluate(() => { const { createElement } = document; let failed = false; document.createElement = function create(name, ...rest) { if (name === 'iframe' && !failed) { failed = true; throw new Error('made to fail'); } return createElement.call(this, name, ...rest); }; });
+  const allPictures = await make(page, odd);
+  const pages = (Buffer.from(allPictures.file, 'base64').toString('latin1').match(/DCTDecode/g) || []).length;
+  check(allPictures.pageCount > 1 && pages === allPictures.pageCount && allPictures.frames === 0, 'when all of it fails, the sheet is printed as pictures, whole', `${pages} of ${allPictures.pageCount}`);
+  await browser.close();
+} catch (error) { check(false, 'the sheets with something missing are made', error.message.split('\n')[0]); }
+
+console.log(`\n${sheets.length} sheets, ${[...plain.values()].reduce((sum, made) => sum + made.pageCount, 0)} pages; ${failures.length ? `${failures.length} failure(s)` : 'all passed'}`);
+process.exit(failures.length ? 1 : 0);

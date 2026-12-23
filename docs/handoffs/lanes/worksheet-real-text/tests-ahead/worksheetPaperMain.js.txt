@@ -1,0 +1,64 @@
+// The worksheet's own printing code on a bare page, with the site's styles.
+// Driven by tests/browser/worksheetPaper.mjs. No sign-in, no Firebase.
+import '../../src/index.css';
+import { buildPages, generateAssignmentWorksheetPdfBlob, imageWorksheetPdf } from '../../src/platform/resources/assignmentWorksheetPdf.js';
+
+const frames = () => document.querySelectorAll('iframe').length;
+const base64 = async (blob) => { const url = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(blob); }); return url.slice(url.indexOf(',') + 1); };
+// Which question's cards stand on each page: what "the page breaks" are.
+const breaksOf = (pages) => pages.map((page) => [...page.querySelectorAll('[data-worksheet-card]')].map((card) => card.firstElementChild.textContent).join(' | '));
+
+// A line more or less in the title moves the whole of page 1.
+const heightOf = (pages) => pages[0].querySelector('h1').getBoundingClientRect().height;
+
+// Every word a person sees on the pages, by a walk that shares nothing with the page reader.
+const wordsSeen = (pages) => pages.map((page) => {
+  const { ownerDocument: room } = page;
+  const corner = page.getBoundingClientRect();
+  const range = room.createRange();
+  const walker = room.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  const words = [];
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    const style = room.defaultView.getComputedStyle(text.parentElement);
+    if (style.visibility !== 'visible' || !text.data.replace(/[\s\u200B]/g, '')) continue;
+    if (text.parentElement.closest('svg, .ML__latex')) { words.push({ word: text.data.trim(), drawing: true }); continue; }
+    for (const { 0: word, index } of text.data.matchAll(/\S+/g)) {
+      range.setStart(text, index);
+      range.setEnd(text, index + 1);
+      const box = range.getBoundingClientRect();
+      words.push({ word: style.textTransform === 'uppercase' ? word.toUpperCase() : word, x: box.left - corner.left, top: box.top - corner.top, bottom: box.bottom - corner.top });
+    }
+  }
+  return words;
+});
+
+let seen = null;
+window.worksheetPaper = {
+  today: async (model) => { const { host, pages } = await buildPages(model); try { return { breaks: breaksOf(pages), titleHeight: heightOf(pages) }; } finally { host.remove(); } },
+  // The PDF as the button makes it, and what stood on its pages just before they were read.
+  make: async (model) => {
+    seen = null;
+    // Were the room's fonts there when the first page was put in it?
+    let fontsFirst = null;
+    let looking = true;
+    const look = () => {
+      const room = document.querySelector('iframe')?.contentDocument;
+      if (fontsFirst === null && room?.body?.firstElementChild) fontsFirst = room.fonts.size > 0 && [...room.fonts].every(({ status }) => status === 'loaded');
+      if (looking) requestAnimationFrame(look);
+    };
+    look();
+    // The room is closed when the PDF is made, so its pages are looked at as it goes.
+    const { remove } = HTMLIFrameElement.prototype;
+    HTMLIFrameElement.prototype.remove = function closeRoom() {
+      const pages = [...(this.contentDocument?.body.firstElementChild?.children ?? [])];
+      if (pages.length) seen = { breaks: breaksOf(pages), titleHeight: heightOf(pages), words: wordsSeen(pages), mode: this.contentDocument.compatMode };
+      return remove.call(this);
+    };
+    try {
+      const { blob, pageCount, pictures } = await generateAssignmentWorksheetPdfBlob(model);
+      return { file: await base64(blob), pageCount, pictures, ...seen, fontsFirst, frames: frames() };
+    } finally { looking = false; HTMLIFrameElement.prototype.remove = remove; }
+  },
+  images: async (model) => { const { blob, pageCount } = await imageWorksheetPdf(model); return { file: await base64(blob), pageCount }; },
+};
+window.worksheetPaperReady = true;

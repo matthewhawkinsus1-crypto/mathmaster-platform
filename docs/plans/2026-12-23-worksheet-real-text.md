@@ -63,7 +63,7 @@ The frame holds the sheet's own colours, letter spacing and line heights, copied
 
 ### The title and headings: the owner's choice
 
-Today they use whatever font the device has, squeezed together. A device's own font cannot go into the file. I propose the sheet's own font, bold, with normal spacing.
+Today they use whatever font the device has, squeezed together. A device's own font cannot go into the file. I propose the sheet's own font, bold, at 24 px instead of 26. At 26 px, three more of the 57 lesson titles would have taken a second line; at 24 it is 12 titles, as many as today, and no page moves.
 
 ![Today on the left, proposed on the right](../handoffs/lanes/worksheet-real-text/2026-12-23-heading-today-and-new.png)
 
@@ -95,7 +95,7 @@ Nothing stops the file, and nothing is left blank. The image way stays until the
 - **So** the licence file and both copyright notices sit beside the fonts, and our cut-down files get names of our own.
 - **Size:** 358 KB on the site. Fetched only when a PDF is made.
 - **Caching:** they go in `/assets/`, which `firebase.json` lets a browser keep for a year.
-- **First load:** must be 0 bytes, measured by content on every patch. Not measured yet.
+- **First load:** 0 bytes by content on sign-in, student Home and teacher Home, measured in scratch with the whole new way called, on the worksheet lane's stack to patch 12. It is measured again on every patch.
 
 ## What a screen reader gets
 
