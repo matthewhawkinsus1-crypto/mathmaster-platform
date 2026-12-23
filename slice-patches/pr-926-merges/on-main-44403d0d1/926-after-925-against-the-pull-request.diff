@@ -1,0 +1,133 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 038414738..1ee535763 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -384,6 +384,21 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++      # The report printed seven white pages. This saves the PDF the print
++      # dialog would and reads it (with functions/'s pdfjs-dist).
++      - name: Install functions/ (its PDF reader)
++        if: ${{ !cancelled() }}
++        run: npm --prefix functions ci
++      - name: The support evidence report prints, whole and alone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
++      - name: Create and Assign speaks to a teacher
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+@@ -813,6 +828,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Google Classroom page counts its steps in order
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+@@ -1171,6 +1191,14 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
++      # A student's panel, "Open full student record": from the list, from Find,
++      # with another class chosen, and from an assignment's window, in the usual
++      # and the new teacher view, that student's record opens.
++      - name: '"Open full student record" opens that student''s record'
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
+       - name: A draft-save notice survives a reload
+         if: ${{ !cancelled() }}
+         env:
+@@ -1228,6 +1256,15 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           SHOTS: tests/browser/artifacts/staarMode
+         run: node tests/browser/teacherWorkflow/staarModeJourneys.mjs
++      # The calculator's number keys where they are on the screen: 7 8 9 over
++      # 4 5 6 over 1 2 3 over 0, the signs in one column at their right, in all
++      # four modes, on a laptop and two phones, in My Math Path, an assignment
++      # and the STAAR screen.
++      - name: The calculator's number keys sit as a keypad, in every mode and on every screen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs
+ 
+   # The new teacher view beside the classic one (docs/plans/2026-12-07-teacher-view-redesign.md),
+   # in a job of its own so no other journey's time limit moves: what each patch of its
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 70752b41f..501a75bca 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index f2ee2abb9..cf076eadb 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -5,13 +5,18 @@
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
++{"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index a81946e22..e20cffbf1 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 314c65f97..b11cb136a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
++{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"}
+ ]

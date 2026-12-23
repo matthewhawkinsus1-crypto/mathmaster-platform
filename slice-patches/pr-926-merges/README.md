@@ -1,5 +1,39 @@
 # Bringing main into pull request 926
 
+**Read this part first: main `44403d0d1` (it holds #918 and #911).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+
+## On main `44403d0d1`, 23 December
+
+Every merge is main into the pull request's own branch. Heads: #901 `b73bf72a2`, #923 `bac61c04a`, #925 `9daec8848`, #926 `f22aa60c6`. Ledger exit 0 for every row; nothing either side added is lost.
+
+| Merge | Git stops at | Resulting tree |
+|---|---|---|
+| **main into #923** | the ledger record of `LessonPreflightModal.jsx` | `327233e9ddee04ee297e85510e96f0353c280c1c` |
+| **main into #901** | the ledger record of `LessonPreflightModal.jsx` | `7765751fef71c329728b214454d0daafd84b4de5` |
+| #901 lands, then into #923 | the ledger records of `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js` and `LessonPreflightModal.jsx`; three import lines in `src/components/teacher/LessonPreflightModal.jsx` | `114e95b8b7b44aa716071641e2e2112795a8ac3e` |
+| #923 lands, then into #901 | the same four | the same tree |
+| **main into #926** | the ledger record of `LessonPreflightModal.jsx` | `fa9e13d4a5465bc5a027915b8cd29ac40a9663cf` |
+| #901 lands, then into #926, **with the roster fix** | four ledger records and `fixture.js` | `0c932dc24d64bf8b68fe065fe58a664852d6c9e2` |
+| #923 lands, then into #926 | two ledger records | `d993ebc0226a878f51d1b7e3b2018af6f7051d1b` |
+| #925 lands, then into #926 | four ledger records and `student-teacher-journeys.yml` | `3bc2f01c4f129a2d15e711ccbac16b1749fba63e` |
+| #901 and #923 land, then into #926, **with the roster fix** | four ledger records and `fixture.js` | `fa09dba1dff92cf7336e97be00593f69d5e0156c` |
+
+**The resolution of the ledger records** is every record of both sides, in key order. Nothing had to be cut again (`--prune` finds nothing gone). The three import lines all stay: #901's two, then #923's one. The rest is as written below. Each merge's stopped files are in [on-main-44403d0d1](on-main-44403d0d1) as a diff against main and a diff against the pull request, with `SHA256SUMS`. #901 then #923 gives the same tree whether or not #923 was brought up to main first.
+
+**Checked:**
+
+| Tree | Related tests | Lint, build | Browser |
+|---|---|---|---|
+| #923 | 946 pass, 0 fail | exit 0 | `classworkNotes`, `planeReplayMoving`, `stepAlgebraReplayMoving` pass |
+| #901 | 857 pass, 0 fail | exit 0 | `colleagueClassJourneys` C1 to C12 pass |
+| #901 with #923 | 961 pass, 0 fail | exit 0 | all four of those pass |
+| #926 | full suite running | exit 0 | new-view parity, plain district, teacher journeys, Honors review pass |
+| #926 after #901, #923, #925, both | 109, 205, 274, 221 pass, 0 fail | not run | not run |
+
+`tests/integration/studentPurge` (on main since #927) runs only inside the emulators and was not run; it refuses to start outside them on main too. Not run: the full platform suite on #901, #923 or the two together. First load for #926 against main: sign-in 0, student 0 as written and 2 fewer as downloaded, teacher Home 180 and 106 fewer.
+
+# Earlier rehearsals
+
 Rehearsed on 23 December 2026: main `870b3d781`, with one other pull request merged into it, then merged into `f22aa60c6`. Nothing was pushed to any pull request. **When one of these really lands, make the merge again for that exact main; do not reuse a tree or a file from here.**
 
 | After | Head rehearsed | Git stops at | Resulting tree | Ledger |
