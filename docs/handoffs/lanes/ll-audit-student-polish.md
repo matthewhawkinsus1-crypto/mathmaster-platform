@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The squeeze lane's files for landing, confirmed 2026-12-23, 16:55 UTC, on main `c31cb695c453` after L (`ff999f3812c1`)
+
+| Step | File, sha256 | Tree | Ledger on the step |
+| --- | --- | --- | --- |
+| 1 | ASSIGNMENT-SHEET-FOUR-JOINED `3294c5909dbacb13854c0b22dbb0bce877ac5a236d61a1e6815a6c6628eaa2be` | `a1cb9750debb` | 0, and 0 against main |
+| 2 | the strip after it `c4eeaecd69c3f783470fd2223a2ab1b8918d2dc84ae6b74613fa5a55b743b4a6`, if the owner chooses it | `5327278cb4ca` | 0 |
+| 3 | TEST-TOOLS-ROOM-REMEASURED `b5e6b8a6…`, unchanged | `19e18dc07b04` | 0 |
+| 4 | TEST-ONE-TOOL-FOR-LARGE-TEXT-AFTER-SHEETS `520a9775818a812e5603a7e7d8a287e1a286bc8a0584107c3eb3097b1a3519d4` | `ff3e3867ccae` | 0 |
+| 5 | TEST-SCRATCHPAD-KEEPS-DRAWING-AFTER-SHEETS `0f75028bf9d4ece774cdbbc9dc3c2a1dc14702bc7427187fe3e0b7bf8c21176f` | `a9e769c7b3e3` | 0 |
+
+- **1 and 2** differ from the files I read in one ledger record only. Step 1 cures the ledger trap: the three sheet patches and FORMULAS-FIT can now land as one pull request.
+- **4 and 5:** every changed line under `src/` is the same as in form 2, `ba0cc3d8…`, and in the scratchpad patch, `3b2dc93e…`. They leave out test-page lines that an earlier step adds word for word. Step 4 also redoes one ledger record and carries the agreed edit to a check. **I have compared the scratchpad patch, not audited it.**
+- **The edit in step 4,** `tests/browser/secureExamToolRoom.mjs`: it reads the strip's list where the sheet is a strip, the panel elsewhere. The size, 700 by 700, and what is expected stay. Broken three ways, red each time only where it should be: the strip forgets its place; the docked sheet forgets its place; the panel read in place of the list.
+- **Its whole run here:** 356 passed, 2 missed. The two, 1366 by 768 and 1366 by 633 at 100%, never ran: this container's browser will not resize a window in full screen, a known limit of the rig. With the rig's still-window setting, which is not CI's condition: 380 of 380. Form 2's TAKE carries over, once the owner says yes.
+- If the owner refuses the strip, step 4 needs one more cut.
+
+**Platform tests near FORMULAS-FIT and the strip,** 317 files, on `dc8f618d28a3`: 3,229 of 3,229. Their verdict words still wait for the lane's full suite on `5327278cb4ca`.
+
 ### Every tree on main `c31cb695c453`, 2026-12-23, 16:40 UTC
 
 Main moved again: 157 files, lesson content, answer checking and their tests. **Every patch applies with the same file, and every verdict carries over,** except FILL-THE-WINDOW and POLISH-33, which still need new cuts. The whole order, one step at a time, the ledger 0 at each:
