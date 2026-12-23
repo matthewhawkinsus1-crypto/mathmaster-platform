@@ -46,6 +46,7 @@ Seven files clash, all between `main` and the preview, none through the set:
 - It holds two numbers: the records as they are now, and the old number, unmoved, for the same records without the new field. That is stricter than the one number I asked for. The lane worked the value out for itself; it is mine too.
 - **The change:** its comment says "No screen reads it." No screen shows the field, but the step solver uses it to credit a student's next step (`StepByStepAlgebraCore.jsx`, `saveStep`). Put: "No screen shows it; the step solver uses it to credit the next step."
 - My faults, all red: the field holding another value; one student's name changed; the second number taken without one field more. On the older `main` it is red, as its note says.
+- **Cut again with that sentence, `ccf99c2510e5c0f424f6d93523f7a7b8d416e1029c916394508a36347f43fe3b`: TAKE.** Nothing else moved. Tree on the scratch merge `038930edb1d19930d6eb6b00201b216fa7c5b798`, 3 of 3.
 - **The owner's word:** the comment above the number says the owner speaks first if it moves. The old number does not move. The lane has asked the lead.
 
 Now the 32 moved jobs and the 14 repeats run there, each labelled "scratch merge, tree `6a735a318d23`".
