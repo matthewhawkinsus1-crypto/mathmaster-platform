@@ -117,6 +117,26 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **The lane's full suite has passed** on the last tree: 22,274 pass, 0 fail, 2 skipped.
 - **Not run by me:** the full suite on these trees. On the older main mine passed.
 
+## The goals lane's three patches: TAKE each, in one pull request
+
+`claude/lane-goal-setting-build`, `slice-patches/given-week/`. The owner said yes (Q302). Audit two had already said TAKE on each (`docs/handoffs/lanes/audit-two.md`, "The given week, and two wording patches"). The checks below are my own. Trees are on main `dc8f618d28a3`, one on top of the other.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` | `05bde29887c0` | `a30f210003a8` | TAKE |
+| `TEACHER-IS-NOT-GREETED-AS-THE-STUDENT` | `127cb922e6fe` | `e9058beb946f` | TAKE, after the first |
+| `PLANNED-IS-NOT-THE-GIVEN-WEEK` | `4521595a27e2` | `1ed85c9bfc63` | TAKE |
+
+- **The fault is real.** For a student with two of three given sessions done, main tells the teacher "0 of 4 sessions complete", grade 0. With the patch the teacher reads "2 of 3" and 67.33, as the student does. When the server refuses, no count is shown.
+- **What a student sees is unchanged.** Every new line needs the teacher's read-only view. No grade, save or server code changes, and no new question is asked of the server.
+- **Privacy:** the server answers only the class's teacher of record, or the root administrator, as before. The view is drawn afresh for each student, so one student's week cannot stay on screen for the next.
+- **Red on main:** the new tests and the walk's new checks fail on main's program code (four tests, two checks at each size).
+- **Nothing loosened:** one line of `weeklyPathSwapWiring.test.mjs` is replaced by two stricter ones; the walk only gains checks; the two helpers refuse as before when no answer is made up.
+- **Faults of mine:** seven, all caught: a classmate's week, another week's, a count while unknown, the student's box hidden while loading, the student's greeting lost, the teacher greeted, the plan called "This week".
+- **Ran:** lint and build exit 0 on the three; 1,571 related tests pass, 0 fail; the walk passes at both sizes. No full suite on these three alone; the teacher view lane's is running on the tree that holds them.
+- **Ledger:** exit 0 against main at each step. The second patch rewrites two of the first's records, so against the first alone it exits 1. That is why they belong in one pull request.
+- **Raised, holds nothing:** a student the server does not count in the class (a disabled account, or no class) still reads "0 of 4", as on main. Audit two found this too.
+
 ## A teacher reads a student's week: TAKE, with the owner's yes, after the goals lane's patches
 
 `claude/lane-teacher-view-standard` at `2084558fa`; `slice-patches/teacher-reads-the-week/`.
@@ -128,7 +148,7 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 
 Both trees are on main `5e709c6d28ac` with the four pull requests in it, and are as the lane printed them.
 
-- **The goals join, read against the three originals:** the program code is the goals lane's, line for line. Only `fakeFunctions.js` and `inertFirebase.mjs` differ, and each keeps what both sides added. I read the join, not the goals patches themselves; they still need their own audit and the owner's yes.
+- **The goals join, read against the three originals:** the program code is the goals lane's, line for line. Only `fakeFunctions.js` and `inertFirebase.mjs` differ, and each keeps what both sides added. The goals patches themselves are in the section above.
 - **The two borrowed grade sentences are safe.** The teacher's words are cut from the student's by a pattern, so a rewording in the grading module could break them without a sound. I reworded each in turn and the patch's own test failed both times.
 - **Not offering the teacher the swap is right:** the pick would be saved nowhere.
 - **Nothing graded, saved or sent changes.** The student's words stay as they are; the walk opens the student's page and holds them.
