@@ -1,17 +1,37 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 76da52773..4c8b13984 100644
+index 76da52773..73ff979b4 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -6,3 +6,9 @@
+@@ -6,3 +6,11 @@
  - Box (c), `teacherAssignmentWorksheetExport.js`: the part that resolves the questions is its own function, so the test reads what the sheet is made from. The sheet is the same.
  
  No server function is touched. Nothing loads these files until someone asks for a PDF or a Pre-Flight check.
 +
 +**Patch 2, the teacher's answer key** (on top of patch 1). Every hunk is box (d) and **waits for the owner's yes**.
 +
-+- `assignmentAnswerKeyLines.js` (new): the answers a teacher's key prints, taken from the platform's own closed-question reviews, and for a few kinds from the question's own grading. Only `teacherAssignmentWorksheetExport.js` loads it, on demand, for a copy that prints answers. That file's sheet builder is now `teacherAssignmentWorksheetModel`; `buildTeacherAssignmentWorksheetModel` is the export's way in, which waits for the answers.
++- `assignmentAnswerKeyLines.js` (new): the answers a teacher's key prints, taken from the platform's own closed-question reviews, and for a few kinds from the question's own grading.
++- `answerKeyWorker.js` and `answerKeyRequest.js` (new): it runs in a worker, bundled on its own, so no file of the first load changes. The worker is fetched only for a copy that prints answers. If it cannot load, the export says so and makes no PDF.
++- `teacherAssignmentWorksheetExport.js`: `buildTeacherAssignmentWorksheetModel` waits for those answers; `teacherAssignmentWorksheetModel` is the builder without them.
 +- `assignmentWorksheetPdfModel.js`: takes the builder as an argument, so the student's export, which loads that file, never loads the key.
 +- Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/answerKeyRequest.js.json b/docs/plans/switch-ledger/src/platform/resources/answerKeyRequest.js.json
+new file mode 100644
+index 000000000..cd4c749cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/answerKeyRequest.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b5c7affd196125eb","at":"+1,20 (added)","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/answerKeyWorker.js.json b/docs/plans/switch-ledger/src/platform/resources/answerKeyWorker.js.json
+new file mode 100644
+index 000000000..a5d983d11
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/answerKeyWorker.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c0749f937abadae","at":"+1,14 (added)","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
 new file mode 100644
 index 000000000..5294247a4
@@ -36,19 +56,64 @@ index befdd557a..9a619e5c7 100644
  {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
-index 31e8eaee6..256fe2e6a 100644
+index 31e8eaee6..6ce18b2b1 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
-@@ -1,5 +1,8 @@
+@@ -1,4 +1,8 @@
  [
-+{"key":"404ecbdf961397d0","at":"+141,7","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, loaded only when a teacher asks for a copy that prints answers. The student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
-+{"key":"4c8413af234ee906","at":"+138","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, loaded only when a teacher asks for a copy that prints answers. The student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"0ea4e11d44a9df7a","at":"+12","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"4c8413af234ee906","at":"+138","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"8d94e63e0781986c","at":"+140,12","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"b3aa9b513dadca0d","at":"+129","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in a worker fetched only when a teacher asks for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
  {"key":"c15157523c8b5284","at":"+41,2","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
  {"key":"c53eee063ea9223c","at":"+125,5","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
--{"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."}
-+{"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
-+{"key":"f45f3efe0d111624","at":"+128,2","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, loaded only when a teacher asks for a copy that prints answers. The student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."}
- ]
+ {"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."}
+diff --git a/src/platform/resources/answerKeyRequest.js b/src/platform/resources/answerKeyRequest.js
+new file mode 100644
+index 000000000..3e5577275
+--- /dev/null
++++ b/src/platform/resources/answerKeyRequest.js
+@@ -0,0 +1,20 @@
++/*
++ * ASKING FOR THE ANSWERS A TEACHER'S COPY PRINTS: one worker, one request.
++ *
++ * Where the worker cannot load or fails, the request fails and the teacher is
++ * told the PDF could not be made: a key is never printed without its answers.
++ */
++
++// Vite bundles the worker on its own when it is written exactly so.
++const startAnswerKeyWorker = () => new Worker(new URL('./answerKeyWorker.js', import.meta.url), { type: 'module', name: 'Answer key' });
++
++/** The answer lines of each question, in the order asked. */
++export const requestAnswerKeyLines = (questions, startWorker = startAnswerKeyWorker) => new Promise((resolve, reject) => {
++  const worker = startWorker();
++  const end = (settle, value) => { worker.terminate(); settle(value); };
++  const failed = () => end(reject, new Error('The answers could not be worked out. Check your connection and try again.'));
++  worker.addEventListener('message', (event) => (event.data?.lines?.length === questions.length ? end(resolve, event.data.lines) : failed()));
++  worker.addEventListener('error', failed);
++  worker.addEventListener('messageerror', failed);
++  worker.postMessage({ questions });
++});
+diff --git a/src/platform/resources/answerKeyWorker.js b/src/platform/resources/answerKeyWorker.js
+new file mode 100644
+index 000000000..e674064e5
+--- /dev/null
++++ b/src/platform/resources/answerKeyWorker.js
+@@ -0,0 +1,14 @@
++/*
++ * THE ANSWER KEY'S ANSWERS, WORKED OUT BESIDE THE PAGE.
++ *
++ * A worker so that its code is bundled on its own. The answers come from the
++ * review builders and graders every tool shares (assignmentAnswerKeyLines.js);
++ * loaded by the page, they changed how those shared files are split, and so
++ * the files a student's Home loads first. This one is fetched only when a
++ * teacher asks for a copy with answers (answerKeyRequest.js starts and ends it).
++ */
++import { answerKeyLines } from './assignmentAnswerKeyLines.js';
++
++self.addEventListener('message', (event) => {
++  self.postMessage({ lines: event.data.questions.map((question) => answerKeyLines(question)) });
++});
 diff --git a/src/platform/resources/assignmentAnswerKeyLines.js b/src/platform/resources/assignmentAnswerKeyLines.js
 new file mode 100644
 index 000000000..219106b42
@@ -317,20 +382,28 @@ index 7c74ec901..a234740b0 100644
    });
  
 diff --git a/src/platform/resources/teacherAssignmentWorksheetExport.js b/src/platform/resources/teacherAssignmentWorksheetExport.js
-index b98880733..0dc8ce56e 100644
+index b98880733..f52d78e57 100644
 --- a/src/platform/resources/teacherAssignmentWorksheetExport.js
 +++ b/src/platform/resources/teacherAssignmentWorksheetExport.js
-@@ -125,7 +125,8 @@ export const teacherWorksheetEntries = ({
+@@ -9,6 +9,7 @@ import { resolveDeliveredQuestionMetadata } from '../assignments/assignmentAdapt
+ import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
+ import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
+ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
++import { requestAnswerKeyLines } from './answerKeyRequest.js';
+ import { buildStudentFamilyContext } from '../generation/familyDelivery.js';
+ import { formatStudentLabel } from '../studentName.js';
+ import { EXIT_TICKET_SPELLED_OUT } from '../student/studentWords.js';
+@@ -125,8 +126,7 @@ export const teacherWorksheetEntries = ({
    return { runtimeAssignment, printableEntries };
  };
  
 -export const buildTeacherAssignmentWorksheetModel = ({ student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT, ...rest } = {}) => {
-+/** The sheet's model. `answerLinesFor` states a question's answer on a teacher's copy (assignmentAnswerKeyLines.js). */
-+export const teacherAssignmentWorksheetModel = ({ student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT, answerLinesFor, ...rest } = {}) => {
-   const { runtimeAssignment, printableEntries } = teacherWorksheetEntries({ student, ...rest });
+-  const { runtimeAssignment, printableEntries } = teacherWorksheetEntries({ student, ...rest });
++const modelFrom = ({ runtimeAssignment, printableEntries }, { student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT }, answerLinesFor) => {
    return buildAssignmentWorksheetModel({
      assignment: runtimeAssignment,
-@@ -134,5 +135,13 @@ export const buildTeacherAssignmentWorksheetModel = ({ student = null, outputMod
+     student: student
+@@ -134,5 +134,18 @@ export const buildTeacherAssignmentWorksheetModel = ({ student = null, outputMod
        : { displayName: '', classPeriod: '' },
      entries: printableEntries,
      outputMode,
@@ -338,18 +411,23 @@ index b98880733..0dc8ce56e 100644
    });
  };
 +
-+/** The same, for the export (pdfLoaders.js): the answers load only for a copy that prints them. */
-+export const buildTeacherAssignmentWorksheetModel = async (options = {}) => {
-+  const printsAnswers = (options.outputMode ?? PRINT_OUTPUT_MODES.STUDENT) !== PRINT_OUTPUT_MODES.STUDENT;
-+  const { answerKeyLines } = printsAnswers ? await import('./assignmentAnswerKeyLines.js') : {};
-+  return teacherAssignmentWorksheetModel({ ...options, answerLinesFor: answerKeyLines });
++/** The sheet's model, with the answers the sheet model reads by itself. */
++export const teacherAssignmentWorksheetModel = (options = {}) => modelFrom(teacherWorksheetEntries(options), options);
++
++/** The export's model (pdfLoaders.js): the answers are worked out only for a copy that prints them. */
++export const buildTeacherAssignmentWorksheetModel = async (options = {}, answersOf = requestAnswerKeyLines) => {
++  const resolved = teacherWorksheetEntries(options);
++  if ((options.outputMode ?? PRINT_OUTPUT_MODES.STUDENT) === PRINT_OUTPUT_MODES.STUDENT) return modelFrom(resolved, options);
++  const questions = resolved.printableEntries.map(({ question }) => question);
++  const lines = await answersOf(questions);
++  return modelFrom(resolved, options, (question) => lines[questions.indexOf(question)]);
 +};
 diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
 new file mode 100644
-index 000000000..9c3b8f166
+index 000000000..f929bddb0
 --- /dev/null
 +++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,157 @@
 +/*
 + * THE ANSWER KEY ANSWERS EVERY BUILT-IN QUESTION, RIGHTLY, AND ONLY FOR A TEACHER.
 + *
@@ -370,6 +448,7 @@ index 000000000..9c3b8f166
 +import { parseRelationSource, relationSourceFromQuestion, verifyRelationCandidate } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
 +import { buildFigureMatchResponse } from '../../functions/shared/toolMath/workflow/figureMatch.mjs';
 +import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
++import { requestAnswerKeyLines } from '../../src/platform/resources/answerKeyRequest.js';
 +import { everyBuiltInQuestion } from './helpers/builtInWorksheetQuestions.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
@@ -463,7 +542,7 @@ index 000000000..9c3b8f166
 +  assert.doesNotMatch(JSON.stringify(sheet(PRINT_OUTPUT_MODES.STUDENT)), /THE ANSWER|answerLines/);
 +  assert.match(JSON.stringify(sheet(PRINT_OUTPUT_MODES.ANSWER_KEY)), /THE ANSWER/);
 +  ['src/platform/resources/assignmentWorksheetPdfModel.js', 'src/platform/resources/assignmentWorksheetPdf.js', 'src/platform/resources/pdfLoaders.js', 'src/app/student/studentWorksheetExport.js']
-+    .forEach((file) => assert.doesNotMatch(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')), /assignmentAnswerKeyLines|outputMode: PRINT_OUTPUT_MODES\.(?:TEACHER|ANSWER_KEY)/, file));
++    .forEach((file) => assert.doesNotMatch(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')), /assignmentAnswerKeyLines|answerKeyWorker|answerKeyRequest|outputMode: PRINT_OUTPUT_MODES\.(?:TEACHER|ANSWER_KEY)/, file));
 +
 +  // The teacher's export stops at its first line for any other role
 +  // (teacherWorksheetControls.js cannot be loaded outside a browser build).
@@ -471,13 +550,40 @@ index 000000000..9c3b8f166
 +  assert.match(controls, /const exportTeacherAssignmentWorksheetPdf = async \([^)]*\) => \{\s*if \(user\?\.role !== 'teacher' \|\|[^\n]*\) return;/);
 +});
 +
-+test('the teacher\'s export prints these answers', async () => {
-+  const question = { type: 'stepAlgebra', prompt: 'Solve 3x + 1 = 7.', equationLatex: '3x + 1 = 7', solveFor: 'x' };
-+  const model = await buildTeacherAssignmentWorksheetModel({
-+    assignment: { id: 'a', schemaVersion: 5, sections: [{ id: 's', role: 'practice', variantMode: 'shared', questions: [question] }] },
-+    student: { id: 'made-up' }, outputMode: PRINT_OUTPUT_MODES.ANSWER_KEY,
-+  });
-+  assert.deepEqual(model.sections[0].questions[0].answerLines, ['Solution: x = 2']);
++// A stand-in for the browser's Worker, answering as answerKeyWorker.js does or failing.
++const standIn = (answer) => {
++  const heard = {};
++  const worker = {
++    ended: 0,
++    addEventListener: (name, run) => { heard[name] = run; },
++    postMessage: ({ questions }) => { queueMicrotask(() => { const [name, event] = answer(structuredClone(questions)); heard[name](event); }); },
++    terminate: () => { worker.ended += 1; },
++  };
++  return worker;
++};
++const working = () => standIn((questions) => ['message', { data: { lines: questions.map((question) => answerKeyLines(question)) } }]);
++
++test('the teacher\'s export prints these answers, and the student copy never asks for them', async () => {
++  const question = (equationLatex) => ({ type: 'stepAlgebra', prompt: `Solve ${equationLatex}.`, equationLatex, solveFor: 'x' });
++  const assignment = { id: 'a', schemaVersion: 5, sections: [{ id: 's', role: 'practice', questions: [question('3x + 1 = 7'), question('2x = 10')] }] };
++  const asked = [];
++  const answersOf = (questions) => { const worker = working(); asked.push(worker); return requestAnswerKeyLines(questions, () => worker); };
++  const build = (outputMode) => buildTeacherAssignmentWorksheetModel({ assignment, student: { id: 'made-up' }, outputMode }, answersOf);
++  for (const outputMode of [PRINT_OUTPUT_MODES.ANSWER_KEY, PRINT_OUTPUT_MODES.TEACHER]) {
++    const { sections } = await build(outputMode);
++    assert.deepEqual(sections[0].questions.map(({ answerLines }) => answerLines), [['Solution: x = 2'], ['Solution: x = 5']]);
++  }
++  assert.deepEqual(asked.map(({ ended }) => ended), [1, 1], 'each worker is ended');
++  assert.doesNotMatch(JSON.stringify(await build(PRINT_OUTPUT_MODES.STUDENT)), /answerLines/);
++  assert.equal(asked.length, 2);
++});
++
++test('a key whose answers cannot be worked out is refused, never printed without them', async () => {
++  for (const answer of [() => ['error', {}], () => ['messageerror', {}], () => ['message', { data: { lines: [] } }]]) {
++    const worker = standIn(answer);
++    await assert.rejects(requestAnswerKeyLines([{ type: 'stepAlgebra' }], () => worker), /answers could not be worked out/);
++    assert.equal(worker.ended, 1);
++  }
 +});
 diff --git a/tests/platform/currentContentExport.test.mjs b/tests/platform/currentContentExport.test.mjs
 index 0988ce8c4..172103a7d 100644

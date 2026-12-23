@@ -7,6 +7,11 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Patch 1 was not yet delivered at this point.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
 - **A draft is saved, not delivered:** `worksheet-whole/DRAFT-parts-not-run.patch.txt`, the labels and choices of questions answered in parts, on top of patch 1. **None of it has been run.** Do not apply it.
 
+## 2026-12-23 (UTC): browser runs, and the answer key at 0 bytes
+
+- **Browser runs before 01:15 UTC had no network block.** Chromium opened a scratch page of mine, never the app. Its code is 40 files of worksheet and mathematics code, with no Firebase, sign-in or app shell among them, so it had no way to reach the live system. Requests were not logged at the time; that is read from the import graph. Runs since then use the block-and-log guard from the Safari and Firefox lane.
+- **The answer key adds 0 bytes to the first load.** Its answers are worked out in a worker of their own.
+
 ## 2026-12-23 (UTC): patch 1 is delivered
 
 `slice-patches/WORKSHEET-1-NUMBER-LINE.patch`: a number line question no longer prints the inequality the student is to work out. Full suite 22,113 tests, 22,111 pass, 0 fail, 2 skipped (they need the emulator), four shards at exit 0. Base, tree, sha256 and what was not run are in `slice-patches/README.md`. **It waits for the owner's yes.**
