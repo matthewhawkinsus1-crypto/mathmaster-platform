@@ -27,7 +27,7 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 - **Rebuilt on `c31cb695c453`:** every file applies strictly, same sha256; after 16 `be16553e9f17`, after 18 `2ac66dcc6040`, after 4C `d48641082d26`. On `dc8f618d28a3`, the lane's base, the trees are the README's.
 - **Only 9 has new code.** It measures how high each formula of an answer line is drawn, once the page's fonts are here, and names nothing of MathLive's. The others carry the same lines as before; 10 and 17 meet 9's lines and hold the same rule.
-- **Seven faults planted in the rule, six red:** never measured, the limit too high or too low, measured with a line height, no air, air for all. Not caught: the line height left at 0 after measuring. It showed nothing on paper; a note, not a condition.
+- **Seven faults planted in the rule, six red:** never measured, the limit too high or too low, measured with a line height, no air, air for all. Not caught: the line height left at 0 after measuring. I did not print with that fault; a note, not a condition.
 - **On every cut from 1 to 4C:** `audit:theme-colors`, the ledger against the patch before, `switchLedger.test.mjs` and `mathLiveCompat.test.mjs` exit 0. Whole stack with each of the three joins: exit 0.
 - **Worksheet tests** after 9: 271 of 271; after 4D: 296 of 296. **`tests/tools`** 2,031 of 2,031 and CI's plain checks exit 0 on 1 to 16 with its join, and after 18 but for the whole-stack ledger, which has no join there.
 - **First load by content:** 0 bytes after 4E, 16 and 18; +1 on each Home after 4C, the shuffle pair's. Build, budget, lint exit 0.
