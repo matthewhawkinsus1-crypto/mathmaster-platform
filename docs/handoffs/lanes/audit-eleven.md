@@ -2771,6 +2771,18 @@ The lane reports, on the cut above: CI's student-view browser checks passed afte
 secure Test check 193 ok each time, so a phone has its way to Tests after groups 2 to 4. Its word; I ran none.
 The full suite on the new end tree `46994feca653` is running.
 
+### Replaced: cut on main `5083a3cd6aac` merged with #926's head (lane branch at `6fdea8771`)
+
+The lane withdrew the cut just above within minutes and cut the set on main `5083a3cd6aac` merged with #926's head
+`5b741a6d9f5f`. I made that merge myself: tree `74a92766b67d`, as the lane says. Applied in order: 27 of 27
+checksums and trees match the README; group ends `3e5da0d87151`, `2fe0b6fca143`, `cc5025392a09`, `d9f6f00a6df7`,
+`ab2b8f17ba95`, `f07b76630f18`; ledger exit 0 for each group against the one before. Against the first cut I
+confirmed, 17 files differ (22, 31, 41, 42, 44, 52, 61 to 66, 72, 81 to 84) and 10 are the same bytes, as the lane
+says; in all 27, every added and removed line outside the ledger's records is the same. 278 records, all box b.
+
+**Records only, confirmed, for all six groups.** The lane expects groups 5 to 9 to be cut once more. The base is
+not main: it holds #926, which is not merged, so this stands only if #926 lands as that head.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
