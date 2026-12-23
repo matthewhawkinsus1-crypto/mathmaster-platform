@@ -32,4 +32,4 @@ Commit it as a merge, not a squash.
 
 The browser checks and first-load numbers were taken on the first base, which has the same program files. The full platform suite is running on the tree before this one, `022434f4d97e`. Not run here: the emulator suites.
 
-Audit eleven: **confirmed** on the first two bases, by these steps, same trees. The third is with it. It did not run the related tests, the browser check or a full suite.
+Audit eleven: **confirmed** on all three bases, by these steps, same trees. It did not run the related tests, the browser check or a full suite.
