@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 08:00 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 20, 54 rows.** Groups 17 to 20 are new. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 08:30 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 22, 84 rows.** Groups 17 to 22 are new; 21 and 22 were added at 08:30. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -19,13 +19,15 @@
 | 11 | New: student questions, My Math Path, Live Challenge | 6 | row 336: nothing. The rest: note 5 |
 | 12 | New: the usual teacher view: the menu, the page's width, the live room, small games | 4 | none added (note 8) |
 | 13 | New: Administration and Math Tools Lab | 3 | not looked up |
-| 14 | New: grades, the Action Center, Grade Export, TEKS Pathway | 5 | not looked up |
+| 14 | New: grades, the Action Center, TEKS Pathway | 4 | not looked up |
 | 15 | New: students signing in, using the reference sheet, finishing a Recovery | 3 | not looked up |
 | 16 | New: printed worksheets and answer keys | 3 | nothing |
 | 17 | New: the teacher's page heading, and Home during class | 3 | nothing |
 | 18 | New: two teacher pages on a phone | 2 | nothing |
-| 19 | New: records and counts a teacher reads | 7, and a choice on row 440 | nothing |
+| 19 | New: records and counts a teacher reads | 7 | nothing |
 | 20 | New: a Test's scratchpad, and the wording of practice questions | 9 | not looked up |
+| 21 | New: screens students use | 19 | nothing, or 1 byte |
+| 22 | New: small fixes for teachers and administrators | 12 | not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -169,14 +171,13 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | 162 | Math Tools Lab opens straight into a full-screen tool, with program code behind it. | It opens on the list: "Choose a tool from the list to try it." The code is folded under "Technical details". Goes in after a teacher view patch (P18). | `b3b610b65dee`, audit three |
 | 203 | "Assignment AI health" speaks of credentials and entitlements, and answers a failure with a command to type. | "AI for building lessons", "Check the AI now", then "The AI is working." or "The AI is not working right now." On a failure: "Teachers can still build lessons by hand." The command is folded under "Technical details". | `3cf5c144dbdb`, audit three |
 
-## Group 14 (new): grades, the Action Center, Grade Export, TEKS Pathway
+## Group 14 (new): grades, the Action Center, TEKS Pathway
 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 401 (part) | When part of the Action Center is late or fails, rows are missing and nothing says so. | One line: "Still checking for more actions…" or "Some actions could not be loaded. Reload the page to try again." For a shared Test: "Retests are not shown here for a Test that another teacher’s class has, or has already worked on." A teacher's own retests no longer vanish. The menu's count can still be short. | `4a9b612bf4de`, audit three |
 | 407 | A lesson not open yet says "Opens" and then the day it is due. | "Opens (the opening date) · Due (the due date)". | `7812a5ab86c8`, audit three |
 | 421 | In a student's grade details, nothing says which part of the lesson a question is in. | A heading over each part: Warm-Up, Classwork, Practice, Exit ticket (DOL), and so on. Goes in after the Recovery lane's cut 2, in a separate pull request. | `429aa9247e35`, audit one |
-| 440 | "Select all 1 exportable" stands under "To export 0". | "Select all 1 already exported", when they all were. **Choose one:** group 19 has another way to say it. | `d5bbdeb39b52`, audit three |
 | 443 | TEKS Pathway says "planned registry", "No linked TEKS loaded", "CURRENT INSTRUCTIONAL TARGET". | "Not available yet", "No linked TEKS.", "THE TEKS YOU CHOSE". A dozen labels in all, listed in the patch. | `6fbb15718fa9`, audit three |
 
 ## Group 15 (new): students
@@ -223,7 +224,7 @@ Only screens narrower than 768 pixels change. No words change.
 | 466 | "39 questions delivered" for 33 questions, because each try was counted. | "33 questions delivered (39 answers)". | `159c0c5172f4`, audit two |
 | 467 | The class page says "Inclusion supports: 1" where Analytics says 2. | "Students with supports: 2". It also counts accommodations and modifications. No name is marked that was not marked before, because this page can be on a projector. | `f260c7b2afe4`, audit three |
 | 471 | "Reset PIN" looks live when it is switched off, for a student with no PIN. | It is faded. | `f060207cb96b`, audit three |
-| 440, **choose one** | "Select all 1 exportable" stands under "To export 0". | **A** (group 14): the button says "Select all 1 already exported". **B:** the button stays, and the class's line says "1 already exported, can be exported again". Not both. | A `d5bbdeb39b52`, B `8b58c8910835`, audit three |
+| 440 | "Select all 1 exportable" stands under "To export 0", with no reason. | The button stays, and the class's line says "1 already exported, can be exported again". The other fix, once in group 14, is withdrawn, so there is nothing to choose. | `8b58c8910835`, audit three |
 
 ## Group 20 (new): a Test's scratchpad, and the wording of practice questions
 
@@ -241,10 +242,52 @@ Only screens narrower than 768 pixels change. No words change.
 
 **For the wording rows:** merging changes nothing a student sees. The new wording reaches My Math Path only after two more steps that need your yes: a deploy, then publishing a new practice release. Row 302 is a lesson file: it must be brought in again. I looked at examples of these changes, not at every question; the audit drew thousands of them.
 
+## Group 21 (new): screens students use
+
+The student screens lane tested every row but the last together: no failures.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 24 (rest) | "Literal Equations" stands over the answer box, and the box says "type expression for y". | "Your answer", and "Type your answer". | `991b99dde6f4`, the student screens audit, as for every row down to 435 |
+| 23 (rest) | The gold card at the end of a section has a Continue button, and so does the bar just below. | The card says "Next: Classwork" and the bar keeps the one button. | `9f99aad585e3` |
+| 55 | Home says "Due today" four times for one lesson. | "DO THIS NEXT" on the big card, and "Due today" twice. | `0f4c65723bd7` |
+| 168 | Assignments opens on "Active · 0" and "Nothing in this group" when the only work is new. | It opens on the tab that has the work. | `cec584528d7d` |
+| 246 | On a phone, two factors in Radical Workshop break over two lines. | They stay on one line. | `ba2384362427` |
+| 368, 287 (part) | A wrong answer in My Math Path gets one amber line that never says it is wrong. | "Not correct · 2 tries left" or "Partly right · 1 try left", then the line. It still does not say which box was wrong. | `2087411386d3` |
+| 180, 82 (part) | "Check my answer" and "Lock In Answer" are white on pale grey while they wait. | Dark grey words that can be read. | `02b3becdcab5` |
+| 109 | In Live Challenge a wrong answer says "0% credit". | "Not correct". Part credit still says "60% credit". | `f2e191f93847` |
+| 210 | A round that cannot be drawn tells the student "Replace this round before students play." | "This question can’t be answered here. Tell your teacher." | `8890af027824` |
+| 212 | My Math Path says "practise" and "colours". | American spelling. Recovery's sentences and one skill name are not changed. | `268dedcbdffa`. 1 byte |
+| 235 | When My Math Path fails, it speaks of a "Diagnostic ID" and an administrator. | "Try again in a moment. If it keeps happening, tell your teacher this number:" and the number. | `81375b6e1672` |
+| 266 | A Test not taken yet says it "has no gradeable questions". | "Not counted yet — nothing has been recorded for this assignment." | `74e09b6e5537` |
+| 297 | A question with one box says "Focus on: Expression for y." | That sentence is gone. A question with several parts still names the ones to look at. | `f89449ad5af4` |
+| 215 | On Tests & Exams and My Math Path, some lines are centred and some start at the left. | Every line starts at the left. | `283dccb7ef4f` |
+| 259 (part) | On a phone, the button under the task cuts the foot of a fraction. | 8 pixels of room. | `da50cbf9746b` |
+| 435 | "[0, ∞)" is drawn as "0, ∞)", with its first bracket gone. | Both ends are drawn. | `b56985893d5c` |
+| 438 | A student at 30% with work due tomorrow reads "You're all caught up". | "Nothing to make up right now. You still have open work in Assignments." | `370ca6153741`, from the teacher first hour lane (note 12) |
+
+## Group 22 (new): small fixes for teachers and administrators
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 398 | Upgrading a lesson says "Upgrade complete." twice and a pop-up covers Done. Questions are called "m3l1-dol-1" and show "Solve {{equation}}." | It is said once, and Done is clear. "Question 1", with an example in real numbers. | `c20f2efde84a` and `d55d617b1e38`, audit nine |
+| 399 | In the question editor, the notice that says to save lies over the Save button. | The notice stands above the buttons. | `524258a3a257`, audit nine |
+| 115 | After Create & Assign, four notices are up at once, with "Published" last. | Old notices go as each step begins, and "Published" comes first. | `5dbab76735c3`, audit nine (note 13) |
+| 338 | TEKS & Mastery shows a bold "100%" with "Insufficient" under it. | "Insufficient Evidence" comes first, with the percent small under it. | `900f03616025`, audit nine |
+| 57 (part) | A new teacher with no class sees "0 of 0 present students working" and class periods that do not exist. | Home leaves those out until there is a class or a student. | `8459e0e5ec7f`, audit nine (note 13) |
+| 389 | On a tablet, a tool in Math Tools Lab covers the list of tools. | The list scrolls away with the page and is never covered. | `9021b0ce57ca`, audit nine |
+| 404 | In the demo school, a My Math Path session is headed "this skill" and labelled "CLIENT ONLY · NO SERVER DATA". | The skill's own name, and "VIEW AS DEMO STUDENT". | `5eef9f58acd0`, audit nine |
+| 380 (part) | Classes & rosters sends you to "Sign-in access", a tab that does not exist. | "Accounts & sign-in", the tab's real name. | `8683e4d17f6e`, audit nine |
+| 241 (part) | When My Math Path cannot read a record, teachers and students see raw database text. | "Mastery data is unavailable." or "Practice history is temporarily unavailable." | `99dbf60ede8b`, audit nine |
+| 432 (part) | In the Library, a screen reader is not told which filter is on, and a "·" button does nothing. | Each filter says if it is on. The "·" is no longer a button. Nothing looks different. | `627bef8f9b88`, audit three |
+| 469 | A student's first attendance mark says "Attendance correction saved. The prior mark stays in the record". | "Attendance recorded". A real correction keeps today's words. | `bf6d36f7ae73`, audit three |
+| N78 | In the new teacher view, "Add a reward" opens with a red error before anything is typed. | The sentence is in a plain color until the name is left empty. | `2aa3e0ded34d`, audit three |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): audited, but it must be cut again, because a patch in group 4 moves the same button.
-- **Student screens** (rows 55, 109, 168, 180, 210, 212, 235, 246, 266, 368, 435 and others): audited. I add them when their full test run is clean.
+- **Next, when their full test run is clean:** rows 164, 436, 444, 447, 449, N5, N59, N62 and N75, all audited. Row 436 touches a grade, so it will be explained there.
+- **Two fixes for one fault, and the lead must pick:** rows 406, 414, 419, 441, and the teacher's list in row 420.
 
 ## Notes
 
@@ -257,5 +300,8 @@ Only screens narrower than 768 pixels change. No words change.
 7. **Groups 10 and 11:** audit eight did not run the full tests itself on group 10 or on rows 23, 26, 58, 86 and 89. The lane's own full run is clean (22,159 passed, none failed).
 8. **Groups 12 to 16:** I did not try these patches on `main` myself. For group 12, audit nine says all four merge cleanly and that no page downloads more. If pull request #928 lands first, row 20 uses the lane's second version of the same patch.
 9. **Where groups 1 to 5 and 7 to 9 stand:** not merged. The files made for landing them are being cut again, for two reasons. The fix for row 153 (group 4) failed a check for large text, so it will hide the line only when printing. And other changes must go in first. Rows 1, 2 and 25 join the new files.
-10. **Groups 17 to 20, test runs:** clean for rows 7, 46, 471, 466 and 413, for all the wording rows, for the second fix on row 465, and for the Action Center in row 167. Still going at 07:15 UTC for rows 37, 53, 467 and the Bell Schedule, for the first fix on row 465, and for choice B on row 440. For row 49 I found no result written down. The merge should wait for those. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
+10. **Groups 17 to 20, test runs:** clean for every row but 49, where I found no result written down. I did not try any of these patches on `main` myself. Rows 7 and 46 need a new cut after pull requests #901, #925, #926 and #928.
 11. **The wording rows:** an earlier version gave most students a wrong solution in one lesson question. Audit two found it. The version named here has it put right, and both audits checked that. For row 239 I am going by the lane's account of which fix holds it.
+12. **Test runs for groups 21 and 22:** clean for all. For row 438 the clean run was on the version before a small last correction. I did not try these patches on `main` myself.
+13. **Rows 57 and 115** need a new cut after pull requests #901, #925, #926 and #928.
+14. **A new rule since 07:46 UTC, for every fix on this page.** The lanes must also run the browser checks that GitHub runs, before a fix is merged. Those runs are going on now, and a few fixes may need a change. Your yes can come first.
