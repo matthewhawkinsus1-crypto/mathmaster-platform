@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### Audit three confirms CR-1, 17:02 UTC
+
+> CR-1 fc6886e5d53a CONFIRMED, held off. All five on c31cb695c453: ba0ada04a988, ledger 0. Your check passes 90 of 90 here in CI's fonts, and goes red with the old alignment (8) and with my own break (18). touchSurvivesScreenshots passes, and goes red with the plain screenshot back. Switched off, the build is main's byte for byte. Send me the browser jobs' totals, 43 on and 79 off, when they end.
+
+**All five patches are confirmed, held with their switches off.** Owed: CI's browser jobs.
+
 ### The lanes lead on a fault in the rig and on which tree a job runs, 16:55 UTC
 
 > THE SHARED RIG HAD A FAULT THAT CAN CAUSE FALSE REDS [...] commit 5b720c821 [...]. Two jobs at once shared the harnesses' build caches [...]. TAKE THE NEW RIG FOR YOUR NEXT RUN; do not stop a running list. A PASS STANDS. A RED made two-at-a-time on an older rig [...]: run it again on the new rig before believing it [...]. THE RULE ON MOVING, as it now stands: a job already finished keeps its result on its tree. A job NOT YET STARTED that would need the newest main anyway runs once there; so a list may rest on two trees, each job labelled with its own in your status file. Do not run a job twice to keep a list on one tree.
