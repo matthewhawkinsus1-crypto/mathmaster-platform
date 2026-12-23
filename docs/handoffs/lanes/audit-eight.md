@@ -38,17 +38,35 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for that guard
 
-`setup-edit-guard` (`150256d07902`), from `claude/lane-grades-6-8-tools`, on main `44403d0d1`, gives tree `c6d7c25077be`. No switch. **TAKE, with the owner's yes on its new sentences, once the lane's full suite is clean.** It fixes both faults above. The polish and exam patches also change `LessonPreflightModal.jsx`: its code goes on top of either cleanly, and only that file's ledger record needs joining.
+`setup-edit-guard`, from `claude/lane-grades-6-8-tools`, on main `44403d0d1`. **Take the second cut, `f29979c73717`, tree `f6ab9c662382`:** it is the first (`150256d07902`, which the checks below are on) with one more test and a longer note. No switch. **TAKE, with the owner's yes on its new sentences, once the lane's full suite is clean.** It fixes both faults above. The polish and exam patches also change `LessonPreflightModal.jsx`: its code goes on top of either cleanly, and only that file's ledger record needs joining.
 
 - The server is asked who has work, and only when the save changes something that is held. If it cannot be asked, the save is refused. A refusal shows above the buttons and is read aloud; the review stays open.
 - **Its boldest claim holds in the real screen.** The lane says a new title alone was never refused, from a unit test. I imported 24 real lessons, the first and last of every module, gave a class each one, put student work in it, and saved only a new title: 24 of 24 saved.
 - The lane's walk passes, desktop and phone. My own, in the dark at 1366 and 390 with the Save button pressed by keyboard: refused, nothing stored, the reason is on the screen, focus stays on Save, and putting the calculator back lets it save.
 - During the save, Close, Cancel and Escape are off, so a refusal cannot be lost.
 - The question editor reads the same short list. It is safe: it protects every lesson that is not a library copy.
-- Planted faults, 4 of 5 red. **Asked, not owed:** a root administrator asked only about their own students stays green. One test line on `isRootAdmin` would hold it.
+- Planted faults, 4 of 5 red. The fifth, a root administrator asked only about their own students, was green; the second cut adds the test I asked for, and it is red now.
 - **Raised:** a teacher is asked about students whose record names that teacher. A student who worked in the lesson and has since moved to another teacher is not seen. The Grades tab asks the same way. Also, for a root administrator, opening a review now reads every grade record in the district.
 - In the build, seven files differ: the assignment actions, the review, and files that list or share them. Ledger 0, lint 0.
 - Not run by me: the full suite. The lane's is still to come.
+
+### Honors: Save Setup stays grey on an existing lesson (reproduced for the integrator)
+
+- **It reproduces, and #918 did not cause it.** Same result on main `e9327740c` with #918's switch off, on it with the switch on, and on `0ea178906a32`, before #918: "1 thing still to fix", before and after a new due date.
+- #918 takes away the AI button, so the ways left are writing the questions or using an outside AI.
+- It needs a lesson that lacks Honors depth in an Honors class. Two such lessons were blocked. Three that have the depth could be saved, and so could one of the two in a Standard class.
+- Create refuses such a lesson for an Honors class, so I put it there by editing the made-up school's data. How a real one gets there I did not find.
+- Way round today: Dates & Classes, on the same menu, saves the new date.
+- **For the fix:** with `setup-edit-guard` in, a lesson with student work cannot change its questions, so this review could never be saved. A review of an existing lesson should block only on what the teacher changes.
+
+### Geometry diagrams in every theme and on paper (tests only)
+
+`GEOMETRY-C2-DRAWING-LOOKS` (`62787c03604e`), on GEOMETRY-C (tree `d3e06851cab7`), gives tree `d99d98965b0d`. **TAKE.** No product file changes.
+
+- Its check passes here: ten looks on screen and four printed copies, with the lane's numbers. Ledger 0, lint 0.
+- Two faults of mine, both red: a fixed grey for angle marks, and every line at quarter strength. The second is caught only on the printed copy, because the check on the screen reads color and not opacity. Raised, not owed.
+- No workflow runs it yet, nor the two other drivers of the new courses. They should be added before the switch is turned on.
+- Not run by me: the full suite. The lane's: 22,152 pass, 0 fail, 2 skipped.
 
 ### Geometry: naming the earlier lines of a proof (`NEW_COURSES`, off)
 
@@ -72,7 +90,7 @@ From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
 - Today's view and the new one, light and dark: no sideways scroll, no page errors. In Work View, which the lane's page does not measure, the graph is drawn larger than on the page and the whole grid is on a 768 px screen.
 - A click at 1366 and a tap at 390, each a third of a square off, land on the right grid points, and the answer is marked "Correct".
 - In the build only the lab's own file differs. Lint 0, ledger 0, tools suite 2,032 of 2,032.
-- Planted faults, 4 of 5 red. **Asked, not owed:** a misspelt bar name in the height limit stays green, because the test reads only the fallback numbers. One line that holds the three names equal to the ones the app publishes would catch it.
+- Planted faults, 4 of 5 red. The fifth, a misspelt bar name in the height limit, was green. `LAB-EQUAL-UNITS-bar-names-test` (`53ebc31ea676`, tests only, tree `de6550bd2795` on A) closes it: **TAKE.** Each of the three names misspelt is red now.
 
 **B. `05-grab-the-graph-equal-units` (`0efda4d7e61a`), switch off. TAKE**, after the four Grab the Graph patches and A. All six in the lane's order give tree `ae215adec271`. With the switch off the build is the same as A's, file for file. Grab the Graph's own browser check with the switch on: 83 of 83. Lint 0, ledger 0. A's code is the same in both of its files.
 
