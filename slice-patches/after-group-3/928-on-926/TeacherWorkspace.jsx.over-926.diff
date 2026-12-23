@@ -1,5 +1,5 @@
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e98494b09e 100644
+index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..c5aed1403e24ae71c15a49c143d1058f5dbec5d3 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -41,6 +41,7 @@ import { useOnDemandCode } from './onDemandCode.js';
@@ -15,27 +15,37 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
    // chunk that cannot load does.
    const [authoringKitError, setAuthoringKitError] = useState(null);
 +  // A screen chosen in the navigation opens beside it (./useScreenOpening.js).
-+  const { opening, openingScreen, openingWords, openScreen } = useScreenOpening();
++  const { opening, openingWords, openScreen, openOnClass } = useScreenOpening();
    // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
    // the authoring code, while the browser is idle once the workspace has drawn.
    useEffect(() => prefetchTeacherPanels(), []);
-@@ -642,11 +645,15 @@ export default function TeacherWorkspace({
+@@ -642,11 +645,16 @@ export default function TeacherWorkspace({
        setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
      }
    };
 +  // The same, beside the navigation while the screen's code arrives.
-+  const openTeacherTab = (tab, view, onClass) => openScreen(() => selectTeacherTab(tab, view, onClass), [tab, view]);
++  const openTeacherTab = (tab, view, onClass) => openScreen((chosen) => selectTeacherTab(tab, view, chosen), onClass);
++  // A class chosen on the page: the workspace's, and that of a screen on its way.
++  const chooseClass = (classContext) => { setActiveClass(classContext); openOnClass(classContext); };
    // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
    // filter, which a new scope sets (as opening it from the navigation does).
    const selectClassInTopBar = (classContext) => {
      setActiveClass(classContext);
      if (teacherTab === 'gradeTransfer') setGradeExportScope({ classIds: classContext?.classId ? [classContext.classId] : [], assignmentId: null, nonce: Date.now() });
-+    // Chosen while a screen opens, it is that screen's class, not the one's before it.
-+    if (opening && openingScreen[0] !== teacherTab) openTeacherTab(...openingScreen, classContext || {});
++    openOnClass(classContext);
    };
    // An Action Center row's own screen: the classic Action Center's handler, and the new view's To review.
    const openActionWorkflow = (item) => {
-@@ -739,7 +746,7 @@ export default function TeacherWorkspace({
+@@ -729,7 +737,7 @@ export default function TeacherWorkspace({
+       onDolControl={handleDolControlForClass}
+       dolControlBusyKey={dolControlBusyKey}
+       onOpenAssignment={openAssignmentHub}
+-      onSelectClass={(classContext) => { setLiveFocus(null); setActiveClass(classContext); }}
++      onSelectClass={(classContext) => { setLiveFocus(null); chooseClass(classContext); }}
+       liveFocus={liveFocus}
+       // Live View opens the same Response Inspector, through the same
+       // callable and its authorization, as the gradebook below.
+@@ -739,7 +747,7 @@ export default function TeacherWorkspace({
    // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
@@ -44,7 +54,7 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
      classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
      gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
      actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
-@@ -829,7 +836,7 @@ export default function TeacherWorkspace({
+@@ -829,7 +837,7 @@ export default function TeacherWorkspace({
          onClose={() => setQuickSearchOpen(false)}
          findScreens={newView.on}
          onSelect={(result) => {
@@ -53,7 +63,7 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
            if (result.kind === 'student') { setProfileDrawerStudentId(result.payload.studentId); return; }
            if (result.kind === 'class') {
              setActiveClass({ classId: result.payload.classId, classPeriod: result.payload.classPeriod });
-@@ -982,12 +989,12 @@ export default function TeacherWorkspace({
+@@ -982,19 +990,19 @@ export default function TeacherWorkspace({
  
        <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
          {newView.on ? (
@@ -64,11 +74,25 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
            activeTab={teacherTab}
            actionCount={teacherActionOpenCount}
 -          onSelectTab={(tab) => {
-+          onSelectTab={(tab) => openScreen(() => {
++          onSelectTab={(tab) => openScreen((onClass = activeClass) => {
              setTeacherTab(tab);
              // The Gradebook inherits the workspace class rather than starting
              // blank. Clearing it here was the last place a tab change threw
-@@ -1012,7 +1019,7 @@ export default function TeacherWorkspace({
+             // away the teacher's context and made them choose again.
+             setGradebookFilter({
+-              classId: activeClass.classId || '',
+-              classPeriod: activeClass.classPeriod || '',
++              classId: onClass.classId || '',
++              classPeriod: onClass.classPeriod || '',
+               assignmentId: null,
+               student: null,
+             });
+@@ -1008,11 +1016,11 @@ export default function TeacherWorkspace({
+             // Grade Export follows the class the teacher is working in, like
+             // every other class-first screen; "All classes" is one click away.
+             if (tab === 'gradeTransfer') {
+-              setGradeExportScope(activeClass.classId ? { classIds: [activeClass.classId], assignmentId: null, nonce: Date.now() } : null);
++              setGradeExportScope(onClass.classId ? { classIds: [onClass.classId], assignmentId: null, nonce: Date.now() } : null);
              }
              // Full academic records are loaded by the tab-scoped subscription
              // only on screens that actually need them.
@@ -77,7 +101,7 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
            collapsed={sidebarCollapsed}
            onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
          />
-@@ -1022,7 +1029,7 @@ export default function TeacherWorkspace({
+@@ -1022,7 +1030,7 @@ export default function TeacherWorkspace({
              <TeacherTopBar
                activeTab={teacherTab}
                activeView={nv.view}
@@ -86,7 +110,7 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
                classes={classes}
                activeClassId={activeClass.classId}
                onSelectClass={selectClassInTopBar}
-@@ -1122,6 +1129,7 @@ export default function TeacherWorkspace({
+@@ -1122,6 +1130,7 @@ export default function TeacherWorkspace({
              />
            </Suspense>
          )}
@@ -94,3 +118,21 @@ index c1763f2a92c9ce7a1b3ebf9b60abd4ac6d3bfbce..1fc839b996bb58eecc958a09bdc933e9
          <div className="mm-dashboard-content" style={{ padding: '30px' }}>
            {/*
              CLASS FIRST, THEN FEATURE.
+@@ -1138,7 +1147,7 @@ export default function TeacherWorkspace({
+                 classes={classes}
+                 students={allStudents}
+                 activeClassId={activeClass.classId}
+-                onSelectClass={setActiveClass}
++                onSelectClass={chooseClass}
+                 scopeLabel={CLASS_SCOPED_TABS[teacherTab].scopeLabel}
+                 allowAllClasses={CLASS_SCOPED_TABS[teacherTab].allowAllClasses !== false}
+               />
+@@ -1440,7 +1449,7 @@ export default function TeacherWorkspace({
+               gradingPeriodSettings={gradingPeriodSettings}
+               initialPeriod={homeNavigationPeriod}
+               initialClassId={activeClass.classId}
+-              onSelectClass={setActiveClass}
++              onSelectClass={chooseClass}
+               learningProfilesByStudentId={teacherLearningProfiles}
+               masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
+               needsAttentionCount={needsAttentionQueue.length}

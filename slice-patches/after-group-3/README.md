@@ -2,44 +2,50 @@
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
-sha256 `53fee54df475632ef0b50d910a3f50a1afcc34778b227f27f9cac010ec717c41`, 13,947 bytes, on #928's head `14ba2d47c`; tree `04838c54180d447d0823dfeafb5b5c3f3799e297`. **It changes what the owner approved, so it needs the owner's own yes.**
+sha256 `caef2a3e43ea14531819d9f66e616927967c2f616eb9fbc11221b423e45e172d`, 22,404 bytes, on #928's head `14ba2d47c`; tree `fa9939dbbca865b9d988cbea9434b558aaca9645`. **It changes what the owner approved, so it needs the owner's own yes.**
 
-**The fault.** Group 1 keeps the navigation on the page while a screen opens. A teacher who chose a class in that moment stopped the screen from ever opening, and the page redrew without end:
+**The fault.** Group 1 keeps the navigation on the page while a screen opens. A class chosen in that moment stopped the screen from ever opening, and the page redrew without end:
 
 - in the new view, by mouse or keyboard, from the top bar;
+- in the new view with no class chosen, opening Weekly Path or Pacing from the Library: those two choose a class themselves (audit nine);
 - in today's view, by keyboard, from the class bar (a mouse press there is already blocked while a screen opens).
 
-In the new view TEAMS could also open on the class before, while the top bar named the new one.
+With the redraw cured, TEAMS and today's Grade Export could still open on the class before (audit eight found the second).
 
 **The cause.** The raised hand's effect in `src/App.jsx` was given a new empty tracker on every draw. React skips its empty update, except while a screen waits to open.
 
-**What changes.** One shared empty tracker, and a class chosen while a screen opens is that screen's class (`TeacherWorkspace.jsx`, `useScreenOpening.js`).
+**What changes.** For a teacher, one empty tracker, the same on every draw. A class chosen while a screen opens, in either view, opens that screen on it (`useScreenOpening.js`, `TeacherWorkspace.jsx`).
+
+**For a student nothing changes.** The two cuts before this one also changed how a student's time on a first answer is counted (audit eight). This one does not.
 
 | Gate | Result |
 | --- | --- |
-| F23-bar (today's view) and F23-class (new view, TEAMS), WCAG 2.4.3 | red on #928 as it stands, green with the fix; F23-class is also red with only the `App.jsx` half |
-| Ledger, lint, `audit:theme-colors`, build | exit 0 |
-| First load, as downloaded, against #928 as it stands | sign-in +1, a student's Home +2, **a teacher's Home +22** (as written: 0, +6, +86) |
-| Full `npm run -s test:platform` | running |
+| Six cases, WCAG 2.4.3: F23-class, F23-bar, F23-export, F23-views, F23-weekly, F23-pacing | all six red on #928 as it stands, green with the fix; F23-export and F23-views are also red on the cut before |
+| Ledger, lint, `audit:theme-colors`, build and budget, on `14ba2d47c` and merged with main `5f52032a5` (tree `0c52ad0ed09ae445c1dd9b4c0269e05941813512`) | exit 0 |
+| First load, as written, for the fix alone | sign-in 0, a student's Home +14, a teacher's Home +114 |
+| First load of groups 1, 2, 3 and the fix, measured on one tree against main `32a5b9bb4` | as written: sign-in +1,520, a student's Home +3,983, a teacher's Home +4,824; as downloaded: +398, +1,426, +1,749 |
+| Full `npm run -s test:platform`, on both trees | running |
+
+**About the downloaded figures.** Every build puts its commit into the files, so the same code built three times differed by up to 28 bytes as downloaded, and by 0 as written. The ceilings (395, 1,384, 1,656 as downloaded) were one such build: the same three groups, without the fix, measure 403, 1,452 and 1,768 today with the very same bytes as written. As written is the measure that can hold a ceiling.
 
 ## 2. Group 1 and its fix on top of #926
 
-`JOIN-GROUP-1-AND-FIX-ON-926.patch`, sha256 `ef9db9d0da71bd35282fb4cfae009bd0fa31040ecdf0c874b4c3d59e2334088c`, on `f22aa60c6`; tree `8c53baa6f33c531fe9b71f26eaf990a2c0650495`. It replaces the earlier join, `e0815b3d8f70`, which had the fault.
+`JOIN-GROUP-1-AND-FIX-ON-926.patch`, sha256 `c272fbcd840d9ced8584a38effb5a441b9064e3fe4bc53c1743c7e8cc79c7359`, on `f22aa60c6`; tree `4d9b05fb27a07cd2034919b84793fefed4b578f7`. It replaces the earlier join, `e0815b3d8f70`, which had the fault.
 
 **It is for reading, not for merging: main will have moved.** Once #926 is on main, the finished merge is cut for that exact main. Files are never put in whole: they would undo other pull requests that change the same ones. `928-on-926/` has each file that both change, against both parents.
 
 | Gate | Result |
 | --- | --- |
 | Ledger, lint, `audit:theme-colors`, build and budget | exit 0 |
-| The five F23 cases | pass |
-| #926's journeys that found the fault (productivity, routes, files; two sizes, light and dark) | 12 of 12 pass; all 12 failed on the earlier join |
-| Every screen of both views, a class chosen while it opens (by hand, 30 screens, 22 of them caught opening) | none stuck, no endless redraw |
-| A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | each lands where it should |
+| The nine F23 cases | running, with the journeys |
+| #926's journeys that found the fault (productivity, routes, files; two sizes, light and dark) | running; 12 of 12 passed on the cut before, and all 12 failed on the first join |
+| Every screen of both views, a class chosen while it opens (by hand, 30 screens, 22 of them caught opening) | on the cut before: none stuck, no endless redraw |
+| A second screen, a class or a student from quick search, pressed while a screen opens (by hand, both views) | on the cut before: each lands where it should |
 | The other teacher journeys, and the full suite | running |
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-sha256 `382710db1ae4a688e81c61d5f3c1e77bc3dd0aa215dfa5b55024f147611a7762`, 13,611 bytes, on the tree of 2; with it `6833e6d00cc7deb0eb71deab86b6506c74c772ff`. The code is the same as in its first cut. **It needs the owner's own yes.**
+sha256 `d0674892904852d72890e2b5e4e633f8f05dc1113b5fb55bc17cf325b2c43562`, 13,611 bytes, on the tree of 2; with it `dc606cab3940e2534447393654b0533735867e14`. The code is the same as in its first cut. **It needs the owner's own yes.**
 
 Commit message: "Library: Assign to class takes the keyboard to the lesson's dates and classes"
 
