@@ -1466,6 +1466,45 @@ Contrast, keyboard, names, focus and saved records do not depend on a formula's 
 
 **Running on the fifteen:** `tests/tools`, the plain checks, first load by content, `tests/platform` by itself, then the 38 jobs.
 
+# Part 29: main moved to `c31cb695c453` (23 December, 16:42 UTC)
+
+**All fifteen apply unchanged, every sha256 the same.** The merge touches no file that a patch touches, and the fifteen make exactly the same change as before (same git patch id on both mains). No patch here touches the server files, the Path bank, a lesson file or `fakeServer.js`. The five that land together: tree `ae8232c1b5e0`, ledger exit 0. All fifteen with the two joins: tree `d9d1fb5622dc346c8fe5dc4453e4c781a9231aa2`, `ledger:switches` exit 0, lint exit 0.
+
+| Patch | Tree on `c31cb695c453` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `ee1940228d06` |
+| TEKS-PATHWAY-KEEPS-PLACE | `0929c3ac6f69` |
+| TEKS-PATHWAY-WORDS | `12222ab4e96b` |
+| DISCIPLINE-PRESS-SAID | `69cb5c61cb3e` |
+| ATTENDANCE-FIRST-MARK-WORDS | `14294faaadea` |
+| ADD-A-REWARD-NOT-IN-ERROR | `cdf23acd16fc` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `9104a0e041fa` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `eb4bcf018b6b` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `46794a60ff88` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `1855362bd319` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID and with its records join | `5b7514b24168` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `cd64fb53afc3` |
+| TEST-QUESTION, after QUESTION | `ce1ac953128e` |
+| REPEATED-MESSAGE, after both QUESTION patches | `97e18b71e584` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four | `ae8232c1b5e0` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `56f9dc64c701` |
+
+The ledger exits 0 for every row. Undo after PRESS-SAID needs `records-joins/PRESS-SAID+UNDO.patch`; without it the tree is `6bcc9e80ff35` and the ledger exits 1. The other STAAR patches on this branch were not tried on this main.
+
+**Results of the fifteen on `dc8f618d28a3`** (tree `206696f23ea4`), the main before this one:
+
+| Check | Result |
+|---|---|
+| `tests/tools` | exit 0: 2,031 pass, 0 fail |
+| CI's plain checks | every one exit 0, `ledger:switches` and lint among them |
+| `tests/platform`, no other suite beside it | exit 0: 22,376 pass, 0 fail, 2 skipped |
+| First load, gzip with names held still | sign-in +231, Student Home +236, Teacher Home +252 bytes |
+| The 38 browser jobs, CI's fonts | running: 3 passed, 0 failed, 35 to come (16:42) |
+
+First load is one byte more on each page than part 25 says (+230, +235, +251, on an older main). The patches did not change.
+
+**All 38 browser jobs load a file this merge changed.** The app's own pages import `sectionDeadline.mjs`, `studentSubmissionDisposition.mjs` and `submissionIngestion.mjs` from `functions/shared`, so the change reaches the browser although nothing under `src/` but the Path manifest moved. Counted by following the imports of the 132 test pages: 110 reach a changed file, and every job opens at least one of them. The count follows import lines only and matches pages to jobs by name, so it may count a job too many.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
