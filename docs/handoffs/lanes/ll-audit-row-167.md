@@ -36,7 +36,7 @@ Still not run: Safari. A look on a real iPhone is worth having before or soon af
 
 ### Full platform suite
 
-22,199 run, 22,197 pass, 0 fail, 2 skipped, on tree `ca656a0874e4cb87aafa0e1652b6b6f2e4ba7b43`: main `2e9ff54b9`, `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING`, and the first Action Center cut. All 2,419 test files, in 24 parts, each exit 0. **It does not cover the bell schedule or the landing set.** The lane is running those on `9408bf36`.
+22,199 run, 22,197 pass, 0 fail, 2 skipped, on tree `ca656a0874e4cb87aafa0e1652b6b6f2e4ba7b43`: main `2e9ff54b9`, `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING`, and the first Action Center cut. All 2,419 test files, in 24 parts, each exit 0. **It does not cover the bell schedule or the landing set.** The lane ran those on `9408bf36a180` and reports 22,263 run, 22,261 pass, 0 fail, 2 skipped, in 24 parts, each exit 0. That is its number: I built the same tree but did not run the suite on it.
 
 ### ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4: TAKE
 
