@@ -1,0 +1,430 @@
+From 589a582c4676225331a4bd747bcb4f24e9c772b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:19:03 +0000
+Subject: [PATCH 1/4] Nothing entered, in the new courses' tools: a pasted
+ unfinished rule keeps Submit marked closed, and an untouched proof is refused
+ by test
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/blank-submit-new-courses.md         |   4 +
+ .../declarations/proofBuilder.mjs             |   1 -
+ src/tools/planeFigures/PlaneFigures.jsx       |  11 +-
+ tests/browser/planeFigures.mjs                |  17 +++
+ tests/platform/blankSubmitNewCourses.test.mjs | 121 ++++++++++++++++++
+ 5 files changed, 150 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/blank-submit-new-courses.md
+ create mode 100644 tests/platform/blankSubmitNewCourses.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/blank-submit-new-courses.md b/docs/plans/switch-ledger/notes/blank-submit-new-courses.md
+new file mode 100644
+index 000000000..43940e1d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/blank-submit-new-courses.md
+@@ -0,0 +1,4 @@
++# BLANK-SUBMIT-NEW-COURSES
++
++- `src/tools/planeFigures/PlaneFigures.jsx`: an unfinished rule pasted into an empty box keeps Submit marked as disabled for a screen reader. The tool is in no question while `SHAPES_TOOL` and `NEW_COURSES` are off.
++- `functions/shared/serverGrading/declarations/proofBuilder.mjs`: a comment.
+diff --git a/functions/shared/serverGrading/declarations/proofBuilder.mjs b/functions/shared/serverGrading/declarations/proofBuilder.mjs
+index cc3c779da..378ad3cbc 100644
+--- a/functions/shared/serverGrading/declarations/proofBuilder.mjs
++++ b/functions/shared/serverGrading/declarations/proofBuilder.mjs
+@@ -17,7 +17,6 @@ export const proofBuilderDeclaration = () => {
+       //   linkSteps   { uses: { [key]: [key, …] } }
+       contractVersion: 1,
+       // A blank submit is one with nothing entered: the screen fills in nothing by itself.
+-      // Read once BLANK-SUBMIT-SPENDS-NO-TRY is in; until then declareTool passes it over.
+       blank: { ignore: [] },
+       defaultMode: 'writeProof',
+       modes: { writeProof: SHARED, orderProof: SHARED, linkSteps: SHARED },
+diff --git a/src/tools/planeFigures/PlaneFigures.jsx b/src/tools/planeFigures/PlaneFigures.jsx
+index a8223d23e..e8b823e4b 100644
+--- a/src/tools/planeFigures/PlaneFigures.jsx
++++ b/src/tools/planeFigures/PlaneFigures.jsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+@@ -7,7 +7,7 @@ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+-import { SubmitText } from '../shared/ToolRuntimeContext';
++import { SubmitText, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+ import { ChoiceMark, useChoiceGroup } from '../../platform/interaction/choiceGroup.js';
+ import TypedEntryNotice from '../../components/common/TypedEntryNotice.jsx';
+ import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
+@@ -66,6 +66,11 @@ export default function PlaneFigures({ questionData = {}, onAction }) {
+ 
+ /* What the three views share: the plane beside its controls, Check, the verdict and the hints. */
+ function Frame({ questionData, task, steps, hints, onAction, plane, title, children, feedback, right, wrong, check, held = false }) {
++  const { blankSubmit } = useToolRuntimeContext();
++  const submitRef = useRef(null);
++  // An unfinished rule pasted into an empty box: SubmitText's clean-up, as "nothing entered" ends,
++  // takes away the aria-disabled React has just set. So it is said again here, after it.
++  useEffect(() => { if (held) submitRef.current?.setAttribute('aria-disabled', 'true'); }, [held, blankSubmit]);
+   return (
+     <ToolShell title="Shapes on the Plane" subtitle="Move a figure and see where each vertex goes.">
+       <TaskCard question={questionData} task={task} steps={steps} />
+@@ -75,7 +80,7 @@ function Frame({ questionData, task, steps, hints, onAction, plane, title, child
+         <div data-plane-figure-grid="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 62vh))', margin: '0 auto' }}>{plane}</div>
+         <Panel title={title}>
+           <div style={{ textAlign: 'left' }}>{children}</div>
+-          <button data-mm-enter-action="submit" type="button" aria-disabled={held || undefined} onClick={held ? undefined : check} style={held ? { ...checkButton, opacity: 0.55, cursor: 'not-allowed' } : checkButton}><SubmitText>Check</SubmitText></button>
++          <button ref={submitRef} data-mm-enter-action="submit" type="button" aria-disabled={held || undefined} onClick={held ? undefined : check} style={held ? { ...checkButton, opacity: 0.55, cursor: 'not-allowed' } : checkButton}><SubmitText>Check</SubmitText></button>
+           {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? right : wrong(feedback)}</ResultPill></div> : null}
+           <HintPanel hints={hints} onHintUsed={() => onAction?.('HINT_USED')} />
+         </Panel>
+diff --git a/tests/browser/planeFigures.mjs b/tests/browser/planeFigures.mjs
+index 8faa6f06e..04ed1ccc5 100644
+--- a/tests/browser/planeFigures.mjs
++++ b/tests/browser/planeFigures.mjs
+@@ -160,6 +160,23 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view, 'moves');
+   }
+ 
++  // Nothing entered, then an unfinished rule pasted in one go: Submit is closed both times, and says so.
++  {
++    const view = await open('rule'); const { page } = view;
++    const submit = page.locator('[data-mm-enter-action="submit"]');
++    await tabTo(page, '[data-plane-rule="x"]');
++    assert.deepEqual([await submit.getAttribute('aria-disabled'), await submit.textContent()], ['true', 'Submit — enter an answer first'], at);
++    await page.keyboard.insertText('x+');
++    await page.getByText(/New x-coordinate: This answer is not finished/).waitFor();
++    await page.waitForFunction(() => !document.querySelector('[data-mm-enter-action="submit"]').hasAttribute('data-mm-blank-submit'));
++    assert.equal(await submit.getAttribute('aria-disabled'), 'true', `${at}: x+ pasted`);
++    await tabTo(page, '[data-mm-enter-action="submit"]');
++    await page.keyboard.press('Enter');
++    assert.equal(await page.evaluate(() => window.__mmGraded.length), 0, `${at}: no try used`);
++    assert.deepEqual(view.errors, []);
++    await page.close();
++  }
++
+   // Write the rule, not in the author's order.
+   {
+     const view = await open('rule'); const { page } = view;
+diff --git a/tests/platform/blankSubmitNewCourses.test.mjs b/tests/platform/blankSubmitNewCourses.test.mjs
+new file mode 100644
+index 000000000..ff2c7562e
+--- /dev/null
++++ b/tests/platform/blankSubmitNewCourses.test.mjs
+@@ -0,0 +1,121 @@
++/*
++ * NOTHING ENTERED, IN THE NEW COURSES' TOOLS: WITH NEW_COURSES ON
++ * (blankWork.mjs; docs/plans/2026-12-22-geometry-precalculus-calculus.md).
++ *
++ * blankSubmitSpendsNoTry.test.mjs opens these tools too, but with the switch
++ * off the server marks none of them. Here it is on: a lesson, My Math Path,
++ * Live Challenge and Corrections refuse an untouched proof or figure, and one
++ * thing entered is an attempt. Then Submit itself, on the real screen, when an
++ * unfinished rule is pasted into the empty box.
++ */
++import { after, before, test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++globalThis.__NEW_COURSES__ = true;
++
++const { PROOF_ITEMS, freeOf } = await import('../browser/proofBuilderItems.mjs');
++const { PLANE_FIGURE_ITEMS } = await import('../browser/planeFiguresItems.mjs');
++const { BLANK_RESPONSE_MESSAGE } = await import('../../functions/shared/serverGrading/blankWork.mjs');
++const { proofBuilderDeclaration } = await import('../../functions/shared/serverGrading/declarations/proofBuilder.mjs');
++const { planeFiguresDeclaration } = await import('../../functions/shared/serverGrading/declarations/planeFigures.mjs');
++const { resolveToolMode } = await import('../../functions/shared/serverGrading/toolGraderDefinition.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { buildIngestedAttempt } = await import('../../functions/shared/submissionIngestion.mjs');
++const { openToolUndoRenderer } = await import('./helpers/toolUndoRender.mjs');
++const { blankResponseMessage } = createRequire(import.meta.url)('../../functions/lib/blankResponse.js');
++
++const SCREEN = { proofBuilder: '/src/tools/proofBuilder/ProofBuilder.jsx', planeFigures: '/src/tools/planeFigures/PlaneFigures.jsx' };
++const DECLARATION = { proofBuilder: proofBuilderDeclaration(), planeFigures: planeFiguresDeclaration() };
++const QUESTIONS = [...Object.values({ ...PROOF_ITEMS, ...freeOf(PROOF_ITEMS) }), ...Object.values(PLANE_FIGURE_ITEMS)];
++// One thing a student could enter first, right or not, by mode.
++const FIRST_ENTRY = {
++  writeProof: { lines: [{ statement: 'sides', reason: '', from: [] }] },
++  orderProof: { order: ['sides'] },
++  linkSteps: { uses: { angles: ['sides'] } },
++  placeImage: { points: { A: [0, 0] } },
++  nameMoves: { moves: [{ type: 'reflect' }] },
++  writeRule: { xRule: '0', yRule: '' },
++};
++
++let renderer;
++before(async () => { renderer = await openToolUndoRenderer({ cacheName: 'blank-new-courses' }); });
++after(() => renderer?.close());
++
++const attempt = (question, work) => buildIngestedAttempt({
++  envelope: {
++    kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, questionId: question.questionId, activityRole: 'classwork', capturedAt: 1_800_000_000_000,
++    response: buildToolResponse({ question, toolId: question.type, work }),
++  },
++  assignment: { id: 'a1', questions: [question] },
++  question, canonicalRecord: null, gradeDocument: { classId: 'c1', gradesByAssignment: {} }, ingestedAt: 1_800_000_005_000,
++});
++const elsewhere = (question, raw) => blankResponseMessage({ pathToolId: question.type, definition: question }, { responses: {}, raw }, { isCorrect: false });
++
++/** The tool on its question, as QuestionEngine holds it: "nothing entered" is worked out from the work it reports. */
++const openScreen = async (question) => {
++  const { ToolRuntimeProvider } = await renderer.load('/src/tools/shared/ToolRuntimeContext.jsx');
++  const { workIsBlank } = await renderer.load('/functions/shared/serverGrading/blankWork.mjs');
++  const React = (await import('react')).default;
++  const works = [];
++  const Host = ({ Module, draftKey }) => {
++    const [blank, setBlank] = React.useState(false);
++    const reportWork = React.useCallback((work) => { works.push(work); setBlank(workIsBlank({ work })); }, []);
++    return React.createElement(ToolRuntimeProvider, { blankSubmit: blank, reportWork, submitCost: 'uses 1 of 3 tries' }, React.createElement(Module, { questionData: question, onAction() {}, draftKey }));
++  };
++  const view = await renderer.openModule(SCREEN[question.type], { question, render: ({ Module, h, draftKey }) => h(Host, { Module, draftKey }) });
++  return { ...view, works };
++};
++
++test('an untouched proof or figure is refused everywhere, and one thing entered is an attempt', async () => {
++  const opened = { proofBuilder: new Set(), planeFigures: new Set() };
++  for (const question of QUESTIONS) {
++    const view = await openScreen(question);
++    assert.deepEqual(view.errors.map(String), [], question.questionId);
++    const untouched = view.works[0];
++    await view.close();
++    assert.ok(untouched, `${question.questionId} reports its work`);
++    const refused = attempt(question, untouched);
++    assert.deepEqual([refused.blank, refused.reason], [true, 'blank-response'], `${question.questionId}: ${JSON.stringify(untouched)}`);
++    assert.equal(await elsewhere(question, untouched), BLANK_RESPONSE_MESSAGE, question.questionId);
++
++    const mode = resolveToolMode(DECLARATION[question.type], question);
++    opened[question.type].add(mode);
++    const begun = { ...untouched, ...FIRST_ENTRY[mode] };
++    const counted = attempt(question, begun);
++    assert.deepEqual([counted.blank, counted.record?.totalAttempts], [undefined, 1], `${question.questionId}: ${JSON.stringify(begun)}`);
++    assert.equal(await elsewhere(question, begun), null, question.questionId);
++  }
++  for (const [toolId, modes] of Object.entries(opened)) assert.deepEqual([...modes].sort(), Object.keys(DECLARATION[toolId].modes).sort(), `every mode of ${toolId} was opened`);
++});
++
++test('an unfinished rule pasted into the empty box: Submit is closed, and says so', async () => {
++  // The minimal document finds nothing by selector; SubmitText looks up from its words to its button.
++  const element = Object.getPrototypeOf(document.createElement('div'));
++  const { closest, append } = element;
++  element.closest = function up(selector) { for (let node = this; node?.localName; node = node.parentNode) if (node.localName === selector) return node; return null; };
++  element.append = function add(...nodes) { nodes.forEach((node) => this.appendChild(node)); };
++  document.body.append = element.append;
++  try {
++    const view = await openScreen(PLANE_FIGURE_ITEMS.rule);
++    const submit = () => {
++      const button = document.body.querySelectorAll('button').find((node) => node.getAttribute('data-mm-enter-action') === 'submit');
++      return [button.getAttribute('aria-disabled'), button.hasAttribute('data-mm-blank-submit')];
++    };
++    const enter = (value) => view.interact.type(value, 0);
++    assert.deepEqual(submit(), ['true', true], 'nothing entered');
++    // One change from empty to unfinished, as a paste makes; typing "x" first never met this.
++    assert.equal(await enter('x+'), true);
++    assert.deepEqual(submit(), ['true', false], 'closed for the unfinished rule');
++    await enter('');
++    assert.deepEqual(submit(), ['true', true], 'nothing entered again');
++    await enter('x+');
++    assert.deepEqual(submit(), ['true', false], 'pasted a second time');
++    await enter('x-5');
++    assert.deepEqual(submit(), [null, false], 'finished: open');
++    assert.deepEqual(view.errors.map(String), []);
++    await view.close();
++  } finally {
++    Object.assign(element, { closest, append });
++  }
++});
+
+base-commit: 434d3de33c6bf072d58d8e570e0e8d78c09e2674
+-- 
+2.43.0
+
+
+From 71859316f63b9cf7b84e05ccbc18b0a21665bb39 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:19:13 +0000
+Subject: [PATCH 2/4] Switch ledger: the closed Submit in Shapes on the Plane
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/declarations/planeFigures.mjs.json    | 3 +--
+ .../shared/serverGrading/declarations/proofBuilder.mjs.json    | 2 +-
+ .../functions/shared/submissionIngestion.mjs.json              | 2 --
+ .../switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json | 2 +-
+ 4 files changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+index e692c86d8..ac9094bf0 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"2e6a62f49cbde8d7","at":"+1,29 (added)","box":"b","what":"the tool's grading declaration, a function called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"},
+-{"key":"dfd4c97d7eea09a9","at":"+1,27 (added)","box":"b","what":"the tool's grading declaration, a function called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"afcc88fbea2ef331","at":"+1,29 (added)","box":"b","what":"the tool's grading declaration, a function called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
+index 0939eb409..efb164313 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/proofBuilder.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1ed1334b44288546","at":"+1,27 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"cf7c678efdcf41c0","at":"+1,26 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index f5ea7c3b5..9b1aac5c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,9 +1,7 @@
+ [
+ {"key":"0b46433ac22d127b","at":"+673,4","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+-{"key":"48fe70874e2a22cd","at":"+673,4","box":"b","what":"while the switch is off, a submission in the tool is held for the teacher; no question in use names the tool (its id is new), so nothing today's district sends reaches it, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped); newCoursesSwitch.test.mjs"},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+-{"key":"8cf231bace80d252","at":"+91","box":"b","what":"the import for while the switch is off, a submission in the tool is held for the teacher; no question in use names the tool (its id is new), so nothing today's district sends reaches it, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped); newCoursesSwitch.test.mjs"},
+ {"key":"cc49fe881ef0ad20","at":"+91","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"e82b4b7dc648dc89","at":"+53","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+index b328f8e5d..aaea82da4 100644
+--- a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1c76a676de7d4f0e","at":"+1,306 (added)","box":"b","what":"the tool's screen, mounted only through the switched loader; tests/browser/planeFigures.mjs (on), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
++{"key":"002e14f3c8a9bf0e","at":"+1,311 (added)","box":"b","what":"the tool's screen, mounted only through the switched loader; tests/browser/planeFigures.mjs (on), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From e8f74502fac09e88734167a4262a034450ea181e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:00:48 +0000
+Subject: [PATCH 3/4] Proof Builder: a new line takes the keyboard, even when
+ the page was drawn again just before the press
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/blank-submit-new-courses.md         |  1 +
+ src/tools/proofBuilder/ProofBuilder.jsx       |  7 +--
+ tests/platform/blankSubmitNewCourses.test.mjs | 43 +++++++++++++++++++
+ 3 files changed, 48 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/blank-submit-new-courses.md b/docs/plans/switch-ledger/notes/blank-submit-new-courses.md
+index 43940e1d4..7d537ec4b 100644
+--- a/docs/plans/switch-ledger/notes/blank-submit-new-courses.md
++++ b/docs/plans/switch-ledger/notes/blank-submit-new-courses.md
+@@ -2,3 +2,4 @@
+ 
+ - `src/tools/planeFigures/PlaneFigures.jsx`: an unfinished rule pasted into an empty box keeps Submit marked as disabled for a screen reader. The tool is in no question while `SHAPES_TOOL` and `NEW_COURSES` are off.
+ - `functions/shared/serverGrading/declarations/proofBuilder.mjs`: a comment.
++- `src/tools/proofBuilder/ProofBuilder.jsx`: the keyboard goes to a new or moved line even when the page was drawn again just before the press. `NEW_COURSES` only.
+diff --git a/src/tools/proofBuilder/ProofBuilder.jsx b/src/tools/proofBuilder/ProofBuilder.jsx
+index b9dc1de64..29ec338a2 100644
+--- a/src/tools/proofBuilder/ProofBuilder.jsx
++++ b/src/tools/proofBuilder/ProofBuilder.jsx
+@@ -1,4 +1,4 @@
+-import React, { Suspense, lazy, useEffect, useRef } from 'react';
++import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard } from '../shared/ToolShell';
+@@ -152,9 +152,10 @@ function WriteProof({ questionData, read, onAction }) {
+   const { feedback, clearFeedback, check } = useCheck(questionData, 'writeProof', { lines }, onAction);
+   useFieldUndoHistory({ questionData, fields: { lines: [saved, setLines] }, onRestore: clearFeedback });
+   // The keyboard goes with the line: to the ↑ of a line that moved, and to the Statement of a line that is new or took a removed line's place.
++  // Laid out, not after: what an earlier drawing left to do could run between a press and the new line, and forget where to go.
+   const next = useRef(null);
+   const list = useRef(null);
+-  useEffect(() => {
++  useLayoutEffect(() => {
+     if (!next.current) return;
+     list.current?.querySelector(next.current)?.focus();
+     next.current = null;
+@@ -210,7 +211,7 @@ function OrderProof({ questionData, read, onAction }) {
+   // The button that moved a line keeps the keyboard, wherever the line now is.
+   const moved = useRef(null);
+   const list = useRef(null);
+-  useEffect(() => {
++  useLayoutEffect(() => {
+     if (!moved.current) return;
+     const rows = [...(list.current?.querySelectorAll('[data-proof-up]') || [])];
+     rows.find((button) => button.dataset.proofUp === moved.current)?.focus();
+diff --git a/tests/platform/blankSubmitNewCourses.test.mjs b/tests/platform/blankSubmitNewCourses.test.mjs
+index ff2c7562e..e9d59ab5f 100644
+--- a/tests/platform/blankSubmitNewCourses.test.mjs
++++ b/tests/platform/blankSubmitNewCourses.test.mjs
+@@ -119,3 +119,46 @@ test('an unfinished rule pasted into the empty box: Submit is closed, and says s
+     Object.assign(element, { closest, append });
+   }
+ });
++
++/*
++ * The keyboard goes to a line that is added (ProofBuilder.jsx). The page above
++ * it may be drawn again just before the press, and what that drawing left to do
++ * then ran after the press and before the new line was there: it found no line
++ * and forgot where to go. The press is made inside such a drawing here, so the
++ * order is always that one.
++ */
++test('a line added to a proof takes the keyboard, though the page was drawn again just before the press', async () => {
++  const React = (await import('react')).default;
++  const { ToolRuntimeProvider } = await renderer.load('/src/tools/shared/ToolRuntimeContext.jsx');
++  const all = (node) => (node.childNodes || []).flatMap((child) => (child.localName ? [child, ...all(child)] : []));
++  const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))] || {};
++  // The minimal document looks up by tag alone; the tool looks up '[a="1"] [b="2"]'.
++  const element = Object.getPrototypeOf(document.createElement('div'));
++  const { querySelectorAll } = element;
++  element.querySelectorAll = function find(selector) {
++    const [outer, inner] = [...String(selector).matchAll(/\[([\w-]+)="([^"]*)"\]/g)].map(([, name, value]) => (node) => node.getAttribute(name) === value);
++    return inner ? all(this).filter(outer).flatMap((node) => all(node).filter(inner)) : querySelectorAll.call(this, selector);
++  };
++  let draw = null;
++  let pressed = 0;
++  const Host = ({ Module, draftKey }) => {
++    const [tick, setTick] = React.useState(0);
++    draw = () => setTick(1);
++    React.useLayoutEffect(() => {
++      if (!tick) return;
++      document.activeElement = null;
++      all(document.body).filter((node) => propsOf(node)['data-proof-add'] !== undefined).forEach((node) => { pressed += 1; propsOf(node).onClick({}); });
++    }, [tick]);
++    return React.createElement(ToolRuntimeProvider, {}, React.createElement(Module, { questionData: PROOF_ITEMS.write, onAction() {}, draftKey }));
++  };
++  try {
++    const view = await renderer.openModule(SCREEN.proofBuilder, { question: PROOF_ITEMS.write, render: ({ Module, h, draftKey }) => h(Host, { Module, draftKey }) });
++    await React.act(async () => { draw(); });
++    assert.deepEqual([view.errors.map(String), pressed], [[], 1]);
++    assert.equal(document.activeElement?.getAttribute('data-proof-field'), 'statement');
++    assert.equal(all(document.body).filter((node) => node.getAttribute('data-proof-field') === 'statement').indexOf(document.activeElement), 1, 'the second line');
++    await view.close();
++  } finally {
++    element.querySelectorAll = querySelectorAll;
++  }
++});
+-- 
+2.43.0
+
+
+From 3eaaf959b20dad38ab6e004ccb3dbafc91f61d96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:01:00 +0000
+Subject: [PATCH 4/4] Switch ledger: the Proof Builder's keyboard
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+index 3a6ba2234..e33396c70 100644
+--- a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"248486f478f02af4","at":"+1,322 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"398f62b21ac1c961","at":"+1,323 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
