@@ -28,18 +28,18 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 ### HELD: the report of saved My Math Path settings
 
-`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `863832375560239bd0b044f35aa0236ff5cfba14790e119e3891758fe3489810`, base `main` `0d0883f23`, tree after `75c5d3a8ba72`. **Cut again with audit two's three changes** (its reading of `b8afdd3c003b…`: TAKE WITH CHANGES):
+`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `0e2a3ef21070b1147c5fe79f3f19c3d516333d3c95785db13cd871475b8c260c`, base `main` `0d0883f23`, tree after `707c38dba51e`. **Cut again with audit two's three changes** (its reading of `b8afdd3c003b…`: TAKE WITH CHANGES):
 
 - The due day, Intervention mode and the day a week starts are now counted.
 - A class where the teacher chooses every session is no longer called locked out.
 - A class whose week does not start on Monday now is.
 
-Each was checked against the server's own function in the emulator, and each has a test of its own that is red on the first cut. Nobody runs the first cut, `b8afdd3c003b…`, or the second, `284027e227e1…`. It waits for the integrator's word, by file: `scripts/report-saved-path-settings.mjs` and `scripts/lib/savedPathSettings.mjs`.
+Each was checked against the server's own function in the emulator, and each has a test of its own that is red on the first cut. Nobody runs the first cut, `b8afdd3c003b…`. The third, `863832375560…`, had the same tool with weaker tests: audit two asked for two more checks, and this cut has them. It waits for the integrator's word, by file: `scripts/report-saved-path-settings.mjs` and `scripts/lib/savedPathSettings.mjs`.
 
 - **Only the owner runs it on the live project. It can change nothing.** No lane has run it on anything but the emulator with made-up classes.
 - It refuses unless the project is typed twice, and says what it will read before it reads.
 - Classes are shown by id and counts. `--names` adds names. It prints to the screen only.
-- **Ran:** the real command in the emulator on four made-up classes (a saved position, an override, a raised goal, nothing saved), and every document was the same afterwards. Its nine tests, the operator tools' own tests, lint, the writing check and the ledger are clean.
+- **Ran:** the real command in the emulator on four made-up classes (a saved position, an override, a raised goal, nothing saved), and every document was the same afterwards. Its ten tests, the operator tools' own tests, lint, the writing check and the ledger are clean.
 - **Seen red:** a write added, a write by a computed name, a field added to what is read, names shown unasked, a lockout missed or wrongly said, a choice left out, and a period's setting winning over the class's own.
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
@@ -54,8 +54,8 @@ Each was checked against the server's own function in the emulator, and each has
 | ASVAB-FIVE-ON-MAIN | `537022d75652` |
 | The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `1919e6dcd680`. The checker run there: 0 new faults |
 | PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `2baae5748deb`, `b67a6cd121d7`, `696ddac50e8d` |
-| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `430fafe4c783`; `75c5d3a8ba72` |
-| All of them together, with the answer record written again | `4b6a69160dbc`. The switch ledger is clean |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `430fafe4c783`; `707c38dba51e` |
+| All of them together, with the answer record written again | `4b6a69160dbc`. The switch ledger is clean. It holds the report's third cut, which differs from this one by its test file only |
 
 The run on this last tree is queued: tests/tools, the plain checks, the tests near these patches, the My Math Path and Test Cycle emulator suites, the rules suite, and CI's emulator-backed browser jobs nearest them.
 
