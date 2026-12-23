@@ -109,6 +109,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
     '../platform/runtime/retryableChunk.js',
     '../platform/student/navigationModel.js',
     './shell/screenChange.js',
+    // The new student view's place for a screen (slice 3): draws one lazy screen or today's, and is dropped with NEW_STUDENT_VIEW off.
+    './student/next/studentNextScreen.js',
   ], 'lazyScreens.js imports a screen eagerly');
 });
 
