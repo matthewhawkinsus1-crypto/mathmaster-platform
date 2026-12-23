@@ -4,7 +4,32 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Round two: the re-cut stack (read this first)
+## Round three: the lane's R3 cuts (read this first)
+
+The lane re-cut once more. Every R2 file below is withdrawn. All sha256s and trees match its README.
+
+**To audit now, on `main` `e9327740ce0d` with 1, 2, 2B, 3 and 4:**
+
+| Patch | Verdict | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 6-FIRST-PDF.ON-4 | **TAKE** | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` | `918f1e35da28` |
+| 4T-DRAWN-PARTS | **TAKE** | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` | `4dda47fca5d6` |
+| 4E-INK-IN-EVERY-THEME | PENDING the full suite | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` | `8790a1da8016` |
+| 4D-INTERVAL-ENDS | PENDING the full suite | `e9ab59fceebf22622c9318398db350a7c19cdf0a6e27f9d26ea2178646424d3b` | `2ba140695e71` with the newer interval patch |
+
+- **Which interval patch.** 4D was cut on `INTERVAL-KEEPS-BOTH-ENDS` `42d5776b…` (tree `ecf9223ddeed`, as the README says). The student-screens lane has replaced that with `d7e5a7de81ba…`. **Use the newer one:** by its own notes the older draws mended brackets a little heavier than the rest, which can point at one choice. 4D applies unchanged on it. I audited that pair.
+- **4D:** every half-open interval among the built-in choices prints right, and shows right on the student's screen. Of 890 typeset labels and choices, only the five broken ones changed.
+- **4E:** the first questions of one lesson, printed in all three exports, are the same file byte for byte in the light and the dark theme. Before, all three differed; on the student sheet looked at, the title was nearly invisible in dark.
+- First load by content 0 for each; check and ledger exit 0. Its own tests and the three existing tests that 5 and 10 turn red all pass here. Four faults planted, all red.
+
+**To read only, until the integrator clears the build plugin:** P, 5 to 12 (R3) and 13 rebuilt in order; trees match. 4B and 4C (R3) not rebuilt.
+
+- **5B: the screen draws exactly as before on every question with a graph.** All 267 built-in questions that carry a graph were mounted on the real question screen, before and after: alike, 204 of them drawing curves. The two files are the same in the R2 and R3 cuts.
+- Besides the print code, the whole stack changes two files of a student's screen: `GraphDisplay.jsx` and `OpenSortBoard.jsx`. Both draw the same.
+- **What round two found is still in R3,** which was cut before the lane had read it: the three red tests (one from 5, two from 10) and 9's rounding. Those verdicts stand.
+- 13, the writing lines, is a visible change for the owner. I read it and ran nothing on it.
+
+## Round two: the R2 cuts (withdrawn; the findings stand)
 
 The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `main` `e9327740ce0d` with 1, 2, 2B, 3 and 4. Every sha256 and tree matches the lane's README. The code of all of them, 1 to 11, also applies unchanged on `main` `2e9ff54b9927`; nothing was run there.
 
