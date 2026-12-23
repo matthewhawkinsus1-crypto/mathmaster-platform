@@ -2,6 +2,42 @@
 
 Newest first.
 
+## 2026-12-23, 03:50 UTC: audit three on patch O, and a row claimed
+
+- **Verdict, brought by the lanes lead, 03:41 UTC:** "Audit three on patch O, ACTION-CENTER-EMPTY-WORDS (120a72b2): TAKE WITH ONE CHANGE, then the owner's yes. "Nothing is waiting here right now." can be false: with one overdue family follow-up and that load failing, the screen says it for good; if the load is late, it says it until the row arrives. Only grade exports have a "still checking" signal. Use a sentence that stays true, such as "No open actions to show right now." Both existing checks still protect the wait for grade exports. Re-cut, new hash to me. And a row for your status file, on main too: the Action Center has no "still checking" signal for its other four sources; claim it, and propose the smallest honest fix (a line while any source is still loading or failed)."
+- **Patch O is re-cut** with that sentence: sha256 `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18`, tree `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE`. Its journey passes at both sizes. A full suite on its tree is running.
+
+### Claimed: the Action Center does not say when a source is late or failed
+
+**Proposed, not cut.** Read in the code on main `44403d0d1`; audit three saw it on screen.
+
+**What is wrong today.** Five things fill this page. Only grade exports say they are loading. If any other is late or fails, its rows are missing and nothing says so. The failure goes only to the browser's log, and the count in the side menu is short too.
+
+**The smallest honest fix:** one line above the filters, with rows or without.
+
+| When | The line (words for the owner's yes) |
+| --- | --- |
+| Any of the four is still loading | Still checking for more actions… |
+| Any of the four could not be read | Some actions could not be loaded. Reload the page to try again. |
+| All four have arrived | No line |
+
+**Where each signal comes from:**
+
+| Source | Signal today | What it needs |
+| --- | --- | --- |
+| Family follow-ups | Already kept: `parentContactsStatus.js` says loading, failed or ready | The page reads it. The list is already handed to the page |
+| Support events, and returns from absence, which are worked out from them | Already kept: `supportEventsStatus.js` | The same |
+| Discipline Tracker rows | None | `loadDisciplineActionItems` notes that it started, finished or failed |
+| Retests | None | The teacher kit's `listTeacherTestCycleRecords`, which only the Action Center calls through the kit, notes the same. One Test that cannot be read drops every retest row today, so one failure must show the line |
+
+**Files:** `TeacherActionCenter.jsx`, `disciplineActionItems.js`, `teacherKit.js`, one small new file for the last two signals, and tests. Not `TeacherWorkspace.jsx`, not the hook that reads the data, no server function, nothing on the integrator's list. All of these load on demand, so I expect 0 first-load bytes; **not measured**.
+
+**It would not cover:** the side menu's count, which stays short while a source is late or has failed. That needs the workspace, and is a second step if wanted.
+
+**Also seen in the code, not proposed here:** if the export history cannot be read, grade exports are worked out without it (line 204, on purpose, "as before"), so a grade already exported could be listed again, and nothing says so.
+
+**Recommendation:** all four in one patch. With only the two easy ones, the page would look finished while retests or discipline rows were still missing.
+
 ## 2026-12-23, 03:08 UTC: wording patch O, an empty Action Center
 
 - **Task, lanes lead, 03:03 UTC:** "One small row passed to you from the top-twenty lane, since you hold that file and line: coordinator's page rank 23, Action Center says "No open actions match these filters." when no filter was set. With no filter chosen say "Nothing is waiting here right now."; with a filter keep today's sentence. tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs looks for today's words and must look for the new ones too (words only; keep what it protects). Cut it on main 44403d0d1fe9, on top of your patch on that line, with a mutation-checked test; words for the owner's yes; hash to me."
@@ -189,6 +225,7 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Action Center, from the side menu, when family follow-ups, support events, discipline rows or retests are late or fail. **Claimed by this lane, 03:41 UTC** | Rows are missing and nothing says so; the side menu's count is short too | yes | teacher | `src/app/teacher/useTeacherActionCenterData.js` 45, 66, 154, 226 (failures go to the log only); `src/components/teacher/TeacherActionCenter.jsx` | audit three's school with one overdue family follow-up |
 | Secure Exams, the live proctor monitor, a running practice test | Submit ends the student's test at once; nothing asks "are you sure?" | yes | teacher | `src/components/assessment/ProctorLiveMonitor.jsx` 48 (read in the code) | none |
 | TEKS & Mastery, an Algebra II class, with the course fix applied. **Corrected 23:20 UTC: not a demo fault** | "0 Algebra II question records", only in the plain test school on main, whose lessons are all Algebra I. The demo school has 42 | no | nobody in a demo | none | the teacher workflow test school |
 | Secure Exams, from the side menu, a Test with nobody assigned | A large blue button "Open secure Test sessions for this class" above "Who is assigned · 0" | no | teacher | `src/components/teacher/TestCycleControls.jsx` | the teacher workflow school with `innerScreens=1` |

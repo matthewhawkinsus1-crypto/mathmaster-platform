@@ -52,3 +52,24 @@
 {"script": "actionCenterReopenJourneys.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
 {"script": "oldJourney.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
 {"script": "shots8.mjs", "requests_by_host": {"127.0.0.1:5202": 1125, "127.0.0.1:5204": 1125}}
+{"mark": "Action Center journey and pictures again with the re-cut words, 2026-12-23 03:45 UTC"}
+{"at":"2026-12-23T03:42:40.760Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:40.768Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:40.785Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:40.794Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:40.806Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:40.816Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.031Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.047Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.058Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.067Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.073Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.079Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T03:42:43.194Z","blocked":"https://firestore.googleapis.com/","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"mark":"block proven on both paths; the app opens here"}
+{"script": "prove.mjs", "requests_by_host": {"127.0.0.1:5188": 1, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 1, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "prove-ctx.mjs", "requests_by_host": {"guardedContexts": 2, "127.0.0.1:5188": 2, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 2, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "actionCenterReopenJourneys.mjs", "requests_by_host": {"guardedContexts": 2, "127.0.0.1:5188": 3048}}
+{"script": "actionCenterReopenJourneys.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
+{"script": "oldJourney.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
+{"script": "shots8.mjs", "requests_by_host": {"127.0.0.1:5202": 1125, "127.0.0.1:5204": 1125}}

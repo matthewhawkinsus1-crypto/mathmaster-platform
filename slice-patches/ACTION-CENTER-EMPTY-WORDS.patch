@@ -1,28 +1,29 @@
-From e7a756992c41df2cc10dcd841b5e1dcebca37b7f Mon Sep 17 00:00:00 2001
+From af6b523fecb50a5d35b5ee56c43ee99235890e18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:05:22 +0000
-Subject: [PATCH 1/2] An empty Action Center says nothing is waiting
+Date: Wed, 23 Dec 2026 03:41:53 +0000
+Subject: [PATCH 1/2] An empty Action Center does not speak of filters nobody
+ set
 
 Words only. It waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/action-center-empty-words.md        | 15 +++++
+ .../notes/action-center-empty-words.md        | 17 +++++
  .../teacher/TeacherActionCenter.jsx           |  2 +-
- .../actionCenterReopenJourneys.mjs            | 12 ++--
- .../platform/actionCenterEmptyWords.test.mjs  | 63 +++++++++++++++++++
+ .../actionCenterReopenJourneys.mjs            |  8 +--
+ .../platform/actionCenterEmptyWords.test.mjs  | 65 +++++++++++++++++++
  tests/platform/actionCenterSpeed.test.mjs     |  5 +-
- 5 files changed, 89 insertions(+), 8 deletions(-)
+ 5 files changed, 91 insertions(+), 6 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/action-center-empty-words.md
  create mode 100644 tests/platform/actionCenterEmptyWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/action-center-empty-words.md b/docs/plans/switch-ledger/notes/action-center-empty-words.md
 new file mode 100644
-index 000000000..232deef53
+index 000000000..92a31ac6f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/action-center-empty-words.md
-@@ -0,0 +1,15 @@
-+# An empty Action Center says nothing is waiting (lane: polish fixes, teacher data)
+@@ -0,0 +1,17 @@
++# An empty Action Center does not speak of filters nobody set (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
 +
@@ -30,15 +31,17 @@ index 000000000..232deef53
 +
 +| | Today | Proposed |
 +| --- | --- | --- |
-+| No filter chosen | No open actions match these filters. | Nothing is waiting here right now. |
++| No filter chosen | No open actions match these filters. | No open actions to show right now. |
 +| A class or an action type chosen | No open actions match these filters. | The same |
 +| Completed chosen | No completed actions match these filters. | The same |
++
++The new sentence says only what is on the screen. It does not promise that nothing is waiting: the screen is told when grade exports are still loading, but not when family follow-ups, support events, discipline rows or retests are late or could not be read (audit three).
 +
 +While grade exports are still being checked, it says neither, as before. `tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs` watches that, and now looks for both sentences. `tests/platform/actionCenterSpeed.test.mjs` holds the wait word for word; its line has the new sentence, after the same wait.
 +
 +On top of `ACTION-CENTER-TABLE`, which changes the same line. Held by `tests/platform/actionCenterEmptyWords.test.mjs`.
 diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
-index 6a220cad2..4136464c3 100644
+index 6a220cad2..b70b80a1a 100644
 --- a/src/components/teacher/TeacherActionCenter.jsx
 +++ b/src/components/teacher/TeacherActionCenter.jsx
 @@ -75,7 +75,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
@@ -46,22 +49,20 @@ index 6a220cad2..4136464c3 100644
      </div>
      {/* Not "none" while grade exports may still add rows to these filters. */}
 -    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
-+    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>Nothing is waiting here right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
++    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>No open actions to show right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
        <thead><tr style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
        <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
          <td style={cell}>{studentCell(item)}</td><td style={cell}>{item.classLabel || '—'}</td>
 diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
-index 46c47c2a0..772e263a1 100644
+index 46c47c2a0..87c5fa59b 100644
 --- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
-@@ -16,8 +16,8 @@
- // records read all of them again.
+@@ -17,7 +17,7 @@
  //
  //   R1  First open, from Home: whenever it shows no rows yet it says grade
--//       exports are being checked, and it never says "No open actions…"
+ //       exports are being checked, and it never says "No open actions…"
 -//       before its grade-export rows come.
-+//       exports are being checked, and it never says "Nothing is
-+//       waiting here…" or "No open actions…" before its grade-export rows come.
++//       (either sentence) before its grade-export rows come.
  //   R2  Back to Home and in again: the same rows are on the screen the moment
  //       it opens, under "Updating grade exports…"; then the same rows, checked.
  //   R3  Grade Export -> Grades -> Action Center -> Students: the one listener
@@ -70,15 +71,14 @@ index 46c47c2a0..772e263a1 100644
      const section = heading.closest('section');
      const status = section.querySelector('[data-action-grade-exports-loading]');
 -    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters/.test(p.textContent));
-+    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters|Nothing is waiting here right now/.test(p.textContent));
++    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters|No open actions to show right now/.test(p.textContent));
      const rows = [...section.querySelectorAll('[aria-label="Teacher actions"] tbody tr')]
        .map((row) => [...row.children].slice(1, 3).map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
      return { checking: status ? status.textContent.trim() : '', none, rows };
    };
--  // first: the screen when its heading first appeared. none: it said "No open
+   // first: the screen when its heading first appeared. none: it said "No open
 -  // actions…" at some point. unexplained: no rows and no word of checking.
-+  // first: the screen when its heading first appeared. none: it said "Nothing is
-+  // waiting here…" or "No open actions…" at some point. unexplained: no rows and no word of checking.
++  // actions…", either sentence, at some point. unexplained: no rows and no word of checking.
    const seen = { first: null, none: false, unexplained: false };
    window.__mmActionCenterOpening = seen;
    const observer = new MutationObserver(() => {
@@ -87,19 +87,21 @@ index 46c47c2a0..772e263a1 100644
    expect('R1', checked.length >= 5, `grade-export rows once checked (${checked.length})`);
    expect('R1', !first.unexplained, 'whenever it shows no rows yet, it says grade exports are being checked');
 -  expect('R1', !first.none, 'it never says "No open actions match these filters." before its grade-export rows come');
-+  expect('R1', !first.none, 'it never says "Nothing is waiting here right now." or "No open actions match these filters." before its grade-export rows come');
++  expect('R1', !first.none, 'it never says "No open actions to show right now." or "No open actions match these filters." before its grade-export rows come');
  
    // R2: back to Home, and in again.
    await sidebar(page, 'Home');
 diff --git a/tests/platform/actionCenterEmptyWords.test.mjs b/tests/platform/actionCenterEmptyWords.test.mjs
 new file mode 100644
-index 000000000..71cfc0f58
+index 000000000..5dddf77bc
 --- /dev/null
 +++ b/tests/platform/actionCenterEmptyWords.test.mjs
-@@ -0,0 +1,63 @@
-+// AN EMPTY ACTION CENTER SAYS NOTHING IS WAITING; "THESE FILTERS" IS FOR A TEACHER WHO SET ONE.
+@@ -0,0 +1,65 @@
++// "THESE FILTERS" IS FOR A TEACHER WHO SET ONE.
 +//
 +// Opened with nothing in it, it said "No open actions match these filters." to someone who had chosen no filter.
++// The new sentence says only what is on the screen: it cannot promise that nothing is waiting, because the screen is
++// not told when family follow-ups, support events, discipline rows or retests are late or could not be read.
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -124,7 +126,7 @@ index 000000000..71cfc0f58
 +};
 +const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
 +
-+const NOTHING = 'Nothing is waiting here right now.';
++const NOTHING = 'No open actions to show right now.';
 +const open = async (props = {}) => {
 +  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
 +  const screen = mount(ActionCenter, { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'c1', name: 'Class A' }], projectedItems: [], ...props });
@@ -133,11 +135,11 @@ index 000000000..71cfc0f58
 +  return { said, choose };
 +};
 +
-+test('with no filter chosen, nothing is waiting', async () => {
++test('with no filter chosen, it does not speak of filters', async () => {
 +  assert.deepEqual((await open()).said(), [NOTHING]);
 +});
 +
-+test('with any one filter chosen it says none match; taken off again, nothing is waiting', async () => {
++test('with any one filter chosen it says none match; taken off again, it does not', async () => {
 +  for (const [list, value, off, sentence] of [
 +    [0, 'c1', '', 'No open actions match these filters.'],
 +    [1, 'gradeUpload', '', 'No open actions match these filters.'],
@@ -161,7 +163,7 @@ index 000000000..71cfc0f58
 +  for (const sentence of [NOTHING, 'No open actions match these filters.']) assert.match(sentence, looksFor);
 +});
 diff --git a/tests/platform/actionCenterSpeed.test.mjs b/tests/platform/actionCenterSpeed.test.mjs
-index ee431e020..e13e4060b 100644
+index ee431e020..ea1fb59b5 100644
 --- a/tests/platform/actionCenterSpeed.test.mjs
 +++ b/tests/platform/actionCenterSpeed.test.mjs
 @@ -141,7 +141,10 @@ test('while grade exports are checked, the screen says so and the badge keeps it
@@ -170,9 +172,9 @@ index ee431e020..e13e4060b 100644
    // to what is filtered (open rows, of every kind or grade exports).
 -  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
 +  // Words changed (action-center-empty-words): with no filter chosen the empty
-+  // screen says "Nothing is waiting here right now."; the wait before either
++  // screen says "No open actions to show right now."; the wait before either
 +  // sentence is the same, and first.
-+  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : !classId && !kind && status === 'open' \? <p>Nothing is waiting here right now\.<\/p> : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
++  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : !classId && !kind && status === 'open' \? <p>No open actions to show right now\.<\/p> : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
  });
  
  // Reopened (2026-11-29, live): leaving the Action Center lets its export
@@ -180,10 +182,11 @@ index ee431e020..e13e4060b 100644
 2.43.0
 
 
-From 02557630e8a5f784922b10cf051423d910caaf8c Mon Sep 17 00:00:00 2001
+From 1b6e17eae81a6b829a93c4a9834dbfc52c40fcdd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:05:23 +0000
-Subject: [PATCH 2/2] Ledger: An empty Action Center says nothing is waiting
+Date: Wed, 23 Dec 2026 03:41:54 +0000
+Subject: [PATCH 2/2] Ledger: An empty Action Center does not speak of filters
+ nobody set
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
@@ -191,12 +194,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
-index ab2b20de1..6777bdd58 100644
+index ab2b20de1..bb3d31096 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"0394b0dbebce0000","at":"+78","box":"a","what":"An empty Action Center says nothing is waiting, words for the owner's yes (notes/action-center-empty-words.md)"},
++{"key":"a085fec42b61b00b","at":"+78","box":"a","what":"An empty Action Center does not speak of filters nobody set, words for the owner's yes (notes/action-center-empty-words.md)"},
  {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
  {"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
  {"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},

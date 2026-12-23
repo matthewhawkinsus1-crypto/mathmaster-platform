@@ -127,11 +127,13 @@ No grade changes. A question answered wrong still says "0% credit".
 
 | | Today | Proposed |
 | --- | --- | --- |
-| No filter chosen | No open actions match these filters. | Nothing is waiting here right now. |
+| No filter chosen | No open actions match these filters. | No open actions to show right now. |
 | A class or an action type chosen | No open actions match these filters. | The same |
 | Completed chosen | No completed actions match these filters. | The same |
 
 While grade exports are still being checked it says neither, as before.
+
+The first cut said "Nothing is waiting here right now." Audit three showed that this can be false: when family follow-ups load late or fail, the screen is not told. The new sentence says only what is on the screen.
 
 ## The patches
 
@@ -150,7 +152,7 @@ While grade exports are still being checked it says neither, as before.
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
 | N | `GRADES-DETAILS-WORDS` | `d998129e3db5902f674062402ce7d0abd68d8aee4711fee4005387cdf80d59cc` | `53273eaa55f8ba386f5e9c5cd85ba2731f4cf3e7` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines); B (one ledger record) |
-| O | `ACTION-CENTER-EMPTY-WORDS` | `120a72b2f5b13a7b34c8f22eb3e09e9b318844eb245fb229087bd4f677c2aaa3` | `01be2bedf393c3cd3b986a9786937bce579e4bcf`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
+| O | `ACTION-CENTER-EMPTY-WORDS` | `2e02a29506c3dd829340e8d8a22796ec547364e42e160fab5e40dea96a093c18` | `be20cbc8c2e8b00d054c84db9d339366a7ce43d3`, on `44403d0d1` after `ACTION-CENTER-TABLE` | It goes on top of `ACTION-CENTER-TABLE` (product line) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -280,6 +282,6 @@ Reached by Grades, Algebra I Period 1, Slope Foundations, Details. "Not answered
 
 **O, Action Center with no rows**
 
-The test school always has rows here, so for this picture alone the list was emptied in a scratch copy. The rest is the real screen, reached by the side menu.
+The test school always has rows here, so for this picture alone the list was emptied in a scratch copy. That is why the side menu still says (3). The rest is the real screen, reached by the side menu.
 
 ![Before and after](pictures/words-action-center-empty.jpg)
