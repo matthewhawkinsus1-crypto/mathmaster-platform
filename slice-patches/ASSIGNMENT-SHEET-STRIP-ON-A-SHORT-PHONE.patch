@@ -283,10 +283,10 @@ index 6c6ed969a..9fcfa61ec 100644
      </section>,
 diff --git a/tests/browser/referenceSheetStrip.mjs b/tests/browser/referenceSheetStrip.mjs
 new file mode 100644
-index 000000000..e1e1487e0
+index 000000000..f16d978a4
 --- /dev/null
 +++ b/tests/browser/referenceSheetStrip.mjs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,212 @@
 +/*
 + * ON A SHORT PHONE THE REFERENCE SHEET IS A STRIP, ONE FORMULA AT A TIME
 + * (src/components/assessment/AssignmentReferenceSheet.jsx).
@@ -305,6 +305,8 @@ index 000000000..e1e1487e0
 + * and a taller phone keeps the sheet it had.
 + * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
 + */
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 +const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
@@ -314,7 +316,7 @@ index 000000000..e1e1487e0
 +const STUDENT = '910002';
 +
 +const open = async (width, height, { reducedMotion = 'no-preference' } = {}) => {
-+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion });
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion });
 +  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
 +  await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'onLine', { get: () => true }));
 +  const page = await context.newPage();

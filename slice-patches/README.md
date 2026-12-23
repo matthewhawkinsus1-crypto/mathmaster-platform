@@ -226,13 +226,13 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 
 | | |
 | --- | --- |
-| sha256 | `a4c127df89bd16fb47f3c2af350e6992556adbb36049def473b0ade605341040` |
+| sha256 | `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e` |
 | base | main `5e709c6d28ac`, then the three sheet patches (tree `64307424b1cc`) |
-| tree after | `dfff2c2b9302dccdde3c3ed65359bc5f71a0f7e6` |
+| tree after | `e861c29fb0b7c7b14e22bfec28d67bdb13e89cbe` |
 | server functions touched | none |
 | first load, by content | 0 bytes on all three pages; no file changed |
 
-The first cut, sha256 `1192af6a`, is dead: the audit found that a fraction touched the name above it. **Student-polish audit: TAKE WITH CHANGE**, once the owner says yes; this is the re-cut with that change, not yet seen by the audit.
+Two earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both. **Student-polish audit: TAKE WITH CHANGE**, once the owner says yes; this cut has both changes.
 
 **Who gets it: most iPhones, not only small phones.** With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet. The audit pointed this out; the sizes are from Playwright's device list.
 
@@ -355,7 +355,7 @@ Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patch
 | `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` |
 | `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` |
 | `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `dfff2c2b9302` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `e861c29fb0b7` |
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 
