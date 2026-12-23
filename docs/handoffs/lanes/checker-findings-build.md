@@ -121,7 +121,7 @@ The browser list is not short: with no filter the rig gives 70 jobs for these pa
 |---|---|
 | All ten patches and both joins | apply, the same files; none touches `authoringFunctions.js` or its record |
 | Switch ledger, each patch on its parent and all three landing routes, with A4 and without | exit 0 each |
-| The three platform tests main changed, on the stack without a join | 29 pass, 0 fail |
+| The three platform tests main changed, on the whole stack with join A1 to B6 | 29 pass, 0 fail |
 
 Trees there: A1 `ca92420ff8ed`, A2 `df3d8983d458`, A3 `a81967b1353c`, A4 `dbfd64be67f9`, B1 `fa8977c9e656`, B2 `efb69e8d53be`, B3 `1f417c4386b8`, B4 `b0254a81599e`, B5 `b0ea2e4a4564`, B6 `6cb0bc723a17`. Join A1 to B6 `633a8a3d44c8`, without A4 `4360fa7ec328`. Join B1 to B6 `633139fc1f0c`, without A4 `2742ef976afa`.
 
