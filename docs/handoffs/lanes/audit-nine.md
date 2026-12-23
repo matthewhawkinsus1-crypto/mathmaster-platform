@@ -28,9 +28,29 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Still open
+## The six polish patches: TAKE four, TAKE WITH CHANGES two
 
-- **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
+Each changes the usual view, so each also needs the owner's yes.
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 20 side menu | `8ce75d2ea93d` | **TAKE** |
+| 22 small podium | `dfb79f83efc4` | **TAKE** |
+| 33 page width | `7611b7ad67c4` | **TAKE** |
+| 48 settling in | `a10db263d9ab` | **TAKE** |
+| 7 page heading | `5c00ec449574` | **TAKE WITH CHANGES** |
+| 46 second lesson | `2f184f63b411` | **TAKE WITH CHANGES** |
+| All six together | `fc92d8d0935d` | **DO NOT TAKE** until 7 and 46 are corrected |
+
+- **Why:** my full suite on the six together, on main `5f52032a5`: 22,138 pass, **1 fail**, 2 skipped. The failure is `teacherGuideNames.test.mjs`. It reached main with the teacher guides, after these patches were cut, and checks that every name a guide says is on the screen it names.
+- **Patch 7** moves the menu's names to `teacherTabLabels.js`; the guides' list still points at `TeacherSidebar.jsx`. Seven names are not found. Pointing the list at the new file clears all seven; I tried it.
+- **Patch 46** draws "Earlier lessons" in a way the check no longer sees as a control. One name is not found.
+- **What a teacher sees is right.** Every name is still on the screen. What breaks is CI, so neither patch could merge as it is.
+- **Each patch alone on main `e9327740c`:** all six merge cleanly; the guide tests pass with 20, 22, 33 and 48, and fail with 7 and with 46.
+- **Owed by the lane:** correct 7 and 46, and the combined cut, on a main that holds the guides, then run the full suite.
+- **Patch 48** is a judgement for the owner: "Not started" stays calm for the first 5 minutes of class, and before class too.
+- **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
+- **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
 ## #901, #925 and #926 on main `e9327740c`: the trees are right, checks still running
 
@@ -64,7 +84,7 @@ A rubric map, a leader guide, a family page in English and Spanish, five picture
 3. The pages disagreed about who runs MathMaster. Both now say "the MathMaster administrator account".
 4. "Changes it makes are logged" was too wide. It now says some are and some are not.
 5. Leaders were told to ask a teacher for a student's Grades page, which I found no way for a teacher to open. Now only the student is asked.
-6. The test failed with polish patch 20. It now passes 14 of 14 on the six polish patches together.
+6. The test failed on the six polish patches together. It now passes 14 of 14 there. (The patch behind it is number 7, which moves the menu's names; I first wrote 20, which was my mistake.)
 
 **For the owner, before anyone is given a page:** the words for who runs MathMaster, and how much the family page lists as kept. Both are on `guides-sentences-for-the-owner.md`.
 
