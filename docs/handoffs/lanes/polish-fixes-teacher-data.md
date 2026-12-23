@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-23, 11:10 UTC: the 18 fixes pass the full suite and CI's plain checks on the new main
+
+Tree `435ce30a5de3934bd12b8ac19ef767a2a4b74ddc`, on main `c9734b4b6bbe`: every patch that is not a wording patch B to N, in its first form.
+
+- **`tests/platform`:** 22,293 run, 22,291 pass, 0 fail, 2 skipped, in 24 parts, all exit 0, counts added up. 10:30 to 11:04 UTC.
+- **`tests/tools`:** 2,029 run, 2,029 pass, exit 0.
+- **CI's plain checks, each exit 0:** `release:path:verify`; `build-algebra-fidelity-v2-production-seeds --check`; `audit-algebra1-path-release-authority --strict`; `audit-challenge-dok-difficulty-v2 --strict`; `audit-challenge-quality-v2 --strict`; `audit-algebra-challenge-dok-difficulty`; `build-digital-sat-v2-1 --release --check`; `build-act-v2-1 --release --check`; `build-tsia2-v2-1 --release --check`; `build-ccmr-v2-1-production-release --check`; `build-tsia2-production-seed --check`; `validate:authoring-v5`; `audit:assignment-authoring-boundary`; `audit:legacy-assignment-source`; `audit:theme-colors`; `audit:answer-acceptance`; the switch ledger; lint; `build`; `check-first-load-budget`; `build:firebase`.
+- **Main alone:** these checks were not run here on `c9734b4b6` without the patches.
+- **Still owed before READY:** CI's browser jobs (started 11:09 UTC, on tree `ecfa0ee6b670`), first-load bytes by content on this main, and for wording patch J the emulator suites that use `testCyclePreflight.mjs`. The suite has not been run on the tree with the wording patches.
+
 ## 2026-12-23, 10:27 UTC: two second forms cut; all 80 browser jobs will run
 
 - **Ruling, lanes lead, 10:24 UTC:** "On 33 or 80: the 33 first, as you plan; then the other 47 are owed only for a patch that touches a file every page loads (wording patch N touches vite.config.js, and any that touches index.css, App or a shared stylesheet) … For the rest, list on your page why each of the 47 cannot open a changed file (by the planner's own areas, not by judgement alone). The three unit tests red where a wording patch meets a fix on the same line: cut the second form now for each pair (the wording patch on top of the fix), so both orders exist, as the grades pair did. Your note for whoever cuts the landing set (TABLE and O as one change make the ledger exit 1) goes on my board."
