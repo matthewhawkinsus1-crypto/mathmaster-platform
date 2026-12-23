@@ -1,0 +1,574 @@
+From 0ff9cd91ce2277bd9387cb36c949a9cefdae2cdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:09:11 +0000
+Subject: [PATCH] The old one-shot course Path refresh always refuses; course
+ content is published by the certified release
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRqLWksVSx8ADN2sZs
+---
+ docs/DEPLOY_FROM_CLOUD_SHELL.md               |  5 +-
+ docs/PATH_RELEASE_V2.md                       | 13 ++--
+ .../functions/functionsCommon.js.json         |  1 +
+ .../functions/mathPathFunctions.js.json       |  4 ++
+ .../notes/path-course-refresh-locked.md       | 11 ++++
+ .../teacher/PathCoverageAudit.jsx.json        |  5 ++
+ .../platform/path/pathCoverageService.js.json |  3 +
+ functions/functionsCommon.js                  |  1 -
+ functions/mathPathFunctions.js                | 66 +++----------------
+ scripts/deploy-v5-preproduction.sh            |  2 +-
+ src/components/teacher/PathCoverageAudit.jsx  | 40 +----------
+ src/platform/path/pathCoverageService.js      |  7 --
+ .../pathCourseRefreshLocked.test.mjs          | 56 ++++++++++++++++
+ .../callableIsolation.expected.json           |  2 +-
+ .../callableIsolationCases.mjs                |  2 +-
+ .../platform/districtWrappedMathPath.test.mjs |  6 +-
+ .../pathProductionActivationWiring.test.mjs   | 19 +++---
+ .../pathReleaseV2AdminWiring.test.mjs         | 13 ++--
+ ...thSimulatorAssignmentIndependence.test.mjs |  5 +-
+ tests/platform/sessionPathCoverage.test.mjs   |  4 +-
+ .../v5PreproductionDeployHelper.test.mjs      |  4 +-
+ 21 files changed, 129 insertions(+), 140 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-course-refresh-locked.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
+ create mode 100644 tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs
+
+diff --git a/docs/DEPLOY_FROM_CLOUD_SHELL.md b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+index f36818c44..174dbc898 100644
+--- a/docs/DEPLOY_FROM_CLOUD_SHELL.md
++++ b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+@@ -266,11 +266,12 @@ the corresponding release.
+ 3. Go to **Administration → My Math Path content coverage**.
+ 4. Confirm **Web release** and **Server release** match.
+ 5. On an existing installation, run these three buttons in order:
+-   - **Refresh course Path bank** — Grade 6/7/8 + Algebra I/II only.
++   - **Publish certified course Path release** — Grade 6/7/8 + Algebra I/II only. It publishes the
++     release last deployed with `npm run deploy:path-admin` ([`PATH_RELEASE_V2.md`](PATH_RELEASE_V2.md)).
+    - **Refresh ASVAB release** — independent ASVAB release; does not touch SAT/ACT/TSIA2.
+    - **Refresh SAT / ACT / TSIA2 release** — coordinated atomic V2.1 release; preserves ASVAB.
+ 6. Confirm each operation reports success and the assessment release manifest is active.
+-7. Run **Recompute from bank** only if coverage needs to be refreshed manually; the course refresh already rebuilds it.
++7. Run **Recompute from bank** only if coverage needs to be refreshed manually; the course release already rebuilds it.
+ 
+ **Do not use “Fresh installation only” on the existing production database.**
+ The server intentionally refuses fresh initialization when the secure bank is
+diff --git a/docs/PATH_RELEASE_V2.md b/docs/PATH_RELEASE_V2.md
+index 64e7ae6ba..d83219346 100644
+--- a/docs/PATH_RELEASE_V2.md
++++ b/docs/PATH_RELEASE_V2.md
+@@ -318,15 +318,12 @@ interruption, against a real Firestore.
+ 
+ ## Retiring the legacy flow
+ 
+-Nothing has been deleted. `refreshBuiltInCoursePathBank`, `seedPathQuestionBank`,
++The certified release control is the route for built-in course content. The old
++one-shot refresh is gone from the admin page, and its callable,
++`refreshBuiltInCoursePathBank`, keeps its name but always refuses, saying to
++publish the certified release instead. `seedPathQuestionBank`,
+ `rebuildPathCoverage`, the ASVAB refresh and the coordinated SAT/ACT/TSIA2
+-refresh are all still deployed and still work.
+-
+-What changed is which one the admin page offers. The certified release control is
+-now the normal route for course content; the old one-shot refresh has moved into
+-a collapsed **Deprecated** block, marked as superseded and kept only as a
+-recovery route. It should be removed once V2 has been used through a few
+-production releases.
++refresh are still deployed and still work.
+ 
+ **ASVAB and SAT/ACT/TSIA2 are untouched by this project.** They keep their own
+ independent, coordinated release manifests and their own buttons. A course
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index c515bae2a..d90b6925b 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"13de1a3b8c3d9d02","at":"+185,12","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"18b940b20b3c352d","at":"+30","box":"d","what":"A Test Cycle callable checks the Test's own student records, which only the server writes, before trusting the class list a browser may write."},
++{"key":"282cd90a39d3ce69","at":"+1452,0","box":"c","what":"an export nobody takes any more, now the old course refresh always refuses; the function itself is still used in this file"},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index fce4718c9..ffe1a4db7 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,4 +1,8 @@
+ [
++{"key":"0a8c6a17df79a971","at":"+47,0","box":"d","what":"the old one-shot course refresh always refuses, after its check of who is calling, and the code that wrote the bank is gone; the sentence is the owner's (Q233). Test: tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs (emulator)"},
++{"key":"1ba3eab7285d68cb","at":"+476,0","box":"d","what":"the old one-shot course refresh always refuses, after its check of who is calling, and the code that wrote the bank is gone; the sentence is the owner's (Q233). Test: tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs (emulator)"},
++{"key":"3d394dfdac85225c","at":"+680,3","box":"d","what":"the old one-shot course refresh always refuses, after its check of who is calling, and the code that wrote the bank is gone; the sentence is the owner's (Q233). Test: tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs (emulator)"},
++{"key":"3db922fad3b358aa","at":"+685,5","box":"d","what":"the old one-shot course refresh always refuses, after its check of who is calling, and the code that wrote the bank is gone; the sentence is the owner's (Q233). Test: tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs (emulator)"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+diff --git a/docs/plans/switch-ledger/notes/path-course-refresh-locked.md b/docs/plans/switch-ledger/notes/path-course-refresh-locked.md
+new file mode 100644
+index 000000000..0bd7c6f15
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-course-refresh-locked.md
+@@ -0,0 +1,11 @@
++# The old one-shot course refresh refuses: why each box
++
++Cut on `main` at `44403d0d1`. The button's removal and the sentence are the owner's yes of 22 December 2026 (Q233). No switch: there is no state in which the old behaviour is wanted.
++
++- `refreshBuiltInCoursePathBank`, box d: it keeps its name, its deploy definition and its check of who is calling,
++  then always refuses, saying to publish the certified course Path release. The code that wrote the bank is gone, with
++  the helper only it used. Test: `tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs` (emulator).
++- `PathCoverageAudit.jsx` and `pathCoverageService.js`, box a: the button, its block and its browser call are gone. The
++  certified release panel on the same page is the way to publish course content. Only the root administrator sees it.
++
++The certified release (`functions-path-admin`) shares no code with this and is not touched.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+new file mode 100644
+index 000000000..ea90295e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"51a0a9d545688f1b","at":"+3","box":"a","what":"the old course refresh button and its handler are gone from the root administrator's page; the certified release panel on the page publishes course content. The owner's yes, Q233. Test: pathReleaseV2AdminWiring.test.mjs"},
++{"key":"52b0922da93f2ad9","at":"+533,0","box":"a","what":"the old course refresh button and its handler are gone from the root administrator's page; the certified release panel on the page publishes course content. The owner's yes, Q233. Test: pathReleaseV2AdminWiring.test.mjs"},
++{"key":"554874874e92cd18","at":"+209,0","box":"a","what":"the old course refresh button and its handler are gone from the root administrator's page; the certified release panel on the page publishes course content. The owner's yes, Q233. Test: pathReleaseV2AdminWiring.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json b/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
+new file mode 100644
+index 000000000..e66dadd16
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"eeab669fb8ddc0de","at":"+197,0","box":"a","what":"the browser call of the old course refresh is gone with its button. Test: sessionPathCoverage.test.mjs"}
++]
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 226de0616..952304205 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -1452,7 +1452,6 @@ module.exports = {
+   liveChallengeEngine,
+   liveChallengeReportRules,
+   liveChallengeRules,
+-  loadBuiltInCoursePathSeed,
+   loadBuiltInStarterPathSeed,
+   loadClasses,
+   loadTestCycleAssignment,
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c7de513e4..026ac0b85 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -47,7 +47,6 @@ const {
+   authorizationContext,
+   callerEmail,
+   classroomLib,
+-  loadBuiltInCoursePathSeed,
+   loadBuiltInStarterPathSeed,
+   pathDiagnosticId,
+   requireClassTeacher,
+@@ -478,27 +477,6 @@ async function removeSupersededBuiltInPathSeedRecords(db, currentItems) {
+   return obsolete.length;
+ }
+ 
+-async function removeSupersededBuiltInCourseSeedRecords(db, currentItems) {
+-  const currentIds = new Set(currentItems.map((item) => String(item?.id || "").trim()).filter(Boolean));
+-  const snapshot = await db.collection("pathQuestionBank").get();
+-  const obsolete = snapshot.docs.filter((doc) => {
+-    if (currentIds.has(doc.id)) return false;
+-    const data = doc.data() || {};
+-    const framework = String(data?.assessmentContext?.framework || "course");
+-    if (framework !== "course") return false;
+-    return data.builtInPathSeed === BUILT_IN_PATH_SEED_MARKER
+-      || data?.seedMetadata?.source === LEGACY_BUILT_IN_PATH_SEED_SOURCE;
+-  });
+-
+-  for (let index = 0; index < obsolete.length; index += 400) {
+-    const batch = db.batch();
+-    obsolete.slice(index, index + 400).forEach((doc) => batch.delete(doc.ref));
+-    // eslint-disable-next-line no-await-in-loop
+-    await batch.commit();
+-  }
+-  return obsolete.length;
+-}
+-
+ async function removeSupersededBuiltInAssessmentSeedRecords(db, currentItems, frameworks) {
+   const currentIds = new Set(currentItems.map((item) => String(item?.id || "").trim()).filter(Boolean));
+   const frameworkSet = new Set((Array.isArray(frameworks) ? frameworks : []).map(String));
+@@ -704,44 +682,16 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
+ }));
+ 
+ /**
+- * Root-admin refresh for built-in COURSE Path content on an existing installation.
+- *
+- * Only Grade 6/7/8 + Algebra I/II bundled records are replaced. Assessment
+- * frameworks are deliberately excluded so this operation cannot disturb
+- * Digital SAT, ACT, TSIA2, or ASVAB releases.
++ * The old one-shot refresh of the built-in COURSE Path content. It always refuses: course content reaches the bank
++ * through the certified course Path release (functions-path-admin, publishCoursePathReleaseV2; docs/PATH_RELEASE_V2.md).
++ * The name stays, so a page opened before the button went away reads this sentence.
+  */
+ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshBuiltInCoursePathBank", async (request) => {
+-  const actor = await requireRootAdmin(request);
+-  const db = getFirestore();
+-  let items;
+-  try {
+-    items = loadBuiltInCoursePathSeed();
+-  } catch (error) {
+-    logger.error("Could not load built-in course Path bank", error);
+-    throw new HttpsError("failed-precondition", "The built-in course Path bank is unavailable in this deployment.");
+-  }
+-
+-  const taggedItems = items.map((item) => ({
+-    ...item,
+-    builtInPathSeed: BUILT_IN_PATH_SEED_MARKER,
+-    builtInPathSeedRelease: PATH_RUNTIME_RELEASE,
+-  }));
+-  const validation = await processPathSeedImport({ db, actor, items: taggedItems, dryRun: true });
+-  if (validation.rejected?.length || validation.wouldAccept !== taggedItems.length) {
+-    return { ...validation, phase: "validation" };
+-  }
+-  const seed = await processPathSeedImport({ db, actor, items: taggedItems, dryRun: false });
+-  if (!seed.imported) {
+-    throw new HttpsError("failed-precondition", "The built-in course Path bank failed its write-time validation.");
+-  }
+-  const removedSuperseded = await removeSupersededBuiltInCourseSeedRecords(db, taggedItems);
+-  const coverage = await rebuildStoredPathCoverage(db);
+-  await writeAdminAudit(db, actor, "course_path_bank_refreshed", "pathQuestionBank", {
+-    accepted: seed.accepted,
+-    removedSuperseded,
+-    release: PATH_RUNTIME_RELEASE,
+-  });
+-  return { ...seed, phase: "complete", removedSuperseded, coverage, release: PATH_RUNTIME_RELEASE };
++  await requireRootAdmin(request);
++  throw new HttpsError(
++    "failed-precondition",
++    "This refresh is turned off because it could install questions that were never released. Publish the certified course Path release instead.",
++  );
+ }));
+ 
+ /**
+diff --git a/scripts/deploy-v5-preproduction.sh b/scripts/deploy-v5-preproduction.sh
+index a32ee5b75..02ca3a8c1 100644
+--- a/scripts/deploy-v5-preproduction.sh
++++ b/scripts/deploy-v5-preproduction.sh
+@@ -101,7 +101,7 @@ echo
+ echo "=== MathMaster production deploy completed ==="
+ echo "Next browser steps (existing installation):"
+ echo "  Administration -> My Math Path content coverage"
+-echo "  1. Refresh course Path bank"
++echo "  1. Publish certified course Path release (after: npm run deploy:path-admin)"
+ echo "  2. Refresh ASVAB release"
+ echo "  3. Refresh SAT / ACT / TSIA2 release"
+ echo "Do NOT use Fresh installation unless the secure bank count is 0."
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index f3b5cb048..1dcd45ffb 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -1,6 +1,6 @@
+ import React, { useCallback, useEffect, useMemo, useState } from 'react';
+ import PathReleaseV2Panel from './PathReleaseV2Panel.jsx';
+-import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshBundledCoursePathBank, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
++import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
+ import { clearTeacherPathBankSnapshotCache } from '../../platform/path/pathBankSimulationService.js';
+ import {
+   COVERAGE_STATE, COVERAGE_STATE_LABELS, summarizeCoverage,
+@@ -207,30 +207,6 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+     }
+   };
+ 
+-  const refreshCourseBank = async () => {
+-    setBusy(true);
+-    setError(null);
+-    setSeed(null);
+-    setSeedPhase('Validating and refreshing Grades 6-8 + Algebra I/II built-in course content…');
+-    try {
+-      const result = await refreshBundledCoursePathBank();
+-      setSeed({ ...result, documentCount: result.received ?? result.accepted ?? 0 });
+-      if (!result.imported) {
+-        setError('The course Path bank was not changed because production validation failed.');
+-        return;
+-      }
+-      clearTeacherPathBankSnapshotCache();
+-      if (result.coverage?.indexes) setIndexes(result.coverage.indexes);
+-      else await load();
+-      await loadRuntimeStatus();
+-    } catch (caught) {
+-      setError(friendlyPathError(caught, 'Could not refresh the built-in course Path bank.'));
+-    } finally {
+-      setSeedPhase(null);
+-      setBusy(false);
+-    }
+-  };
+-
+   const refreshAsvabBank = async () => {
+     setBusy(true);
+     setError(null);
+@@ -555,20 +531,6 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+           Recommended existing-install order after deployment: <strong>course Path release → ASVAB → SAT/ACT/TSIA2</strong>.
+           The SAT/ACT/TSIA2 action is atomic and preserves the independently tracked ASVAB release.
+         </p>
+-        <details style={{ marginBottom: 14 }}>
+-          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
+-            Deprecated: one-shot course refresh
+-          </summary>
+-          <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
+-            <strong>Superseded by the certified course Path release above.</strong> This is the old one-shot refresh:
+-            it revalidates the whole built-in package on every run, rewrites every course document whether or not it
+-            changed, and cannot be resumed if it stops part way. It remains here only as a recovery route while V2 is
+-            being adopted and will be removed.
+-          </p>
+-          <button type="button" style={quiet} onClick={refreshCourseBank} disabled={busy || runtimeStatus?.bankCount === 0}>
+-            {busy ? 'Working…' : 'Refresh course Path bank'}
+-          </button>
+-        </details>
+         <details style={{ marginBottom: 14 }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Fresh installation only</summary>
+           <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 720 }}>
+diff --git a/src/platform/path/pathCoverageService.js b/src/platform/path/pathCoverageService.js
+index 594d02296..20f789b08 100644
+--- a/src/platform/path/pathCoverageService.js
++++ b/src/platform/path/pathCoverageService.js
+@@ -195,13 +195,6 @@ export const initializeBundledPathBankStarter = async ({ onProgress = null } = {
+ };
+ 
+ 
+-/** Existing-install refresh for bundled Grade 6-8 + Algebra I/II course content. */
+-export const refreshBundledCoursePathBank = async () => {
+-  const call = httpsCallable(functions, 'refreshBuiltInCoursePathBank');
+-  const result = await call({}).finally(forgetSessionPathCoverage);
+-  return result.data || {};
+-};
+-
+ /** Independent release-managed ASVAB refresh. */
+ export const refreshReleasedAsvabPathBank = async () => {
+   const call = httpsCallable(functions, 'refreshReleasedAsvabPathBank');
+diff --git a/tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs b/tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs
+new file mode 100644
+index 000000000..486aa1902
+--- /dev/null
++++ b/tests/integration/callableBoundaries/pathCourseRefreshLocked.test.mjs
+@@ -0,0 +1,56 @@
++/*
++ * THE OLD ONE-SHOT COURSE REFRESH REFUSES, AND WRITES NOTHING.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Built-in course questions reach the shared Path bank through the certified
++ * course Path release (functions-path-admin; its own tests:
++ * npm run test:path-release and test:path-release:emulator). The callable
++ * behind the old button keeps its name, so a page left open reads what to do
++ * instead. Signed in for real, called over the real protocol. Synthetic
++ * identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
++const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../../functions/shared/rolePolicyIdentity.cjs');
++
++const EMAILS = ['refresh.teacher@example.test', 'refresh.student@example.test', ROOT_ADMIN_EMAIL];
++// A built-in course question that is not in today's files: the old refresh deleted it and wrote the rest.
++const OLD_ID = 'course-refresh-old-question';
++let teacher;
++let student;
++let administrator;
++const removeAccounts = () => Promise.all(EMAILS.map((email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null)));
++
++before(async () => {
++  await removeAccounts();
++  await db.doc(`pathQuestionBank/${OLD_ID}`).set({ courseId: 'algebra1', active: true, builtInPathSeed: 'mathmaster-built-in-path-bank', alignmentKeys: ['texas:refresh-only'] });
++  teacher = await signedIn({ label: 'refresh-teacher', email: EMAILS[0], claims: { role: 'teacher' } });
++  student = await signedIn({ label: 'refresh-student', email: EMAILS[1], claims: { role: 'student', studentId: 'refresh-student' } });
++  administrator = await signedIn({ label: 'refresh-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } });
++});
++
++after(async () => {
++  await db.doc(`pathQuestionBank/${OLD_ID}`).delete();
++  await removeAccounts();
++  await shutdown();
++});
++
++test('the root administrator is refused with what to do instead, and nothing is written or deleted', async () => {
++  const before = await projectSnapshot();
++  const refused = await refusalOf(administrator.call('refreshBuiltInCoursePathBank', {}));
++  const after = await projectSnapshot();
++  assert.deepEqual(changesBetween(before, after), NOTHING_CHANGED);
++  assert.equal(refused?.code, 'functions/failed-precondition');
++  assert.equal(refused.message, 'This refresh is turned off because it could install questions that were never released. Publish the certified course Path release instead.');
++});
++
++test('a teacher and a student are still refused by who they are', async () => {
++  for (const caller of [teacher, student]) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await refusalOf(caller.call('refreshBuiltInCoursePathBank', {})))?.code, 'functions/permission-denied');
++  }
++});
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index e2efa40c6..232a4fd71 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9112,7 +9112,7 @@
+     "promoteQuestionToPathBank": "Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).",
+     "rebuildPathCoverage": "Rebuilds the platform's bank coverage (the root administrator); takes course names only.",
+     "redeemClassReward": "Names only an item of the caller's own class's catalog (the class comes from the caller's own record); takes no other record's id.",
+-    "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",
++    "refreshBuiltInCoursePathBank": "Always refuses, after the root administrator check; takes nothing.",
+     "refreshReleasedAsvabPathBank": "Refreshes the platform's ASVAB bank (the root administrator); takes nothing.",
+     "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
+     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 9ee257935..5f81110a5 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -401,7 +401,7 @@ export const CALLABLES = Object.freeze({
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+   initializeStarterPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Fills the platform\'s empty question bank (the root administrator); takes nothing.') },
+-  refreshBuiltInCoursePathBank: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s course banks (the root administrator); takes nothing.') },
++  refreshBuiltInCoursePathBank: { module: 'mathPathFunctions.js', ...noRecordId('Always refuses, after the root administrator check; takes nothing.') },
+   refreshReleasedAsvabPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s ASVAB bank (the root administrator); takes nothing.') },
+   refreshReleasedCcmrPathBanks: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s SAT, ACT and TSIA2 banks (the root administrator); takes nothing.') },
+   rebuildPathCoverage: { module: 'mathPathFunctions.js', ...noRecordId('Rebuilds the platform\'s bank coverage (the root administrator); takes course names only.') },
+diff --git a/tests/platform/districtWrappedMathPath.test.mjs b/tests/platform/districtWrappedMathPath.test.mjs
+index e36918d30..a4efa19eb 100644
+--- a/tests/platform/districtWrappedMathPath.test.mjs
++++ b/tests/platform/districtWrappedMathPath.test.mjs
+@@ -107,7 +107,8 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as
+     submitModelingLab: { 'a lab it refuses': 'U P P P P P P P P I I', 'nothing named': 'U P P P P P P P P I I' },
+     hydrateAssignmentCcmr: { 'no assignment object': 'U P P I I I I I I P P', 'nothing named': 'U P P I I I I I I P P' },
+     initializeStarterPathQuestionBank: { starter: 'U P P P P P P F F P P' },
+-    refreshBuiltInCoursePathBank: { algebra1: 'U P P P P P P A A P P' },
++    // The administrator's two A are F: it always refuses now, after the same check of who is calling.
++    refreshBuiltInCoursePathBank: { algebra1: 'U P P P P P P F F P P' },
+     refreshReleasedAsvabPathBank: { asvab: 'U P P P P P P A P P P' },
+     refreshReleasedCcmrPathBanks: { ccmr: 'U P P P P P P A P P P' },
+     rebuildPathCoverage: { coverage: 'U P P P P P P A A P P' },
+@@ -237,6 +238,7 @@ test('mathPathFunctions: which functions reached a write in this proof, and why
+   // withdrawQuestionFromPathBank's one bank question here would leave its skill
+   // short, so even the administrator is refused without a confirmation, and
+   // its writes are driven in tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs.
+-  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
++  // refreshBuiltInCoursePathBank refuses every caller (pathCourseRefreshLocked.test.mjs).
++  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'refreshBuiltInCoursePathBank', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
+   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
+ });
+diff --git a/tests/platform/pathProductionActivationWiring.test.mjs b/tests/platform/pathProductionActivationWiring.test.mjs
+index 68bc52320..c4bd4fc4d 100644
+--- a/tests/platform/pathProductionActivationWiring.test.mjs
++++ b/tests/platform/pathProductionActivationWiring.test.mjs
+@@ -2,16 +2,18 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+ const functionsIndex = functionsBackendSource();
+ const service = readFileSync('src/platform/path/pathCoverageService.js', 'utf8');
+ const admin = readFileSync('src/components/teacher/PathCoverageAudit.jsx', 'utf8');
+ 
+-test('existing-install course refresh cannot overwrite assessment frameworks', () => {
+-  assert.match(functionsIndex, /exports\.refreshBuiltInCoursePathBank/);
+-  assert.match(functionsIndex, /loadBuiltInCoursePathSeed/);
+-  assert.match(functionsIndex, /removeSupersededBuiltInCourseSeedRecords/);
+-  assert.match(functionsIndex, /if \(framework !== "course"\) return false/);
++test('the old one-shot course refresh refuses, and nothing of it still writes the bank', () => {
++  // It used to replace the built-in course questions. Course content is published by the certified release now.
++  const locked = region(functionsIndex, 'exports.refreshBuiltInCoursePathBank', 'exports.refreshReleasedAsvabPathBank', 'course refresh');
++  assert.match(locked, /await requireRootAdmin\(request\);\s*throw new HttpsError\(\s*"failed-precondition"/);
++  assert.doesNotMatch(executableSource(locked), /getFirestore|processPathSeedImport|loadBuiltIn/);
++  assert.doesNotMatch(functionsIndex, /removeSupersededBuiltInCourseSeedRecords/);
+ });
+ 
+ test('ASVAB has an independent release-managed refresh', () => {
+@@ -27,11 +29,12 @@ test('coordinated SAT ACT TSIA2 release stays separate from ASVAB', () => {
+   assert.match(functionsIndex, /RELEASE_MANAGED_ASSESSMENT_FRAMEWORKS = Object\.freeze\(\[\.\.\.COORDINATED_CCMR_RELEASE_FRAMEWORKS, "asvab"\]\)/);
+ });
+ 
+-test('admin client exposes all three existing-install activation controls', () => {
+-  assert.match(service, /refreshBuiltInCoursePathBank/);
++test('admin client exposes both assessment activation controls, and no course refresh', () => {
++  // The course refresh is gone from the page and the browser: its server function always refuses.
++  assert.doesNotMatch(service, /refreshBuiltInCoursePathBank/);
+   assert.match(service, /refreshReleasedAsvabPathBank/);
+   assert.match(service, /refreshReleasedCcmrPathBanks/);
+-  assert.match(admin, /Refresh course Path bank/);
++  assert.doesNotMatch(admin, /Refresh course Path bank/);
+   assert.match(admin, /Refresh ASVAB release/);
+   assert.match(admin, /Refresh SAT \/ ACT \/ TSIA2 release/);
+   assert.match(admin, /Fresh installation only/);
+diff --git a/tests/platform/pathReleaseV2AdminWiring.test.mjs b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+index 3522e1573..ed4ee57f6 100644
+--- a/tests/platform/pathReleaseV2AdminWiring.test.mjs
++++ b/tests/platform/pathReleaseV2AdminWiring.test.mjs
+@@ -142,14 +142,11 @@ test('no question or answer content crosses the client boundary', () => {
+   assert.doesNotMatch(executableSource(panel), /\bresponseFields\b|\bprivateGrading\b/);
+ });
+ 
+-test('the legacy one-shot course refresh is deprecated and no longer the normal route', () => {
+-  const deprecated = region(admin, 'Deprecated: one-shot course refresh', '</details>', 'deprecated course refresh');
+-  assert.match(deprecated, /Superseded by the certified course Path release/);
+-  assert.match(deprecated, /Refresh course Path bank/);
+-  assert.match(deprecated, /cannot be resumed/);
+-  // It is a quiet, collapsed fallback — not one of the page's primary actions.
+-  assert.match(deprecated, /style=\{quiet\}/);
+-  assert.doesNotMatch(deprecated, /style=\{primary\}/);
++test('the certified release is the only course publish control on the page', () => {
++  // The deprecated one-shot refresh went away with its server function, which now always refuses.
++  assert.match(admin, /<PathReleaseV2Panel \/>/);
++  assert.match(panel, /Publish certified course Path release/);
++  assert.doesNotMatch(admin, /one-shot course refresh|Refresh course Path bank|refreshBundledCoursePathBank/);
+ });
+ 
+ test('the specialised ASVAB and SAT/ACT/TSIA2 releases keep their own controls', () => {
+diff --git a/tests/platform/pathSimulatorAssignmentIndependence.test.mjs b/tests/platform/pathSimulatorAssignmentIndependence.test.mjs
+index c9e2068d6..6334fcab5 100644
+--- a/tests/platform/pathSimulatorAssignmentIndependence.test.mjs
++++ b/tests/platform/pathSimulatorAssignmentIndependence.test.mjs
+@@ -20,13 +20,14 @@ test('simulated student path reads the secure Path bank rather than assignment c
+ });
+ 
+ test('root admin gets production-safe built-in activation controls without seed-file selection', () => {
+-  assert.match(coverage, /Refresh course Path bank/);
++  // Course content is published by the certified release panel; the one-shot course refresh is gone.
++  assert.match(coverage, /<PathReleaseV2Panel \/>/);
++  assert.doesNotMatch(coverage, /Refresh course Path bank|refreshBundledCoursePathBank/);
+   assert.match(coverage, /Refresh ASVAB release/);
+   assert.match(coverage, /Refresh SAT \/ ACT \/ TSIA2 release/);
+   assert.match(coverage, /Fresh installation only/);
+   assert.match(coverage, /Initialize complete built-in bank/);
+   assert.match(coverage, /initializeBundledPathBankStarter/);
+-  assert.match(coverage, /refreshBundledCoursePathBank/);
+   assert.match(coverage, /refreshReleasedAsvabPathBank/);
+   assert.match(coverage, /refreshReleasedCcmrPathBanks/);
+ });
+diff --git a/tests/platform/sessionPathCoverage.test.mjs b/tests/platform/sessionPathCoverage.test.mjs
+index 1a19e24de..74a166763 100644
+--- a/tests/platform/sessionPathCoverage.test.mjs
++++ b/tests/platform/sessionPathCoverage.test.mjs
+@@ -94,7 +94,9 @@ test('teacher tools read fresh, and a rebuild in this page drops the session\'s
+   await assert.rejects(coverageService.rebuildPathCoverage(['algebra2']));
+   await fetchSessionPathCoverage('algebra2');
+   assert.equal(readsOf(ALGEBRA_2), 4, 'read again after a rebuild');
+-  for (const release of ['refreshBundledCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'initializeBundledPathBankStarter']) {
++  // The one-shot course refresh is gone from the browser: the server refuses it (pathCourseRefreshLocked.test.mjs).
++  assert.equal(coverageService.refreshBundledCoursePathBank, undefined);
++  for (const release of ['refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'initializeBundledPathBankStarter']) {
+     await assert.rejects(coverageService[release]());
+     const before = readsOf(ALGEBRA_2);
+     await fetchSessionPathCoverage('algebra2');
+diff --git a/tests/platform/v5PreproductionDeployHelper.test.mjs b/tests/platform/v5PreproductionDeployHelper.test.mjs
+index 6a515c249..f028ba36c 100644
+--- a/tests/platform/v5PreproductionDeployHelper.test.mjs
++++ b/tests/platform/v5PreproductionDeployHelper.test.mjs
+@@ -41,7 +41,9 @@ test('deployment helper verifies Hosting and names the three safe production ban
+   assert.match(script, /https:\/\/\$PROJECT\.web\.app/);
+   assert.match(script, /HTTP_STATUS/);
+   assert.match(script, /firebase functions:list/);
+-  assert.match(script, /Refresh course Path bank/);
++  // The first is the certified release: the old course refresh always refuses.
++  assert.match(script, /1\. Publish certified course Path release/);
++  assert.doesNotMatch(script, /Refresh course Path bank/);
+   assert.match(script, /Refresh ASVAB release/);
+   assert.match(script, /Refresh SAT \/ ACT \/ TSIA2 release/);
+   assert.match(script, /Do NOT use Fresh installation unless the secure bank count is 0/);
+-- 
+2.43.0
+

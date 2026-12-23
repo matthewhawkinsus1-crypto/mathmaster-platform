@@ -5,7 +5,39 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 ## 2026-12-22, 23:35 UTC
 
 - account-linking fix: audit TAKE
-- Guard 1 is next: its full run is queued.
+- Guard 1 is cut, below: **HELD**.
+
+## 2026-12-23: guard 1 is cut. HELD
+
+**Held for** the integrator's word on one file that was not on my list: `functions/functionsCommon.js`, one unused export deleted. A test refuses to leave it there.
+
+The old "Refresh course Path bank" server function always refuses and says to publish the certified release. The button is gone. Both changes and the sentence are the owner's yes, Q233.
+
+| | |
+|---|---|
+| Patch | `slice-patches/PATH-COURSE-REFRESH-LOCKED.patch` |
+| sha256 | `f23939e1f11bf69a32d09d9252e23c74de53807945122f7c8bea5915d4c4c49c` |
+| Base | main `44403d0d1fe9` |
+| Tree after it | `725393c7207d107546f64687b1fbd3b9ee632137` |
+| Server function changed | `refreshBuiltInCoursePathBank` |
+| Switch ledger | exit 0 |
+
+**What ran.** Nothing failed in the last run of any of these.
+
+| Check | Main it ran on | Result |
+|---|---|---|
+| Full platform suite | `06dfdc16382a` | 22,152 tests, 22,150 passed, 2 skipped |
+| New lock test, on the emulators | `06dfdc16382a` | passes; without the patch it fails, because the call writes the bank |
+| Release emulator suite | `06dfdc16382a` | 4 passed |
+| Release tests, callable boundaries, callable isolation | `5f52032a5c5c` | 114, 103 and 5 passed |
+| Build and first load | `5f52032a5c5c` | see below |
+| Lint, ledger, release manifest, the seven nearest platform files | `44403d0d1fe9` | pass |
+
+The first full run found the unused export; the patch above has the fix. The full suite has not been repeated on `44403d0d1fe9`.
+
+**First load,** names held still, compressed: sign-in 0, student home -18, teacher home -18 bytes. One file there changes: it loses the old call.
+
+**Not run:** a browser on the administrator page. The page was checked by the build, lint and the tests that read its source.
 
 ## 2026-12-22: step 1 done, two plans; no product code is written
 
