@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The math fonts: what of mine was drawn without them (23 December 2026, 15:06 UTC)
+
+My scratch trees shared one `node_modules` through a link, and in a tree like that the dev server refuses the math fonts (403). I asked all three servers I use by hand for one: the teacher harness, the secure Test harness and the plain server each refused it through the path a style sheet uses. Formulas in those runs were drawn in a stand-in. Some of the 403 lines I had put down to my own network block may have been this.
+
+**The shared runner is not affected:** it puts the real folder inside each job's copy, and its logs hold no 403.
+
+| Result of mine, made by hand | Does a formula's size enter into it? | Now |
+| --- | --- | --- |
+| **Landing file 02, journey P4: "not blocked"** | yes, the page shows questions with formulas | **run again with a real copy and CI's fonts: 88 checks pass, four sizes.** It stands |
+| Double-click cure and Test questions, P7 to P9 | no formula on those screens, and P7 moves the button itself | stands |
+| `EV-1`'s profile and the sample district tab | no formula, only words | stands |
+| Administration opens on classes, by hand | no formula | stands; its CI job was on the runner |
+| Secure step journeys, own numbers, response inspector, `showTheStep` | they read what the page does | stand |
+
+From now on every tree I drive by hand has a real copy, and I ask for a math font first.
+
 ## The sample district tab, cut again for large text: read right, no verdict yet (23 December 2026, 14:57 UTC)
 
 **Covers:** `CR-1`, `claude/lane-coordinator-reports-design` at `52f737e63`, sha256 `cfb4a9a6fe2a`, on main `0d0883f236ff`. Trees from scratch, all the lane's: `e83d89f4de5b`; with `CR-1-VITE` `77df1431b457`; all five `2791b17b8528`. It replaces `1f3f11faaf22`, whose CONFIRMED is void: at 200% text parts of the tab ran past their space, and I had not measured it at that size.
