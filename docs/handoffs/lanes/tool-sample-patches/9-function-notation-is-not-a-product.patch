@@ -41,12 +41,12 @@ index 0000000000000000000000000000000000000000..81223ca9249949369f3b425c7ed4ed79
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ee1ed388263baade2c00514a5134516742bec4e6
+index 0000000000000000000000000000000000000000..ea557820bd84d47a929a333c1c9094102b80de61
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"002a7ae1bbf7cb6a","at":"+1,98 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"3f6ada929455af24","at":"+1,106 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json
 new file mode 100644
@@ -85,7 +85,7 @@ index 0000000000000000000000000000000000000000..25198b5ea1e42e23ffac88cc80304edf
 +]
 diff --git a/docs/plans/switch-ledger/notes/function-notation-is-not-a-product.md b/docs/plans/switch-ledger/notes/function-notation-is-not-a-product.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..79c27af96f760d70219c71a1f67012cc4632b599
+index 0000000000000000000000000000000000000000..57f29f0d7d88574bd0f1955d9e773057341f6eb0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/function-notation-is-not-a-product.md
 @@ -0,0 +1,11 @@
@@ -93,9 +93,9 @@ index 0000000000000000000000000000000000000000..79c27af96f760d70219c71a1f67012cc
 +
 +Box d (always on, a real change): the answer readers took `f(-x)` as f times -x. For the key `f(-x)` the answer `-f(x)` was right, and `4f(x)` was right for `f(4x)`: in a lesson on transformations, the very mistake the question is there to find. Each reader now asks one thing more before it says an answer is the key: is it still the same with every function's value read as a value? On the device, the server and My Math Path.
 +
-+The key says which letters are functions: f, g and h when each one in the key is taken of a number, another function or something in x or t, and small f and g of anything. A letter that stands alone in the key is a quantity and still multiplies: `h(2x+h)` is 2xh + h². Another letter is a function only as a capital taken of x or t, `P(-t)`, and only when it stands alone in neither the key nor the answer.
++The key says which letters are functions: f, g and h when each one in the key is taken of a number, another function or something in x or t, and small f and g of anything. A letter that stands alone in the key is a quantity and still multiplies: `h(2x+h)` is 2xh + h². So is a g or h the answer multiplies out, `hx+2h` for `h(x+2)`, with no h of anything left. Another letter is a function only as a capital taken of x or t, `P(-t)`, and only when it stands alone in neither the key nor the answer.
 +
-+It only takes marks away: no answer becomes right.
++It only takes marks away: no answer becomes right. What the function is taken of is compared by value, so `f\left(2^{x}\right)` is still right for `f(2^x)`.
 +
 +It applies to answers marked from now on: no stored work is marked again, and no switch is behind it. No committed answer key is read differently.
 +
@@ -224,10 +224,10 @@ index 9b6044a59794f06dfdef334efbc994aec8ae3b00..aebd51ffe15e844045e918ce0e535966
  export default sameFactoredPolynomialExpression;
 diff --git a/functions/shared/functionNotation.mjs b/functions/shared/functionNotation.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7a6de5fb2f408bbca9d375a8f3cd2d6b96d7a2b
+index 0000000000000000000000000000000000000000..3802149a50d5563862ec9fa446489922d793597e
 --- /dev/null
 +++ b/functions/shared/functionNotation.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,106 @@
 +// f(-x) is a function's value, not f times -x, so it is not -f(x).
 +//
 +// The readers of algebra take a letter before a bracket as a product, and most
@@ -238,16 +238,18 @@ index 0000000000000000000000000000000000000000..c7a6de5fb2f408bbca9d375a8f3cd2d6
 +// The KEY says whether a letter is a function. This only ever takes a "same"
 +// away. It never makes an answer right.
 +
-+import { parsePolynomial } from './algebraicForm.mjs';
++import { sameValue } from './answerEquivalence.mjs';
++import { sameEquivalentExpression } from './equivalentExpression.mjs';
 +
++// Read whole: the g in log(x) is no function's name.
++const NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])';
 +const SPARE_LETTERS = [...'kmnpqrswzbcdjvyalu'];
 +
 +const plain = (value) => String(value ?? '')
 +  .replace(/\\(?:left|right)(?![a-zA-Z])/g, '')
 +  .replace(/\\(?:operatorname|mathrm|mathit|text)\{([a-zA-Z])\}/g, '$1')
-+  .replace(/\\[,;:! ]/g, '')
-+  .replace(/(\\[a-zA-Z]+)\s+|\s+/g, (space, command) => (command ? `${command} ` : ''))
-+  .replace(/\^\{?\(?-1\)?\}?(?=\()/g, '^{-1}');
++  .replace(/\\[,;:! ]/g, ' ')
++  .replace(/\s*\^\s*\{?\s*\(?\s*-\s*1\s*\)?\s*\}?(?=\s*\()/g, '^{-1}');
 +
 +const closingBracket = (text, start) => {
 +  let depth = 0;
@@ -261,7 +263,7 @@ index 0000000000000000000000000000000000000000..c7a6de5fb2f408bbca9d375a8f3cd2d6
 +/** Every letter in the text that is not part of a command, with what it is taken of (null when nothing). */
 +const lettersIn = (text) => {
 +  const found = [];
-+  for (const match of text.matchAll(/\\[a-zA-Z]+|([a-zA-Z])(\^\{-1\})?(\()?/g)) {
++  for (const match of text.matchAll(new RegExp(`\\\\[a-zA-Z]+|${NAME}|([a-zA-Z])(\\^\\{-1\\})?(\\s*\\()?`, 'g'))) {
 +    if (!match[1]) continue;
 +    const open = match[3] ? match.index + match[0].length - 1 : -1;
 +    const close = open < 0 ? -1 : closingBracket(text, open);
@@ -282,18 +284,21 @@ index 0000000000000000000000000000000000000000..c7a6de5fb2f408bbca9d375a8f3cd2d6
 +  const uses = key.filter((entry) => entry.letter === letter);
 +  if (!uses.length || uses.some((entry) => entry.argument === null)) return false;
 +  if (/[fgh]/.test(letter)) {
++    // hx+2h for h(x+2): the bracket multiplied out, and h alone throughout. A height.
++    const used = typed.filter((entry) => entry.letter === letter);
++    if (letter !== 'f' && used.length && used.every((entry) => entry.argument === null) && uses.every((entry) => /\S\s*[+-]/.test(entry.argument))) return false;
 +    return uses.every(({ argument, capital }) => {
 +      const inside = argument.replace(/\\[a-zA-Z]+/g, '');
 +      return /[xt]|[fgh]\(/i.test(inside) || !/[a-z]/i.test(inside) || (letter !== 'h' && !capital);
 +    });
 +  }
-+  return [...uses, ...typed.filter((entry) => entry.letter === letter)].every((entry) => entry.capital && /^-?\d*\.?\d*[xt]$/i.test(entry.argument ?? ''));
++  return [...uses, ...typed.filter((entry) => entry.letter === letter)].every((entry) => entry.capital && /^-?\d*\.?\d*[xt]$/i.test((entry.argument ?? '').replace(/\s/g, '')));
 +};
 +
-+const spelling = (argument) => {
-+  const read = parsePolynomial(argument);
-+  return read ? [...read].map(([key, value]) => `${key}=${Number(value.toPrecision(7))}`).sort().join(';') : argument.toLowerCase();
-+};
++/** The same value, in any form: the reader that asks has already judged the form. */
++const sameInValue = (left, right) => (
++  left === right || sameEquivalentExpression(left, right) || sameValue(left, right, 1e-6, { typed: true })
++);
 +
 +/**
 + * Does `same`, which calls `typed` and `key` the same, still do so with each
@@ -306,25 +311,28 @@ index 0000000000000000000000000000000000000000..c7a6de5fb2f408bbca9d375a8f3cd2d6
 +  const functions = new Set(keyLetters.map((entry) => entry.letter).filter((letter) => isFunctionIn(letter, keyLetters, typedLetters)));
 +  if (!functions.size) return true;
 +  // (f+g)(x) for f(x)+g(x): a sum of functions taken of x, which only the product reading knows.
-+  if (/\([^()]*[a-z]\)\(/i.test(texts[0]) && typedLetters.some((entry) => functions.has(entry.letter) && entry.argument === null)) return true;
++  if (/\([^()]*[a-z]\s*\)\s*\(/i.test(texts[0]) && typedLetters.some((entry) => functions.has(entry.letter) && entry.argument === null)) return true;
 +
 +  const used = [typedLetters, keyLetters].flat().map((entry) => entry.letter).join('');
 +  const free = SPARE_LETTERS.filter((letter) => !used.includes(letter));
-+  const names = new Map();
++  const values = [];
 +  const [a, b] = texts.map((text, side) => {
 +    let out = '';
 +    let at = 0;
 +    for (const entry of [typedLetters, keyLetters][side]) {
 +      if (entry.index < at || !functions.has(entry.letter) || entry.argument === null) continue;
-+      const name = `${entry.letter}${entry.inverse ? '-1' : ''}(${spelling(entry.argument)}`;
-+      if (!names.has(name)) names.set(name, free[names.size] ?? '?');
++      let value = values.find((known) => known.letter === entry.letter && known.inverse === entry.inverse && sameInValue(entry.argument, known.argument));
++      if (!value) {
++        value = { ...entry, name: free[values.length] ?? '?' };
++        values.push(value);
++      }
 +      out += text.slice(at, entry.index);
-+      out += names.get(name);
++      out += value.name;
 +      at = entry.end;
 +    }
 +    return out + text.slice(at);
 +  });
-+  return same(a, b);
++  return same(a, b) || sameInValue(a, b);
 +};
 diff --git a/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs b/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs
 index ab0cfa74dd6c977f39029ed1be7b322ce2f1e41d..69146f5c02d549cb67dc77dda5b77e1873351c4c 100644
@@ -430,10 +438,10 @@ index c9bf24f5cdd1cf4271624de8eb953b1433803fb2..def3c0ad37aca1d2d22fd64dfda36b2f
    // A decimal is refused for being one (0.5(√3 − 1), whose ½(√3 − 1) is
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c63fe1268e167bbae5b1c1a6341e60a21fe10a0b
+index 0000000000000000000000000000000000000000..0f00d6dd6b6987ff285d8bb1c951a999aa3321b7
 --- /dev/null
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,82 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -468,9 +476,9 @@ index 0000000000000000000000000000000000000000..c63fe1268e167bbae5b1c1a6341e60a2
 +test('a function of something is never the function times it', async () => {
 +  for (const [key, typed] of [
 +    ['f(-x)', '-f(x)'], ['-f(x)', 'f(-x)'], ['f(-x)', '-f\\left(x\\right)'], ['f(4x)', '4f(x)'], ['2f(x)', 'f(2x)'],
-+    ['g(-x)', '-g(x)'], ['h(2x)', '2h(x)'], ['h(-t)', '-h(t)'], ['g(a+b)', 'ga+gb'], ['h(g(2))', 'hg(2)'], ['h^{-1}(2)', '\\frac{2}{h}'], ['F(-x)', '-F(x)'], ['G(3x)', '3G(x)'],
++    ['g(-x)', '-g(x)'], ['h(2x)', '2h(x)'], ['h(-t)', '-h(t)'], ['h(x+2)', 'h(x)+2h'], ['g(t+2)', 'g(t)+2g'], ['h(g(2))', 'hg(2)'], ['h^{-1}(2)', '\\frac{2}{h}'], ['F(-x)', '-F(x)'], ['G(3x)', '3G(x)'],
 +    ['f(x+3)', 'f(x)+3'], ['f(x)+3', 'f(x+3)'], ['f(x+3)', 'f(x)+3f'], ['2f(x-1)+3', 'f(2x-2)+3'],
-+    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
++    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f(2^x)', 'f(2^{-x})'], ['f(\\sqrt{x})', 'f(\\sqrt{2x})'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
 +    ['f^{-1}(x)', '\\frac{x}{f}'], ['g(x)=f(-x)', 'g(x)=-f(x)'], ['g(x)=2f(x)', 'g(x)=f(2x)'], ['y=f(x)', 'y=xf'],
 +    ['\\sqrt{f(4x)}', '2\\sqrt{f(x)}'], ['(x+2)f(-x)', '-(x+2)f(x)'], ['\\frac{f(-x)}{2}+1', '\\frac{-f(x)}{2}+1'], ['\\frac{f(x)}{g(-x)}', '-\\frac{f(x)}{g(x)}'],
 +  ]) assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
@@ -482,12 +490,19 @@ index 0000000000000000000000000000000000000000..c63fe1268e167bbae5b1c1a6341e60a2
 +    const right = await rightIn(key, typed);
 +    for (const reader of ['plain', 'equivalentExpression', 'path plain', 'path rationalExpression']) assert.ok(right.includes(reader), `${typed} for ${key}: ${reader}`);
 +  }
-+  for (const [key, typed] of [['f(x+3)', 'f(3+x)'], ['2f(x-1)+3', '3+2f(-1+x)'], ['f(2(x-1))', 'f(2x-2)'], ['f(x)g(x)', 'g(x)f(x)'], ['(f+g)(x)', 'f(x)+g(x)'], ['f(x)+g(x)', '(f+g)(x)'], ['(f-g)(x)', 'f(x)-g(x)'], ['(f+g)(2)', 'f(2)+g(2)'], ['(g+h)(2)', 'g(2)+h(2)'], ['(2f-g)(x)', '2f(x)-g(x)']]) {
++  for (const [key, typed] of [['(x+1)f(x)', 'f(x)(x+1)'], ['f(x+3)', 'f(3+x)'], ['2f(x-1)+3', '3+2f(-1+x)'], ['f(2(x-1))', 'f(2x-2)'], ['f(x)g(x)', 'g(x)f(x)'], ['(f+g)(x)', 'f(x)+g(x)'], ['f(x)+g(x)', '(f+g)(x)'], ['(f-g)(x)', 'f(x)-g(x)'], ['(f+g)(2)', 'f(2)+g(2)'], ['(g+h)(2)', 'g(2)+h(2)'], ['(2f-g)(x)', '2f(x)-g(x)']]) {
 +    assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
 +  }
++  // An argument no polynomial reader knows, in the box that is not told a way to grade.
++  for (const [key, typed] of [
++    ['(x+1)F(2^{x+1})', 'F(2^{x+1})(x+1)'], ['f(x)', 'f\\,(x)'],
++    ['f(2^x)', 'f\\left(2^{x}\\right)'], ['f(\\sqrt{x})', 'f(√x)'], ['f(\\sin x)', 'f\\left(\\sin\\left(x\\right)\\right)'], ['f(sin x)', 'f(\\sin(x))'], ['f(1/(x+1))', 'f\\left(\\frac{1}{x+1}\\right)'], ['f(e^x)', 'f(e^{x})'], ['f(\\pi)', 'f(π)'],
++    ['f(g(2^x))', 'f\\left(g\\left(2^{x}\\right)\\right)'], ['log(x)', '\\log\\left(x\\right)'],
++  ]) assert.equal((await verdicts(key, typed)).plain, true, `${typed} for ${key}`);
 +  for (const key of ['f^{-1}(x)', 'f(\\sqrt{x})', 'y=2f(x)', 'f(x)=2x+6', '2\\cdot f(x)', '3\\sqrt{f(x)}', '\\frac{f(x)}{2}+1', '\\frac{f(x)}{g(x)}']) assert.equal((await verdicts(key, key)).plain, true, key);
 +  assert.equal((await verdicts('f^{-1}(x)', 'f^-1(x)')).plain, true);
 +  assert.equal((await verdicts('y=2f(x)', 'y=2\\cdot f(x)')).plain, true);
++  assert.equal((await verdicts('2y=4f(x)', 'y=2f(x)'))['path polynomialRelation'], true);
 +  const factored = await verdicts('f(x)g(x)', 'g(x)f(x)');
 +  assert.equal(factored.factoredForm, true);
 +  assert.equal((await verdicts('(f+g)(x)', 'f(x)+g(x)')).simplestRadicalForm, true);
@@ -496,7 +511,7 @@ index 0000000000000000000000000000000000000000..c63fe1268e167bbae5b1c1a6341e60a2
 +
 +test('a letter that stands for a quantity still multiplies', async () => {
 +  for (const [key, typed] of [
-+    ['x(x+1)', 'x^2+x'], ['a(b+c)', 'ab+ac'], ['k(x-3)', 'kx-3k'], ['h(a+b)', 'ha+hb'], ['h(2x+h)', '2xh+h^2'], ['2xh+h^2', 'h(2x+h)'], ['hx+2h', 'h(x+2)'], ['2h', 'h(2)'], ['gt', 'g(t)'], ['I(t)', 'tI'], ['P(1+rt)', 'P(1)+P(rt)'], ['P(2+2t)', '2P(1+t)'], ['a(-x)', '-a(x)'], ['H(a+b)', 'aH+bH'], ['F(d)', 'dF'], ['G(m)', 'mG'],
++    ['x(x+1)', 'x^2+x'], ['a(b+c)', 'ab+ac'], ['k(x-3)', 'kx-3k'], ['h(a+b)', 'ha+hb'], ['h(2x+h)', '2xh+h^2'], ['2xh+h^2', 'h(2x+h)'], ['hx+2h', 'h(x+2)'], ['h(x+2)', 'hx+2h'], ['h(x+2)', '(x+2)h'], ['g(t+2)', 'gt+2g'], ['\\frac{h(x+5)}{2}', '\\frac{hx+5h}{2}'], ['g(a+b)', 'ga+gb'], ['2h', 'h(2)'], ['gt', 'g(t)'], ['I(t)', 'tI'], ['P(1+rt)', 'P(1)+P(rt)'], ['P(2+2t)', '2P(1+t)'], ['a(-x)', '-a(x)'], ['H(a+b)', 'aH+bH'], ['F(d)', 'dF'], ['G(m)', 'mG'],
 +    ['P(1+rt)', 'P+Prt'], ['(a+b)(x)', 'ax+bx'],
 +  ]) assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
 +  assert.ok((await rightIn('h(a+b)', '(a+b)h')).includes('factoredForm'));
