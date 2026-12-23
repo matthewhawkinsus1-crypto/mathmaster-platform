@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 18:26 UTC: main is `716113f5d045`; nothing clashed
+
+The lead, 18:17 UTC, in short: main moved at 18:02 UTC (#949, odd root powers in step algebra: `stepAlgebraEquivalence.mjs`, `algebraRelationFoundation.mjs`, a new test). A started list stays. Say only if a patch touches those files or their records, or the new test goes red. Jobs that mark a step-algebra or radical answer need this main.
+
+- **All twenty-one and both joins apply unchanged; no hash changes; none touches those files.** Trees in the README; `ledger:switches` 0 on each and on the whole stack (tree `15934d340927`). #949's new test on the stack: 8 of 8.
+- The four journey jobs stay on `6cfea1a5890e`: `honors-ccmr` has passed, `teacher` and `app-urls` are running.
+- **Nothing after them had started, so it all runs on `716113f5d045`:** tests/tools and the plain checks; first load; the 38 emulator suites; tests/platform; the other 54 browser jobs, the step-algebra and radical ones among them.
+
 ## 2026-12-23, 18:08 UTC: the layout jobs are in; the six held cuts go to audit three
 
 - **On `c31cb695c453`, all twenty-one joined, CI's fonts, the rig at `0464cf0ad`: 11 of 13 layout jobs pass.** Large text, contrast (light and dark), keyboard and names, the ratchet, the accessibility sweep, readability.

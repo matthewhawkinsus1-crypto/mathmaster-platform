@@ -60,7 +60,37 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `6cfea1a5890e` (23 December, 17:09 UTC), the base now
+## On main `716113f5d045` (23 December, 18:02 UTC), the base now
+
+#949 (odd root powers) changed two shared marking files, neither of them ours. **Every patch applies as it is; no hash changes since the re-cut below.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `57a931dbef41` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `e4a245bf1413` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `9d418a37230d` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `578042f44544` | 0 | 0 |
+| PACING-PLAIN-WORDS | `9ff48ca41dfb` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `c447202607fa` | 0 | 0 |
+| OLDER-LESSON-WORDS | `f648f513332e` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `1b4095212db5` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `a630a30763ea` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `b958ead291ea` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `56b67aef2b02` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `121717bfaaa0` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `6eb1f3c1a7d8` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `34c57d4fb088` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `38bd900e547d` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `87f7d1046111` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `2b652f679d10` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `d10007cc5114` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `55b4896eb169` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `2f0b0e9d8755` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `8bce37befb7e` | 0 | 0 |
+
+With their joins, against main itself: the repair pair `d4ec77f519a8`, the exit ticket pair `b228cd8c8bbe`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `15934d340927`, `ledger:switches` 0, the test 0; #949's new test 8 of 8.
+
+## On main `6cfea1a5890e` (23 December, 17:09 UTC), the base before
 
 #952 (delete sees moved students) changed `functions/authoringFunctions.js` and its ledger record. **Twenty patches apply as they are; one is re-cut, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`, new sha256 `270aa3cd0a9d19e879ca4be6b33fa97a586d4cded9ea8f8e0afdd1b98609223f`**: its ledger record clashed with #952's new rows. Its code applied without a clash, and no line outside the ledger's JSON differs from the cut before. This cut applies on `6cfea1a5890e` and later only. Its own 7 tests pass; without its line that writes `dol.enabled: false`, one is red. Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 
