@@ -90,6 +90,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-23, 18:24 UTC, the lanes lead: rule 2 is turned round.** Every finished browser job runs again once on `716113f5d045`, last in the queue, unless the lane's page shows a search of its driver, its helpers and the pages it opens, ignoring case, that finds none of: step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, `equationWorkspacePlanner`, `stepAlgebraDriver`. A job that stands is listed with that search. The case that led to it: `pass3-live-challenge-shell` solves a Solver Race in Step Algebra's real workspace through the helper `equationWorkspacePlanner.mjs`. This lane leaves no job standing on an older main, so it needs no such search: all 70 run on `716113f5d045`.
 - **2026-12-23, 19:17 UTC, the lanes lead, for every lane and every later move of main.** Main moved at 19:13 UTC to `7ce89961f5ce` (#951, step credit is for progress toward the answer). (1) Stop nothing: a run that is going is fixed on its main and ends there, each result labelled with main and tree. (2) In a pause, say whether each patch applies with the same sha256, whether it touches a file the new main changed or its record, and the ledger result. A patch that does not apply, or shares a file, is re-cut from main's file, reported at once, and goes to the audit again. (3) After the list ends, on the newest main then, run again only: (a) the browser jobs that a build comparison names, by the search in the 18:24 rule; (b) the jobs whose test server or real server functions mark a step; (c) the top tree's platform suite and emulator suites, once. (4) The runner lane builds `716113f5d045` against `7ce89961f5ce`; others need not. Finished green CI is on five mains, the newest `6cfea1a5890e` (run 51390600156: 101 success, 0 failed, 3 skipped).
 - **2026-12-23, 19:20 UTC, the lanes lead.** The runner lane's build comparison, `716113f5d045` against `7ce89961f5ce`: 34 built files differ by hash and three in what they do, `StepByStepAlgebraCore`, `MultiRelationAlgebraCore` and `QuestionEngine` (the linear-intercepts screen). The other 31 differ only in the short names the build gives to imports. First load of main itself, by content: sign-in 0, student home +8, teacher home +8 bytes. After the list ends, run again once on the newest main then: (a) every browser job that opens the step solver, multi-relation algebra or linear intercepts, or reaches them through `equationWorkspacePlanner` or `stepAlgebraDriver`, by the 18:24 search with linear intercepts added and Pre-Flight, the systems workspace and the Representation Bridge taken out unless they open one of the three; (b) every job that marks a step through a test server or the real functions; (c) the top tree's platform and emulator suites, once. A job that only opens other question screens stands, by the lead's judgement.
+- **2026-12-23, 19:22 UTC, the lanes lead, a saving for every lane.** A job that has not started and falls under (a) or (b) of the 19:20 ruling may run once, on `7ce89961f5ce`, in place of running on `716113f5d045` and again afterwards. Such jobs go to the end of the queue and run on the newest main at that time. Every other job finishes on the main the list is fixed on. Nothing running is stopped. Each result is labelled with main and tree, and the page says which jobs were moved.
 
 ## Audit verdicts
 
@@ -120,6 +121,18 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 19:23 UTC: which browser jobs moved, by the 19:22 ruling
+
+Found by a search of each job's driver, its helpers and the pages it opens, ignoring case, for step algebra, step solver, multi-relation, linear intercepts, `equationWorkspacePlanner` and `stepAlgebraDriver`.
+
+| Jobs | Where they run |
+|---|---|
+| **5 stay:** `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`, `accommodation-review`, `teams-family-emails`. The search finds none of the words, nor radical, systems workspace, Representation Bridge, worked example or Pre-Flight, in their drivers or in the pages of their own that they open | `716113f5d045`, tree `e7389616e22f`, after the two now running |
+| **55 moved,** every other job that had not started. Some are only in doubt: a shared helper names Step Algebra, or the teacher-workflow harness they open holds a Step Algebra question. In doubt, they run | once, on the newest main when their turn comes |
+| **10 begun on `716113f5d045`:** the 8 that passed and `browser-teacher-large-text/2` and `/3`, still running. All ten name Step Algebra | finish there, then run once more on the newest main |
+
+No running job was stopped. The scheduler alone is paused until the two running jobs end. After the five, on the newest main then: the platform suite, CI's 38 emulator suites, `tests/tools`, the plain checks, and 65 browser jobs.
 
 ### 23 December, 19:19 UTC: main moved to `7ce89961f5ce`; eight browser jobs have passed
 
