@@ -1,6 +1,6 @@
 # Typed numbers in every tool's boxes (row 554's sweep)
 
-Run on #954's join (tree `29a1c4f6fc05`), before any of the marking patches. Method: 916 shared-grading tests were run and every answer a tool grader called right was kept (26,830); then each typed number in it was retyped in each form and marked again. Kinds of box were read from the tool's source. **No product file was changed for this table; rows 554 and 555 are the patches that came of it.**
+Run on #954's join (tree `5484d6cba793`), before any of the marking patches. Method: 916 shared-grading tests were run and every answer a tool grader called right was kept (26,830); then each typed number in it was retyped in each form and marked again. Kinds of box were read from the tool's source. **No product file was changed for this table; rows 554 and 555 are the patches that came of it.**
 
 ## Boxes where a student can type the fraction and it is marked wrong
 

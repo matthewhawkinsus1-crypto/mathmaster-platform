@@ -200,3 +200,17 @@ index f2df391c839b4b79996fe2e95aa91684e8d5d411..478c0bfa40db6dda7a0616bee8898f72
 +{"key":"95512043db83a73e","at":"+103","box":"a","what":"Find takes “goals” to Weekly Path (polish walk row N57); waits for the owner's yes; notes/find-goals.md"},
  {"key":"9dc060f682f3ff5b","at":"+242","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"}
  ]
+diff --git a/tests/platform/administrationPlainWords.test.mjs b/tests/platform/administrationPlainWords.test.mjs
+index 5b12abafa2874e0fa07d680cbb328ac55dbaf5b8..4999a46fbf8865cddd4eb0d69f455c5d39f4f270 100644
+--- a/tests/platform/administrationPlainWords.test.mjs
++++ b/tests/platform/administrationPlainWords.test.mjs
+@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
+ // is built ("server-authorized", "audit trail"), not what it is for.
+ test('Administration opens by saying what can be done there', () => {
+   const screen = readFileSync('src/SignInAccess.jsx', 'utf8');
+-  const heading = screen.indexOf("{adminMode ? 'Administration' : 'Student Access'}");
++  const heading = screen.indexOf("{adminMode ? 'Administration' :");
++  assert.notEqual(heading, -1, 'the Administration heading is where this test looks for it');
+   const intro = screen.slice(heading, screen.indexOf('</p>', heading));
+   const said = intro.slice(intro.indexOf('</h2>')).match(/\{adminMode\s+\? '([^']+)'/)[1];
+   assert.match(said, /^Give teachers access, look after student accounts, permanently delete a student’s records/);
