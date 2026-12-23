@@ -2,6 +2,52 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## An answer box is empty under its example, new cut: CONFIRMED (23 December 2026, 13:00 UTC)
+
+**Covers:** `ANSWER-BOX-EMPTY-UNDER-EXAMPLE`, `claude/lane-polish-fixes-question-screen` at `3fd579ad06e4`, sha256 `fab13362e842` (from `64127eca9395`, which I took). Trees from scratch: `51662ade968d` on `c9734b4b6bbe`, the lane's; `207d772cc053` on `5e709c6d28ac`; `41d3fc320e58` on `480698680928`.
+
+**Verdict: CONFIRMED; it lands once the owner says yes,** as before. The question is unchanged: may the example leave the answer box, now that the line above the box says it?
+
+**What is new:** a screen reader now hears that line when it reaches the box, which is what I had raised; the boxes under a graph question are emptied too; the accessibility check for a sample inside a math box opens another question.
+
+**CI's browser jobs on `5e709c6d28ac`, whole: all three pass.** `browser-accessibility-keyboard-and-names`, `student-runtime-4` (with `figureDescriptions.mjs`), `pass3-student-journeys` (with `assignmentChromeJourneys.mjs`).
+
+**Also:** 1,957 related tests, 0 fail, 0 skipped; ledger exit 0 on both newer mains; first load by content 0 bytes on every page.
+
+**Edited checks: I read each one against main's.** Every one moved with the picture on the screen, says why beside it, and still asks as much:
+
+- the tests that read the example in the box now want it above and the box empty;
+- `figureDescriptions.mjs` asks more than before: for both boxes the line is whole, on the screen and not covered;
+- `studentAccessibleNames.mjs` wants an empty box to say its line and nothing else. By itself it would accept a box with no line at all; `answerExampleHeard.test.mjs` and `figureDescriptions.mjs` hold that there is one;
+- the accessibility scene moved from a slope box to an ordered pair, which still shows a sample. The lane asks the integrator to see it. I agree.
+
+**My breaks:** the line loses its name, the line said before the mark, a closed question still saying it: each red. Two stay green in the platform tests: the math box not given the line's words, and the graph's line losing its name. I am running the browser jobs on a tree with both to see whether they catch them; I will add the result.
+
+The out-of-date comment I had raised is corrected.
+
+## Main is `480698680928` now: what still applies
+
+It adds server functions and rules (#902, #943) and nothing under `src/`. Applied from scratch, each stack whole, switch ledger against main:
+
+| Stack | Tree | Ledger |
+| --- | --- | --- |
+| Solver support, thirteen, with its joined records | `cb3b86ef01fe` | 0 |
+| `EV-1` and `CR-1`, all five | `0225f8dbf6ef` | 0 |
+| Double-click cure and the Test questions | `151cc2a06c89` | 0 |
+| Landing 01, 02, then those two | `6c7c86a5fbc2` | 0 |
+| The keyboard link is not printed | `26977392a70c` | 0 |
+| Exit-ticket pair with its join | `684414e6ceb1` | 0 |
+| Failure notices; needs review words; open grades names | `2a5bb09e0fae`; `07194c629cc8`; `10279ccd4be4` | 0 each |
+| Live attendance; attendance history; first mark words | `6c82534e2e5c`; `e04dde5dbb73`; `884e15ad65ed` | 0 each |
+| Add a reward and reward suggestion | `0da46615148f` | 0 |
+| Discipline press said and undo, with their join | `bf069e8384a6` | 0 |
+| Grades caught up; bell schedule words; live room four | `dbebd1a40bb5`; `23c9d0371060`; `8494dfd57e9b` | 0 each |
+| **Late answers, slices 1 to 4** | **slice 1 does not apply** | |
+
+**Late answers:** only slice 1's record for `functions/testCycleFunctions.js` clashes. The code of all four goes on clean, and 338 related tests pass with it. It needs a new cut, and the same record in the join for landing it with the save patch. Because #943 changes when a Test may be started, I will read that cut again and not only its records.
+
+**Solver support** touches the server, so I ran its 1,010 related tests here: 0 fail, 0 skipped. **Not run by me on this main:** `tests/tools`, the plain checks, the rules and emulator suites, and browser jobs. They are the lanes'.
+
 ## A question with the student's own numbers keeps its answer: TAKE WITH CHANGES (23 December 2026, 12:40 UTC)
 
 **Covers:** `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`, `claude/lane-review-student-chromebook-day` at `413c6ce91`, sha256 `62d5a95bc15d`, on main `5e709c6d28ac`, tree `3e0d07af09b0`, the lane's. Held.
