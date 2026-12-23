@@ -600,7 +600,7 @@ Each is cut from main `870b3d78159b`, touches its own product file, and any of t
 - First load, by content: 0 bytes. The first cut added 58, by sharing a helper that is in the first load, and flashed "0 working" on opening; both are gone.
 - `assignmentPanelPresence.test.mjs` mounts the panel. Red on main; seven mutations red.
 - **Order:** #908 edits the same panel. The product code applies over it; the record `docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json` is in both, so keep all rows, sorted by key. No clash with #926, or with this lane's other patches.
-- Ledger 0. **Lint, builds, budget, journeys and the four shards are queued.**
+- Ledger 0. Gates, all 0: lint, builds, budget, journeys, shards 0, 0, 0, 0 (22,110 pass, 2 skipped).
 
 ## Tests-only patch
 
