@@ -14,6 +14,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **Held for the owner.** Full suite not run yet. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
 | `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
 | `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
+| `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `7b27b782ab609ed2fa60fa6ca8c329d5ed18cfd2` | `00141cc162962913f0c8a9f0ca62cc52df70a09132ed5ac748281c0018ceba17` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -148,7 +149,8 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | `main` | 566 |
 | with patch 4 | 1,318 |
 | with patch 5 | 1,521 |
-| with patch 5B | **1,568** |
+| with patch 5B | 1,568 |
+| with patch 7 | **1,659** |
 
 - **5.** A question that has the student graph printed nothing to graph on: 125 lost their plane or the graph they ask about, 42 their number line, and 2 had a plane too small for their answer. The sheet now prints what the screen has, by the screen's own rules.
   - **A plane or line the screen fits to the answer prints without numbers,** and says "Number the line yourself." The screen draws the line for "m > 80" around 80, so its numbers would give the answer away. An author's own window prints with its numbers.
@@ -160,3 +162,15 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - **Run so far:** 51 worksheet tests; 27 mutations, each red (one more changed nothing, because no built-in question holds the field it used, and was replaced by one that does); all 57 lessons laid out in the three exports in Chromium with every outside address blocked: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0 for each patch.
 - **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
 - **Still not whole, 161 questions:** sort boards (32), response formats (32), cards to match (20), function characteristics (14), relationship models (11), the four-representation board (9), linear tables (8), and eight smaller kinds (35). Seven transformation questions are counted here only for an internal title, "General graph".
+
+**Worksheet 7, cards, tiles and tables to fill in.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-cards.png`.
+
+- 91 built-in questions printed only the words above what the student moves on screen: "Sort each graph into the function family it belongs to", and no graph and no family. The sheet now prints the cards of a sort (32 questions), the figures to match (20), the graph and choices of a question about a graph (7), and the tiles, drop-downs, tables and "select two" lists of the response formats (32). All are in the screen's order and empty for a pencil.
+- **A fraction in plain words with raised numbers ("x¹²/x²") printed as x^1^2 over x^2.** It did so in questions and on the answer key as well, and it is on `main` today. It is set as powers now.
+- **One file of the student's screen is touched, and it draws the same.** The lines a sort card's graph is drawn from move word for word out of `src/tools/openSortBoard/OpenSortBoard.jsx` into `sortCardGraph.js`, so the board and the sheet draw from one place.
+- **One existing test reads a new address.** For the audit: in `tests/platform/openSortStudentClarity.test.mjs`, "a circle and a sideways parabola are each one curve in one style" looked for `previewLayers` in the board's file. It now looks in `sortCardGraph.js`. Every assertion it had is kept, and it also holds that the board imports and uses that function.
+- Paper: the student sheets go from 1,070 pages to 1,103.
+- Server functions touched: none.
+- **Run so far:** 82 tests of the worksheet, the sort board and the response formats; sixteen mutations, each red, one of them printing the cards in the key's order; all 57 lessons laid out in the three exports: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+- **Still not whole, 63 questions** (70 by the count above, which includes the seven with an internal title only): function characteristics (14), relationship models (11), the four-representation board (9), linear tables (8), mappings (5), context statements (5), data modeling (4), matrices (3), expression meaning (2) and function graphs (2).

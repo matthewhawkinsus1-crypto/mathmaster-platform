@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 7 is cut, held for the owner
+
+Cards to sort, figures to match, and the tiles, drop-downs and tables of the response formats are on the paper: 91 more questions, **1,659** of 1,729 whole. Its full suite has not run yet. The rest is in `slice-patches/README.md`.
+
+![Five questions before and after](worksheet-whole/2026-12-23-cards.png)
+
 ## 2026-12-23 (UTC): patch 2B is delivered
 
 `slice-patches/WORKSHEET-2B-WHOLE-ANSWERS.patch`: the answer key prints the whole answer to nine more questions. Full suite on 1, 2, 2B and 3 together: 22,177 tests, 22,175 pass, 0 fail, 2 skipped, four shards at exit 0. Patch 4's suite is running.
@@ -140,6 +146,7 @@ Paper prints in the screen's order.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| The worksheet or answer key, a fraction in plain words with a raised number | "x¹²/x²" prints as x^1^2 over x^2 | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in questions dp-pr-13, m4t1l1-cw-5 |
 | The worksheet, any export, the first one after the page is opened | Variables in bold mathematics print low, like subscripts: "4800 − 20m" with a low m. The second export is right | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`; fixed by patch 6 | built-in question m3l3-cw-14 |
 | The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in question m3l3-cw-14 |
 | The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace` | any built-in lesson |
