@@ -1,0 +1,235 @@
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index b77efdf6f..89512e5bc 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -193,3 +193,10 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+   today's rules.
+ - **No countdowns.** A student whose support plan hides them is told when an
+   open Late Pass and the passes themselves end, never how long is left.
++
++## Slice 2d: every hunk is (b), behind NEW_STUDENT_VIEW
++
++- **`StudentFrameChrome.js`, `studentFrameInside.js`** (later files): a screen
++  with a way out of its own may hand it to the frame's Up place, and name where
++  it goes. With nothing handed over the bar is as before. No screen in this
++  slice does so yet.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 9fa6256de..89c715102 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -5,5 +5,5 @@
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 04dd3fac3..81cee73f6 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"02dfc1574380dcdf","at":"+97,3","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"04fb2031d1ff40cc","at":"+93","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+index 3b4add69a..88e2a2b53 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
++{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
+ {"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
+-{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
++{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+index f429018a7..306b1d457 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+@@ -1,25 +1,25 @@
+ [
+-{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"40135832f365824e","at":"+546","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"466272675aab1680","at":"+535","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"40135832f365824e","at":"+546","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466272675aab1680","at":"+535","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+ {"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"daf875332dc09446","at":"+522","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"daf875332dc09446","at":"+522","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+index 45ad55a5f..4685f3c1a 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+ {"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+-{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+-{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+index 32a2dd1eb..2df1478f7 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"12a8763f06529bf0","at":"+38","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"17bc3247e5baf760","at":"+30","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"4548419ec3cdaea0","at":"+12,4","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"481060ffe18d21cc","at":"+26","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"7882e9097a3ef124","at":"+35","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+ {"key":"d33444678c6ac884","at":"+1,35 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+index 32f75760f..bd07be75c 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+ {"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+-{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+-{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 69af94a3c..ae330fb35 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -94,8 +94,9 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
+     phone,
+     below,
+     // A screen that owns its own exit keeps it in slice 1b: the Up place names the place there.
+-    up: where.ownsItsExit ? { kind: 'place', label: place.label }
+-      : below ? { kind: 'up', level: where.level, label: place.label, name: `Up to ${place.label}` }
++    // One that hands its way out to the frame (a Test Cycle card, Corrections) gets a real Up place.
++    up: below ? { kind: 'up', level: where.level, label: below.upLabel || place.label, name: `Up to ${below.upLabel || place.label}` }
++      : where.ownsItsExit ? { kind: 'place', label: place.label }
+         : studentUpPlace(where.level, { origin: where.origin }),
+     crumbs: below && crumbs.length ? [...crumbs, { level: 'inside', label: below.title }] : crumbs,
+     counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0), [LEVEL.GRADES]: Math.max(0, Number(waysToRaise) || 0) },
+diff --git a/src/platform/student/nextView/studentFrameInside.js b/src/platform/student/nextView/studentFrameInside.js
+index 26dd4460b..3565a4d34 100644
+--- a/src/platform/student/nextView/studentFrameInside.js
++++ b/src/platform/student/nextView/studentFrameInside.js
+@@ -9,6 +9,10 @@
+  * what is open (`title`) and how to leave it (`onUp`), and the frame draws
+  * "‹ Grades" and "Grades › Unit 3 Review". The screen takes it back when it
+  * closes that, or leaves the page. One at a time: the screen on the page.
++ *
++ * A screen with a way out of its own (a Test Cycle card) hands it over the
++ * same way. `upLabel` names where Up goes when that is not the place: a
++ * Recovery run goes back to its assignment.
+  */
+ import { useEffect, useRef, useSyncExternalStore } from 'react';
+ 
+@@ -19,17 +23,17 @@ const put = (next) => { inside = next; listeners.forEach((listener) => listener(
+ 
+ export const studentFrameInside = () => inside;
+ 
+-/** The frame's side: `{ level, title, onUp }`, or null. */
++/** The frame's side: `{ level, title, upLabel, onUp }`, or null. */
+ export const useStudentFrameInside = () => useSyncExternalStore(subscribe, studentFrameInside, () => null);
+ 
+ /** The screen's side. `title` null: nothing is open below the place. */
+-export const useTellFrameInside = ({ level, title, onUp }) => {
++export const useTellFrameInside = ({ level, title, upLabel = null, onUp }) => {
+   const latest = useRef(onUp);
+   latest.current = onUp;
+   useEffect(() => {
+     if (!title) return undefined;
+-    const mine = { level, title, onUp: () => latest.current?.() };
++    const mine = { level, title, upLabel, onUp: () => latest.current?.() };
+     put(mine);
+     return () => { if (inside === mine) put(null); };
+-  }, [level, title]);
++  }, [level, title, upLabel]);
+ };
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index b54950b63..5e7958c78 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -426,6 +426,36 @@ test('Up from an open grade closes it and goes nowhere else', async () => {
+   });
+ });
+ 
++test('a Test Cycle card, which has its own way out, gets a real Up place only when it hands that over (slice 2d)', async () => {
++  await withVite(async ({ server }) => {
++    const React = (await import('react')).default;
++    const { createRoot } = await import('react-dom/client');
++    const { default: Chrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
++    const { useTellFrameInside } = await server.ssrLoadModule('/src/platform/student/nextView/studentFrameInside.js');
++    const routes = routesFor('cycle', { studentDashboardMode: 'testCycle', activeTestCycleOrigin: 'assignments' });
++    let left = 0;
++    const Screen = (inside) => { useTellFrameInside({ level: LEVEL.TEST_CYCLE, onUp: () => { left += 1; }, ...inside }); return null; };
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    document.querySelector = () => null;
++    const reactRoot = createRoot(container);
++    const draw = (inside) => React.act(async () => { reactRoot.render(React.createElement('div', null, React.createElement(Chrome, { frame: frameWith(routes) }), React.createElement(Screen, inside))); });
++    const up = () => find(container, (element) => element.hasAttribute('data-student-up')).map((element) => [element.localName, element.textContent, element.getAttribute('aria-label')]);
++    await draw({ title: null });
++    assert.deepEqual(up(), [['span', 'Assignments', null]], 'nothing handed over: the place\'s name, as before');
++    await draw({ title: 'Corrections' });
++    assert.deepEqual(up(), [['button', 'Assignments', 'Up to Assignments']]);
++    const [button] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
++    await React.act(async () => { button[Object.keys(button).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
++    assert.deepEqual([left, routes.calls], [1, []], 'the screen\'s own way out, and nothing else');
++    await draw({ title: 'Recovery', upLabel: 'Unit 3 Review' });
++    assert.deepEqual(up(), [['button', 'Unit 3 Review', 'Up to Unit 3 Review']]);
++    await draw({ title: 'Recovery', upLabel: 'Unit 4 Review' });
++    assert.deepEqual(up(), [['button', 'Unit 4 Review', 'Up to Unit 4 Review']], 'the next one\'s, under the same title');
++    await React.act(async () => { reactRoot.unmount(); });
++  });
++});
++
+ test('Grades\' badge counts the ways to raise the grade that can be taken now, and says so (slice 2b)', async () => {
+   await withChrome(async ({ draw, container }) => {
+     let asked = 0;

@@ -1,0 +1,1009 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 8272c2069..1207b7c29 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index 69af4c5f7..b77efdf6f 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -176,3 +176,20 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+   number, not even a section that marked itself.
+ - **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
+   builds).
++
++## Slice 2c: every hunk is (b), behind NEW_STUDENT_VIEW
++
++- **`src/App.jsx`**: the Grades element's folded spread also hands over what My
++  Rewards already gets for its Late Pass card, in the shape the assignment's
++  page has it (slice 3). Off, the spread is of `null` and the build drops it.
++- **New later files:** `StudentLatePassesNext.jsx` and
++  `useStudentLatePasses.js`. What is offered is `latePassCandidates`' answer
++  with the class's own number of uses; what is open is `openLatePassWindows`';
++  the confirm step is today's `UseLatePassDialog`. Nothing in them decides who
++  may use a pass, and nothing in them spends one.
++- **Reads, with the switch on only:** the student's own `latePassUses` and the
++  class's `latePassClassPolicies` record, once when Grades opens and again
++  after a pass is used or ended. Both are reads My Rewards makes today, under
++  today's rules.
++- **No countdowns.** A student whose support plan hides them is told when an
++  open Late Pass and the passes themselves end, never how long is left.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index ca9f6ac56..9fa6256de 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -4,5 +4,6 @@
+ {"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
++{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+index 87600ed14..3b4add69a 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
++{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
++{"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
++{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+index c7d8b3753..f429018a7 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+@@ -1,3 +1,25 @@
+ [
+-{"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"40135832f365824e","at":"+546","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466272675aab1680","at":"+535","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"daf875332dc09446","at":"+522","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
+new file mode 100644
+index 000000000..a687c5b0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0918a15afd5d4948","at":"+1,86 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+index 96310cf38..45ad55a5f 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
++{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
++{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+index 02ef1d4e9..32f75760f 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
++{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
++{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Changed by SV-2c-late-passes, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
+new file mode 100644
+index 000000000..2631e6509
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"73e9eae4ad597f09","at":"+1,67 (added)","box":"b","what":"Slice 2c, a new later file: the student's Late Passes for the new Grades. Off, it is not emitted. tests/platform/newStudentViewLatePasses.test.mjs"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index faedaf446..e7cc9f844 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4503,7 +4503,7 @@ function App() {
+               return startAssignment(way.assignmentId, 0, { origin: NAV_LEVEL.GRADES });
+             }}
+             whatChangedPanel={renderWhatChangedPanel(false)}
+-            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}
++            {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
+           />
+         </>,
+       );
+diff --git a/src/components/student/next/LatePassOpenWindows.jsx b/src/components/student/next/LatePassOpenWindows.jsx
+index 9c1e4259c..c754db8cf 100644
+--- a/src/components/student/next/LatePassOpenWindows.jsx
++++ b/src/components/student/next/LatePassOpenWindows.jsx
+@@ -61,15 +61,16 @@ function FinishLatePass({ entry, onFinish, onFinished }) {
+   );
+ }
+ 
+-/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. */
+-export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null }) {
++/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. `showTimeLeft` is false for a
++ * student who sees no countdowns, who gets the end alone; My Rewards has no such rule. */
++export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null, showTimeLeft = true }) {
+   const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
+   return (
+     <>
+       {windows.map((entry) => (
+         <React.Fragment key={entry.assignmentId}>
+           <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
+-            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
++            <strong>Open: {entry.title}.</strong>{showTimeLeft && <> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`}</>} Finish by {entry.endsWords}.
+           </p>
+           {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
+         </React.Fragment>
+diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
+index 22bdf0233..52b75006f 100644
+--- a/src/components/student/next/StudentGradesNext.jsx
++++ b/src/components/student/next/StudentGradesNext.jsx
+@@ -35,11 +35,15 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
+ import { applyTodayToGradeActions, describeGradeMath, missingGradeWarning } from '../../../platform/student/studentGradeCenterModel.js';
+ import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../platform/student/studentWords.js';
+ import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
+-import { TEAMS_LATE_PASS_KIND } from '../../../platform/student/teamsNextStepsModel.js';
++import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
+ import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
++import { latePassLeftText } from '../../../platform/student/nextView/studentNextWork.js';
++import useStudentLatePasses from '../../../platform/student/nextView/useStudentLatePasses.js';
++import '../../rewards/rewards.css';
+ import './studentGradesNext.css';
+ 
+ const UseLatePassDialog = lazy(() => import('../rewards/UseLatePassDialog.jsx'));
++const StudentLatePassesNext = lazy(() => import('./StudentLatePassesNext.jsx'));
+ const StudentReportCardNext = lazy(() => import('./StudentReportCardNext.jsx'));
+ const DEFAULT_LATE_PASS = Object.freeze({
+   onCheck: ({ assignmentId }) => checkLatePassUse({ assignmentId }),
+@@ -133,7 +137,7 @@ function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, he
+ 
+ const closedWords = (entry) => `${studentDueText(entry.dueAt)}${entry.frozen ? ` · Closed ${formatDateTime(entry.lateDueAt)}` : ''}`;
+ 
+-function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
++function GradePanel({ entry, hidden, headingRef, onClose, lateWindow, ...rest }) {
+   const id = useId();
+   const grade = gradeCellFor(entry);
+   return (
+@@ -144,7 +148,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
+           <button type="button" className="sv-g-close" onClick={onClose}>Close<span className="mm-visually-hidden"> this grade</span></button>
+         </div>
+         <h2 id={id} ref={headingRef} tabIndex={-1}>{entry.title}</h2>
+-        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries)} /></p>
++        <p className="sv-g-panel__grade"><strong data-kind={grade.kind}><Score cell={grade} hidden={hidden} /></strong> <Chip chip={statusChipFor(entry, rest.recoveries, lateWindow)} /></p>
+       </GradeDetail>
+     </section>
+   );
+@@ -154,7 +158,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
+ 
+ const COLUMNS = Object.freeze([['warmup', 'Warm-Up'], ['classwork', 'Classwork'], ['practice', 'Practice'], ['dol', 'Exit tkt']]);
+ 
+-function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen }) {
++function GradeTable({ caption, entries, selected, hidden, recoveries, lateWindows, onOpen }) {
+   const narrow = Boolean(selected);
+   return (
+     <table className="sv-g-card sv-g-table" data-narrow={narrow || undefined}>
+@@ -185,7 +189,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
+                 </td>
+               ))}
+               <td className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></td>
+-              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId))} /></td>
++              <td><Chip chip={statusChipFor(entry, recoveriesFor(recoveries, entry.assignmentId), lateWindows.get(entry.assignmentId))} /></td>
+             </tr>
+           );
+         })}
+@@ -194,7 +198,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
+   );
+ }
+ 
+-function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
++function GradeList({ label, entries, open, hidden, recoveries, lateWindows, todayByAssignment, extensionWordsByAssignmentId, onOpen, act }) {
+   const id = useId();
+   return (
+     <ul className="sv-g-card sv-g-list" aria-label={label}>
+@@ -206,7 +210,7 @@ function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment
+         return (
+           <li key={entry.assignmentId} data-grade-status={entry.status}>
+             <button type="button" className="sv-g-list__row" data-open-grade={entry.assignmentId} aria-expanded={isOpen} aria-controls={isOpen ? bodyId : undefined} onClick={() => onOpen(entry.assignmentId)}>
+-              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine)} /></span>
++              <span className="sv-g-list__name"><span id={`${bodyId}-name`}>{entry.title}</span><Chip chip={statusChipFor(entry, mine, lateWindows.get(entry.assignmentId))} /></span>
+               <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
+               <span className="sv-g-turn" aria-hidden="true">›</span>
+             </button>
+@@ -371,6 +375,9 @@ export default function StudentGradesNext({
+   gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
+   waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
+   studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
++  // The new view's own: what the Late Passes tab reads (useStudentLatePasses.js).
++  next = null, // the mount's (App.jsx): the student, and My Rewards' own Late Pass answers
++  latePassTab = next?.latePass ? { ...next.latePass, passes: next.rewardWallet?.latePasses, student: next.student } : null,
+ }) {
+   const layout = useStudentFrameLayout();
+   const phone = layout === STUDENT_LAYOUT.PHONE;
+@@ -388,6 +395,12 @@ export default function StudentGradesNext({
+   const [openId, setOpenId] = useState(null);
+   const [latePassFor, setLatePassFor] = useState(null);
+   const latePassUsed = useRef(false);
++  const [passes, reloadPasses] = useStudentLatePasses(latePassTab);
++  const hideCountdowns = supportPresentation.hideCountdowns === true;
++  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, { left: latePassLeftText(entry, { hideCountdowns }) }])), [passes, hideCountdowns]);
++  // What a pass could add is only what the TEAMS answer promises for that lesson.
++  const latePassGains = useMemo(() => Object.fromEntries((passes ? buildTeamsNextSteps(shown, { now: new Date() })?.stepsFor(TEAMS_PATH.IMPACT) || [] : [])
++    .filter((step) => step.kind === TEAMS_LATE_PASS_KIND && step.gainLabel).map((step) => [step.action.target.assignmentId, step.gainLabel])), [passes, shown]);
+   const panelId = useId();
+   const page = useRef(null);
+   const headingRef = useRef(null);
+@@ -429,6 +442,7 @@ export default function StudentGradesNext({
+     { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
+     ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
+     { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
++    ...(phone || !passes ? [] : [{ id: GRADES_TAB.PASSES, label: 'Late Passes', count: passes.held }]),
+     ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
+   ];
+   // A window that narrows takes a laptop-only tab to its place on the phone.
+@@ -449,7 +463,7 @@ export default function StudentGradesNext({
+   useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+   const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
+ 
+-  const listProps = { hidden, recoveries: recoveryOpportunities, onOpen: open };
++  const listProps = { hidden, recoveries: recoveryOpportunities, lateWindows, onOpen: open };
+   const grades = (list, caption) => (phone
+     ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
+     : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
+@@ -482,9 +496,20 @@ export default function StudentGradesNext({
+       {!selected && <><MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />{whatChangedPanel}</>}
+     </>
+   );
++  const gradeNow = (id) => {
++    const cell = entriesByAssignmentId[id] ? gradeCellFor(entriesByAssignmentId[id]) : null;
++    if (!cell || cell.kind === 'none') return null;
++    return cell.kind === 'held' ? cell.text : hidden ? <HiddenGradeMask /> : `${cell.text} now`;
++  };
++  const latePasses = passes && (
++    <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your Late Passes…</p>}>
++      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} hideCountdowns={hideCountdowns} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
++    </Suspense>
++  );
+   const body = {
+     [GRADES_TAB.ALL]: all,
+-    [GRADES_TAB.RAISE]: <RaiseAll rows={rows} act={act} />,
++    [GRADES_TAB.RAISE]: <><RaiseAll rows={rows} act={act} />{phone && latePasses}</>,
++    [GRADES_TAB.PASSES]: latePasses,
+     [GRADES_TAB.MISSING]: missing.length ? grades(missing, 'Missing assignments') : <p className="sv-g-card sv-g-empty">Nothing is missing.</p>,
+     [GRADES_TAB.TEAMS]: gradebook ? (
+       <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your report card…</p>}>
+@@ -494,38 +519,43 @@ export default function StudentGradesNext({
+     [GRADES_TAB.PAST]: pastGroups,
+   }[current];
+   // The numbers and the four ways stand beside the grades; the other tabs have the page's width.
+-  const besideGrades = current !== GRADES_TAB.RAISE && current !== GRADES_TAB.TEAMS;
++  const besideGrades = ![GRADES_TAB.RAISE, GRADES_TAB.TEAMS, GRADES_TAB.PASSES].includes(current);
+   const list = <div key="list" className="sv-g-body">{body}</div>;
+   const side = besideGrades && !phone && (
+     <div key="side" className="sv-g-side">
+       {selected ? (
+         <GradePanel
+           entry={selected} hidden={hidden} headingRef={headingRef} onClose={close} act={act} recoveries={recoveriesFor(recoveryOpportunities, selected.assignmentId)}
+-          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null}
++          today={todayByAssignment?.[selected.assignmentId] || null} extensionWords={extensionWordsByAssignmentId[selected.assignmentId] || null} lateWindow={lateWindows.get(selected.assignmentId)}
+         />
+       ) : <>{numbers}{raise}</>}
+     </div>
+   );
+ 
++  const support = [supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : '', supportPresentation.largeText ? 'mathmaster-support-large-text' : ''];
+   return (
+-    <div
+-      ref={page} data-student-grades-next={layout} onKeyDown={onKeyDown}
+-      className={['sv-g', `sv-g--${layout}`, supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : '', supportPresentation.largeText ? 'mathmaster-support-large-text' : ''].filter(Boolean).join(' ')}
+-    >
+-      {/* Hidden while the frame draws the places; here if the frame could not be drawn, so there is always a way out. */}
+-      <StudentGlobalNav current={STUDENT_DESTINATION.GRADES} onNavigate={onNavigate} onLogout={onLogout} style={{ marginBottom: 16 }} />
+-      {/* The frame's top bar shows the name; the page's heading is this one. */}
+-      <h1 className="mm-visually-hidden">Grades</h1>
+-      {latePassFor && canUseLatePass && (
++    <>
++    {/* Today's confirm step, outside this page's own styles: it looks as it does everywhere else. */}
++    {latePassFor && canUseLatePass && (
++      <div className={support.filter(Boolean).join(' ') || undefined}>
+         <Suspense fallback={null}>
+           <UseLatePassDialog
+             start={latePassFor}
+             onCheck={latePass.onCheck}
+             onUse={async (input) => { const result = await latePass.onUse(input); latePassUsed.current = true; return result; }}
+-            onClose={() => { setLatePassFor(null); if (latePassUsed.current) { latePassUsed.current = false; teams?.reload?.(); } }}
++            onClose={() => { setLatePassFor(null); if (latePassUsed.current) { latePassUsed.current = false; teams?.reload?.(); reloadPasses(); } }}
+           />
+         </Suspense>
+-      )}
++      </div>
++    )}
++    <div
++      ref={page} data-student-grades-next={layout} onKeyDown={onKeyDown}
++      className={['sv-g', `sv-g--${layout}`, ...support].filter(Boolean).join(' ')}
++    >
++      {/* Hidden while the frame draws the places; here if the frame could not be drawn, so there is always a way out. */}
++      <StudentGlobalNav current={STUDENT_DESTINATION.GRADES} onNavigate={onNavigate} onLogout={onLogout} style={{ marginBottom: 16 }} />
++      {/* The frame's top bar shows the name; the page's heading is this one. */}
++      <h1 className="mm-visually-hidden">Grades</h1>
+       {phone && numbers}
+       <div className="sv-g-head">
+         <Tabs tabs={tabs} current={current} onChoose={choose} panelId={panelId} phone={phone} />
+@@ -537,5 +567,6 @@ export default function StudentGradesNext({
+         {layout === STUDENT_LAYOUT.WIDE ? <>{list}{side}</> : <>{side}{list}</>}
+       </div>
+     </div>
++    </>
+   );
+ }
+diff --git a/src/components/student/next/StudentLatePassesNext.jsx b/src/components/student/next/StudentLatePassesNext.jsx
+new file mode 100644
+index 000000000..97b99fbf3
+--- /dev/null
++++ b/src/components/student/next/StudentLatePassesNext.jsx
+@@ -0,0 +1,86 @@
++/*
++ * LATE PASSES IN THE NEW GRADES (screen 09, and p08 on a phone; the build's
++ * 2c): how many are left and when they end, what is open on one now, and the
++ * closed work one could reopen. A tab on a laptop or tablet; on a phone, a
++ * section of Raise my grade.
++ *
++ * Its own file, fetched when it is first shown. It spends nothing: "Use a Late
++ * Pass" opens today's confirm step (UseLatePassDialog.jsx), which asks the
++ * server. The open windows, and "End my Late Pass" while LATE_PASS_FINISH is
++ * on, read and work as My Rewards' do (LatePassOpenWindows.jsx).
++ */
++import { useId } from 'react';
++import LatePassOpenWindows from './LatePassOpenWindows.jsx';
++import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
++import { LATE_PASS, describeExpiry, formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
++import '../../rewards/rewards.css';
++
++// UseLatePassDialog.jsx's own list, word for word (newStudentViewLatePasses.test.mjs holds the two equal).
++const WHY_NOT = Object.freeze([
++  'It is still open. Finish it by its due date.',
++  'It is a quiz or a test. Use the retest instead.',
++  'You already used a Late Pass on it, or your teacher turned Late Passes off for it.',
++  `You saw its solutions, or practiced on it after it closed. ${LATE_PASS_OFFER.askTeacher}`,
++]);
++
++/** `gradeNow(assignmentId)`: the grade as Grades draws it (held and hidden included), handed over: importing its model here
++ * split a file of the first load in two. `gains`: assignment id → the TEAMS answer's own words ("Up to +5 on your average"), where the server sent them. */
++export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hidden, hideCountdowns = false, onContinue, onUse, onFinished }) {
++  const id = useId();
++  const nowMs = Date.now();
++  const { held, nextExpiry, windows, candidates, onFinish } = passes;
++  return (
++    <div className="sv-g-passes" data-late-passes="">
++      <div className="sv-g-body">
++        <section className="sv-g-card sv-g-passes__held" aria-labelledby={`${id}-held`}>
++          <h2 id={`${id}-held`} data-late-passes-left={held}><strong>{held}</strong> Late {held === 1 ? 'Pass' : 'Passes'} left</h2>
++          <p>{LATE_PASS.studentDescription}{held > 0 && nextExpiry && <> <strong>They end {hideCountdowns ? formatRewardDate(nextExpiry, nowMs) : describeExpiry(nextExpiry, nowMs)}.</strong></>}</p>
++        </section>
++        {windows.length > 0 && (
++          <section className="sv-g-card" aria-labelledby={`${id}-open`}>
++            <h2 id={`${id}-open`}>Open on a Late Pass now</h2>
++            {windows.map((entry) => (
++              <div key={entry.assignmentId} className="sv-g-pass" data-late-pass-window={entry.assignmentId}>
++                <div><LatePassOpenWindows windows={[entry]} showTimeLeft={!hideCountdowns} onFinish={onFinish} onFinished={onFinished} /></div>
++                <button type="button" className="sv-g-button sv-g-button--main" onClick={() => onContinue(entry.assignmentId)}>Continue<span className="mm-visually-hidden">: {entry.title}</span></button>
++              </div>
++            ))}
++          </section>
++        )}
++        {held > 0 && (
++          <section className="sv-g-card" aria-labelledby={`${id}-closed`}>
++            <h2 id={`${id}-closed`}>Closed work a pass can reopen</h2>
++            {windows.length > 0 && <p className="sv-g-quiet">Finish your open one first.</p>}
++            {candidates.length === 0 && <p className="sv-g-quiet">None of your closed work can be reopened right now.</p>}
++            {candidates.length > 0 && (
++              <ul className="sv-g-ways">
++                {candidates.map((entry) => {
++                  const now = gradeNow(entry.assignmentId);
++                  return (
++                    <li key={entry.assignmentId} data-late-pass-candidate={entry.assignmentId}>
++                      <span>
++                        <strong>{entry.title}</strong>
++                        <span className="sv-g-way">
++                          {entry.dueAt && `Was due ${formatRewardDate(entry.dueAt, nowMs)}`}{now && <> · {now}</>}{!hidden && gains[entry.assignmentId] && ` · ${gains[entry.assignmentId]}`}
++                        </span>
++                      </span>
++                      <button type="button" className="sv-g-button sv-g-button--pass" disabled={windows.length > 0} onClick={() => onUse(entry)}>{LATE_PASS_OFFER.useLabel}<span className="mm-visually-hidden">: {entry.title}</span></button>
++                    </li>
++                  );
++                })}
++              </ul>
++            )}
++            <details className="sv-g-why">
++              <summary>Why isn&apos;t my assignment here?</summary>
++              <ul>{WHY_NOT.map((line) => <li key={line}>{line}</li>)}</ul>
++            </details>
++          </section>
++        )}
++      </div>
++      <section className="sv-g-card sv-g-passes__from" aria-labelledby={`${id}-from`}>
++        <h2 id={`${id}-from`}>Where Late Passes come from</h2>
++        <p>From your teacher. Each one can be used once. If you look at the solutions for closed work, or practice on it, a pass can no longer reopen it.</p>
++      </section>
++    </div>
++  );
++}
+diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
+index ea7990334..423a911fa 100644
+--- a/src/components/student/next/studentGradesNext.css
++++ b/src/components/student/next/studentGradesNext.css
+@@ -25,6 +25,9 @@
+ .sv-g-button:hover { background: var(--mm-surface-hover); }
+ .sv-g-button--main { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
+ .sv-g-button--main:hover { background: var(--mm-primary); filter: brightness(1.08); }
++.sv-g-button--pass { border-color: var(--rw-action); background: var(--rw-action); color: var(--rw-on-action); }
++.sv-g-button--pass:hover { background: var(--rw-action); filter: brightness(1.08); }
++.sv-g-button:disabled { border-color: var(--mm-border-soft); background: var(--mm-surface); color: var(--mm-text-muted); filter: none; cursor: default; }
+ .sv-g-button[aria-pressed='true'] { border-color: var(--mm-primary); background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+ .sv-g-link, .sv-g-close {
+   min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--mm-link, var(--mm-primary-text));
+@@ -83,6 +86,8 @@
+ .sv-g-table .sv-g-chip { white-space: nowrap; }
+ .sv-g-chip[data-tone='good'] { background: var(--mm-success-bg); color: var(--mm-success-text); }
+ .sv-g-chip[data-tone='doing'], .sv-g-chip[data-tone='recovery'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
++/* The Late Pass's own purple, in light and dark (rewards.css). */
++.sv-g-chip[data-tone='pass'] { background: var(--rw-pass-soft); color: var(--rw-pass); }
+ .sv-g-chip[data-tone='late'] { background: var(--mm-warning-soft); color: var(--mm-warning-text); }
+ .sv-g-chip[data-tone='missing'] { background: var(--mm-error-bg); color: var(--mm-error-text); }
+ 
+@@ -158,6 +163,17 @@
+ .sv-g.mathmaster-support-large-text :is(.sv-g-chip, .sv-g-quiet, .sv-g-over, .sv-g-way, thead th) { font-size: calc(15.5 * var(--mm-px)); }
+ .sv-g.mathmaster-support-high-contrast :is(.sv-g-card, .sv-g-chip, .sv-g-recovery) { border: 1px solid var(--mm-text-strong); }
+ .sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
++/* ------------------------------------------------------------ Late Passes (09, p08) */
++.sv-g-passes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
++.sv-g--wide .sv-g-passes { grid-template-columns: minmax(0, 1fr) minmax(0, calc(300 * var(--mm-px))); }
++.sv-g-passes .sv-g-card { padding: 14px 16px; }
++.sv-g-passes p { margin: 6px 0 0; }
++.sv-g-passes__held > h2 > strong { font-size: calc(26 * var(--mm-px)); }
++.sv-g-pass { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 8px; }
++.sv-g-pass > :first-child { flex: 1 1 calc(220 * var(--mm-px)); min-width: 0; overflow-wrap: anywhere; }
++.sv-g-why > summary { min-height: 44px; display: flex; align-items: center; color: var(--mm-primary-text); font-weight: 700; cursor: pointer; }
++.sv-g-why ul { margin: 0; padding-left: 20px; }
++
+ /* The page's high-contrast rule gives every button a dark edge: only the current tab keeps one. */
+ .sv-g.mathmaster-support-high-contrast .sv-g-tabs button { border-color: transparent !important; }
+ .sv-g.mathmaster-support-high-contrast .sv-g-tabs button[aria-selected='true'] { border-bottom-color: var(--mm-text-strong) !important; }
+diff --git a/src/platform/student/nextView/studentGradesView.js b/src/platform/student/nextView/studentGradesView.js
+index f98f7a451..af1813a52 100644
+--- a/src/platform/student/nextView/studentGradesView.js
++++ b/src/platform/student/nextView/studentGradesView.js
+@@ -19,7 +19,7 @@ import { SECTION_GRADE_KEYS } from '../../teacher/gradeEvidence.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+ import { STUDENT_SECTION_LABEL } from '../studentWords.js';
+ 
+-export const GRADES_TAB = Object.freeze({ ALL: 'all', RAISE: 'raise', MISSING: 'missing', TEAMS: 'teams', PAST: 'past' });
++export const GRADES_TAB = Object.freeze({ ALL: 'all', RAISE: 'raise', MISSING: 'missing', TEAMS: 'teams', PASSES: 'passes', PAST: 'past' });
+ export const HELD_BY_TEACHER = 'Held by your teacher';
+ /** How many ways the side panel lists before "See all". */
+ export const RAISE_SHOWN = 4;
+@@ -70,9 +70,10 @@ const STATUS_CHIP = Object.freeze({
+   [GRADE_STATUS.EXCUSED]: { icon: '✓', tone: 'quiet' },
+ });
+ 
+-/** The one chip a row carries: held first, then a Recovery it can act on, else the model's own status words. */
+-export const statusChipFor = (entry, recoveries = []) => {
++/** The one chip a row carries: held first, then a Late Pass open on it, then a Recovery it can act on, else the model's own status words. */
++export const statusChipFor = (entry, recoveries = [], window = null) => {
+   if (gradeIsHeld(entry)) return { icon: '…', text: entry.statusLabel, tone: 'doing' };
++  if (window) return { icon: '⏰', text: `Late Pass · ${window.left}`, tone: 'pass' };
+   const recovery = recoveries.find((item) => RECOVERY_CHIP[item.phase] || RECOVERY_CHIP[item.state]);
+   if (recovery) return (RECOVERY_CHIP[recovery.phase] || RECOVERY_CHIP[recovery.state])(recovery);
+   return { icon: '—', tone: 'quiet', ...STATUS_CHIP[entry.status], text: entry.statusLabel };
+diff --git a/src/platform/student/nextView/useStudentLatePasses.js b/src/platform/student/nextView/useStudentLatePasses.js
+new file mode 100644
+index 000000000..f7914eefb
+--- /dev/null
++++ b/src/platform/student/nextView/useStudentLatePasses.js
+@@ -0,0 +1,67 @@
++/*
++ * THE STUDENT'S LATE PASSES, FOR THE NEW VIEW'S GRADES (docs/plans/
++ * 2026-12-14-student-view-design.md, screen 09; the build's 2c).
++ *
++ * Read only by the new view's later files, so with the build's switch off
++ * nothing imports this.
++ *
++ * What My Rewards reads (StudentRewardsCenter.jsx), read the same way: the
++ * student's own uses once when Grades opens and again after one is used or
++ * ended, and the class's saved settings with them. What is open and what a
++ * pass could reopen are latePassCandidates.js's answers, the class's own
++ * number of uses per assignment included. Nothing is decided here: the server
++ * checks each use (checkLatePassUse), and only "Use my Late Pass" spends one.
++ *
++ * `source` is App's: { assignments, loadUses, loadPolicy, onFinish, passes,
++ * student }. null (a teacher's preview, or App did not hand it): no Late
++ * Passes tab and no chip.
++ */
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { latePassCandidates, openLatePassWindows } from '../../rewards/latePassCandidates.js';
++import { rosterMembershipOf } from '../rosterMembership.js';
++
++const MINUTE = 60_000;
++
++export const latePassView = ({ source, uses = [], policy = null, nowValue }) => {
++  if (!source) return null;
++  const held = Math.max(0, Number(source.passes?.count) || 0);
++  const windows = openLatePassWindows({ uses, assignments: source.assignments || [], nowValue });
++  // As My Rewards: nothing about a pass to a student who has none and has nothing open on one.
++  if (held === 0 && windows.length === 0) return null;
++  return {
++    held,
++    nextExpiry: source.passes?.nextExpiry || null,
++    windows,
++    candidates: held > 0 ? latePassCandidates({
++      assignments: source.assignments || [], ...rosterMembershipOf(source.student), studentId: source.student?.id, nowValue, uses, policy,
++    }) : [],
++    onFinish: source.onFinish || null,
++  };
++};
++
++export default function useStudentLatePasses(source) {
++  const studentId = source?.student?.id || null;
++  const classId = source?.student?.classId || null;
++  const [read, setRead] = useState({ uses: [], policy: null, of: null });
++  // App builds `source` afresh each render: its loaders are held, so a render never asks again.
++  const latest = useRef(source);
++  latest.current = source;
++  const of = studentId ? `${studentId} ${classId}` : null;
++  const reload = useCallback(() => {
++    if (!of) return;
++    const mine = (next) => setRead((was) => ({ ...(was.of === of ? was : { uses: [], policy: null }), ...next, of }));
++    // A read that fails leaves what is known: the confirm step asks the server whatever this list says.
++    latest.current?.loadUses?.().then((uses) => mine({ uses: Array.isArray(uses) ? uses : [] }), () => {});
++    latest.current?.loadPolicy?.().then((policy) => mine({ policy: policy || null }), () => {});
++  }, [of]);
++  useEffect(() => { reload(); }, [reload]);
++  const minute = Math.floor(Date.now() / MINUTE) * MINUTE;
++  const uses = read.of === of ? read.uses : null;
++  const policy = read.of === of ? read.policy : null;
++  const view = useMemo(
++    () => latePassView({ source: latest.current, uses: uses || [], policy, nowValue: minute }),
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++    [of, source?.assignments, source?.passes?.count, source?.passes?.nextExpiry, uses, policy, minute],
++  );
++  return [view, reload];
++}
+diff --git a/tests/browser/newStudentGradesQaMain.jsx b/tests/browser/newStudentGradesQaMain.jsx
+index 91e8ff28b..110cb0111 100644
+--- a/tests/browser/newStudentGradesQaMain.jsx
++++ b/tests/browser/newStudentGradesQaMain.jsx
+@@ -2,7 +2,8 @@
+  * The new student view's Grades in its real frame, on the synthetic week of tests/platform/fixtures/newStudentGrades.mjs:
+  * a held grade, a Recovery, missing work, a closed lesson and a TEAMS answer, which no harness student has together.
+  * Served by the new view's harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs), for
+- * tests/browser/newStudentViewGrades.mjs. `?support=1`: large text and high contrast. Presses are kept in window.__went.
++ * tests/browser/newStudentViewGrades.mjs. `?support=1`: large text and high contrast. `?passes=1`: two Late Passes, `=open`: one of
++ * them in use. Presses are kept in window.__went.
+  */
+ import React from 'react';
+ import { createRoot } from 'react-dom/client';
+@@ -10,7 +11,7 @@ import '../../src/index.css';
+ import { StudentFrameSlot } from '../../src/app/student/next/studentFrameSlot.js';
+ import StudentGradesNext from '../../src/components/student/next/StudentGradesNext.jsx';
+ import { observeThenPublish } from '../../src/platform/layout/publishAfterResize.js';
+-import { buildNewStudentGrades } from '../platform/fixtures/newStudentGrades.mjs';
++import { buildNewStudentGrades, latePassSource } from '../platform/fixtures/newStudentGrades.mjs';
+ 
+ // index.html's rule for the theme.
+ const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+@@ -20,7 +21,12 @@ document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+ window.__went = [];
+ const say = (name) => (...args) => window.__went.push([name, ...args.map((arg) => arg?.key || arg?.kind || arg)]);
+ const support = new URLSearchParams(window.location.search).get('support') ? { largeText: true, highContrast: true } : {};
++const passes = new URLSearchParams(window.location.search).get('passes');
+ const props = buildNewStudentGrades();
++const latePass = {
++  onCheck: async () => ({ allowed: true, passesHeld: 2, windowEndsWords: 'Tue 10:00 AM', sentence: 'Classwork and Practice open. The Warm-Up and exit ticket stay closed.' }),
++  onUse: async (input) => { window.__went.push(['use', input.assignmentId]); return { windowEndsWords: 'Tue 10:00 AM' }; },
++};
+ const frame = {
+   routes: { studentDashboardMode: 'grades', navigateStudent: say('navigate'), openStudentOriginLevel: say('origin'), studentWaysToRaiseNow: () => props.waysToRaise },
+   activeView: 'dashboard', secureExam: false, support, saveStatus: { tone: 'saved', text: 'All work saved' }, lateOrMissing: 1, observeThenPublish,
+@@ -33,6 +39,7 @@ createRoot(document.getElementById('root')).render(
+         <StudentGradesNext
+           {...props} supportPresentation={support} onNavigate={say('navigate')}
+           onOpenResult={say('result')} onStart={say('start')} onPractice={say('practice')} onOpenRecovery={say('recovery')} onWayAction={say('way')}
++          latePass={latePass} latePassTab={passes ? latePassSource({ open: passes === 'open' }) : null}
+         />
+       </main>
+     </div>
+diff --git a/tests/browser/newStudentViewGrades.mjs b/tests/browser/newStudentViewGrades.mjs
+index 2b4cfe8a3..0c4b91825 100644
+--- a/tests/browser/newStudentViewGrades.mjs
++++ b/tests/browser/newStudentViewGrades.mjs
+@@ -23,13 +23,15 @@ const check = (ok, what, detail = '') => {
+ const LAPTOP = { viewport: { width: 1366, height: 768 } };
+ const TABLET = { viewport: { width: 800, height: 1000 } };
+ const PHONE = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true };
+-const openQa = async (size, { support = false, scale = 1, ...options } = {}) => {
++const openQa = async (size, { support = false, passes = '', scale = 1, ...options } = {}) => {
+   const context = await browser.newContext({ deviceScaleFactor: SHOTS ? 2 : 1, colorScheme: 'light', reducedMotion: 'reduce', ...size, ...options });
+   await context.route('**/*', (route) => (route.request().url().startsWith(origin) || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
++  // The fixture's week (studentTodayScreens.mjs) is the page's now.
++  await page.clock.setFixedTime(new Date('2026-10-26T15:00:00Z'));
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(error.message));
+-  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html${support ? '?support=1' : ''}`, { waitUntil: 'load', timeout: 120000 });
++  await page.goto(`${origin}/tests/browser/newStudentGradesQa.html?${support ? 'support=1&' : ''}${passes ? `passes=${passes}` : ''}`, { waitUntil: 'load', timeout: 120000 });
+   await page.waitForSelector('.sv-top', { timeout: 60000 });
+   await page.waitForSelector('[data-grades-tab]');
+   if (scale !== 1) await page.evaluate((times) => { document.documentElement.style.fontSize = `${16 * times}px`; }, scale);
+@@ -145,6 +147,44 @@ const scenes = {
+       await context.close();
+     }
+   },
++  passes: async () => {
++    const { context, page, errors } = await openQa(LAPTOP, { passes: 'open' });
++    await page.locator('[data-grades-tab="passes"]').click();
++    await page.waitForSelector('[data-late-pass-window]', { timeout: 30000 });
++    await wholePage(page, 'laptop, Late Passes');
++    check(await page.locator('[data-late-pass-candidate] button').first().isDisabled(), 'passes: one is open, so no other can be used yet');
++    await shot(page, 'laptop-late-passes-light');
++    await context.close();
++    const free = await openQa(LAPTOP, { passes: '1', colorScheme: 'dark' });
++    await free.page.locator('[data-grades-tab="passes"]').click();
++    await free.page.locator('[data-late-pass-candidate="closed"] button').focus();
++    await free.page.keyboard.press('Enter');
++    await free.page.waitForSelector('.rw-dialog');
++    await free.page.getByRole('button', { name: 'Use my Late Pass' }).waitFor();
++    check(await free.page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rw-dialog h2')).marginBottom)) === 6, 'passes: the confirm step has its own styles, not this page\'s');
++    check((await went(free.page)).length === 0, 'passes: the button asks, and spends nothing');
++    await shot(free.page, 'laptop-late-pass-confirm-dark');
++    await free.page.keyboard.press('Escape');
++    await free.page.waitForSelector('.rw-dialog', { state: 'detached' });
++    check(await free.page.evaluate(() => Boolean(document.activeElement?.closest('[data-late-pass-candidate="closed"]'))), 'passes: Escape leaves it unused and goes back to its button');
++    await shot(free.page, 'laptop-late-passes-dark');
++    await free.context.close();
++    for (const [name, colorScheme] of [['light', 'light'], ['dark', 'dark']]) {
++      const phone = await openQa(PHONE, { passes: 'open', colorScheme });
++      await phone.page.locator('[data-grades-tab="raise"]').click();
++      await phone.page.waitForSelector('[data-late-pass-window]');
++      if (name === 'light') await wholePage(phone.page, 'phone, Late Passes');
++      await phone.page.locator('[data-late-passes]').evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 60));
++      await shot(phone.page, `phone-late-passes-${name}`);
++      await phone.context.close();
++    }
++    const large = await openQa(PHONE, { passes: 'open', support: true, scale: 2 });
++    await large.page.locator('[data-grades-tab="raise"]').click();
++    await large.page.waitForSelector('[data-late-pass-window]');
++    await wholePage(large.page, 'phone at 200%, Late Passes');
++    await large.context.close();
++    check(errors.length === 0, 'passes: no page error', errors);
++  },
+   app: async () => {
+     const { context, page, errors } = await openStudent({ studentId: '910002', params: { teamsGrades: '1' }, ...LAPTOP });
+     await page.locator('[data-place="grades"]').click();
+diff --git a/tests/platform/fixtures/newStudentGrades.mjs b/tests/platform/fixtures/newStudentGrades.mjs
+index c3f865f86..acba86928 100644
+--- a/tests/platform/fixtures/newStudentGrades.mjs
++++ b/tests/platform/fixtures/newStudentGrades.mjs
+@@ -20,6 +20,20 @@ const HELD = {
+   ],
+ };
+ 
++const CLOSED_TOO = {
++  schemaVersion: 5, id: 'closed-too', title: 'Scatter Plots', assignedClassIds: [CLASS_ID], dueAt: inHours(-24 * 18), lateDueAt: inHours(-24 * 12),
++  sections: [{ id: 'classwork', role: 'classwork', questions: [question('C1', 'classwork')] }],
++};
++// One closed lesson reopened by a pass and more that one could reopen; the student holds two.
++export const latePassSource = ({ count = 2, open = true, policy = null, onFinish = null } = {}) => ({
++  assignments: [...ASSIGNMENTS, HELD, CLOSED_TOO],
++  loadUses: async () => (open ? [{ assignmentId: open === true ? 'closed-too' : open, status: 'redeemed', windowEndsAt: new Date(Date.now() + 17.5 * 3600e3).toISOString() }] : []),
++  loadPolicy: async () => policy,
++  onFinish,
++  passes: { count, nextExpiry: count ? new Date(Date.now() + 8 * 24 * 3600e3).toISOString() : null },
++  student: { id: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 1' },
++});
++
+ export const buildNewStudentGrades = ({ hidden = null } = {}) => {
+   const assignments = [...ASSIGNMENTS, HELD];
+   const gradeCenter = buildStudentGradeCenter({
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+index 83bcf04ae..b66749aca 100644
+--- a/tests/platform/newStudentViewFold.test.mjs
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -65,8 +65,8 @@ const APP_SCREEN_LINES = [
+ // Slice 4: Home's, between the list's and the page's.
+ const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
+ 
+-// Slice 2b: Grades', between the list's and the page's.
+-const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user } } : null)}';
++// Slices 2b and 2c: Grades', between the list's and the page's.
++const GRADES_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}';
+ 
+ const walk = (node, visit, parents = []) => {
+   if (!node || typeof node.type !== 'string') return;
+diff --git a/tests/platform/newStudentViewLatePasses.test.mjs b/tests/platform/newStudentViewLatePasses.test.mjs
+new file mode 100644
+index 000000000..94e3cdae2
+--- /dev/null
++++ b/tests/platform/newStudentViewLatePasses.test.mjs
+@@ -0,0 +1,248 @@
++// LATE PASSES IN THE NEW STUDENT VIEW'S GRADES (the student view build, slice 2c: docs/plans/2026-12-14-student-view-design.md,
++// screens 09 and p08), really mounted on fixtures/newStudentGrades.mjs:
++//   - the list is latePassCandidates' own, the class's second use included; nothing here decides who may use a pass;
++//   - nothing about a pass to a student who has none and has nothing open on one, or when App hands nothing;
++//   - "Use a Late Pass" only asks: today's confirm step, one server check, and no use until the student presses it there;
++//   - "End my Late Pass" only with LATE_PASS_FINISH; the words are today's dialog's, word for word.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { NOW, buildNewStudentGrades, latePassSource } from './fixtures/newStudentGrades.mjs';
++import { latePassView } from '../../src/platform/student/nextView/useStudentLatePasses.js';
++import { statusChipFor } from '../../src/platform/student/nextView/studentGradesView.js';
++import { LATE_PASS } from '../../src/platform/rewards/rewardWallet.js';
++import { latePassCandidates } from '../../src/platform/rewards/latePassCandidates.js';
++
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++const all = (node, name, value) => elements(node).filter((element) => element.hasAttribute?.(name) && (value === undefined || element.getAttribute(name) === value));
++const one = (node, name, value) => all(node, name, value)[0] || null;
++const words = (node) => (node ? node.textContent.replace(/\s+/g, ' ').trim() : null);
++const buttonStarting = (node, text) => elements(node).find((element) => element.localName === 'button' && words(element).startsWith(text));
++const LAYOUT = { wide: ['(min-width: 37.5em)', '(min-width: 64em)'], tablet: ['(min-width: 37.5em)'], phone: [] };
++
++const startServer = async (finish) => {
++  const { createServer } = await import('vite');
++  const modules = {
++    name: 'late-pass-test', enforce: 'pre',
++    load: (id) => (id.endsWith('/rewards/rewardsClient.js') ? 'export const checkLatePassUse = null; export const spendLatePass = null;' : null),
++    transform: (code, id) => (finish && id.endsWith('/shared/latePass.mjs') ? code.replace('LATE_PASS_FINISH = false', 'LATE_PASS_FINISH = true') : null),
++  };
++  return createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', plugins: [modules], server: { middlewareMode: true, hmr: false, watch: null } });
++};
++let shipped;
++// The fixture's week is the page's now.
++test.before(async () => { test.mock.timers.enable({ apis: ['Date'], now: NOW }); shipped = await startServer(false); });
++test.after(async () => { await shipped?.close(); });
++
++const withGrades = async (run, { layout = 'wide', server = shipped } = {}) => {
++  const restoreDom = installMinimalDom({});
++  window.matchMedia = (query) => ({ matches: LAYOUT[layout].includes(query), addEventListener() {}, removeEventListener() {} });
++  window.requestAnimationFrame = (next) => next();
++  const hadCss = globalThis.CSS;
++  globalThis.CSS = { escape: (text) => text };
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const React = (await import('react')).default;
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const reactRoot = (await import('react-dom/client')).createRoot(container);
++  const settle = () => React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 40); }); });
++  try {
++    const { default: Grades } = await server.ssrLoadModule('/src/components/student/next/StudentGradesNext.jsx');
++    // Compiled before the screen asks for them, so no wait below depends on how busy the machine is.
++    await server.ssrLoadModule('/src/components/student/next/StudentLatePassesNext.jsx');
++    const { default: Dialog } = await server.ssrLoadModule('/src/components/student/rewards/UseLatePassDialog.jsx');
++    const draw = (element) => React.act(async () => { reactRoot.render(element); });
++    await run({
++      React, Dialog, container, settle, draw,
++      show: async (props) => { await draw(React.createElement(Grades, { ...buildNewStudentGrades(), ...props })); await settle(); },
++      press: async (node) => { await React.act(async () => { node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))].onClick({ stopPropagation() {}, preventDefault() {} }); }); await settle(); },
++    });
++  } finally {
++    await React.act(async () => { reactRoot.unmount(); });
++    globalThis.CSS = hadCss;
++    restoreDom();
++  }
++};
++const tab = (container, id) => one(container, 'data-grades-tab', id);
++
++test('what is offered is latePassCandidates\' answer, with the class\'s own number of uses; nothing to a student with no pass', () => {
++  const uses = [{ assignmentId: 'closed', status: 'redeemed', windowEndsAt: new Date(NOW - 3600e3).toISOString() }];
++  const source = latePassSource();
++  const base = { assignments: source.assignments, classId: 'class-1', classPeriod: 'Period 1', studentId: 's1', nowValue: NOW, uses };
++  const once = latePassView({ source, uses, nowValue: NOW });
++  const twice = latePassView({ source, uses, policy: { perAssignment: 2 }, nowValue: NOW });
++  assert.deepEqual(once.candidates.map((entry) => entry.assignmentId), ['closed-too']);
++  assert.deepEqual(once.candidates, latePassCandidates({ ...base, policy: null }));
++  assert.deepEqual(twice.candidates.map((entry) => entry.assignmentId).sort(), ['closed', 'closed-too'], 'the second use offers it again');
++  assert.deepEqual(twice.candidates, latePassCandidates({ ...base, policy: { perAssignment: 2 } }));
++  assert.equal(latePassView({ source: latePassSource({ count: 0 }), uses, nowValue: NOW }), null, 'no pass and nothing open: nothing said');
++  assert.equal(latePassView({ source: null, nowValue: NOW }), null);
++  const window = [{ assignmentId: 'closed-too', status: 'redeemed', windowEndsAt: new Date(NOW + 3600e3).toISOString() }];
++  const last = latePassView({ source: latePassSource({ count: 0 }), uses: window, nowValue: NOW });
++  assert.deepEqual([last.held, last.windows.length, last.candidates], [0, 1, []], 'the last pass, still open: what is open, and no offer');
++});
++
++test('the chip: a held grade outranks an open Late Pass, which outranks a Recovery', () => {
++  const { gradeCenter, recoveryOpportunities } = buildNewStudentGrades();
++  const window = { left: '18 h left' };
++  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.recovery, recoveryOpportunities, window).text, 'Late Pass · 18 h left');
++  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.held, [], window).text, 'Pending Grade');
++});
++
++test('laptop: the tab, what is open with Continue, and the closed work a pass could reopen, with its number and no invented gain', async () => {
++  await withGrades(async ({ show, container, press }) => {
++    const started = [];
++    // As App hands it over: the mount's `next`, with My Rewards' own Late Pass answers.
++    const { passes, student, ...latePass } = latePassSource();
++    await show({ next: { student, latePass, rewardWallet: { latePasses: passes } }, onStart: (id) => started.push(id) });
++    assert.equal(words(tab(container, 'passes')), 'Late Passes 2');
++    await press(tab(container, 'passes'));
++    assert.match(words(one(container, 'data-late-passes')), /^2 Late Passes left.*They end in 8 days\./);
++    const [open] = all(container, 'data-late-pass-window');
++    assert.match(words(open), /Open: Scatter Plots\. 18 hours left\. Finish by /);
++    await press(buttonStarting(open, 'Continue'));
++    assert.deepEqual(started, ['closed-too']);
++    const [row] = all(container, 'data-late-pass-candidate');
++    assert.equal(row.getAttribute('data-late-pass-candidate'), 'closed');
++    assert.match(words(row), /Was due .* · 50% now/);
++    assert.doesNotMatch(words(row), /Up to/, 'the TEAMS answer promises nothing for it');
++    assert.equal(buttonStarting(row, 'Use a Late Pass').hasAttribute('disabled'), true, 'one is open: finish it first, as in My Rewards');
++    await press(one(container, 'data-hide-grade'));
++    assert.doesNotMatch(words(one(container, 'data-late-passes')), /50%/);
++    await press(one(container, 'data-hide-grade'));
++    assert.ok(!one(container, 'data-late-pass-finish'), 'LATE_PASS_FINISH is off as shipped');
++  });
++});
++
++for (const layout of ['wide', 'phone']) {
++  test(`${layout}: what a pass could gain is the TEAMS answer's own words, and "Hide grade" covers it like any number`, async () => {
++    await withGrades(async ({ show, container, press }) => {
++      const move = {
++        key: 'use-closed', kind: 'latePass', label: 'Functions', open: { assignmentId: 'closed' }, gain: 5,
++        raises: [{ key: 'k', name: 'Functions', from: 50, to: 100, max: 100 }], latePass: { passesHeld: 2, reopens: ['classwork'] },
++      };
++      const { teamsGrades } = buildNewStudentGrades();
++      const classes = teamsGrades.grades.classes.map((entry) => ({ ...entry, next: { moves: [move] } }));
++      await show({ latePassTab: latePassSource({ open: false }), teamsGrades: { ...teamsGrades, grades: { ...teamsGrades.grades, classes } } });
++      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
++      const row = () => words(one(container, 'data-late-pass-candidate', 'closed'));
++      assert.match(row(), /50% now · Up to \+5 on your average/);
++      await press(one(container, 'data-hide-grade'));
++      assert.doesNotMatch(row(), /50%|\+5|on your average/);
++      await press(one(container, 'data-hide-grade'));
++      assert.match(row(), /Up to \+5 on your average/);
++    }, { layout });
++  });
++}
++
++test('a student whose plan hides countdowns is told when a pass ends, never how long is left', async () => {
++  for (const [layout, hideCountdowns] of [['wide', false], ['wide', true], ['phone', true]]) {
++    await withGrades(async ({ show, container, press }) => {
++      await show({ latePassTab: latePassSource({ open: 'closed' }), supportPresentation: { hideCountdowns } });
++      const list = words(container);
++      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
++      const said = `${list} ${words(one(container, 'data-late-passes'))}`;
++      if (!hideCountdowns) assert.match(said, /Late Pass · 18 h left.*They end in 8 days.*18 hours left\. Finish by /);
++      else {
++        // What a pass is ("24 more hours") is no countdown.
++        assert.doesNotMatch(said.replace(LATE_PASS.studentDescription, ''), /\d+ (h|hours|days)\b|hours? left/, layout);
++        assert.match(said, /Late Pass · until .*They end [A-Z][a-z]+ \d+\..*Open: Functions & Domain\/Range\. Finish by /);
++      }
++    }, { layout });
++  }
++});
++
++test('the work open on a pass says so in the list and in its panel, with the hours left', async () => {
++  for (const layout of ['wide', 'phone']) {
++    await withGrades(async ({ show, container, press }) => {
++      await show({ latePassTab: latePassSource({ open: 'closed' }) });
++      const marked = all(container, 'data-grade-status').filter((row) => /Late Pass · 18 h left/.test(words(row)));
++      assert.deepEqual(marked.map((row) => one(row, 'data-open-grade').getAttribute('data-open-grade')), ['closed']);
++      if (layout === 'phone') return;
++      await press(one(container, 'data-open-grade', 'closed'));
++      assert.match(words(one(container, 'data-grade-panel')), /Late Pass · 18 h left/);
++    }, { layout });
++  }
++});
++
++test('with no pass, or nothing handed over, there is no tab and no section', async () => {
++  for (const [layout, latePassTab] of [['wide', null], ['wide', latePassSource({ count: 0, open: false })], ['phone', latePassSource({ count: 0, open: false })]]) {
++    await withGrades(async ({ show, container, press }) => {
++      await show({ latePassTab });
++      assert.ok(!tab(container, 'passes'));
++      await press(tab(container, 'raise'));
++      assert.ok(!one(container, 'data-late-passes'));
++    }, { layout });
++  }
++});
++
++test('phone: the Late Passes are a section of Raise my grade, never a fourth segment', async () => {
++  await withGrades(async ({ show, container, press }) => {
++    await show({ latePassTab: latePassSource() });
++    assert.equal(all(container, 'data-grades-tab').length, 3);
++    await press(tab(container, 'raise'));
++    assert.equal(all(container, 'data-late-pass-window').length, 1);
++    assert.equal(all(container, 'data-late-pass-candidate').length, 1);
++  }, { layout: 'phone' });
++});
++
++test('using one: the server is asked once, nothing is spent until "Use my Late Pass", and then what is open is read again', async () => {
++  await withGrades(async ({ show, container, press }) => {
++    const calls = [];
++    const source = latePassSource({ open: false });
++    let reads = 0;
++    const load = source.loadUses;
++    source.loadUses = () => { reads += 1; return load(); };
++    await show({
++      latePassTab: source,
++      latePass: {
++        onCheck: async ({ assignmentId }) => { calls.push(['check', assignmentId]); return { allowed: true, passesHeld: 2, windowEndsWords: 'Tue 8:00 PM', sentence: 'Classwork and Practice open.' }; },
++        onUse: async ({ assignmentId }) => { calls.push(['use', assignmentId]); return { windowEndsWords: 'Tue 8:00 PM' }; },
++      },
++    });
++    assert.equal(reads, 1, 'read once however often Grades is drawn');
++    await press(tab(container, 'passes'));
++    await press(buttonStarting(one(container, 'data-late-pass-candidate', 'closed'), 'Use a Late Pass'));
++    assert.deepEqual(calls, [['check', 'closed']]);
++    await press(buttonStarting(document.body, 'Use my Late Pass'));
++    assert.deepEqual(calls, [['check', 'closed'], ['use', 'closed']]);
++    await press(buttonStarting(document.body, 'Done'));
++    assert.equal(reads, 2);
++  });
++});
++
++test('"Why isn\'t my assignment here?" is the confirm step\'s own list, word for word', async () => {
++  const listOf = (node) => all(node, 'data-x').length === 0 && elements(node).filter((element) => element.localName === 'details' && words(element).startsWith('Why isn')).map((element) => elements(element).filter((item) => item.localName === 'li').map(words))[0];
++  let ours;
++  await withGrades(async ({ show, container, press }) => {
++    await show({ latePassTab: latePassSource({ open: false }) });
++    await press(tab(container, 'passes'));
++    ours = listOf(container);
++  });
++  await withGrades(async ({ React, Dialog, draw }) => {
++    await draw(React.createElement(Dialog, { candidates: [], onClose() {} }));
++    assert.equal(ours.length, 4);
++    assert.deepEqual(ours, listOf(document.body));
++  });
++});
++
++test('with LATE_PASS_FINISH on, "End my Late Pass" is on the open one, and ending it reads again', async () => {
++  const server = await startServer(true);
++  try {
++    await withGrades(async ({ show, container, press }) => {
++      const ended = [];
++      const source = latePassSource({ onFinish: async ({ assignmentId }) => { ended.push(assignmentId); } });
++      let reads = 0;
++      const load = source.loadUses;
++      source.loadUses = () => { reads += 1; return load(); };
++      await show({ latePassTab: source });
++      await press(tab(container, 'passes'));
++      await press(one(container, 'data-late-pass-finish', 'closed-too'));
++      assert.deepEqual(ended, [], 'it asks first');
++      await press(elements(one(container, 'data-late-pass-finish-confirm')).find((element) => element.localName === 'button'));
++      assert.deepEqual([ended, reads], [['closed-too'], 2]);
++    }, { server });
++  } finally { await server.close(); }
++});

@@ -1,0 +1,385 @@
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 0845c5531..8109a0cbf 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -5,5 +5,5 @@
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"f15398deab834932","at":"+4506","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 4294aa6e7..532dd7b51 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"02dfc1574380dcdf","at":"+97,3","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"02dfc1574380dcdf","at":"+97,3","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"04fb2031d1ff40cc","at":"+93","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+index 8804a669e..dd8faee65 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"1469cc777f790b56","at":"+74","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"17a5a8605c7f4b93","at":"+228","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"1e920858060fc020","at":"+209,5","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"22fb237dded4f45c","at":"+215,9","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"3f0113a8b7313231","at":"+220,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"41e35593943a18a5","at":"+55,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"49f4705ea94f7a43","at":"+175,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -14,6 +16,7 @@
+ {"key":"70b5cb9e91e7ee9c","at":"+6","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"8624a306fb0201d3","at":"+27","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"998a474d5f8a4f7c","at":"+222,0","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"9f36e4a1748ac4c2","at":"+225,7","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"b3f4fe1ac4de3890","at":"+66,7","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b624885681782731","at":"+93","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b80b90cbb14d18d7","at":"+282,9","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+index 71e4dce0f..7dbcc76f0 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
++{"key":"7d3b39dd6aecebbb","at":"+73","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
+ {"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"},
+-{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
++{"key":"f695e55c10714445","at":"+64,3","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+index 06bc0a36d..9f10fe70d 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
+@@ -1,25 +1,25 @@
+ [
+-{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"40135832f365824e","at":"+546","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"466272675aab1680","at":"+535","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"070099671073d9a0","at":"+499,10","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"20ca9ff362ef2ef7","at":"+192","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2126131a4bd7398c","at":"+511,2","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"2459d586dd092ddc","at":"+549,10","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"274de31c5090a20e","at":"+46","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"321e9d3e05aaa45d","at":"+466","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"3a779e10f2f2c989","at":"+40,3","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"40135832f365824e","at":"+546","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466272675aab1680","at":"+535","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"466f1a624d490d0d","at":"+529","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"46ee465728c7fe2e","at":"+378,3","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"673790ea525b997d","at":"+537,4","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"7deb776eb4717a59","at":"+201","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"8b1bbcbf69f2726a","at":"+151","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+ {"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
+-{"key":"daf875332dc09446","at":"+522","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"a6bebe9ac139549f","at":"+140","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"a8ac14e183c1b750","at":"+445","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"c54383dd18e568aa","at":"+570","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d011ec20f3f3a818","at":"+38","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d4b071048fee9916","at":"+161","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d7ebfeb18ff6392c","at":"+398,6","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"d9c40299ca841873","at":"+213","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"},
++{"key":"daf875332dc09446","at":"+522","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+index cef5c0db2..312b7d109 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"8515fb511e5a5b24","at":"+166,11","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+ {"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+-{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+-{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"be0b731a0723b9d6","at":"+89,2","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"fc30c1d2e57a4930","at":"+28,3","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index 07d33a9ed..63e687572 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -9,8 +9,10 @@
+ {"key":"5ef92bd08d78526c","at":"+113","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"63fdfcc70ae8bffa","at":"+3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"8fba4974cf6ca399","at":"+59,9","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2f: while a Live Challenge round is up, the places it covers are hidden and it sits under the top bar's layer. The sheet is imported by later files only; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs --only=round"},
++{"key":"703b4e3d325b0da3","at":"+279","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"8fba4974cf6ca399","at":"+59,9","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2f: while a Live Challenge round is up, the places it covers are hidden and it sits under the top bar's layer. The sheet is imported by later files only; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs --only=round"},
+ {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"c0709b70535057f2","at":"+168,9","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+index 565b1ba52..6f27da740 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
+@@ -1,8 +1,8 @@
+ [
+-{"key":"12a8763f06529bf0","at":"+38","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+-{"key":"17bc3247e5baf760","at":"+30","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+-{"key":"4548419ec3cdaea0","at":"+12,4","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+-{"key":"481060ffe18d21cc","at":"+26","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+-{"key":"7882e9097a3ef124","at":"+35","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"12a8763f06529bf0","at":"+38","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"17bc3247e5baf760","at":"+30","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"4548419ec3cdaea0","at":"+12,4","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"481060ffe18d21cc","at":"+26","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
++{"key":"7882e9097a3ef124","at":"+35","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2d, a new later file: what a screen has open below its place, for the frame's Up place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"},
+ {"key":"d33444678c6ac884","at":"+1,35 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
+index cda5a4412..e73c7b425 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFullScreen.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"2c1609bb718053ef","at":"+1,157 (added)","box":"b","what":"Slices 1c and 1d, a new later file: full screen on a press, remembered on the device per student, one state for the top bar's button and the question's. Imported only by the chrome; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
++{"key":"024303e3125cbe93","at":"+19,4","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"2c1609bb718053ef","at":"+1,157 (added)","box":"b","what":"Slices 1c and 1d, a new later file: full screen on a press, remembered on the device per student, one state for the top bar's button and the question's. Imported only by the chrome; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"38610402cdae31f0","at":"+118","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"50c41b9c30575d79","at":"+161","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"7bfd82600a15e3ab","at":"+80,2","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"81b24a3551ffad7f","at":"+84,0","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"},
++{"key":"c598ec34e105e565","at":"+120,5","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2g: where the browser refuses full screen, the top bar's button stays, keeps focus and says so. A later file; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs --only=refused"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+index 3050c6669..b75565fac 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"1a6f134c049b6aec","at":"+73,2","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+ {"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+-{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
+-{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"b15ea2cd698c7d88","at":"+76","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."},
++{"key":"e18d11160d77e7de","at":"+22","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+ ]
+diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
+index 6363addfa..3cd47034c 100644
+--- a/src/app/student/next/StudentFrameParts.jsx
++++ b/src/app/student/next/StudentFrameParts.jsx
+@@ -206,13 +206,29 @@ export function StudentFramePoints({ points = null }) {
+   );
+ }
+ 
+-/** Full screen, and the way out of it, in the same corner (studentFullScreen.js). */
++/**
++ * Full screen, and the way out of it, in the same corner (studentFullScreen.js).
++ * Where the browser refuses it, the button stays, focus with it, and the words
++ * are under it until the student moves on from the button.
++ */
+ export function StudentFullScreenButton({ on = false, onToggle = null }) {
++  const button = useRef(null);
++  const [refused, setRefused] = useState(false);
++  const press = async () => {
++    // Safari does not focus a button that is clicked, and it is leaving the button that takes the words away.
++    button.current?.focus();
++    // Taken away first, so a second refusal is read out too.
++    setRefused(false);
++    setRefused(await onToggle?.() === false);
++  };
+   return (
+-    <button type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={onToggle}>
+-      <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
+-      {on && <span>Exit full screen</span>}
+-    </button>
++    <span className="sv-full">
++      <button ref={button} type="button" className="sv-tool" data-student-full-screen={on ? 'on' : 'off'} aria-label={on ? undefined : 'Full screen'} title={on ? undefined : 'Full screen'} onClick={press} onBlur={() => setRefused(false)}>
++        <StudentFrameIcon name={on ? 'leaveFullScreen' : 'fullScreen'} />
++        {on && <span>Exit full screen</span>}
++      </button>
++      <span className="sv-full__refused" role="status">{refused && !on ? 'Full screen is not available here' : ''}</span>
++    </span>
+   );
+ }
+ 
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 38713eeae..6fc4ed377 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -165,6 +165,15 @@ html[data-student-view='new'][data-student-layout='phone']:has([data-next-live-b
+   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 800; cursor: pointer;
+ }
+ .sv-tool:hover { background: var(--mm-surface-hover); }
++/* Under the button, so the bar does not move, and it takes no press meant for what is under it. */
++.sv-full { position: relative; display: inline-flex; }
++.sv-full__refused {
++  position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 8px 12px; pointer-events: none;
++  border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface-raised, var(--mm-surface)); color: var(--mm-text-strong);
++  font-size: calc(14 * var(--mm-px)); font-weight: 700; line-height: 1.35; box-shadow: var(--mm-shadow-lg);
++}
++/* Empty it has no size, but stays for a screen reader: words put into a part that was not drawn may not be read out. */
++.sv-full__refused:empty { padding: 0; border: 0; box-shadow: none; }
+ .sv-live:focus-visible, .sv-tool:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ @media (forced-colors: active) { .sv-live__dot { background: CanvasText; } }
+ 
+@@ -267,6 +276,7 @@ html[data-student-layout='phone'] .sv-account__confirm {
+ .mathmaster-support-high-contrast .sv-up,
+ .mathmaster-support-high-contrast .sv-live,
+ .mathmaster-support-high-contrast .sv-tool,
++.mathmaster-support-high-contrast .sv-full__refused,
+ .mathmaster-support-high-contrast .sv-account__me,
+ .mathmaster-support-high-contrast .sv-account__panel button,
+ .mathmaster-support-high-contrast .sv-account__confirm button,
+diff --git a/src/platform/student/nextView/studentFullScreen.js b/src/platform/student/nextView/studentFullScreen.js
+index 070515883..313080a50 100644
+--- a/src/platform/student/nextView/studentFullScreen.js
++++ b/src/platform/student/nextView/studentFullScreen.js
+@@ -16,8 +16,10 @@
+  * - Never during a secure exam: that screen has its own locked full screen
+  *   (SecureExamContainer.jsx). While one is in progress this asks for
+  *   nothing, and what the exam's full screen does changes no saved choice.
+- * - A browser that has no full screen, or that refuses a press (a district's
+- *   device policy), gets no button; the page still uses the whole window.
++ * - A browser that has no full screen gets no button; the page still uses the
++ *   whole window. One that refuses a press (a district's device policy) keeps
++ *   it: a button that goes away when pressed drops the student's focus. The
++ *   top bar's says so in words, and the next press asks again.
+  * - THE ONE OWNER of full screen in the new view: the top bar's button and the
+  *   question's (slice 5) both use this hook, so there is one saved choice, and
+  *   what one of them asked for the other can end.
+@@ -75,11 +77,11 @@ let entering = null;
+  * { offered, on, toggle, leave }
+  *
+  * `blocked`: a secure exam is in progress. `leave({ keep })` leaves full
+- * screen; with `keep` the saved choice stays.
++ * screen; with `keep` the saved choice stays. `toggle` answers false when the
++ * browser refused.
+  */
+ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {}) => {
+   const [on, setOn] = useState(isFullScreen);
+-  const [refused, setRefused] = useState(false);
+   const blockedRef = useRef(blocked);
+   blockedRef.current = blocked;
+   if (blocked) ours = false;
+@@ -113,10 +115,13 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
+       ours = false;
+       saveStudentFullScreen(studentId, false);
+       leave();
+-      return;
++      return true;
+     }
+-    if (await enter()) saveStudentFullScreen(studentId, true);
+-    else if (!blockedRef.current) setRefused(true);
++    if (await enter()) {
++      saveStudentFullScreen(studentId, true);
++      return true;
++    }
++    return blockedRef.current;
+   }, [enter, leave, studentId]);
+ 
+   useEffect(() => {
+@@ -153,5 +158,5 @@ export const useStudentFullScreen = ({ studentId = null, blocked = false } = {})
+     return stop;
+   }, [blocked, enter, studentId]);
+ 
+-  return { offered: fullScreenOffered() && !refused && !blocked, on, toggle, leave };
++  return { offered: fullScreenOffered() && !blocked, on, toggle, leave };
+ };
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 2a892c47a..524999b9b 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -10,6 +10,7 @@
+  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
+  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
+  *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
++ *   refused   a browser that refuses full screen: the button stays, keeps focus and says so
+  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
+  *             student who declutters sees one
+  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
+@@ -154,6 +155,34 @@ const scenes = {
+     check(!(await inFullScreen(page)) && await saved(page, PLAIN) === null, 'full: the button ends it, and it is forgotten');
+     await context.close();
+   },
++  // A browser that refuses: the button stays, keeps focus and says so, until the student moves on from it.
++  refused: async () => {
++    const said = (page) => page.locator('.sv-top [role="status"]').filter({ hasText: 'Full screen is not available here' });
++    for (const [studentId, theme] of [[PLAIN, 'light'], [SUPPORTED, 'dark']]) {
++      const { context, page, errors } = await openStudent({ studentId, params: WARM_UP_OPEN, ...LAPTOP, colorScheme: theme });
++      await page.evaluate(() => { window.asked = 0; document.documentElement.requestFullscreen = () => { window.asked += 1; return Promise.reject(new TypeError('not granted')); }; });
++      const button = page.locator('[data-student-full-screen]');
++      const before = await button.boundingBox();
++      const focused = () => button.evaluate((node) => node === document.activeElement);
++      check(await said(page).count() === 0, `refused ${theme}: nothing said before a press`);
++      await button.focus();
++      for (const [key, asked] of [['Enter', 1], ['Space', 2]]) {
++        await page.keyboard.press(key);
++        await page.waitForTimeout(200);
++        check(await page.evaluate(() => window.asked) === asked && await said(page).count() === 1 && await focused(), `refused ${theme}: ${key} asks, the button says it is not available and keeps focus`);
++      }
++      const words = await said(page).evaluate((node) => { const r = node.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, cut: node.scrollWidth > node.clientWidth + 1, height: r.height }; });
++      check(words.inside && !words.cut && words.height > 20 && JSON.stringify(await button.boundingBox()) === JSON.stringify(before), `refused ${theme}: the words are whole and on screen, and the bar does not move`, words);
++      await shot(page, `laptop-full-screen-refused-${theme}`);
++      await page.keyboard.press('Tab');
++      check(await said(page).count() === 0 && await button.count() === 1, `refused ${theme}: the words go when the student moves on, and the button stays`);
++      await button.click();
++      await page.waitForTimeout(200);
++      check(await said(page).count() === 1 && await focused(), `refused ${theme}: the same for a click`);
++      check(errors.length === 0, `refused ${theme}: no page error`, errors);
++      await context.close();
++    }
++  },
+   notices: async () => {
+     // On Grades: Home draws the Live Challenge as a card of its own.
+     const arrive = async (page) => {
+diff --git a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+index ec28d6013..3192ca661 100644
+--- a/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
++++ b/tests/platform/newStudentViewLiveAndFullScreen.test.mjs
+@@ -84,7 +84,7 @@ const withFullScreen = async (run, { refuse = false, offered = true, saved = {}
+     await draw();
+     await run({
+       draw, say, hook: () => hook, other: () => other, asked: () => asked, saved: () => values.get(`${STUDENT_FULL_SCREEN_STORAGE_PREFIX}s1`) ?? null,
+-      toggle: async () => { await React.act(async () => { await hook.toggle(); }); await say('fullscreenchange'); },
++      toggle: async () => { let answer; await React.act(async () => { answer = await hook.toggle(); }); await say('fullscreenchange'); return answer; },
+       toggleOther: async () => { await React.act(async () => { await other.toggle(); }); await say('fullscreenchange'); },
+       leave: async (options) => { await React.act(async () => { hook.leave(options); }); await say('fullscreenchange'); },
+       escape: async () => { document.fullscreenElement = null; await say('fullscreenchange'); },
+@@ -168,11 +168,15 @@ test('a secure exam has its own full screen: this one asks for nothing, offers n
+   }, { saved: REMEMBERED });
+ });
+ 
+-test('a browser with no full screen, or one that refuses the press, gets no button', async () => {
++test('a browser with no full screen gets no button; one that refuses the press keeps it, says so, and is asked again', async () => {
+   await withFullScreen(async (page) => { assert.equal(page.hook().offered, false); }, { offered: false });
+   await withFullScreen(async (page) => {
+     assert.equal(page.hook().offered, true);
+-    await page.toggle();
+-    assert.deepEqual([page.hook().offered, page.hook().on, page.saved()], [false, false, null]);
++    for (const presses of [1, 2]) {
++      assert.equal(await page.toggle(), false);
++      assert.deepEqual([page.hook().offered, page.hook().on, page.saved(), page.asked()], [true, false, null, presses]);
++    }
+   }, { refuse: true });
++  // Only a refusal is told: not a press that worked, either way.
++  await withFullScreen(async (page) => { assert.deepEqual([await page.toggle(), await page.toggle()], [true, true]); });
+ });

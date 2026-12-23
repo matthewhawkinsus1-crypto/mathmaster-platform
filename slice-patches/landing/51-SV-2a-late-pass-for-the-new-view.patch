@@ -1,0 +1,275 @@
+From 3d8ac35e59a21613a3f0cabaeb4641a80598f94c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:20:10 +0000
+Subject: [PATCH] New student view 2a: the open Late Passes, for the new view
+ (switch off)
+
+What is open, the time left and "End my Late Pass", for the new view's
+Grades. A copy of My Rewards' own: one file for both would change the build
+today's students have. A test mounts both, presses them side by side and
+compares them after every step.
+
+Nothing draws it yet; slice 2c does.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
+---
+ .../switch-ledger/notes/student-view-build.md |  11 ++
+ .../student/next/LatePassOpenWindows.jsx.json |   3 +
+ .../student/next/LatePassOpenWindows.jsx      |  79 +++++++++++
+ .../newStudentViewLatePassWindows.test.mjs    | 129 ++++++++++++++++++
+ 4 files changed, 222 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+ create mode 100644 src/components/student/next/LatePassOpenWindows.jsx
+ create mode 100644 tests/platform/newStudentViewLatePassWindows.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index dd658b90044cbb6d8c06d79ee6ec267dc857c1ef..a0894ebac1bbdaba0432e06afc7105b8c18f113a 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -145,3 +145,14 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+   the student's home. Handed over, no first-load path has a file more.
+ - **`studentFrameAccount.js`**: a new later file, read by nothing until the
+   question's strip draws Log Out (05-E). It keeps nothing on the device.
++
++## Slice 2a: every hunk is (b)
++
++- **`src/components/student/next/LatePassOpenWindows.jsx`**: a new later file,
++  read by nothing until slice 2c. A copy, on purpose, of the open Late Passes
++  and "End my Late Pass" of `StudentRewardsCenter.jsx`. Moving them into a file
++  both views import changed the build today's students have (the build names a
++  shared file differently), and the switch-off build must stay `main`'s.
++- The two are held alike by `newStudentViewLatePassWindows.test.mjs`, which
++  mounts both, presses them the same way and compares them after every step.
++  When today's My Rewards goes, its copy goes with it.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..87600ed14757133e91fa389199b85cc57b6f54b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
++]
+diff --git a/src/components/student/next/LatePassOpenWindows.jsx b/src/components/student/next/LatePassOpenWindows.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c1e4259c20efa532b6d175be5f93bb5a1b00aaf
+--- /dev/null
++++ b/src/components/student/next/LatePassOpenWindows.jsx
+@@ -0,0 +1,79 @@
++/*
++ * A STUDENT'S OPEN LATE PASSES IN THE NEW VIEW: WHAT IS OPEN, THE TIME LEFT, AND "END MY LATE PASS" (slice 2a).
++ *
++ * A copy, on purpose, of what My Rewards draws in its Late Pass card (StudentRewardsCenter.jsx): sharing the one there
++ * would change the build today's students have, and the new view must not. The two are held alike by a test that draws
++ * both and presses them side by side (tests/platform/newStudentViewLatePassWindows.test.mjs): change one, change the
++ * other. When today's view goes, the copy there goes with it. It is drawn inside an element with the rewards
++ * stylesheet (rewards.css), which its caller loads.
++ */
++import React, { useRef, useState } from 'react';
++import { finishLatePassErrorMessage } from '../../../platform/rewards/latePassCandidates.js';
++import { LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM } from '../../../../functions/shared/latePass.mjs';
++
++/*
++ * "I'M DONE" (LP2, owner 2026-12-18): end this open Late Pass now, after a
++ * confirm step in the owner's words. Drawn only with LATE_PASS_FINISH on
++ * (latePass.mjs, off as shipped) and a way to ask the server (`onFinish`).
++ */
++function FinishLatePass({ entry, onFinish, onFinished }) {
++  const [step, setStep] = useState('idle');
++  const [error, setError] = useState(null);
++  const inFlight = useRef(false);
++  const finish = async () => {
++    if (inFlight.current) return;
++    inFlight.current = true;
++    setStep('busy');
++    setError(null);
++    try {
++      await onFinish({ assignmentId: entry.assignmentId });
++      setStep('idle');
++      if (onFinished) onFinished();
++    } catch (failure) {
++      setError(finishLatePassErrorMessage(failure));
++      setStep('confirm');
++    } finally {
++      inFlight.current = false;
++    }
++  };
++  if (step === 'idle') {
++    return (
++      <div className="rw-actions" style={{ marginTop: 6 }}>
++        <button type="button" className="rw-button rw-button--quiet rw-button--small" data-late-pass-finish={entry.assignmentId} onClick={() => setStep('confirm')}>
++          {LATE_PASS_FINISH_CONFIRM.confirm}
++        </button>
++      </div>
++    );
++  }
++  return (
++    <div role="group" aria-label={`End your Late Pass on ${entry.title}`} data-late-pass-finish-confirm={entry.assignmentId} style={{ marginTop: 6 }}>
++      <p className="rw-text" style={{ margin: 0 }}>{LATE_PASS_FINISH_CONFIRM.question}</p>
++      {error && <p className="rw-feedback rw-feedback--bad" role="alert">{error}</p>}
++      <div className="rw-actions">
++        <button type="button" className="rw-button rw-button--small" disabled={step === 'busy'} onClick={finish}>
++          {step === 'busy' ? 'Ending…' : LATE_PASS_FINISH_CONFIRM.confirm}
++        </button>
++        <button type="button" className="rw-button rw-button--quiet rw-button--small" disabled={step === 'busy'} onClick={() => { setStep('idle'); setError(null); }}>
++          {LATE_PASS_FINISH_CONFIRM.cancel}
++        </button>
++      </div>
++    </div>
++  );
++}
++
++/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. */
++export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null }) {
++  const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
++  return (
++    <>
++      {windows.map((entry) => (
++        <React.Fragment key={entry.assignmentId}>
++          <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
++            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
++          </p>
++          {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
++        </React.Fragment>
++      ))}
++    </>
++  );
++}
+diff --git a/tests/platform/newStudentViewLatePassWindows.test.mjs b/tests/platform/newStudentViewLatePassWindows.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5e109ca87adea0e24b1a44561414ec9b584a46a
+--- /dev/null
++++ b/tests/platform/newStudentViewLatePassWindows.test.mjs
+@@ -0,0 +1,129 @@
++// The new student view's copy of the open Late Passes (LatePassOpenWindows.jsx, slice 2a) against My Rewards' own
++// (StudentRewardsCenter.jsx): both really mounted, given the same passes, pressed the same way, and compared after every
++// step by what is on the page. LATE_PASS_FINISH as shipped, and forced on for the test.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { LATE_PASS_FINISH, LATE_PASS_FINISH_CONFIRM } from '../../functions/shared/latePass.mjs';
++import { buildRewardWallet } from '../../src/platform/rewards/rewardWallet.js';
++import { openLatePassWindows } from '../../src/platform/rewards/latePassCandidates.js';
++
++const NOW = Date.parse('2026-12-09T16:00:00Z');
++const ends = (minutes) => new Date(NOW + minutes * 60_000).toISOString();
++const USES = [
++  { assignmentId: 'a1', status: 'redeemed', windowEndsAt: ends(290) },
++  { assignmentId: 'a2', status: 'redeemed', windowEndsAt: ends(40) },
++];
++const ASSIGNMENTS = [{ id: 'a1', title: 'Lesson 4.3' }, { id: 'a2', title: 'Lesson 4.4' }];
++
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++const has = (node, name) => node.hasAttribute(name);
++// An element as the student meets it: its tag, its attributes, its styles (minimalDom keeps them out of the attributes), its words, in order.
++const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))] || {};
++const drawn = (node) => (node.nodeType === 3 ? node.textContent : {
++  tag: node.localName,
++  attributes: Object.fromEntries([...node.attributes].map(({ name, value }) => [name, value]).sort()),
++  style: propsOf(node).style || null,
++  disabled: Boolean(propsOf(node).disabled),
++  children: node.childNodes.map(drawn),
++});
++// The passes and what ends them, wherever on the page they are.
++const passes = (container) => elements(container).filter((node) => node.getAttribute('data-qa') === 'late-pass-open'
++  || has(node, 'data-late-pass-finish-confirm')
++  || (node.getAttribute('class') === 'rw-actions' && elements(node).some((child) => has(child, 'data-late-pass-finish'))));
++
++const sideBySide = async ({ switchOn }, run) => {
++  const { createServer } = await import('vite');
++  const root = fileURLToPath(new URL('../../', import.meta.url));
++  const plugins = [{
++    name: 'late-pass-finish-switch',
++    enforce: 'pre',
++    // My Rewards' listeners are Firebase's, and nothing here opens one.
++    load: (id) => (id.split('?')[0].endsWith('/src/firebase.js') ? 'export const app = {}, auth = {}, db = {}, functions = {}, storage = {}; export default app;' : null),
++    transform: (code, id) => (id.endsWith('/functions/shared/latePass.mjs') ? code.replace(/(export const LATE_PASS_FINISH = )\w+;/, `$1${switchOn};`) : null),
++  }];
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', plugins, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
++  const restoreDom = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const roots = [];
++  try {
++    const { default: Center } = await server.ssrLoadModule('/src/components/student/rewards/StudentRewardsCenter.jsx');
++    const { default: Windows } = await server.ssrLoadModule('/src/components/student/next/LatePassOpenWindows.jsx');
++    const mount = async (element) => {
++      const container = document.createElement('div');
++      const reactRoot = createRoot(container);
++      roots.push(reactRoot);
++      await React.act(async () => { reactRoot.render(element); });
++      const press = (words) => React.act(async () => {
++        const node = passes(container).flatMap(elements).find((each) => each.localName === 'button' && each.textContent === words);
++        assert.ok(node, `a "${words}" button`);
++        await propsOf(node).onClick();
++      });
++      return { press, now: () => passes(container).map(drawn) };
++    };
++    const pair = async (finish) => {
++      const asked = { today: [], next: [] };
++      let reads = 0;
++      let refreshed = 0;
++      const onFinish = (side) => (finish ? async (which) => { asked[side].push(which); await finish(); } : null);
++      const today = await mount(React.createElement(Center, {
++        student: { id: 's1' }, wallet: buildRewardWallet({ grants: [], nowMs: NOW }), classRewards: {}, loadHistory: async () => [], nowMs: NOW,
++        latePass: { assignments: ASSIGNMENTS, loadUses: async () => { reads += 1; return USES; }, onFinish: onFinish('today') },
++      }));
++      const next = await mount(React.createElement(Windows, {
++        windows: openLatePassWindows({ uses: USES, assignments: ASSIGNMENTS, nowValue: NOW }), onFinish: onFinish('next'), onFinished: () => { refreshed += 1; },
++      }));
++      return { today, next, asked, counts: () => ({ reads: reads - 1, refreshed }), both: async (words) => { await today.press(words); await next.press(words); } };
++    };
++    await run(pair);
++  } finally {
++    for (const reactRoot of roots) await React.act(async () => { reactRoot.unmount(); });
++    restoreDom();
++    await server.close();
++  }
++};
++const wordsOf = (node) => (typeof node === 'string' ? node : node.children.map(wordsOf).join(''));
++
++test('an open Late Pass reads as it does on My Rewards; as shipped neither has a button to end it', async () => {
++  assert.equal(LATE_PASS_FINISH, false);
++  await sideBySide({ switchOn: LATE_PASS_FINISH }, async (pair) => {
++    const { today, next } = await pair(async () => {});
++    assert.deepEqual(next.now(), today.now());
++    assert.match(next.now().map(wordsOf).join(), /^Open: Lesson 4\.4\. Less than 1 hour left\. Finish by .+,Open: Lesson 4\.3\. 5 hours left\. Finish by .+$/);
++  });
++});
++
++test('with ending a pass switched on, every step is My Rewards\' own: the question, the way back, a failure, the end', async () => {
++  const { question, confirm, cancel } = LATE_PASS_FINISH_CONFIRM;
++  await sideBySide({ switchOn: true }, async (pair) => {
++    const noWay = await pair(null);
++    assert.deepEqual(noWay.next.now(), noWay.today.now());
++    assert.equal(noWay.next.now().length, 2, 'no way to ask the server, no button');
++
++    let fail = true;
++    const { today, next, both, asked, counts } = await pair(async () => { if (fail) throw Object.assign(new Error('x'), { code: 'functions/unavailable' }); });
++    const alike = (step) => assert.deepEqual(next.now(), today.now(), step);
++    alike('at rest');
++    assert.equal(next.now().length, 4);
++    await both(confirm);
++    alike('asked');
++    assert.ok(next.now().map(wordsOf).join().includes(question));
++    assert.deepEqual(asked, { today: [], next: [] }, 'the first press only asks');
++    await both(cancel);
++    alike('kept');
++    await both(confirm);
++    await both(confirm);
++    alike('could not be reached');
++    assert.match(next.now().map(wordsOf).join(), /Your Late Pass is still open\. Try again\./);
++    assert.deepEqual(counts(), { reads: 0, refreshed: 0 });
++    fail = false;
++    await both(confirm);
++    alike('ended');
++    assert.deepEqual(asked.next, asked.today);
++    assert.deepEqual(asked.next, [{ assignmentId: 'a2' }, { assignmentId: 'a2' }]);
++    assert.deepEqual(counts(), { reads: 1, refreshed: 1 });
++  });
++});
+-- 
+2.43.0
+

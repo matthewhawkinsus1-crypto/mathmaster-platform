@@ -1,0 +1,204 @@
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 9059ce4e4..a7c86c467 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"35436ef0adde268d","at":"+4651","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"35436ef0adde268d","at":"+4651","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 15e6fd23a..a93a1dfc9 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -7,10 +7,10 @@
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+-{"key":"a3aaa2a98bdbdc70","at":"+150,2","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"a3aaa2a98bdbdc70","at":"+150,2","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
++{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index 56cd462d5..1805c7b8d 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: Slice 4: whether the device may open the new view, asked before sign-in; and slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls either and the build drops them (diff -r). tests/platform/newStudentViewFold.test.mjs, studentNextTimeToHome.test.mjs, studentQuestionFrame.test.mjs"},
++{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: Slice 4: whether the device may open the new view, asked before sign-in; and slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls either and the build drops them (diff -r). tests/platform/newStudentViewFold.test.mjs, studentNextTimeToHome.test.mjs, studentQuestionFrame.test.mjs"},
+ {"key":"4bbc2458da577de8","at":"+98,4","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+index ac2459f31..0b533c21e 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+@@ -1,10 +1,10 @@
+ [
+-{"key":"230bd94c6bc3ad7d","at":"+60","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"343b0ff656da7db3","at":"+49,9","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"347fdced011e9e05","at":"+23,2","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"48cf4128546d2d54","at":"+81,27","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"987b0112c9385d86","at":"+64,5","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"c1bff26a2a4d9fc0","at":"+28,7","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"d94c62cb59bc4a3f","at":"+16,4","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"230bd94c6bc3ad7d","at":"+60","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"343b0ff656da7db3","at":"+49,9","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"347fdced011e9e05","at":"+23,2","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"48cf4128546d2d54","at":"+81,27","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"987b0112c9385d86","at":"+64,5","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"c1bff26a2a4d9fc0","at":"+28,7","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"d94c62cb59bc4a3f","at":"+16,4","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/scripts/check-first-load-budget.mjs b/scripts/check-first-load-budget.mjs
+index 5047d72ce..1b1c15ae8 100644
+--- a/scripts/check-first-load-budget.mjs
++++ b/scripts/check-first-load-budget.mjs
+@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { gzipSync } from 'node:zlib';
+ import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
++import { NEW_STUDENT_VIEW } from '../src/platform/student/newStudentViewSwitch.js';
+ 
+ const root = process.cwd();
+ const distIndex = process.argv.indexOf('--dist');
+@@ -44,7 +45,7 @@ const sizeOf = (file) => {
+ };
+ let paths;
+ try {
+-  paths = criticalPaths(manifest);
++  paths = criticalPaths(manifest, { newStudentView: NEW_STUDENT_VIEW });
+ } catch (error) {
+   console.error(error.message);
+   process.exit(1);
+diff --git a/scripts/lib/firstLoadBudget.mjs b/scripts/lib/firstLoadBudget.mjs
+index a05126c71..2669a9c99 100644
+--- a/scripts/lib/firstLoadBudget.mjs
++++ b/scripts/lib/firstLoadBudget.mjs
+@@ -9,7 +9,9 @@
+  *
+  *   signIn        index.html's entry: what the sign-in screen needs.
+  *   studentHome   signIn plus the app a signed-in student loads to see Home.
+- *   teacherHome   studentHome plus what a signed-in teacher's Home asks for
++ *                 With NEW_STUDENT_VIEW on, also what the new view fetches after
++ *                 App and before its Home draws (NEW_STUDENT_HOME_KEYS).
++ *   teacherHome   the student's app plus what a signed-in teacher's Home asks for
+  *                 before it draws (TEACHER_HOME_KEYS, each with its static
+  *                 imports): the teacher kit and the workspace, which App
+  *                 fetches at a teacher's sign-in (app/teacher/teacherKitLoader
+@@ -46,6 +48,14 @@ export const TEACHER_HOME_KEYS = Object.freeze([
+   'src/components/teacher/ClassContextBar.jsx',
+ ]);
+ 
++// With NEW_STUDENT_VIEW on, the chunks a student in the new view asks for before Home draws, beyond App: the frame
++// (StudentFrameSlot's lazy) and the new Home (lazyScreens.js). They are dynamic imports, but Home waits for both: a
++// production build in a browser requests exactly these and what they import. With the switch off the build has neither.
++export const NEW_STUDENT_HOME_KEYS = Object.freeze([
++  'src/app/student/next/StudentFrameChrome.js',
++  'src/components/student/next/StudentNextHome.jsx',
++]);
++
+ const entryKeyOf = (manifest) => {
+   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry);
+   const html = entries.find(([key]) => key === 'index.html');
+@@ -74,8 +84,10 @@ export const staticClosure = (manifest, startKeys = []) => {
+  * (src/app/shell/AppShell.jsx lazy-loads src/App.jsx), and `teacherHomeKeys`
+  * those a teacher's Home asks for beyond it. A build without one of them
+  * throws: that Home cannot be measured, so the budget cannot pass.
++ * `newStudentView`: the build's switch. A build holding any of the new view's
++ * keys is measured as on whatever it says (--dist may be another build's).
+  */
+-export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS } = {}) => {
++export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS, newStudentView = false, newStudentHomeKeys = NEW_STUDENT_HOME_KEYS } = {}) => {
+   const entry = entryKeyOf(manifest);
+   const signIn = staticClosure(manifest, [entry]);
+   // The student's app must be a chunk of its own. If its key disappears (a
+@@ -90,14 +102,20 @@ export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacher
+   if (missing.length) {
+     throw new Error(`The build has no chunk for ${missing.join(', ')}: update TEACHER_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules a signed-in teacher's Home asks for.`);
+   }
++  const newView = newStudentView || newStudentHomeKeys.some((key) => manifest[key]);
++  const missingNew = newView ? newStudentHomeKeys.filter((key) => !manifest[key]) : [];
++  if (missingNew.length) {
++    throw new Error(`The build has no chunk for ${missingNew.join(', ')}: update NEW_STUDENT_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules the new student view asks for before Home draws.`);
++  }
+   const app = !manifest[studentAppKey].isEntry
+     ? staticClosure(manifest, [studentAppKey])
+     : new Set();
+-  const studentHome = new Set([...signIn, ...app]);
++  const studentApp = new Set([...signIn, ...app]);
++  const studentHome = new Set([...studentApp, ...(newView ? staticClosure(manifest, newStudentHomeKeys) : [])]);
+   return {
+     signIn: [...signIn].sort(),
+     studentHome: [...studentHome].sort(),
+-    teacherHome: [...new Set([...studentHome, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
++    teacherHome: [...new Set([...studentApp, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
+   };
+ };
+ 
+diff --git a/tests/platform/firstLoadBudget.test.mjs b/tests/platform/firstLoadBudget.test.mjs
+index fd1babfc2..6b762b0a2 100644
+--- a/tests/platform/firstLoadBudget.test.mjs
++++ b/tests/platform/firstLoadBudget.test.mjs
+@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import {
+   DEFAULT_ALLOWANCE_BYTES,
++  NEW_STUDENT_HOME_KEYS,
+   TEACHER_HOME_KEYS,
+   baselineFrom,
+   compareToBaseline,
+@@ -111,6 +112,41 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
+   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
+ });
+ 
++test('with the new student view on, Home counts the frame and the new Home, which are fetched after App and before Home draws', () => {
++  const newStudentHomeKeys = ['src/Frame.js', 'src/NextHome.jsx'];
++  const at = (build, newStudentView) => criticalPaths(build, { teacherHomeKeys, newStudentHomeKeys, newStudentView });
++  const off = at(manifest, false);
++  const on = {
++    ...manifest,
++    'src/Frame.js': { file: 'assets/Frame.js', isDynamicEntry: true, imports: ['_react.js', '_layout.js'], css: ['assets/frame.css'] },
++    '_layout.js': { file: 'assets/layout.js' },
++    'src/NextHome.jsx': { file: 'assets/NextHome.js', isDynamicEntry: true, imports: ['_mathjs.js', '_layout.js'], dynamicImports: ['src/Dialog.jsx'] },
++    'src/Dialog.jsx': { file: 'assets/Dialog.js', isDynamicEntry: true },
++  };
++  // Whatever the switch in this checkout says: --dist may name another build.
++  for (const flag of [true, false]) {
++    const paths = at(on, flag);
++    assert.deepEqual(paths.studentHome.filter((file) => !off.studentHome.includes(file)), ['assets/Frame.js', 'assets/NextHome.js', 'assets/frame.css', 'assets/layout.js']);
++    assert.deepEqual([paths.signIn, paths.teacherHome], [off.signIn, off.teacherHome], 'sign-in and a teacher do not fetch them');
++  }
++  // One of them renamed, or both with the switch on: the budget fails, never measures a Home without them.
++  const { 'src/NextHome.jsx': gone, ...without } = on;
++  assert.ok(gone);
++  assert.throws(() => at(without, false), /no chunk for src\/NextHome\.jsx: update NEW_STUDENT_HOME_KEYS/);
++  assert.throws(() => at(manifest, true), /no chunk for src\/Frame\.js, src\/NextHome\.jsx/);
++});
++
++test('NEW_STUDENT_HOME_KEYS are the frame and the Home the app fetches, and the check hands it the build\'s switch', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++  const [frame, home] = NEW_STUDENT_HOME_KEYS;
++  assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
++  const slot = read('src/app/student/next/studentFrameSlot.js');
++  assert.match(slot, new RegExp(`export const loadStudentFrame = globalThis\\.__NEW_STUDENT_VIEW__ \\? \\(\\) => import\\('\\./${frame.split('/').pop()}'\\)`));
++  assert.match(slot, /const StudentFrameChrome = globalThis\.__NEW_STUDENT_VIEW__ \? lazy\(loadStudentFrame\) : null;/);
++  assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
++  assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
++});
++
+ test('the ratchet fails growth past the allowance and a path with no baseline, and passes a reduction', () => {
+   const measured = measurePaths({ signIn: ['a', 'b'], studentHome: ['a', 'b', 'c'] }, (file) => ({ a: 1000, b: 2000, c: 50_000 })[file]);
+   assert.deepEqual(measured, { signIn: { bytes: 3000, files: 2 }, studentHome: { bytes: 53_000, files: 3 } });

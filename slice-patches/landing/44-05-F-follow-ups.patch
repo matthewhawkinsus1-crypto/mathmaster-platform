@@ -1,0 +1,230 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 66bbee491..4cf82eb7f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
+-{"key":"cc40305fcb511e00","at":"+1441","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
++{"key":"cc40305fcb511e00","at":"+1441","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
++{"key":"dcf087eeae7436cd","at":"+1443","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 01e9d60ad..93d1d38ec 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -5,11 +5,11 @@
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"6a02e12199f3a394","at":"+247","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"6a02e12199f3a394","at":"+247","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"79df475a907c1888","at":"+42","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+-{"key":"82e8396912a9753a","at":"+61","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"82e8396912a9753a","at":"+61","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index e619655d9..c8011c001 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,16 +1,17 @@
+ [
+-{"key":"01a4b11956d003aa","at":"+60,15","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"1c550883cd5d3ccf","at":"+302,0","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"26506361c7bc7c48","at":"+201","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"3d0cf2d989aac3e6","at":"+309,7","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"4b7cb71fe1b17649","at":"+199","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"5387b267e4ac8a25","at":"+56,3","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"5a49026f4b02be32","at":"+27","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"5b46e7dae7e6ba87","at":"+296,3","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"8855ea70a5f5337c","at":"+80,2","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"b39d0b4c0810e108","at":"+159","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"c2d83df5f943788b","at":"+157,0","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"c43594a48065ed2b","at":"+165,13","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"c773d420d846e099","at":"+22,3","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"01a4b11956d003aa","at":"+61,15","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"0ffad35e59ac4653","at":"+21","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"26506361c7bc7c48","at":"+202","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"4b7cb71fe1b17649","at":"+200","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"5387b267e4ac8a25","at":"+57,3","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"5a49026f4b02be32","at":"+28","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"5b46e7dae7e6ba87","at":"+297,3","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"8855ea70a5f5337c","at":"+81,2","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"b39d0b4c0810e108","at":"+160","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"c2d83df5f943788b","at":"+158,0","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"c43594a48065ed2b","at":"+166,13","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"c773d420d846e099","at":"+23,3","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"d32bb20e73c012a8","at":"+304,2","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"d99ff9d62bedff93","at":"+313,8","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"ee20f28f7e492d35","at":"+1,319 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
+index 0cf562cc6..33a637127 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"c6daf4985a0225e6","at":"+16,2","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"c6daf4985a0225e6","at":"+16,2","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"f9e478a354f32adb","at":"+1,40 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index fc33bb694..65fb8a32f 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,6 +1,7 @@
+ [
+-{"key":"451b19c582fc8b28","at":"+136,31","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"17d57d504ca0ba9a","at":"+139,39","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"241cb7fcea0989dc","at":"+93,4","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"689888243cceb844","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"76ffa6bcd76172db","at":"+30,6","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"d97f2264b836fe68","at":"+37,3","box":"b","what":"Changed by 05-E-short-window, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"76ffa6bcd76172db","at":"+30,6","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"d97f2264b836fe68","at":"+37,3","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a2f483ba8..517cbaeed 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1440,7 +1440,7 @@ export function createAssignmentWorkspaceView(
+                 previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+                 collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
+                 // What only the lesson's header says, which this layout does not draw.
+-                statusOpen: assignmentStatusOpen, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
++                statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
+                 classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
+                 dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
+               }}
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 81f905784..282703c8f 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -18,6 +18,7 @@
+ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+ import { createPortal } from 'react-dom';
+ import { useModalDialog } from '../../../ui/Dialog.jsx';
++import { DUE_WORDS } from '../../../platform/student/studentWords.js';
+ import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { StudentLogOut } from './StudentFrameParts.jsx';
+@@ -300,6 +301,9 @@ export default function StudentQuestionFrame({ host, touched }) {
+   const [strip, setStrip] = useState(null);
+   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+ 
++  // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
++  const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
++
+   return (
+     <>
+       {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
+@@ -313,6 +317,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+         </>,
+         panel,
+       )}
++      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
+       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
+         <>
+           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index a7147074d..b53536b64 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -90,7 +90,10 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.s
+ /* The learning goal alone gives the work the top of the column. A student whose own plan gives them language tools keeps
+    those above the work, a press nearer, as today; the page then opens scrolled past them, and the grid is that much
+    taller than the screen, so the tools beside the work do not scroll off with them. */
+-html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-rows; }
++/* By keyboard as today: the task, the work, then the tools beside it. */
++html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-columns; }
++/* A question's own heading is centred in a narrower column than today's: it stops short of Open Work View on both sides. */
++html[data-question-layout='columns'] .mathmaster-work-view-surface[data-enlarged='false'] .mathmaster-multipart-heading { padding-inline: var(--mm-work-view-opener-space, 154px); }
+ html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
+ html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
+ html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
+@@ -139,6 +142,14 @@ html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:h
+ html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
+ html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
+ 
++/* One main heading for a screen reader: the frame's own, where it draws one (StudentQuestionFrame.jsx). */
++html:is([data-question-layout='columns'], [data-question-layout='phone']) .mathmaster-assignment-name-heard { display: none; }
++/* The due time (or the last day, once that has passed) is never a press away. Off a wide laptop it has the strip's second row. */
++.sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
++html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 200px; margin-left: auto; text-wrap: balance; }
++html:not([data-question-layout='columns'])[data-question-layout] .mathmaster-assignment-screen .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
++html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
++
+ /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+ /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+    strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 1a122103a..71c19e161 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -505,6 +505,61 @@ const frame = () => [
+     check(await page.locator('[data-question-account]').count() === 0, 'frame: with the top bar in view, More does not repeat its Log Out');
+     await close();
+   }],
++  ['frame: Tab goes from the task to the work to the tools', async () => {
++    await Promise.all([1, 3].map(async (number) => {
++      const { page, close } = await openQuestion(`classwork/${number}`);
++      await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^(Hide|Show) task/.test(button.innerText) && button.checkVisibility()).focus());
++      const went = [];
++      for (let press_ = 0; press_ < 14; press_ += 1) {
++        await page.keyboard.press('Tab');
++        went.push(await page.evaluate(() => (document.activeElement.closest('.math-tool-workspace') ? 'work' : document.activeElement.closest('.mathmaster-desktop-action-bar') ? 'tools' : 'other')));
++      }
++      check(went.indexOf('work') === 0 && went.indexOf('tools') > went.lastIndexOf('work'), `frame: Classwork ${number}, Tab reaches the work before the tools`, went.join(' '));
++      await close();
++    }));
++  }],
++  ['frame: the due time', async () => {
++    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE], ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a narrow laptop', 1000, 700]].map(([name, width, height]) => [name, { viewport: { width, height } }])].flatMap(([name, device]) => [true, false].map(async (set) => {
++      const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
++      const seen = await page.evaluate(() => {
++        const due = document.querySelector('[data-question-due]');
++        if (!due) return null;
++        const box = due.getBoundingClientRect();
++        const over = [...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).some((part) => { const other = part.getBoundingClientRect(); return other.right > box.left + 1 && other.left < box.right - 1 && other.bottom > box.top + 1 && other.top < box.bottom - 1; });
++        const rows = new Set([...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).map((part) => { const at = part.getBoundingClientRect(); return Math.round((at.top + at.height / 2) / 24); })).size;
++        return { rows, list: due.parentElement.querySelector('select')?.getBoundingClientRect().width || 0, text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
++      });
++      check(set ? /Due: .*11:59/.test(seen?.text) && seen.inside && !seen.over && !seen.sideways : seen === null, `frame: ${set ? 'the due time is on the screen, outside More' : 'with no due date nothing is said'}, on ${name}`, JSON.stringify(seen));
++      if (set && name === 'a narrow laptop') check(seen.rows === 1 && seen.list >= 150, 'frame: a narrow laptop keeps the strip\'s buttons in one row, and its list can be read', JSON.stringify(seen));
++      check(errors.length === 0, `frame: the due time (${set ? 'set' : 'none'}) on ${name}, no page error`, errors.join('; '));
++      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device.viewport.width}.png`) });
++      await close();
++    })));
++  }],
++  ['frame: the last day for late work', async () => {
++    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1200, height: 700 } }, settings: { lesson: { dueAt: '2025-01-06T23:59', lateDueAt: '2027-06-01T23:59' }, question: {} } });
++    const seen = await page.evaluate(() => {
++      const due = document.querySelector('[data-question-due]');
++      const row = due?.parentElement;
++      const cut = [...row.querySelectorAll('button')].filter((button) => button.checkVisibility() && [button, ...button.querySelectorAll('*')].some((part) => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).overflowX !== 'visible')).map((button) => button.innerText);
++      return due && { text: due.innerText, inside: due.getBoundingClientRect().right <= window.innerWidth, cut };
++    });
++    check(/Late work accepted until: .*11:59/.test(seen?.text) && seen.inside && seen.cut.length === 0, 'frame: after the due time, the last day for late work is on the screen', JSON.stringify(seen));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
++    await close();
++  }],
++  ['frame: a long heading', async () => {
++    const { page, close } = await openQuestion('classwork/1');
++    const covers = await page.evaluate(() => {
++      const heading = document.querySelector('.mathmaster-multipart-heading');
++      heading.textContent = 'Find the slope and the y-intercept of the line through both points';
++      const words = document.createRange(); words.selectNodeContents(heading);
++      const button = document.querySelector('.mathmaster-work-view-opener').getBoundingClientRect();
++      return [...words.getClientRects()].some((line) => line.right > button.left && line.left < button.right && line.bottom > button.top && line.top < button.bottom);
++    });
++    check(!covers, 'frame: Open Work View does not cover a long heading');
++    await close();
++  }],
+   ['frame: the question opens in view', async () => {
+     await Promise.all([3, 7, 8].map(async (number) => {
+       const { page, close } = await openQuestion(`classwork/${number}`);
