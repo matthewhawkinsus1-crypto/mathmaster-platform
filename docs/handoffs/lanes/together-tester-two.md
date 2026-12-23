@@ -56,7 +56,28 @@ The single switches were built once each.
 
 **`tests/tools` with all on: 2,083 of 2,084, exit 1.** The one is M8.
 
-**Not run with all on:** the other emulator suites of `full-platform-suite.yml` (exports, purges, backfills, account merge, storage rules and the like), and the accessibility, contrast and capability browser workflows. The platform suite with all on is running.
+**Not run with all on:** the other emulator suites of `full-platform-suite.yml` (exports, purges, backfills, account merge, storage rules and the like), and the accessibility, contrast and capability browser workflows. The platform suite is below.
+
+### The platform suite with all on
+
+Tree `694cb12562bf`, one run, alone: **22,505 tests, 22,439 passed, 64 failed, 2 skipped, exit 1.** The 39 files with a red were then run with each switch on alone. **No test is red only because the switches are on together.** I sorted them by reading each failure's message; I did not try a fix for any.
+
+| Pile | Tests | What |
+|---|---|---|
+| Red with all off too | 2 | M6 and M7 |
+| Pins a switch off, as it should | 23 | Shapes 9, Plane Space 9, new student view 2, data displays 1, Grab the Graph 1, and the page that says how each switch ships |
+| Holds today's lists, counts, source text or words; changes with the switch | 17 | Plane Space's lesson blocks change five counts and readings; four tests read the tool registry as text or name its tools; two expect today's student screens; one lists the tools with an Undo history; one generated page is out of date; four use G.9A as a standard with no name, and Shapes gives it one |
+| Real work owed before a switch goes on | 22 | below |
+
+| Owed | Switch | Tests |
+|---|---|---|
+| The demo school cannot be built (F0) | Plane Space | 10 |
+| No phone profile (M8); no Work View entry; no workload profile for how much a question counts | Shapes | 1; 2; 1 |
+| Fields the grader reads (`goal`, `startPlanes`) with no decision on whether they stay public; no example question for Shapes | Plane Space; Shapes | 1; 1 |
+| Not in the accessibility scenes, the Enter-key survey or the draft-saving sweep | both | 1; 1; 1 |
+| The button says "Submit" where a press spends no try; every other tool says "Check" there | both | 1 |
+| Declared exempt from Work View, a status kept for tools that are not graded | Plane Space | 1 |
+| The public page's "272 Texas math expectations" becomes 378 | Shapes | 1 |
 
 ## Step 2, part one: every switch OFF
 
