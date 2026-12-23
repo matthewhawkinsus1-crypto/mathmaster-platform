@@ -59,6 +59,14 @@ The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the sa
 
 **What that means here.** 17 jobs had finished, all exit 0 switch off and on but for the known self-test: the Lab's three accessibility and contrast jobs on `dc8f618d28a3`; its forced colours, Work View stage 4 on eight devices, the Work View matrix, the opener check, student-runtime and student-runtime-2 on `c31cb695c453`. All but student-runtime-2 open the step solver, the systems workspace or the Representation Bridge, and that one is not certain, so all run again. The whole list of 86 therefore runs on `716113f5d045`, then the 38 emulator suites, then the full platform suite once more.
 
+### A tenth time: `7ce89961f5ce` (#951)
+
+**The lead's rule for this and every later move (19:20 UTC):** stop nothing; the running list is fixed on its main. Check that the patches apply. After the list, run again on the newest main only the browser jobs a build comparison names, the jobs whose server marks a step, and the platform and emulator suites once on the top tree.
+
+All five patches apply with the same bytes, and no patch touches a file #951 changed. Trees after 1 to 4: `ab9f8fa244f0253104f1084137b5e586acdaa923`, `0495070e82e073bbbaa46b5c64acf4f0382922b6`, `a9d1eb724edcfa7737cc98e4db06fc097b9c52d2`, `66ea570aeb5642d0cb8dd13f2a6809355973d871`; after EXIT-TICKET-TIMING-ENDS `915fcae0f9498cf262c8ea4fbef1a9579b76fb69`; after patch 5 `c6cf42c8a7dc631d26070fca5c02735fa5a435d3`. `switchLedger.test.mjs` 0 after each patch, `npm run ledger:switches` 0 on the whole stack; #951's own tests with the tool's, 185 pass.
+
+**The browser list on `716113f5d045`** (began 18:29 UTC, CI's fonts): 13 of 86 jobs done, switch off and on: the Lab's three accessibility and contrast jobs, its forced colours at desktop and phone, and Work View stage 4 on eight devices. All exit 0 but the known forced-colours self-test. student-runtime-3 finished on `c31cb695c453` with the switch off, all exit 0; it had not run with the switch on. It runs both ways in this list.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
