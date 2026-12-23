@@ -1,4 +1,4 @@
-From 16640cfb5121e3b5cf12ccaee153dc2457639755 Mon Sep 17 00:00:00 2001
+From 340800d654c5ad161581650be34c4bbb0c818ea9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:46:05 +0000
 Subject: [PATCH] Take a common factor over a denominator, read a fraction in
@@ -332,7 +332,7 @@ index d8bb8290c..b750c666b 100644
    assert.equal(same('\\frac{1}{2}(2\\sqrt{3}-2)', '\\sqrt{3}-1'), false, 'not in lowest terms');
    assert.equal(same('\\frac{1}{4}(2\\sqrt{3}-2)', '(√3-1)/2'), false, 'not in lowest terms');
 
-base-commit: 5f52032a5c5c39744a0ab0a6c81463e450dfc3f5
+base-commit: 06dfdc16382ae98600e629f895a98d22be0fb378
 -- 
 2.43.0
 

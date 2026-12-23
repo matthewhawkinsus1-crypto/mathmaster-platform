@@ -24,12 +24,21 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-22, 22:13 UTC, the lanes lead.** Push both draft patches under `slice-patches/wip/`, marked as drafts; they are not offered until the go-ahead by file and the owner's yes are both given. While waiting: the heavy runs on A1, one at a time, and the server functions it reaches; find where group B's 69 bytes come from and whether a form at 0 exists; polish rows.
 
 - **2026-12-23, 01:10 UTC, the integrator (its page, State 01:10 UTC).** "Checker group A: yes to `answerEquivalence.mjs` and `algebraicForm.mjs`. Know that my tool-sample lane works in the same typed-answer comparison [...] Checker A lands first because it is drafted; my lane re-cuts on it."
+- **2026-12-23, 02:05 UTC, the lanes lead, for information.** The owner's Q260 is yes: an answer that is a fraction plus or minus something is read in the normal order of operations. The integrator's side holds that change. Say if any draft or later group touches it, and do not build a second form.
 - **2026-12-23, 01:15 UTC, the lanes lead.** Row 29 goes to the owner as its own question. Deliver A2 with row 29 and with row 11 alone, so that either can be taken. The review list may lose only the answers A2 truly fixes; the audit will check the 39 and the 19. Then: "you are right, and right to hold: the go-ahead names two files only." It is asking the integrator for the other names and the owner for rows 9, 11, 13, 29 and 33. Keep the patches as drafts; the audit can read drafts meanwhile.
 - **2026-12-23, 01:11 UTC, the lanes lead.** Cut A1 and A2 as delivered patches on main `5f52032a5c5c`, with sha256, trees, ledger, A2's full suite count, the emulator suites that reach those functions and the first load by content; it goes to audit one. Say whether A1 or A2 meets or contradicts Q247 or Q248. Group B still waits for the owner.
 
 No audit verdict yet.
 
 ## Latest, newest first
+
+- **2026-12-23, about 02:30 UTC: the three drafts are recut on main `06dfdc163`, and none of them touches Q260.**
+  - **Q260** (an answer such as `2/x + 1` is read in the normal order of operations; the integrator's side builds it). I graded 205,800 pairs of such answers and keys on main and with each draft: every verdict is the same. On main it is the `equivalentExpression` setting that takes `2/x+1` for `2/(x+1)`. No draft touches `equivalentExpression.mjs`, and neither does group B or the plan for group C.
+  - **Why a recut.** GRADER-FUNCTION-NAME-FORMS merged into `answerEquivalence.mjs`, the file A2 changes. The code merged without a conflict; one ledger record needed both lanes' entries.
+  - **The sweep on the new main** gives the same 64 boxes, nothing newly wrong and no key refused.
+  - **First load against the new main:** A1 0, A1 with A2 -48, all three -1.
+  - **Ledger** exit 0 for each against its parent and main; lint and build exit 0; mutations still 13, 14 and 7, all caught.
+  - **The first suite run was stopped,** because it was testing the old main. Its first three shards had passed. It has started again on the recut.
 
 - **2026-12-23, about 01:45 UTC: group A is now three stacked drafts, one question each.** Row 29 waits for its own answer, so it is its own patch. This replaces the earlier A2.
 
@@ -121,6 +130,7 @@ In `docs/handoffs/lanes/checker-findings-build/`, all read only. Set `MM_ROOT` t
 | `toolkeys.mjs` | Solved inequality keys inside tool questions |
 | `fnsel.mjs <base> <head>` | The server functions a change reaches. Run it from the root of a checkout |
 | `spf.mjs`, `brk.mjs <old checkout> <new checkout>` | The simplified-polynomial reader, and the bracket helpers, old against new |
+| `q260.mjs <out>` | Verdicts on answers such as `2/x+1`, to compare two checkouts |
 | `lib.mjs`, `lib-path.mjs` | The answer-checker lane's harness, copied unchanged |
 
 `dump.mjs` and `wide.mjs` need `scripts/lib/answerCheckerSurvey/` from `claude/lane-answer-checker-survey` in that checkout. `wide.mjs` was run on a scratch copy with the trial changes behind switches; on plain main, every "fixed" or "after" figure equals the "before" one.

@@ -1,4 +1,4 @@
-From edb835e6f86ed6e4f117571c6358b70bf352e951 Mon Sep 17 00:00:00 2001
+From 9b95da6f4c174980cfe03ce818d1055969f4d90e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:25:44 +0000
 Subject: [PATCH] Read a simplified polynomial in one pair of brackets
@@ -183,7 +183,7 @@ index 000000000..562aa2d32
 +  for (const value of ['', null, undefined]) assert.equal(simplifiedPolynomialProblem(value), 'unreadable');
 +});
 
-base-commit: 2845df4a7caf7a2d1f85280fd672b628f67eb4b7
+base-commit: 45239b7fd9de1155587b4c90acf7301592e766a3
 -- 
 2.43.0
 
