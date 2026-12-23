@@ -264,6 +264,20 @@ Added 2026-12-23 00:08 UTC. Main `870b3d78159b`, emulators, a fresh browser each
 
 **What works.** A wrong password and an unknown account get the same plain sentence. No connection: "No connection. Check the network and try again." Closing the Google window: "The Google sign-in window closed before finishing." A student without a PIN is moved to setup by themselves, and a wrong code, two different PINs, an easy PIN and a short PIN each say what to do. No sideways scrolling at 390.
 
+## Tenth pass: the new teacher view's windows and forms
+
+Added 2026-12-23 00:25 UTC. Main `870b3d78159b` with #901 and the class bar form, the repository's teacher harness, 1440 wide. A script pressed one button of each kind on every place and tab (not Math Tools, Path Simulator or the Demo), then the doubtful ones were pressed again by hand. Findings only: these files are the integrator's.
+
+| # | Severity | Evidence | What appeared | Why it matters | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 56 | SERIOUS | SHOWN. S47 | "+ Points" in the new view never names the student. Home, "all here", "+ Points" beside a named student, and the same button on the page of "Adler, Parker": the window says "Award this student", "Name unavailable · ID 910020". The usual view's live monitor hands the window a name; the new view hands it the roster record, which has none under that word. | The teacher cannot see who is about to get the points, in front of a class. A visitor sees "Name unavailable" one press from Home. | In `NewTeacherHome.jsx:322` and `StudentPageParts.jsx:44`, pass `name` with the student, as `LiveClassMonitor.jsx:1095` does |
+| 57 | SERIOUS | SHOWN. S48, S49 | Grading, Tests, "Live proctor monitor": "Pause", "+5 min" and "Submit" are three small buttons side by side. One press of "Submit" ended the student's test at 0 of 10: "Submitted by a teacher", "Released". No question was asked and no button takes it back. Not new: the usual view has the same table. | A slip next to "+5 min" ends a student's test and shows them the answers. | Ask first, in the window the lesson controls already use: "Submit this test for Parker Adler? …" |
+| 58 | MINOR | SHOWN | TEAMS, Sync: emptying the section box and pressing "Save sections" says at once "Unlinked from TEAMS. Nothing more is synced for this class." On a class that was never linked it says the same. | One press stops a class's grades going to TEAMS. The message is clear, and typing the section again links it. | Ask before unlinking; with nothing linked, say "Type a TEAMS section first." |
+
+**What works.** Every window opened with the keyboard inside it, and all but one closed with Escape and gave the keyboard back to its button. (The points window ignores Escape on purpose: `closeOnEscape={false}`.) Closing a section, its timer, opening the DOL early, "+1 attempt" and deleting a folder each ask first and say exactly who is affected. Deleting an assignment takes three steps. A folder with no name, a wrong TEAMS section and a missing reason for points each get a plain sentence.
+
+**Not covered.** Forms whose server function the harness does not have: "Message a family", "Save as my default", "Create code", Google Classroom, and starting a Live Challenge.
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -335,6 +349,10 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| P46. New view, Plan, Pacing, "Show preview" | "Confidence: low — Here are several good places to begin." and "(score 0.42)" after each reason | no | teacher | not looked up | harness school |
+| P45. New view, "+ Points", "Award +1" with no reason chosen | "Choose a reason for this award.", good, but the button now says "Retry", as if something had failed (S47) | no | teacher | `src/components/teacher/ClassPointsAwardDialog.jsx:217` | harness school |
+| P44. New view, Grading, Tests, "Create session" | "Secure session created for Parker Adler: exam_mock_d827d0fd-72ad-4f76-8ffd-9369c467b2d4"; and "there is no browser-stored proctor PIN" (S48) | yes | teacher, visitor | `src/components/assessment/TeacherSecureExamDashboard.jsx:73` | harness school |
+| P43. New view, "+ Points" | "Award this student", "Name unavailable" for a student with a name (finding 56, S47) | yes | teacher, visitor | `src/components/teacher/next/NewTeacherHome.jsx:322`, `StudentPageParts.jsx:44` | harness school |
 | P42. Sign-in, server answers nothing after a right password | "Finishing sign in…" alone on the page for 70 seconds, then "MathMaster took too long to answer. Check the Wi-Fi and try again." Nothing to press meanwhile (S46, after 30 seconds). Smallest fix: after about 10 seconds add "This is taking longer than usual." and the "Return to sign in" button this file already draws | yes | teacher, visitor | `src/app/shell/SessionGate.jsx:33` | emulator, server call held back |
 | P41. Sign-in, "I'm a teacher", right password, then the server cannot be reached | The message is good, but the screen has gone back to "I'm a student" with Student ID and PIN boxes; the email is gone too. The choice is remembered only after a success. S45. Smallest fix: one line in `switchRole`, `writeLoginHints({ role: nextRole })`, so it is remembered when it is pressed | yes | teacher, visitor | `src/LoginScreen.jsx`, `useState(hints.role…)`; `src/auth/AuthProvider.jsx`, `writeLoginHints` | emulator, server call stopped |
 | P40. Sign-in, a visitor whose email was never added (S42) | "that account is not connected to a MathMaster student yet", boxes for Student ID and Class code, and "Teachers: ask an existing teacher to add your email in Access." Only the administrator can add one, and no screen is called Access (finding 9) | yes | visitor, teacher | `src/LoginScreen.jsx:408` | emulator, invented visitor |
@@ -532,5 +550,5 @@ The plain form, set aside, had passed everything on the older main: journeys, li
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
 - **Warm-Up Recovery, an excused absence, "+1 attempt" and a held Recovery** (fourth pass, limits).
 - **A finished My Math Path session,** and a Live Challenge with several students.
-- **Inside the new teacher view's screens.** Every place and tab was opened (fifth pass), but its dialogs and forms were not used. Dark mode was not tried on a phone or tablet.
+- **Inside the new teacher view's screens.** Every place and tab was opened (fifth pass), and its windows and forms were pressed at 1440 only (tenth pass). Dark mode was not tried on a phone or tablet.
 - **What today's district has set up.** Whether other teachers' classes and bell times exist there was not looked at; findings 1, 5 and 6 rest on the code and the emulators.
