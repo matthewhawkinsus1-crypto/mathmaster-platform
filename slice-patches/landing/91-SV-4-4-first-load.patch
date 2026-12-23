@@ -27,7 +27,7 @@ index ec20b4b55..07153d447 100644
 +`tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
 +asks once for its own Late Pass uses, and shares the one TEAMS answer.
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 274c30fa6..20dc53832 100644
+index a4d527639..3c3b03597 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -2,6 +2,7 @@
@@ -35,7 +35,7 @@ index 274c30fa6..20dc53832 100644
  {"key":"1a2821ecab3f3c2e","at":"+47,6","box":"b","what":"Slice 6: My Path and Tests drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"21a60110ace06a39","at":"+178","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: the assignment page's extra code, asked for in a fold whose off side is today's line: with NEW_STUDENT_VIEW off this, and its import, are dropped"},
- {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 @@ -11,6 +12,8 @@
@@ -174,13 +174,13 @@ index 000000000..cf6f63bb0
 +{"key":"4cc85809625fd79b","at":"+1,77 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
-index dc9ec18cf..9b977750f 100644
+index 63b5dfaa1..cd86b4976 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
 @@ -1,5 +1,8 @@
  [
- {"key":"2a1c18e682d6f1e7","at":"+47,7","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
- {"key":"69789b1d2affe759","at":"+19,14","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"2a1c18e682d6f1e7","at":"+47,7","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"69789b1d2affe759","at":"+19,14","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"8fc9a49e0b952e23","at":"+34,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"9b7b30da8b1588b2","at":"+19","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"ca52087767446ef2","at":"+38,3","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},

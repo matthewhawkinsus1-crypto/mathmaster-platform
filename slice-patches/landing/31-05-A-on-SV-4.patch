@@ -4235,6 +4235,18 @@ index 000000000..0a8c626e5
 +- No server function, no Firestore read or write, and no answer, check, hint
 +  or grade passes through the frame. The tools are the question's own buttons,
 +  so the calculator rules decide as they do today.
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index aff01083f..abf94e6b2 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 index 8ab21295a..a91017f28 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
@@ -4330,6 +4342,18 @@ index 000000000..95a8309fc
 +[
 +{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+index 05772653b..4f1550ca5 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"ef36d510af1d63f4","at":"+123,27","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"ef36d510af1d63f4","at":"+123,27","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 new file mode 100644
 index 000000000..c620b2288
@@ -4339,6 +4363,18 @@ index 000000000..c620b2288
 +[
 +{"key":"689888243cceb844","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+index dc9ec18cf..30553550d 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
++++ b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"2a1c18e682d6f1e7","at":"+47,7","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"69789b1d2affe759","at":"+19,14","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"2a1c18e682d6f1e7","at":"+47,7","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"69789b1d2affe759","at":"+19,14","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index a56b947ca..7de87554c 100644
 --- a/scripts/lib/ciAreas.mjs

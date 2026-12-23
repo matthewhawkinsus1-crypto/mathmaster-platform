@@ -10,7 +10,7 @@ index 39edc81c1..fa2535920 100644
 +{"key":"f15398deab834932","at":"+4505","box":"b","what":"Changed by T-3-grades-tests, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-index 250fc1275..4294aa6e7 100644
+index 2783b6c36..6abc7d295 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 @@ -1,5 +1,5 @@
