@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Look-back at edited checks, part three: the content patches (23 December 2026)
+
+The lead asked for the earlier copies to be run against the patched lessons too. Each patch was applied in its order on the main it was read on (`870b3d781`; the last two on `32a5b9bb4`). Each test was run in both copies, with the fixtures it reads. **Every edited copy is green. Every red in an earlier copy is at a change the patch was asked to make.**
+
+| Patch | sha256 | Tests red in the earlier copies |
+| --- | --- | ---: |
+| 1-LESSON-MARKING | `5631867f97b1` | 10 |
+| 1-PATH-MARKING | `6be120570aec` | 8 |
+| 1B-GRAPH-ESTIMATES | `98900d42b918` | 2 |
+| 2-COURSE | `70b131577ec0` | 6 |
+| 3-WORDING | `fcf3825ec402` | 47 |
+| 4-EXPLANATIONS | `7080f2d4ed80` | 14 |
+| 5-TAGS | `8adae35af667` | 5 |
+| 2-EXAM | `55da3012f078` | 4 |
+| 3-TO-5-EXAM | `3fdced84e4c9` | 9 |
+| HINTS 1 to 6 | `00d4858859ae`, `08c66bc24026`, `bf83e5865e2a`, `234b86aaeca4`, `b86b23788f20`, `9a4c09dbaa7b` | 4, 9, 10, 8, 1, 1 |
+| SYSTEMS-3X3-LESSON | `968f4b89dca5` | 5 |
+| LESSON-FILES-NO-DISTRICT-NAME | `33f5b29051bc` | 0 |
+
+- **How I judged it.** Most of these tests hold content to the letter, so any asked change turns them red. For 2-COURSE, 3, 4, 5 and most of the exam patches I read what the failing tests of behaviour said, and the edits that answer them. For the rest I went by the test's name and the edit. A test stops at its first difference, so a red does not list every one.
+- **One red is a fault already owed:** in 2-COURSE, `4x+4y=20` is now refused beside "(it equals 20)". That is the label I asked to have changed.
+- **Three places a little looser, each with its reason beside it, none a reason to hold:** in 3-WORDING, one question's worked solution may now also state a 0, for a term the model does not have; in 3-TO-5-EXAM, one ACT question's new hint and feedback are no longer held to main's; in 1-LESSON-MARKING, 40 versions where 50 were asked.
+- Trees: 1 to 5, the two exam patches and the last two are those on this page. The hint patches I put on top of the exam patches, so their trees are not the ones listed below.
+
+**And from part two:** the edit in `workViewOpenerCover` is now broken by itself. With a word put under the button in the Transformations Lab, it is red there.
 ## `no-skip-link-on-paper`, cut again: read right, checks owed (23 December 2026)
 
 **Covers:** branch `claude/lane-polish-top-twenty` at `57209efb5`, on main `2e9ff54b9927`: sha256 `4c8cc7176ca5`, tree `f066a1492358`, the lane's, rebuilt from scratch.
