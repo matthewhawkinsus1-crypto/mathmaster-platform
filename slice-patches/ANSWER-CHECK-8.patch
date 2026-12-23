@@ -1,0 +1,781 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+index 912e25f0f..877446a9d 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"71c61062fbe36ea6","at":"+1,840 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"9f4f2a8b9643dcf1","at":"+1,895 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
+new file mode 100644
+index 000000000..70159c5f5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"47d8ce7c1fe5e4df","at":"+1,461 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++]
+diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+index a52c86f63..d7354dfe6 100644
+--- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
++++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+@@ -23,3 +23,19 @@
+ **Box b, the engine under it.** `lessonKeyChecks.mjs` is reached only from the AI lesson import, which refuses while `aiLessonImport` is off, as it is for every district. Two changes: its solving is split out so that this check can use it, and it is stricter. It called an equation linear after trying 0, 1 and 2, and some curves pass through a line there. It now tries points far to both sides of zero as well.
+ 
+ **The proof.** `tests/platform/lessonAnswerCheck.test.mjs` and `lessonSecondWay.test.mjs`, and `lessonKeyChecks.test.mjs` unchanged. One guard has no test: "the marking takes a wrong answer", because no question found so far reaches it.
++
++## Part 8: answer boxes that state their own problem
++
++**Why.** Answer boxes are more than half of the questions in our lesson files. Until now every one needed a look. Many boxes say what they are about: "√63 =", "x² + 4x − 5 =", or "Simplified" under a sentence with one expression in it.
++
++**What it does.** `functions/shared/lessonBoxes.mjs` reads that expression and the key, works both out at sixteen sets of numbers, and compares them. It shares no code with the marking. Text with two readings, such as 1/2x or √xy, is not read.
++
++- A key that is not equal makes the question "could not be used", and the reason names the box. A key within one in a hundred needs a look, because it may be rounded on purpose. So does a step in solving an equation.
++- "Checked" needs every box worked out, equal and finished: roots and fractions in lowest terms, like terms together, factors that do not come apart again. A key that is right only above zero needs the sentence to say so.
++- The sentence, the steps, the hints, the other choices and the listed mistakes are held against the mathematics too. If the marking takes the problem itself as the answer, the question needs a look.
++
++**What it found.** In our lesson files 122 more questions are checked: 314 of 1,826, up from 192. None is refused. Changing one number or sign in the keys of those questions gave 1,333 wrong keys, and none stayed "checked".
++
++**Box c.** Nothing loads these files yet, so no teacher or student sees a change.
++
++**The proof.** `tests/platform/lessonBoxes.test.mjs` and `lessonAnswerCheck.test.mjs`. 23 faults were put in one at a time and 22 turned a test red. The other is "the marking takes a wrong answer": no question found so far reaches it.
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+index fc5948013..548a72f23 100644
+--- a/functions/shared/lessonAnswerCheck.mjs
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -26,6 +26,7 @@
+ import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
+ import { latexToExpression } from './algebra/latexToExpression.mjs';
+ import { evaluate } from './algebra/safeMath.mjs';
++import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, judge, problemOf, readMath, saidPositive, shownAndNotAsked, unfinished, wrongEquality } from './lessonBoxes.mjs';
+ import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
+ import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
+ import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
+@@ -121,7 +122,61 @@ const playBackBoxes = (question, boxes) => {
+   if (several) return LOOK(`The marking takes more than one choice for "${several.label}": ${several.taken.join(', ')}.`, answer);
+   const refused = boxes.flatMap((box) => box.keys.slice(1).filter((key) => !give({ ...first, [box.id]: key }).right));
+   if (refused.length) return LOOK(`The marking does not take every answer it was told to take: ${refused.join(', ')}.`, answer);
+-  return LOOK(LOOK_AT_THE_KEY, answer);
++  return workOutBoxes(question, boxes, answer, (box, value) => give({ ...first, [box.id]: value }).right);
++};
++
++/*
++ * A box that states its own problem ("√63 =", or one expression to simplify in the sentence) is worked out here, a second way.
++ * One wrong key is enough to refuse the question. It is checked only when every box is worked out and finished.
++ */
++const FIELD_READ_OR_HARMLESS = new Set(['id', 'label', 'type', 'options', 'choices', 'answer', 'acceptedAnswers', 'inputProfile', 'answerFormat', 'requiredSymbols', 'inputContract', 'gradingMode', 'optionRationales', 'answerForm',
++  'numericTolerance', 'numberRules', 'equivalence', 'followThrough', 'toolProfile', 'placeholder', 'scoreWeight', 'partialCredit']);
++/** Read here, or labels that say where an exam question came from. */
++const READ_WITH_BOXES = ['answerFields', 'misconceptions', 'supportHints', 'directionSteps', 'calculatorPolicy', 'assessmentContext', 'assessedConstruct', 'taskType', 'representation', 'assessmentItemFormat',
++  'ccmrChallengeTier', 'ccmrFamilyRole', 'ccmrAuthenticLanguage', 'ccmrSource'];
++const workOutBoxes = (question, boxes, answer, takes) => {
++  if (question.type !== 'multiAnswer') return LOOK(LOOK_AT_THE_KEY, answer);
++  const problems = boxes.map((box) => {
++    const named = boxes.length === 1 ? '' : ` for "${box.label}"`;
++    const source = problemOf(box.label, question.prompt, boxes.length);
++    const expression = source && readMath(source);
++    if (!expression) return LOOK(LOOK_AT_THE_KEY, answer);
++    const positive = saidPositive(question.prompt, expression.letters);
++    for (const key of box.keys) {
++      const read = readMath(key);
++      const verdict = read && judge(expression, read, positive);
++      // "Square both sides: x + 7 =" is a step in solving an equation. What it equals is another side, not another way to write it.
++      if (verdict === 'different' && expression.letters.length && holdsAnEquation(question.prompt)) return LOOK(LOOK_AT_THE_KEY, answer);
++      if (verdict === 'different') return REFUSED(`The answer${named} is ${key}. MathMaster worked out ${source} and got something else.`, answer);
++      if (!verdict) return LOOK(LOOK_AT_THE_KEY, answer);
++      if (verdict === 'close') return LOOK(`The answer${named} is ${key}, which is close to ${source} and not equal to it. Please check that it should be rounded.`, answer);
++      if (verdict === 'aboveZero') return LOOK(`The answer${named} is right only when the letters are above zero, and the question does not say that they are.`, answer);
++      const left = unfinished(read, { factor: asksToFactor(question.prompt, expression), from: expression });
++      if (left) return LOOK(`The answer${named} is equal to ${source}, but it ${left}. Please look at it.`, answer);
++      if (asksForAForm([question.prompt, box.label, ...textsIn([question.directionSteps, box.placeholder])].join(' '), read)) return LOOK(READ_THE_WORDS, answer);
++    }
++    const isEqual = (read) => judge(expression, read, positive) === 'same';
++    for (const choice of list(box.choices).filter((one) => !box.taken.includes(one))) {
++      const read = readMath(choice);
++      if (!read) return LOOK(`MathMaster could not read the choice${named} ${choice}. Please check that it is wrong.`, answer);
++      if (isEqual(read)) return LOOK(`Another choice${named} is equal to ${source} too: ${choice}. Please check that the words rule it out.`, answer);
++    }
++    const scolded = list(question.misconceptions).filter(({ field }) => !field || field === box.id).flatMap(({ match }) => [match].flat())
++      .find((said) => { const read = readMath(said); return read && isEqual(read) && !unfinished(read, { factor: asksToFactor(question.prompt, expression), from: expression }); });
++    if (scolded !== undefined) return LOOK(`The question calls ${scolded} a mistake${named}, and it is a right answer.`, answer);
++    if (!box.choices && [`(${box.keys[0]})+1`, `-(${box.keys[0]})-1`].some((wrong) => takes(box, wrong))) return REFUSED('The marking takes a wrong answer.', answer);
++    if (!box.choices && unfinished(expression, { factor: asksToFactor(question.prompt, expression) }) && [source, asTyped(expression)].some((copied) => takes(box, copied))) return LOOK(`The marking takes ${source} itself as the answer${named}. A student can copy the problem and be marked right.`, answer);
++    return null;
++  }).filter(Boolean);
++  const problem = problems.find((row) => row.status === 'couldNotBeUsed') || problems[0];
++  if (problem) return problem;
++  const unread = multiAnswerFields(question).flatMap((field) => Object.keys(field).filter((key) => !FIELD_READ_OR_HARMLESS.has(key) && !isEmpty(field[key])));
++  if (unread.length) return LOOK(`MathMaster worked this out. A box also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
++  const alone = shownAndNotAsked(question.prompt, boxes.map((box) => readMath(problemOf(box.label, question.prompt, boxes.length))));
++  if (alone) return LOOK(`MathMaster worked out every box. The sentence also shows ${alone}, and no box says that it is about it. Please read the sentence.`, answer);
++  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongEquality).find(Boolean);
++  if (slip) return LOOK(`A hint says ${slip}. MathMaster could not match that to the mathematics, so please read it.`, answer);
++  return otherPartsProblem(question, [], { wrongIn: wrongEquality, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
+ };
+ 
+ const playBackOne = (question) => {
+diff --git a/functions/shared/lessonBoxes.mjs b/functions/shared/lessonBoxes.mjs
+new file mode 100644
+index 000000000..e31ce53fb
+--- /dev/null
++++ b/functions/shared/lessonBoxes.mjs
+@@ -0,0 +1,461 @@
++/*
++ * ANSWER BOXES THAT STATE THEIR OWN PROBLEM, WORKED OUT A SECOND WAY (slice A5, part 8, of
++ * docs/plans/2026-12-22-built-in-ai-design.md; used by lessonAnswerCheck.mjs). "√63 =", "(2 + √3)(4 − √3) =", "x² + 4x − 5 =".
++ *
++ *   readMath        one expression, as something that can be worked out; null for anything else.
++ *   judge           is the answer the same as the expression? 'same', 'different', or why this cannot say.
++ *   unfinished      why an answer that is equal is not the finished one ("√8", "6/4", "2(x² − 4)" when asked to factor); or null.
++ *   wrongEquality   the first "… = …" in a line of work that is not so.
++ *
++ * The reader is its own. It shares no code with the marking, and it is strict: two readings of the same text, such as 1/2x or
++ * √xy, give null. Two expressions are compared by working both out at the same sixteen sets of numbers. Pure.
++ */
++
++const RAISED = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
++const RAISED_RUN = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g;
++const lowered = (run) => [...run].map((one) => RAISED[one]).join('');
++
++/** One spelling for what a teacher types and for LaTeX: ^{…}, √[n]{…}, and a fraction as ({…}/{…}). */
++const oneSpelling = (source) => String(source ?? '').replace(/\$/g, '')
++  .replace(/[−–]/g, '-').replace(/\\left|\\right|\\[,;! ]/g, '')
++  .replace(/\\[dt]?frac(?![a-z])/g, '\\frac').replace(/\\cdot(?![a-z])|\\times(?![a-z])|[·×]/g, '*').replace(/÷|\\div(?![a-z])/g, '/')
++  // y⁵√y is y⁵ times a square root, or y times a fifth root.
++  .replace(/([A-Za-z\d)\]}|])(?=[⁰¹²³⁴⁵⁶⁷⁸⁹]+√)/g, '$1?').replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√/g, (_, index) => `√[${lowered(index)}]`).replace(/∛/g, '√[3]').replace(/∜/g, '√[4]').replace(/\\sqrt|\bsqrt(?=\()/g, '√').replace(/\broot\((\d+)\)(?=\()/g, '√[$1]').replace(/(\d)root\((\d+)\)(?=\()/g, '$1√[$2]').replace(/\bcbrt(?=\()/g, '√[3]').replace(/(\d)cbrt(?=\()/g, '$1√[3]').replace(/(\d)sqrt(?=\()/g, '$1√')
++  .replace(RAISED_RUN, (run) => `^{${lowered(run)}}`)
++  .trim();
++
++const NOT_READ = Symbol('not read');
++const stop = () => { throw NOT_READ; };
++
++/* A node: { kind: 'number' | 'letter' | 'sum' | 'product' | 'quotient' | 'power' | 'root' | 'minus' | 'size', … } */
++const parse = (source) => {
++  const words = oneSpelling(source);
++  let at = 0;
++  let insideBars = 0;
++  const space = () => { while (words[at] === ' ') at += 1; };
++  const next = () => { space(); return words[at]; };
++  const take = (one) => { if (next() !== one) stop(); at += 1; };
++  const between = (open, close) => { take(open); const bars = insideBars; insideBars = 0; const inner = sum(); insideBars = bars; take(close); return inner; };
++  const wholeNumber = () => { space(); const [run] = /^\d+/.exec(words.slice(at)) || []; if (!run) stop(); at += run.length; return Number(run); };
++
++  const root = () => {
++    take('√');
++    let index = 2;
++    if (next() === '[') { take('['); index = wholeNumber(); take(']'); }
++    if (index < 2 || index > 12) stop();
++    if (next() === '(') return { kind: 'root', index, of: between('(', ')') };
++    if (next() === '{') return { kind: 'root', index, of: between('{', '}') };
++    // √63 and √x. √xy, √63x and √x² each have two readings.
++    const of = /\d/.test(next()) ? number() : letter();
++    if (/[A-Za-z^\d.]/.test(words[at] ?? '')) stop();
++    return { kind: 'root', index, of };
++  };
++  const number = () => {
++    space();
++    const [run] = /^(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|^\.\d+/.exec(words.slice(at)) || [];
++    if (!run) stop();
++    at += run.length;
++    return { kind: 'number', value: Number(run.replace(/,/g, '')) };
++  };
++  const letter = () => {
++    const name = next();
++    // Two letters side by side are a product; i and e are numbers of their own, and a letter with a mark under it is a name.
++    if (!/[A-Za-z]/.test(name ?? '') || /[ie]/.test(name)) stop();
++    // Four letters together, a capital and a small letter, a short word or the name of a function: not letters to multiply.
++    const [run] = /^[A-Za-z]+/.exec(words.slice(at));
++    if (run.length > 3 || /^[A-Z][a-z]/.test(run) || /^(?:so|or|of|to|as|at|on|no|do|we|and|not|has|was|log|ln|sin|cos|tan|abs|exp|mod|min|max|gcf|lcm)$/i.test(run)) stop();
++    at += 1;
++    if (/[_₀-₉ₙ′']/.test(words[at] ?? '')) stop();
++    // f(2) is not f times 2, and neither is a(5) when a names a rule. x(x + 3) is a product.
++    if (words[at] === '(' && (!/[abcmnwxyz]/.test(name) || /^\(\s*-?(?:[\d.]+|[a-z])\s*\)/.test(words.slice(at)))) stop();
++    return { kind: 'letter', name };
++  };
++  const base = () => {
++    const one = next();
++    if (one === undefined) stop();
++    if (one === '(') return between('(', ')');
++    if (one === '[') return between('[', ']');
++    if (one === '√') return root();
++    if (one === '|') {
++      at += 1; insideBars += 1; const of = sum(); insideBars -= 1; take('|');
++      return { kind: 'size', of };
++    }
++    if (words.startsWith('\\frac', at)) {
++      at += 5;
++      const part = () => (next() === '{' ? between('{', '}') : /\d/.test(next()) ? { kind: 'number', value: Number(words[at++]) } : letter());
++      return { kind: 'quotient', of: part(), by: part(), whole: true };
++    }
++    return /[\d.]/.test(one) ? number() : letter();
++  };
++  const power = () => {
++    const of = base();
++    if (next() !== '^') return of;
++    take('^');
++    let to;
++    if (next() === '{') to = between('{', '}');
++    else if (next() === '(') to = between('(', ')');
++    else {
++      const sign = next() === '-' ? (take('-'), -1) : 1;
++      to = /\d/.test(next() ?? '') ? { kind: 'number', value: sign * wholeNumber() } : sign === 1 ? letter() : stop();
++      // x^1/2 is meant as x^(1/2) as often as not. y⁴/x is one thing.
++      if (/^\s*\/\s*\d/.test(words.slice(at))) stop();
++    }
++    if (next() === '^') stop();
++    return { kind: 'power', of, to };
++  };
++  const startsBase = () => { const one = next(); return one !== undefined && (/[\d.A-Za-z([√]/.test(one) || words.startsWith('\\frac', at) || (one === '|' && !insideBars)); };
++  const product = () => {
++    let factors = [power()];
++    let divided = false;
++    const node = () => (factors.length === 1 ? factors[0] : { kind: 'product', of: factors });
++    for (;;) {
++      if (next() === '*') { take('*'); if (divided) stop(); factors.push(next() === '-' ? stop() : power()); continue; }
++      if (next() === '/') {
++        take('/');
++        if (divided || next() === '-') stop();
++        factors = [{ kind: 'quotient', of: node(), by: power() }];
++        divided = true;
++        continue;
++      }
++      if (startsBase()) {
++        // 1/2x and (x + 1)/2(x − 1) have two readings. 2 3 has none.
++        if (divided || /[\d.]/.test(next())) stop();
++        factors.push(power());
++        continue;
++      }
++      return node();
++    }
++  };
++  function sum() {
++    const sign = () => { const minus = next() === '-'; at += 1; return minus; };
++    const signed = (minus) => { const of = product(); return minus ? { kind: 'minus', of } : of; };
++    const terms = [signed(/[-+]/.test(next() ?? '') && sign())];
++    while (/[-+]/.test(next() ?? '')) terms.push(signed(sign()));
++    return terms.length === 1 ? terms[0] : { kind: 'sum', of: terms };
++  }
++  const tree = sum();
++  if (next() !== undefined) stop();
++  return tree;
++};
++
++const WORK_OUT = {
++  number: ({ value }) => value,
++  letter: ({ name }, values) => values[name],
++  minus: ({ of }, values) => -workOut(of, values),
++  size: ({ of }, values) => Math.abs(workOut(of, values)),
++  sum: ({ of }, values) => of.reduce((total, one) => total + workOut(one, values), 0),
++  product: ({ of }, values) => of.reduce((total, one) => total * workOut(one, values), 1),
++  quotient: ({ of, by }, values) => { const below = workOut(by, values); return Math.abs(below) < 1e-12 ? NaN : workOut(of, values) / below; },
++  root: ({ of, index }, values) => realRoot(workOut(of, values), index),
++  power: ({ of, to }, values) => {
++    const inside = workOut(of, values);
++    const raised = workOut(to, values);
++    if (Number.isInteger(raised)) return inside === 0 && raised <= 0 ? NaN : inside ** raised;
++    // (−8)^(1/3) is −2, and (−4)^(1/2) is not a real number.
++    for (let below = 2; below <= 12; below += 1) {
++      const above = Math.round(raised * below);
++      if (Math.abs(raised - above / below) < 1e-12) return above < 0 && inside === 0 ? NaN : realRoot(inside, below) ** above;
++    }
++    return inside > 0 ? inside ** raised : NaN;
++  },
++};
++const realRoot = (value, index) => {
++  if (value < 0 && index % 2 === 0) return Math.abs(value) < 1e-12 ? 0 : NaN;
++  return Math.sign(value) * Math.abs(value) ** (1 / index);
++};
++function workOut(node, values) { return WORK_OUT[node.kind](node, values); }
++
++const partsOf = (node) => [node.of, node.by, node.to].flat().filter((one) => one && typeof one === 'object');
++const everyNode = (node) => [node, ...partsOf(node).flatMap(everyNode)];
++const lettersIn = (node) => [...new Set(everyNode(node).filter(({ kind }) => kind === 'letter').map(({ name }) => name))].sort();
++
++/** One expression: { tree, letters, at(values) }. null when any part of it could mean something else. */
++export const readMath = (source) => {
++  try {
++    const tree = parse(source);
++    return { tree, letters: lettersIn(tree), at: (values) => workOut(tree, values) };
++  } catch (error) {
++    if (error === NOT_READ) return null;
++    throw error;
++  }
++};
++
++/** The expression as a student would type it: "3(√(12))", "x^(-2)·x^(5)". */
++const TYPE = {
++  number: ({ value }) => String(value),
++  letter: ({ name }) => name,
++  minus: ({ of }) => `-${typed(of)}`,
++  size: ({ of }) => `|${typedTree(of)}|`,
++  sum: ({ of }) => of.map((one, index) => (index && one.kind !== 'minus' ? '+' : '') + (one.kind === 'minus' ? `-${typed(one.of)}` : typed(one))).join(''),
++  product: ({ of }) => of.map(typed).join('*'),
++  quotient: ({ of, by }) => `${typed(of)}/${typed(by)}`,
++  root: ({ of, index }) => `${index === 2 ? 'sqrt' : index === 3 ? 'cbrt' : `root(${index})`}(${typedTree(of)})`,
++  power: ({ of, to }) => `${typed(of)}^${typed(to)}`,
++};
++const typedTree = (node) => TYPE[node.kind](node);
++const typed = (node) => (['number', 'letter', 'root', 'size'].includes(node.kind) ? typedTree(node) : `(${typedTree(node)})`);
++export const asTyped = ({ tree }) => typedTree(tree);
++
++/* ------------------------------------------------- the same, or not */
++
++const same = (one, other) => Math.abs(one - other) <= 1e-9 * Math.max(1, Math.abs(one), Math.abs(other));
++/**
++ * Sixteen sets of numbers with nothing special about them: eight all above zero, then eight of either sign. Some are near zero and
++ * some are far from it: x + 8 and |x + 8| are the same until x is below −8.
++ */
++const SETS = Array.from({ length: 16 }, (_, row) => (place) => {
++  const size = 0.35 + (((row + 1) * 0.6180339887 + (place + 1) * 0.7548776662 + row * place * 0.1732050808) % 1) * 2.4;
++  const far = size * [1, 1, 1, 1, 5, 9, 40, 140][row % 8];
++  return row >= 8 && ((row >> (place % 3)) + (place > 2 ? row : 0)) % 2 === 0 ? -far : far;
++});
++
++/**
++ * 'same'       equal wherever the expression has a value.
++ * 'aboveZero'  equal when every letter is above zero, and not always otherwise: √(x²) and x. Letters in `positive` are never tried below zero.
++ * 'close'      two numbers within one in a hundred: a rounded answer, perhaps on purpose.
++ * 'different'  not equal.
++ * null         too few places to compare them, or not the same letters: "x − 4 =" may ask for its value when x is known.
++ */
++export const judge = (expression, answer, positive = []) => {
++  const letters = [...new Set([...expression.letters, ...answer.letters])].sort();
++  const tried = SETS.map((numberFor, row) => {
++    const values = Object.fromEntries(letters.map((name, place) => [name, positive.includes(name) ? Math.abs(numberFor(place)) : numberFor(place)]));
++    const left = expression.at(values);
++    return Number.isFinite(left) ? { above: row < 8, equal: same(left, answer.at(values)) } : null;
++  }).filter(Boolean);
++  const above = tried.filter((one) => one.above);
++  if (above.length < 4) return null;
++  if (!letters.length) {
++    const [left, right] = [expression.at({}), answer.at({})];
++    if (!Number.isFinite(right)) return null;
++    return same(left, right) ? 'same' : Math.abs(left - right) <= 0.01 * Math.abs(left) ? 'close' : 'different';
++  }
++  if (!above.every((one) => one.equal)) return expression.letters.join() === answer.letters.join() ? 'different' : null;
++  return tried.every((one) => one.equal) ? 'same' : 'aboveZero';
++};
++
++/* ------------------------------------------------- finished, or not */
++
++const greatest = (one, other) => (other ? greatest(other, one % other) : Math.abs(one));
++const isWhole = (node) => node.kind === 'number' && Number.isInteger(node.value);
++const bare = (node) => (node.kind === 'minus' ? bare(node.of) : node);
++const factorsOf = (node) => (node.kind === 'product' ? node.of.flatMap(factorsOf) : [node]);
++const termsOf = (node) => (node.kind === 'sum' ? node.of.flatMap(termsOf) : node.kind === 'minus' && node.of.kind === 'sum' ? termsOf(node.of) : [node]);
++
++/** A polynomial as { "x:2,y:1": 6 }. null for anything with a root, a quotient or a power that is not a whole number. */
++const polynomial = (node) => {
++  const times = (one, other) => {
++    const total = {};
++    for (const [a, m] of Object.entries(one)) for (const [b, n] of Object.entries(other)) {
++      const powers = {};
++      for (const part of [...a.split(','), ...b.split(',')].filter(Boolean)) { const [name, power] = part.split(':'); powers[name] = (powers[name] || 0) + Number(power); }
++      const key = Object.keys(powers).sort().map((name) => `${name}:${powers[name]}`).join(',');
++      total[key] = (total[key] || 0) + m * n;
++    }
++    return total;
++  };
++  const read = {
++    number: ({ value }) => ({ '': value }),
++    letter: ({ name }) => ({ [`${name}:1`]: 1 }),
++    minus: ({ of }) => times({ '': -1 }, polynomial(of) || stop()),
++    sum: ({ of }) => of.reduce((total, one) => { for (const [key, value] of Object.entries(polynomial(one) || stop())) total[key] = (total[key] || 0) + value; return total; }, {}),
++    product: ({ of }) => of.reduce((total, one) => times(total, polynomial(one) || stop()), { '': 1 }),
++    power: ({ of, to }) => (isWhole(to) && to.value >= 0 && to.value <= 12 ? Array.from({ length: to.value }).reduce((total) => times(total, polynomial(of) || stop()), { '': 1 }) : stop()),
++  }[node.kind];
++  try {
++    if (!read) return null;
++    return Object.fromEntries(Object.entries(read(node)).filter(([, value]) => value !== 0));
++  } catch (error) { if (error === NOT_READ) return null; throw error; }
++};
++const degreeOf = (key) => key.split(',').filter(Boolean).reduce((total, part) => total + Number(part.split(':')[1]), 0);
++const divisorsOf = (value) => Array.from({ length: Math.min(Math.abs(value), 10000) }, (_, index) => index + 1).filter((one) => value % one === 0);
++
++/** Can this factor be factored again, over the whole numbers? true, false, or null when this cannot tell. */
++const factorsAgain = (node) => {
++  const read = polynomial(node);
++  if (!read) return null;
++  const keys = Object.keys(read);
++  if (keys.length < 2) return false; // One term: 3x², or 7.
++  const values = Object.values(read);
++  if (!values.every(Number.isInteger)) return null;
++  if (values.reduce(greatest) > 1) return true;
++  const names = [...new Set(keys.flatMap((key) => key.split(',').filter(Boolean).map((part) => part.split(':')[0])))];
++  if (names.some((name) => keys.every((key) => key.includes(`${name}:`)))) return true;
++  const degree = Math.max(...keys.map(degreeOf));
++  // r + 4s²: r stands once, by itself times a number, so nothing comes apart.
++  if (names.some((name) => keys.filter((key) => key.includes(`${name}:`)).join() === `${name}:1`)) return false;
++  // 4c² + 2cg + g² comes apart exactly when 4c² + 2c + 1 does.
++  const alike = names.length === 2 && keys.every((key) => degreeOf(key) === degree);
++  if ((names.length > 1 && !alike) || degree > 3) return null;
++  if (alike) return factorsAgain({ kind: 'sum', of: keys.map((key) => ({ kind: 'product', of: [{ kind: 'number', value: read[key] }, { kind: 'power', of: { kind: 'letter', name: names[0] }, to: { kind: 'number', value: Number(new RegExp(`(?:^|,)${names[0]}:(\\d+)`).exec(key)?.[1] || 0) } }] })) });
++  const at = (value) => keys.reduce((total, key) => total + read[key] * value ** degreeOf(key), 0);
++  const [last, first] = [read[''], read[`${names[0]}:${degree}`]];
++  if (Math.abs(last) > 10000 || Math.abs(first) > 10000) return null;
++  return divisorsOf(last).some((above) => divisorsOf(first).some((below) => [1, -1].some((sign) => Math.abs(at((sign * above) / below)) < 1e-7 * Math.max(1, Math.abs(last)))));
++};
++
++/** The part of a term that is not its number: √2 and 5√2 are alike. */
++const kindOfTerm = (node) => JSON.stringify(factorsOf(bare(node)).filter((one) => one.kind !== 'number').map((one) => JSON.stringify(one)).sort());
++
++const NOT_SIMPLEST = 'may not be in its simplest form';
++/** x^(2/3): a letter to a fraction above zero, in lowest terms. */
++const isFractionPower = ({ of, to }) => of.kind === 'letter' && to.kind === 'quotient' && isWhole(to.of) && isWhole(to.by) && greatest(to.of.value, to.by.value) === 1;
++/** What is left to do in an answer that is equal, or null. `factor` when the words ask to factor; `from` is the expression. */
++export const unfinished = ({ tree }, { factor = false, from = null } = {}) => {
++  const nodes = everyNode(tree);
++  // √((q³ + 5)⁴) is (q³ + 5)². The sum came raised, and it stays raised.
++  const raisedSums = new Set(from ? everyNode(from.tree).filter(({ kind }) => kind === 'root').flatMap(({ of }) => everyNode(of)).filter(({ kind, of }) => kind === 'power' && of.kind === 'sum').map(({ of }) => JSON.stringify(of)) : []);
++  if (factor) {
++    const parts = factorsOf(bare(tree)).map((one) => (one.kind === 'power' && isWhole(one.to) ? one.of : one));
++    if (parts.length === 1 && parts[0] === bare(tree) && polynomial(tree) && Object.keys(polynomial(tree)).length > 1) return factorsAgain(tree) === false ? null : 'may not be factored';
++    const verdicts = parts.map(factorsAgain);
++    return verdicts.includes(true) ? 'can be factored again' : verdicts.includes(null) ? 'may be one that can be factored again' : null;
++  }
++  for (const node of nodes) {
++    if (node.kind === 'root') {
++      const inside = node.of;
++      if (inside.kind === 'number' && !Number.isInteger(inside.value)) return NOT_SIMPLEST;
++      const read = inside.kind === 'quotient' ? null : polynomial(inside);
++      if (!read) return NOT_SIMPLEST;
++      const values = Object.values(read);
++      if (!values.every(Number.isInteger)) return NOT_SIMPLEST;
++      const number = values.reduce(greatest, 0);
++      for (let one = 2; one ** node.index <= number; one += 1) if (number % one ** node.index === 0) return NOT_SIMPLEST;
++      // √(x³) still has an x in it to take out.
++      const keys = Object.keys(read);
++      const shared = (name) => Math.min(...keys.map((key) => Number(new RegExp(`(?:^|,)${name}:(\\d+)`).exec(key)?.[1] || 0)));
++      const powers = lettersIn(inside).map(shared);
++      if (powers.some((power) => power >= node.index)) return NOT_SIMPLEST;
++      // ⁴√4 is √2.
++      if (keys.length === 1) {
++        const [size] = values.map(Math.abs);
++        for (let one = 2; one < node.index + 1; one += 1) {
++          if (node.index % one === 0 && Math.abs(Math.round(size ** (1 / one)) ** one - size) < 1e-9 && powers.every((power) => power % one === 0)) return NOT_SIMPLEST;
++        }
++      }
++    }
++    if (node.kind === 'power') {
++      if (isFractionPower(node) || raisedSums.has(JSON.stringify(node.of))) continue;
++      if (!isWhole(node.to) && node.to.kind !== 'letter') return NOT_SIMPLEST;
++      if (isWhole(node.to) && node.to.value < 2) return NOT_SIMPLEST;
++      if (node.of.kind !== 'letter' && node.to.kind !== 'letter') return NOT_SIMPLEST; // 2³, (3x)² and (x²)³.
++    }
++    if (node.kind === 'quotient') {
++      if (everyNode(node.by).some(({ kind }) => kind === 'root' || kind === 'quotient') || everyNode(node.of).some(({ kind }) => kind === 'quotient')) return NOT_SIMPLEST;
++      const [above, below] = [node.of, node.by].map((one) => (one.kind === 'minus' ? one.of : one));
++      if (!everyNode(below).some(({ kind }) => kind === 'letter') && !isWhole(below)) return NOT_SIMPLEST;
++      const numbers = (one) => termsOf(one).map((term) => factorsOf(bare(term)).filter(({ kind }) => kind === 'number').reduce((total, { value }) => total * value, 1));
++      const all = [...numbers(above), ...numbers(below)];
++      if (!all.every(Number.isInteger) || all.reduce(greatest) > 1 || (isWhole(below) && below.value === 1)) return NOT_SIMPLEST;
++      const [top, bottom] = [above, below].map((one) => termsOf(one).map((term) => factorsOf(bare(term)).flatMap((part) => (part.kind === 'letter' ? [part.name] : part.kind === 'power' && isWhole(part.to) ? lettersIn(part) : []))));
++      if (top[0].some((name) => [...top, ...bottom].every((names) => names.includes(name)))) return NOT_SIMPLEST;
++      if (termsOf(below).length > 1) return NOT_SIMPLEST; // (x² − 1)/(x − 1): a person sees whether anything cancels.
++    }
++    if (node.kind === 'product') {
++      const factors = factorsOf(node);
++      if (factors.filter(({ kind }) => kind === 'number').length > 1 || factors.some((one) => one.kind === 'number' && (one.value === 1 || one.value === 0))) return NOT_SIMPLEST;
++      if (factors.some(({ kind }) => kind === 'sum')) return 'may not be multiplied out';
++      const names = factors.filter(({ kind }) => kind !== 'number').map((one) => (one.kind === 'power' ? JSON.stringify(one.of) : one.kind === 'root' ? `root ${one.index}` : JSON.stringify(one)));
++      if (new Set(names).size < names.length) return NOT_SIMPLEST; // x · x², √2 · √3.
++    }
++    if (node.kind === 'sum') {
++      const kinds = termsOf(node).map(kindOfTerm);
++      if (new Set(kinds).size < kinds.length) return NOT_SIMPLEST; // 2x + 3x, 4 + 1.
++      if (termsOf(node).some((term) => bare(term).kind === 'number' && bare(term).value === 0)) return NOT_SIMPLEST;
++    }
++    if (node.kind === 'size' && !lettersIn(node).length) return NOT_SIMPLEST;
++  }
++  return null;
++};
++
++/* ------------------------------------------------- the work beside it */
++
++/** "√64 = 8", "3 · 4 = 11": the first one with only numbers, or with the same letters on both sides, that is not so. */
++export const wrongEquality = (words) => {
++  for (const piece of String(words ?? '').split(/\$|[;:?!→⇒]|[.,](?=\s|$)|\s[—–]\s|\b[A-Za-z]{2,}\b(?!\{|\[)/)) {
++    const sides = piece.replace(/^\s*\([a-z]\)\s*/, '').split('=').map((side) => side.trim());
++    const read = sides.map((side) => (side ? readMath(side) : null));
++    for (let index = 1; index < read.length; index += 1) {
++      const [left, right] = [read[index - 1], read[index]];
++      if (left && right && left.letters.join() === right.letters.join() && judge(left, right) === 'different') return `${sides[index - 1]} = ${sides[index]}`;
++    }
++  }
++  return null;
++};
++
++/* ------------------------------------------------- what the box asks */
++
++const THE_WHOLE_ANSWER = /^(?:simplified(?: form| expression)?|expanded form|simplify|value|exact value|answer|result|product|(?:completely )?factored(?: form)?|choose the correct answer|equivalent expression)$/i;
++const COMMAND = String.raw`(?:simplify|evaluate|factor|multiply|expand|rationalize the denominator: simplify|(?:multiply|expand) and simplify|which expression is equivalent to|what is the value of|which of the following is equivalent to)(?: exactly| completely| fully)?(?: over the integers)?(?: with positive exponents)?`;
++/** The one expression of a sentence that asks for nothing else, with a limit on its letters at the most: "Simplify ¤, where ◊." */
++const ONE_COMMAND = new RegExp(String.raw`^(?:for ◊(?: and ◊)*, )?${COMMAND}:? ¤(?:,? (?:where|for|when|if) ◊(?: and ◊)*)?[.?]?$`, 'i');
++/** Sentences beside it that change nothing about the answer. */
++const PLAIN_SENTENCE = /^(?:show your (?:work|steps)|no calculator|do not use a calculator|write (?:it|the answer|your answer) in simplest (?:radical )?form|assume (?:that )?(?:every|each|the) (?:variable|letter)s? (?:is|are) positive|assume (?:that )?(?:¤|◊) (?:is|are) positive|assume (?:that )?no variable (?:equals|is) (?:0|zero)|assume ◊|the variables? [¤]+(?: and ¤)* can be any real numbers?(?:, so use absolute value bars where they are needed)?|write (?:it|the answer|your answer) (?:in simplest form|with (?:a )?(?:positive|rational) exponents?|as a radical)|use fraction exponents, not roots)\.?$/i;
++const A_LIMIT = /^\s*[A-Za-z](?:\s*,\s*[A-Za-z])*\s*(?:>|<|≥|≤|≠|\\(?:ge|le|ne|gt|lt|geq|leq|neq)(?![a-z]))\s*0\s*$/;
++
++const inTheSentence = (prompt) => {
++  const mathematics = [];
++  const words = String(prompt ?? '').split('$').map((piece, index) => {
++    if (index % 2 === 0) return piece;
++    if (A_LIMIT.test(piece)) return '◊';
++    mathematics.push(piece);
++    return '¤';
++  }).join('').replace(/\s+/g, ' ').trim();
++  const [first, ...others] = words.split(/(?<=[.?])\s+/);
++  // "The variable $x$ can be any real number": a letter alone is a name, not a second expression.
++  const names = mathematics.splice(1);
++  return names.every((name) => /^\s*[A-Za-z]\s*$/.test(name)) && ONE_COMMAND.test(first) && others.every((one) => PLAIN_SENTENCE.test(one)) ? mathematics[0].trim() : null;
++};
++
++/** The expression a box asks about: "√63 =", "(a) 2⁻³ =", "Coefficients: 2 · 4 =", or the one in the sentence; or null. */
++export const problemOf = (label, prompt, boxes) => {
++  const words = String(label ?? '').trim();
++  if (/=$/.test(words)) {
++    const inner = words.slice(0, -1).replace(/^\([a-z]\)\s*/, '').replace(/^.*[:,]\s+(?!\d{3})/s, '').trim();
++    // A letter alone is an unknown to find, and "a = b =" is work already begun.
++    return inner && !/[=<>≤≥≠]/.test(inner) && !/^-?[A-Za-z]$/.test(inner.replace('−', '-')) ? inner : null;
++  }
++  return boxes === 1 && THE_WHOLE_ANSWER.test(words) ? inTheSentence(prompt) : null;
++};
++
++/**
++ * What the sentence shows that no box works out, or null: "Evaluate √64." over a box that says "√36 =". A step on the way to
++ * an answer has a box of its own, so a box may show more than the sentence. The sentence may not show more than the boxes.
++ */
++export const shownAndNotAsked = (prompt, expressions) => {
++  const pieces = String(prompt ?? '').split('$');
++  // "Let u = x + 1" sets a letter, and a limit such as x ≠ 0 is read elsewhere. "2 · 2 = 4" beside the question is work already done.
++  const shown = pieces.filter((_, index) => index % 2 === 1).flatMap((piece) => piece.split(/\\;|\\quad(?![a-z])|,(?!\d{3})/)).map((one) => one.trim()).filter(Boolean);
++  for (const one of shown) {
++    if (A_LIMIT.test(one) || /^[A-Za-z]$/.test(one)) continue;
++    const read = one.split('=').map(readMath);
++    if (read.length > 1 && read.every(Boolean)) continue;
++    if (read.length > 1 || !read[0] || !expressions.some((expression) => judge(expression, read[0]) === 'same')) return one;
++  }
++  const outside = pieces.filter((_, index) => index % 2 === 0).join(' ');
++  return /[√∛∜^=<>≤≥+*/·×÷⁰¹²³⁴⁵⁶⁷⁸⁹|]|\d\s*[-−]|[-−]\s*\d|\d[A-Za-z]|\d{2}/.exec(outside)?.[0] ?? null;
++};
++
++export const asksToFactor = (prompt, { tree }) => /\bfactor/i.test(String(prompt ?? '')) && tree.kind === 'sum' && Boolean(lettersIn(tree).length);
++/** Which of these letters do the words say are above zero? "Assume $x$ is positive", "for $a, b > 0$", "every variable is positive". */
++export const saidPositive = (prompt, letters) => {
++  const said = new Set();
++  for (const sentence of String(prompt ?? '').split(/(?<=[.?!;])\s+/)) {
++    for (const [, names] of sentence.matchAll(/((?:\b[A-Za-z]\s*,\s*)*\b[A-Za-z])\s*(?:>|≥|\\(?:gt|geq?)(?![a-z]))\s*0(?![.\d])/g)) names.split(',').forEach((name) => said.add(name.trim()));
++    // "positive exponents" says nothing about a letter, and "not positive" is not positive.
++    if (!/(?<!\b(?:not|non)[\s-])\b(?:positive|nonnegative)\b(?!\s+(?:\w+\s+)?exponents?\b)/i.test(sentence)) continue;
++    const named = [...sentence.matchAll(/\$\s*([A-Za-z](?:\s*,\s*[A-Za-z])*)\s*\$/g)].flatMap(([, names]) => names.split(',').map((name) => name.trim()));
++    if (named.length) named.forEach((name) => said.add(name));
++    else if (/\b(?:variables?|letters?)\b/i.test(sentence)) letters.forEach((name) => said.add(name));
++  }
++  return letters.filter((name) => said.has(name));
++};
++/** Words that ask for one way of writing the answer. This knows that the answer is equal, not that it is written that way. */
++export const asksForAForm = (words, { tree }) => {
++  const has = (test) => everyNode(tree).some(test);
++  return /\b(?:round|rounded|nearest|approximat\w*|estimate\w*|percent|scientific|mixed number)\b|(?<!\bno )\bdecimals?\b/i.test(words)
++    || (/\b(?:radical form|(?:as a|single) radical)\b/i.test(words) && has(({ kind, to }) => kind === 'power' && to.kind === 'quotient'))
++    || (/\b(?:exponent(?:ial)? form|as a power|(?:fraction(?:al)?|rational) exponents?)\b/i.test(words) && has(({ kind }) => kind === 'root'));
++};
++/** An equation in the words: then a letter may stand for one number, and the two sides of a step are not two ways to write one thing. */
++export const holdsAnEquation = (prompt) => /=|\bsolve\b|\bequations?\b/i.test(String(prompt ?? ''));
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+index 725d4ba9d..22938fb88 100644
+--- a/tests/platform/lessonAnswerCheck.test.mjs
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -357,6 +357,72 @@ test('what it cannot read says so: another kind of question, a version for each
+   says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);
+ });
+ 
++/* Boxes that state their own problem (slice A5, part 8). */
++const box = (label, answer, rest = {}) => ({ id: `b${label.length}${String(answer).length}`, label, answer, inputProfile: 'expression', ...rest });
++const asks = (prompt, fields, rest = {}) => imported({ type: 'multiAnswer', studentActions: ['multipleResponses'], prompt, answerFields: fields.map((field, index) => ({ ...field, id: `part${index}` })), ...rest });
++
++test('boxes that state their own problem: worked out here, and checked only when every box is', () => {
++  says(asks('Simplify $\\sqrt{63}$ and $\\sqrt{12}$.', [box('√63 =', '3√7'), box('√12 =', '2√3')]), 'checked');
++  says(asks('Simplify $\\sqrt{63}$.', [box('Simplified', '3√7')]), 'checked');
++  says(asks('Factor completely: $4x^2 + 10x + 6$', [box('Completely factored form', '2(x+1)(2x+3)')]), 'checked');
++  says(asks('Simplify $\\sqrt{x^2 + 16x + 64}$. The variable $x$ can be any real number.', [box('Simplified', '|x+8|')]), 'checked');
++  // One box is not read: the question needs a look, and the box that is wrong still refuses it.
++  says(asks('Simplify $\\sqrt{63}$. Then say why.', [box('√63 =', '3√7'), box('The factor you took out', '9')]), 'needsYourLook');
++  says(asks('Simplify $\\sqrt{63}$. Then say why.', [box('The factor you took out', '9'), box('√63 =', '7√3')]), 'couldNotBeUsed', undefined, /worked out √63/);
++});
++
++test('boxes that state their own problem: a wrong key is refused, and says which box', () => {
++  says(asks('Simplify $\\sqrt{63}$ and $\\sqrt{12}$.', [box('√63 =', '3√7'), box('√12 =', '3√2')]), 'couldNotBeUsed', undefined, /"√12 =" is 3√2/);
++  says(asks('Evaluate $49^{-1/2}$.', [box('49^(−1/2) =', '-7')]), 'couldNotBeUsed');
++  says(asks('Factor $x^2 + 4x - 5$.', [box('x² + 4x − 5 =', '(x-5)(x+1)')]), 'couldNotBeUsed');
++  // The same until x is below −8.
++  says(asks('Simplify $\\sqrt{x^2 + 16x + 64}$. The variable $x$ can be any real number.', [box('Simplified', 'x+8')]), 'needsYourLook', undefined, /only when the letters are above zero/);
++});
++
++test('boxes that state their own problem: right only above zero needs the words to say so', () => {
++  const root = (words) => asks(`Simplify $\\sqrt{x^2y^2}$.${words}`, [box('√(x²y²) =', 'xy')]);
++  says(root(''), 'needsYourLook', undefined, /above zero/);
++  says(root(' Assume $x$ is positive.'), 'needsYourLook', undefined, /above zero/);
++  says(root(' Write the answer with positive exponents.'), 'needsYourLook', undefined, /above zero/);
++  says(root(' Assume $x$ and $y$ are positive.'), 'checked');
++  says(root(' Assume every variable is positive.'), 'checked');
++});
++
++test('boxes that state their own problem: equal and not finished needs a look', () => {
++  for (const [prompt, label, key] of [
++    ['Simplify $\\sqrt{72}$.', '√72 =', '3√8'], ['Simplify $\\frac{12}{8}$.', '12/8 =', '6/4'], ['Simplify $\\frac{1}{\\sqrt{3}}$.', '1/√3 =', '1/√3'],
++    ['Simplify $x^3 \\cdot x^{-5}$.', 'x³ · x⁻⁵ =', 'x^(-2)'], ['Multiply $(x+1)(x+2)$.', '(x + 1)(x + 2) =', 'x^2+x+2x+2'],
++    ['Factor completely: $2x^2 - 8$', '2x² − 8 =', '2(x^2-4)'], ['Factor completely: $2x^2 - 8$', '2x² − 8 =', '(2x-4)(x+2)'], ['Factor $x^4 - 16$ completely.', 'x⁴ − 16 =', '(x^2-4)(x^2+4)'],
++  ]) says(asks(prompt, [box(label, key)]), 'needsYourLook', undefined, /is equal to/);
++});
++
++test('boxes that state their own problem: a rounded key, a decimal asked for and another right choice need a look', () => {
++  says(asks('Evaluate $\\sqrt{10}$.', [box('√10 =', '3.16')]), 'needsYourLook', undefined, /should be rounded/);
++  says(asks('Evaluate $2^{-2}$. Write a decimal.', [box('2⁻² =', '1/4')]), 'needsYourLook');
++  says(asks('For $x>0$, which expression is equivalent to $\\sqrt{12x^2}$?', [{ label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice', options: ['$2x\\sqrt{3}$', '$x\\sqrt{12}$', '$4x\\sqrt{3}$'], answer: '$2x\\sqrt{3}$' }]), 'needsYourLook', undefined, /Another choice/);
++  says(asks('For $x>0$, which expression is equivalent to $\\sqrt{12x^2}$?', [{ label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice', options: ['$2x\\sqrt{3}$', '$x\\sqrt{3}$', '$4x\\sqrt{3}$'], answer: '$2x\\sqrt{3}$' }]), 'checked');
++});
++
++test('boxes that state their own problem: the sentence, the steps and the hints are held against them', () => {
++  says(asks('Evaluate $\\sqrt{64}$.', [box('√36 =', '6')]), 'needsYourLook', undefined, /also shows/);
++  says(asks('Evaluate √64.', [box('√36 =', '6')]), 'needsYourLook', undefined, /also shows/);
++  says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['√36 = 18, because 36 is 2 · 18.'] }), 'needsYourLook', undefined, /A hint says √36 = 18/);
++  says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['6 · 6 = 36'] }), 'checked');
++  // A step in solving an equation is another side, not another way to write the first.
++  says(asks('Solve $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('Square both sides: x + 7 =', '2x-1')]), 'needsYourLook');
++});
++
++test('boxes that state their own problem: what else the question says about the answer', () => {
++  const plain = asks('Simplify $\\sqrt{12}$.', [box('Simplified', '2√3')]);
++  says(plain, 'checked');
++  says({ ...plain, misconceptions: [{ field: 'part0', match: ['√12'], message: 'Look again.' }] }, 'checked');
++  says({ ...plain, misconceptions: [{ field: 'part0', match: ['2√(3)'], message: 'Look again.' }] }, 'needsYourLook', undefined, /calls 2√\(3\) a mistake/);
++  says({ ...plain, misconceptions: [{ field: 'part0', match: ['3√2'], message: 'Look again.' }] }, 'checked');
++  says({ ...plain, answerFields: [{ ...plain.answerFields[0], mystery: 'x' }] }, 'needsYourLook', undefined, /"mystery"/);
++  says(asks('Simplify $\\sqrt[3]{x^2}$. Write it in radical form.', [box('∛(x²) =', 'x^(2/3)')]), 'needsYourLook', undefined, /words may ask for something more/);
++  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'needsYourLook', undefined, /takes 10⁰ itself/);
++});
++
+ test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {
+   const lesson = [solve('3x + 6 = 21'), boxes({ id: 'a', label: 'Slope' }), { type: 'matrixLab' }].map((question, index) => ({ ...question, questionId: `q${index + 1}` }));
+   const before = structuredClone(lesson);
+@@ -380,7 +446,7 @@ test('the lesson files in the repository: no question is refused its own answer'
+     refused.push(...rows.filter((row) => row.status === 'couldNotBeUsed').map((row) => `${file}, question ${row.number}: ${row.reason}`));
+   }
+   assert.deepEqual(refused, []);
+-  assert.ok(checked > 40, `${checked} questions solved a second way`);
++  assert.ok(checked > 300, `${checked} questions solved a second way`);
+ });
+ 
+ test('a number is written the way a student types it', () => {
+diff --git a/tests/platform/lessonBoxes.test.mjs b/tests/platform/lessonBoxes.test.mjs
+new file mode 100644
+index 000000000..c66b2b2bc
+--- /dev/null
++++ b/tests/platform/lessonBoxes.test.mjs
+@@ -0,0 +1,105 @@
++// THE READER UNDER THE ANSWER CHECK FOR BOXES (slice A5, part 8, of docs/plans/2026-12-22-built-in-ai-design.md.)
++//
++// functions/shared/lessonBoxes.mjs reads one expression, works it out and compares it with a key. It shares no code with the
++// marking. The rule that matters most: what has two readings is not read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { asTyped, asksToFactor, judge, problemOf, readMath, saidPositive, shownAndNotAsked, unfinished, wrongEquality } from '../../functions/shared/lessonBoxes.mjs';
++
++const value = (source, values = {}) => readMath(source)?.at(values);
++const near = (one, other) => assert.ok(Math.abs(one - other) < 1e-9, `${one} and ${other}`);
++
++test('what a teacher types and LaTeX are worked out the same', () => {
++  near(value('√63'), Math.sqrt(63));
++  near(value('\\sqrt[3]{-54}'), -Math.cbrt(54));
++  near(value('⁴√(x⁴)', { x: -3 }), 3);
++  near(value('−3²'), -9);
++  near(value('(−3)²'), 9);
++  near(value('2x³ − |x − 4|', { x: -1 }), -7);
++  near(value('\\dfrac{2\\sqrt{3} - \\sqrt{2}}{\\sqrt{3} + \\sqrt{2}}'), 8 - 3 * Math.sqrt(6));
++  near(value('(−8)^(2/3)'), 4);
++  near(value('3cbrt(2)'), 3 * Math.cbrt(2));
++  near(value('1,000 ÷ 8'), 125);
++  assert.ok(Number.isNaN(value('√(−4)')));
++  assert.ok(Number.isNaN(value('1/(x − 2)', { x: 2 })));
++});
++
++test('two readings, a unit, a word or a name for a rule: not read', () => {
++  for (const source of ['1/2x', '√xy', '√63x', 'x^1/2', '2^3^2', 'y⁵√y', '2 3', '6/3/2', 'a₅', 'f(2)', 'f(x)', '2i', 'e^x', 'log(x)', '5 miles', 'x +', '', '±3', '3 or 4', '{-1, 3}', '(2, 3)', 'x = 4', '3 ≤ x', '50%', '$5.00 each']) {
++    assert.equal(readMath(source), null, source);
++  }
++});
++
++test('the same, the same above zero, close, different, or cannot say', () => {
++  const says = (one, other, positive) => judge(readMath(one), readMath(other), positive);
++  assert.equal(says('(x + 1)²', 'x^2+2x+1'), 'same');
++  assert.equal(says('√(x²)', '|x|'), 'same');
++  assert.equal(says('√(x²)', 'x'), 'aboveZero');
++  assert.equal(says('√(x²)', 'x', ['x']), 'same');
++  assert.equal(says('√(x²y²)', 'xy', ['x']), 'aboveZero');
++  assert.equal(says('√((x + 8)²)', 'x+8'), 'aboveZero');
++  assert.equal(says('√((x − 100)²)', 'x-100'), 'different');
++  assert.equal(says('√10', '3.16'), 'close');
++  assert.equal(says('√10', '10'), 'different');
++  assert.equal(says('x − 4', '7'), null);
++  assert.equal(says('√(−4)', '2'), null);
++});
++
++test('finished, or not', () => {
++  const left = (source, options) => unfinished(readMath(source), options);
++  for (const done of ['3√7', '-6', '7/3', 'x^(2/3)', 'x√(xy)/y^4', '2∛(9y)/(3y)', '6√3-6+9√5', '1/(8a^6)', '|x+8|', '(√3-1)/2', '10x^3-x^2+4x']) assert.equal(left(done), null, done);
++  for (const more of ['√8', '√(x³)', '∛16', '⁴√4', '√(1/2)', '6/4', '1/√3', 'x^(-2)', '2^3', '(3x)^2', 'x·x²', '√2·√3', '2x+3x', '4+1', '2(x+1)', 'x^2/x', '(2x+4)/6', 'x^(2/4)', '1x', 'x+0', '7/1', '|-3|']) assert.ok(left(more), more);
++  const factor = { factor: true };
++  for (const done of ['(x-2)(x+3)', '2(x+1)(2x+3)', '(x+6)^2', '3ab^2(1+5a+9b)', '(r+2s)(r+4s^2)', '(2c-g)(4c^2+2cg+g^2)', 'x^2+1']) assert.equal(left(done, factor), null, done);
++  for (const more of ['2(x^2-4)', '(2x+2)(x+3)', '(x^2-9)(x+1)', '(x^3-8)(x+1)', 'x(x^2+x)', '(x^2-y^2)(x+y)', 'x^2-9', '(x^4+4)(x+1)']) assert.ok(left(more, factor), more);
++});
++
++test('what a box asks', () => {
++  assert.equal(problemOf('√63 =', '', 3), '√63');
++  assert.equal(problemOf('(a) 2⁻³ =', '', 3), '2⁻³');
++  assert.equal(problemOf('Coefficients: 2 · 4 =', '', 3), '2 · 4');
++  for (const label of ['x =', 'So −k =', 'a = b =', 'The slope', '=']) assert.equal(readMath(problemOf(label, '', 3) ?? ''), null, label);
++  assert.equal(problemOf('Simplified', 'Simplify $\\sqrt{63}$. Show your work.', 1), '\\sqrt{63}');
++  assert.equal(problemOf('Simplified', 'Simplify $\\sqrt{63}$.', 2), null);
++  for (const prompt of ['Simplify $\\sqrt{63}$, then double it.', 'Simplify $\\sqrt{63}$. Then add $5$.', 'Simplify $\\sqrt{63}$ and $\\sqrt{12}$.', 'Which is not equal to $\\sqrt{63}$?', 'Simplify $\\sqrt{63}$. Leave out the coefficient.']) {
++    assert.equal(problemOf('Simplified', prompt, 1), null, prompt);
++  }
++  assert.equal(asksToFactor('Factor each.', readMath('x² − 9')), true);
++  assert.equal(asksToFactor('Factor each.', readMath('√63')), false);
++});
++
++test('which letters the words call positive', () => {
++  assert.deepEqual(saidPositive('Assume $x$ is positive.', ['x', 'y']), ['x']);
++  assert.deepEqual(saidPositive('For $x, y > 0$, simplify.', ['x', 'y']), ['x', 'y']);
++  assert.deepEqual(saidPositive('Assume every variable is positive.', ['x', 'y']), ['x', 'y']);
++  for (const words of ['Use positive exponents.', 'The variable is not positive.', 'The variable $x$ can be any real number.', 'For $x > 0.5$', '$y \\ne 0$']) assert.deepEqual(saidPositive(words, ['x', 'y']), [], words);
++});
++
++test('what the sentence shows and no box works out', () => {
++  const boxes = ['√36', '5²'].map(readMath);
++  assert.equal(shownAndNotAsked('Evaluate $\\sqrt{36}$ and $5^2$.', boxes), null);
++  assert.equal(shownAndNotAsked('Evaluate $\\sqrt{36}$ for $x \\ne 0$.', boxes), null);
++  assert.equal(shownAndNotAsked('Evaluate $\\sqrt{64}$.', boxes), '\\sqrt{64}');
++  for (const words of ['Evaluate √64.', 'Add 2 + 3.', 'Take 25 away.', 'Double 3x.']) assert.ok(shownAndNotAsked(words, boxes), words);
++});
++
++test('a line of work that is not so', () => {
++  assert.equal(wrongEquality('6 · 6 = 36, so √36 = 6.'), null);
++  assert.equal(wrongEquality('√36 = 18, because it is half.'), '√36 = 18');
++  assert.equal(wrongEquality('$\\sqrt{12} = 2\\sqrt{3} = 3\\sqrt{2}$'), '2\\sqrt{3} = 3\\sqrt{2}');
++  assert.equal(wrongEquality('x + 3 = 7, so x = 4'), null);
++  assert.equal(wrongEquality('√(16x⁴y¹¹) = 4x²y⁵√y'), null);
++});
++
++test('the expression as a student types it is read as the same expression', () => {
++  for (const source of ['3√(12x³)', '(2x³ − 3x²) ÷ (x − 3)', '−3²', '|x − 4|', '⁵√(x²) − (x + 1)²']) {
++    const read = readMath(source);
++    assert.equal(judge(read, readMath(asTyped(read))), 'same', asTyped(read));
++  }
++});
++
++test('it shares no code with the marking', () => {
++  assert.doesNotMatch(readFileSync(new URL('../../functions/shared/lessonBoxes.mjs', import.meta.url), 'utf8'), /^\s*import\b|\bimport\(/m);
++});

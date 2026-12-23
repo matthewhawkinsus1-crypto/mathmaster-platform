@@ -19,6 +19,7 @@
 | ANSWER-CHECK-5 (slice A5, part 5) | ANSWER-CHECK-4 | none: nothing loads it yet | No |
 | ANSWER-CHECK-6 (slice A5, part 6) | ANSWER-CHECK-5 | none: nothing loads it yet | No |
 | ANSWER-CHECK-7 (slice A5, part 7) | ANSWER-CHECK-6 | none: nothing loads it yet | No |
+| ANSWER-CHECK-8 (slice A5, part 8) | ANSWER-CHECK-7 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark. [`corrections-on-hold/`](corrections-on-hold/README.md): while a Test is held, a student who never began it gets no Corrections question. [`odd-root-powers/`](odd-root-powers/README.md): the step solver marks -8 right for x^(1/3) = -2. [`write-it-as-a-root/`](write-it-as-a-root/README.md): Pre-Flight warns that the step solver cannot undo a power written as a fraction.
 
@@ -44,6 +45,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-5 | `d2a5c821614a` | the same code |
 | ANSWER-CHECK-6 | `124664b1f2dc` | the same code |
 | ANSWER-CHECK-7 | `43ef899d2094` | the same code |
+| ANSWER-CHECK-8 | `a05c789b5274` | new, not audited yet |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -254,6 +256,21 @@ Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or
 
 **Gates.** Tree `7796ee6ef03b`. Ledger 0, lint 0; the check is in no page. 67 of 67 planted faults fail a test, and the 76 of part 6 still do. Full run on that tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped (the Classroom emulator). Audit ten: take, once that run was clean.
 
+## ANSWER-CHECK-8 (slice A5, part 8)
+
+The check now works out **answer boxes that state their own problem**: "√63 =", "x² + 4x − 5 =", or "Simplified" under a sentence with one expression. On the same 1,826 questions, **314 are checked** (192 before), 1,512 need a look, none is refused.
+
+1. **It works out the problem and the key itself,** at sixteen sets of numbers, some far from zero. It shares no code with the marking.
+2. **A key that is not equal refuses the question,** and the reason names the box. That holds even when another box is not read.
+3. **A close number goes to the teacher,** because it may be rounded on purpose. So does a step in solving an equation.
+4. **"Checked" needs every box finished:** √72 = 3√8, 12/8 = 6/4 and 2(x² − 4) are equal and go to the teacher.
+5. **Right only above zero** (√(x²) = x) needs the sentence to say that the letter is positive.
+6. **The sentence, steps, hints, other choices and listed mistakes** are held against the mathematics. If the marking takes the problem itself as the answer, the teacher is told.
+
+**Not read:** text with two readings (1/2x, √xy), units, i, rules such as f(2), sets, and boxes that ask in words. **Still not caught:** a wrong hint in words.
+
+**Gates.** Tree `a05c789b5274`. Ledger 0, lint 0; the check is in no page. 22 of 23 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). One number or sign changed in the 122 new questions' keys: 1,333 wrong keys, none stayed checked. Full run: after the one on the fourteen.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -302,6 +319,7 @@ dc3352d3ea77279710bf732529a3e59325bc4d0cb7f6afdeb87daf0ec0b1a4e1  ANSWER-CHECK-4
 c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5.patch
 8f3d38ba48b2ebcf04bbbde70f75d4efa15572fd412117f82469555117d05bcc  ANSWER-CHECK-6.patch
 e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
+eb87ea63ee36ecf89b1f420008c277a4f278228922f2688f6f6ec9c54d3b53d3  ANSWER-CHECK-8.patch
 ```
 
 **The build, compared by file size (783 files).**
