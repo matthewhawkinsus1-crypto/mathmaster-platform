@@ -4,6 +4,42 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167, B and B2: two ways to keep the verdict in sight, one or the other, never both, read 2026-12-23
+
+Read at `claude/lane-polish-row-167-action-center-phone` @ `986145b11`, rebuilt on main `2e9ff54b9`. Trees as stated. For each: ledger 0, lint 0, 0 first-load bytes by content. **The lane's full suite was still running on both.** A, VERDICT-READABLE-IN-DARK `fdacc968…5415`, is unchanged and its TAKE stands.
+
+| Patch | sha256 read | Tree | Verdict |
+| --- | --- | --- | --- |
+| **B**, VERDICT-IN-SIGHT-ON-A-PHONE, new cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `d97a1e172a39813d0f200715da293ab9c4596129` | **TAKE**, once the owner says yes and the full suite is in. **The one I would choose** |
+| **B2**, VERDICT-IN-THE-STRIP | `a6887fdc5f2ded8263f6aad8c06ac425fe2416919905e22c73a675fc8f83ed68` | `52cee66c675ed8b3870c5a4e41fed73516aa58a7` | **TAKE**, only instead of B, once the owner says yes and the full suite is in |
+
+[Main, B and B2 at 390, just after the third miss](ll-audit-student-polish-pictures/verdict-two-ways-390.png).
+
+**Why B.** On main the page stops at the foot of the solution, past its steps. B stops at the verdict, with the student's own answer marked and the solution starting below. B2 adds the word "Incorrect" to the strip, but leaves the page where main leaves it, so the student still lands past the steps, and touching the solution of a reopened question still jumps the page.
+
+**B**, in the made-up school, three misses, reopened, scrolled and touched, at eight sizes:
+
+- The change I asked for is in. A touch on the solution moves nothing, the first time or the second, at 360, 390, 768 and 844 wide.
+- By the lead's ruling it now also works on a phone held sideways and on a tablet held upright: at 844 by 390 and 768 by 1024 the page stops at the verdict.
+- At 1024, 1366 and 820 wide the page lands where it does with B2, which does not touch scrolling. At 1366 that is also where main lands.
+- As before: at 360 by 740 and at 200% text the solution starts just below the work area, so only "review below" points to it. The note now says this for 360, and says it was seen in Chromium only.
+
+**B2**, at the same sizes, and with a right answer at three phone sizes:
+
+- The strip says "This question is closed · Incorrect" or "Question complete · Correct", in sight on a phone, on the same line and at the same height. "Almost" was seen in the tests only.
+- At 200% text on a phone the word takes a second line and the work area loses 52px.
+- **Where nothing was graded.** I read `endedByAGrade.js` against the engine. It names a verdict only when results may be shown, the question is closed or right, and there is a recorded total, a right answer, or a grade just returned. An exit ticket and a held result add nothing. In My Math Path this is held by a unit test and my reading, not by a browser run, as the lane says.
+
+**Tests and faults**
+
+- B: 383 of 383 tests in 47 related files; `closedVerdictChip` 138 of 138. Faults planted: 6, all red. One is the line I asked for taken out, which the lane had still to show: 7 checks go red.
+- B2: 382 of 382 related tests; `closedVerdictChip` 110 of 110. Faults planted: 5, all red.
+- No test is looser. B's `closedVerdictChip` takes over 90 seconds here, which matters if CI gives it a short limit.
+
+**Not run:** the whole suite, CI's browser jobs, the rules suite, build:firebase, Firefox, Safari, a real phone, a graph question closed in the app, and a My Math Path question closed with nothing graded.
+
+**The question to put to the owner:** on a phone, when a question closes on a miss, the page now runs past the worked solution and the words "Incorrect — review below" go out of sight. Which do you want: (B) the page stops where the student sees "Incorrect — review below" and their own answer, and they scroll down to the solution; or (B2) the page stops where it does today, and the bar above the work also says "Incorrect"? I would choose B.
+
 ### STUDENT-PAGES-FILL-THE-WINDOW, new cut (question screen lane, row 33, student half), read 2026-12-23: TAKE, once the owner says yes
 
 - sha256 read: `b259d26e7eb0d02d4ff01f7d8443a6cd8ef791a1ec28c6e449e1c13e0434a365`. It stands on the teacher half, POLISH-33-PAGE-WIDTH `7611b7ad…09a5` (tree `7548b7816997` on main `2e9ff54b9`), and cannot land without it. Tree after: `ee097a6f5bedc820eb18c66f7af8f1a9dbbb2df3`, as stated. It replaces the withdrawn `a25556cb…4030`, further down.
@@ -66,7 +102,7 @@ Read at `claude/lane-polish-row-167-action-center-phone` @ `dc2d556a2`, rebuilt 
 | Patch | sha256 read | Tree | Verdict |
 | --- | --- | --- | --- |
 | VERDICT-READABLE-IN-DARK | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` | **TAKE**, once the owner says yes and the lane's full suite is in |
-| VERDICT-IN-SIGHT-ON-A-PHONE | `003ec383f306ced09dd3482770f370a75f8a3904be4938ec1575f6000208cef6` | `5dc0792fcc1553747f33133c5ea945912ea85389` | **TAKE WITH CHANGE**, once the owner says yes |
+| VERDICT-IN-SIGHT-ON-A-PHONE | `003ec383f306ced09dd3482770f370a75f8a3904be4938ec1575f6000208cef6` | `5dc0792fcc1553747f33133c5ea945912ea85389` | **TAKE WITH CHANGE**, once the owner says yes. Replaced: see B above |
 
 **Readable in dark.** Two colours in one place. "Incorrect — review below" goes from 1.34 to 1 to 8.89 to 1 in the dark theme, and stays at about 6.7 in the light one, measured from the drawn colours on the lane's test page. Both faults I planted went red.
 
