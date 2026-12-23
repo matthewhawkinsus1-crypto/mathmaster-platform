@@ -27,6 +27,10 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
+| Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, once the full run is clean. Nothing owed |
+| Tool-sample 13, DATA-MODEL-IS-NAMED `43e6fd26d09f…`, on 12 | **TAKE WITH CHANGES**: an assignment already saved must not be stopped by an old question that nobody is editing |
+| Tool-sample 14, EMPTY-BOX-IS-EMPTY `c00a766f7982…`, on 13 | **TAKE WITH CHANGES**: one older test goes red and must be brought up to date. The marking is unchanged. The look of the screens is for audit eight |
+| Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, once the owner says yes to the added marks and the full run is clean. It adds no wrong one |
 | Tool-sample 9, seventh cut `6af33460aad5…`, on #932 | **TAKE**, once the landing set's full run is clean. Nothing is owed. Replaces every earlier cut |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the landing set's full run is clean. Its marking code is the same as in the fifth cut. Replaces every earlier cut |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
@@ -1168,6 +1172,23 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Tool-sample 10 to 15, in order on the landing set, 2 and 6
+
+One ledger record had to be merged by hand after 2 and 6, so my trees differ from the lane's in that record. The product files I compared are the lane's, byte for byte.
+
+- **Every committed lesson, imported before and after all six:** 67 files, 1,829 questions, all the same. None is newly refused, and 13 stops none.
+- **11, exact forms:** 12,000 pieces of work in the complex plane and exponential tools, some with broken or very long entries. 4,291 turn right, and each is the key when I work it out myself. No right one is lost. The device and the server agree on all. 2³ typed for 8 is still wrong.
+- **15, inverses:** 15,704 right rules in six families, all taken, where 9,270 were before. 14,941 wrong ones, none taken. √(x²) typed x is still wrong.
+- **10, 12:** I read each line and planted faults in it. The import is always on and touches no stored question.
+- 18 of 18 faults of mine across the six turn their tests red. Ledger 0 against main, lint 0, build 0, a student's Home 689.2 KB.
+- **4,881 nearby tests, one real failure:** `tests/platform/lmrBoardWording.test.mjs`, from 14.
+
+**Owed on 13.** Pre-Flight also runs when a teacher repairs or swaps a question in a saved assignment, or reuses one. I saved an assignment whose second question asks for a model and names none. Before 13 it passes; after it, the whole assignment fails, whichever question the teacher meant to repair. From the code, the repair of an assignment that students have started takes only changes to how an answer is typed, so the teacher could not add the name there either. Keep the stop for a new assignment and for the question being changed. For the rest, warn.
+
+**Owed on 14.** The test counts three fields described by `reasonId` alone, and the domain field is now described by its example and the reason together. The screen is right. The test should ask for that, not for less.
+
+**Not run by me:** the full suite and the emulator, which the lane is running, and the screens of 14 in a browser.
 
 ## Tool-sample 9, seventh cut (`6af33460aad5…`, on #932, tree `f1ba986b7cc7`) and 4b, sixth cut (`ed812357b79c…`): TAKE, once the full run is clean
 
