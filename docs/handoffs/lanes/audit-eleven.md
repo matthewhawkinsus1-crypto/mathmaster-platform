@@ -10,12 +10,13 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| SUBMIT-STAYS-READY, polish walk row 499: the screen side (polish fixes lane) | `b04d7e50c85a3b981a314350eeda4f6747c52253f2a486afd7ec322ce874ea8b` | `5e709c6d28ac` | `f7d08c201d6d` (matches) | Screen side: **TAKE when a full suite on this tree is clean**; the lane has not run one yet and nor have I. No switch: it changes today's view for every student, so it waits for the owner's yes. First load: 0 bytes of content (as built: student Home +12, teacher Home +7, sign-in -7, all from hash names). The engine side is audit ten's (twenty-fourth round) |
 | ROW-405, an exit ticket with its timing off stays open: the screen side (screens lane) | `c26a28e85a7391bc7a9d966d788bb83dee31fdfcd59bc6db77a8101795fe4b0f` | main `c9734b4b6bbe` | `7c23ac12197a` (matches) | Screen side: **TAKE**. No switch: it changes what every school gets once the functions are deployed, so it waits for the owner's yes. First load, exact gzip bytes: student Home +16 (702,519 to 702,535; +11 with hash names normalised), teacher Home +19, sign-in -2. Full suite is the lane's own run as the lane reports it: 22,221 tests, 22,219 pass, 0 fail, 2 skipped; I ran none. The server side is audit four's (twenty-third round) |
 | Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE**, switch off, when it lands with patch 6: the one test owed (twenty-second round) is made in patch 6 and checked there. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
 | SV-4-5, the test owed on SV-4-4: an open assignment is never mounted again (screens lane) | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | the landing set's end, `86cdc22228d8` | `b65914de8d58` (matches) | **TAKE**. One test file, no product line. No full suite run with it by anyone |
 | LC-SHARED-DEVICE-CI-FIX, the keyboard driver reads the new storage name (Live Challenge lane) | `a159f87339745aa3df7c702b651ca7cc54d18a3cca3425e5a5aaa3b115278b4a` | pull request 936's head `a2a7c7f78f94` | `4873b50e687f` (matches) | **TAKE**. One test file, no app line. No full suite run on it by anyone |
 | SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE**, switch off. The one test owed is made, in SV-4-5 (row above). Full suite on this exact tree, the places lane's own run as the lane reports it: 22,386 tests, 22,384 pass, 0 fail, 2 skipped, and its browser driver 480 of 480; I ran no full suite on it. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
-| LC-19 step 3 follow-up: No clock, the class-memory test, the calm bar (Live Challenge lane) | `6b06592a1a4e551799d65c813fbb736e06363a5b427de3ed3d561e5689f20a16` | the step 2 follow-up (`a2fb415cde72`) on main `3c11bfcef` | `21346b641f71` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (nineteenth round), which may follow. It closes both changes I asked of step 3. Full suite on this exact tree, the lane's own run as the lane reports it: 22,164 tests, 22,162 pass, 0 fail, 2 skipped; mine is queued on this tree, which holds all six Live Challenge patches. Three new sentences the owner has not seen |
+| LC-19 step 3 follow-up: No clock, the class-memory test, the calm bar (Live Challenge lane) | `6b06592a1a4e551799d65c813fbb736e06363a5b427de3ed3d561e5689f20a16` | the step 2 follow-up (`a2fb415cde72`) on main `3c11bfcef` | `21346b641f71` (matches) | **TAKE WITH CHANGES**, switch off: one test owed (nineteenth round), which may follow. It closes both changes I asked of step 3. Full suite on this exact tree, the lane's own run as the lane reports it: 22,164 tests, 22,162 pass, 0 fail, 2 skipped; mine is queued on this tree, which holds all six Live Challenge patches. Three new sentences the owner has not seen. My own full suite on the top of the Live Challenge stack (tree `21346b641f71`, which holds steps 1 to 3, LC-23 and both follow-ups), `npm run -s test:platform`, ended 23 December: 22,164 tests, 22,161 pass, 1 fail, 2 skipped; the one failure is `testsAffected`, which fails in this shallow clone on plain main too |
 | LC-PACE-RACE-BANNER, the red bar in a Pace Race (Live Challenge lane) | `b3c771e83b685b7f5d47ab85179dd4d147c8a1c2ee2eb192032dd58b5c29c86f` | main `2e9ff54b9927` | `ef8bf3c00af5` (matches) | **TAKE**, and the same for the second cut, `41f5ae800a2d67a2df8ee5c06c7fb067be4335e79613164ccaa5d09f83443bb7`, tree `2e55898a5472` on main `c9734b4b6bbe` with pull request 936 merged (`8656b217544f`): it must land after 936, and no full suite has ended on that cut yet. No switch: a fix students will see. **The fault is reproduced on main here**, in a test and in a browser. Full suite on this exact tree, the lane's own run as the lane reports it: 22,167 tests, 22,165 pass, 0 fail, 2 skipped; I ran none. First load: no code added (identical with hash names set aside); as built, gzip bytes sign-in +4, student +53, teacher +63, all from changed file names |
 | 05-A question frame and Tools sheet | `6148989e975355ee32b4b2a3d8198d36cc83b85e4a095d60bb5bf1a2cbcbd3d2` | main `53cb8403c` | `e055086f6b57` (matches the lane's) | **TAKE WITH CHANGES** (four, below) |
 | 05-C the Up place | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | 05-A | `d57eb847afab` (matches) | **TAKE WITH CHANGES** (one test), with 05-A |
@@ -42,15 +43,15 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | FL-1, bytes off today's student Home (screens lane), the cut to land | `bdbbf151f5e1e4d3ad1517fa8e496ee1508bbb5791db4936bc28e37ab50d9659` (gated cut `5f453c2b27b5` on main `44403d0d1`, tree `b1b65a6a534b`, matches) | main `e9327740c` | `a22517f78a15` (matches) | **TAKE**, final. Full suite on this exact tree, audit four's run (not mine), `npm run -s test:platform`: 22,161 tests, 22,159 pass, 0 fail, 2 skipped. No switch. First load, gzip bytes: **student 6,961 fewer**, teacher 6,908 fewer, sign-in 44 fewer (seventeenth round) |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's **Both changes are closed by the step 3 follow-up (nineteenth round).** |
-| LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes The lane's own full run on the top of the stack (`21346b641f71`, which holds this patch) is clean: 22,162 of 22,164 pass, 0 fail. |
+| LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE**. My own full suite on the top of the Live Challenge stack (tree `21346b641f71`, which holds steps 1 to 3, LC-23 and both follow-ups), `npm run -s test:platform`, ended 23 December: 22,164 tests, 22,161 pass, 1 fail, 2 skipped; the one failure is `testsAffected`, which fails in this shallow clone on plain main too. Switch off: 0 bytes The lane's own full run on the top of the stack (`21346b641f71`, which holds this patch) is clean: 22,162 of 22,164 pass, 0 fail. |
 | LC-19 step 2 follow-up, the live race order (Live Challenge lane) | `b914c3bf6f3d01e335c1d93b9f358b78efef36cc3a06a16dd4196dafe5357904` | LC-23 | `a2fb415cde72` (matches) | **TAKE** when that suite ends; it closes my first change on step 2. Switch off: 0 bytes The lane's own full run on the top of the stack (`21346b641f71`, which holds this patch) is clean: 22,162 of 22,164 pass, 0 fail. |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE**; the check owed is made. Full suite here on `c737dd82c185` (the same tree less 15 lines of one browser driver): 22,283 tests, 22,280 pass, 1 fail (`testsAffected`, the shallow clone's), 2 skipped. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
 | final-repair-count, second cut (CI repair lane) | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` | main `3c11bfcef` | `13287d9736d1` (matches) | **TAKE**; +5 gzip bytes on sign-in, for the owner's yes by number |
-| LC-19 step 1, the careful clock, second cut | `ac7c837594e655a1de7a6f46ade40ba1cc79a3b14971ff874ef9b777068e2372` | main `3c11bfcef` | `f1a40d190159` (matches) | **TAKE**, switch off; both changes owed are made. Full suite queued here |
-| LC-19 step 2, guessing does not pay | `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02` | step 1 | `7294df6ea23b` (matches) | **TAKE WITH CHANGES**, switch off: two changes before the switch may go on (fourth round). Full suite queued here |
+| LC-19 step 1, the careful clock, second cut | `ac7c837594e655a1de7a6f46ade40ba1cc79a3b14971ff874ef9b777068e2372` | main `3c11bfcef` | `f1a40d190159` (matches) | **TAKE**, switch off; both changes owed are made. My own full suite on the top of the Live Challenge stack (tree `21346b641f71`, which holds steps 1 to 3, LC-23 and both follow-ups), `npm run -s test:platform`, ended 23 December: 22,164 tests, 22,161 pass, 1 fail, 2 skipped; the one failure is `testsAffected`, which fails in this shallow clone on plain main too |
+| LC-19 step 2, guessing does not pay | `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02` | step 1 | `7294df6ea23b` (matches) | **TAKE WITH CHANGES**, switch off: two changes before the switch may go on (fourth round). My own full suite on the top of the Live Challenge stack (tree `21346b641f71`, which holds steps 1 to 3, LC-23 and both follow-ups), `npm run -s test:platform`, ended 23 December: 22,164 tests, 22,161 pass, 1 fail, 2 skipped; the one failure is `testsAffected`, which fails in this shallow clone on plain main too |
 | Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: **TAKE**, switch off. One-try routes: see third round (they bear on patch 5, not this one) |
 | LC-19 step 1, the careful clock | `5df6767481e006675767b5c7c8d8f5bb617773a0c9c92b05f866f2459877e753` | main `32a5b9bb4` | `253bf8adaeb2` (matches) | **TAKE WITH CHANGES** (two, below), switch off |
 
@@ -1441,6 +1442,50 @@ deploy.
 **Not checked:** the server side (audit four's): that every teacher close, early opening and reopening turns timing
 on, which the patch relies on; the rules; the emulator; a real server. Whether a Submit after the bell is accepted by
 the real server. Grades already made final this way. I ran no full suite on this tree.
+
+## Twenty-fourth round, 23 December: SUBMIT-STAYS-READY, polish walk row 499 (the screen side)
+
+`b04d7e50c85a` on `5e709c6d28ac` gives tree `f7d08c201d6d`, as the lane says. One product file, `src/QuestionEngine.jsx`
+(+23 -1): a question dealt again from the same numbers no longer resets the engine. With it, a browser check, its page,
+a CI step that runs the check, and the line in `pass3BrowserDriversInCi.test.mjs` that holds the step in place. No
+switch. The engine's reasoning is audit ten's; mine is what a student sees.
+
+| Check | Result |
+| --- | --- |
+| Ledger against the base | exit 0 |
+| Lint | exit 0 |
+| `pass3BrowserDriversInCi.test.mjs` | 34 of 34 |
+| The lane's browser check, patched | exit 0, 38 checks |
+| The same check with the base's engine file | exit 1, 6 fail |
+| First-load budget | within baseline |
+
+**Exact first-load bytes (gzip), base to patched:** sign-in 136,839 to 136,832; student Home 702,508 to 702,520;
+teacher Home 816,672 to 816,679. With hash names normalised all three are unchanged: the engine is not in the first
+load. **0 bytes of content.**
+
+**Driven in Chromium, today's view, 1366x768 by keyboard and 390 wide**, a student on a question with their own
+numbers, a full answer typed:
+
+| | Just typed | Four seconds later | Enter in the box |
+| --- | --- | --- | --- |
+| Base | Submit on, Undo on | **Submit gray, Undo gone**, nothing said | No try used |
+| Patched | Submit on, Undo on | Submit on, Undo on | One try used, "2 of 3 tries left" |
+
+Focus stays in the answer box throughout, on both. No page errors.
+
+**Faults planted: 3, of which 2 red.**
+
+1. A newer version of the same question never taken: 4 checks red.
+2. Sameness judged on nothing: 4 checks red.
+3. The reset when the question, the student or the adaptation changes, removed: **green.** On the screen I could not
+   make it show a wrong question, because a changed question still compares unequal on the next line. Whether that
+   first line is needed at all is the engine's question, so it is for audit ten. I ask no change.
+
+**Verdict, screen side: TAKE when a full suite on this tree is clean.** The lane has not run one and says so. It needs
+the owner's yes: no switch, and every student in today's view gets it.
+
+**Not checked:** the new student view (this harness on this base did not draw it); the lane's "shared walks"; other
+question types with their own numbers; the engine side. I ran no full suite on this tree.
 
 ## Polish notes
 
