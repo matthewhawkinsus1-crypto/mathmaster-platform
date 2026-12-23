@@ -1,0 +1,210 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 8ccb23064..81a1c21a2 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -11,9 +11,11 @@
+ {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
+ {"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
+ {"key":"9b250b2b1dfe8704","at":"+419,183","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the turn-in itself: the grade, the row and the misconception records Submit writes; one that still waits is looked at again, so time given later counts (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"a2eb1fc44c22781f","at":"+548","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"abbd4c47675d0f75","at":"+1681","box":"c","what":"reads the row in the same transaction, only for a replacement question, so the stamp can refuse another district's"},
+ {"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"db62b4a5e83c742e","at":"+1677","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
++{"key":"e07e628bd7a355eb","at":"+551","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
+ {"key":"e33268791bbd68be","at":"+1578,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"ebaf142451294434","at":"+641","box":"c","what":"the same class schedule, read by the line above for both halves of the job (tests/platform/sharedSettingsStep3.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+index 0bd7fa591..81ac3678b 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+@@ -1,7 +1,11 @@
+ [
++{"key":"2c76575addcb8235","at":"+248","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"37ba933398df8846","at":"+297,4","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
+ {"key":"8460e486db9d076f","at":"+473,4","box":"c","what":"Submit calls the same code from its new place (tests/platform/sectionRecovery.test.mjs, tests/integration/sectionRecoveryPlatformFailure.test.mjs)"},
+ {"key":"baee6f9ec54cd3c8","at":"+237,82","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the Submit code, moved, so the turn-in is graded by it; with nothing finished saved it changes nothing (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"c956ab3bd4be3ac7","at":"+460,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a Recovery started from now on carries savedAnswersTurnIn; none stored before does (tests/integration/sectionRecoveryTurnIn.test.mjs, the byte-for-byte test)"},
+-{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"}
++{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"},
++{"key":"deca116a2e3ead9f","at":"+244,3","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"e55c5c73fd34c039","at":"+292,3","box":"a","what":"Q196, part of cut 1's rule; nothing on screen changes. A turned-in Recovery records which unanswered questions had their tries used up; no score and no sentence changes (tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/recovery-tries-used-up.md b/docs/plans/switch-ledger/notes/recovery-tries-used-up.md
+new file mode 100644
+index 000000000..9f3cf540d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-tries-used-up.md
+@@ -0,0 +1,10 @@
++# A turned-in Recovery says which questions ran out of tries (cut 1C)
++
++**Landing rule (the lanes lead, 2026-12-23): this must be on main before the release that first carries cut 1, so that no Recovery is ever turned in without this fact.**
++
++- Cut 1 turns a Recovery's saved answers in when its time ends. A step question whose last try was spent has no saved answer, only a mark that it is closed. The server read that mark and dropped it, so the question was stored exactly like one never opened.
++- The stored result of such a question now also carries `triesUsedUp: true`. It still scores 0. No score changes, and nothing on any screen changes.
++- Why it matters: a later cut opens a turned-in Recovery again when a teacher gives more time, for its blanks only. Without this fact a finished question would get a second set of tries.
++- The mark comes from the student's own browser. It is only ever put on a question with no answer, so it can never raise a score.
++- **Files:** `functions/gradingFunctions.js` (`turnInOneSectionRecovery`, two lines) and `functions/shared/sectionRecoveryActions.mjs` (`submitRecoveryAnswers`). **Server functions:** `finalizeStudentResponseCheckpoints`; `advanceSectionRecovery` shares the code, and its result does not change.
++- Tests: `tests/platform/sectionRecoveryTriesUsedUp.test.mjs`, and one in `tests/integration/sectionRecoveryTurnIn.test.mjs`.
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 154ab4609..7b296167d 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -549,10 +549,10 @@ async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, n
+     // The date moved since the answers were read: read them again for the new one.
+     if (!saved || saved.closesAtMs !== closesAtMs) return { outcome: "due", closesAtMs };
+ 
+-    const { responses } = drafts.savedRecoveryResponses({
++    const { responses, closed: usedUpItemIds } = drafts.savedRecoveryResponses({
+       document: saved.document, section, opportunity: context.record.plan?.opportunity || 1, items: context.record.plan?.items || [],
+     });
+-    const outcome = service.submitRecoveryAnswers({ context, responses, turnedIn: { closedAt: closesAtMs }, at: closesAtMs });
++    const outcome = service.submitRecoveryAnswers({ context, responses, usedUpItemIds, turnedIn: { closedAt: closesAtMs }, at: closesAtMs });
+     if (!outcome) return lookAgainLater(NOTHING_SAVED, "no-finished-answer-saved", { emptyAtClose: new Date(closesAtMs) });
+     // Beside the grade and never part of it: the misconception records Submit
+     // writes, under the same keys. Read first, as every read of a transaction is.
+diff --git a/functions/shared/sectionRecoveryActions.mjs b/functions/shared/sectionRecoveryActions.mjs
+index 570a697fc..5c9078903 100644
+--- a/functions/shared/sectionRecoveryActions.mjs
++++ b/functions/shared/sectionRecoveryActions.mjs
+@@ -241,9 +241,11 @@ const reportedUnavailableItems = (payload, planItemIds) => {
+  * caller has already decided that the Recovery may be settled now.
+  *
+  * `turnedIn` ({ closedAt }) marks the second case; it then returns null, and
+- * changes nothing, when no finished answer was saved.
++ * changes nothing, when no finished answer was saved. `usedUpItemIds`: the
++ * questions whose tries were used up. They score 0 as a blank does, and the
++ * record says which they were.
+  */
+-export const submitRecoveryAnswers = ({ context, responses = {}, unavailableItems = null, turnedIn = null, at = Date.now() } = {}) => {
++export const submitRecoveryAnswers = ({ context, responses = {}, unavailableItems = null, usedUpItemIds = [], turnedIn = null, at = Date.now() } = {}) => {
+   const { section, policy } = context;
+   const active = activeRecoveryPlanItems(context.record);
+   const reported = reportedUnavailableItems({ unavailableItems }, new Set(active.map((item) => item.itemId)));
+@@ -287,9 +289,15 @@ export const submitRecoveryAnswers = ({ context, responses = {}, unavailableItem
+     turnedIn,
+     at,
+   });
++  const usedUp = turnedIn
++    ? results.filter((entry) => entry.status === RECOVERY_ITEM_STATUS.UNANSWERED && usedUpItemIds.includes(entry.itemId))
++    : [];
+   const excludedCount = applied.record.evidence?.excludedItemIds?.length || 0;
+   return {
+-    record: applied.record,
++    record: usedUp.length ? {
++      ...applied.record,
++      results: { ...applied.record.results, ...Object.fromEntries(usedUp.map(({ itemId }) => [itemId, { ...applied.record.results[itemId], triesUsedUp: true }])) },
++    } : applied.record,
+     changed: true,
+     // A hold changes no grade: nothing was scored, the original stands.
+     gradeChanged: !applied.held,
+diff --git a/tests/integration/sectionRecoveryTurnIn.test.mjs b/tests/integration/sectionRecoveryTurnIn.test.mjs
+index 5194f05da..3185eb180 100644
+--- a/tests/integration/sectionRecoveryTurnIn.test.mjs
++++ b/tests/integration/sectionRecoveryTurnIn.test.mjs
+@@ -43,7 +43,7 @@ const HELD_ID = `${P}held`;
+ const dateKey = (ms) => new Date(ms).toISOString().slice(0, 10);
+ const iso = (ms) => new Date(ms).toISOString();
+ 
+-const names = ['oneSaved', 'missing', 'nothing', 'extended', 'lateSave', 'changedLate', 'oldWay', 'submitted', 'lowScore', 'usedUp', 'signError'];
++const names = ['oneSaved', 'missing', 'nothing', 'extended', 'lateSave', 'changedLate', 'oldWay', 'submitted', 'lowScore', 'usedUp', 'signError', 'oneUsedUp'];
+ const S = Object.fromEntries(names.map((name) => [name, `${P}${name}`]));
+ const HELD = `${P}heldStudent`;
+ // Each of these has a lesson of its own, so its dates move without the others'.
+@@ -197,6 +197,9 @@ before(async () => {
+   const reversed = zeros.fields.map((field) => String(-Number(field.value))).reverse();
+   await save(S.signError, ID, started.signError, started.signError.plan.items[1], { response: { ...zeros, fields: zeros.fields.map((field, index) => ({ ...field, value: reversed[index] })) } });
+   await save(S.usedUp, ID, started.usedUp, first('usedUp'), { closed: true });
++  // The step question's tries used up, the second right, the third never opened.
++  await save(S.oneUsedUp, ID, started.oneUsedUp, first('oneUsedUp'), { closed: true });
++  await save(S.oneUsedUp, ID, started.oneUsedUp, started.oneUsedUp.plan.items[1], { response: await correctResponse(ID, started.oneUsedUp.plan.items[1]) });
+   // Started before this shipped: no mark on the record. The row is left there to
+   // prove that the mark, not the row, is what decides.
+   const { savedAnswersTurnIn: _mark, ...unmarked } = started.oldWay;
+@@ -272,6 +275,14 @@ test('a wrong saved answer leaves the misconception record Submit would, and onl
+   assert.equal(new Date(evidence[0].occurredAt?.toMillis?.() ?? evidence[0].occurredAt).getTime(), closesAtMs);
+ });
+ 
++test('a question whose tries were used up is told apart from one never answered; both score 0', async () => {
++  const record = await recordOf(S.oneUsedUp);
++  const [usedUp, , blank] = record.plan.items.map((item) => record.results[item.itemId]);
++  assert.equal(record.rawScore, 30);
++  assert.deepEqual([usedUp.status, usedUp.credit, usedUp.triesUsedUp], ['unanswered', 0, true]);
++  assert.deepEqual([blank.status, blank.credit, Object.hasOwn(blank, 'triesUsedUp')], ['unanswered', 0, false]);
++});
++
+ test('nothing saved, nothing saved in time, or only tries used up: nothing is written', async () => {
+   for (const name of ['nothing', 'lateSave', 'usedUp']) {
+     assert.deepEqual(await recordOf(S[name]), started[name], name);
+diff --git a/tests/platform/sectionRecoveryTriesUsedUp.test.mjs b/tests/platform/sectionRecoveryTriesUsedUp.test.mjs
+new file mode 100644
+index 000000000..0ada38328
+--- /dev/null
++++ b/tests/platform/sectionRecoveryTriesUsedUp.test.mjs
+@@ -0,0 +1,65 @@
++// A QUESTION WHOSE TRIES WERE USED UP IS NOT A BLANK (cut 1C).
++//
++// Time ends and the server turns the saved answers in. A step question whose
++// last try was spent has no saved answer, only the mark that it is closed. It
++// scores 0, as a blank does, and the record says which of the two it was: a
++// Recovery that opens again when a teacher gives more time asks only for real
++// blanks. The server around it runs in tests/integration/sectionRecoveryTurnIn.test.mjs.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RECOVERY_ACTION, buildSectionRecoveryContext } from '../../functions/shared/sectionRecoveryService.mjs';
++import { runSectionRecoveryAction, submitRecoveryAnswers } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
++import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
++import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++
++const CLOSE = Date.parse('2026-10-01T23:00:00Z');
++const BEFORE = CLOSE - 3_600_000;
++const zeros = (questionId, questionWeight) => ({ questionId, type: 'multiAnswer', prompt: 'Find the zeros.', questionWeight, questionFamily: { id: 'functions.identifyZeros' } });
++const lesson = {
++  id: 'asg-used-up', schemaVersion: 5, title: 'Tries used up (synthetic)', assignedClassIds: ['class-A'],
++  dueAt: '2026-09-01T20:00:00Z', lateDueAt: new Date(CLOSE).toISOString(), dol: { instructionDate: '2026-09-01' },
++  sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions: [zeros('d1', 4), zeros('d2', 3), zeros('d3', 3)] }],
++};
++lesson.generationSeats = { byClassId: { 'class-A': planSeatAdditions({ assignment: lesson, classId: 'class-A', studentIds: ['student-07'] }) } };
++const questions = getStoredAssignmentQuestions(lesson);
++const missed = { status: 'expired', attemptCount: 1, totalAttempts: 1, variantIndex: 0 };
++const context = (record, nowValue) => buildSectionRecoveryContext({
++  assignment: lesson, section: 'dol', questions, tracker: { 0: missed, 1: missed, 2: missed },
++  sectionEntries: questions.map((question, storageIndex) => ({ storageIndex, question })),
++  sectionOriginal: { score: 0, attempted: 3, total: 3 }, record, studentId: 'student-07', classId: 'class-A', classPeriod: '1', supportEvents: [], nowValue,
++});
++const { record: started } = runSectionRecoveryAction({ context: context({ section: 'dol', status: 'unlocked' }, BEFORE), action: RECOVERY_ACTION.START, at: BEFORE });
++const [r1, r2, r3] = started.plan.items;
++const { instance } = reproduceFamilyQuestionFromPin({ question: questions[r1.storageIndex], assignmentId: lesson.id, storageIndex: r1.storageIndex, pin: r1.pin });
++const right = { kind: 'fields', type: 'multiAnswer', value: '', fields: ['smallerZero', 'largerZero'].map((id, index) => ({ id, value: String([instance.values.low, instance.values.high][index]), isComplete: true })) };
++const turnIn = (extra) => submitRecoveryAnswers({ context: context(started, CLOSE + 30_000), responses: { [r1.itemId]: right }, turnedIn: { closedAt: CLOSE }, at: CLOSE, ...extra });
++
++test('turned in as time ended: the record says whose tries were used up, and which was never answered', () => {
++  const { record } = turnIn({ usedUpItemIds: [r2.itemId] });
++  assert.equal(record.results[r2.itemId].triesUsedUp, true);
++  assert.equal(Object.hasOwn(record.results[r3.itemId], 'triesUsedUp'), false, 'a real blank');
++  assert.equal(Object.hasOwn(record.results[r1.itemId], 'triesUsedUp'), false);
++});
++
++test('it changes no score and nothing else on the record', () => {
++  const without = turnIn({}).record;
++  const { record } = turnIn({ usedUpItemIds: [r2.itemId] });
++  assert.equal(record.rawScore, 40);
++  const { triesUsedUp, ...result } = record.results[r2.itemId];
++  assert.equal(triesUsedUp, true);
++  assert.deepEqual({ ...record, results: { ...record.results, [r2.itemId]: result } }, without);
++});
++
++test('the student\'s browser writes the mark, so it can only ever sit on a question with no answer', () => {
++  const { record } = turnIn({ usedUpItemIds: [r1.itemId, 'not-in-this-recovery'] });
++  assert.equal(Object.hasOwn(record.results[r1.itemId], 'triesUsedUp'), false, 'an answer was marked: it is what it is');
++  assert.equal(record.rawScore, 40);
++  assert.deepEqual(Object.keys(record.results).sort(), [r1.itemId, r2.itemId, r3.itemId].sort());
++});
++
++test('only tries used up, and no answer: still nothing is written', () => {
++  assert.equal(turnIn({ responses: {}, usedUpItemIds: [r2.itemId] }), null);
++});

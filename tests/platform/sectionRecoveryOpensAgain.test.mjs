@@ -1,7 +1,7 @@
 // A TURNED-IN RECOVERY OPENS AGAIN WHEN A TEACHER GIVES MORE TIME (the owner, 2026-12-23, question 2.3).
 //
-// WRITTEN AHEAD OF THE CODE, AND RED ON PURPOSE: it needs cut 1
-// (sectionRecoveryTurnIn.mjs) and the second grading cut
+// WRITTEN AHEAD OF THE CODE, AND RED ON PURPOSE: it needs cuts 1 and 1C
+// (sectionRecoveryTurnIn.mjs, `triesUsedUp`) and the second grading cut
 // (docs/plans/2026-12-23-recovery-opens-again-design.md). Not offered for merge.
 //
 // The rule only. A made-up lesson, class and student; no Firestore.
@@ -14,9 +14,10 @@ import { RECOVERY_ACTION, buildSectionRecoveryContext, nextRecoveryPracticeItem 
 import { runSectionRecoveryAction, submitRecoveryAnswers } from '../../functions/shared/sectionRecoveryActions.mjs';
 import { awaitsRecoveryTurnIn, decideRecoveryTurnIn } from '../../functions/shared/sectionRecoveryTurnIn.mjs';
 import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
-import { studentAssignmentView } from '../../functions/shared/studentAssignmentOverrides.mjs';
+import { LATE_PASS_FINISHED_CHANGE, OVERRIDE_CHANGE, planStudentOverrideChange, studentAssignmentView } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { completedSectionRecoveries } from '../../functions/shared/sectionRecoveryProjection.mjs';
 import { buildSectionRecoveryGradeState } from '../../functions/shared/sectionRecoveryGrade.mjs';
+import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
 import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
 
@@ -33,24 +34,25 @@ const zeros = (questionId, questionWeight, constraints) => ({ questionId, type: 
 // The only question on its skill: when it cannot be graded, today's rule holds the whole Recovery.
 const intercepts = (questionId, questionWeight, constraints) => ({ questionId, type: 'multiAnswer', prompt: 'Find both intercepts.', questionWeight, questionFamily: { id: 'functions.identifyIntercepts', ...(constraints ? { constraints } : {}) } });
 /** `retuned` changes Q3's question and `retunedQ2` Q2's, so neither replays from its pin; `d3Weight` and `cap` are a teacher's later edits. */
-const lesson = (closesAtMs, { retuned, retunedQ2, d3Weight = 3, cap } = {}) => {
+const lesson = (closesAtMs, { noDates = false, noLateDate = false, dueAt = '2026-09-01T20:00:00Z', retuned, retunedQ2, d3Weight = 3, cap } = {}) => {
   const assignment = {
     id: 'asg-opens-again', schemaVersion: 5, title: 'Opens again (synthetic)', assignedClassIds: [CLASS],
-    dueAt: '2026-09-01T20:00:00Z', lateDueAt: closesAtMs === null ? null : iso(closesAtMs), ...(cap === undefined ? {} : { recoveryPolicy: { dol: { maxRecordedScore: cap } } }), dol: { instructionDate: '2026-09-01' },
+    ...(noDates ? {} : { dueAt, ...(noLateDate ? {} : { lateDueAt: iso(closesAtMs) }) }), ...(cap === undefined ? {} : { recoveryPolicy: { dol: { maxRecordedScore: cap } } }), dol: { instructionDate: '2026-09-01' },
     sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions: [zeros('d1', 4), zeros('d2', 3, retunedQ2), intercepts('d3', d3Weight, retuned)] }],
   };
   assignment.generationSeats = { byClassId: { [CLASS]: planSeatAdditions({ assignment, classId: CLASS, studentIds: ['student-01', STUDENT] }) } };
   return assignment;
 };
 const missed = { status: 'expired', attemptCount: 1, totalAttempts: 1, variantIndex: 0 };
-const context = ({ closesAtMs = NEW_CLOSE, now = DURING, record, privateOverride, original = 0, ...edits } = {}) => {
-  const assignment = lesson(closesAtMs, edits);
+const context = ({ closesAtMs = NEW_CLOSE, now = DURING, record, privateOverride, studentProfile = null, asThePageReadsIt = false, original = 0, ...edits } = {}) => {
+  // The page has no private record: only this student's view of the lesson.
+  const assignment = asThePageReadsIt ? studentAssignmentView(lesson(closesAtMs, edits), { studentId: STUDENT, privateOverride }) : lesson(closesAtMs, edits);
   const questions = getStoredAssignmentQuestions(assignment);
   return buildSectionRecoveryContext({
     assignment, section: 'dol', questions, tracker: { 0: missed, 1: missed, 2: missed },
     sectionEntries: questions.map((question, storageIndex) => ({ storageIndex, question })),
     sectionOriginal: { score: original, attempted: 3, total: 3 },
-    record, studentId: STUDENT, classId: CLASS, classPeriod: '1', schedule: null, supportEvents: [], privateOverride,
+    record, studentId: STUDENT, classId: CLASS, classPeriod: '1', schedule: null, supportEvents: [], privateOverride: asThePageReadsIt ? undefined : privateOverride, studentProfile,
     sectionModeFor: () => 'personalized', nowValue: now,
   });
 };
@@ -226,8 +228,13 @@ test('G5: a class date moved inside a Late Pass opens it, until the class date a
   assert.deepEqual(decideRecoveryTurnIn({ context: context({ record: turnedIn, closesAtMs: moved, privateOverride, now: moved + HOUR }) }), { action: 'turn-in', closesAtMs: moved });
 });
 
-test('the final date removed: not opened (the owner to confirm)', () => {
-  assert.equal(stateOf({ record: turnedIn, closesAtMs: null }), RECOVERY_STATE.COMPLETED);
+test('every date removed: not opened; only the late date removed leaves the due date as the end', () => {
+  assert.equal(context({ record: turnedIn, noDates: true }).opportunity.recoveryEndsAtMs, null, 'the fixture: no final date at all');
+  assert.equal(stateOf({ record: turnedIn, noDates: true }), RECOVERY_STATE.COMPLETED);
+  assert.deepEqual(decideRecoveryTurnIn({ context: context({ record: turnedIn, noDates: true }) }), { action: 'retire', status: 'recovery-turned-in', reason: 'already-completed' });
+  const late = context({ record: turnedIn, noLateDate: true });
+  assert.equal(late.opportunity.recoveryEndsAtMs, Date.parse('2026-09-01T20:00:00Z'));
+  assert.equal(late.eligibility.state, RECOVERY_STATE.COMPLETED);
 });
 
 test('a student briefly out of the class: the Recovery still waits for its new close, so its row is not given up on', () => {
@@ -249,9 +256,85 @@ test('a row woken for a Recovery that does not open can be woken again by a late
   assert.equal(decision.status, 'recovery-turned-in', 'not "not waiting", which nothing wakes');
 });
 
-test('G6: the page can tell a Late Pass from a teacher\'s time, as the server can', () => {
-  const pass = iso(CLOSE + 86_400_000);
-  const privateOverride = { studentId: STUDENT, assignmentId: 'asg-opens-again', lateDueAt: pass, latePass: { lateDueAt: pass, cutoffBefore: iso(CLOSE) } };
-  const seen = studentAssignmentView(lesson(CLOSE), { studentId: STUDENT, privateOverride }).studentOverrides[STUDENT];
-  assert.deepEqual(seen.latePass, { lateDueAt: pass, cutoffBefore: iso(CLOSE) });
+/* ------------------------------------------------ audit one's second read (G6 to G8) */
+
+const HOUR = 3_600_000;
+const SECOND_CLOSE = CLOSE + 6 * HOUR;
+/** A student's private record while a pass runs: `ownBeforePass` is the student's own date before any pass. */
+const passed = ({ ends = CLOSE + 24 * HOUR, before = CLOSE, own = null } = {}) => ({
+  studentId: STUDENT, assignmentId: 'asg-opens-again', lateDueAt: iso(ends), latePass: { lateDueAt: iso(ends), cutoffBefore: iso(before) }, ownBeforePass: own === null ? null : iso(own),
+});
+
+test('G6: the page reads it as the server does: a Late Pass alone, and a class date moved inside one', () => {
+  const page = (extra) => context({ record: turnedIn, privateOverride: passed(), asThePageReadsIt: true, now: CLOSE + HOUR, ...extra }).eligibility;
+  assert.equal(page({ closesAtMs: CLOSE }).state, RECOVERY_STATE.COMPLETED);
+  assert.equal(page({ closesAtMs: SECOND_CLOSE }).state, RECOVERY_STATE.IN_PROGRESS);
+  assert.equal(page({ closesAtMs: SECOND_CLOSE }).endsAtMs, SECOND_CLOSE, 'not the end of the pass');
+  assert.equal(page({ closesAtMs: SECOND_CLOSE, now: SECOND_CLOSE + HOUR }).state, RECOVERY_STATE.COMPLETED);
+});
+
+test('G7: a question whose tries were used up is not a blank: not asked, and not a reason to open', () => {
+  const usedUp = (...items) => ({ ...turnedIn, results: { ...turnedIn.results, ...Object.fromEntries(items.map(({ itemId }) => [itemId, { ...turnedIn.results[itemId], triesUsedUp: true }])) } });
+  assert.equal(stateOf({ record: usedUp(r3) }), RECOVERY_STATE.IN_PROGRESS, 'Q2 is still a blank');
+  const { record } = submit(usedUp(r3), { [r2.itemId]: answer(r2), [r3.itemId]: answer(r3) });
+  assert.equal(record.rawScore, 70);
+  assert.deepEqual(record.results[r3.itemId], usedUp(r3).results[r3.itemId]);
+  assert.equal(stateOf({ record: usedUp(r2, r3) }), RECOVERY_STATE.COMPLETED, 'nothing left to answer');
+});
+
+test('G8: two passes on one lesson are still no teacher\'s time', () => {
+  const second = passed({ ends: CLOSE + 54 * HOUR, before: CLOSE + 30 * HOUR });
+  assert.equal(stateOf({ record: turnedIn, closesAtMs: CLOSE, privateOverride: second, now: CLOSE + 40 * HOUR }), RECOVERY_STATE.COMPLETED);
+  assert.equal(stateOf({ record: turnedIn, closesAtMs: CLOSE, privateOverride: second, now: CLOSE + HOUR }), RECOVERY_STATE.COMPLETED);
+});
+
+test('G8: a student\'s own extra time from a teacher still counts under a pass, until its own end', () => {
+  const privateOverride = passed({ ends: CLOSE + 24 * HOUR, before: SECOND_CLOSE, own: SECOND_CLOSE });
+  const own = (now) => context({ record: turnedIn, closesAtMs: CLOSE, privateOverride, now }).eligibility;
+  assert.equal(own(CLOSE + HOUR).state, RECOVERY_STATE.IN_PROGRESS);
+  assert.equal(own(CLOSE + HOUR).endsAtMs, SECOND_CLOSE);
+  assert.equal(own(SECOND_CLOSE + HOUR).state, RECOVERY_STATE.COMPLETED);
+});
+
+test('G8: a pass from before this cut names no date of the student\'s own, so none is counted', () => {
+  const { ownBeforePass: _none, ...older } = passed({ before: SECOND_CLOSE });
+  assert.equal(stateOf({ record: turnedIn, closesAtMs: CLOSE, privateOverride: older, now: CLOSE + HOUR }), RECOVERY_STATE.COMPLETED);
+  assert.equal(stateOf({ record: turnedIn, closesAtMs: SECOND_CLOSE, privateOverride: older, now: CLOSE + HOUR }), RECOVERY_STATE.IN_PROGRESS, 'the class\'s date still is');
+});
+
+test('G8: what the pass writes: the own date is kept through a second pass and an early finish, and a teacher\'s change drops it', () => {
+  const change = (existingPrivate, kind, lateDueAt) => planStudentOverrideChange({
+    assignmentId: 'asg-opens-again', assignment: lesson(CLOSE), studentId: STUDENT, existingPrivate, nowMs: DURING, storageMode: 'private', authorization: {},
+    change: { kind, lateDueAt: iso(lateDueAt), cutoffBefore: iso(CLOSE), grantedAtMs: DURING, dateKey: '2026-10-02' },
+  }).record;
+  const own = change(null, OVERRIDE_CHANGE.ATTENDANCE_EXTENSION, SECOND_CLOSE);
+  assert.equal(Object.hasOwn(own, 'ownBeforePass'), false, 'no pass, no mark');
+  const first = change(own, OVERRIDE_CHANGE.LATE_PASS, CLOSE + 24 * HOUR);
+  assert.equal(first.ownBeforePass, iso(SECOND_CLOSE));
+  assert.equal(change(first, OVERRIDE_CHANGE.LATE_PASS, CLOSE + 54 * HOUR).ownBeforePass, iso(SECOND_CLOSE));
+  assert.equal(change(first, LATE_PASS_FINISHED_CHANGE, CLOSE + 8 * HOUR).ownBeforePass, iso(SECOND_CLOSE));
+  assert.equal(Object.hasOwn(change(first, OVERRIDE_CHANGE.ATTENDANCE_EXTENSION, NEW_CLOSE), 'ownBeforePass'), false);
+  assert.equal(change(null, OVERRIDE_CHANGE.LATE_PASS, CLOSE + 24 * HOUR).ownBeforePass, null, 'a pass, and no date of the student\'s own');
+});
+
+test('the turn-in stores the date the teacher gave; a record without it falls back to its close', () => {
+  assert.equal(turnedIn.turnedInAtClose.givenUntil, iso(CLOSE));
+  const older = { ...turnedIn, turnedInAtClose: { closedAt: iso(CLOSE) } };
+  assert.equal(stateOf({ record: older }), RECOVERY_STATE.IN_PROGRESS);
+  assert.equal(stateOf({ record: older, closesAtMs: CLOSE }), RECOVERY_STATE.COMPLETED);
+});
+
+test('a support plan: corrected alone it does not open one; on top of a teacher\'s time its days count (the owner to confirm)', () => {
+  const plan = (value) => buildSupportProjection({
+    revisions: [{ id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-01', effectiveEnd: null, inclusionStatus: false, modifications: [],
+      accommodations: [{ id: 'extra-time', params: { dueDateExtension: { mode: 'hours', value } }, appliesTo: [] }] }],
+    todayKey: '2026-09-30',
+  });
+  // Due and final together, so the plan's hours move this student's final date.
+  const dates = (closesAtMs) => ({ closesAtMs, dueAt: iso(closesAtMs) });
+  assert.equal(context({ ...dates(CLOSE), studentProfile: plan(24) }).opportunity.recoveryEndsAtMs, CLOSE + 24 * HOUR, 'the fixture');
+  assert.equal(stateOf({ record: turnedIn, ...dates(CLOSE), studentProfile: plan(24), now: CLOSE + HOUR }), RECOVERY_STATE.COMPLETED);
+  const given = context({ record: turnedIn, ...dates(SECOND_CLOSE), studentProfile: plan(24), now: SECOND_CLOSE + HOUR }).eligibility;
+  assert.equal(given.state, RECOVERY_STATE.IN_PROGRESS);
+  assert.equal(given.endsAtMs, SECOND_CLOSE + 24 * HOUR);
 });
