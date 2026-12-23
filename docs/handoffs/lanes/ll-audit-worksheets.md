@@ -4,7 +4,16 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: the cuts at `bc6807b5e`, and `main` moved to `474dd9eef5ed`, 23 December (read this first)
+## Newest: patch 17, and `main` at `0d0883f236ff`, 23 December (read this first)
+
+**17-FRACTIONS-APART (`eafd8b15`, on 16): TAKE,** the owner's to decide, with its join 1 to 17. One line: 4 pixels of air above and below an answer line that holds a fraction, from 2.
+
+- Tree `c0dae8374116`, as the README says. All 171 sheets laid out: stacked fractions right under each other stand at least 8 pixels apart, from 4. Pages: key 738 to 742, teacher 1279 to 1287, student 1085 as before. No box at or over the foot's line. The lane counts more such places than I do because I count only fractions that overlap from left to right.
+- On `0d0883f236ff`: `audit:theme-colors`, the ledger against the patch before, `switchLedger.test.mjs`, and the whole stack's ledger with its join, all exit 0.
+- **P still needs its new cut.** On `0d0883f236ff`, with P's import added by hand, every other file applies strictly: after 16 `b5b81b2901ab`.
+- On `474dd9eef5ed`, P by hand: worksheet tests 270 of 270 after 9, 293 of 293 after 16, 295 of 295 after 4D, 302 of 302 after 4C. The full platform suite after 4C is running there.
+
+## The cuts at `bc6807b5e`, earlier the same day
 
 **P-PRINT-CODE-APART.R4: NOT YET.** It does not apply on `474dd9eef5ed`: the pull request that moved `main` reordered imports in `vite.config.js` beside P's own. Two neighbouring lines meet, not the code. It needs a new cut, and the integrator's yes to that cut.
 
