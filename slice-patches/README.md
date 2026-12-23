@@ -199,16 +199,28 @@ The check audit three asked for. It draws the Modeling Lab as a teacher's previe
 
 ### `STUDENT-PAGES-FILL-THE-WINDOW` (polish walk row 33, student half)
 
-**Not for audit yet: here so the lane that fixes the squeezed secure Test can try its patch against it.** The first-load count, more browser checks and the full suite are still to come.
+**For audit. Waits for the owner's yes.** A student's pages are as wide as the window, with no blank strip down either side. What is on them keeps its own reading width.
 
-A student's pages are as wide as the window, with no blank strip down either side. It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH` and adds one name to that patch's own rule, so the two halves cannot differ. It does not touch how a secure Test makes room for its tools.
+It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH` and adds one name to that patch's own rule, so the two halves cannot differ. **Land that one first.**
 
 | | |
 | --- | --- |
-| Base | main `870b3d781` with `POLISH-33-PAGE-WIDTH` (`claude/lane-teacher-view-standard` at `40ad1f491`, sha256 `7611b7ad67c4`), tree `8dd00e704f43426523e222ebed97ee832a61eafc` |
-| sha256 | `17ef8ebfccd15d02c482959c34577d6cf11ba8dbfee0762c5055e61fb6ccaa83` |
-| Tree | `f20a68c8a13e7180489ca3429fb8eb25c1a659df` |
-| Browser case `pageFillsWindow`, 1366 by 768, 633 high, and 1920 by 1080 | 4 pass; on main 4 fail |
+| Base | main `2e9ff54b9927` with `POLISH-33-PAGE-WIDTH` (sha256 `7611b7ad67c492333fc3037000c9a9ee1cbd106a2691101dac05022fd47409a5`), tree `7548b7816997d0f5da4b2c604c05ddc024eda62e` |
+| sha256 | `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030` |
+| Tree | `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b` |
+| Full platform suite, alone, on its own tree | 22,166 run: 22,164 pass, 0 fail, 2 skipped |
+| Browser case `pageFillsWindow`, 1366 by 768, 1366 by 633 and 1920 by 1080 | 4 pass; on main 4 fail |
+| Nine more `assignmentChromeJourneys` cases, with that one | 67 pass |
+| `staarModeJourneys`; `accessibilityTeacherLandmarks` | 279 pass; 150 pass |
+| Live Challenge lobby and round, Recovery card and question, same three sizes, measured beside main | The strips go; the page's own content keeps its place and width; nothing scrolls sideways |
+| First load by content, both halves against main | Sign-in -48 bytes, student Home -633, teacher Home -639 (compressed) |
+| First load by content, this half over the teacher half | **+19, +1, +1** (compressed). Alone it adds a little; the two together take away |
+| `npm run check:first-load`; switch ledger; lint | Within baseline; exit 0; exit 0 |
+| Server functions, rules, stored values | None change |
+
+**A secure Test:** it cures the squeeze at 1400 px and wider, after a question with a wide tool. At 1366 there is no squeeze. The cause is in the Test's own layout and belongs to `claude/lane-secure-test-squeeze`.
+
+![Before, a strip down each side; after, none](pictures/student-pages-fill-the-window.jpg)
 
 ## Raised by the audit, not fixed in these patches
 

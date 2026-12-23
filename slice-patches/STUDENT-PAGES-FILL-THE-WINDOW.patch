@@ -1,34 +1,36 @@
-From 170fd3f6356dc585f60095f427629b30a5b8a3d9 Mon Sep 17 00:00:00 2001
+From fad906fced581c3c8557cb64fdbbf80061a8e347 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:26:13 +0000
+Date: Wed, 23 Dec 2026 06:33:06 +0000
 Subject: [PATCH 1/2] A student's pages fill the window
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/student-pages-fill-the-window.md    | 15 +++++++
+ .../notes/student-pages-fill-the-window.md    | 17 ++++++++
  src/App.css                                   |  8 ----
  src/index.css                                 |  7 ++--
  .../assignmentChromeJourneys.mjs              | 42 +++++++++++++++++++
  tests/platform/pageFillsWindow.test.mjs       | 15 +++----
  tests/platform/toolShellWideProfile.test.mjs  | 11 +++--
- 6 files changed, 75 insertions(+), 23 deletions(-)
+ 6 files changed, 77 insertions(+), 23 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
 
 diff --git a/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md b/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
 new file mode 100644
-index 000000000..ea77142af
+index 000000000..67909d2a1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# A student's pages fill the window (lane: polish fixes, question screen; polish walk row 33, student half)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge. It goes on top of the teacher half (`polish-row-33-page-width.md`) and adds one name to that rule, so the two halves cannot differ.
 +
 +**What was wrong:** a student's pages sat in a 1126px column with a blank strip down each side.
 +
-+**What changes, in windows wider than 1126px:** the background and the top bars reach the window's edges. A question is 36px wider at 1366, up to its own limit of 1120px. In a secure Test with a tool open beside it, the question is wider too; how the Test makes room for its tools is not changed here, and is another lane's. My Math Path's header row reaches the window's edges.
++**What changes, in windows wider than 1126px:** the background and the top bars reach the window's edges. A question is 36px wider at 1366, up to its own limit of 1120px. In a secure Test it cures the squeeze at 1400 px and wider, after a question with a wide tool; at 1366 there is no squeeze. The cause is in the Test's own layout and is another lane's (`claude/lane-secure-test-squeeze`). My Math Path's header row reaches the window's edges.
 +
 +**The page of a wide tool.** On windows of 1400px and more, a question with a wide tool had a page of 1560px of its own. That rule is gone: the page is now as wide as the window, so the old limit would have made it narrower than the page before it. The tool's own limit, 1480px, stays.
++
++**Live Challenge and Recovery** were opened too: the lobby, a round, the Recovery card and a Recovery question, at 1366 by 768, 1366 by 633 and 1920 by 1080. The strips go, what is on the page stays where it was and as wide as it was, and nothing scrolls sideways.
 +
 +**What does not:** windows of 1126px or less, phones, reading widths, marking.
 +
@@ -199,9 +201,9 @@ index 45f8456d9..094ebb667 100644
 2.43.0
 
 
-From d7a6f5e0972e0a29c779ac0842cce55b49b93214 Mon Sep 17 00:00:00 2001
+From 632e23ac06251a632d9dbf88ca1f6bdd546c15f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:26:14 +0000
+Date: Wed, 23 Dec 2026 06:33:07 +0000
 Subject: [PATCH 2/2] Ledger: A student's pages fill the window, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -211,22 +213,22 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  2 files changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
-index 65760c4a9..23c4bbbf3 100644
+index 65760c4a9..1c2da159d 100644
 --- a/docs/plans/switch-ledger/src/App.css.json
 +++ b/docs/plans/switch-ledger/src/App.css.json
 @@ -1,4 +1,5 @@
  [
  {"key":"13f2ae7a1e1033ef","at":"+0,0","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"},
-+{"key":"bd21485d277e8267","at":"+2521,0","box":"a","what":"A student's pages fill the window, as the teacher's do (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
++{"key":"bd21485d277e8267","at":"+2521,0","box":"a","what":"A student's pages fill the window (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
  {"key":"c1dcf950521a5116","at":"+2524,2","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"}
  ]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
-index e18c82a8d..997832683 100644
+index e18c82a8d..de34347b8 100644
 --- a/docs/plans/switch-ledger/src/index.css.json
 +++ b/docs/plans/switch-ledger/src/index.css.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"21e375e294d12e19","at":"+81,3","box":"a","what":"A student's pages fill the window, as the teacher's do (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
++{"key":"21e375e294d12e19","at":"+81,3","box":"a","what":"A student's pages fill the window (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
  {"key":"6aafad3c0408da9e","at":"+45,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
  {"key":"bac2e65d552b8586","at":"+81,8","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
  {"key":"eb7c4dd302ea3237","at":"+13,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"}

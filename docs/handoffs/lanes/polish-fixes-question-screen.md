@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-23, 06:35 UTC):** `COMBINED-NINETEEN` is delivered for audit: the seven, the Powers panel's z², and eleven more (row 13, the jump after Submit, rows 285, 295, 148, 326, 88, 356, 85, 346 and 229). Every visible change waits for the owner's yes. Next: row 33's student half, then row 350, a held draft on PLANES-FIT. Row 336 is dropped. Claims 7 and 9 are held.
+- **State (2026-12-23, 06:35 UTC):** `COMBINED-NINETEEN` is delivered for audit: the seven, the Powers panel's z², and eleven more (row 13, the jump after Submit, rows 285, 295, 148, 326, 88, 356, 85, 346 and 229). Every visible change waits for the owner's yes. Row 33's student half is delivered for audit. Next: the twelve checked on main `2e9ff54b9`, a design note on text at 200% with claim 7, the step solver's lost keyboard place, and row 350, a held draft on PLANES-FIT. Row 336 is dropped. Claims 7 and 9 are held.
 - **Row 346, found by its own check at 04:25 UTC and mended:** on six kinds of tool the side list's button read "Check graph" or "Check this model" on a press that uses a try, and the first cut hid the tool's own button, the only one that said "Submit" and the cost. Both now say the same. Its earlier hash is void.
 - **Main has moved to `e9327740c`.** The cuts on `761c10b81` apply to it as they are.
 - **Main walked:** `3c11bfcef`.
@@ -45,7 +45,7 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | 2026-12-22 | Row 13, the first two cuts | | Replaced by the row above. Audit three had said TAKE to the first |
 | 2026-12-23 | `MODELING-LAB-TEACHER-LINE-CHECK`, a test only, on COMBINED-SEVEN | `slice-patches/README.md` | **Audit three: TAKE** |
 | 2026-12-23 | `COMPLEX-PLANE-POWERS-NOTATION`, on COMBINED-SEVEN, to land after it | `slice-patches/README.md` | For audit. Full suite: 22,107 pass, 0 fail, 2 skipped. Waits for the owner's yes |
-| 2026-12-23 | Row 33, student half: `STUDENT-PAGES-FILL-THE-WINDOW`, on the teacher view lane's `POLISH-33-PAGE-WIDTH` | `slice-patches/README.md` | sha256 `17ef8ebfccd1`, tree `f20a68c8a13e`. **Not for audit yet:** first load and the full suite still to come |
+| 2026-12-23, 07:25 UTC | Row 33, student half: `STUDENT-PAGES-FILL-THE-WINDOW`, on the teacher view lane's `POLISH-33-PAGE-WIDTH` over main `2e9ff54b9` | `slice-patches/README.md` | For audit. sha256 `a25556cb0cf81fe933fea587f80ab564f2acd47cad8f5959d85d90151b584030`, tree `27bd9d4e1ebb457a5f6e7b44ba7608e3e563905b`. Full suite 22,164 pass, 0 fail, 2 skipped. First load, both halves against main: -48, -633, -639 bytes; this half alone +19, +1, +1 |
 
 ## The parts walked second
 
