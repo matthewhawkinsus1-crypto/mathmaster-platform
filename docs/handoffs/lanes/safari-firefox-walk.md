@@ -2,6 +2,15 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 19:19 UTC: `main` is `7ce89961f5ce`; what its build changes
+
+Built against `716113f5d045`, name and time held still, 784 files each; one main built twice differs in nothing.
+
+- **34 built files differ, and three of them in what they do:** `StepByStepAlgebraCore`, `MultiRelationAlgebraCore`, and `QuestionEngine` (which holds the linear-intercepts screen). The other 31 differ only in the short names the build gives to what files import from each other. I checked that by taking those names out and comparing the rest.
+- **First load by content:** sign-in 0; student Home +8 bytes, teacher Home +8. None of the three files is in it, so the 8 bytes are those short names.
+- **My two patches apply**, same sha256: trees `423ef1e70da3`, and with the notice `6a763b28542f`. They touch none of #951's files. The ledger and their own 15 tests pass; nothing else was run on them there.
+- **My run of `main` alone stays on `716113f5d045`:** 9 of 85 jobs finished, all passed.
+
 ## 2026-12-23, 18:22 UTC: `main` alone, in CI's fonts, now in two parts
 
 On `dc8f618d28a3` 36 of the 85 browser jobs finished, all passed. By the lead's rule the rest run on `716113f5d045`, which changed the marking of step algebra.
