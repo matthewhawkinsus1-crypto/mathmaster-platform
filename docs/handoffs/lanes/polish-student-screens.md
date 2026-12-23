@@ -2,6 +2,46 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
+## Batch 2, 23 December: ten patches, each HELD for the owner's yes
+
+Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-2/`. Each stands alone on that main.
+
+| Patch | sha256 | Tree after | Bytes on each Home |
+| --- | --- | --- | --- |
+| ROW-368-PATH-SAYS-NOT-CORRECT | `2087411386d3e77570fa544b304d1f96a95ce6d018c8b0a8e6bc38cf07fb1061` | `84358801cea7` | 0 |
+| ROW-180-WAITING-BUTTONS | `02b3becdcab530cb8a8945811968eaee772cc7d2d685c25091b6c83837783125` | `4117dfa9b9ad` | 0 |
+| ROW-109-LIVE-NOT-CORRECT | `f2e191f93847b2e551b34924b72c9c494e3743c7c9e928033b2b8bac9e074613` | `020298e3e3b2` | 0 |
+| ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | `10cb477370ea` | 0 |
+| ROW-266-TEST-NOT-TAKEN | `60fafa5a8c58e432591e1cf47ed2f97cb34cae54b36e4811bd3f9770eecd2b40` | `ada56b87bb5a` | +18 |
+| SHARES-ADD-TO-100 | `009faa3aeb9ab0b14b2118c8ede8778337d94b6a2e3a7e31b463acb21725c64a` | `b597a5ab370e` | +9 |
+| ROW-210-ROUND-NOT-DRAWN | `306dc5aab06c8207651b611142c9be7775d3904d278712f68b7675fe16849ec2` | `5631a8d79710` | 0 |
+| TIED-MEDAL | `ce8e84edb26c28c8b27f7f1074990d98daa0080d87150e05f0ea2af342b95b23` | `4783ad112800` | 0 |
+| FOCUS-ON-ONE-BOX | `f89449ad5af4d4f0f029ff377e8c006c97760513c9c649253e63c53508ada5ee` | `8f2f731aee3e` | 0 |
+| ROW-212-PRACTICE-SPELLING | `38f7ae2a20b18bfdb1886b66691a62f534c26e3efa55502a413079b7ceea15fa` | `fa5417159db7` | +1 |
+
+Batch 2 is +28 bytes by content on each Home and 0 on sign-in: Test not taken +18, shares +9, spelling +1. With batch 1 the sixteen are 53 bytes fewer. **The +28 is over the rule if batch 2 lands without batch 1.**
+
+| Patch | What a student sees change | Browser check | Pictures |
+| --- | --- | --- | --- |
+| ROW-368-PATH-SAYS-NOT-CORRECT | My Math Path, a wrong answer: "Not correct · 2 tries left" comes first. Part right: "Partly right · 1 try left" (rows 368 and 287) | `showTheStep.mjs` | laptop: [before](polish-student-screens/batch-2/368-laptop-before.jpg), [after](polish-student-screens/batch-2/368-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/368-phone-before.jpg), [after](polish-student-screens/batch-2/368-phone-after.jpg) |
+| ROW-180-WAITING-BUTTONS | "Check my answer" and "Lock In Answer" can be read while they wait. Contrast 1.37 before; 4.70 light, 4.76 dark after (rows 180 and 82) | `showTheStep.mjs`, `liveChallengeChoiceKeyboard.mjs` | laptop: [before](polish-student-screens/batch-2/180-laptop-before.jpg), [after](polish-student-screens/batch-2/180-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/180-phone-before.jpg), [after](polish-student-screens/batch-2/180-phone-after.jpg) |
+| ROW-109-LIVE-NOT-CORRECT | Live Challenge: "0% credit" becomes "Not correct" | `liveChallengeChoiceKeyboard.mjs` | laptop: [before](polish-student-screens/batch-2/109-laptop-before.jpg), [after](polish-student-screens/batch-2/109-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/109-phone-before.jpg), [after](polish-student-screens/batch-2/109-phone-after.jpg) |
+| ROW-235-PATH-COULD-NOT | My Math Path, the server fails: "…Try again in a moment. If it keeps happening, tell your teacher this number: path-4821." Nothing about an administrator | `pathSessionEnd.mjs`, green on the cut; its scene cannot load on main, so red is shown by the unit test | words in its note |
+| ROW-266-TEST-NOT-TAKEN | Grades, a Test not taken: "Not counted yet — nothing has been recorded for this assignment." | no permanent one; seen in the demo school | laptop: [before](polish-student-screens/batch-2/266-laptop-before.jpg), [after](polish-student-screens/batch-2/266-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/266-phone-before.jpg), [after](polish-student-screens/batch-2/266-phone-after.jpg) |
+| SHARES-ADD-TO-100 | Grades: the section shares add to 100 (9, 9, 73 and 9, not 74) | none; unit test | numbers only |
+| ROW-210-ROUND-NOT-DRAWN | Live Challenge, a round it cannot draw: "This question can’t be answered here. Tell your teacher, and be ready for the next round." | none: not reached on a screen; source test | words in its note |
+| TIED-MEDAL | Live Challenge: "T-1st" on one line inside its medal | no permanent one; the medal alone was measured, 2 lines on main and 1 after | laptop: [before](polish-student-screens/batch-2/medal-laptop-before.jpg), [after](polish-student-screens/batch-2/medal-laptop-after.jpg) |
+| FOCUS-ON-ONE-BOX | A question with one box no longer says "Focus on: Expression for y." | `submitAndFinishJourneys.mjs` | laptop: [before](polish-student-screens/batch-2/focus-laptop-before.jpg), [after](polish-student-screens/batch-2/focus-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/focus-phone-before.jpg), [after](polish-student-screens/batch-2/focus-phone-after.jpg) |
+| ROW-212-PRACTICE-SPELLING | "practice", not "practise"; "colors", not "colours" | `myMathPathProgress`, `pathTopicBrowser`, `pathSessionEnd`, `afterLastMiss`; red on main seen for the first | words in its note |
+
+**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `3b8f57b296b8` on this main. They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
+
+**Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run, on the newest main with both mended, is running as this is written. Batches 1 and 2 are not READY until its result is here.**
+
+**Not run:** the rules suite, build:firebase, the other browser workflows. **No server function changes.** Row 109 shares no line with the Live Challenge lane's `LC-SHARED-DEVICE` as that patch stood at 04:05 UTC; the two were not tried together.
+
+**Two pairs, tried together in both orders** (asked by the lanes lead): row 24 with NO-EMPTY-FORMULA-BOX, and row 23 with NO-STAMP-OVER-ANSWER. Product code merges, their nearby tests pass (57 and 58), ledger 0. Records to re-cut: `LiteralGrader.jsx.json` and `QuestionEngine.jsx.json`.
+
 ## Ready for audit, 23 December: INTERVAL-KEEPS-BOTH-ENDS, HELD for the owner's yes
 
 A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, base main `e9327740ce0d`, sha256 `42d5776bb0750c4d1e775e1ccb8b0d794fae217f0e78ee3b7bc3184da89a3228`, tree after `01ea5eedf103f21079608359af04fec643775d72`. (`679fe284…7f67`, pushed at `0685f30e8`, was the first cut: withdrawn). Found by the worksheet audit.
@@ -20,6 +60,8 @@ Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [b
 **What ran.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; two mutations turn it red. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. Six neighbouring test files: 71 of 71. A wider run of 1,050 nearby tests was made on the first cut, where three tests that hold the text of one line failed; the final cut puts the call outside that line's other steps, so those tests pass unchanged. Lint 0, ledger 0. First load by content: 0, 0 and 0. No server function.
 
 **Not run:** the full platform suite on this patch (it goes into batch 2's run), the rules suite, build:firebase.
+
+**On the newest main `2e9ff54b9927`:** batch 1's five patches and the interval patch apply as they are. Trees there: ROW-24-YOUR-ANSWER `521fee2c9912`, ROW-23-ONE-CONTINUE `00e1582bf4e9`, ROW-168-ASSIGNMENTS-OPENS-ON-WORK `3731af7c3e84`, ROW-55-DUE-TODAY-ONCE `bb97ba3cee8b`, ROW-246-RADICAL-FACTORS `c3d5801f7092`, INTERVAL-KEEPS-BOTH-ENDS `9e42b717bc78`.
 
 ## Batch 1, 04:58 UTC on 2026-12-23: five patches, ready for audit, each HELD for the owner's yes
 
@@ -56,9 +98,7 @@ Both files, and `submitAndFinish.test.mjs`, then passed: 31 of 31. Batch 2's ful
 
 **Said plainly:** row 246's other half, the task written as code on a phone, did not reproduce on this main. The Matrix Lab half is left alone: two wide matrices still go one under the other on a phone, and that reads correctly. Row 24's empty pale square is NO-EMPTY-FORMULA-BOX, another lane's; both patches change `LiteralGrader.jsx`, on neighbouring lines. Row 23 and NO-STAMP-OVER-ANSWER both change `QuestionEngine.jsx`. I have not tried either pair together.
 
-## Drafted, not delivered
-
-Rows 368 and 287, 180 and 82, 109, 235, 212, 266, 210, gather P38 (tied medal), gather (shares add to 100), gather ("Focus on: w."). None has had its browser check yet.
+## Notes on the claims
 
 **Changed since the claims.** Row 388 is held by the lanes lead's ruling. Item 11's second half (two names for the exit ticket) is dropped: the first mention is spelled out on purpose, and tests hold it. Row 176 is not cut: the sentence was written on purpose, so it is a question for the owner: should a class not linked to TEAMS show no TEAMS box at all?
 
@@ -97,3 +137,4 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 | Any equation question on a laptop | "y =" stands far to the left of its answer box, with a wide gap between | yes | student, visitor | `src/LiteralGrader.jsx:52` | demo school |
 | Any question that is not the section's last, after it closes | A big blue "Next Question" card, and "Next question →" in the bar just under it | yes | student | `src/QuestionEngine.jsx:3825`; read in the code | none |
 | My Math Path, a skill's name | "Recognising linear data": British spelling | no | student | `functions/shared/pathSkillLabels.mjs:90` | none; read in the code |
+| My Math Path, an answer the server marks wrong, with several boxes | It does not say which box was wrong: the server does not send that to this screen (row 287, what is left) | no | student | `functions/mathPathFunctions.js`, the reply to an answer | none; read in the code |

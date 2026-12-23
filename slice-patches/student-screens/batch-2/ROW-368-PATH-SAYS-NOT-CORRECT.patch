@@ -1,0 +1,133 @@
+From cdcaf1937e132fc218fe374b514124575648266b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:51:04 +0000
+Subject: [PATCH] My Math Path says when an answer is not correct
+
+Polish walk rows 368 and 287. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-path-says-not-correct.md  | 17 +++++++++++++
+ .../student/PathSessionPlayer.jsx.json        |  4 ++++
+ src/components/student/PathSessionPlayer.jsx  |  6 +++++
+ tests/browser/showTheStep.mjs                 | 12 ++++++++++
+ .../pathClosedQuestionEngine.test.mjs         | 24 +++++++++++++++++++
+ 5 files changed, 63 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
+new file mode 100644
+index 000000000..c253d4212
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-says-not-correct.md
+@@ -0,0 +1,17 @@
++# My Math Path says when an answer is not correct (lane: polish student screens, walk rows 368 and 287)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, the box under a typed or chosen answer after a miss.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| A wrong answer | The bar gives a number of students, not a percent. | **Not correct · 2 tries left** The bar gives a number of students, not a percent. |
++| Some boxes right | the same single line | **Partly right · 1 try left** and the line |
++| The last try | That is the last attempt for this question. … | **Not correct** That is the last attempt for this question. … |
++
++**What does not change:** the explanation itself, a correct answer, the marking, the tries, and questions answered in a tool (they already say it).
++
++**Still open from row 287:** it does not say which box was wrong. The server does not send that to this screen.
++
++Held by `tests/platform/pathClosedQuestionEngine.test.mjs` and `tests/browser/showTheStep.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..640e74850
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"038cdf2710fe0823","at":"+774","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"},
++{"key":"f381f5c27f18691d","at":"+667,5","box":"a","what":"NEEDS THE OWNER'S YES: a miss is said in words with the tries left (notes/student-screens-path-says-not-correct.md)"}
++]
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a..cb569f9a4 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -664,6 +664,11 @@ export const PathSessionPlayer = ({
+     );
+   };
+ 
++  // A miss is said first, in words. The bank's own message for an answer explains it ("The bar gives a number of
++  // students, not a percent.") and need not say it was wrong, and the count of tries is up in the header.
++  const missWords = !lastGradingResult || lastGradingResult.isCorrect
++    ? ''
++    : `${Number(lastGradingResult.score) > 0 ? 'Partly right' : 'Not correct'}${!finalized && attemptsLeft > 0 ? ` · ${attemptsLeft} ${attemptsLeft === 1 ? 'try' : 'tries'} left` : ''}`;
+   const feedbackTone = lastGradingResult?.isCorrect
+     ? { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }
+     : finalized
+@@ -766,6 +771,7 @@ export const PathSessionPlayer = ({
+             aria-live="polite"
+             style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
+           >
++            {missWords && <strong data-path-miss="" style={{ display: 'block' }}>{missWords}</strong>}
+             <MathText>
+               {lastFeedback?.message
+                 || (lastGradingResult?.isCorrect
+diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
+index a3eebe1ec..48160460e 100644
+--- a/tests/browser/showTheStep.mjs
++++ b/tests/browser/showTheStep.mjs
+@@ -513,6 +513,18 @@ for (const device of [DESKTOP, PHONE]) {
+   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
+   const where = 'desktop path, See every part at once';
+   check(await pathBoxes(page) === 2 && /^This step is optional for you\./.test(await status(page)), `${where}: every box is open from the start`, await status(page));
++  // Polish walk, rows 368 and 287: a miss is said first, in words, with the tries left, where the student is looking.
++  for (const [index, value] of ['5', '3'].entries()) {
++    await page.locator('[data-show-the-step-path] math-field:not([data-show-the-step] *)').nth(index).click();
++    await page.keyboard.type(value);
++  }
++  await pathCheck(page).click();
++  const missed = page.locator('[data-path-miss]');
++  await missed.waitFor({ timeout: 5000 }).catch(() => {});
++  check(await missed.count() === 1 && await missed.innerText() === 'Not correct · 2 tries left', `${where}: a miss says "Not correct" and the tries left`, await missed.count() ? await missed.innerText() : 'nothing says so');
++  const missBox = await missed.count() ? await missed.boundingBox() : null;
++  check(Boolean(missBox) && missBox.y >= 0 && missBox.y + missBox.height <= page.viewportSize().height, `${where}: and it is on the screen`, JSON.stringify(missBox));
++  await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, 'desktop-path-miss.png') });
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/pathClosedQuestionEngine.test.mjs b/tests/platform/pathClosedQuestionEngine.test.mjs
+index 5d18f59e7..737fdff93 100644
+--- a/tests/platform/pathClosedQuestionEngine.test.mjs
++++ b/tests/platform/pathClosedQuestionEngine.test.mjs
+@@ -194,3 +194,27 @@ test('a teacher simulator\'s forced outcome: the next question, beside the last
+   assert.equal(submitButton(html)?.name, 'Submit — uses 1 of 3 tries');
+   assert.doesNotMatch(html, /data-work-read-only="true"/);
+ });
++
++// Polish walk, rows 368 and 287: a miss on a typed or chosen answer says it was a miss, whatever the bank's message says.
++test('a miss is said in words, with the tries left, before the explanation', () => {
++  const answered = ({ grading, attemptsUsed, message, holding = false }) => {
++    const html = render(React.createElement(PathSessionPlayer, {
++      session: SESSION,
++      questionInstance: { questionInstanceId: 'path-miss-1', prompt: 'What percent chose tea?', responseFields: [{ id: 'answer', label: 'Percent', inputProfile: 'number' }], attemptsAllowed: 3, attemptsUsed, activityRole: 'practice' },
++      lastGradingResult: grading,
++      lastFeedback: { message },
++      isSubmitting: false,
++      studentProfile: {},
++      onSubmitAnswer: async () => null,
++      onContinue: holding ? () => {} : null,
++    })).replace(/<!-- -->/g, '');
++    return html.match(/<strong data-path-miss=""[^>]*>([^<]*)<\/strong>(.*?)<\/div>/)?.slice(1).map((part) => part.replace(/<[^>]+>/g, '')) ?? null;
++  };
++  const message = 'The bar gives a number of students, not a percent.';
++  const miss = (attemptNumber, score = 0) => ({ isCorrect: false, score, attemptNumber, attemptsRemaining: 3 - attemptNumber, questionFinalized: attemptNumber === 3 });
++  assert.deepEqual(answered({ grading: miss(1), attemptsUsed: 1, message }), ['Not correct · 2 tries left', message]);
++  assert.deepEqual(answered({ grading: miss(2), attemptsUsed: 2, message }), ['Not correct · 1 try left', message]);
++  assert.deepEqual(answered({ grading: miss(1, 0.5), attemptsUsed: 1, message }), ['Partly right · 2 tries left', message]);
++  assert.deepEqual(answered({ grading: miss(3), attemptsUsed: 3, message, holding: true }), ['Not correct', message], 'closed: no tries to count');
++  assert.equal(answered({ grading: { isCorrect: true, score: 1, attemptNumber: 1, questionFinalized: true }, attemptsUsed: 1, message: 'Correct.', holding: true }), null);
++});
+-- 
+2.43.0
+

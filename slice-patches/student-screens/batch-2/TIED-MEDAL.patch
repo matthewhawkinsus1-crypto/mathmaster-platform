@@ -1,0 +1,76 @@
+From 5b963c6dd439699af5a62acc25c3a2f431dd9e12 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:40:44 +0000
+Subject: [PATCH] Live Challenge: a tied medal holds its words
+
+First seen by the accessibility lane, P38. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-tied-medal.md             | 13 +++++++++++++
+ .../components/liveChallenge/grandPrixTheme.js.json |  3 +++
+ src/components/liveChallenge/grandPrixTheme.js      |  2 +-
+ tests/platform/liveChallengeStudentScreen.test.mjs  |  7 +++++++
+ 4 files changed, 24 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-tied-medal.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-tied-medal.md b/docs/plans/switch-ledger/notes/student-screens-tied-medal.md
+new file mode 100644
+index 000000000..6cf649e1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-tied-medal.md
+@@ -0,0 +1,13 @@
++# Live Challenge: a tied medal holds its words (lane: polish student screens; first seen by the accessibility lane, P38)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's round results in Live Challenge, when they tie for first, second or third.
++
++| Today | Proposed |
++| --- | --- |
++| "T-1st" breaks over two lines and spills out of its round medal | "T-1st" on one line, in a medal as wide as its words |
++
++No words change. **What does not change:** a medal that is not tied, the place, the points and the standings.
++
++Held by `tests/platform/liveChallengeStudentScreen.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+new file mode 100644
+index 000000000..1cafd1909
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ebc314f6ecc0bfd8","at":"+341","box":"a","what":"NEEDS THE OWNER'S YES: a tied medal is as wide as its words (notes/student-screens-tied-medal.md)"}
++]
+diff --git a/src/components/liveChallenge/grandPrixTheme.js b/src/components/liveChallenge/grandPrixTheme.js
+index c402d77e1..8e63c0582 100644
+--- a/src/components/liveChallenge/grandPrixTheme.js
++++ b/src/components/liveChallenge/grandPrixTheme.js
+@@ -338,7 +338,7 @@ export const GRAND_PRIX_CSS = `
+   animation: mmGpPop 460ms cubic-bezier(.2,.9,.3,1.35) both;
+ }
+ .mm-gp-points::before { content: "★"; font-style: normal; }
+-.mm-gp-medal { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
++.mm-gp-medal { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.9em; height: 1.9em; padding: 0 .2em; border-radius: 999px; white-space: nowrap; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
+ .mm-gp-medal[data-place="1"] { background: radial-gradient(circle at 35% 30%, #fff6c2, #ffc21a 55%, #c98700); }
+ .mm-gp-medal[data-place="2"] { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3e8 55%, #8a96b3); }
+ .mm-gp-medal[data-place="3"] { background: radial-gradient(circle at 35% 30%, #ffe1c4, #e0975a 55%, #9c5a24); }
+diff --git a/tests/platform/liveChallengeStudentScreen.test.mjs b/tests/platform/liveChallengeStudentScreen.test.mjs
+index 7b5fbb894..bc5cb9a7b 100644
+--- a/tests/platform/liveChallengeStudentScreen.test.mjs
++++ b/tests/platform/liveChallengeStudentScreen.test.mjs
+@@ -197,3 +197,10 @@ test('the missed-round notice survives StrictMode\'s double mount', () => {
+   const effect = region(student, 'const mountedRef = useRef(true);', '}, []);', 'the mounted-ref effect');
+   assert.ok(effect.indexOf('mountedRef.current = true;') >= 0 && effect.indexOf('mountedRef.current = true;') < effect.indexOf('return () =>'));
+ });
++
++test('a tied medal is as wide as its words: "T-1st" stays on one line inside it', () => {
++  const medal = read('../../src/components/liveChallenge/grandPrixTheme.js').match(/\.mm-gp-medal \{([^}]*)\}/)[1];
++  assert.match(medal, /white-space: nowrap;/);
++  assert.match(medal, /min-width: 1\.9em;/);
++  assert.doesNotMatch(medal, /(?<![-\w])width:/, 'a fixed width is what the words spilled out of');
++});
+-- 
+2.43.0
+
