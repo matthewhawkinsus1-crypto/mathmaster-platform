@@ -1,5 +1,7 @@
 # Content fixes 4: solutions, hints and feedback that match the question
 
+**Do not land this file on its own.** One worked answer in it is wrong for most students (Absolute Value Transformations Bridge, practice question 8). `PR-3-WORDING-AND-EXPLANATIONS` (`be117d605e63`) holds these fixes with that one put right.
+
 **What reaches students:** nothing when this is merged. My Math Path questions change only when the owner says yes to two steps: `npm run deploy:path-admin`, then "Publish certified course Path release" in the admin screen. A teacher re-imports the corrected lesson, or uses "Apply Corrected Question"; a published assignment keeps its own copy until then. A question already issued keeps its own words and grading, and work already marked keeps its mark.
 
 - **Patch:** `slice-patches/CONTENT-FIXES-4-EXPLANATIONS.patch`, on top of `CONTENT-FIXES-3-WORDING.patch`.

@@ -52,17 +52,19 @@ Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Ea
 |---|---|---|---|---|
 | `PR-1-MARKING.patch` | 1-MARKING-COMBINED | `bb339bd68` | `34cc6e751` | `f0c1b85d7a17996eb1d6ca709763832f80b21a57cfcabf63e59f7f438f52eaed` |
 | `PR-2-COURSE.patch` | 2-COURSE | `d598306d5` | `2ccf4b2b8` | `09fce046389962c970b7786884e812b17613ee8532f80f796aa4fb941649ca25` |
-| `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `35ce08c67` | `f29bee80b` | `c35b4dc3fc754b4cc5b8174c0ec320ba070c748398137427c4fe1d71a3d9d14e` |
-| `PR-4-TAGS.patch` | 5-TAGS | `8d4be6ae1` | `8d98028d3` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |
-| `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `3d62f73c1` | `fed4b9bc8` | `1e36559679edbf9010ee0f095e4fb8200443a09bec0992a873f46fac019ba269` |
-| `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `2152082d1` | `5d3da26e4` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
-| `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `211cbb44e` | `261507b87` | `4a29cfae8c74da96337d1972cf5ba36c7fbd298d7eb1c1e7c659f5f5ee834780` |
-| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `9ef1935f1` | `47f25dfde` | `478eb597102b55c8548cbbcbebdbec69a8d3e421f50723e3962cd8258692b880` |
+| `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `01d6f1585` | `7ac22cd7b` | `be117d605e63a9669610d80561df2458890e10d441ed28bb692db95bab8b2c6e` |
+| `PR-4-TAGS.patch` | 5-TAGS | `984c224af` | `ffad2a4e7` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |
+| `PR-5-TEST-PREP.patch` | 2-EXAM and 3-TO-5-EXAM, which have to land together | `dc1ae6e18` | `6eb51ef66` | `1e36559679edbf9010ee0f095e4fb8200443a09bec0992a873f46fac019ba269` |
+| `PR-6-TOOLS.patch` | 6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER, 14-TOOL-TESTS and 15-MARKED-POINT, without the hint patches | `a5c2fbdee` | `b74ea6562` | `a7454dce8fd116f21a9babc0ffbc8bc6d13f1a525cf686811d3ced321b10e3a8` |
+| `PR-7-HINTS.patch` | 9-HINTS-ALGEBRA, 10-HINTS-ACT-TSIA2, 11-HINTS-SAT-1 to 5 and 16-HINT-WORDS | `043d3ba36` | `ae2d58812` | `bd22b915ae393497c8605934d8faa741a3af94d3ba9bc512aebc06000ece0de2` |
+| `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `175bf2ee4` | `3068b8144` | `478eb597102b55c8548cbbcbebdbec69a8d3e421f50723e3962cd8258692b880` |
 
-**Gates, PR-1 to PR-4.** One full run on the tree of PR-4, which holds all four: 22,348 tests, 22,346 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, and first load is within the baseline. The ledger exits 0 for each file on the one before it. The four also apply on `main` `44403d0d1` with #931.
+**PR-3 was cut again.** Its first cut, `c35b4dc3fc75`, must not land. In the Absolute Value Transformations Bridge lesson, practice question 8 gives each student their own numbers, but the worked answer was written for one set. It was wrong for 33 of 40 students. Audit two found it. PR-7 was cut again too, for line positions only; PR-4, 5, 6 and 8 are the same files. `CONTENT-FIXES-4-EXPLANATIONS` in the first list still has the fault: land PR-3, not that file.
 
-**Gates, PR-5.** One full run on its own tree: 22,440 tests, 22,438 pass, 0 fail, 2 skipped as on `main`. Lint and build exit 0, first load is within the baseline, and the ledger exits 0.
+**Gates.** The full runs below were on the trees before that change, which is one lesson and one new test file:
 
-**Gates, PR-6.** Lint and the ledger exit 0. Its first full run had 1 failure in 22,548 tests: the list of over-long texts still named one that is shorter now. That line is gone, and its second full run is going. Every file is the same as in the audited stack, apart from what the hint patches 9 to 13 and #931 change.
+- PR-1 to PR-4: 22,348 tests, 0 fail.
+- PR-5: 22,440 tests, 0 fail.
+- One full run on the new tree of PR-8, which holds all eight files, is going. Wait for it before you merge PR-3 or anything after it.
 
-**Gates, PR-7 and PR-8.** The ledger and the writing check exit 0 for each. One full run on the tree of PR-8 is queued. That tree is the audited stack through 16-HINT-WORDS plus #931; only ledger records differ.
+The ledger and the writing check exit 0 for each file.
