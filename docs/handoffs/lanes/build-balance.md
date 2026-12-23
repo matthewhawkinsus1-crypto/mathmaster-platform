@@ -6,7 +6,7 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 ## Where it stands (23 December 2026)
 
-The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `8b2b0af8a`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+The integrator's go-ahead by file has come. The four patches are re-cut on main `44403d0d1fe9` (tree after all four: `349d5164a`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
 
 Already run on this cut: the tool's own tests, 52 pass; 53 mutations, each turns a test red; the switch ledger, exit 0 for each patch.
 
@@ -132,6 +132,8 @@ The three conditions of A, and what holds each:
 **Lanes lead, 23 December 2026, 02:12 UTC, in full:** "Gate Rider closed your two and found two more; check yours for both: (3) a classwork question marked `isDOL: true`, which assignmentLifecycle.js treats as the Exit Ticket; (4) a classwork section titled Exit Ticket, DOL, Quiz or Test (after import the title is all that is left of a mistyped role). Its test at claude/lane-build-gate-rider @ 28098b9af. Also a correction for your README: "Repair from the library" DOES ask Pre-Flight (buildSafeLibraryContentRepair in src/platform/assignments/libraryAssignmentReuse.js throws on a no). If either case gets through, re-cut and restart as before."
 
 **Lanes lead, 23 December 2026, 02:21 UTC, in full:** "From Gate Rider (now on your case list, at ed75f6a2d), one fault in your file: in sectionWords, `SECTION_WORDS[role]` needs Object.hasOwn. For the role "constructor" it still refuses but tells the teacher "in function Object() { [native code] } section"; your test counts the refusal and does not read the words. Fix it, read the sentence in the test, and add Gate Rider's two extra cases (the title "DOL / Exit Ticket", the purpose "exam") and the sentence in your README that the two lists are the same. One re-cut for all of that; restart the suites; send hashes with the counts." Done; the suites are running.
+
+**Lanes lead, 23 December 2026, 02:56 UTC, in full:** "main moved again: 44403d0d1fe9 (#911 CHALLENGE-ROOM-GONE, #918 HONORS-BUILDER-OFF, which changes Pre-Flight). Make the re-cut you owe me (Object.hasOwn, the two extra cases, README) on 44403d0d1fe9, not 06dfdc16382a, and run the suites once, there." Re-cut; patches 2 to 4 are the same bytes, and patch 1 has its row in the switch table placed again.
 
 ## Questions for the owner
 

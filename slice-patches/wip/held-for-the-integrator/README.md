@@ -4,14 +4,14 @@
 
 **State: the integrator's go-ahead by file has come (State, 01:10 UTC, 23 December 2026). Not for audit yet: the full suites are running on this cut.**
 
-Base: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Apply in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
+Base: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Apply in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
 
 | # | File | sha256 | Tree after |
 | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `220fb8208fd0809381934181873c5ba0742e287333f3b6b10ad639d8708faa9b` | `eae8c61d77f6d17a182512934e654f275e3506df` |
-| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `45e20c777f0f626dce602391cf2e9be04d52c8f4` |
-| 3 | `BALANCE-3-TOOL.patch` | `302bdae865defa11c91f9f86b30cce6182fc99594d47dea97051872559fed101` | `6a4c75010bc0978af86cdffa1f308120cc4feedd` |
-| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `8b2b0af8ab04c323f3e5168c92cb59044455c486` |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `1eb911c6b93081f2280fbbc96b1a0aca5bc8ee3ec3746b157eb77852ec2832a0` | `e97fb41b125895b9fabe8d10ca1f053ce375f951` |
+| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `df78fb09092289325000ae3a677d6cc6b0e8ffd4` |
+| 3 | `BALANCE-3-TOOL.patch` | `302bdae865defa11c91f9f86b30cce6182fc99594d47dea97051872559fed101` | `c3bba25084d75e91effb4bffe1ee46a88bb94197` |
+| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `349d5164a513c5504f1f3e614aa45d2fe5f16a97` |
 
 - **1** is the switch (`BALANCE_THAT_BREAKS`, off), its line in `vite.config.js`, and the arithmetic.
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it. All 280 function definitions are the same as main's.
