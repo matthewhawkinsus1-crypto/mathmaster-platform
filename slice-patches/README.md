@@ -17,6 +17,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` |
 | `WORKSHEET-8-STEPS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 7 | `b1d984770248744bd96a423dd2a9ca3d00279108` | `0ed701414fec0e2a320d49870c71b771be98a41e762a54bd13df43ca0d533411` |
 | `WORKSHEET-9-KEY-WORDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 8 | `4957a759c2bc7cb14987e3d6b8df5737887f35ff` | `f747e477cbb8bdddf66c4fdda4cdc85e409240419d77337b6207c9c94d27b76d` |
+| `WORKSHEET-10-ANY-LESSON.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 9 | `057eba053ea359901d4353c729278b716f8d2740` | `ff1485f1a2069c5be6abad003438f8a16203e7717fe7c4001392a9d25c35cc4d` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -153,7 +154,8 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | with patch 5 | 1,521 |
 | with patch 5B | 1,568 |
 | with patch 7 | 1,659 |
-| with patch 8 | **1,729** |
+| with patch 8 | 1,722 (first given here as 1,729; see Worksheet 10) |
+| with patch 10 | **1,729** |
 
 - **5.** A question that has the student graph printed nothing to graph on: 125 lost their plane or the graph they ask about, 42 their number line, and 2 had a plane too small for their answer. The sheet now prints what the screen has, by the screen's own rules.
   - **A plane or line the screen fits to the answer prints without numbers,** and says "Number the line yourself." The screen draws the line for "m > 80" around 80, so its numbers would give the answer away. An author's own window prints with its numbers.
@@ -183,7 +185,7 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 **Worksheet 8, questions answered step by step.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-steps.png`.
 
 - The last 63 questions printed their first sentence and none of their steps: "A gym charges a one-time sign-up fee …", and no question. Every step is now on the sheet in the screen's words, with its choices in the screen's order, its tables to fill in, its data, and what it gives. Steps the student sees only after an earlier answer say so: "If Yes: …".
-- **All 1,729 built-in questions now print whole by this lane's rule.** What the rule can and cannot say: it compares what each question holds with what is on the sheet. It flagged 11 at the end, and each was read: three offer quantities no step asks about, on screen either, and eight print their graph, matrix or named elements where the rule did not look. The seven transformation questions counted earlier lack only an internal title, "General graph". It does not judge how a page looks, or a teacher's own lesson: those are next.
+- **By this lane's rule all 1,729 built-in questions now print whole. That was too many: seven still lacked a caption,** which patch 10 prints. What the rule can and cannot say: it compares what each question holds with what is on the sheet. It flagged 11 at the end, and each was read: three offer quantities no step asks about, on screen either, and eight print their graph, matrix or named elements where the rule did not look. The seven transformation questions counted earlier lack only an internal title, "General graph". It does not judge how a page looks, or a teacher's own lesson: those are next.
 - A relationship model, and the board of a line in every form, print a plane only where a step asks for a graph. Before, every relationship model printed one.
 - Paper: the student sheets go from 1,103 pages to 1,149. From patch 4 to here it is 1,002 to 1,149, 15% more.
 - Server functions touched: none. One grading file is read for two small helpers that say what a relation question asks (`functions/shared/serverGrading/tools/relationMapping.mjs`); it is not changed.
@@ -200,3 +202,18 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - Server functions touched: none.
 - **Run so far:** 175 worksheet, answer key and answer line tests; eleven mutations, each red (one got through at first and a case was added for it); lint and switch ledger exit 0.
 - **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+
+**Worksheet 10, a teacher's own lesson, however long or wide.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-any-lesson.png`. Tried with three made-up lessons of 20 questions: very long text, pictures, and tables wider and taller than a page.
+
+- **Words longer than a page** printed "This question could not be printed whole". They now go on to the next page, between two sentences. So do a table with many rows, its headings on every page, and very long choices.
+- **A table wider than the page** ran its columns into each other. It is now set a little smaller, or as several tables one under another, the first column on each. Every column prints. No table of a built-in lesson changes, and a test holds that.
+- **A formula of many terms** ran off the edge of the paper. It now goes on to the next line at its own plus and minus signs.
+- **Pictures.** MathMaster keeps no place for a picture in a question, on screen or on paper. Where a question still holds one, the sheet now says "A picture that is not on this sheet", with the author's description, in place of a silent gap or a line of code.
+- **A correction to patch 8's count.** Seven built-in questions still lacked something the screen shows: the caption of a graph (1), and the captions or side names of matrices (6: "November", "Width" and "Size"). They print now. The rule had looked for them in what is handed to the drawing, not in what is drawn; the new test looks at what is drawn.
+- Matrices stand between square brackets, not in a closed box, and their fractions are stacked.
+- Choices that cannot be read say "This question could not be read. Tell your teacher.", as the screen does. Before, they were left out in silence.
+- Paper: no change for the student sheets of the built-in lessons, 1,149 pages.
+- Server functions touched: none.
+- **Run so far:** 142 worksheet, answer key and print tests; twenty-three mutations, each red; all 57 lessons laid out in the three exports: none stopped, none over a page foot, nothing past the edge of a card, no notices. Lint and switch ledger exit 0.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+- **Not the sheet's to mend:** when a teacher's lesson is brought in, a question's `image`, `imageUrl` or (for a question in parts) `scenario` is dropped without a word, so neither the screen nor the paper can show it. It is in the lane's Polish notes.

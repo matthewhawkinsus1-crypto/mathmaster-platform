@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 10 is cut, held for the owner
+
+A teacher's own lesson, tried with three made-up ones: words, formulas and tables longer or wider than a page now print whole, and a picture is said to be missing. **It also corrects patch 8's count:** seven built-in questions still lacked a caption, so patch 8 left 1,722 of 1,729 whole and patch 10 makes it 1,729. Its full suite has not run yet. Next: margins and page breaks, measured in the PDF.
+
+![A made-up lesson before and after](worksheet-whole/2026-12-23-any-lesson.png)
+
 ## 2026-12-23 (UTC): patch 9 is cut, held for the owner
 
 The answer key is set for a reader: powers, minus signs, punctuation, decimals for money. No answer is changed. Its full suite has not run yet.
@@ -10,7 +16,7 @@ The answer key is set for a reader: powers, minus signs, punctuation, decimals f
 
 ## 2026-12-23 (UTC): patch 8 is cut, held for the owner
 
-Questions answered step by step print every step. **All 1,729 built-in questions now print whole** by this lane's rule; what the rule can and cannot say is in `slice-patches/README.md`. Its full suite has not run yet. Next: the wording of the answer key, a teacher's own lessons, and the page itself measured.
+Questions answered step by step print every step. By this lane's rule all 1,729 built-in questions now print whole (corrected above: 1,722); what the rule can and cannot say is in `slice-patches/README.md`. Its full suite has not run yet. Next: the wording of the answer key, a teacher's own lessons, and the page itself measured.
 
 ![Four questions before and after](worksheet-whole/2026-12-23-steps.png)
 
@@ -159,19 +165,20 @@ Paper prints in the screen's order.
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | Teacher copy or answer key of a lesson on exponents | "n²/n¹⁰" prints with its exponent in pieces, n^1^0 | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in lesson L3_Rational_Exponents |
-| The same | An answer written with a caret prints it: "= 1/n^8", "x^4" | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, answer lines | built-in lesson L3_Rational_Exponents |
+| The same | An answer written with a caret prints it: "= 1/n^8", "x^4" | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, answer lines; fixed by patch 9 | built-in lesson L3_Rational_Exponents |
 | The worksheet, any export, the first one after the page is opened | Variables in bold mathematics print low, like subscripts: "4800 − 20m" with a low m. The second export is right | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`; fixed by patch 6 | built-in question m3l3-cw-14 |
-| The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in question m3l3-cw-14 |
+| The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion`; fixed by patch 9 | built-in question m3l3-cw-14 |
 | The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace` | any built-in lesson |
 | Answer Key PDF, exported from an assignment | 652 of the 1,729 built-in questions show no answer at all, among them every step-by-step algebra and systems question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
-| Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion` | same |
+| Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion`; the inequality printed twice is fixed by patch 9 | same |
 | Worksheet PDF, radical equations (honors, step algebra) | `sqrt(x + 4)` or `nthRoot(3x + 4, 3)` in place of a root sign (10 questions); one shows bare dollar signs | yes | student, teacher | same function | same |
 | Any worksheet PDF, page ends | A section heading alone at the foot of a page, with its first question on the next | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
 | Any worksheet PDF, answer boxes | The boxes are written to have ruled lines, and print empty | no | student, teacher | same file, `linedWorkspace` | same |
 | Worksheet PDF, some relationship questions | The situation is printed twice, one copy above the other (3 questions) | yes | student, teacher | `assignmentWorksheetPdfModel.js`, `printableQuestionFromResolved` | same |
-| Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks` | same |
-| Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode` | same |
+| Worksheet PDF, steep exponential graph | Axis numbers such as 42.333333 | yes | student, teacher | `src/platform/resources/assignmentWorksheetVisuals.js`, `ticks`; fixed by patch 5 | same |
+| Worksheet PDF, matrices | Each row of numbers sits in a full box, not between brackets | no | student, teacher | same file, `matrixNode`; fixed by patch 10 | same |
 | Answer Key and Teacher Copy export, Systems of Linear Inequalities (T2_L5) and its honors version; Teacher Copy also for Graphing Inequalities in Two Variables (T2_L4) and its honors version | No PDF: a message that a question is taller than one printable page | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |
 | Print Assignment dialog, while a PDF is being built | "Building PDF…" is pale grey on grey and hard to read | no | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx`, the export button | made-up student "Sample Student" |
 | Any worksheet PDF with a decimal raised to a power written in words, such as 5.20^(2/3) | A small gap after the decimal point: the power is set on "20" alone | no | student, teacher | `src/components/common/mathSegments.js`, `splitProseFractionRuns` (shared with student screens, so not changed here) | built-in lesson 4_Rational_Exponents_Honors |
-| Answer Key and Teacher Copy, the table of a modeling question (Modeling and Solving Linear Inequalities, classwork 1, and its honors version; Function Attributes Day 2, classwork 7) | A decimal shows as a fraction: (10, 125/2) where a teacher would write $62.50, and (0.5, 9/10) | yes | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `relationshipTable` (patch 2B, not on `main`) | built-in lessons, made-up viewer |
+| Answer Key and Teacher Copy, the table of a modeling question (Modeling and Solving Linear Inequalities, classwork 1, and its honors version; Function Attributes Day 2, classwork 7) | A decimal shows as a fraction: (10, 125/2) where a teacher would write $62.50, and (0.5, 9/10) | yes | teacher | `src/platform/resources/assignmentAnswerKeyLines.js`, `relationshipTable` (patch 2B, not on `main`); fixed by patch 9 | built-in lessons, made-up viewer |
+| Bringing in a lesson whose questions hold a picture (`image` or `imageUrl`), or a `scenario` on a question in parts | The lesson is accepted with no warning, and the picture or story is gone from the screen and the paper: "Use the picture. How tall is the tree?" and no picture | yes | teacher, student | the lesson reader, `src/platform/contract/authoringIntentV5Core.js` (outside this lane) | made-up lesson "Made-up lesson with pictures" |
