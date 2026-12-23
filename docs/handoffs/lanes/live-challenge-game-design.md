@@ -48,9 +48,9 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 | #936's red accessibility check: a test that read the old storage key | `slice-patches/LC-SHARED-DEVICE-CI-FIX.patch` and its note, on #936 head `a2a7c7f78` | applied to #936 by the integrator |
 | A fix students see, no switch: the Pace Race banner | `slice-patches/LC-PACE-RACE-BANNER.patch` and its note, to go on after #936 | recut; audit eleven: TAKE; full suite clean |
 | A fix a screen reader hears, no switch: the Pace Race clock's name | `slice-patches/LC-PACE-RACE-CLOCK-NAME.patch` and its note, on the banner patch | full suite clean; audit eleven: TAKE |
-| Question changes keep the question-time table up to date | `slice-patches/LC-LANDING-3-TABLE-UPKEEP.patch`, on landing file 2 | written; full suite queued; with audit eleven |
-| Eleven small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `11` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; final full suite queued; not yet with audit eleven |
-| Everything audited, in landing order | `slice-patches/LC-LANDING-1-PACE-RACE.patch`, then `LC-LANDING-2-CLOCKS.patch`; note `LC-LANDING.md` | the owner said yes to both, in order (Q318). File 1 is open as #956. File 2's table was refreshed on main `c31cb695c453`; its full suite is queued |
+| Question changes keep the question-time table up to date | `slice-patches/LC-LANDING-3-TABLE-UPKEEP.patch`, on landing file 2 | audit eleven: TAKE once its full suite is clean |
+| Eleven small fixes before a demo, no switches | `slice-patches/LC-DEMO-01` to `11` and `LC-DEMO.md`; page `docs/plans/2026-12-23-live-challenge-demo.md` | written; full suite clean; with audit eleven |
+| Everything audited, in landing order | `slice-patches/LC-LANDING-1-PACE-RACE.patch`, then `LC-LANDING-2-CLOCKS.patch`; note `LC-LANDING.md` | the owner said yes to both, in order (Q318). File 1 is open as #956. File 2's table was refreshed on main `c31cb695c453`; audit eleven: TAKE once its full suite is clean. It lands after #959 and content PR-8 |
 
 - **The owner, 23 December, through the integrator:** yes to the Pace Race banner (Q285, after #936); yes to turning on the clock and the pace words together once merged and released, not the guessing repair (Q299); yes to the three No clock sentences (Q300).
 - Patches live in `slice-patches/` on this branch, with a README. The product code is only in the patches, never on this branch's own tree.

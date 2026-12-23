@@ -47,7 +47,7 @@ Found by playing the games as a teacher from another district would, with 3 stud
 ## Checks
 
 - **First full suite, on the first ten together:** 22,309 tests, 22,305 pass, 2 fail, 2 skipped. Both failures were tests that read the exact opening of the student page, which patch 5 had changed. Patch 5 now leaves that text as it was, and both tests pass unchanged.
-- **Final full suite, on all eleven stacked on the two landing files** (tree `443021df0e3e`): queued. 1,299 of 1,299 game tests pass on the same code, but for a one-number trim to patch 11 afterwards; its own test passes.
+- **Final full suite, on all eleven stacked on the two landing files** (main `dc8f618d28a3`, tree `443021df0e3e`): 22,413 tests, 22,411 pass, 0 fail, 2 skipped.
 - **Lint:** no errors, on all of them together.
 - **Switch ledger:** passes for each patch alone and for all of them together.
 - **Red on main:** each test was run against main's code and failed, then passed with the fix. Patch 5's helper is a new file, so on main its test stops at the import. Patches 5, 6, 8 and 11 check the wording of the source, because the page needs a browser; 4, 5, 6, 11 and the title in 10 were measured in one.
