@@ -20,7 +20,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | delivered; full run clean; audits eight and ten: TAKE |
 | `GEOMETRY-C2-DRAWING-LOOKS` | tests only, on GEOMETRY-C: every diagram measured in the light, dark, high-contrast and contrast themes and on the three printed copies | delivered; full run clean; audit eight: TAKE |
 | `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | delivered; full run clean; audit ten: TAKE WITH CHANGES, made in PRECALCULUS-E2-AUDIT-FIXES; with audit eight |
-| `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | delivered; full run clean; with audits eight and ten |
+| `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | delivered; full run clean; audit ten: TAKE; with audit eight |
 | `PRECALCULUS-E2-AUDIT-FIXES` | on GEOMETRY-B3: the letters of the question on a phone's keypad on every screen; √(x²) is not x; words after a list of solutions are never dropped unread | checked; full suite queued |
 | `BLANK-SUBMIT-NEW-COURSES` | on PRECALCULUS-E2 with BLANK-SUBMIT-SPENDS-NO-TRY joined, which lands first: a pasted unfinished rule keeps Submit marked closed; an untouched proof or figure is refused, by test with the courses on | checked; full suite queued |
 
