@@ -24,6 +24,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-6-3 first-load check | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | the lane's SV-4-3 copy (`4a7f6e4a752c`) | `14c8008c84b4` (matches) | **TAKE** |
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
 | SV-4-3 Home on demand, the screens lane's final cut, with the two tests asked | `ccafdc25c2e360d3da405814bb7124aae40480efbaaca7a54596dd519015a7b6` (before the tests: `8410e667a422`) | `d0618dda9b8e` (main `3c11bfcef`, rows 1 to 24 of the places copy, the new join-hide `96080992`) | `037595f7d00d` (matches; before the tests `1e4b6a3f937b`) | **TAKE** when the full suite queued here on `037595f7d00d` ends; both changes are made |
+| SV-2g full screen refused (frame lane; the owner's yes to Q239) | `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4` | `372df11de5ba` (the frame lane's whole landing list through T-3, without 05-H, on main `3c11bfcef`) | `7b0bf3998979` (matches) | **TAKE** when the full suite queued here ends; nothing owed |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
@@ -552,6 +553,47 @@ given a "Back to Home" again; a third, the new Home not marked as Home, is red t
 waits for, not App.jsx's own sign-in step; my drive with the frame's file blocked covers that. Both changes are closed. The
 full suite queued here runs on this tree.
 
+## Sixth round, 23 December: SV-2g, full screen refused (frame lane)
+
+Lane branch `claude/lane-student-view-frame` at `a4acbcf80`. Checksum matches. **I rebuilt the base from each lane's own files**
+on main `3c11bfcef`: the 24 patches of the frame lane's landing list in its order (frame, screens under `base-under-1c/`, the
+question lane's six at `09ef50021`, the screens lane's join-hide `96080992`, T-2, T-3). Tree `372df11de5ba`, the lane's; with
+the patch `7b0bf3998979`, the lane's.
+
+| Check | Result |
+| --- | --- |
+| Switch-off build against its base | 783 files, `diff -r` 0 lines: **0 bytes** |
+| Switch ledger against main `3c11bfcef` | exit 0 |
+| Lint | exit 0 |
+| First load, switch off | within baseline |
+| `newStudentViewLiveAndFullScreen.test.mjs` | 7 of 7 |
+| The lane's browser scene, `newStudentViewFrame.mjs --only=refused` | 14 of 14 |
+
+**Read, every hunk.** The hook no longer hides the button after a refusal; `toggle` now answers false for a refusal and true
+otherwise. The top bar's button keeps the words in a `role="status"` part under itself, clears them on blur and before each
+press. The question's own full-screen button uses the same hook: after a refusal it used to stop asking the browser; now each
+press asks again and then fills the window as before. Nothing a student sees there changes.
+
+**Driven myself, keyboard only,** made-up students 910004 and 910005, the browser made to refuse: at 1366x768, 1024, 800 and
+683x384 the button is three Tabs in. Enter: the words "Full screen is not available here" under the button, whole and on screen,
+14 px, contrast 16.1 to 1, focus still on the button, the bar not moved, no sideways scroll. A second Enter asks the browser
+again. Shift+Tab takes the words away. With the browser then allowing it, Enter goes full screen, no words, the button reads
+"Exit full screen" and keeps focus. No page errors. At 390 the phone's bar has no full-screen button, as before.
+
+**Planted faults: 8, 5 red.** Red: a refusal not told; the words staying after the student moves on; the part not a status; the
+words put inside the bar, moving it; the button going away after a refusal. Green, none of them a change owed:
+- The line that focuses the button on a click, taken out. The lane said no check covers it; it matters only in Safari, which
+  is not installed here. School Chromebooks do not run Safari.
+- `pointer-events: none` taken off the words. The words sit over the top right of the page under the bar (on Home, over the
+  corner of an assignment card) until the student moves on; with this rule a click goes through them. A check would be cheap.
+- A refusal told while a secure exam blocks full screen. Not reachable: the button is not drawn then.
+
+Not checked: the full suite (queued here; the lane reports 22,232 pass, 0 fail); a screen reader's own speech; Safari; a real
+device policy (the refusal is simulated, by the lane and by me); the question check on this cut.
+
+**On Tab in an ordinary Live Challenge round** (my note of the third round): I agree with the frame lane that no patch is owed.
+The places are on screen there, so Tab must reach them; hiding them in a round would be the owner's design choice.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -572,3 +614,4 @@ Raised only; none holds a patch.
 | Live Challenge, full-screen Rush, laptop (SV-6-5 with the frame) | An empty white corner where the rail was, left of "‹ Grades" | The bar looks as if something failed to draw |
 | Live Challenge round on a phone (today's view too) | A "2 Recovery opportunities" notice covers the game's title, score and Sound button while the clock runs | A notice about other work over a timed game |
 | Larger text, new view (A11Y-M with 05-G) | The rail and top bar grow about 1.45 times, the question 1.2 times | One setting, two sizes |
+- Full screen refused (SV-2g): after a mouse click the words "Full screen is not available here" stay over the corner of the first card on Home until the student clicks elsewhere; Escape does not dismiss them.
