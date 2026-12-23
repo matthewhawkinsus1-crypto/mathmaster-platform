@@ -12,6 +12,10 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Twenty-first gather, 17:18 UTC on 2026-12-23: no rows new since the twentieth gather
+
+Every lane page was read again; none has a new polish row.
+
 ## Twentieth gather, 16:17 UTC on 2026-12-23: 1 row new since the nineteenth gather
 
 ### lane-whole-bank-checker @ `ec2e12ce1` (1 new)
