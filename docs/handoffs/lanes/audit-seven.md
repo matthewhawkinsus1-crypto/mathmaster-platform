@@ -147,6 +147,8 @@ I made both merges again from the pull requests themselves. Git stops exactly wh
 | #901 (`b73bf72a2`) with #923 (`bac61c04a`) | `a2bb28ff85d4` | **TAKE** |
 | #926 (`f22aa60c6`) after #901, with the lane's `new-home-roster-fix.diff` (`360481a815bb`) | `1f359cc5e13c` | **TAKE**, with that fix in the same merge |
 
+**Main has moved since: it is now `44403d0d1` (#908, #911, #918, #919 and #927 landed).** #901 (`42522b455`) and #923 (`978199603`) have each merged it in and changed nothing else; I compared their own lines before and after. Git stops at the same files in both joins. So the verdicts hold for the changes, **but the trees above will not be the ones that land.** The real merges need the lane's steps again on that main, and their own full suite and browser journeys. I have run nothing on `44403d0d1`.
+
 ### #901 with #923
 
 - Full platform suite: 22,154 tests, 0 failed, 2 skipped.
