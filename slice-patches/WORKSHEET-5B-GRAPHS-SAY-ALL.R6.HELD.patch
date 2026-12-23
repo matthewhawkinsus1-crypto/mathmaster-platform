@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 7a6d8341e2ef519259b09a8b3908b7d26fdefbc4..c99858f07949edcef34ff6fa698930c7e0156d40 100644
+index 6773ee8e4b738aa745b3dedb02088dd1c19a6d65..f3115ae2ec48de4aadba23819c883031ab1d0f4e 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for
+@@ -49,3 +49,7 @@ No server function is touched. Nothing loads these files until someone asks for
  - Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
  - The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
  - A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
@@ -50,7 +50,7 @@ index ff6f81a93f9a6810f4d3f64ad90e32b10b34bfdc..03f4b16376928c08e9aa839f028e3136
  {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-index 58ccd4e6d7d88404db19333ead5680846eaa2c6d..53b72e21c2d2abd357c1bafa1689dbc30ac80d8f 100644
+index af74db8c666e08ffae19cb68b4937311c224683d..37600d9741eabf44bb3c67e47060cecac6e2cb8a 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 @@ -1,15 +1,25 @@
@@ -66,15 +66,15 @@ index 58ccd4e6d7d88404db19333ead5680846eaa2c6d..53b72e21c2d2abd357c1bafa1689dbc3
  {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"42745d27a225b977","at":"+248,37","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"5fcfb9699981d97f","at":"+251,9","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
- {"key":"63f27981c02d58cd","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b3ad626ce62eb1c3","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"b68eb274fde3ea5a","at":"+102,12","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"bb453eaa6e2e1dee","at":"+358","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"d6b01ae560eb11a9","at":"+162","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"f44b4cd2f28c5685","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"f55da9ca5caf1606","at":"+177","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"f607565afb6622e1","at":"+9,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"ff11ce4147c213f1","at":"+217,14","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
@@ -377,7 +377,7 @@ index 68deed8b80c8d6a15e9dd93cc9c7b488c2f59bf2..b72baaabc44653b56256b3ac60baa994
    workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
    ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
 diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
-index 0e155e3c9e156f1ae337bc30780b4ee5fc7aae41..15c41dec0808b2ba6a3a3ad417b95ce005dd7308 100644
+index 3ae2d28569bc3b25b6cf25e2b7fefd4f9b2444ca..b0892fb2fef0ee51993b5d13b11982bf7ee0f5d2 100644
 --- a/src/platform/resources/assignmentWorksheetVisuals.js
 +++ b/src/platform/resources/assignmentWorksheetVisuals.js
 @@ -2,12 +2,16 @@ import { layoutQuestionFigure } from '../figures/questionFigure.js';
@@ -398,7 +398,7 @@ index 0e155e3c9e156f1ae337bc30780b4ee5fc7aae41..15c41dec0808b2ba6a3a3ad417b95ce0
  
  // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
 @@ -95,6 +99,18 @@ const appendNote = (wrap, visual) => {
-   if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', color: '#3c4043', textAlign: 'center' }, visual.note));
+   if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', textAlign: 'center' }, visual.note));
  };
  
 +// "Total sales, f(b) (dollars)": an axis's name and its unit, as the screen writes them.
@@ -424,7 +424,7 @@ index 0e155e3c9e156f1ae337bc30780b4ee5fc7aae41..15c41dec0808b2ba6a3a3ad417b95ce0
 +  const shows = (part) => source.axisDisplay?.[part] !== false;
 +  const titles = shows('showAxisTitles') ? { x: axisTitle(source.xAxisLabel, source.xAxisUnit), y: axisTitle(source.yAxisLabel, source.yAxisUnit) } : {};
 +  // Closed up to the plot, whose own margin is empty there.
-+  const titleNode = (text, align) => make('div', { margin: align === 'left' ? '0 0 -14px' : '-16px 0 0',  fontSize: compact ? '10px' : '11.5px', fontWeight: '700', color: '#3c4043', width: '100%', maxWidth: compact ? '280px' : '430px', textAlign: align }, text);
++  const titleNode = (text, align) => make('div', { margin: align === 'left' ? '0 0 -14px' : '-16px 0 0',  fontSize: compact ? '10px' : '11.5px', fontWeight: '700', width: '100%', maxWidth: compact ? '280px' : '430px', textAlign: align }, text);
 +  if (titles.y) wrap.appendChild(titleNode(`↑ ${titles.y}`, 'left'));
    // The printed plot's own proportions, so equal units stay equal (R-1).
    const graph = normalizeGraph(source, compact ? (280 - 60) / (210 - 60) : (430 - 76) / (300 - 76));

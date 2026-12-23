@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 3aa7bb0cca90f09a38a798c0ca54f143b45e6696..7a6d8341e2ef519259b09a8b3908b7d26fdefbc4 100644
+index 5363be308f75b16eda1e2d222a91f7bc66cf66cf..6773ee8e4b738aa745b3dedb02088dd1c19a6d65 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -37,3 +37,13 @@ No server function is touched. Nothing loads these files until someone asks for
- **Patch 4E, ink in every theme** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**. The sheet's title sets its own colour, where it took the theme's and printed near white in the dark theme; an exponent to find, "x^?", is raised. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
+@@ -39,3 +39,13 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 4D, both ends of an interval** (on top of patch 4E and the student-screens lane's INTERVAL-KEEPS-BOTH-ENDS). Every hunk is box (d) and **waits for the owner's yes**. The sheet calls `intervalEndsToMathMarkup`, the screen's own mend, last before MathLive reads the text. Held by `tests/platform/worksheetPrintsIntervals.test.mjs`.
  
  **Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
 +
@@ -17,31 +17,31 @@ index 3aa7bb0cca90f09a38a798c0ca54f143b45e6696..7a6d8341e2ef519259b09a8b3908b7d2
 +- The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
 +- A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 21f11f7bafe3f482950e059174cf7fe4327de750..45d09e072739d5f69b1c9b92efced604677d7f7f 100644
+index 55fd6d5a7d1113bdb24eb9ef4986d5b66d939fff..f963ca7f862bec28e809838fe51b4eb686444c57 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -7,6 +7,7 @@
  {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"404214e2a6502639","at":"+213,4","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"406e15fa387a6a9d","at":"+164,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"406e15fa387a6a9d","at":"+161,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-@@ -14,11 +15,13 @@
+@@ -14,6 +15,7 @@
  {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"9584150c1a16dccf","at":"+213,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"aa7df624687b8090","at":"+5","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
- {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -21,5 +23,6 @@
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"eaa8e1a7490176d8","at":"+269","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
--{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
-+{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-+{"key":"f717414db08dd669","at":"+264","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+ {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"f717414db08dd669","at":"+261","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"fbd3b60b2387c22c","at":"+72","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 index ffc7ab3fd822e1f98c6b1e4019e68fa35984ca9f..ff6f81a93f9a6810f4d3f64ad90e32b10b34bfdc 100644
@@ -73,7 +73,7 @@ index ffc7ab3fd822e1f98c6b1e4019e68fa35984ca9f..ff6f81a93f9a6810f4d3f64ad90e32b1
 +{"key":"ff242ccdf561dd8d","at":"+478","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-index 0385f6344f3cae01d5e2eb9c424096932a3e34f1..58ccd4e6d7d88404db19333ead5680846eaa2c6d 100644
+index 0385f6344f3cae01d5e2eb9c424096932a3e34f1..af74db8c666e08ffae19cb68b4937311c224683d 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 @@ -1,3 +1,15 @@
@@ -85,8 +85,8 @@ index 0385f6344f3cae01d5e2eb9c424096932a3e34f1..58ccd4e6d7d88404db19333ead568084
 +{"key":"39c77df818a2c38e","at":"+261,24","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"5fcfb9699981d97f","at":"+251,9","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
-+{"key":"63f27981c02d58cd","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"b3ad626ce62eb1c3","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"d6b01ae560eb11a9","at":"+162","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
@@ -103,10 +103,10 @@ index 0000000000000000000000000000000000000000..2c0fb27af60fe29ba13bb93a9bed6a74
 +{"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
 +]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 4dd2d46742771b23d1bd6b11956ce780968bd71e..24c99566cdf73554a203bbe9adfa4c71f2eeda39 100644
+index 15d29bffaabf189b32ae542f6d743da5bf40a6f1..614a1636391b4b90cdcb8a25307601894a22e870 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
-@@ -161,6 +161,8 @@ const noticeCard = (question) => {
+@@ -158,6 +158,8 @@ const noticeCard = (question) => {
    return card;
  };
  
@@ -115,7 +115,7 @@ index 4dd2d46742771b23d1bd6b11956ce780968bd71e..24c99566cdf73554a203bbe9adfa4c71
  const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
    question = { ...question, outputMode };
    const card = cardShell(question);
-@@ -208,7 +210,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -205,7 +207,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
    const visuals = Array.isArray(question.visuals) ? question.visuals : [];
    visuals.forEach((visual) => {
      const node = renderWorksheetVisual(visual);
@@ -133,7 +133,7 @@ index 4dd2d46742771b23d1bd6b11956ce780968bd71e..24c99566cdf73554a203bbe9adfa4c71
    });
  
    // Each part is a block of its own, so a long question parts between them.
-@@ -250,7 +261,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -247,7 +258,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
          ? 150
          : visualKinds.has('graph') || visualKinds.has('graphChoices') ? 92 : 108;
        card.appendChild(linedWorkspace(height));
@@ -212,7 +212,7 @@ index a77ec81026280cf598517e265ef0431c11f5381c..68deed8b80c8d6a15e9dd93cc9c7b488
  
  const filePart = (value, fallback) => {
 diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
-index 05760b69ef75994cef4487781fd7aa805debf6e4..0e155e3c9e156f1ae337bc30780b4ee5fc7aae41 100644
+index 05760b69ef75994cef4487781fd7aa805debf6e4..3ae2d28569bc3b25b6cf25e2b7fefd4f9b2444ca 100644
 --- a/src/platform/resources/assignmentWorksheetVisuals.js
 +++ b/src/platform/resources/assignmentWorksheetVisuals.js
 @@ -6,6 +6,8 @@ import {
@@ -239,7 +239,7 @@ index 05760b69ef75994cef4487781fd7aa805debf6e4..0e155e3c9e156f1ae337bc30780b4ee5
  
 +// A line under a visual's label, in the sheet's own words.
 +const appendNote = (wrap, visual) => {
-+  if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', color: '#3c4043', textAlign: 'center' }, visual.note));
++  if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', textAlign: 'center' }, visual.note));
 +};
 +
  const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {

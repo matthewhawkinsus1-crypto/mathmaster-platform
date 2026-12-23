@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
+
+- `audit:theme-colors`, which nobody had run, refuses a new fixed colour. 4E, 5, 7, 7G, 10 and 13 each had one. The sheet now inherits the page's own ink and says each line's colour once; the audit is not touched. Everything from 4E on is cut again, on 4D. Files and trees: `slice-patches/README.md`.
+- From now on every cut here runs that audit and `switchLedger.test.mjs`.
+
 ## 2026-12-23 (UTC): the stack stands on the new `main`, each fault mended in the patch that brought it
 
 - **By the lead's ruling, the patch 14 described below is split.** The limit at the page's foot is in 11, which broke it. The graph beside its parts is **7G**, new, before 8. The empty box under a printed answer, which `main` has too, is 14, by itself. 15, the system "graphed for you", stands on it. Everything from 8 on is cut again on `main` `c9734b4b6bbe`; 1 to 7 and 4D apply as they were.

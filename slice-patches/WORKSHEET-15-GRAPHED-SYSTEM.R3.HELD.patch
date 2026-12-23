@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 1ff733b225eab710e5dbebf54e9f4df9af004fb1..d39d8eff7223493b512b52f308fc7da89e71f694 100644
+index 878a2a4504fa0ad0f68dbba6ed6de84c40f88ee6..7fbce247d2509a0aa6323f7754cc1d61398b1bac 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -85,3 +85,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -87,3 +87,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
  
  **Patch 14, no empty box under a printed answer** (on top of patch 12). By itself, for the owner to take or leave: `main` prints the box too. Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js` leaves the room for the work out of a copy that prints the answer. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
