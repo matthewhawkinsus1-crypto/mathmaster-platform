@@ -2,21 +2,36 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-23: second set cut, NOT DELIVERED YET
+## 2026-12-23: all ten recut on main `06dfdc16382a`
 
-The full platform suite on these five together (tree `1e76ca89e51317d29894ef175c146a2f549ba3f7`) is still running. Do not audit them until this page says delivered. Files, words and pictures: `slice-patches/polish-top-twenty/second-set/`.
+These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patch waits for the owner's yes. Server functions touched: none.
+
+**First set, audited** (audit three, `claude/lane-audit-three` at `104196a40`): four TAKE as they were; `no-skip-link-on-paper` TAKE WITH ONE CHANGE, made here (the ring round the keyboard link shows whole again). It adds **1 compressed byte** to each first load, which is the owner's to accept; no way round it was found. `projector-whole-letters` gained a line in its note about browsers older than 2022. The other three changed only in base.
 
 | Patch | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `demo-plain-words.patch` | 143 | `6a3cad0f69270c0861cf6e1a8dac262fc7cce5ae69f8b430c83aed27b009efc3` | `a2880aa7f6be7b85f809056ac7ff1eaf8c56df0f` |
-| `path-coverage-words.patch` | 152, 160 | `7816ec453a4e58aa1c5450044c83859a7d8066158d465889f2864cd0d0a6b75b` | `1b6220a561fc2a8b8e97d4a302426a868eebf4a0` |
-| `this-week-for-a-teacher.patch` | 321 | `07ae2d16f93b57487849a254838da079b9fb02a7780263e03660ff9f090a6271` | `8b16e7adb2e85ad865c0f2fd812ed1dca7799e6b` |
-| `classes-before-repairs.patch` | 159 | `8ff5ef139263489ee01e5bda7c598bdd5cc8b9ddfe90799da2ecacd8965656e7` | `25022f49f48cdcbfb7bb2461ffaf951235dab2bf` |
-| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `3410730305015963d0918ce670f95336e2df8ae713baf8cd5e78e565a4518c5a` | `7605379194d5d955d1c05dec22d6a76ea629ca8f` |
+| `projector-whole-letters.patch` | 34, 35 | `985dda6bace69212caa425c9a2053b88d0c5ad504951ea91d623bedbcb64694b` | `ad98479d9fb3aa972f74f80ef3967497e8e0d156` |
+| `tied-medal.patch` | 36 | `c691bf14dc09659d0f31a6a744a3cbc25d5d4283c960f22e4c7767e4ff3f7171` | `978812d273da9fbf9cc7bd0b4a666bfb4eb9b79e` |
+| `integrity-box-aligned.patch` | 320 | `19031e4bf3ac0795c67da2f67940f4d44e345b893c78d677d1d0ed8622243271` | `ddf42794a45be749d0043e081f4dce039cf4b2bf` |
+| `section-shares-add-up.patch` | 339 | `b64f3f00d9378b607304ffd361e243c3a8c4c06b3ca1e09d399167b44228182c` | `164e3122428b73373acec718888f9a7c56074573` |
+| `no-skip-link-on-paper.patch` | 153 | `987266f006db3c0878e3906897fed00858bdfeccc36b323afbe3234a093cd54d` | `1051a2c7d62d6cbc96fce005b121bc0cc3f9bb1b` |
+| `inspector-question.patch` | 333 (held draft) | `cb11db2e27951c609597d8bfdfb8b33f635002e635db99eb94e0182b4fe1c73b` | `1be871da223b8b4edfd0610f83d1299527f8d20f` |
 
-What ran on the five together: browser checks red on main, green with the patches, outside hosts blocked; each new test red with its fix removed; switch ledger exit 0 for each; lint, build and first-load budget clean; first load by content, names held still, 0 bytes on all three, no first-load file changed.
+**Second set, NOT DELIVERED YET** (`second-set/`): do not audit until this page says delivered.
 
-## 2026-12-23: five patches delivered for audit; one held as a draft
+| Patch | Rows | sha256 | Tree after |
+| --- | --- | --- | --- |
+| `demo-plain-words.patch` | 143 | `8140706f9df8a613c9896664d8e75f81243ff7f39e97b873c0f50f64b79a0e1c` | `0bd789a3d56e3d88cbb1bc057a9a6f820c7812b5` |
+| `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
+| `this-week-for-a-teacher.patch` | 321 | `3365d96f2b85f4ae35df5cfb80be8a15b84a1d3613823911d0d49b1cd0d905a7` | `b167b0821eec59d827d3e339d946094db5833b0a` |
+| `classes-before-repairs.patch` | 159 | `1ab87f4bfcc5d6997d5fe0760d0538ca06346de2fdb381ac856397841ad4e049` | `7f00710ece904109504e88f72e5ef185376e05d3` |
+| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
+
+**Still running:** the full platform suite on the ten together (tree `8b4306f1a4384a254066cdcb7792f07a9d3d1c9d`). An earlier run on the second set was lost when the machine restarted, and gave no result.
+
+**What ran on the new main:** browser checks red on main and green on the ten, outside hosts blocked (row 333 stays red there, because its draft is not among the ten); each patch's own tests; switch ledger exit 0 for each; lint, build and first-load budget clean. First load by content, names held still: +1 byte on sign-in, student home and teacher home, the same for the first five as for the ten; it is all from `no-skip-link-on-paper`, and the second set adds 0.
+
+## Earlier: five patches delivered for audit on `5f52032a5` (hashes replaced above)
 
 **For audit:** the five below that are not `inspector-question`. **Held, a finished draft:** `inspector-question.patch` (row 333), because the integrator's Grab the Graph lane has that row now.
 

@@ -91,8 +91,11 @@ const CHECKS = {
     // Above the top of a page is the foot of the sheet before it: only a link beside the page stays off paper.
     const beside = await page.locator('.mm-skip-link').evaluate((e) => e.getBoundingClientRect().right <= 0);
     await page.locator('.mm-skip-link').focus();
-    const reached = await page.locator('.mm-skip-link').evaluate((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.top >= 0; });
-    return [beside && reached, `waits beside the page: ${beside}; in view when a keyboard reaches it: ${reached}`];
+    // A key first, so that the browser draws the ring it draws for a keyboard.
+    await page.keyboard.press('Tab');
+    await page.locator('.mm-skip-link').focus();
+    const [reached, ring] = await page.locator('.mm-skip-link').evaluate((e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); const out = s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset); return [document.activeElement === e && b.left >= 0 && b.top >= 0, Math.min(b.left - out, b.top - out)]; });
+    return [beside && reached && ring >= 0, `waits beside the page: ${beside}; in view when a keyboard reaches it: ${reached}; room round its ring: ${ring}px`];
   },
   17: async (page) => {
     await app(page, '&as=student');

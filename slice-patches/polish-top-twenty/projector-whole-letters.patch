@@ -1,6 +1,6 @@
-From e643ad891b537dab32085b2d6512b3b3deff4d15 Mon Sep 17 00:00:00 2001
+From 62406766d2368a2d999967a87691f62f930bd6e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:10:31 +0000
+Date: Wed, 23 Dec 2026 02:13:44 +0000
 Subject: [PATCH] The projector draws big names and titles whole
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -11,21 +11,21 @@ Polish walk rows 34 and 35. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...lish-top-twenty-projector-whole-letters.md | 11 +++++
+ ...lish-top-twenty-projector-whole-letters.md | 13 ++++++
  .../LiveChallengeArenaProjector.jsx.json      |  5 +++
  .../LiveChallengeArenaProjector.jsx           |  9 +++--
  tests/platform/projectorWholeLetters.test.mjs | 40 +++++++++++++++++++
- 4 files changed, 62 insertions(+), 3 deletions(-)
+ 4 files changed, 64 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-projector-whole-letters.md
  create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
  create mode 100644 tests/platform/projectorWholeLetters.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-projector-whole-letters.md b/docs/plans/switch-ledger/notes/polish-top-twenty-projector-whole-letters.md
 new file mode 100644
-index 000000000..8966f798a
+index 000000000..a65713034
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-projector-whole-letters.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The projector draws big names and titles whole (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk rows 34 and 35.
@@ -37,6 +37,8 @@ index 000000000..8966f798a
 +**What changes:** A long name is cut sideways only, and the results title says how far apart its lines are.
 +
 +**What does not:** Every word, place, point and the number of places shown. A long name still ends in dots.
++
++**Older browsers:** cutting a name sideways only needs a browser from about 2022 (`overflow-x: clip`). In an older Safari a very long name would run out of its box instead of ending in dots.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 new file mode 100644
 index 000000000..00f186372

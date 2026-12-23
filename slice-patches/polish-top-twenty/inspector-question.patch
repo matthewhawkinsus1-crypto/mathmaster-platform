@@ -1,4 +1,4 @@
-From a59d5c7d91b90a64eb67876ed169ff7bd3e1f6d4 Mon Sep 17 00:00:00 2001
+From 5bc05f75a4d9cf4a6790292e700840529b972369 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:10:33 +0000
 Subject: [PATCH] The response inspector asks the right question

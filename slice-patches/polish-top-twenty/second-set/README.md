@@ -1,14 +1,14 @@
 # Polish top twenty, second set
 
-What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md`. Base of each: main `5f52032a5`. Every patch waits for the owner's yes. Server functions touched: none.
+What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md`. Base of each: main `06dfdc16382a`. Every patch waits for the owner's yes. Server functions touched: none.
 
 | Patch | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `demo-plain-words.patch` | 143 | `6a3cad0f69270c0861cf6e1a8dac262fc7cce5ae69f8b430c83aed27b009efc3` | `a2880aa7f6be7b85f809056ac7ff1eaf8c56df0f` |
-| `path-coverage-words.patch` | 152, 160 | `7816ec453a4e58aa1c5450044c83859a7d8066158d465889f2864cd0d0a6b75b` | `1b6220a561fc2a8b8e97d4a302426a868eebf4a0` |
-| `this-week-for-a-teacher.patch` | 321 | `07ae2d16f93b57487849a254838da079b9fb02a7780263e03660ff9f090a6271` | `8b16e7adb2e85ad865c0f2fd812ed1dca7799e6b` |
-| `classes-before-repairs.patch` | 159 | `8ff5ef139263489ee01e5bda7c598bdd5cc8b9ddfe90799da2ecacd8965656e7` | `25022f49f48cdcbfb7bb2461ffaf951235dab2bf` |
-| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `3410730305015963d0918ce670f95336e2df8ae713baf8cd5e78e565a4518c5a` | `7605379194d5d955d1c05dec22d6a76ea629ca8f` |
+| `demo-plain-words.patch` | 143 | `8140706f9df8a613c9896664d8e75f81243ff7f39e97b873c0f50f64b79a0e1c` | `0bd789a3d56e3d88cbb1bc057a9a6f820c7812b5` |
+| `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
+| `this-week-for-a-teacher.patch` | 321 | `3365d96f2b85f4ae35df5cfb80be8a15b84a1d3613823911d0d49b1cd0d905a7` | `b167b0821eec59d827d3e339d946094db5833b0a` |
+| `classes-before-repairs.patch` | 159 | `1ab87f4bfcc5d6997d5fe0760d0538ca06346de2fdb381ac856397841ad4e049` | `7f00710ece904109504e88f72e5ef185376e05d3` |
+| `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
 **Words.** Today's words stand beside the proposed ones in each patch's own note (`docs/plans/switch-ledger/notes/polish-top-twenty-*.md`, inside the patch).
 
@@ -18,7 +18,7 @@ What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md
 
 ## Beside the other lanes' patches
 
-`git apply --3way` on main, both orders. "Record only": the one conflict is the switch ledger's record of the shared file; keep both entries. Tried before the last small change to `this-week-for-a-teacher` and `path-coverage-words`, which touched only their own new lines.
+`git apply --3way` on main `5f52032a5`, both orders; main's changes since then touch none of these files. "Record only": the one conflict is the switch ledger's record of the shared file; keep both entries. Tried before the last small change to `this-week-for-a-teacher` and `path-coverage-words`, which touched only their own new lines.
 
 | Mine | Theirs | Theirs, then mine | Mine, then theirs |
 | --- | --- | --- | --- |
