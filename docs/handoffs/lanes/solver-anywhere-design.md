@@ -11,7 +11,15 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## NEWEST MAIN: `6cfea1a5890e` (#952, 17:09 UTC, 23 Dec). Nothing moves
+## NEWEST MAIN: `716113f5d045` (#949, odd root powers in step algebra; 18:02 UTC, 23 Dec). Nothing moves
+
+Everything in `slice-patches/restack-c31cb695/` and the letter pair apply as the same files, ledger exit 0 at each step and for the alternative form. No patch of ours touches the two marking files or their records. Trees: thirteen `86630d145106`, alternative `f94dcdb8a700`, letter pair on the thirteen `5b8260056c7b`, on main `85c85c0c4335`. Main's new `stepAlgebraOddRootPowers.test.mjs`, `switchLedger.test.mjs` and our own tests: 157 of 157 on the thirteen, 86 of 86 on the letter pair.
+
+- **Browser list of the thirteen on `c31cb695c453`, 18:17:** 10 of 82 done, all exit 0.
+- **Owed on the newest main after that list:** the thirteen's jobs that mark a step-algebra or radical answer: the three `radical-step-algebra`, `radical-workshop`, `radical-server-grading`, `step-algebra-operand`, `student-replays`, and any other a build comparison names.
+- **The letter pair's list has not started and is about step algebra: move `$S/n7b`, and the base in the chain script, to the newest main before it starts,** so nothing runs twice.
+
+## MAIN `6cfea1a5890e` (#952)
 
 Everything in `slice-patches/restack-c31cb695/` and the letter pair apply as the same files, ledger exit 0 at each step and for the alternative form. No patch of ours touches `functions/authoringFunctions.js` or its record. Trees: thirteen `68c7ffd9f467`, alternative `e39ded85fd25`, letter pair on the thirteen `2e3678f99709`, on main `2cc0f67e29f8`. Main's three changed tests and `switchLedger.test.mjs`: 43 of 43 on each stack. By the lead's 17:20 word the runs stay on `c31cb695c453`.
 
