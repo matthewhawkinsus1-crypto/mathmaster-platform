@@ -113,7 +113,31 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
-### The landing files for polish batches five to twelve (no switch)
+### The landing files for polish batches five to twelve, second cut (no switch)
+
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`224dadffb`), cut on main `0d0883f236ff`, which has #944. **TAKE for all eight, in order, with the owner's yes, once my full run below is clean.** This replaces the first cut, in the next section.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `01-BATCH-FIVE` | `2184d88da97f` | `1738ff40e34a` | **TAKE** |
+| `02-BATCH-SIX` | `e7cdeb87697a` | `7ba350e4fdb3` | **TAKE** |
+| `03-BATCH-SEVEN` | `999b68700b6c` | `16de684d71c5` | **TAKE** |
+| `04-BATCH-EIGHT` | `6304fa157d0c` | `a9fdc0e75366` | **TAKE** |
+| `05-BATCH-NINE` | `e8853793267e` | `2652f76e0b4c` | **TAKE** |
+| `06-BATCH-TEN` | `9a80f4a2c4fa` | `7f1de05124ed` | **TAKE** |
+| `07-BATCH-ELEVEN` | `cfde377440f1` | `aaa1d48b7e02` | **TAKE** |
+| `08-BATCH-TWELVE` | `a08ab23b18cf` | `7bc9ed74ba9d` | **TAKE** |
+
+- Every sha256 and tree matches. Ledger 0 after each file, lint 0 on the last. First load is within its limits after file 1 and after file 8.
+- **Files 2 to 8 are the first cut,** line for line, outside the ledger records. So is file 1, but for its new part, its check and its note.
+- **The new part of file 1:** #944 says why nothing was saved, just above the Pre-Flight buttons, and a notice covered it. Now a notice stands above that message while it shows, and above the buttons the rest of the time. I read it and tried it at 1366 by 768, 390 by 844 and 683 by 384 (the page at 200%): the message appearing, a second refusal, a longer message, and a save that goes through. The notice clears the message each time, and once the window closes the corner is back as it was. At the two small sizes I put a notice there myself, because a real one had closed by then.
+- **Faults of mine:** with the lift taken off the message, the lane's check fails at all three sizes. With the lift left on the buttons as well, it passes, because the message's own lift still wins; nothing is owed.
+- **Browser checks:** the set's 41 all pass on this cut, and so do #944's own two on the same tree.
+- **Full platform suite, mine, on `7bc9ed74ba9d`:** running; its numbers go here. The shared walks have not been run on this cut.
+
+### The landing files for polish batches five to twelve, first cut: void
+
+**Void since #944 landed. Kept for what I ran on the patches and the joins.**
 
 `slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`ab3914ee2559`). **TAKE for all eight, in order, with the owner's yes.** They still apply on main `480698680928`.
 
