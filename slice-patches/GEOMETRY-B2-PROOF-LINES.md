@@ -11,7 +11,7 @@ The owner's Q200, behind `NEW_COURSES`, which ships **off**: a proof asks the st
 
 - **Pre-Flight** has one tick, "Students name the earlier lines each step uses". It is on unless the teacher turns it off, and it shows only when the assignment has a proof to write.
 - **Off,** the line numbers are gone and the student reads: "You do not have to say which earlier lines it uses this time. They must still come above it."
-- It cannot be changed once a student has started, like every other change to a question.
+- **Correction, 2026-12-23 (audit eight):** the tick says it cannot change once a student has started. In Assignments it can, because main's guard on question changes does not fire there. PRECALCULUS-E2-AUDIT-FIXES takes the sentence out.
 
 ## One choice for the owner
 

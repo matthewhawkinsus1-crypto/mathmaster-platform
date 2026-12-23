@@ -16,8 +16,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `GEOMETRY-B-PROOF-BUILDER` | write a proof, put its lines in order, say which lines a step uses | delivered; audit ten: TAKE; audit eight: TAKE WITH CHANGES, made in GEOMETRY-B3-AUDIT-FIXES |
 | `GEOMETRY-C-DRAWINGS` | a diagram for any answer-box question and for a proof | delivered; audit eight: TAKE WITH CHANGES, made in GEOMETRY-B3-AUDIT-FIXES and GEOMETRY-A7-PRINT |
 | `PRECALCULUS-E-EXACT-ANSWERS` | a typed box marked by exact maths: trig, logs, exact values, all solutions, sums | delivered, on main `32a5b9bb4` with three other lanes' patches; audits eight and ten: TAKE WITH CHANGES, made in PRECALCULUS-E2-AUDIT-FIXES |
-| `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses; the Proof Builder's blank-answer rule | delivered; full run clean; with audits eight and ten |
-| `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | its first full run failed one test (the switch had no row in the switch document); fixed, full suite queued again |
+| `GEOMETRY-B2-PROOF-LINES` | Q200: the teacher may let students leave out the lines each step uses; the Proof Builder's blank-answer rule | delivered; full run clean; audit ten: TAKE; audit eight: TAKE WITH CHANGES, made in PRECALCULUS-E2-AUDIT-FIXES |
+| `GEOMETRY-A6-SHAPES-SWITCH` | Shapes on the Plane has a switch of its own, for grade 8 before the new courses; a typed rule is guarded like any typed box | delivered; full run clean; with audits eight and ten |
 | `GEOMETRY-C2-DRAWING-LOOKS` | tests only, on GEOMETRY-C: every diagram measured in the light, dark, high-contrast and contrast themes and on the three printed copies | passes, nothing to fix in the drawings; full suite queued |
 | `GEOMETRY-A7-PRINT` | on GEOMETRY-A6: the printed worksheet shows a proof's lines and a figure's grid and moves, and a key shows the answer; before, both printed the prompt alone | checked; full suite queued |
 | `GEOMETRY-B3-AUDIT-FIXES` | on GEOMETRY-A7: everything audits eight and ten owed on GEOMETRY-B and GEOMETRY-C | checked; full suite queued |
@@ -42,6 +42,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 ## Polish notes (raised only, nothing changed)
 
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
+- With line-naming off, the sentence that tells a student so is inside the closed "How to do this (3 steps)" (audit eight).
+- **On main today (found by audit eight):** Assignments lets a teacher save a changed question after students have answered it. The guard reads the students' grades, and that screen loads only a summary without them.
 - **On main today:** a teacher who uses the dark theme prints a worksheet whose title is almost white on white paper, so it cannot be read. The rest of the page is right. The title is the only heading that takes the theme's colour (`assignmentWorksheetPdf.js`, the `h1`, has no colour of its own; `src/index.css` gives it `--text-h`).
 - Shapes on the plane cannot be done without sight: a screen reader hears the vertex letters but not where they are (audit eight).
 - Audit ten raised, still refused as on main: `\ln\frac32`, `\sin 30^\circ`, `(\sin x,\cos x)`, `x\ln x`.
