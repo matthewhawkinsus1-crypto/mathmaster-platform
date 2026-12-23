@@ -14,9 +14,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
-| PLANE-SPACE-2, 3, 4 and 6 (`594119073403…`, `02b957093413…`, `5391e9cb8f62…`, `dc9dc8c2bfeb…`) | **TAKE** for the marking, switch off. The screens are audit eight's |
-| PLANE-SPACE-5-TEACHER `11d9c955c56c…` | **TAKE WITH CHANGES**: with the switch off, the build is not today's |
-| PLANE-SPACE-7-LESSON `3216dd981e43…` | **TAKE** for the marking, last, after SYSTEMS-3X3-LESSON |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, once the lane's full run is clean |
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -43,7 +41,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off; full run clean. Four things owed before the switch goes on |
 | GRADES-6-8-5-circle-graphs, fourth cut `b8d54e3ab7b5…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
-| PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
+| PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off, if my full run is clean (running). The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
 | BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. The lane's full run is clean; mine is still to come. Owner's yes, students see it |
@@ -288,11 +286,21 @@ It answers what I owed on the cards. `findInverse` now says what the screen asks
 - **Owed before the switch goes on: `predictFromModel` belongs on the list of marking faults, beside `analyzeData`.** Its card now says to give `expectedModel: "linear"`. The import drops it. The card's own example passes only because its data is nearly straight. With (1, 3), (2, 4), (3, 8), (4, 9), (5, 15), the line's prediction at 8, 22.3, is marked wrong, with or without that field. The real mend is for the import to keep `expectedModel`; then both cards are true.
 - **Gates here:** ledger 0 from main, lint 0, build 0; only `externalAiJson` grows, 79,069 to 79,949. 39 of 39 with ANSWER-CHECK. All eight AI patches together give the lane's tree, `e49fe62d75c8`.
 
+## PLANE-SPACE-2 to 7, cut again (trees `11d8a5fba`, `28279800e`, `afd37e6cd`, `9a20097f0`, `aee5281ba`, `3e7646424`): TAKE for the marking
+
+I compared each tree with the one I audited below. Outside the lane's own pages, 2, 3 and 4 differ only in one browser check. 5 differs in two code files and three tests. So the 66,000 marked cases below still stand.
+
+- **What was owed is done.** With the switch off, I built main and the trees after patches 4, 5 and 6, the 3x3 lesson, and patch 7. Each has 783 files, and none differs from main's.
+- **The new refusal is exact.** Pre-Flight now refuses a turn question that starts with a letter already alone, such as x = 4. In 200,000 random systems, it newly refuses all 16,443 that were allowed before and have such an equation, and none that do not. `2x = 2` is still allowed, since a student has to divide.
+- **Planted faults:** 5, all red: the refusal removed or weakened, the "fit for graded checks" constant flipped or ignored, and the import that changed the off build put back.
+- **Gates here:** seven ledgers 0, lint 0, 99 of 99, 12 of 12 on the emulator. **Not run by me:** the full suite. Patch 2's is running in the lane; 3 to 7 follow.
+- **Work in progress:** none, the switch is off.
+
 ## PLANE-SPACE 2 to 7: TAKE for the marking, with one change owed in patch 5
 
 Applied in order on main `32a5b9bb4`, with SYSTEMS-3X3-LESSON `968f4b89dca5…` before patch 7. Every tree is the one the lane states; the last is `0d1d11036130`.
 
-**Owed, in PLANE-SPACE-5-TEACHER: with the switch off, the build must be today's.** The lane's page says no patch changes any built file. Patch 4 changes none. Patch 5 changes 450 of 783, and did so on two builds. The cause is one line of code: with the switch off, Pre-Flight's file still loads `toolCapabilities.js`, which main's does not. The other files differ only because their names do. Commit `c396a1d63` brought it in; the commit before it is clean. No student or teacher would see it, but "off is today's" is the promise. The lane's own checks of patches 2 to 7 had not finished when it wrote the page.
+**Owed (since done, see above), in PLANE-SPACE-5-TEACHER: with the switch off, the build must be today's.** The lane's page says no patch changes any built file. Patch 4 changes none. Patch 5 changes 450 of 783, and did so on two builds. The cause is one line of code: with the switch off, Pre-Flight's file still loads `toolCapabilities.js`, which main's does not. The other files differ only because their names do. Commit `c396a1d63` brought it in; the commit before it is clean. No student or teacher would see it, but "off is today's" is the promise. The lane's own checks of patches 2 to 7 had not finished when it wrote the page.
 
 **What I ran on the marking**
 
