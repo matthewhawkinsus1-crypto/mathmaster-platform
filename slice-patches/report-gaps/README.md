@@ -1,14 +1,14 @@
 # From our own accessibility report: three patches
 
-Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `1ba53f0976e3589d1e60bc1a87bf476619e314fe`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
+Each applies alone or with the others, in any order, on main `2e9ff54b9` (all three: tree `65f6ee1f9c93edd8e280c8719661d8c0d80238d4`). They were made on main `e9327740c`. On top of #928's branch, two of them meet it in `accessibility-certification.yml` and in the harness's `fakeFunctions.js`: both sides are kept.
 
 What is missing for each of the 17 points marked "Partially Supports": `docs/handoffs/lanes/accessibility-report-17-points.md`.
 
 | Patch | sha256 | Tree on `e9327740c` |
 | --- | --- | --- |
 | `A11Y-CERTIFY-SIGN-IN.patch` | `c549086bb10b86a4c5fc3529fb8351a391e5608f1aea199f864f7c6a8b34fd46` | `f32a0cac358b7843ccfd95e8941bfdb0ad40ea9e` |
-| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `5e705836ee259d96dc39a9ba514d0759f94fd24190eec185344b64b55eeaac1e` | `598e3336480f33ec24f9bd70f7625315d99d95ed` |
-| `A11Y-REPORT-GAPS.patch` | `8a124668ba27b2648862e54a2322970a6b0b07e1a8c973cb20427d4f5291f3d4` | `5704683024b48e2803e11fbda89d40fe0078bd88` |
+| `A11Y-LESSON-NOTES-PDF-TEXT.patch` | `cb65c1e72ae1e18d779bf2446c5e954f47e600d24fd170c4fa3b8bcf9af9bc54` | `07c2dc97c2694a9329f709e117d5ead8c8473366` |
+| `A11Y-REPORT-GAPS.patch` | `46536594665231b7d341f321032f44fa33249e070535f81a74bf57845c3058f4` | `e2e560ab585451a7e43e1ba0a6e6a58a217d2658` |
 
 ## 1. `A11Y-CERTIFY-SIGN-IN.patch`: tests only
 
@@ -43,6 +43,8 @@ Pictures: `pictures/area-model-before.png`, `pictures/area-model-after.png`.
 
 - 1: its contract test imported a driver that starts a browser when imported, so without a server none of the file's tests ran. It reads the driver as text now; 27 of 27 with no server.
 - 2: the hidden text's font was not in the file, which the PDF standard does not allow for this kind of numbering. A blank font, 500 bytes for these notes, is in it now.
+
+The last cut of 2 and 3 adds tests only, for three faults audit eight planted that stayed green: text upside down on the page, a page's marks leading to another page's parts, and the "Check every cell" line. Each is red now.
 
 ## Gates
 

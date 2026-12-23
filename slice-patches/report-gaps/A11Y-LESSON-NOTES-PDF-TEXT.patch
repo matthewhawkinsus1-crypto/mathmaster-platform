@@ -540,10 +540,10 @@ index 000000000..0486da3aa
 +else console.log('accessibilityLessonNotesPdf: all checks passed');
 diff --git a/tests/platform/helpers/pdfOutline.mjs b/tests/platform/helpers/pdfOutline.mjs
 new file mode 100644
-index 000000000..32af75ef0
+index 000000000..36bb8b8ab
 --- /dev/null
 +++ b/tests/platform/helpers/pdfOutline.mjs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,80 @@
 +/*
 + * What a reader that follows a PDF's structure tree is given (src/platform/resources/taggedPdf.js): the tree walked
 + * from the catalog, each element with the text its marked content holds. Reads only that writer's PDFs (objects in the
@@ -595,6 +595,13 @@ index 000000000..32af75ef0
 +    }
 +    return contents.get(pageId);
 +  };
++  // A page's mark leads back to its element through the parent tree: how a reader goes from a place on the page.
++  const parentTree = new Map([...object(ref(object(structure), 'ParentTree')).matchAll(/(\d+) \[([^\]]*)\]/g)]
++    .map(([, key, ids]) => [key, ids.split(' 0 R').map((id) => Number(id)).slice(0, -1)]));
++  const checkWayBack = (id, pageId, mark) => {
++    const back = parentTree.get(object(pageId).match(/\/StructParents (\d+)/)[1])?.[Number(mark)];
++    if (back !== id) throw new Error(`mark ${mark} of page object ${pageId} leads back to ${back}, not to its element ${id}`);
++  };
 +  const read = (id) => {
 +    const text = object(id);
 +    const kids = text.match(/\/K \[([^\]]*)\]/)[1];
@@ -602,7 +609,10 @@ index 000000000..32af75ef0
 +    if (said(text, 'Alt')) node.alt = said(text, 'Alt');
 +    for (const [kid, target] of kids.matchAll(/(\d+)(?: 0 R)?/g)) {
 +      if (kid.endsWith('R')) node.children.push(read(Number(target)));
-+      else node.text += contentOf(ref(text, 'Pg')).get(target);
++      else {
++        checkWayBack(id, ref(text, 'Pg'), target);
++        node.text += contentOf(ref(text, 'Pg')).get(target);
++      }
 +    }
 +    return node;
 +  };
@@ -616,10 +626,10 @@ index 000000000..32af75ef0
 +]);
 diff --git a/tests/platform/taggedPdf.test.mjs b/tests/platform/taggedPdf.test.mjs
 new file mode 100644
-index 000000000..ac29c7bf2
+index 000000000..89af2da46
 --- /dev/null
 +++ b/tests/platform/taggedPdf.test.mjs
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,45 @@
 +// The lesson-notes PDF was a picture of each page and nothing else (WCAG 2.1 1.1.1, 1.3.1, 1.3.2). The writer that puts
 +// the page's text under the picture, in a structure tree. tests/browser/accessibilityLessonNotesPdf.mjs makes the real notes.
 +import test from 'node:test';
@@ -653,4 +663,15 @@ index 000000000..ac29c7bf2
 +  const pdf = Buffer.from(buildTaggedPdf({ title: 'Notes', pages: [page([]), page([])] }));
 +  assert.equal(pdf.toString('latin1').split(Buffer.from(picture).toString('latin1')).length - 1, 2);
 +  assert.deepEqual(pdfOutline(pdf).tree, []);
++});
++
++test('each line lies where the picture shows it: high on the page is high in the PDF', () => {
++  const pdf = Buffer.from(buildTaggedPdf({ title: 'Notes', pages: [page([{ tag: 'P', lines: [line('top', 100), line('bottom', 1000)], children: [] }])] })).toString('latin1');
++  const [top, bottom] = [...pdf.matchAll(/1 0 0 1 (\S+) (\S+) Tm/g)].map(([, x, y]) => [Number(x), Number(y)]);
++  // 1056 px of page are 792 points, counted from the foot; a baseline is a little above its line's lower edge.
++  for (const [[x, y], edge] of [[top, 100], [bottom, 1000]]) {
++    const foot = 792 - edge * 0.75;
++    assert.equal(x, 42);
++    assert.ok(y >= foot && y < foot + 15, `a line ending at ${edge}px has its baseline at ${y}, expected just above ${foot}`);
++  }
 +});

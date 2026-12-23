@@ -352,10 +352,10 @@ index 665408d75..50a7921c0 100644
    inequalitiesConstruct: [`Find two points on each boundary line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Decide whether each boundary is solid or dashed.', 'Decide which side of each boundary to shade, then check your graph.'],
 diff --git a/tests/browser/accessibilityReportGaps.mjs b/tests/browser/accessibilityReportGaps.mjs
 new file mode 100644
-index 000000000..375da220f
+index 000000000..d09b32d34
 --- /dev/null
 +++ b/tests/browser/accessibilityReportGaps.mjs
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,106 @@
 +/*
 + * GAPS OUR OWN ACCESSIBILITY REPORT NAMED, OR MISSED (docs/accessibility/VPAT_2.5_WCAG_MathMaster.md), closed and held.
 + *
@@ -430,11 +430,16 @@ index 000000000..375da220f
 +      const box = (name) => page.locator(`math-field[aria-label^="${name}"]`).first();
 +      await box('Row 1, column 1').waitFor({ timeout: 180_000 });
 +      const typed = { 'Row 1, column 1': 'x^2', 'Row 1, column 2': '3', 'Row 2, column 1': '2x', 'Row 2, column 2': '5', 'Product in simplest form': 'x' };
-+      for (const [name, value] of Object.entries(typed)) {
-+        await box(name).evaluate((field, text) => { field.setValue(text); field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
-+      }
-+      await page.getByRole('button', { name: /^Submit/ }).first().click();
-+      await page.getByText(/multiply the signs and the numbers/).first().waitFor({ timeout: 30_000 });
++      const submit = async (values) => {
++        for (const [name, value] of Object.entries(values)) {
++          await box(name).evaluate((field, text) => { field.setValue(text); field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++        }
++        await page.getByRole('button', { name: /^Submit/ }).first().click();
++        await page.getByText(/multiply the signs and the numbers/).first().waitFor({ timeout: 30_000 });
++      };
++      await submit(Object.fromEntries(Object.keys(typed).map((name) => [name, '7'])));
++      assert.match(await page.locator('body').innerText(), /Check every cell: multiply/, 'four wrong cells of four are not listed one by one');
++      await submit(typed);
 +      assert.match(await page.locator('body').innerText(), /Check row 1, column 2; row 2, column 2: multiply/);
 +      const invalid = await page.locator('math-field[aria-invalid="true"]').evaluateAll((fields) => fields.map((field) => field.getAttribute('aria-label').split(':')[0]));
 +      assert.deepEqual(invalid, ['Row 1, column 2', 'Row 2, column 2', 'Product in simplest form']);
