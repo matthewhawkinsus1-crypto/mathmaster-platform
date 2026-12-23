@@ -38,18 +38,18 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
-### On `main` `480698680`
+### On `main` `474dd9eef`
 
-`main` moved a third time (12:49, 23 December). Nothing had to be cut again.
+`main` moved a fourth time (13:05, 23 December). Nothing had to be cut again.
 
-| Patch | Tree on `480698680` |
+| Patch | Tree on `474dd9eef` |
 |---|---|
-| ASVAB-1, 2, 3, 5, 6, in that order | `af7c24253db0`, `cdc3b1b70657`, `41ff65870a10`, `f344ba7b0e0a`, `565127c2a2b8` |
-| ASVAB-FIVE-ON-MAIN | `1122c4a127e4` |
-| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `f3176c6e1b05` |
-| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `a28b64cb2fa8`, `07e843684a66`, `44afba1aed31` |
-| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `908eec80d6ac`; `3cbdf5e94b75` |
-| All of them together, with the answer record written again | `49f6bc7f01d5`. The switch ledger is clean |
+| ASVAB-1, 2, 3, 5, 6, in that order | `c3a1eb38f16f`, `684240c4aa09`, `91d6b9d175c3`, `df86d0f3f0fb`, `4e4f4fd3995c` |
+| ASVAB-FIVE-ON-MAIN | `b60de3b4a765` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `fbc1f8b33e99` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `3d8ec9e404e2`, `40a2931f36b1`, `5db45d6603de` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `15e34af2abdf`; `bf103ec19652` |
+| All of them together, with the answer record written again | `b656ef1740df`. The switch ledger is clean |
 
 The run on this last tree is queued: tests/tools, the plain checks, the tests near these patches, the My Math Path and Test Cycle emulator suites, the rules suite, and CI's emulator-backed browser jobs nearest them.
 
