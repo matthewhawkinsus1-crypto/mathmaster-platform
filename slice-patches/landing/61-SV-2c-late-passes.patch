@@ -37,10 +37,10 @@ index 69af4c5f7..b77efdf6f 100644
 +- **No countdowns.** A student whose support plan hides them is told when an
 +  open Late Pass and the passes themselves end, never how long is left.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index a80f80744..985da466c 100644
+index abf54a958..4b68cf1cd 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -19,5 +19,6 @@
+@@ -20,5 +20,6 @@
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -133,7 +133,7 @@ index 000000000..2631e6509
 +{"key":"73e9eae4ad597f09","at":"+1,67 (added)","box":"b","what":"Slice 2c, a new later file: the student's Late Passes for the new Grades. Off, it is not emitted. tests/platform/newStudentViewLatePasses.test.mjs"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 0b5c48b9d..71f18deb7 100644
+index 75a2ee2d2..75cc32870 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4509,7 +4509,7 @@ function App() {

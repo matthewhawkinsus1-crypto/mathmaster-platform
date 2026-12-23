@@ -1,0 +1,12 @@
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 4f9d44223..effa07f9d 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},

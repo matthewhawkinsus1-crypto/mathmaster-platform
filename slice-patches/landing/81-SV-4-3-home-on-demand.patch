@@ -15,7 +15,7 @@ index 32a7e8ad4..ec20b4b55 100644
 +With the switch off there is no such alias, `StudentDashboardView.jsx` is
 +main's file again, and the build is main's by `diff -r`. No new read.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index b437103b5..bf4545487 100644
+index 567ee5dab..c40f659b5 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -3,6 +3,7 @@
@@ -26,7 +26,7 @@ index b437103b5..bf4545487 100644
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -17,8 +18,11 @@
+@@ -18,8 +19,11 @@
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -161,7 +161,7 @@ index 000000000..25a685780
 +  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
 +});
 diff --git a/src/App.jsx b/src/App.jsx
-index 71f18deb7..a8a585b8b 100644
+index 75cc32870..cbc5c596a 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -2306,6 +2306,8 @@ function App() {
