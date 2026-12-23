@@ -307,6 +307,17 @@ const roomToLeave = async () => {
       const drawn = (selector) => [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility({ visibilityProperty: true })).map((element) => (element.getAttribute('aria-label') || element.innerText).trim());
       return { full: Boolean(document.fullscreenElement), focus: (document.activeElement?.getAttribute('aria-label') || document.activeElement?.innerText || '').trim().slice(0, 30), buttons: drawn('[data-student-full-screen]'), ways: [...drawn('.sv-top button[data-student-up]'), ...drawn('[data-place-exit]')], rail: drawn('.sv-rail').length };
     });
+    // The frame's page is a grid: a top bar left in the wrong column squeezes the question into what is over, with Submit or
+    // the answer off the screen. So the bar and the question each have the window's width, and nothing in it is past the edge.
+    const squeezed = (page) => page.evaluate(() => {
+      const wide = document.documentElement.clientWidth;
+      const box = (element) => { const { left, right } = element.getBoundingClientRect(); return [Math.round(left), Math.round(right)]; };
+      const question = document.querySelector('.svp [data-place-question]');
+      const controls = [...question.querySelectorAll('button, math-field, input')].filter((element) => element.checkVisibility({ visibilityProperty: true }) && element.getBoundingClientRect().width > 1);
+      const wrong = [['the top bar', document.querySelector('.sv-top')], ['the question', question]].filter(([, element]) => { const [left, right] = box(element); return right - left < wide * 0.9; });
+      return { controls: controls.length, wrong: [...wrong, ...controls.map((element) => [(element.innerText || element.tagName).trim().slice(0, 20), element]).filter(([, element]) => { const [left, right] = box(element); return left < 0 || right > wide; })].map(([name, element]) => `${name} ${box(element).join(' to ')} of ${wide}`) };
+    });
+    const fits = (found) => found.controls > 4 && found.wrong.length === 0;
     const { context, page } = await openPlace(place, { size: LAPTOP });
     const label = `${name}, 1366`;
     // From the top of the page: Tab past its end is the browser's own bar, and a page without the focus is refused full screen.
@@ -316,6 +327,8 @@ const roomToLeave = async () => {
     await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(500);
     const during = await seen(page);
+    const large = await squeezed(page);
+    check(`${label}: in full screen the bar and the question have the window's width`, fits(large), JSON.stringify(large));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-full.png` });
     check(`${label}: in full screen, one "Exit full screen", still in focus, one way out, and no rail`, during.full && during.buttons.join() === 'Exit full screen' && during.focus === 'Exit full screen' && during.ways.length === 1 && during.rail === 0, JSON.stringify(during));
     await page.keyboard.press('Enter');
@@ -328,6 +341,8 @@ const roomToLeave = async () => {
     const zoomed = await seen(small.page);
     if (SHOTS) await small.page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-zoomed.png` });
     check(`${name}, a laptop at 200%: one way out`, zoomed.ways.length === 1, JSON.stringify(zoomed));
+    const little = await squeezed(small.page);
+    check(`${name}, a laptop at 200%: the bar and the question have the window's width`, fits(little), JSON.stringify(little));
     await small.context.close();
   }
 };

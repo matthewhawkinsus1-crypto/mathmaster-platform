@@ -63,6 +63,8 @@ test('every config that turns the switch on makes the swap too', async () => {
 const saved = new Map();
 const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, String(value)), removeItem: (key) => saved.delete(key) };
 const asked = [];
+// Files that cannot be fetched, by name.
+const missing = new Set();
 let server;
 let restoreDom;
 let React;
@@ -75,8 +77,9 @@ test.before(async () => {
       // The two Homes, as names: what matters here is which one is asked for.
       name: 'two-homes', enforce: 'pre',
       load: (id) => {
-        const [, name] = /\/(StudentDashboardView|StudentNextHome)\.jsx$/.exec(id) || [];
-        return name ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
+        const [, name] = /\/(StudentDashboardView|StudentNextHome|StudentAssignmentsCenter|StudentFrameChrome)\.jsx?$/.exec(id) || [];
+        if (missing.has(name)) return `throw new TypeError('Failed to fetch dynamically imported module: ${name}');`;
+        return /Home|Dashboard/.test(name) ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
       },
     }],
   });
@@ -126,6 +129,50 @@ test('a device someone opted in on asks for the new Home as soon as the app\'s f
   }
   delete localStorage.length;
   delete localStorage.key;
+});
+
+test('a frame whose file cannot be fetched still signs the student in, at once', async () => {
+  server.moduleGraph.invalidateAll();
+  asked.length = 0;
+  missing.add('StudentFrameChrome');
+  saved.set(newStudentViewStorageKey('frame-lost'), 'on');
+  try {
+    const { default: Home } = await server.ssrLoadModule('/src/app/student/next/studentHomeOnDemand.js');
+    const { loadStudentFrame } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
+    await assert.rejects(loadStudentFrame(), /Failed to fetch/, 'the file really is missing');
+    const started = performance.now();
+    // App awaits this inside sign-in: a rejection here would stop it.
+    await assert.doesNotReject(Home.prefetchFor('frame-lost'));
+    assert.ok(performance.now() - started < 3000, 'and does not sit out the four seconds');
+    assert.deepEqual(asked, ['StudentNextHome']);
+  } finally { missing.clear(); server.moduleGraph.invalidateAll(); }
+});
+
+test('a Home that could not load does not offer the way to Home; another screen does', async () => {
+  for (const [file, studentId, screenOf, offered] of [
+    ['StudentDashboardView', 'lost-today', (center) => center.home, false],
+    ['StudentNextHome', 'lost-new', (center) => center.home, false],
+    ['StudentAssignmentsCenter', 'lost-today', (center) => center, true],
+  ]) {
+    server.moduleGraph.invalidateAll();
+    missing.add(file);
+    if (studentId === 'lost-new') { saved.set(newStudentViewStorageKey(studentId), 'on'); document.documentElement.dataset.studentView = 'new'; } else delete document.documentElement.dataset.studentView;
+    const { StudentAssignmentsCenter } = await server.ssrLoadModule('/src/app/lazyScreens.js');
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const reactRoot = createRoot(container, { onCaughtError: () => {} });
+    try {
+      await React.act(async () => { reactRoot.render(React.createElement(screenOf(StudentAssignmentsCenter), { onNavigate: () => {}, next: { student: { id: studentId } } })); });
+      await settle();
+      assert.match(container.textContent, /could not load/i, file);
+      assert.equal(/Back to Home/.test(container.textContent), offered, file);
+    } finally {
+      await React.act(async () => { reactRoot.unmount(); });
+      missing.clear();
+    }
+  }
+  server.moduleGraph.invalidateAll();
+  delete document.documentElement.dataset.studentView;
 });
 
 test('a new view whose frame never arrives still gets today\'s Home, fetched then', async () => {
