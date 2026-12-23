@@ -52,6 +52,8 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 **Why all the rest go to the newest main and not only some.** Most of them need it: all but a few accessibility and theme jobs import `accessibilityTeacherScreens.mjs`, which reads the changed Algebra 1 Path seed and opens Path coverage; the journeys use the made-up school; the emulator jobs run the real server functions. For the few that do not, it costs nothing, since they had not started.
 
+**Added at 16:58 UTC, on the lanes lead's answer:** the 11 finished accessibility jobs run again at the end on the newest main, because all 11 read the changed Algebra 1 seed through `accessibilityTeacherScreens.mjs`. Their results on `dc8f618d28a3` stay here with that label. So all 80 jobs will have a result on one tree, `7b82cbfcd955`.
+
 | tree | browser jobs |
 | --- | --- |
 | `bbf8f8447310` on `dc8f618d28a3` | 11 in `accessibility-certification`: ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text 1 to 3, teacher-large-text 1 to 3, teacher-a11y-sweep/1. The first 9 pass; the last two were ending when this was written |
