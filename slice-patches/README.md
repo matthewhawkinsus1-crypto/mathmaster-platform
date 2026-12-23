@@ -11,6 +11,12 @@ Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
+> **Know before merging.** The teacher copy and the answer key lose that inequality in words too; the solved number line is still drawn. Question 14 of the honors lesson's classwork (`m3l3h-cw-14`) asks for a compound inequality, and **the key does not write it again until Worksheet 2. Land Worksheet 2 right behind this one.**
+>
+> **How many questions change:** the "Given" line goes from **17** built-in number line questions. In 5 it gave the answer away. The other 12 say the same inequality in their own words and lose nothing.
+>
+> **One case to know:** a teacher's own number line question that keeps its inequality only in that field ("Graph the inequality") prints without it. The student's screen never showed it either.
+
 - Server functions touched: none.
 - **Full platform suite, on exactly this tree:** 22,113 tests, 22,111 pass, 0 fail, 2 skipped; all four shards exit 0. (Shard 1: 5,394. Shard 2: 5,613. Shard 3: 5,474. Shard 4: 5,630 and the 2 skipped.) The two skipped are Classroom grade transactions that need the database emulator.
 - The four shards ran side by side, one test file at a time in each. A restart cut shards 1 to 3; they were run again from the start, and only the full runs are counted.
