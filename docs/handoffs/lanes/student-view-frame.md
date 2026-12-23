@@ -10,7 +10,7 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **Test addresses to example.com:** written on `main` 5083a3cd6, 55 files, tests and two certification scripts only. Its full checks are still running.
+- **Test addresses to example.com: GATED, with the audit.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
