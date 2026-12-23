@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 9 is through; `main` is `716113f5d045`
+
+- The whole platform suite, `tests/tools` and the plain checks pass on 9 alone. With 1 to 4E and 16 that is all three.
+- The audit's machine runs CI's browser list on the tree after 13. Here: the list for 1 to 4E, all 63 on `716113f5d045`, and the emulator commands on the tree after 13.
+
 ## 2026-12-23 (UTC): one order, 19, and what is still owed
 
 - The audit's word on 9.R12 and all above it is TAKE. It found that no test holds the last step of 9's measuring; **19** is that test, on top, so 9's sum does not move.
