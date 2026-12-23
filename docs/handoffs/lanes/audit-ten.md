@@ -37,7 +37,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0. **Full run** of 2, 6, 10 to 12, 13b, 14 and 15 on that main, tree `0ef74fe77a54`: 22,382 tests, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
-| ROW-533-534 `55b685d7d8e8…`, on main `6cfea1a5890e`, tree `d7e66a9daa4a` | **TAKE WITH CHANGES**: a right answer in braces must not turn wrong, one platform test is red, and one test is owed. Hosting only |
+| ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
@@ -113,7 +113,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 
 ## Polish notes
 
-- Typing a set, on main and with ROW-533-534: a sum in brackets inside braces, typed with spaces, is still wrong: `{(1 + sqrt(5))/2, (1 - sqrt(5))/2}`, `{(x - 2), (x + 5)}`. So are spaces round a slash: `{-1 / 2, 3 / 4}`.
+- **On main:** a sum inside absolute value bars, typed with spaces, is marked wrong. `y = 2|x - 3| + 4` closes the bars after the x. Without spaces it is right. The answers in our question files that I found have one term in the bars, which types correctly.
+
+- Typing a set, on main and with ROW-533-534: spaces round a slash are still wrong, `{-1 / 2, 3 / 4}`. A sum in brackets inside braces, such as `{(1 + sqrt(5))/2, (1 - sqrt(5))/2}`, is mended by the second cut.
 
 - The Unit Circle writes the four quarter turns around the circle by default. Asked to turn to π/2, π or 3π/2, a student can read the answer there. Pre-Flight refuses that for the full set of labels; it could for these too.
 
@@ -1244,7 +1246,13 @@ A test compares what four server calls answer, read and write with a recording m
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
 
-## ROW-533-534 (`55b685d7d8e8…`, typing a set): TAKE WITH CHANGES
+## ROW-533-534, second cut (`52bb841b56bb…`): TAKE
+
+- **Typed again, with real Shift presses:** my first answers and 346 new ones, with spaces scattered through sums, roots, points and unfinished brackets. Of 654 the grader could mark, 187 go from wrong to right and 2 from right to wrong.
+- **Those 2 are one case:** an absolute value in a set, after a space, `{1, |x+1|}`. Without the space it is wrong on main too. No answer in the question files is a set with an absolute value, so nothing is owed.
+- All four things owed below are done. The lane's browser check passes, 940 of 940 nearby tests, ledger 0, lint 0. 5 of 5 new faults red.
+
+## ROW-533-534 (`55b685d7d8e8…`, typing a set), first cut: TAKE WITH CHANGES, replaced
 
 - **How I tried it:** 328 answers typed into the real box, on main and with the patch, and what each box held marked by the shared grader (20 were only compared). 75 go from wrong to right, 5 from right to wrong.
 - **Owed 1:** `{3, 2(x +1)}`, typed in full, is right on main and wrong with the patch: the braces close inside the bracket. `{1, (x + 1)}` breaks the same way.
