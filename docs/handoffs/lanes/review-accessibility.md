@@ -172,8 +172,25 @@ Under `src/`, that run's tree and the one above differ only by main's own `Combi
 For the owner's standing instruction (22 December 2026): what lacks commercial polish, in looks or in function, on any screen passed. **Raised only; nothing here is fixed by this lane.** Newest at the top. "F" numbers are findings on
 this page; "P" numbers never change. Made-up data and local builds only.
 
+**Which build each row was seen on** (the lanes lead's rule of 23 December, 06:03 UTC). P1 to P56: the repository's plain test school. P57 to P59: the preview's own build (`claude/preview-new-student-view` at `19a69d6ac`, started by its own `demo-school.mjs --new-student-view`). The older rows
+that rest on the school's data were opened again on the preview's build, 23 December 2026, 06:35 UTC:
+
+| Row | On the preview's build |
+| --- | --- |
+| P36 | **Changed:** no student is "Name unavailable" there (0 found). That part of the row falls; the looks and the missing title stand |
+| P46 (F58) | **Stands:** the button says "Give Class Points to Avery Price", the window "Award this student, Name unavailable · ID 910025" |
+| P47 | Stands: "stepAlgebra", "gradeLevel · B3", "guidedPractice" |
+| P48 | **Not seen there:** the preview's buttons are already styled, by patches main does not have. Stands for main |
+| P49 (F56) | Stands, and is wider: "Distributing to Solve" and "Remainder & Factor Theorems" were not on the page that opened |
+| P51 | **Narrower:** the classic view only. In the new teacher view the headings have room |
+
+P20 and P21 were also seen to be gone on the preview (no "Content V1", no large "Library Repair Center"); they stand for main.
+
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
+| P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
+| P59. Class page and TEAMS, Files (CSV) | A column of buttons that all read the same: "View Grades" for each of 12 students, "Open grades" for each of 17 lessons. | no | teacher | src/ClassesWorkspace.jsx:281; src/components/teacher/GradeTransferCenter.jsx:194 | the made-up demo school, the preview's own build |
 | P46. New teacher view, Home, the class in session, "+ Points" beside a student | The window says "Award this student" and "Name unavailable · ID 910003", though the button pressed was "Give Class Points to Val Jensen" (F58). The teacher cannot check who gets the points. The classic Home says "Award Gray Ellis". | yes | teacher, visitor | src/components/teacher/next/NewTeacherHome.jsx:323 passes the student without `name`; StudentPageParts.jsx:44 is written the same way, not opened | made-up school of the test harness |
 | P47. TEKS & Mastery (new view: Grading, Mastery), view Item Analysis | A table of the program's own code words on every row: "freeResponse", "gradeLevel · B3", "guidedPractice". | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:513, 516, 517 | made-up school of the test harness |
 | P48. TEKS & Mastery, the top of the screen | The four export buttons and the six view buttons are the browser's bare grey bevelled buttons, beside styled rounded ones. "Full JSON" is offered to a teacher. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:346-349, 363 | made-up school of the test harness |
@@ -241,7 +258,7 @@ this page; "P" numbers never change. Made-up data and local builds only.
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Seventeen SERIOUS findings, 38 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Eighteen SERIOUS findings, 40 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -871,12 +888,32 @@ of Algebra II, and now reads "“After” on a card names the courses a student 
 **Not cut, because the teacher-data lane already has them:** P47 and "Full JSON" (its `TEKS-WORDS`), P48 and the six views' half of F55 (its `TEKS-SCREEN-BUTTONS`). P52, the line under the courses, is in the STAAR wording lane's patch.
 The Library's half of F55 and F56 went to that lane, and F57 to the student-screens lane.
 
-- Each patch: its test is red without the product change; ledger against main, lint and the theme-colour audit exit 0; the platform tests that name this screen, and the guards, pass (`texasLogicGuard` too, count unchanged). **The full platform suite was not run.**
+- Each patch: its test is red without the product change; ledger against main, lint and the theme-colour audit exit 0; the platform tests that name this screen, and the guards, pass (`texasLogicGuard` too, count unchanged). ****
+- **The full platform suite on the three together, as delivered, on that main: exit 0. 22,164 tests, 22,162 passed, 0 failed, 2 skipped** (tree `c2b5355a83f92743335a5917039916639466e76c`).
 - **With the other lanes' patches:** the three together were tried before and after `TEKS-OPENS-ON-CLASS-COURSE` with `TEKS-PATHWAY-TEST` and `TEKS-SCREEN-BUTTONS`; `TEKS-WORDS`; `TEKS-COUNTS-SUBMITTED-WORK`; and `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` (`8f80f5ac…`); and, asked for afterwards, `TEKS-ROW-4-BOTH` with `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO`. Every file applies
   and every test of the screen passes. **One thing collides, as it does among those lanes' own patches: the ledger record** `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, which each patch creates. Whichever lands second is cut again for it.
 - First load, by content: 740 files with and without each; the only product file that differs is `TexasStandardsDashboard.js` (+48, +68 and −218 bytes), which is in no first load. The budget exits 0.
 - In the sealed rig, all three on: after Enter on a card, focus is on that standard in the middle card, with its ring, and in view; before, it was on the page body. The computed names say "pressed: true" on one course only. Picture, before and after:
   `review-accessibility/teks-pathway-before-and-after.png`
+
+# Thirteenth part: Class, Weekly Path, Families and TEAMS by keyboard (23 December 2026, 06:35 UTC)
+
+Seen on **the preview's own build** (`claude/preview-new-student-view` at `19a69d6ac`; it holds patches main does not, and not all of main), new teacher view, 1366 by 768, in the sealed rig, proved first. The files named are main's `e9327740ce0d`.
+
+**Read:** Class (Class page, Attendance, Conduct), Plan's Weekly Path, Families (Contact, Failure notices, Points & passes) and TEAMS (all six tabs); names, contrast in light and dark, focus rings, the Tab walk; and 120 buttons pressed with Enter, each from a fresh school.
+
+**What holds.** On all of them: every control has a name, no text fails in either theme, every Tab stop is in view with its ring, nothing traps the keyboard, and the six TEAMS tabs and Weekly Path gave no finding of their own but the repeated names. Each student's marks in Attendance are a named group ("Mark for Ellis, Val"), and the count is announced after each mark.
+Conduct names each button with its student.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F59 | SERIOUS | 4.1.3, 3.3.4 | **SHOWN.** Class, Conduct: pressing "Tardy for Castillo, Yael" records a violation at once, to be sent to the district's form after class. **Nothing is announced**, and the button's name does not change, though it now shows "1". Pressing it again to check adds a second violation, and the student becomes a repeat offender, again in silence. "Undo" appears below, unannounced. Picture: `review-accessibility/f59-conduct-not-announced.png` | Blind teachers, and the student wrongly recorded | `DisciplineTracker.jsx:465`: a polite "Tardy recorded for Castillo, Yael, 11:00 AM. Undo is next.", and the count in the button's name |
+| F60 | MINOR | 2.4.3 | **SHOWN**, three marks out of three. Attendance: after each mark the buttons are switched off while it saves, so focus falls to `body`. The next Tab goes to the next button in the same row, so roll can be taken, but the ring is gone each time | Keyboard teachers | `ClassAttendance.jsx:214`: `aria-disabled` while saving in place of `disabled` |
+| F61 | MINOR | 2.4.3, 2.4.7, 4.1.3 | **SHOWN.** Points & passes: "Add a reward" puts the new form above the button. Focus stays on the button, now below the screen (at 812 of 768), and nothing is said. "Add" on a suggestion: focus falls to `body`, and nothing is said. Picture: `review-accessibility/p57-add-a-reward-opens-with-an-error.png` | Keyboard and blind teachers | `ClassRewardCatalogEditor.jsx`: move focus to "Reward name" in the new form |
+
+**Seen again:** F23, focus lost on the first way into another screen ("View Full Gradebook", "Export grades", "Live view", "Failure notices"); the next Tab is near the top of the new screen.
+
+**Not covered:** TEAMS with a class linked (none is in the demo school, so Differences, Routes, Outlook and the TEAMS gradebook showed only "Not linked to TEAMS"); sending or saving anything that needs the server; the classic view of these screens; phones; a screen reader.
 
 # Comparison, all parts
 
