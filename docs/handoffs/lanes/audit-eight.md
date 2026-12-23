@@ -157,7 +157,12 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
   - **Planted faults, all red:** a new tracker on every draw (4 of 5 cases), the class bar left out, the sidebar keeping its first class, the screen opened again on the old class.
   - Ledger 0, lint 0, build 0. Two built files differ from #928, the shared app file and the teacher workspace, besides the list of files.
   - **Asked, not holding it:** the new view's Points & passes has its own class buttons, and they still set the class alone. By keyboard only, with All classes chosen: press TEAMS, then choose a class there while it opens. The bar says that class and TEAMS shows all of them.
-- **The third join (`c272fbcd840d`, tree `4d9b05fb27a0`) with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. Every accessibility case and #926's journeys are running on the two together; no verdict until they end.
+- **The third join (`c272fbcd840d`, tree `4d9b05fb27a0`) with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. **Browser checks pass on both sides.**
+  - All 28 accessibility cases pass on the two together. #926's journeys: 24 of 24 at 1366 light and 24 of 24 at 390 dark. The first join failed 3 at 1366. Nine of my own attempts from the fix also pass.
+  - Build 0. Ten built files differ from #926 alone, all of them files that group 1 or W changes or that carry them, besides the list of files.
+  - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): TAKE, with the owner's yes, once a full suite on it is clean.** Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
+  - **The join: TAKE as the right way to put group 1, its fix and #926 together,** once a full suite on it is clean. It is for reading, not for merging as it is.
+  - Not run by me: the journeys at 1366 dark and 390 light, and a full suite on either.
 
 ### Accessibility patch W: "Assign to class" (no switch)
 
