@@ -1,5 +1,7 @@
 # Polish fixes, teacher data screens
 
+> **Drawn in the wrong font (23 December, 14:12 UTC).** Every picture on this page, and every measurement made by hand (what fits on a line, what does not scroll sideways), was made in Inter. CI, and a computer without Inter, may draw in DejaVu Sans, which is wider. **The measurements are not counted until they are made again in CI's fonts, and the pictures for the owner are to be taken again.** The words and what each patch does are not affected.
+
 **Audit one passed all seven (2026-12-22, 23:24 UTC), at `af4d2524e`: take, each on the owner's yes by number.** One was re-cut after it, at the audit's request: `RESPONSE-HISTORY-TIMES`, its test only. The test now sets its own time zone, because on a machine that runs in UTC it could not see a time left in UTC. The wording patches are apart, in `WORDS-before-after.md`.
 
 **Main now: `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`** (tree `d9c2ff481b78`; #906, #912, #915 and #920 merged). It changes no file these patches touch, so each patch file is unchanged and applies there with `git am`. The trees below are on it, and each ledger check exits 0. They were cut on `3c11bfcef` or `870b3d781`.
