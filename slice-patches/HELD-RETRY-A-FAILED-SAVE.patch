@@ -1,0 +1,123 @@
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index b29c70938..0014ae6f1 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -70,6 +70,8 @@ const WARNING_LAYER = 2147483550;
+ // While a test is in progress, how often the screen asks whether a teacher
+ // paused it, added time or turned it in (see the status check below).
+ const STATUS_CHECK_MS = 30 * 1000;
++// How often a save that failed is tried again.
++const SAVE_RETRY_MS = 5 * 1000;
+ // While paused the screen asks every 5 seconds; the server banks that much on
+ // resume (functions/lib/secureExam.js RESUME_GRACE_SECONDS, TS09), so it must
+ // not ask less often than that.
+@@ -513,7 +515,8 @@ export const SecureExamContainer = ({
+     const pending = pendingDraftRef.current;
+     if (!pending) return { ok: true };
+     if (draftTimerRef.current) { window.clearTimeout(draftTimerRef.current); draftTimerRef.current = null; }
+-    setSaveState('saving');
++    // "Not saved yet" stays until a save gets through: a retry every few seconds is not announced each time.
++    setSaveState((shown) => (shown === 'error' ? shown : 'saving'));
+     try {
+       const result = await saveSecureExamDraft(pending.request);
+       if (pendingDraftRef.current === pending) pendingDraftRef.current = null;
+@@ -857,6 +860,24 @@ export const SecureExamContainer = ({
+     return () => { window.removeEventListener('online', retry); window.removeEventListener('offline', markOffline); };
+   }, [runAutosave]);
+ 
++  /*
++   * NOT SAVED YET: TRIED AGAIN EVERY FEW SECONDS WHILE THE TEST IS OPEN.
++   *
++   * When the Wi-Fi stays connected and the internet behind it drops, the browser
++   * says neither "offline" nor "online", so nothing above runs when it returns.
++   * One retry at a time: a slow one is waited for, never piled on.
++   */
++  useEffect(() => {
++    if (saveState !== 'error' || session?.status !== EXAM_RUNTIME_STATES.IN_PROGRESS || session.clockPaused === true) return undefined;
++    let trying = false;
++    const id = window.setInterval(async () => {
++      if (trying || !pendingDraftRef.current || busyRef.current || finishingRef.current) return;
++      trying = true;
++      try { await runAutosave(); } finally { trying = false; }
++    }, SAVE_RETRY_MS);
++    return () => window.clearInterval(id);
++  }, [saveState, session?.status, session?.clockPaused, runAutosave]);
++
+   const autosaveDraft = useCallback((responsePayload, supportUsage) => {
+     const active = sessionRef.current;
+     if (!active?.examSessionId || !question?.questionInstanceId) return;
+diff --git a/src/services/secureExamService.js b/src/services/secureExamService.js
+index c617d2719..425c344f1 100644
+--- a/src/services/secureExamService.js
++++ b/src/services/secureExamService.js
+@@ -459,6 +459,11 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
+   // from the same page over a newer one (SecureExamContainer, serialDraftSaves.js).
+   const stamp = hasPayload && typeof draftWriter === 'string' && Number.isSafeInteger(draftRevision) ? { draftWriter, draftRevision } : {};
+   if (isMock()) {
++    // Sandbox only: a harness can make a save fail as a dropped connection does, after a moment.
++    if (globalThis.__secureSandboxSavesFail === true) {
++      await new Promise((resolve) => { setTimeout(resolve, 300); });
++      throw mockError('unavailable', 'The sandbox is out of reach.');
++    }
+     const session = mockSessionFor(examSessionId);
+     assertMockInProgress(session);
+     if (!hasPayload && !('flagged' in flag)) throw mockError('invalid-argument', 'Send an answer draft or a review flag.');
+diff --git a/tests/browser/secureSaveRetry.mjs b/tests/browser/secureSaveRetry.mjs
+new file mode 100644
+index 000000000..d97bef501
+--- /dev/null
++++ b/tests/browser/secureSaveRetry.mjs
+@@ -0,0 +1,53 @@
++// A SAVE THAT FAILED IS TRIED AGAIN BY ITSELF, in a real browser (1366x768).
++//
++//   node tests/browser/secureSaveRetry.mjs
++//
++// The Wi-Fi stays connected and the internet behind it drops: the browser says
++// neither "offline" nor "online". The real Test screen on the real service's
++// MOCK_LOCAL sandbox, on the page secureExamNavigation.mjs drives. Exits 1 on
++// any finding.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5249;
++const ORIGIN = `http://localhost:${PORT}`;
++const server = spawn('npx', ['vite', '--config', 'tests/browser/secureExamNavigation.vite.config.mjs', '--port', String(PORT), '--strictPort'], {
++  cwd: repo, env: { ...process.env, VITE_MATHMASTER_EXECUTION_MODE: 'mockLocal' }, stdio: 'ignore', detached: true,
++});
++process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++for (let attempt = 0; attempt < 120; attempt += 1) {
++  try { if ((await fetch(ORIGIN)).status < 500) break; } catch { /* not up yet */ }
++  await new Promise((resolve) => { setTimeout(resolve, 500); });
++}
++
++let failures = 0;
++const check = (ok, name, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? `: ${detail}` : ''}`); };
++const browser = await chromium.launch();
++const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
++await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
++const page = await context.newPage();
++await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=brokenItem`, { timeout: 180000 });
++await page.waitForFunction(() => window.__secureHarness?.ready === true, null, { timeout: 60000 });
++await page.getByRole('button', { name: 'Start Test' }).click();
++await page.locator('main fieldset input[type="radio"], main math-field').first().waitFor({ timeout: 20000 });
++const reach = (on) => page.evaluate((offline) => { globalThis.__secureSandboxSavesFail = offline; }, !on);
++const state = () => page.locator('[data-secure-save-state]').getAttribute('data-secure-save-state');
++const answer = async (text) => { const box = page.locator('main math-field').first(); if (await box.count()) { await box.click(); await page.keyboard.type(text); } else await page.locator('main fieldset input[type="radio"]').nth(Number(text)).check({ force: true }); };
++
++await reach(false);
++await answer('1');
++await page.waitForSelector('[data-secure-save-state="error"]', { timeout: 5000 });
++// What the status says while it is tried again and again: the same words, not "Saving" every few seconds.
++await page.evaluate(() => { window.__said = []; const line = document.querySelector('[data-secure-save-state]'); new MutationObserver(() => window.__said.push(line.textContent)).observe(line, { childList: true, characterData: true, subtree: true }); });
++await page.waitForTimeout(11500);
++check(await state() === 'error' && (await page.evaluate(() => window.__said.length)) === 0, 'while the server is out of reach the line stays the same', JSON.stringify(await page.evaluate(() => window.__said)));
++await reach(true);
++const saved = await page.waitForSelector('[data-secure-save-state="saved"]', { timeout: 7000 }).then(() => true).catch(() => false);
++check(saved, 'the internet is back, nothing is touched and the browser says nothing: the answer is saved within seconds', await state());
++check(Boolean(await page.evaluate(() => window.__secureHarness.draft(0))), 'and the server has it');
++await browser.close();
++console.log(failures ? `${failures} finding(s)` : 'No findings');
++process.exit(failures ? 1 : 0);
