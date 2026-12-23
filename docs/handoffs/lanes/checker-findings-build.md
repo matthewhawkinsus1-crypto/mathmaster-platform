@@ -102,7 +102,16 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | B5 | `cbc13077f597ff85982018cf2e76443f7639d78d` |
 | B6 | `13157541eca3460eeaa347697eae2b9c6bc182ae` |
 
-- **Running on `5e709c6d28ac` with all ten:** `tests/tools`, CI's plain checks, `switchLedger.test.mjs` and the function-operations tests. No result yet.
+**On `5e709c6d28ac` with all ten, finished 12:06 UTC:**
+
+| What ran | Result |
+|---|---|
+| `switchLedger.test.mjs` and every function-operations test | exit 0; 153 pass, 0 fail |
+| `tests/tools` | exit 0; 2,031 pass, 0 fail |
+| CI's plain checks, `audit:answer-acceptance` among them | exit 0 each |
+| Lint, both builds, first-load check, real-item audit, interactive capabilities | exit 0 each |
+
+**Not run on `5e709c6d28ac`:** the full platform suite, the emulator suites and the browser jobs. By the 11:36 ruling those stand on `c9734b4b6bbe`.
 
 **On `c9734b4b6bbe` with all ten, so far** (that run goes on):
 
@@ -112,8 +121,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | `tests/tools` | exit 0; 2,029 pass, 0 fail |
 | CI's plain checks, `audit:answer-acceptance` among them | exit 0 each |
 | Lint, both builds, first-load check, real-item audit, interactive capabilities | exit 0 each |
-| Emulator suites | 6 of 12 done, exit 0 each |
-| Browser jobs | not started |
+| 12 emulator suites | exit 0 each; 969 tests, 0 fail |
+| 70 browser jobs | started 11:49 UTC; 1 done, passed |
 
 ### 23 December, 10:30 UTC: the sweep on the new main
 
