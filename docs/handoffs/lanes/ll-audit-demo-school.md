@@ -35,7 +35,7 @@ At 19:17 UTC, on `66fc479d4302` (`main` `716113f5d045`), 9 of 53 finished, all p
 
 - **Moved, 32:** accessibility 10 (`ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `large-text` 1 to 3, `teacher-large-text` 1 to 3); theme 5; work view matrix 2; and 15 of `student-teacher-journeys`: `teacher-case-review`, `question-editor`, `district-id`, `radical-server-grading`, `private-controls`, `step-algebra-operand`, `app-urls`, `student`, `student-teaching`, `student-replays`, `every-question-renders`, `student-representations`, `student-grade-journeys`, `pass3-student-journeys`, `teacher-new-view`.
 - **Stay on `66fc479d4302`, 7,** with nothing found: `accommodation-review`, `teacher`, `teacher-drafts`, `teams-family-emails`, `honors-ccmr`, `submit-and-finish`, `restored-draft-focus`.
-- The 14 begun before the ruling are searched the same way when they end.
+- **The 14 begun before the ruling: all 14 pass** on `66fc479d4302` (19:32 UTC). The same search finds a hit in each one's drivers or helpers, so all run again on the newest `main`, last.
 
 `ledger:switches` against `main` says there that 11 recorded hunks are gone, and says exactly the same without the set. All are `main`'s own files, laid on in scratch without `main`'s history. The set changes nothing under `src/` or `functions/`. To be run again when the preview takes `main`.
 
