@@ -1,12 +1,17 @@
 # Bringing main into pull request 926
 
-## #901 on main `474dd9eef` (after #943, #902, #942)
+## #901 on main `0d0883f23` (after #943, #902, #942, #944)
 
-Those merges put #901 in conflict with main, in one file: `docs/plans/switch-ledger/src/App.jsx.json`. Keep every record from both sides, sorted by key (15 records). `on-main-474dd9eef/901-App.jsx.json.diff` (`dc512cf87ed6`) is that file, as a diff on main's.
+#901's head `8de344754a92` conflicts with this main in five files, none of them app code. Take main's copy of each and put `on-main-0d0883f23/901-conflicts.diff` (`274aadcbbe2e`) on top:
 
-#901's head `8de344754a92` merged with main `474dd9eef` this way gives tree `dba60eb6b831ab8bf5c8b81ec7645b3c2fc6e2b0`. Ledger exit 0, lint 0, build 0, 3,969 related tests pass, 0 fail. The full suite was not run on it. For audit nine to read.
+- `.github/workflows/student-teacher-journeys.yml`: both new steps are kept, main's first.
+- Four ledger lists (`App.jsx`, `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, `LessonPreflightModal.jsx`): every record from both sides, sorted by key.
 
-#925, #926 and #928 meet the same file. **Their trees below are for main `c9734b4b6bbe` and are out of date**; they are made again as each one's turn comes.
+Tree `7f0b3854c90004f0b3378efa8cbe876c9facaf33`. Ledger exit 0, lint 0, build 0; 4,178 related tests pass, 0 fail; `colleagueClassJourneys`, `setupGuardJourneys` and `proctorSubmitJourneys` exit 0. The full suite was not run on it. For audit nine to read.
+
+**Read this join with care:** #901 and #944 both change the save of an assignment's setup (`workspaceAssignmentActions.js`), and git joined them by itself. The check for student work comes first, then the save; a save the server refuses stops there, with #901's message in a notice. #944 says its own refusals inside the open review instead. Nothing is reported as saved when it was not.
+
+#925, #926 and #928 meet some of the same files. **Their trees below are for main `c9734b4b6bbe` and are out of date**; they are made again as each one's turn comes.
 
 **Read this part first: main `c9734b4b6bbe` (it holds #922, #923, #930 to #933, #937 and #939).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
 
