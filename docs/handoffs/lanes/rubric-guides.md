@@ -4,6 +4,10 @@ Branch `claude/lane-rubric-guides`, cut on `main` `3c11bfcef`. Documents only: n
 
 ## Status, newest first
 
+### 23 December 2026: lane closed
+
+The integrator's page (State 01:20 UTC), passed on by the lanes lead: the public pages lane's guides go forward, crediting these as their source. They are under `docs/commercial/` on `claude/lane-public-pages` at `ab165e3ce`, with that lane's check of these pages at `4991fc8fd`; this lane did not open either commit. Handed on: the three drafts under `docs/guides/` (last changed in `4399a8e96`), the seven owner questions (folded into one page for the owner) and the polish notes below. The commit that adds this entry is the lane's last.
+
 ### 22 December 2026: first whole draft of all three pages
 
 | Page | For |
