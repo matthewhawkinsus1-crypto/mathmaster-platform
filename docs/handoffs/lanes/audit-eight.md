@@ -36,9 +36,17 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - **A second fault, on the same button:** when the save is refused, the screen says nothing. The review stays open and the reason goes only to the browser's console. A teacher also meets this on a lesson assigned to classes of another course.
 - Not run: production, or the database rules. As I read the rules, they do not refuse a teacher's change to these fields.
 
+### Pull request #944: the same code as I audited
+
+Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the files `8fefaad047b9` and `1ac10b730c8a`. They replace `6ba77ae64d7b` and `7c7e1d5aa777`. **Only text in the switch ledger changed, to record the owner's yes (Q280), which I have from the lane's and the integrator's word.** Taken from the pull request's own commits, the code and tests of both are the ones I audited, line for line. **TAKE for these two, once the lane's full run on this base is clean. Functions and Hosting go together.**
+
+- On the head: ledger 0, lint 0, 112 of 112 tests it touches, and the browser checks of the guard, the proctor's Submit, the TEAMS unlink and the names pass.
+- The other three patches in it are audit nine's. I ran their checks on the join, and did not audit them.
+- `delete-sees-moved-students` is not in it. It goes on top without a clash.
+
 ### Delete sees the work of a student who moved (Functions, no switch)
 
-`delete-sees-moved-students` (`864d3cd1c607`, tree `84565311821c`), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
+`delete-sees-moved-students` (now `6988757d9ab4`, tree `d2c09f252dc9`; I audited `864d3cd1c607`, and only ledger text differs), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
 
 - **I ran it on the Firestore emulator, which the lane does not have,** with 600 other students and lesson names with spaces and full stops. Without the patch, a lesson is deleted although a moved student has work in it: six of six kinds of work, and also for a student with no class on file. With it, all seven are refused and the lesson stays.
 - **Nothing the two old reads found is missed.** Both read the `grades` records, and the new read takes all of them. A student in the class, a holder of a Test record, and a Review finished with nothing in `grades` are all still counted. Two students count as two.
