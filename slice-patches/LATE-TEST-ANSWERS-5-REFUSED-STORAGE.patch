@@ -1,0 +1,128 @@
+Follow-up to LATE-TEST-ANSWERS 1 to 4: to land before the switch lateTestAnswers goes on for anyone. Base: main e9327740c, the four slices, then the first-hour lane's sign-in-storage-refused.patch (be522d92) with both sets of rows kept in the ledger file SecureExamContainer.jsx.json. Resulting tree: ed676d694c54.
+
+diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
+index 266627cdc..216d75f2b 100644
+--- a/docs/plans/switch-ledger/notes/late-test-answers.md
++++ b/docs/plans/switch-ledger/notes/late-test-answers.md
+@@ -139,3 +139,7 @@ behind the switch; it needs the owner's own yes. An answer sent later by the Tes
+ the old ones with the switch off. Slices 3 and 4, broken on purpose twelve ways, each red: a saved answer kept, the fixed copy
+ replaced, 9 days for 7, a refusal misread, the copy dropped while waiting, an empty reply taken as a receipt, the words on a Test
+ turned in by hand, nothing kept at the end, a copy kept with the switch off, no clean-up, no second try, the old offline words.
++
++## Follow-up: a browser that refuses storage
++
++**This must land before `lateTestAnswers` goes on for anyone.** The four slices listed the copies on the device by the storage's own keys. In a browser that refuses to store anything, the app now has a stand-in for the page's life (`storageStandIn.js`), and it has no such keys: an answer that missed the end of a Test's time was not found, so it was not sent and the student was not told. The copies are now listed by index, as the rest of the secure Test does. One hunk, box **b**. Tests: the last case of `tests/browser/secureLateAnswer.mjs`, in a browser whose storage throws, with the real stand-in.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index c65b2a511..579636304 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,12 +1,12 @@
+ [
+ {"key":"04c957bc48ed5a1b","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"2c7356e0168e3083","at":"+173,5","box":"d","what":"A finished secure Test clears its draft copies by index, as the rest of the app reads storage, so it finds them where a stand-in replaces a refused storage. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"3928efaa64b154db","at":"+1081","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"71ec20478edfc5ae","at":"+1060","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"778833426087df58","at":"+523","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"961a0b1df715f26b","at":"+1036","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+-{"key":"2c7356e0168e3083","at":"+173,5","box":"d","what":"A finished secure Test clears its draft copies by index, as the rest of the app reads storage, so it finds them where a stand-in replaces a refused storage. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"abc02d00b3257fb4","at":"+1140","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"add8efdcef2d28c3","at":"+1040,3","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json b/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json
+index 8b24b03cf..3ee90710b 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json
++++ b/docs/plans/switch-ledger/src/platform/assessment/lateTestAnswer.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"22ddf1cafb1120c7","at":"+1,122 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
++{"key":"22ddf1cafb1120c7","at":"+1,122 (added)","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"e5175d0a9df65147","at":"+28,3","box":"b","what":"behind lateTestAnswers, off for every district: the copies on the device are listed by index, so a browser that refuses storage keeps an answer that missed the end of a Test's time (Q171, Q172, Q197; late-test-answers, slice follow-up)"}
+ ]
+diff --git a/src/platform/assessment/lateTestAnswer.js b/src/platform/assessment/lateTestAnswer.js
+index 6aec0ba62..42bc38b85 100644
+--- a/src/platform/assessment/lateTestAnswer.js
++++ b/src/platform/assessment/lateTestAnswer.js
+@@ -25,7 +25,9 @@ const LATE_COPY_MS = LATE_COPY_DAYS * 24 * 60 * 60 * 1000;
+ 
+ const readAll = (prefix) => {
+   try {
+-    return Object.keys(window.localStorage).filter((key) => key.startsWith(prefix)).map((key) => {
++    const storage = window.localStorage;
++    // By index, as clearLocalDrafts reads it: the stand-in for a refused storage (storageStandIn.js) has no key of its own to list.
++    return Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key) => key?.startsWith(prefix)).map((key) => {
+       let copy = null;
+       try { copy = JSON.parse(window.localStorage.getItem(key)); } catch { /* unreadable: nothing to send */ }
+       return { key, id: key.slice(prefix.length), copy: copy && typeof copy === 'object' ? copy : null };
+diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
+index 86c1fa588..a1ceb944b 100644
+--- a/tests/browser/secureExamNavigationMain.jsx
++++ b/tests/browser/secureExamNavigationMain.jsx
+@@ -33,6 +33,8 @@
+ // MOCK_LOCAL sandbox. window.__secureHarness lets the driver act as the
+ // teacher (pause, resume, add time, release) on the session under test, read
+ // the released record, and leave and reopen the test (remount).
++// First, as in src/main.jsx: a browser that refuses storage gets the stand-in.
++import '../../src/platform/runtime/storageStandIn.js';
+ import React from 'react';
+ import { createRoot } from 'react-dom/client';
+ import SecureExamContainer from '../../src/components/assessment/SecureExamContainer.jsx';
+diff --git a/tests/browser/secureLateAnswer.mjs b/tests/browser/secureLateAnswer.mjs
+index 9ee798072..70f4dc1e8 100644
+--- a/tests/browser/secureLateAnswer.mjs
++++ b/tests/browser/secureLateAnswer.mjs
+@@ -35,11 +35,12 @@ const copies = (page) => page.evaluate(() => Object.keys(localStorage).filter((k
+ const type = async (page, text) => { await page.locator('main math-field').first().click(); await page.keyboard.press('End'); await page.keyboard.type(text); };
+ 
+ /** Opens the Test, types while the server is out of reach, and lets the time run out. */
+-const runOut = async ({ switchOn, before = null }) => {
++const runOut = async ({ switchOn, before = null, refuseStorage = false }) => {
+   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
+   await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
+   await page.addInitScript((adds) => { globalThis.__secureSandboxStartReply = adds; globalThis.__received = null; globalThis.__secureSandboxLateAnswerReceived = (all) => { globalThis.__received = all; }; }, START_REPLY_ADDS[switchOn ? 'on' : 'off']);
++  if (refuseStorage) await page.addInitScript(() => { for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } }); });
+   await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=timeout`, { timeout: 180000 });
+   await page.waitForFunction(() => window.__secureHarness?.ready === true, null, { timeout: 60000 });
+   if (before) await page.evaluate(before);
+@@ -114,6 +115,17 @@ const runOut = async ({ switchOn, before = null }) => {
+   check(await page.getByText(/Your last answer arrived late/).waitFor({ timeout: 5000 }).then(() => true).catch(() => false), 'back online, it is sent and the words change');
+   await context.close();
+ }
++{
++  // A browser that refuses to store anything: the copy lasts as long as the page, which is long enough to send it.
++  const { page, context } = await runOut({ switchOn: true, refuseStorage: true });
++  await offline(page, false);
++  await page.waitForSelector(FINISHED, { timeout: 20000 });
++  await page.waitForFunction(() => globalThis.__received !== null, null, { timeout: 10000 }).catch(() => {});
++  const received = JSON.stringify(await page.evaluate(() => globalThis.__received));
++  check(received.includes('47') && /arrived late/.test(await page.locator(FINISHED).innerText()), 'a browser that refuses storage: the answer is still sent, late, and the student is told', received);
++  check(await page.evaluate(() => localStorage.length) === 0, 'and nothing of this Test is left');
++  await context.close();
++}
+ await browser.close();
+ console.log(`${failures ? `${failures} finding(s)` : 'No findings'}`);
+ process.exit(failures ? 1 : 0);
+diff --git a/tests/platform/lateTestAnswerDevice.test.mjs b/tests/platform/lateTestAnswerDevice.test.mjs
+index 4bb624724..b8d44c582 100644
+--- a/tests/platform/lateTestAnswerDevice.test.mjs
++++ b/tests/platform/lateTestAnswerDevice.test.mjs
+@@ -10,6 +10,8 @@ beforeEach(() => {
+   store = {};
+   globalThis.window = { localStorage: new Proxy(store, {
+     get: (target, name) => ({
++      length: Object.keys(target).length,
++      key: (index) => Object.keys(target)[index] ?? null,
+       getItem: (key) => (key in target ? target[key] : null),
+       setItem: (key, value) => { target[key] = String(value); },
+       removeItem: (key) => { delete target[key]; },
+@@ -101,6 +103,8 @@ test('a device whose storage is full loses nothing: the copy takes its draft\'s
+   const size = () => Object.entries(store).reduce((sum, [key, value]) => sum + key.length + value.length, 0);
+   const full = size();
+   const limited = (limit) => { globalThis.window = { localStorage: new Proxy(store, { get: (target, name) => ({
++    length: Object.keys(target).length,
++    key: (index) => Object.keys(target)[index] ?? null,
+     getItem: (key) => (key in target ? target[key] : null),
+     removeItem: (key) => { delete target[key]; },
+     setItem: (key, value) => { if (size() - (key in target ? key.length + target[key].length : 0) + key.length + value.length > limit(key)) throw new Error('QuotaExceededError'); target[key] = value; },
