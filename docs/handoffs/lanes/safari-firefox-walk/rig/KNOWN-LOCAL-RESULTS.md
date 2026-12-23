@@ -2,7 +2,9 @@
 
 You may cite a row instead of proving it again, **if your failure is exactly the one described**: the same check, the same message, and nothing else red in it. Add a row only with your own proof: that it fails on `main` alone here, and that CI passed it.
 
-## Main alone
+## Main alone, by commit
+
+**`c9734b4b6bbe` (23 December, 10:08 UTC, the base now): no result yet.** CI's own run is `51305968648`; it had not started at 10:20 UTC. **Do not cite it until this line says it finished.** `ci.mjs` is running every browser job on this commit here, on UTC: the journeys first, then accessibility and theme, then the rest. What the rows below say was seen on `2e9ff54b9927` or older, as each row says, and not yet on this commit.
 
 `main` at `2e9ff54b9927`: CI run `51261092933`, 101 jobs passed, 0 failed, 3 skipped. The three are nightly jobs of `student-teacher-journeys.yml` (`teacher-nightly-warmup`, `teacher-nightly-held-recovery`, `teacher-nightly-endurance`), which no pull request or push runs. That is the main-alone leg for a patch cut on that commit.
 
