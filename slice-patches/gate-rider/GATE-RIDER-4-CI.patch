@@ -15,15 +15,15 @@ index 01f19a0f2..eafec6d1c 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 345e6a6b9..09902da80 100644
+index 345e6a6b9..085c3136e 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -308,6 +308,8 @@ export const CI_AREAS = {
-   'student-runtime-browser-gates': [
-     'src/**',
+@@ -310,6 +310,8 @@ export const CI_AREAS = {
      // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-+    // Gate Rider: the driver, its page and its config, the switch forced on.
-+    'tests/browser/gateRider*',
      'tests/browser/newStudentViewBarText.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
++    // Gate Rider: the driver, its page and its config, the switch forced on.
++    'tests/browser/gateRider*',
      'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

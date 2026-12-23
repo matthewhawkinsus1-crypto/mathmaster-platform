@@ -1,21 +1,24 @@
-# Gate Rider: four patches, for audit
+# Gate Rider: five patches
 
-The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Nothing here is applied to this branch's tree.
+**The switch must not go on before both of these have landed: patch 3 here, and EXIT-TICKET-TIMING-ENDS** (sha256 `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0`, branch `claude/lane-polish-fixes-assignments-library`). Without the second, a teacher who leaves the Exit Ticket question out of a timed lesson can have a Gate Rider question timed as the Exit Ticket.
 
-Base commit: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so one more re-cut is expected.
+Nothing here is applied to this branch's tree. The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Audit one took patches 1, 2 and 4, and patch 3 switched off, at `ed75f6a2d`; patches 3 and 4 have changed since, and patch 1 only in its place in the switch table.
+
+Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so another re-cut is likely.
 
 | Patch | Goes on | What it holds | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| `GATE-RIDER-1-SWITCH.patch` | main `06dfdc16382a` | The switch, off; the arithmetic; `vite.config.js`; the switch table | `f44bf58c53cb01a4b64325093f9d7bb46bad2d7d` | `35e56f60a93c4b0f7cfce192dbdc8182d5bbaf169affae517cbfb53756f3f59e` |
-| `GATE-RIDER-2-GRADING.patch` | GATE-RIDER-1-SWITCH | **Integrator's files:** `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the new declaration and grader; the emulator tests | `87cf516337cdb29c5d87234866d93a47dbfded66` | `40f9e57d9a864fb1269fb9f687f6a73ee803d3a337e7df4de9bfa8e9176a6e2c` |
-| `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, View Student Work, the browser check | `b6bea459a143053bd49125dc7ced81e6f4ae59ae` | `60ca5d23db2f6bb5a1ce085c2ebaaceb41a8e6fed0246189a85e2320161c1420` |
-| `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs`. Last, and separate | `0e179c3f40dd2f7b0e0275595ca0fbd531c77cf5` | `6932c8e7295a29d53bd3ac351ff665d112bb4fd80902497f0950910f0773feb4` |
+| `GATE-RIDER-1-SWITCH.patch` | main `44403d0d1fe9` | The switch, off; the arithmetic; `vite.config.js`; the switch table | `0c09c495c3932352b876d760f1ac9c74302df6e1` | `94d9794500be0846fb877feb0816ee77ae1385fd7d662d38f22aa00618684407` |
+| `GATE-RIDER-2-GRADING.patch` | GATE-RIDER-1-SWITCH | **Integrator's files:** `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the new declaration and grader; the emulator tests | `9f80124fee310ecb73be201701a023d62c77bfda` | `40f9e57d9a864fb1269fb9f687f6a73ee803d3a337e7df4de9bfa8e9176a6e2c` |
+| `GATE-RIDER-3-TOOL.patch` | GATE-RIDER-2-GRADING | The tool, its registration, authoring, Pre-Flight, Full Assignment Audit, View Student Work, the browser check | `adb5edd9a6f96810bfe56b095434b6f76d4ef845` | `b228a338dfc1cf09279ec83c3c9d148555d693cb57d93cb3b38e326e6e3ba1a5` |
+| `GATE-RIDER-4-CI.patch` | GATE-RIDER-3-TOOL | **Integrator's files:** `student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs` | `39522f28102dfe506097058bf6916b55270ee556` | `1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e` |
+| `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 
-**Which patch could let a Gate Rider question into one: only patch 3.** It registers the tool, reads the `gateRider` block and holds the Pre-Flight check. Patches 1 and 2 give a teacher nothing to add, and patch 4 is CI.
+**Which patch could let a Gate Rider question into one: only patch 3.** It registers the tool, reads the `gateRider` block and holds the check. Patches 1 and 2 give a teacher nothing to add; 4 and 5 are CI and a test.
 
-**Three earlier patch 3s did let one in, with the switch on.** All are replaced by the one above. The third, `69d525f4…`, closed every row below but the last two. (A fourth, `89059f14…`, was pushed for a few minutes with one of its own tests failing: it refused the role "constructor" but named it to the teacher in JavaScript. Do not take it.)
+Every way in found so far, with the switch on, and the earlier patch 3s that allowed it. Take none of the earlier ones: `6ee0d428…`, `8f1f0989…`, `69d525f4…`, `89059f14…`, `60ca5d23…`.
 
 | How one got in | First patch 3, `6ee0d428…` | Second patch 3, `8f1f0989…` | Now |
 | --- | --- | --- | --- |
@@ -28,28 +31,36 @@ Base commit: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Switch: `GATE_RIDE
 | A classwork section titled Exit Ticket, DOL, Quiz or Test | yes | yes | no |
 | One titled another way: "Quiz 3", "Unit 2 Test", "Exit slip", "exit-ticket", "Final Exam" (found by the Balance lane) | yes | yes | no |
 | An assignment whose own title reads that way | yes | yes | no |
+| A repair pasted into Full Assignment Audit, by either of its two buttons (found by audit one) | yes | yes | no |
 
-The check is a list of where it may go: Warm-Up, Classwork and Practice, by the section's role, the role as handed in and the question's own. The purposes are a list of what is allowed as well. `tests/platform/gateRiderKeptOutOfTests.test.mjs` tries every row, every purpose the set-up screen offers, and missing and repeated ids. It also holds that create, set-up, the question editor, copy and "Repair from the library" each ask Pre-Flight and stop at a no before they save. Twenty-three mutations each turned it red.
+The check is a list of where it may go: Warm-Up, Classwork and Practice, by the section's role, the role as handed in and the question's own. The purposes are a list of what is allowed as well. `tests/platform/gateRiderKeptOutOfTests.test.mjs` tries every row, every purpose the set-up screen offers, and missing and repeated ids.
 
-**The list of cases is the same as The Balance's** (`balanceScaleKeptOutOfTests.test.mjs`, `claude/lane-build-balance` at `043a0330f`): the same roles, titles, purposes, marks, nesting, ids and screens, and the title rule is the same letter for letter. Their test file, renamed for Gate Rider, was run against this patch: 13 of its 14 tests pass, and the other compares The Balance's own wording. Gate Rider's test adds two cases: the title "DOL / Exit Ticket" and the purpose "exam". A change to one list should be made to both.
+**Every screen that sends question content was looked for, and each asks before it sends:** create, set-up, the question editor, copy, "Repair from the library" and "Apply Corrected Question" run the whole of Pre-Flight. Full Assignment Audit runs no Pre-Flight, so patch 3 adds this one check to it, inside the switch, before "Apply Selected Repairs" and before "Create corrected release" (`FullAssignmentAudit.jsx`). The content upgrade screen sends no content of its own. Thirty mutations of the rule and of those screens each turned a test red.
 
-**"Repair from the library" does ask Pre-Flight.** It builds the repaired assignment, asks, and throws if the answer is no (`src/platform/assignments/libraryAssignmentReuse.js`, `buildSafeLibraryContentRepair`). It copies from another saved assignment, and only a graph question with the same id. An earlier version of this page said it did not ask; that was wrong.
+**The list of cases is the same as The Balance's** at `043a0330f`: the same roles, titles, purposes, marks, nesting, ids and screens, and the title rule letter for letter. Its test file, renamed for Gate Rider, passed 13 of 14 against this check; the other compares The Balance's own wording. Gate Rider's test adds the title "DOL / Exit Ticket", the purpose "exam", Full Assignment Audit and "Apply Corrected Question", which The Balance's did not have at that commit.
 
-**What changed in patch 3 since the third one:** `gateRiderPreflight.js`, its test and its ledger record. Patches 1, 2 and 4 are the same bytes as from the start of this cut.
+### Note for the owner: a title is a sign, not a guarantee
 
-**What this does not cover.**
+The check reads titles only to catch a section that was mistyped or named as a test. It catches "Exit Ticket", "Quiz 3", "Unit 2 Test" and "Final Exam". It does not catch every name a teacher may choose: "Quiz #3", "Polynomials Test", "DOL3" and "Retest" pass. What decides is the section's type. A section whose type is Exit Ticket, Quiz or Test is always refused; a Classwork section named "Polynomials Test" still runs as classwork, with three tries.
 
-- The check is in the teacher's screens, as every Pre-Flight rule is. The server does not refuse to mark a Gate Rider answer in an Exit Ticket stored some other way, such as by a script.
-- A pasted lesson with a section role the platform does not know, and a title that says nothing, becomes a real Classwork section for every tool, and may hold one.
-- A title is only a sign. One the rule does not read, such as "Friday check", passes, and the section runs as the classwork its role says it is.
-- Exit ticket timing left on after the exit ticket is removed. The app then picks a question to time as one, whatever its tool, and Pre-Flight is not told. The Balance lane found this; I have not checked it. It is for every tool, and the fix belongs in the question editor.
+### What this does not cover
 
-**Run on this cut:**
+- The server does not refuse to mark a Gate Rider answer in an Exit Ticket stored some other way, such as by a script.
+- A pasted lesson with a section type the platform does not know, and a title that says nothing, becomes a real Classwork section for every tool, and may hold one.
+- Exit ticket timing: see the top of this page.
 
-- Each patch applied in order gives the tree above. The switch ledger exits 0 for each patch on the one before it. Lint, the writing check and the theme-colour audit pass.
-- The off build is byte for byte main's (784 files). First load, by content, names held still: 0 bytes off; on, +193 student, +202 teacher, +11 sign-in.
+## What was run
+
+**On this cut:**
+
+- Each patch applied from its file in order gives the tree above; the switch ledger exits 0 for each. Lint, the writing check and the theme-colour audit pass.
+- This tool's platform tests: 45 of 45 on patches 1 to 4. With EXIT-TICKET-TIMING-ENDS and patch 5, and that patch's own test: 57 of 57. Without it, patch 5's test fails because the Gate Rider question is timed as the Exit Ticket.
+- The off build is byte for byte main's (784 files), `FullAssignmentAudit.jsx` included.
+- First load, by content, names held still: 0 bytes off. On: +11 sign-in, +199 student, +208 teacher, the same under two different build stamps. As built, with new file names, it moves with the stamp: +14, +210, +217 under one and +19, +241, +247 under the other. The cut before this one measured +11, +193, +202 by content. Audit one's +11, +189, +198 on that cut was not reproduced here; the figures by content are the ones to use.
 - Functions: 280 on main and here, every definition identical. No new server function; `ingestStudentSubmissions` marks it.
-- The emulator tests, 6 of 6, and the browser check, 828 checks at 1366 by 768, ran on the second patch 3's cut, which differs only in Pre-Flight and its tests. Both ran in a network namespace with only the loopback address. The browser also refuses and logs every request off this machine: the page tried none.
-- Full platform suite and `tests/tools`: running on this cut.
+- The emulator tests, 6 of 6, and the browser check, 828 checks at 1366 by 768, in a network namespace with only the loopback address. The browser also refuses and logs every request off this machine: the page tried none.
+- The full platform suite and `tests/tools`: running on patches 1 to 4.
 
-Patch 4's step has not run on GitHub.
+**On the cut before** (main `06dfdc16382a`, patch 3 `60ca5d23…`): full platform suite, 22,194 tests, 22,192 pass, 0 fail, 2 skipped; `tests/tools` 0 fail.
+
+**Not run:** patch 4's step on GitHub; the full suite with patch 5 and EXIT-TICKET-TIMING-ENDS; Full Assignment Audit in a browser (its check and its two sends were tested in node).

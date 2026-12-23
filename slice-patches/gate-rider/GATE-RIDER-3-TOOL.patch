@@ -18,6 +18,16 @@ index 000000000..39cd6d77f
 +{"key":"17882f1f8c7f64d3","at":"+574,4","box":"b","what":"View Student Work reads a Gate Rider response as its polynomial only with the switch on; every other response takes the same path as before. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"6676079dd484bb77","at":"+35,2","box":"b","what":"View Student Work reads a Gate Rider response as its polynomial only with the switch on; every other response takes the same path as before. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+new file mode 100644
+index 000000000..87b069098
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"233d2209aac2739d","at":"+9,2","box":"b","what":"Full Assignment Audit asks the same check of its selected repairs before either of its sends, only with the switch on. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b9ae5b8a10ca9f7d","at":"+55,2","box":"b","what":"Full Assignment Audit asks the same check of its selected repairs before either of its sends, only with the switch on. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++]
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 new file mode 100644
 index 000000000..4d9bf9c26
@@ -61,12 +71,12 @@ index 000000000..3f263f563
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 new file mode 100644
-index 000000000..0e28e6763
+index 000000000..a397c640a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/gateRiderPreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"987f8585a186de6b","at":"+1,131 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, which keeps it to Warm-Up, Classwork and Practice; called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"63c95b7482a0f16d","at":"+1,148 (added)","box":"b","what":"New file: Pre-Flight's Gate Rider check, which keeps it to Warm-Up, Classwork and Practice; called only in switched branches. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
 new file mode 100644
@@ -238,6 +248,28 @@ index 6f431120a..c8896940c 100644
        savedFacts: stepAlgebra ? [] : savedWorkFacts(workspace),
        final: work.ok && stepAlgebra ? stepAlgebraFinal(work.work) : [],
        steps,
+diff --git a/src/components/teacher/FullAssignmentAudit.jsx b/src/components/teacher/FullAssignmentAudit.jsx
+index 83c9a8d4a..fec835b88 100644
+--- a/src/components/teacher/FullAssignmentAudit.jsx
++++ b/src/components/teacher/FullAssignmentAudit.jsx
+@@ -6,6 +6,8 @@ import {
+   summarizeFullAssignmentAudit,
+ } from '../../platform/contract/fullAssignmentRepairPacket.js';
+ import { answerFormKeyErrors, ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
++import { GATE_RIDER } from '../../../functions/shared/gateRiderSwitch.mjs';
++import { refuseGateRiderRepairs } from '../../platform/preflight/gateRiderPreflight.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ 
+@@ -50,6 +52,8 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+     await ensurePreflightAnswerForms(questions);
+     const problems = answerFormKeyErrors(questions);
+     if (problems.length) throw new Error(`Nothing was changed. ${problems.join('\n')}`);
++    // Gate Rider (only with its switch on): a repair may not put one where Pre-Flight would refuse it.
++    if ((globalThis.__GATE_RIDER__ ?? GATE_RIDER)) refuseGateRiderRepairs(assignmentV5, response?.replacements, selected);
+   };
+   const commit = async () => {
+     try {
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
 index 43244db0d..0c0718546 100644
 --- a/src/dev/MathToolsLab.jsx
@@ -340,10 +372,10 @@ index 66d2342a6..80655f3e4 100644
    if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
 diff --git a/src/platform/preflight/gateRiderPreflight.js b/src/platform/preflight/gateRiderPreflight.js
 new file mode 100644
-index 000000000..30aad9cae
+index 000000000..f39139a8f
 --- /dev/null
 +++ b/src/platform/preflight/gateRiderPreflight.js
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,148 @@
 +/*
 + * GATE RIDER ITEMS IN PRE-FLIGHT — BLOCKING.
 + *
@@ -377,6 +409,8 @@ index 000000000..30aad9cae
 +import { gateRiderAuthoringProblems } from '../../../functions/shared/toolMath/gateRider/gateRiderSolve.mjs';
 +import { isTestCycleAssignment } from '../../../functions/shared/testCyclePolicy.mjs';
 +import { ACTIVITY_POLICIES } from '../../../functions/shared/activityPolicies.mjs';
++import { flattenV5Sections } from '../contract/assignmentSchemaV5.js';
++import { applyQuestionBatchRepairReplacements } from '../contract/questionBatchRepairPacket.js';
 +
 +const asArray = (value) => (Array.isArray(value) ? value : []);
 +const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -475,6 +509,21 @@ index 000000000..30aad9cae
 +  return { errors, findings };
 +};
 +
++/**
++ * Full Assignment Audit sends its reviewed repairs to the server with no
++ * Pre-Flight (FullAssignmentAudit.jsx), to repair a Library assignment or to
++ * make a corrected release. This asks the same check of the assignment as the
++ * selected repairs would leave it, and throws, so nothing is sent, when one of
++ * them holds a Gate Rider item that could not be given.
++ */
++export const refuseGateRiderRepairs = (assignmentV5, replacements, selectedIds) => {
++  const selected = new Set([...selectedIds].map((id) => String(id ?? '').trim()));
++  const chosen = asArray(replacements).filter((entry) => selected.has(String(entry?.questionId ?? '').trim()));
++  const repaired = applyQuestionBatchRepairReplacements(assignmentV5, { replacements: chosen });
++  const { findings } = auditAssignmentGateRider(repaired, flattenV5Sections(repaired));
++  const errors = findings.filter((finding) => selected.has(String(finding.questionId ?? '').trim())).flatMap((finding) => finding.errors);
++  if (errors.length) throw new Error(`Nothing was changed. ${errors.join('\n')}`);
++};
 diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
 new file mode 100644
 index 000000000..fc370626a
@@ -2107,10 +2156,10 @@ index 4ac9bbb61..b40440326 100644
    ['src/GraphScenarioMatch.jsx', 'svg', 'graph-scenario-connector-layer', 'overlay'],
 diff --git a/tests/platform/gateRiderKeptOutOfTests.test.mjs b/tests/platform/gateRiderKeptOutOfTests.test.mjs
 new file mode 100644
-index 000000000..c79cff36e
+index 000000000..82443b46c
 --- /dev/null
 +++ b/tests/platform/gateRiderKeptOutOfTests.test.mjs
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,248 @@
 +/*
 + * GATE RIDER CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST — WITH THE
 + * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
@@ -2127,10 +2176,11 @@ index 000000000..c79cff36e
 +globalThis.__GATE_RIDER__ = true;
 +const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
 +const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
-+const { GATE_RIDER_ROLES, auditAssignmentGateRider, gateRiderQuestionErrors } = await import('../../src/platform/preflight/gateRiderPreflight.js');
++const { GATE_RIDER_ROLES, auditAssignmentGateRider, gateRiderQuestionErrors, refuseGateRiderRepairs } = await import('../../src/platform/preflight/gateRiderPreflight.js');
 +const { ACTIVITY_POLICIES } = await import('../../functions/shared/activityPolicies.mjs');
 +const { certifySecureItem, isSecureToolCertified } = await import('../../functions/shared/secureToolCertification.mjs');
 +const { getToolCapabilities } = await import('../../src/tools/toolCapabilities.js');
++const { stageBatchQuestionRepairImport } = await import('../../src/platform/preflight/questionRepairImport.js');
 +const { gateRiderLesson, GATES, START_TRACK } = await import('./fixtures/gateRiderLesson.mjs');
 +const { executableSource } = await import('./helpers/sourceContract.mjs');
 +
@@ -2306,6 +2356,57 @@ index 000000000..c79cff36e
 +  const body = source.slice(source.indexOf('export const buildSafeLibraryContentRepair'));
 +  assert.ok(body.search(/= buildAssignmentV5PreflightModel\(candidateV5\)/) > 0 && body.search(/buildAssignmentV5PreflightModel/) < body.search(/if \(!model\.isValid\) \{\s*throw new Error/));
 +  assert.ok(body.search(/if \(!model\.isValid\)/) < body.search(/sections: model\.assignmentV5\.sections/));
++});
++
++/** A lesson of one ordinary question in a section of this role, and a repair that would make it a Gate Rider item. */
++const repairOf = (role, extra = {}) => {
++  const assignmentV5 = compiled(role);
++  const [section] = assignmentV5.sections;
++  const gateRider = { ...section.questions[0], ...extra };
++  section.questions = [{ questionId: 'ride-1', dok: 2, alignments: gateRider.alignments, activityRole: role, type: 'numeric', prompt: 'What is 2 + 2?', answer: 4 }];
++  return { assignmentV5, replacement: { questionId: 'ride-1', question: gateRider } };
++};
++
++test('Full Assignment Audit: a repair may not put one in an Exit Ticket, a Quiz or a Test, whatever it says of itself', () => {
++  for (const role of REFUSED) {
++    for (const own of [role, 'classwork', undefined]) {
++      const { assignmentV5, replacement } = repairOf(role, { activityRole: own });
++      assert.throws(() => refuseGateRiderRepairs(assignmentV5, [replacement], new Set(['ride-1'])), /^Error: Nothing was changed\. Question 1 is a Gate Rider item in/, `${role}, the repair says ${own}`);
++      // One the reviewer did not select is not sent, so it is not judged.
++      assert.doesNotThrow(() => refuseGateRiderRepairs(assignmentV5, [replacement, { questionId: 'gone', question: {} }], new Set()));
++    }
++    const block = repairOf(role, { type: 'numeric', toolId: undefined, gates: undefined, gateRider: { gates: GATES } });
++    assert.throws(() => refuseGateRiderRepairs(block.assignmentV5, [block.replacement], new Set(['ride-1'])), /Gate Rider item in/, `${role}, as an authored block`);
++  }
++  for (const role of GATE_RIDER_ROLES) {
++    const { assignmentV5, replacement } = repairOf(role);
++    assert.doesNotThrow(() => refuseGateRiderRepairs(assignmentV5, [replacement], new Set(['ride-1'])), role);
++  }
++});
++
++test('Full Assignment Audit asks before both of its sends, inside the switch', () => {
++  const source = executableSource(readFileSync(new URL('../../src/components/teacher/FullAssignmentAudit.jsx', import.meta.url), 'utf8'));
++  const asks = source.slice(source.indexOf('const refuseKeysOutsideTheirForm = async'), source.indexOf('const commit = async'));
++  assert.match(asks, /if \(\(globalThis\.__GATE_RIDER__ \?\? GATE_RIDER\)\) refuseGateRiderRepairs\(assignmentV5, response\?\.replacements, selected\);/);
++  const sends = [...source.matchAll(/teacherAdmin\.(\w+)\(/g)].map((match) => [match[1], match.index]);
++  assert.deepEqual(sends.map(([name]) => name), ['commitFullAssignmentRepair', 'createAssignmentContentVersion'], 'its two sends');
++  for (const [name, at] of sends) assert.match(source.slice(0, at), /await refuseKeysOutsideTheirForm\(\);\s*const result = await $/, `${name} is sent only after asking`);
++});
++
++test('Apply Corrected Question: a teacher\'s repair that puts one in an Exit Ticket, a Quiz or a Test cannot be applied', () => {
++  const staged = (role) => {
++    const { assignmentV5, replacement } = repairOf(role);
++    return stageBatchQuestionRepairImport({ assignmentV5, parsedResponse: { baseRevision: 1, replacements: [replacement] }, baseRevision: 1, currentRevision: 1 });
++  };
++  for (const role of REFUSED) {
++    const refused = staged(role);
++    assert.equal(refused.canCommit, false, role);
++    assert.match(JSON.stringify(refused), /Gate Rider item in/, role);
++  }
++  assert.equal(staged('classwork').canCommit, true);
++  const panel = executableSource(readFileSync(new URL('../../src/components/teacher/TeacherQuestionReviewPanel.jsx', import.meta.url), 'utf8'));
++  const apply = panel.slice(panel.indexOf('const applyCorrectedQuestion = async'));
++  assert.ok(apply.search(/if \(!stagedRepair\?\.canCommit/) > 0 && apply.search(/if \(!stagedRepair\?\.canCommit/) < apply.search(/teacherAdmin\.commitTeacherQuestionRepair\(/));
 +});
 diff --git a/tests/platform/gateRiderNothingGivenAway.test.mjs b/tests/platform/gateRiderNothingGivenAway.test.mjs
 new file mode 100644

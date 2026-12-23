@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built, with the integrator's go-ahead by file.** Four patches in `slice-patches/gate-rider/`, cut on main `06dfdc16382a`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
+**Built, with the integrator's go-ahead by file.** Five patches in `slice-patches/gate-rider/`, cut on main `44403d0d1fe9`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
 
 | Check | Result |
 | --- | --- |
@@ -22,7 +22,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **What the first full run found.** Four failures. Three were this tool's, and are fixed in the tool: it drew its own Undo button (the work bar's is now the only one), three font sizes were in px, and the draft sweep had no scene for it. The fourth, `testsAffected.test.mjs`, failed the same way on main without this change, because this clone had too little history; it passes with more fetched.
 
-**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool everywhere but Warm-Up, Classwork and Practice (delivered three times with gaps, all closed on 23 December; see the patches' README).
+**The lead's three conditions.** (1) `tests/platform/gateRiderNothingGivenAway.test.mjs` finds every right track of two lessons and searches the stored assignment, the compiled question and the split assignment for them, in numbers and in words, and for any key. It also holds that the student's screen never loads the search that finds a right track. That search was in the student's code until this test was written; it now sits apart, for Pre-Flight only. (2) The emulator test shows the recorded mark is the server's. (3) Pre-Flight refuses the tool everywhere but Warm-Up, Classwork and Practice (several gaps were found in it on 23 December and closed; see the patches' README).
 
 **With other lanes.** Merged with Plane Space's branch it conflicts in the shared lists, and with Grab the Graph's only in the switch table. Whichever lands second is re-cut.
 
@@ -126,9 +126,17 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 > Lanes lead. From the Balance lane, on your patch 3 at 28098b9af: the title rule matches "Exit Ticket", "Quiz" and "Unit Test" but not "Quiz 3", "Unit 2 Test", "Exit slip", "exit-ticket" or "Final Exam". Its readsAsTest in balanceScalePreflight.js (claude/lane-build-balance @ 043a0330f) catches those and still allows "Quiz review" and "Vertical line test"; copy it or match it, add those titles to your test. Finish that before your suite counts mean anything: stop, re-cut 3, restart, send the hash. If you two keep finding each other's gaps, agree on one shared list of cases between you by reading each other's tests, and both state in your READMEs that the lists are the same.
 
+**23 December, 02:56 UTC, the lanes lead:** main moved to `44403d0d1fe9` (#911, #918). #918 touches no code or test of this lane; only the switch table is shared.
+
+**23 December, 02:58 UTC, the lanes lead, in full:**
+
+> Lanes lead. Audit one on your four at ed75f6a2d: 1, 2 and 4 TAKE; 3 TAKE switched off, with two app paths into an Exit Ticket still open with the switch on, to close before the switch is ever turned on. (1) The question editor: a lesson with a Gate Rider question in Classwork and a timed Exit Ticket, the Exit Ticket question left out; Pre-Flight says yes because it is not told timing is still on, and the app times another question as the Exit Ticket (it picked the Gate Rider one). That is the fault my assignments lane has fixed for every tool: EXIT-TICKET-TIMING-ENDS, 864c9a38…04d0 on claude/lane-polish-fixes-assignments-library @ f64802213, audit TAKE. Do not fix it again: state in your README that the switch must not go on before that patch lands, and add a test that goes green only with it applied (stack order). (2) Full Assignment Audit (administrator or designated repairer): a pasted replacement goes to the server with no Pre-Flight on either side, and "Create corrected release" uses the same function. Fix on the screen side: run the same check there before sending; tell me the files first, and if any is under functions/ stop there. Small: in ciAreas.mjs move your new lines down two, out from between the student view's comment and its files; a blank line left at the end of one file in patch 3. Audit's measure with the switch on: +11, +189, +198 (yours 11, 193, 202): say which is by content. Titles are a sign, not a guarantee ("Quiz #3", "Polynomials Test", "DOL3", "Retest" pass): say so in the note for the owner.
+
+**23 December, 02:59 UTC, the lanes lead:** `FullAssignmentAudit.jsx` may be cut, kept switched, the off build proved again; the fifth patch for the timing case agreed, stacked after `864c9a38`, with the README sentence; add the "Apply Corrected Question" test; what the Balance lane needs goes through the lead; re-cut on main `44403d0d1fe9`, one suite, there.
+
 ## Questions for the owner
 
-1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add 193 bytes to the student's first load, 202 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
+1. **When Gate Rider is turned on, may it add about 0.2 KB to the first load?** Switched off, it adds nothing. Switched on, the tool itself still loads only when a question needs it, but its name and registration add about 200 bytes to the student's first load, 210 to the teacher's and 11 to the sign-in page (downloaded size, by content). I recommend yes, answered when the switch is considered.
 2. Answered (Q257, 23 December): Gate Rider stays out of Exit Tickets, Quizzes and Tests for now; practice and classwork first.
 
 ## Polish notes
