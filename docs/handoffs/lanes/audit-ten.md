@@ -38,6 +38,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
+| ANSWER-CHECK-6 `217e691fd7de…`, after ANSWER-CHECK-5 | **TAKE WITH CHANGES**: it refuses some right written answers. No wrong key comes out as "checked". Nothing loads it |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -1068,6 +1069,29 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
+
+## ANSWER-CHECK-6 (`217e691fd7de…`, after ANSWER-CHECK-5, tree `0b140741337a`): TAKE WITH CHANGES
+
+It solves one to three inequalities to graph in x and y. The mathematics is sound. The part that reads sentences is not ready.
+
+- **Wrong keys:** 2,941 random questions. With a wrong key, 940 are refused, 348 are left to the teacher and none is "checked". With a right key, 1,186 are checked, 467 left to the teacher and none refused.
+- **Regions:** 80,000 sets, against exact whole-number arithmetic. All are called right or left open, except 22 of the sets with numbers in the thousands, whose corners lie beyond the 100,000 square.
+- **Questions that ask for more:** 24 of my own sentences. None is "checked".
+
+**Owed: right written answers that are refused.** The teacher is told that MathMaster got a different answer.
+
+| Question | Right answer, refused |
+|---|---|
+| y > 2x + 1 | (y > 2x + 1) in brackets, with or without "dashed"; the same in `\\( \\)` |
+| y > 2x + 1 | shaded to the left |
+| y > 2x + 1 | not bounded |
+| y ≥ x − 2 and y < −x + 4 | solid y = x − 2, dashed y = −x + 4 |
+
+**Owed: an answer that is not one.** "y = 2x + 1" is "checked" as the answer to y > 2x + 1. It should be left to the teacher.
+
+- **Wrong hints:** 61 of my 97 wrong hints come out "checked", among them "The points on the line are included" and "The first line is dashed". The condition on ANSWER-CHECK-5 therefore matters more here: a screen that shows "checked" must say that the hints still need reading.
+- **Tests:** 12 of 18 faults red. The lane has the six that stay green. 45 of 45 tests pass, ledger 0 against main, lint 0.
+- **Not run by me:** the full suite, which the lane is running, and the 1,826 bank questions.
 
 ## BLANK-SUBMIT-NEW-COURSES (`adaa36ace8ab…`, on tree `be5b235f05fe`, tree `a6afba7cd9ef`): TAKE
 
