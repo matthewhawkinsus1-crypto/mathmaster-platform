@@ -2,9 +2,27 @@
 
 Newest first.
 
-## 2026-12-23, 07:15 UTC: five patches cut, NOT ready yet: the full suite is running
+## 2026-12-23, 07:35 UTC: the five patches are ready for audit three
 
-**Do not take these before the next entry.** Still to come: the full suite (one tree with all five, `d516f726b143cc2a8beebbbee93d95b5e08319f5`), the screens at 1366 by 768, and first-load bytes. Both faults below were found in the code, not yet seen on screen by this lane. Each patch waits for the owner's yes.
+- **Result:** full suite 22,303 run, 22,301 pass, 0 fail, 2 skipped, on one tree with all five; browser checks and screens done; first load no larger. Table of checks: `slice-patches/README.md`, batch six. Shas and trees: the entry below, unchanged.
+- **Task, lanes lead, 06:35 UTC:** "Three sentences in the real product that contradict themselves, found by the demo school audit (page: claude/lane-ll-audit-demo-school @ f5d279ed0), for you: (1) Failure notices, for a class linked but not yet read: "TEAMS has not been read for this class", then "No student is below 70 in TEAMS". (2) TEAMS > Files: "112 finalized grades", then "No finalized grade could be produced yet", when only two students did nothing. (3) Class page "Inclusion supports 0" … NOT yours … For (1) and (2): confirm each on main 2e9ff54b9927 behind the rig, find the file and line, and if it is in your files cut one held patch per fault (red test, mutation-checked, first load by content, exact new words for the owner); if it is in grading code, a class list or another lane's file, send me the finding and the file, no cut."
+- **Task, lanes lead, 06:48 UTC:** the order changed: file 04 of the landing set joins TABLE, NAMES-THE-LESSON and O; "on main 2e9ff54b9927 + the eight landing files + AFTER-GROUP-4: (1) re-cut STILL-CHECKING, records only if that is all it is, and say "code unchanged"; (2) re-cut wording patch G there; (3) say whether NAMES-THE-LESSON needs anything now that file 04 carries it. Send differences to audit three." Answers: code unchanged; done; nothing.
+- **Verdict, lanes lead, 06:59 UTC:** "audit three finds your patch P (GRADE-EXPORT-SELECT-WORDS d5bbdeb3, CONFIRMED) and the demo evidence lane's GRADE-EXPORT-ALREADY-EXPORTED 8b58c8910835 cure the same Grade Export line two ways; with both in, the other's test goes red and the class says the same thing twice. One of the two lands, never both: the owner's choice, on my board. Audit three leans to the other because it also explains a class with some exported and some not. Cut nothing; if you see a reason P is the better one, or a way one sentence serves both cases, send it to me in three lines." Answer: no reason for P; take the other.
+- **Accessibility rows, 06:35 UTC:** only `GradeTransferCenter.jsx` (P59) is this lane's file, and it is cut. Handed back: `DisciplineTracker.jsx` (F59), `ClassRewardCatalogEditor.jsx` (F61, P57), `attendanceExtensionControls.js` (P58), `ClassesWorkspace.jsx` (P59).
+
+**For the owner**
+1. May Failure notices leave out "No student is below 70 in TEAMS." until TEAMS was read? **Recommended: yes.**
+2. May Grade Export say "At least one final grade is missing. Open the grades to check." when the other grades are final? **Recommended: yes.**
+3. May each "Open grades" button tell a screen reader its lesson and class? **Recommended: yes.**
+
+**Raised, not changed**
+- **A lesson already uploaded cannot be exported again while one student has no grade.** In the 112-grade lesson, "Export again" is gone and only "Download last file" is left. `gradeTransferModel.js` 393 counts only grades changed since the upload, so an unchanged class with one missing grade becomes "needs review". That is what sends a file, so it is not this lane's to change.
+- **Failure notices, never read:** the page also says "TEAMS showed no averages: show the Avg column…". TEAMS was not read, so that is not known either. Left, because it holds the only instruction on the page (`TeamsFailureNotices.jsx` 229). The cure needs new words.
+- **Grade Export:** Export, Export again, Mark uploaded and Download last file have the same names on every lesson, as "Open grades" did.
+
+## 2026-12-23, 07:15 UTC: five patches cut (now ready, see above)
+
+At that time still to come: the full suite (one tree with all five, `d516f726b143cc2a8beebbbee93d95b5e08319f5`), the screens at 1366 by 768, and first-load bytes. Both faults below were found in the code, not yet seen on screen by this lane. Each patch waits for the owner's yes.
 
 | Patch | Cut on | sha256 | Tree |
 | --- | --- | --- | --- |

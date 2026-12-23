@@ -241,3 +241,31 @@ Its own test: 3 pass; red on the old line and under three more planted faults. T
 ![Before, Opens Dec 29, the due date; after, Opens Dec 25, Due Dec 29](pictures/student-assignments-opens.jpg)
 
 The plain test school has no lesson that is still to open, so one was moved two days ahead in scratch copies of main and of the patch. Also opened at 390 by 844.
+
+## Batch six: ready for audit
+
+Three patches on main `2e9ff54b9927`, and two Action Center patches cut again for the landing order. Shas and trees: the status page, 23 December, 07:35 UTC. Each waits for the owner's yes. No server functions, no rules.
+
+| Patch | What changes | Exact words |
+| --- | --- | --- |
+| `FAILURE-NOTICES-NOT-READ` | Families, Failure notices, for a class TEAMS was not read for, or read without averages: the page no longer says who is not failing | "No student is below 70 in TEAMS.", "No students found in TEAMS." and "· 0 students" are left out. No new words |
+| `GRADE-EXPORT-NEEDS-REVIEW-WORDS` | TEAMS, Files (CSV), a lesson with final grades that needs review | Before: "No finalized grade could be produced yet. Open the grades to check." After: "At least one final grade is missing. Open the grades to check." With no final grade at all, as before |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | Nothing on the screen. A screen reader hears which lesson each button opens (accessibility row P59) | "Open grades: Slope Foundations for Period 1" |
+| `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` | Code and tests as in `4a9b612b`, line for line; new ledger records | As before |
+| `ACTION-CENTER-WORDS-AFTER-GROUP-4` | Wording patch G on the rewritten table lines; its test reads those lines | As in G |
+
+| Check | Result |
+| --- | --- |
+| Their own tests | 6, 3, 2, 26 and 3 pass. Planted faults for the first three and G, all red. For the "still checking" patch they were not planted again: its code is the same |
+| Full suite, all five joined, tree `d516f726b143cc2a8beebbbee93d95b5e08319f5` | 22,303 run, 22,301 pass, 0 fail, 2 skipped, 24 parts, counts added up. Lint exit 0 |
+| First load, by content | First three on main: 0 on all three pages. All five on the landing order: sign-in 0, Student home 1 byte less, teacher Home 1,775 less |
+| Browser checks on the joined tree | Pass: `actionCenterPhoneRows` (ten sizes), `actionCenterReopenJourneys`, `districtIdJourneys`, `teamsFailureNotices` (97 checks) |
+| On screen, 1366 by 768 | Both faults seen on main and gone with the patches. No sideways scroll, no page error |
+
+**How the two screens were reached.** The shared rig, proved. Failure notices: the repository's own page for that screen, by its button, with its made-up answer changed in a scratch copy to "never read". Grade Export: the plain test school, side menu, all marking periods; in a scratch copy, two students had their grades taken out of a lesson already uploaded, which gave the audit's line word for word.
+
+![Failure notices](pictures/failure-notices-not-read.jpg)
+
+![Grade Export](pictures/grade-export-needs-review.jpg)
+
+**Whichever of the two Action Center patches lands second needs its ledger record cut again.** The two Grade Export ones change different files.
