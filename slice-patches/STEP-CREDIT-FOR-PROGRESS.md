@@ -5,8 +5,8 @@ is accepted, is never called wrong and spends no try, and past a small allowance
 
 | | |
 | --- | --- |
-| Base | main `2e9ff54b9` + SERVER-DECIDES-EVERY-MARK (tree `bcaaf6b3f75be1ab08bf24aec5f8c8c6527fab20`); lands after it |
-| Tree after it | `98e7abe9227f14f1d72c93a4dc9593747b190c21` |
+| Base | main `c9734b4b6` (tree `6df8b59b64b9f5ca36e2bfe4a34b0e4eccc0fd7f`) |
+| Tree after it | `e192ce39cde8f722a6d3129e9d61701965cfaf28` |
 | Patch | `STEP-CREDIT-FOR-PROGRESS.patch` |
 | sha256 | `87446024a70fd5407fee87f155afbfc84983da4c650d123d304fbf9cad3fd61c` |
 | Switch ledger | box (a); it waits for the owner's yes |
@@ -15,8 +15,9 @@ is accepted, is never called wrong and spends no try, and past a small allowance
 
 This replaces the first cut (sha256 `e6dede75…`). An auditor found honest solves that ended lower under it.
 
-**For the owner:** a student who solves a question in a usual way sees the same step credit as today, at every step.
-A correct step that leads nowhere no longer adds credit. One honest habit still ends lower, by one step: writing
+**For the owner:** a student who solves a question in a usual way ends with the same step credit as today. A few see
+less partway, so one who stops there can have less: in -3x + 6 = 3, dividing by 3 first shows 0 after that move where
+it was 33, and 90 when solved, as before. A correct step that leads nowhere no longer adds credit. One honest habit still ends lower, by one step: writing
 x + 2x as 1x + 2x before adding. In x + 2x = 9 it ends at 67% where it was 83%. In a longer question the later
 steps make it up. Putting the terms in a new order twice shows one step less partway, and 90% when solved, as
 before. The final answer is marked exactly as before.
@@ -27,7 +28,8 @@ The same steps, sent one at a time to the server's check before and after the pa
 
 **Real questions, solved in 80 styles each** (constants or letters first, small or large steps, typed or automatic
 simplifying, the three support levels, dividing or multiplying by the reciprocal): 70 questions, 5,600 solves. Every
-step of every solve was compared, without the 90% cap that could hide a difference. **None changed.**
+step of every solve was compared, without the 90% cap that could hide a difference. **None changed.** An auditor's
+2,426 further solves all ended the same; 36 of them were behind partway.
 
 | Questions | Step credit before | After |
 | --- | --- | --- |
@@ -79,7 +81,7 @@ keeps no step record, so there the rule sees one step at a time. The locked answ
 
 ## Checks
 
-- Full platform suite, with the step-credit and late-answer patches together: 22,207 tests, 22,205 pass, 2 skipped, none failed.
+- Full platform suite with this lane's patches together: being run on main `c9734b4b6`; the result goes here.
 - Signed-in callable suite 108 of 108; the other emulator files that go through submission 136 of 136.
 - Its own tests: `stepProgress.test.mjs`. 48 planted faults, each turns the tests red.
 - The browser run of the first cut (five journeys on the real relation board, no difference between screen and

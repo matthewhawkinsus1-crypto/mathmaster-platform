@@ -52,44 +52,46 @@ index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..253311f0df684e0e7b2a1505efa2a596
  | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
  | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index c0717b2772618612eaf6cd41d419e2965a624b84..cdf177ea687f7bddf11e97c23ddd92d5e7259660 100644
+index bfe0cab9f59542efac137676d24bf0c5a0e4e839..1adab880a6859386f8aad17eb752e43ab5c692f0 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,10 +1,25 @@
+@@ -1,12 +1,27 @@
  [
- {"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"69583b702de31747","at":"+616","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"7ed9499a8a620587","at":"+767,9","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
- {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"85e807107ee71e7f","at":"+581,5","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"a201e65f74f94492","at":"+763","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"a8d81445d455b382","at":"+581,21","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
- {"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"aa287d098c251352","at":"+749,12","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
--{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
+-{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +{"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"ce4d559ff56ca99d","at":"+736,3","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"d3e0143d864f6606","at":"+3616,112","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f20b314fa95bde9231f139fbf0d742fd9d000f77
+index 0000000000000000000000000000000000000000..f87c6f4a364e5794cca6912917bb67205caf8494
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1562b8086f7289ab","at":"+1,104 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++{"key":"c38d8572d0a5fa92","at":"+1,128 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json b/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json
 new file mode 100644
@@ -101,18 +103,19 @@ index 0000000000000000000000000000000000000000..5a833ef0d828ec6a6b21288919c9c46b
 +{"key":"676ae17f6234d20c","at":"+94,4","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..272ace06375cd73be5cc4264e5ebd84b8a774895
---- /dev/null
+index 085d1b745e0487ca5bcf34f25776d3738604cc9c..6ccf257346aa19e81a995a21340e467f1e0aa1f1 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,4 +1,9 @@
+ [
 +{"key":"1120018ae1b7cdb1","at":"+50","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"1120018ae1b7cdb1#2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"55985409228de687","at":"+29,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"acfd0ad0d05c0ade","at":"+210,3","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"ca13fb13423ebfd3","at":"+23,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"d1a2be11bea76066","at":"+39","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
-+]
++{"key":"d1a2be11bea76066","at":"+39","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"dc84e1698d38a9c4","at":"+207,2","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/late-arrivals.md b/docs/plans/switch-ledger/notes/late-arrivals.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..cf856dacb7f51a7bac13cdef741429d689f8822f
@@ -137,15 +140,17 @@ index 0000000000000000000000000000000000000000..cf856dacb7f51a7bac13cdef741429d6
 +**The teacher sees** "Answers that arrived after the close" on Home, only when some wait and never while the room
 +is projected or a class is in session, and in Grading, To review.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 7b13d96476a6a3672fbd16492c19b254da188d2a..39a64039f2c95fc297eae81b2a38cf54cd343752 100644
+index b9272e9b526a08e36504a6ea59fff6f7ff46d372..98203a2a47475d2e1ac0e70f2d8811b49f73ff73 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,3 +1,4 @@
+@@ -1,6 +1,7 @@
  [
--{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"}
-+{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
-+{"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
- ]
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..38b12df8b3f3c10031deab740eb6399c7f12436f
@@ -199,15 +204,15 @@ index 0000000000000000000000000000000000000000..e0dceeb340676662b80e471eb698dda3
 +{"key":"fe6804330898cf5b","at":"+89,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
-index 364cad1bedb078be9a026b7acef661809a352b3e..e21fab22b92824dba9383337a8c43a9eb0a6d76c 100644
+index 63cb5d6bf7df8cf4abd95760f9a85fce941089d7..110505b587cb2b54b4d8cb00792af502e872b057 100644
 --- a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 +++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 @@ -1,4 +1,6 @@
  [
 +{"key":"08396c8acf4ef751","at":"+1097","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"32426a7c0865f174","at":"+1158","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
+ {"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
 new file mode 100644
@@ -243,38 +248,22 @@ index 0000000000000000000000000000000000000000..2a0b2f39bee0c6a2563653322464a2f1
 +{"key":"5bf25fd765b470d1","at":"+101,8","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce002da213 100644
+index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff09242b57d 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -581,6 +581,27 @@ async function submissionDisposition() {
+@@ -581,6 +581,11 @@ async function submissionDisposition() {
  
  const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
  
-+/**
-+ * Did the server hold this same answer before the close? The checkpoint first;
-+ * the student's saved work on the assignment is read only when that says no.
-+ */
-+async function answerSavedBeforeClose({ db, transaction, envelope, checkpointSnapshot, finalCloseAtMs, lateArrivals }) {
-+  const checkpointData = checkpointSnapshot?.exists ? checkpointSnapshot.data() || {} : null;
-+  const checkpoint = checkpointData ? { data: checkpointData, savedAtMs: millisOf(checkpointData.serverAcknowledgedAt) } : null;
-+  if (lateArrivals.savedBeforeClose({ envelope, finalCloseAtMs, checkpoint })) return true;
-+  if (!envelope.response) return false;
-+  const snapshot = await transaction.get(db.collection("studentWorkspaceDrafts").doc(`${envelope.studentId}__${envelope.assignmentId}`));
-+  const draft = snapshot.exists ? snapshot.data() || {} : null;
-+  if (!draft || draft.studentId !== envelope.studentId) return false;
-+  const recovery = await workspaceDraftRecovery();
-+  const { readWorkspaceDraftEntries } = await import("./shared/workspaceDraftSchema.mjs");
-+  const entries = readWorkspaceDraftEntries(draft)
-+    // The key and the entry each name the question; both must agree, as in draft recovery.
-+    .filter((entry) => !recovery.draftKeyIsPracticeBucket(entry.key) && [null, entry.questionIndex].includes(recovery.questionIndexFromDraftKey(entry.key)))
-+    .map((entry) => ({ questionIndex: entry.questionIndex, variantIndex: entry.variantIndex, response: recovery.responseFromDraftEntry(entry) }));
-+  return lateArrivals.savedBeforeClose({ envelope, finalCloseAtMs, drafts: { entries, savedAtMs: millisOf(draft.updatedAt) } });
-+}
++/** The student's saved work on one assignment, read only to date an answer that arrived late (lateArrivals.mjs). */
++const savedWorkOnAssignment = ({ db, transaction, studentId, assignmentId }) => (
++  transaction.get(db.collection("studentWorkspaceDrafts").doc(`${studentId}__${assignmentId}`))
++);
 +
  /**
   * Ingest ONE envelope inside a transaction and return its receipt.
   *
-@@ -589,11 +610,13 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+@@ -589,11 +594,13 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
   * together — so a teacher never sees a grade without its evidence, and a
   * deadline can never turn one response into two attempts.
   */
@@ -283,13 +272,13 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
 +async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null }) {
    const ingestion = await submissionIngestion();
    const dispositions = await submissionDisposition();
-   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+   const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
    const solutions = await import("./shared/solutionsOpened.mjs");
 +  const lateArrivals = await import("./shared/lateArrivals.mjs");
    const reviewMyWork = require("./lib/reviewMyWork");
    const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
  
-@@ -612,6 +635,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -612,6 +619,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
    const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
    const stamp = await districtStampFor();
  
@@ -298,7 +287,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
    let answerHistoryInput = null;
    const receipt = await db.runTransaction(async (transaction) => {
      answerHistoryInput = null;
-@@ -637,8 +662,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -637,8 +646,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       * outcome is carried alongside, for the recovery report rather than for
       * the queue.
       */
@@ -313,7 +302,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
        return {
          actionId: envelope.actionId,
          disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE,
-@@ -705,8 +734,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -705,8 +718,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
      // Whether this student had the solutions before this answer arrived
      // (solutionsOpened.mjs), from the server's own records. A teacher's draft
@@ -325,7 +314,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
        open: openSnapshot.exists ? openSnapshot.data() || {} : null,
        unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
        now,
-@@ -731,10 +761,19 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -732,10 +746,22 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        deliveryAttempts: envelope.deliveryAttempts || 0,
        now,
      });
@@ -341,12 +330,15 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
 +    const decision = lateArrivals.decideLateArrival({
 +      decision: openedDecision,
 +      late,
-+      saved: late && await answerSavedBeforeClose({ db, transaction, envelope, checkpointSnapshot, finalCloseAtMs, lateArrivals }),
++      saved: late && await lateArrivals.answerSavedBeforeClose({
++        envelope, finalCloseAtMs, checkpointSnapshot,
++        readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
++      }),
 +    });
  
      if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
        // Nothing is written for a non-acceptance except, for a PROVEN one, the
-@@ -743,7 +782,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -744,7 +770,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
          return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
        }
@@ -361,7 +353,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
          studentId,
          actionId: envelope.actionId,
          assignmentId: envelope.assignmentId,
-@@ -752,6 +798,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -753,6 +786,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
          reason: decision.reason || null,
          capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
          issuedAt: FieldValue.serverTimestamp(),
@@ -369,7 +361,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
        }, { stored: receiptSnapshot }));
        return {
          actionId: envelope.actionId,
-@@ -799,6 +846,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -800,6 +834,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
            reason: "practice-pass-redeemed",
            capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
            issuedAt: FieldValue.serverTimestamp(),
@@ -377,7 +369,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
          }, { stored: receiptSnapshot }));
          return {
            actionId: envelope.actionId,
-@@ -900,6 +948,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -901,6 +936,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
          reason: built.reason,
          capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
          issuedAt: FieldValue.serverTimestamp(),
@@ -385,7 +377,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
        }, { stored: receiptSnapshot }));
        return {
          actionId: envelope.actionId,
-@@ -1011,6 +1060,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1012,6 +1048,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        // the gap between them rather than by moving the grade.
        academicOccurredAt: new Date(built.academicAt),
        issuedAt: FieldValue.serverTimestamp(),
@@ -393,7 +385,7 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
      }, { stored: receiptSnapshot }));
  
      answerHistoryInput = {
-@@ -3572,6 +3622,118 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+@@ -3573,6 +3610,118 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
    };
  }));
  
@@ -514,10 +506,10 @@ index 3ef52aa4bba68c0d7a294f97430c9a50decb66f5..9d7c8b616fe0a97fcf6cffdc8ba832ce
   *
 diff --git a/functions/shared/lateArrivals.mjs b/functions/shared/lateArrivals.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6206c0bd9570fc1985deac9cc4aa69866d9ed0d7
+index 0000000000000000000000000000000000000000..cd23b3556939e880ad164d77b5ce1b80034379c8
 --- /dev/null
 +++ b/functions/shared/lateArrivals.mjs
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,128 @@
 +/*
 + * AN ANSWER THAT REACHES THE SERVER AFTER THE ASSIGNMENT CLOSED.
 + *
@@ -576,7 +568,8 @@ index 0000000000000000000000000000000000000000..6206c0bd9570fc1985deac9cc4aa6986
 + * times are the server's.
 + */
 +export const savedBeforeClose = ({ envelope, finalCloseAtMs = null, checkpoint = null, drafts = null } = {}) => {
-+  if (!envelope?.response || !present(finalCloseAtMs)) return false;
++  // One step of a question is marked from the step, which nothing saved holds.
++  if (envelope?.kind !== 'ordinarySubmission' || !envelope.response || !present(finalCloseAtMs)) return false;
 +  const inTime = (savedAtMs) => present(savedAtMs) && Number(savedAtMs) > 0 && Number(savedAtMs) <= Number(finalCloseAtMs);
 +  const variant = Number(envelope.variantIndex) || 0;
 +  const saved = checkpoint?.data;
@@ -591,6 +584,29 @@ index 0000000000000000000000000000000000000000..6206c0bd9570fc1985deac9cc4aa6986
 +  return (drafts.entries || []).some((entry) => Number.isInteger(entry.questionIndex) && entry.questionIndex === Number(envelope.questionIndex)
 +    && (Number(entry.variantIndex) || 0) === variant
 +    && sameAnswer(entry.response, envelope.response));
++};
++
++const millis = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : null);
++
++/**
++ * `savedBeforeClose`, from what is stored. The checkpoint first; the student's
++ * saved work on the assignment is read only when that says no. A checkpoint
++ * was saved when the database last wrote it.
++ */
++export const answerSavedBeforeClose = async ({ envelope, finalCloseAtMs = null, checkpointSnapshot = null, readDraft }) => {
++  const checkpoint = checkpointSnapshot?.exists ? { data: checkpointSnapshot.data() || {}, savedAtMs: millis(checkpointSnapshot.updateTime) } : null;
++  if (savedBeforeClose({ envelope, finalCloseAtMs, checkpoint })) return true;
++  if (envelope?.kind !== 'ordinarySubmission' || !envelope.response) return false;
++  const snapshot = await readDraft();
++  const draft = snapshot?.exists ? snapshot.data() || {} : null;
++  if (!draft || draft.studentId !== envelope.studentId) return false;
++  const recovery = await import('./workspaceDraftRecovery.mjs');
++  const { readWorkspaceDraftEntries } = await import('./workspaceDraftSchema.mjs');
++  const entries = readWorkspaceDraftEntries(draft)
++    // The key and the entry each name the question; both must agree, as in draft recovery.
++    .filter((entry) => !recovery.draftKeyIsPracticeBucket(entry.key) && [null, entry.questionIndex].includes(recovery.questionIndexFromDraftKey(entry.key)))
++    .map((entry) => ({ questionIndex: entry.questionIndex, variantIndex: entry.variantIndex, response: recovery.responseFromDraftEntry(entry) }));
++  return savedBeforeClose({ envelope, finalCloseAtMs, drafts: { entries, savedAtMs: millis(draft.updatedAt) } });
 +};
 +
 +/**
@@ -640,7 +656,7 @@ index ee55c59d6f483263b928afa1f07c9ef0f8ec8abd..d35332bdb18f2615cf1a0785a066f6f0
   * work and retries it.
   *
 diff --git a/functions/shared/studentSubmissionDisposition.mjs b/functions/shared/studentSubmissionDisposition.mjs
-index 90943eb09ef733347509bd85ab928ecaecee1c72..656c72e572df3e8e6d4ac54abacbe8deb5b70afa 100644
+index 8b9f5c628421f50bc845c797715a148e6ecaa8e5..46a66d57f193343f7762f9191c764cbf20a1d174 100644
 --- a/functions/shared/studentSubmissionDisposition.mjs
 +++ b/functions/shared/studentSubmissionDisposition.mjs
 @@ -20,12 +20,14 @@
@@ -704,10 +720,10 @@ index a419e9cdbe462e04838b6745b54ebc77471dcef9..086384048504a792f7d9013843cb1e65
    },
    studentSupportEvents: {
 diff --git a/src/App.jsx b/src/App.jsx
-index ef6128ea5debe59fa3360fe12ceb56b51a703982..0e3d015bae5e5e5f0e972e177312930c9f1d45b3 100644
+index 63dbd866d994c65d9628f325f51105bb33bdf7ec..77e7a12a32ab323519a8d0a6ecb064ad05706fcd 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2138,7 +2138,7 @@ function App() {
+@@ -2137,7 +2137,7 @@ function App() {
    // What the save line says aloud: only when the student must act.
    const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
      ? 'This change was not accepted because the assignment is no longer available.'
@@ -1101,7 +1117,7 @@ index 8547a9ada2f726a04088e1868f3bb09f520f5537..591bab1e7f9e885cac9e95fa48c1c114
 +export const listLateAnswers = ({ classIds }) => call('reviewLateAnswers', { action: 'list', classIds });
 +export const decideLateAnswers = ({ classId, receiptIds, count }) => call('reviewLateAnswers', { action: 'decide', classIds: [classId], receiptIds, count });
 diff --git a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
-index 6521ede21c259a9c3b9d05824863c042e4b20def..d0c0655ccf36c03346e5170d7a35b632006d0cbf 100644
+index 2549c84849101a0b3855b05e35a05f63d215c7f4..5c949364de96f92e3e8f849842ecb36d5e74e9d4 100644
 --- a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
 +++ b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
 @@ -4,8 +4,9 @@
@@ -1116,35 +1132,27 @@ index 6521ede21c259a9c3b9d05824863c042e4b20def..d0c0655ccf36c03346e5170d7a35b632
   * The rule at unit speed: tests/platform/answersAfterSolutions.test.mjs.
   */
  import test, { after, before } from 'node:test';
-@@ -34,7 +35,7 @@ const indexOf = (role, n) => ROLES.indexOf(role) * 2 + n;
- const answer = (name, { role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID, previousTotalAttempts = 0, tag = '', ...over } = {}) => buildSubmissionEnvelope({
-   actionId: `${name}-${assignmentId}-${role}-${n}${tag}`, kind: 'ordinarySubmission', studentId: idOf(name), assignmentId,
-   questionIndex: indexOf(role, n), questionId: `s-${role}-${n}`, activityRole: role, capturedAt: answeredAt,
--  previousTotalAttempts, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, ...over,
-+  checkpointDocumentId: `saved-${idOf(name)}-${indexOf(role, n)}`, previousTotalAttempts, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, ...over,
- });
- const send = async (name, ...submissions) => (await callers[name].call('ingestStudentSubmissions', { submissions })).receipts.map((receipt) => [receipt.disposition, receipt.reason]);
- const recordOf = async (name, role = 'classwork', n = 0, assignmentId = ASSIGNMENT_ID) => (
-@@ -65,6 +66,13 @@ before(async () => {
+@@ -65,6 +66,14 @@ before(async () => {
      await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
      await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
      callers[name] = await signedIn({ label: idOf(name), email });
 +    // Every answer below, as the server saved it before the close.
-+    for (let index = 0; index < ROLES.length * 2; index += 1) {
-+      await db.collection('studentResponseCheckpoints').doc(`saved-${idOf(name)}-${index}`).set({
-+        studentId: idOf(name), assignmentId: ASSIGNMENT_ID, questionIndex: index, variantIndex: 0, isComplete: true, status: 'active',
-+        response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] }, serverAcknowledgedAt: new Date(closedAt - 60_000),
-+      });
-+    }
++    const draftId = `${idOf(name)}__${ASSIGNMENT_ID}`;
++    await db.collection('studentWorkspaceDrafts').doc(draftId).set({
++      studentId: idOf(name), assignmentId: ASSIGNMENT_ID, classId: CLASS_ID, documentId: draftId, schemaVersion: 1, secure: false, updatedAt: new Date(closedAt - 60_000),
++      entries: Array.from({ length: ROLES.length * 2 }, (_, index) => ({
++        key: `draft:live:${idOf(name)}:${ASSIGNMENT_ID}:${index}:0:literal`, valueJson: '"2x+1"', questionIndex: index, variantIndex: 0, savedAt: closedAt - 60_000,
++      })),
++    });
    }
  });
  after(shutdown);
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6224391cdfa688e62f2890ca8dbf79c93b43d256
+index 0000000000000000000000000000000000000000..a0b073909b2a8b08534eb8cb43f9bbf75a765b7c
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,168 @@
 +/*
 + * AN ANSWER THAT ARRIVES AFTER THE CLOSE WAITS FOR THE TEACHER.
 + *
@@ -1183,8 +1191,8 @@ index 0000000000000000000000000000000000000000..6224391cdfa688e62f2890ca8dbf79c9
 +const recordOf = async (name, n = 0, assignmentId = CLOSED) => (await db.collection('grades').doc(idOf(name)).get()).data().gradesByAssignment?.[assignmentId]?.[String(n)];
 +const waiting = async (name) => (await people.teacher.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] })).answers.filter((entry) => entry.studentId === idOf(name));
 +const decide = (name, answers, count, by = 'teacher') => people[by].call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: answers.map((entry) => entry.receiptId), count });
-+const checkpoint = (name, { n = 0, response = RIGHT, savedAt = closedAt - MINUTE, over = {} } = {}) => db.collection('studentResponseCheckpoints').doc(`cp-${name}-${n}`).set({
-+  studentId: idOf(name), assignmentId: CLOSED, questionIndex: n, variantIndex: 0, response, isComplete: true, status: 'active', serverAcknowledgedAt: new Date(savedAt), ...over,
++const checkpoint = (name) => db.collection('studentResponseCheckpoints').doc(`cp-${name}-0`).set({
++  studentId: idOf(name), assignmentId: CLOSED, questionIndex: 0, variantIndex: 0, response: RIGHT, isComplete: true, status: 'active', serverAcknowledgedAt: new Date(closedAt - MINUTE),
 +});
 +const COUNTS = [['accepted', null]];
 +const HELD = [['held-for-teacher', 'arrived-after-close']];
@@ -1241,26 +1249,21 @@ index 0000000000000000000000000000000000000000..6224391cdfa688e62f2890ca8dbf79c9
 +  assert.deepEqual((await send('offline', answer('offline'))).map(([disposition]) => disposition), ['duplicate']);
 +});
 +
-+test('the same answer saved on the server before the close counts by itself', async () => {
++// One saved before the close, by the database's time, is at unit speed: that time cannot be set here.
++test('when a checkpoint was saved is the time the database wrote it', async () => {
 +  await checkpoint('saved');
-+  assert.deepEqual(await send('saved', answer('saved', { checkpointDocumentId: 'cp-saved-0' })), COUNTS);
-+  assert.equal((await recordOf('saved')).status, 'correct');
-+
-+  await checkpoint('saved', { n: 1, response: WRONG });
-+  await checkpoint('saved', { n: 2, savedAt: closedAt + MINUTE });
-+  await checkpoint('saved', { n: 3, over: { studentId: idOf('quick') } });
-+  for (const n of [1, 2, 3]) {
-+    assert.deepEqual(await send('saved', answer('saved', { n, checkpointDocumentId: `cp-saved-${n}` })), HELD, ['', 'another answer', 'saved after the close', "a classmate's"][n]);
-+  }
++  assert.deepEqual(await send('saved', answer('saved', { checkpointDocumentId: 'cp-saved-0' })), HELD);
 +});
 +
-+test("the student's saved work before the close is the other proof", async () => {
++test("the same answer in the student's saved work before the close counts by itself", async () => {
 +  const draft = (name, savedAt) => db.collection('studentWorkspaceDrafts').doc(`${idOf(name)}__${CLOSED}`).set({
 +    studentId: idOf(name), assignmentId: CLOSED, classId: CLASS_ID, documentId: `${idOf(name)}__${CLOSED}`, schemaVersion: 1, secure: false, updatedAt: new Date(savedAt),
 +    entries: [{ key: `draft:live:${idOf(name)}:${CLOSED}:0:0:literal`, valueJson: '"2x+1"', questionIndex: 0, variantIndex: 0, savedAt }],
 +  });
 +  await draft('drafted', closedAt - MINUTE);
 +  assert.deepEqual(await send('drafted', answer('drafted')), COUNTS);
++  assert.equal((await recordOf('drafted')).status, 'correct');
++  assert.deepEqual(await send('drafted', answer('drafted', { tag: '-step', kind: 'stepSubmission', previousTotalAttempts: 1 })), HELD, 'one step of a question waits');
 +  await draft('quick', closedAt + MINUTE);
 +  assert.deepEqual(await send('quick', answer('quick')), HELD);
 +});
@@ -1598,10 +1601,10 @@ index 78db0da93774334590eddf3962eb4483369a2376..1332f093122b9399fe025f10f3603528
  
 diff --git a/tests/platform/lateArrivals.test.mjs b/tests/platform/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..bc4e20c3f4be58292517728c3754cacac834742d
+index 0000000000000000000000000000000000000000..6594f844080e5fd6757e5fdd0166186ac3f49663
 --- /dev/null
 +++ b/tests/platform/lateArrivals.test.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,137 @@
 +/*
 + * An answer that arrives after the close waits for the teacher
 + * (functions/shared/lateArrivals.mjs), and what the student and the teacher
@@ -1611,7 +1614,7 @@ index 0000000000000000000000000000000000000000..bc4e20c3f4be58292517728c3754caca
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import {
-+  LATE_ARRIVAL_ALLOWANCE_MS, MAX_HELD_ENVELOPE_LENGTH, arrivedAfterClose, decideLateArrival, heldEnvelopeOf, heldReceiptFields, sameAnswer, savedBeforeClose,
++  LATE_ARRIVAL_ALLOWANCE_MS, MAX_HELD_ENVELOPE_LENGTH, answerSavedBeforeClose, arrivedAfterClose, decideLateArrival, heldEnvelopeOf, heldReceiptFields, sameAnswer, savedBeforeClose,
 +} from '../../functions/shared/lateArrivals.mjs';
 +import { SUBMISSION_DISPOSITION as D, isTerminalDisposition, normalizeReconcileOutcome } from '../../functions/shared/studentSubmissionDisposition.mjs';
 +import { createMemoryOutboxStorage, drainDurableActions, enqueueDurableAction, listDurableActions } from '../../src/platform/performance/durableActionOutbox.js';
@@ -1619,11 +1622,13 @@ index 0000000000000000000000000000000000000000..bc4e20c3f4be58292517728c3754caca
 +  describeRuntimeSaveLine, describeSaveStatus, initialSaveSubject, nextSaveSubject, persistenceStatusAfterDrain, persistenceStatusOnAssignmentChange, saveLineIsRoutine,
 +} from '../../src/platform/student/saveStatusModel.js';
 +import { decisionText, groupLateAnswers, questionsText } from '../../src/platform/teacher/lateAnswers.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 +
 +const CLOSE = 1_800_000_000_000;
 +const HOUR = 3_600_000;
 +const typed = (value) => ({ kind: 'scalar', type: 'literal', value, fields: [] });
-+const envelope = { studentId: 's1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, capturedAt: CLOSE - HOUR, response: typed('2x+1') };
++const envelope = { kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, capturedAt: CLOSE - HOUR, response: typed('2x+1') };
 +const saved = (over = {}, savedAtMs = CLOSE) => ({ savedAtMs, data: { studentId: 's1', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, isComplete: true, response: typed('2x+1'), ...over } });
 +const HELD = { disposition: D.HELD_FOR_TEACHER, reason: 'arrived-after-close' };
 +
@@ -1645,9 +1650,36 @@ index 0000000000000000000000000000000000000000..bc4e20c3f4be58292517728c3754caca
 +    'another question': saved({ questionIndex: 1 }), 'an earlier version of the question': saved({ variantIndex: 1 }),
 +  })) assert.equal(proof(checkpoint), false, why);
 +  assert.equal(proof(saved(), { response: null }), false, 'an answer with nothing to compare');
++  assert.equal(proof(saved(), { kind: 'stepSubmission' }), false, 'one step of a question');
 +
 +  const draft = (over = {}, savedAtMs = CLOSE) => savedBeforeClose({ envelope, finalCloseAtMs: CLOSE, drafts: { savedAtMs, entries: [{ questionIndex: 0, variantIndex: 0, response: typed('2x+1'), ...over }] } });
 +  assert.deepEqual([draft(), draft({}, CLOSE + 1), draft({ response: null }), draft({ questionIndex: 1 }), draft({ questionIndex: null }), draft({ variantIndex: 1 })], [true, false, false, false, false, false]);
++});
++
++test('a checkpoint was saved when the database last wrote it, and saved work is read only when it is needed', async () => {
++  const stamp = (ms) => ({ toMillis: () => ms });
++  const checkpoint = (writtenAt, says = CLOSE - HOUR) => ({ exists: true, updateTime: stamp(writtenAt), data: () => ({ ...saved().data, serverAcknowledgedAt: stamp(says) }) });
++  const none = { exists: false };
++  const work = (updatedAt, over = {}) => ({ exists: true, data: () => ({
++    studentId: 's1', updatedAt: stamp(updatedAt), entries: [{ key: 'draft:live:s1:a1:0:0:literal', valueJson: '"2x+1"', questionIndex: 0, variantIndex: 0, savedAt: updatedAt }], ...over,
++  }) });
++  const ask = async (checkpointSnapshot, draft = none, over = {}) => {
++    let reads = 0;
++    const proved = await answerSavedBeforeClose({ envelope: { ...envelope, ...over }, finalCloseAtMs: CLOSE, checkpointSnapshot, readDraft: async () => { reads += 1; return draft; } });
++    return [proved, reads];
++  };
++  assert.deepEqual(await ask(checkpoint(CLOSE)), [true, 0]);
++  assert.deepEqual(await ask(checkpoint(CLOSE, CLOSE + HOUR)), [true, 0], 'whatever the document says');
++  assert.deepEqual(await ask(checkpoint(CLOSE + 1)), [false, 1]);
++  assert.deepEqual(await ask(none, work(CLOSE)), [true, 1]);
++  assert.deepEqual(await ask(null, work(CLOSE + 1)), [false, 1]);
++  assert.deepEqual(await ask(none, work(CLOSE, { studentId: 's2' })), [false, 1], "a classmate's");
++  assert.deepEqual(await ask(checkpoint(CLOSE), work(CLOSE), { kind: 'stepSubmission' }), [false, 0], 'one step of a question');
++});
++
++test('ingestion asks with the stored checkpoint, for a late answer only', () => {
++  const body = executableSource(topLevelDeclaration(functionsBackendSource(), 'function ingestOneSubmission'));
++  assert.match(body, /saved: late && await lateArrivals\.answerSavedBeforeClose\(\{\s*envelope, finalCloseAtMs, checkpointSnapshot,/);
 +});
 +
 +test("an answer's parts are compared, not the page's notes about them", () => {

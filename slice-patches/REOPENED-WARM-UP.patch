@@ -1,0 +1,375 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 908c37b0490215f33d7417020c18bcb2ba9de2f5..2433417acbc3ba3c3d5e226cbce14e57334a8a25 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5778cd1d23cdd0bff6b96f1b74ef5d746f7adeed
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a7cdca338ea12640","at":"+261,20","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..085d1b745e0487ca5bcf34f25776d3738604cc9c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentSubmissionDisposition.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"acfd0ad0d05c0ade","at":"+210,3","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"dc84e1698d38a9c4","at":"+207,2","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 8b51e0e66922f2af5aa4d265f31730edddf76739..ed7d2f3b2a241ba7f8c85991b96c51b4184caf52 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,10 +1,13 @@
+ [
++{"key":"06dc0cb90d3888da","at":"+249,4","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 94b5894912e6c3896d6208515733f4771482ee89..71405ea9b9aaceaf382b54038041515c48e37a47 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -592,7 +592,7 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+ async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+-  const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
++  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
+ 
+   const gradeRef = db.collection("grades").doc(studentId);
+   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
+@@ -711,6 +711,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       liveSectionAccess: assignment
+         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
+         : null,
++      teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
+       question,
+       canonicalRecord,
+       deliveryAttempts: envelope.deliveryAttempts || 0,
+diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
+index b0c0386cb0e0a329b81a6b4e5540c4db8543afe6..9cea7c346e8d276fd03e58db5c5d7e8c59cdcc73 100644
+--- a/functions/shared/sectionDeadline.mjs
++++ b/functions/shared/sectionDeadline.mjs
+@@ -258,6 +258,26 @@ export const resolveWarmupClose = ({ assignment, window, classId = null, todayKe
+   };
+ };
+ 
++/**
++ * Had a teacher this class's Warm-Up open, by timer or reopen, at `atMs`?
++ *
++ * Read from the assignment alone, on that instant's school day. A manual close
++ * takes the timer away and keeps its own time, so work from before that close
++ * is still inside the window it ended. Null: the teacher has used the control
++ * again on a later day, and the assignment keeps only the latest use.
++ */
++export const teacherHadWarmupOpenAt = ({ assignment, classId = null, atMs = null } = {}) => {
++  const at = Number(atMs);
++  if (!classId || !(at > 0)) return false;
++  const day = zonedDateKey(at, SCHOOL_TIME_ZONE);
++  const ends = [['autoCloseByClassId', 'closesAt'], ['closedByClassId', 'closedAt']].map(([control, key]) => {
++    const record = scopedOverride({ byClassId: assignment?.warmup?.[control], classId });
++    return { endsAtMs: overrideInstant(record, key, null), dateKey: overrideDateKey(record) };
++  }).filter((end) => end.endsAtMs !== null);
++  if (ends.some((end) => (!end.dateKey || end.dateKey === day) && at <= end.endsAtMs)) return true;
++  return ends.some((end) => end.dateKey > day) ? null : false;
++};
++
+ /**
+  * The `warmup` object a teacher's live Close / Reopen / Timer writes for one
+  * class. Pure: the caller supplies the clock, the date key and the end of the
+diff --git a/functions/shared/studentSubmissionDisposition.mjs b/functions/shared/studentSubmissionDisposition.mjs
+index 90943eb09ef733347509bd85ab928ecaecee1c72..8b9f5c628421f50bc845c797715a148e6ecaa8e5 100644
+--- a/functions/shared/studentSubmissionDisposition.mjs
++++ b/functions/shared/studentSubmissionDisposition.mjs
+@@ -204,8 +204,12 @@ export const classifyCapturedSubmission = ({
+    * makes the work ineligible, and that is a proof — so it retires.
+    *
+    * A Warm-Up the teacher had reopened is a live credit window even when the
+-   * assignment's own cutoff has passed, which is why it overrides.
++   * assignment's own cutoff has passed, which is why it overrides. Null is a
++   * reopen the assignment no longer keeps the time of: the work is kept.
+    */
++  if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture === null) {
++    return outcome(SUBMISSION_DISPOSITION.NEEDS_REVIEW, 'section-close-time-unknown');
++  }
+   if (assignmentClosedAtCapture === true && teacherReopenedWarmupAtCapture !== true) {
+     return outcome(SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, 'assignment-closed-at-capture');
+   }
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 82166d9e6c5ecee9a46edc5b591bb474f9bb9e53..8318424db7073ea84f796fbfc3c771b9165601eb 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -235,6 +235,7 @@ export const decideSubmissionIngestion = ({
+   authorizedForClass,
+   assignmentClosedAtCapture,
+   liveSectionAccess = null,
++  teacherHadWarmupOpen = false,
+   question = null,
+   canonicalRecord = null,
+   deliveryAttempts = 0,
+@@ -245,6 +246,10 @@ export const decideSubmissionIngestion = ({
+ 
+   const canonical = normalizeQuestionRecord(canonicalRecord);
+   const warmupActive = warmupWasActiveAtCapture(envelope.timedSectionAccess, envelope.capturedAt);
++  // The device says a teacher had the Warm-Up open; the stored question says it
++  // is a Warm-Up and the assignment says it was open (teacherHadWarmupOpenAt).
++  const deviceSawReopen = warmupActive === true && envelope.timedSectionAccess?.teacherTimerScheduled === true;
++  const isWarmupQuestion = trimmed(question?.activityRole).toLowerCase() === 'warmup';
+   const classification = classifyCapturedSubmission({
+     actionId: envelope.actionId,
+     kind: envelope.kind,
+@@ -256,7 +261,7 @@ export const decideSubmissionIngestion = ({
+     gradeRecordExists,
+     authorizedForClass,
+     assignmentClosedAtCapture,
+-    teacherReopenedWarmupAtCapture: warmupActive === true && envelope.timedSectionAccess?.teacherTimerScheduled === true,
++    teacherReopenedWarmupAtCapture: deviceSawReopen && isWarmupQuestion ? teacherHadWarmupOpen : false,
+     warmupActiveAtCapture: envelope.activityRole === 'warmup' ? warmupActive : null,
+     sectionOpenAtCapture: sectionWasOpenAtCapture({
+       capturedSectionAccess: envelope.capturedSectionAccess,
+diff --git a/tests/browser/teacherWorkflow/fakeServer.js b/tests/browser/teacherWorkflow/fakeServer.js
+index b2f32847a1a07b46aea4b5ee86b530832cf03a14..8deb2240864d71b5c499d6d311db5af7e43ff144 100644
+--- a/tests/browser/teacherWorkflow/fakeServer.js
++++ b/tests/browser/teacherWorkflow/fakeServer.js
+@@ -27,7 +27,7 @@
+ import { harnessStore, Timestamp } from './fakeFirestore.js';
+ import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
+ import { RETIRING_DISPOSITIONS, SUBMISSION_DISPOSITION } from '../../../functions/shared/studentSubmissionDisposition.mjs';
+-import { assignmentFinalCloseAt } from '../../../functions/shared/sectionDeadline.mjs';
++import { assignmentFinalCloseAt, teacherHadWarmupOpenAt } from '../../../functions/shared/sectionDeadline.mjs';
+ import { buildCheckpointFinalization, decideCheckpointFinalization } from '../../../functions/shared/responseCheckpointFinalizer.mjs';
+ 
+ const CHECKPOINTS = 'studentResponseCheckpoints';
+@@ -94,6 +94,7 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
+     authorizedForClass: assignment ? assignedTo(assignment, classId) : null,
+     assignmentClosedAtCapture: finalCloseAtMs === null ? null : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
+     liveSectionAccess: assignment ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId }) : null,
++    teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId, atMs: envelope.capturedAt || now }),
+     question,
+     canonicalRecord,
+     deliveryAttempts: envelope.deliveryAttempts || 0,
+diff --git a/tests/integration/callableBoundaries/reopenedWarmup.test.mjs b/tests/integration/callableBoundaries/reopenedWarmup.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..412f4b89c50c7515b3dc3831191914b0192bd7f5
+--- /dev/null
++++ b/tests/integration/callableBoundaries/reopenedWarmup.test.mjs
+@@ -0,0 +1,85 @@
++/*
++ * A WARM-UP A TEACHER OPENED AGAIN AFTER THE ASSIGNMENT CLOSED.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * Signed-in students send answers to the real ingestStudentSubmissions. The
++ * window is the one the teacher's control wrote on the assignment.
++ * The rule at unit speed: tests/platform/reopenedWarmupWindow.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { db, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++const { SCHOOL_TIME_ZONE, applyWarmupTeacherControl } = await import('../../../functions/shared/sectionDeadline.mjs');
++const { zonedDateKey } = await import('../../../functions/shared/instructionalCalendar.mjs');
++
++const HOUR = 3_600_000;
++const now = Date.now();
++const closedAt = now - 48 * HOUR;
++const ASSIGNMENT_ID = 'reopened-warmup-assignment';
++const LATER_ID = 'reopened-warmup-later-day';
++const ROLES = ['warmup', 'classwork'];
++const callers = {};
++const idOf = (name) => `reopened-warmup-${name}`;
++const classOf = (name) => `reopened-warmup-class-${name}`;
++
++const send = async (name, { role = 'warmup', assignmentId = ASSIGNMENT_ID, capturedAt = now } = {}) => {
++  const { receipts } = await callers[name].call('ingestStudentSubmissions', { submissions: [buildSubmissionEnvelope({
++    actionId: `${name}-${assignmentId}-${role}-${capturedAt}`, kind: 'ordinarySubmission', studentId: idOf(name), assignmentId,
++    questionIndex: ROLES.indexOf(role), questionId: `q-${role}`, activityRole: role, capturedAt, previousTotalAttempts: 0, record: null,
++    response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] },
++    timedSectionAccess: { role: 'warmup', status: 'active', teacherTimerScheduled: true, endsAt: new Date(now + HOUR).toISOString() },
++  })] });
++  return receipts.map((receipt) => [receipt.disposition, receipt.reason]);
++};
++const recordOf = async (name, role, assignmentId = ASSIGNMENT_ID) => (
++  (await db.collection('grades').doc(idOf(name)).get()).data().gradesByAssignment?.[assignmentId]?.[String(ROLES.indexOf(role))]);
++
++before(async () => {
++  const { warmup } = applyWarmupTeacherControl({
++    assignment: {}, classId: classOf('open'), action: 'reopen', nowMs: now, dateKey: zonedDateKey(now, SCHOOL_TIME_ZONE), windowEndMs: now + HOUR,
++  });
++  for (const id of [ASSIGNMENT_ID, LATER_ID]) {
++    await db.collection('assignments').doc(id).set({
++      title: id, assignedClassIds: [classOf('open'), classOf('closed')], schemaVersion: 5, warmup,
++      releaseAt: new Date(closedAt - 72 * HOUR).toISOString(), dueAt: new Date(closedAt).toISOString(), lateDueAt: new Date(closedAt).toISOString(),
++      sections: ROLES.map((role) => ({ id: `s-${role}`, role, title: role, questions: [{
++        questionId: `q-${role}`, id: `q-${role}`, type: 'literal', activityRole: role, prompt: 'Solve for y.', solveFor: 'y', acceptedAnswers: ['2x+1'],
++      }] })),
++    });
++  }
++  for (const name of ['open', 'closed']) {
++    const email = `reopened.warmup.${name}@district-one.test`;
++    await db.collection('classes').doc(classOf(name)).set({
++      name, course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: 'reopened.warmup.teacher@district-one.test', status: 'active',
++    });
++    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: classOf(name), classPeriod: 'Period 2', status: 'active' });
++    await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
++    callers[name] = await signedIn({ label: idOf(name), email });
++  }
++});
++after(shutdown);
++
++const CLOSED = [['permanently-invalid', 'assignment-closed-at-capture']];
++
++test('the Warm-Up the teacher opened again counts', async () => {
++  assert.deepEqual(await send('open'), [['accepted', null]]);
++  assert.equal((await recordOf('open', 'warmup')).status, 'correct');
++});
++
++test('the rest of the assignment stays closed', async () => {
++  assert.deepEqual(await send('open', { role: 'classwork' }), CLOSED);
++  assert.equal(await recordOf('open', 'classwork'), undefined);
++});
++
++test('a class whose teacher did not open it stays closed', async () => {
++  assert.deepEqual(await send('closed'), CLOSED);
++  assert.equal(await recordOf('closed', 'warmup'), undefined);
++});
++
++test('work from an earlier day than the latest reopening is kept, not marked and not dropped', async () => {
++  assert.deepEqual(await send('open', { assignmentId: LATER_ID, capturedAt: now - 24 * HOUR }), [['needs-review', 'section-close-time-unknown']]);
++  assert.equal(await recordOf('open', 'warmup', LATER_ID), undefined);
++});
+diff --git a/tests/platform/helpers/warmupServerLifecycle.mjs b/tests/platform/helpers/warmupServerLifecycle.mjs
+index 2f4eade4880d97b560610fba3d53d204e3e89fe6..427a87a493ecc121504c9bde08bf93d9e08a49f0 100644
+--- a/tests/platform/helpers/warmupServerLifecycle.mjs
++++ b/tests/platform/helpers/warmupServerLifecycle.mjs
+@@ -64,7 +64,7 @@ import { attemptInputsFromGrading } from '../../../functions/shared/serverGradin
+ import { gradeMultiAnswerResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
+ import { familySlotKey } from '../../../functions/shared/questionFamilyInstance.mjs';
+ import { normalizeDeliveryPin, planSeatAdditions } from '../../../functions/shared/questionGenerationIdentity.mjs';
+-import { applyWarmupTeacherControl, assignmentFinalCloseAt, resolveAuthoritativeClose } from '../../../functions/shared/sectionDeadline.mjs';
++import { applyWarmupTeacherControl, assignmentFinalCloseAt, resolveAuthoritativeClose, teacherHadWarmupOpenAt } from '../../../functions/shared/sectionDeadline.mjs';
+ import { checkpointDocumentId } from '../../../functions/shared/responseCheckpointSchema.mjs';
+ import { selectRestorableDraftEntries } from '../../../functions/shared/workspaceDraftSchema.mjs';
+ import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
+@@ -543,6 +543,7 @@ export const ingestLikeServer = ({ envelope: raw, assignment, gradeDocument, now
+     authorizedForClass: assignment.assignedClassIds.includes(gradeDocument.classId),
+     assignmentClosedAtCapture: finalCloseAtMs === null ? null : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
+     liveSectionAccess: ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId: gradeDocument.classId }),
++    teacherHadWarmupOpen: teacherHadWarmupOpenAt({ assignment, classId: gradeDocument.classId, atMs: envelope.capturedAt || now }),
+     question,
+     canonicalRecord,
+     deliveryAttempts: 0,
+diff --git a/tests/platform/reopenedWarmupWindow.test.mjs b/tests/platform/reopenedWarmupWindow.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f32f4fb127994f886eeb9976eed5cf1112236d71
+--- /dev/null
++++ b/tests/platform/reopenedWarmupWindow.test.mjs
+@@ -0,0 +1,86 @@
++/*
++ * A WARM-UP A TEACHER OPENED AGAIN, READ FROM THE ASSIGNMENT.
++ *
++ * Work past the assignment's close counts in a Warm-Up the teacher opened
++ * again. When that was is on the assignment (sectionDeadline.mjs
++ * teacherHadWarmupOpenAt), written by the teacher's own control.
++ * Signed in, through the real callable:
++ * tests/integration/callableBoundaries/reopenedWarmup.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { applyWarmupTeacherControl, teacherHadWarmupOpenAt } from '../../functions/shared/sectionDeadline.mjs';
++import { decideSubmissionIngestion } from '../../functions/shared/submissionIngestion.mjs';
++import { buildSubmissionEnvelope, normalizeSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
++
++const MINUTE = 60_000;
++const at = (clock, day = '2026-10-06') => Date.parse(`${day}T${clock}:00-05:00`);
++const use = (assignment, action, nowMs, { classId = 'c1', ...over } = {}) => ({
++  ...assignment,
++  ...(({ warmup }) => ({ warmup }))(applyWarmupTeacherControl({
++    assignment, classId, action, nowMs, dateKey: new Date(nowMs - 5 * 60 * MINUTE).toISOString().slice(0, 10), windowEndMs: nowMs + 50 * MINUTE, ...over,
++  })),
++});
++const open = (assignment, atMs, classId = 'c1') => teacherHadWarmupOpenAt({ assignment, classId, atMs });
++
++test('the window is the teacher\'s, for their class, on its day, up to its end', () => {
++  const reopened = use({}, 'reopen', at('09:00'));
++  assert.equal(open(reopened, at('09:05')), true);
++  assert.equal(open(reopened, at('09:50')), true, 'the last moment');
++  assert.equal(open(reopened, at('09:51')), false);
++  assert.equal(open(reopened, at('09:05'), 'c2'), false, 'another class');
++  assert.equal(open(reopened, at('09:05', '2026-10-07')), false, 'another day');
++  assert.equal(open(use({}, 'timer', at('09:00'), { timerMinutes: 5 }), at('09:06')), false);
++  for (const none of [{}, null, { warmup: { autoCloseByClassId: { c1: { closesAt: 'soon' } } } }]) assert.equal(open(none, at('09:05')), false);
++  assert.equal(open(reopened, null), false);
++  assert.equal(teacherHadWarmupOpenAt({ assignment: reopened, atMs: at('09:05') }), false, 'no class');
++});
++
++test('work from before the teacher closed it again is still inside the window', () => {
++  const closed = use(use({}, 'reopen', at('09:00')), 'close', at('09:20'));
++  assert.equal(open(closed, at('09:10')), true);
++  assert.equal(open(closed, at('09:21')), false);
++});
++
++test('once the teacher has used the control on a later day, an earlier day is not known', () => {
++  for (const action of ['reopen', 'timer', 'close']) {
++    assert.equal(open(use(use({}, 'reopen', at('09:00')), action, at('09:00', '2026-10-07')), at('09:10')), null, action);
++  }
++});
++
++const decide = ({ activityRole = 'warmup', role = activityRole, teacherHadWarmupOpen, timer = true, closed = true }) => {
++  const capturedAt = at('09:10');
++  const decision = decideSubmissionIngestion({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: 'a', kind: 'ordinarySubmission', studentId: 's', assignmentId: 'w', questionIndex: 0, questionId: 'q', activityRole: role, capturedAt,
++      record: null, response: { kind: 'scalar', type: 'literal', value: 'x', fields: [] },
++      timedSectionAccess: { role: 'warmup', status: 'active', teacherTimerScheduled: timer, endsAt: new Date(at('09:50')).toISOString() },
++    })),
++    assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: closed,
++    question: { questionId: 'q', type: 'literal', activityRole }, teacherHadWarmupOpen, now: capturedAt + MINUTE,
++  });
++  return [decision.disposition, decision.reason];
++};
++const CLOSED = ['permanently-invalid', 'assignment-closed-at-capture'];
++
++test('past the close, a Warm-Up counts when both the device and the assignment say it was open', () => {
++  assert.deepEqual(decide({ teacherHadWarmupOpen: true }), ['accepted', null]);
++  assert.deepEqual(decide({ teacherHadWarmupOpen: false }), CLOSED);
++  assert.deepEqual(decide({}), CLOSED, 'a caller that does not say');
++  assert.deepEqual(decide({ teacherHadWarmupOpen: true, timer: false }), CLOSED);
++  assert.deepEqual(decide({ teacherHadWarmupOpen: null }), ['needs-review', 'section-close-time-unknown'], 'kept, never dropped');
++  assert.deepEqual(decide({ teacherHadWarmupOpen: null, timer: false }), CLOSED);
++});
++
++test('only a Warm-Up question has that window', () => {
++  for (const activityRole of ['classwork', 'practice', 'dol']) {
++    assert.deepEqual(decide({ activityRole, teacherHadWarmupOpen: true }), CLOSED, activityRole);
++    assert.deepEqual(decide({ activityRole, role: 'warmup', teacherHadWarmupOpen: true }), CLOSED, `${activityRole}, named a Warm-Up`);
++  }
++});
++
++test('before the assignment closes, nothing about a Warm-Up changes', () => {
++  assert.deepEqual(decide({ teacherHadWarmupOpen: false, closed: false }), ['accepted', null]);
++  assert.deepEqual(decide({ teacherHadWarmupOpen: null, closed: false }), ['accepted', null]);
++});

@@ -64,10 +64,10 @@ index 0000000000000000000000000000000000000000..aff9bf57a806a6c570f24ea61b624c75
 +}
 diff --git a/scripts/lib/lateArrivalsCount.mjs b/scripts/lib/lateArrivalsCount.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454fc427c1e
+index 0000000000000000000000000000000000000000..ea5ebed2258270501b769a894604a15faef11ba8
 --- /dev/null
 +++ b/scripts/lib/lateArrivalsCount.mjs
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,158 @@
 +/*
 + * HOW MANY COUNTED ANSWERS REACHED THE SERVER AFTER THE WORK HAD CLOSED.
 + * COUNTS ONLY. (scripts/count-late-arrivals.mjs)
@@ -82,9 +82,10 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 + *
 + * Counted: accepted receipts whose server time is more than a minute after the
 + * assignment's final close for that student, as the close stands NOW (an
-+ * extension given since moves an answer out of the count). Not counted: work
-+ * a teacher recovered from a saved draft; and Warm-Ups, whose own window can
-+ * open again after the close. Section closes are not looked at.
++ * extension given since moves an answer out of the count). Left out, and
++ * printed as such: work a teacher recovered from a saved draft; Warm-Ups, whose
++ * own window can open again after the close; and receipts that name no student
++ * or assignment. Section closes are not looked at.
 + *
 + * It reads and returns numbers. No name, id, class or answer is in the result.
 + */
@@ -115,6 +116,7 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +  const districts = {};
 +  const totals = newRow();
 +  let notJudged = 0;
++  const leftOut = { warmUps: 0, draftRecoveries: 0, noStudentOrAssignment: 0 };
 +
 +  const cached = (load) => {
 +    const held = new Map();
@@ -141,9 +143,12 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +    if (last) query = query.startAfter(last);
 +    // eslint-disable-next-line no-await-in-loop
 +    const { docs } = await query.get();
-+    const rows = docs.map((doc) => doc.data() || {}).filter((row) => row.disposition === 'accepted'
-+      && text(row.studentId) && text(row.assignmentId) && !text(row.assignmentId).includes('/')
-+      && !text(row.actionId).startsWith('draft-recovery:'));
++    const rows = docs.map((doc) => doc.data() || {}).filter((row) => {
++      if (row.disposition !== 'accepted') return false;
++      if (text(row.actionId).startsWith('draft-recovery:')) { leftOut.draftRecoveries += 1; return false; }
++      if (!text(row.studentId) || !text(row.assignmentId) || text(row.assignmentId).includes('/')) { leftOut.noStudentOrAssignment += 1; return false; }
++      return true;
++    });
 +    // eslint-disable-next-line no-await-in-loop
 +    const assignments = await loadAssignments(rows.map((row) => text(row.assignmentId)));
 +    // eslint-disable-next-line no-await-in-loop
@@ -168,8 +173,9 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +      [...pairs.keys()].forEach((key, index) => {
 +        const [override, open, unlock] = snapshots.slice(index * 3, index * 3 + 3);
 +        // An unlock replaces the opening it lifted and keeps its time.
-+        const opened = [open?.firstOpenedAtMs, ...(unlock?.unlocks || []).map((entry) => entry?.solutionsFirstOpenedAtMs)].map(Number).filter((ms) => ms > 0);
-+        facts.set(key, { override, openedAt: opened.length ? Math.min(...opened) : null });
++        const opened = [open?.firstOpenedAtMs, open?.lastOpenedAtMs, ...(unlock?.unlocks || []).flatMap((entry) => [entry?.solutionsFirstOpenedAtMs, entry?.solutionsLastOpenedAtMs])]
++          .map(Number).filter((ms) => ms > 0);
++        facts.set(key, { override, opened });
 +      });
 +    }
 +
@@ -177,13 +183,14 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +      const held = assignments.get(text(row.assignmentId));
 +      const issuedAt = millis(row.issuedAt);
 +      const role = text(held?.questions?.[Number(row.questionIndex)]?.activityRole).toLowerCase() || UNKNOWN_ACTIVITY;
-+      if (role === 'warmup') continue;
-+      const { override, openedAt } = facts.get(`${text(row.studentId)}\n${text(row.assignmentId)}`);
++      if (role === 'warmup') { leftOut.warmUps += 1; continue; }
++      const { override, opened } = facts.get(`${text(row.studentId)}\n${text(row.assignmentId)}`);
 +      let closesAt = null;
++      let unreadable = false;
 +      try {
 +        closesAt = held ? assignmentFinalCloseAt(held.assignment, null, text(row.studentId), profiles.get(text(row.studentId))?.profile || null, { privateOverride: override }) : null;
-+      } catch { closesAt = null; }
-+      if (!held || issuedAt === null) { notJudged += 1; continue; }
++      } catch { unreadable = true; }
++      if (!held || unreadable || issuedAt === null) { notJudged += 1; continue; }
 +      const byActivity = (districts[text(row[DISTRICT_FIELD]) || NO_DISTRICT] ??= {});
 +      const late = closesAt === null ? 0 : issuedAt - Number(closesAt);
 +      for (const target of [(byActivity[role] ??= newRow()), totals]) {
@@ -191,10 +198,11 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +        if (late <= GRACE_MS) continue;
 +        target.afterClose += 1;
 +        target[LATENESS.find(([, limit]) => late <= limit)[0]] += 1;
-+        if (openedAt !== null && openedAt > Number(closesAt) && issuedAt > openedAt) target.afterSolutions += 1;
++        // Any opening after the close as it stands, and before the answer came.
++        if (opened.some((ms) => ms > Number(closesAt) && issuedAt > ms)) target.afterSolutions += 1;
 +      }
 +    }
-+    if (docs.length < pageSize) return { districts, totals, notJudged };
++    if (docs.length < pageSize) return { districts, totals, notJudged, leftOut };
 +    last = docs.at(-1);
 +  }
 +};
@@ -206,7 +214,7 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +]);
 +
 +/** The lines the terminal shows: a district's id, a kind of activity, and numbers. */
-+export const countLines = ({ districts, totals, notJudged }) => {
++export const countLines = ({ districts, totals, notJudged, leftOut }) => {
 +  const cells = (row) => COLUMNS.map(([key, label]) => `${label} ${row[key]}`).join(' · ');
 +  return [
 +    ...Object.keys(districts).sort().flatMap((district) => [
@@ -214,15 +222,16 @@ index 0000000000000000000000000000000000000000..40121fb2ef65fe350a8df2b3f4846454
 +      ...Object.keys(districts[district]).sort().map((activity) => `  ${activity}: ${cells(districts[district][activity])}`),
 +    ]),
 +    `All districts: ${cells(totals)}`,
-+    `Not judged (the assignment or the time is gone): ${notJudged}`,
++    `Not judged (the assignment, its close or the time cannot be read): ${notJudged}`,
++    `Left out: Warm-Ups ${leftOut.warmUps} · recovered from a saved draft ${leftOut.draftRecoveries} · no student or assignment named ${leftOut.noStudentOrAssignment}`,
 +  ];
 +};
 diff --git a/tests/platform/lateArrivalsCount.test.mjs b/tests/platform/lateArrivalsCount.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e0da153d2a5d17565756939b930b4bd7ea114447
+index 0000000000000000000000000000000000000000..5a3f19bc02eb7103f12686c96179b29d939ebdf1
 --- /dev/null
 +++ b/tests/platform/lateArrivalsCount.test.mjs
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,128 @@
 +/*
 + * THE COUNT OF ANSWERS THAT ARRIVED AFTER THE CLOSE: WHAT IT COUNTS, AND THAT
 + * IT ONLY READS (scripts/lib/lateArrivalsCount.mjs).
@@ -300,6 +309,8 @@ index 0000000000000000000000000000000000000000..e0da153d2a5d17565756939b930b4bd7
 +  receipt('s1', 5 * HOUR, { actionId: 'draft-recovery:d:k' }), // a teacher recovered it
 +  receipt('s1', 5 * HOUR, { disposition: 'permanently-invalid' }),
 +  receipt('s1', 5 * HOUR, { assignmentId: 'gone' }),
++  receipt('', 5 * HOUR),
++  receipt('s1', 5 * HOUR, { assignmentId: 'a/b' }),
 +]);
 +
 +test('it counts late arrivals by how late, and those after the solutions', async () => {
@@ -308,6 +319,7 @@ index 0000000000000000000000000000000000000000..e0da153d2a5d17565756939b930b4bd7
 +    const counted = await countLateArrivals({ db, pageSize });
 +    assert.deepEqual(counted.totals, { accepted: 10, afterClose: 7, withinTheHour: 2, withinADay: 3, withinAWeek: 1, later: 1, afterSolutions: 2 }, `pages of ${pageSize}`);
 +    assert.equal(counted.notJudged, 1);
++    assert.deepEqual(counted.leftOut, { warmUps: 1, draftRecoveries: 1, noStudentOrAssignment: 2 });
 +    assert.deepEqual(Object.keys(counted.districts), [NO_DISTRICT]);
 +    assert.equal(counted.districts[NO_DISTRICT].dol.afterClose, 1);
 +    assert.equal(counted.districts[NO_DISTRICT].warmup, undefined);
@@ -318,7 +330,30 @@ index 0000000000000000000000000000000000000000..e0da153d2a5d17565756939b930b4bd7
 +  const { db } = reader(world());
 +  const printed = countLines(await countLateArrivals({ db })).join('\n');
 +  assert.match(printed, /All districts: answers counted 10 · arrived after the close 7/);
++  assert.match(printed, /Left out: Warm-Ups 1 · recovered from a saved draft 1 · no student or assignment named 2/);
 +  assert.doesNotMatch(printed, /\bs\d\b|\ba1\b|Slope/);
++});
++
++test('the close as it stands decides which opening matters', async () => {
++  const moved = CLOSE + 48 * HOUR;
++  const own = { [`studentAssignmentOverrides/${studentAssignmentOverrideId('s2', 'a1')}`]: { studentId: 's2', assignmentId: 'a1', lateDueAt: new Date(moved).toISOString() } };
++  const after = async (documents) => (await countLateArrivals({ db: reader({
++    'assignments/a1': assignment, 'grades/s2': { profile: null }, ...own, ...Object.fromEntries([receipt('s2', 60 * HOUR)]), ...documents,
++  }).db })).totals.afterSolutions;
++  const first = CLOSE + HOUR;
++  assert.equal(await after({ 'grades/s2/reviewMyWorkOpens/a1': { firstOpenedAtMs: first } }), 0, 'more time was given after it');
++  assert.equal(await after({ 'grades/s2/reviewMyWorkOpens/a1': { firstOpenedAtMs: first, lastOpenedAtMs: moved + HOUR } }), 1);
++  assert.equal(await after({ 'grades/s2/latePassSolutionUnlocks/a1': { unlocks: [{ solutionsFirstOpenedAtMs: first, solutionsLastOpenedAtMs: moved + HOUR }] } }), 1);
++  assert.equal(await after({ 'grades/s2/reviewMyWorkOpens/a1': { firstOpenedAtMs: moved + HOUR, lastOpenedAtMs: moved + 90 * HOUR } }), 1, 'opened before the answer came, and again since');
++});
++
++test('a close that cannot be read is said, not taken as on time', async () => {
++  const lateDueAt = { toMillis: () => { throw new Error('unreadable'); } };
++  const { totals, notJudged } = await countLateArrivals({ db: reader({
++    'assignments/a1': assignment, 'grades/s1': { profile: null }, ...Object.fromEntries([receipt('s1', HOUR)]),
++    [`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', 'a1')}`]: { studentId: 's1', assignmentId: 'a1', lateDueAt },
++  }).db });
++  assert.deepEqual([totals.accepted, notJudged], [0, 1]);
 +});
 +
 +test('an empty project counts nothing', async () => {

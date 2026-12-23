@@ -1,56 +1,61 @@
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 908c37b0490215f33d7417020c18bcb2ba9de2f5..c0717b2772618612eaf6cd41d419e2965a624b84 100644
+index 2433417acbc3ba3c3d5e226cbce14e57334a8a25..bfe0cab9f59542efac137676d24bf0c5a0e4e839 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,4 +1,10 @@
+@@ -1,6 +1,12 @@
  [
-+{"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
+ {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 -{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
-+{"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
++{"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"be37e3e5b0002e7a","at":"+593,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"f3c42da84e100343","at":"+702,9","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a020eda26b5bbbcc84c1736cf8d20a35d6a6e47d
+index 0000000000000000000000000000000000000000..ec4d5cb22165ec106121f6827303c2f762854d7d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"d4866b99f9e300f5","at":"+780","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"1605101bf41a0407","at":"+597,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
++{"key":"1abf66a707672eef","at":"+575,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
++{"key":"d4866b99f9e300f5","at":"+780","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e62dde9a3f5f825a2068f68dc7592c2f2df8d4a5
+index 0000000000000000000000000000000000000000..219f0a08850ab79dbc39434cc13360e4748182ce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
++{"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json b/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6d7caf0d159c80775ef31ee5ffafcc6eb18ac4f1
+index 0000000000000000000000000000000000000000..ae3466cca8642e6ab538992fea6fef4c26470ced
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/solutionsOpened.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4f5f91f934380afe","at":"+1,60 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"7022427fa898cdd5","at":"+1,60 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/answers-after-solutions.md b/docs/plans/switch-ledger/notes/answers-after-solutions.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..da3d99bf0bdc488fd729769681322b28417a6aa0
+index 0000000000000000000000000000000000000000..6282954ddddeda9bdf6006a5d81d605aa03d5aae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answers-after-solutions.md
 @@ -0,0 +1,12 @@
 +# Switch ledger notes: ANSWERS-AFTER-SOLUTIONS
 +
-+Box (a), and it waits for the owner's yes. Once the server has shown a student the solutions of a closed
++Box (a), and it has the owner's yes (Q278). Once the server has shown a student the solutions of a closed
 +assignment, an answer that arrives later for that assignment is not counted. The receipt says so
 +(`solutions-already-opened`) and the student's page shows the sentence it already has for closed work.
 +
@@ -62,68 +67,68 @@ index 0000000000000000000000000000000000000000..da3d99bf0bdc488fd729769681322b28
 +work a student finished offline is in first.
 diff --git a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..305d411f3c224f96c179a4574877c882b4c6b4bf
+index 0000000000000000000000000000000000000000..846ffe7363c7f32d7ec30598adfaac7ffa3529a4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"857f2dc45b2da897","at":"+15,6","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"857f2dc45b2da897","at":"+15,6","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..364cad1bedb078be9a026b7acef661809a352b3e
+index 0000000000000000000000000000000000000000..63cb5d6bf7df8cf4abd95760f9a85fce941089d7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"},
-+{"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json b/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..69417cfe57c2f2a2f4b396f8b9dfc760051abd5c
+index 0000000000000000000000000000000000000000..b47bb70cb850fbfe04f73caeeb774c56c5363f87
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3454972cc56fa32e","at":"+1,10 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"3454972cc56fa32e","at":"+1,10 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json b/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2340a845084ac097b774e81807f75774856b5a84
+index 0000000000000000000000000000000000000000..ee51e81609564547ca725eb19feadaa61eef4405
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/answersBeforeSolutions.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7c89ad378d938742","at":"+1,41 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"7c89ad378d938742","at":"+1,41 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json b/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..538ee4c8ffa7d70f85a2a812e97b7a387350ced8
+index 0000000000000000000000000000000000000000..6216b3bfeb611dea1d056857e44dc28c049978ca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/services/answersBeforeSolutionsService.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ed314f031af132b2","at":"+1,9 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"ed314f031af132b2","at":"+1,9 (added)","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json b/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b9c79b78acfca3d27bdcec606320c59bcb6b15e3
+index 0000000000000000000000000000000000000000..317738a4f374351d605ebf2ce8f18ca10c01400d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/services/reviewMyWorkService.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fe902ff89b28740d","at":"+15,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; waits for the owner's yes"}
++{"key":"fe902ff89b28740d","at":"+15,3","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 94b5894912e6c3896d6208515733f4771482ee89..3ef52aa4bba68c0d7a294f97430c9a50decb66f5 100644
+index 71405ea9b9aaceaf382b54038041515c48e37a47..65e23a2fc57893926914d4f4c0676db40111821f 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -593,9 +593,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
    const ingestion = await submissionIngestion();
    const dispositions = await submissionDisposition();
-   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+   const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
 +  const solutions = await import("./shared/solutionsOpened.mjs");
 +  const reviewMyWork = require("./lib/reviewMyWork");
 +  const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
@@ -168,7 +173,7 @@ index 94b5894912e6c3896d6208515733f4771482ee89..3ef52aa4bba68c0d7a294f97430c9a50
        envelope,
        assignmentExists: assignmentSnapshot.exists,
        gradeRecordExists: gradeSnapshot.exists,
-@@ -716,6 +731,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -717,6 +732,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        deliveryAttempts: envelope.deliveryAttempts || 0,
        now,
      });
@@ -180,10 +185,32 @@ index 94b5894912e6c3896d6208515733f4771482ee89..3ef52aa4bba68c0d7a294f97430c9a50
      if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
        // Nothing is written for a non-acceptance except, for a PROVEN one, the
 diff --git a/functions/lib/reviewMyWork.js b/functions/lib/reviewMyWork.js
-index f4e59eb4f365b1cae8dd6ba0ec381500a9896222..02537b345aa2275133d244ab73094356ee84ab0d 100644
+index f4e59eb4f365b1cae8dd6ba0ec381500a9896222..175275598bed78aef8a993cc6413d78a42dc84cc 100644
 --- a/functions/lib/reviewMyWork.js
 +++ b/functions/lib/reviewMyWork.js
-@@ -779,6 +779,7 @@ module.exports = {
+@@ -573,8 +573,8 @@ async function latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignme
+ }
+ 
+ /**
+- * The record that refuses a Late Pass on this assignment from now on, written
+- * the first time only (`create`), in ONE transaction that reads the student's
++ * The record that refuses a Late Pass on this assignment from now on, created
++ * the first time and given the latest time at each one after, in ONE transaction that reads the student's
+  * own override, the document a Late Pass writes: a Late Pass and this record
+  * cannot both succeed. False (and nothing written) when a pass reopened the
+  * work since the caller's check.
+@@ -596,7 +596,9 @@ async function recordSolutionsOpened({ db, deps, gradeRef, overrideId, assignmen
+       { privateOverride: overrideNow?.exists ? overrideNow.data() || null : (overrideNow ? null : undefined) },
+     );
+     if (closeNow === null || !(Number(now) > Number(closeNow))) return false;
+-    if (!openNow.exists) transaction.create(openRef, stamp(openRef, { assignmentId, firstOpenedAtMs: Number(now) }));
++    // The first time and the latest: a close that moved may have passed again.
++    if (!openNow.exists) transaction.create(openRef, stamp(openRef, { assignmentId, firstOpenedAtMs: Number(now), lastOpenedAtMs: Number(now) }));
++    else transaction.set(openRef, stamp(openRef, { ...openNow.data(), lastOpenedAtMs: Number(now) }, { stored: openNow }));
+     return true;
+   });
+ }
+@@ -779,6 +781,7 @@ module.exports = {
    PART_VERDICT,
    SOLUTION_SOURCE,
    reviewMyWorkDeps,
@@ -192,7 +219,7 @@ index f4e59eb4f365b1cae8dd6ba0ec381500a9896222..02537b345aa2275133d244ab73094356
    sanitizeSubmittedResponse,
    projectReviewMyWork,
 diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
-index fb48924d57889d8b1235153a542b621cf701489c..8d92b8abf2698a33cd92fb291667e3c2882ad14f 100644
+index fb48924d57889d8b1235153a542b621cf701489c..0e65b06d2f396492c8cd0b141e2040894806f72a 100644
 --- a/functions/shared/latePassStore.mjs
 +++ b/functions/shared/latePassStore.mjs
 @@ -34,6 +34,7 @@
@@ -212,18 +239,26 @@ index fb48924d57889d8b1235153a542b621cf701489c..8d92b8abf2698a33cd92fb291667e3c2
  /** How many locks and unlocks a teacher is shown for one student (most recent first). */
  export const LATE_PASS_SOLUTION_LOCKS_SHOWN = 30;
  const UNLOCK_HISTORY_KEPT = 20;
+@@ -1163,6 +1164,7 @@ export async function allowLatePassAfterSolutions(db, {
+       byEmail: teacherEmail,
+       byRootAdmin: teacher.isRootAdmin === true,
+       solutionsFirstOpenedAtMs: Number.isFinite(Number(lockSnap.data()?.firstOpenedAtMs)) ? Number(lockSnap.data().firstOpenedAtMs) : null,
++      ...(Number(lockSnap.data()?.lastOpenedAtMs) > 0 ? { solutionsLastOpenedAtMs: Number(lockSnap.data().lastOpenedAtMs) } : {}),
+     };
+     transaction.delete(lockRef);
+     transaction.set(unlockRef, districtStamp(unlockRef, {
 diff --git a/functions/shared/solutionsOpened.mjs b/functions/shared/solutionsOpened.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fc0a72f502a060db67a38c8ff552bb50ec88c5ee
+index 0000000000000000000000000000000000000000..d821b29928b5a148e44f870c73fad6ccc7cda37f
 --- /dev/null
 +++ b/functions/shared/solutionsOpened.mjs
 @@ -0,0 +1,60 @@
 +/*
 + * AN ANSWER THAT ARRIVES AFTER THE STUDENT OPENED THE SOLUTIONS.
 + *
-+ * The server writes down the first time it shows a student the worked
-+ * solutions of a closed assignment (functions/lib/reviewMyWork.js), with its
-+ * own clock. An answer for that assignment that reaches the server later is
++ * The server writes down the first and the latest time it shows a student the
++ * worked solutions of a closed assignment (functions/lib/reviewMyWork.js), with
++ * its own clock. The latest is the one read here. An answer for that assignment that reaches the server later is
 + * not counted: nothing the server holds says it was finished first.
 + *
 + * One comparison decides it, of two times the server owns: the opening
@@ -254,11 +289,11 @@ index 0000000000000000000000000000000000000000..fc0a72f502a060db67a38c8ff552bb50
 + */
 +export const solutionsOpenedAt = ({ open = null, unlock = null, now = Date.now() } = {}) => {
 +  const times = [];
-+  if (open) times.push(time(open.firstOpenedAtMs) ?? now);
++  if (open) times.push(time(open.lastOpenedAtMs) ?? time(open.firstOpenedAtMs) ?? now);
 +  if (unlock) {
 +    const entries = Array.isArray(unlock.unlocks) ? unlock.unlocks : [];
 +    const last = entries[entries.length - 1] || {};
-+    times.push(time(last.solutionsFirstOpenedAtMs) ?? time(last.at) ?? time(unlock.lastAt) ?? now);
++    times.push(time(last.solutionsLastOpenedAtMs) ?? time(last.solutionsFirstOpenedAtMs) ?? time(last.at) ?? time(unlock.lastAt) ?? now);
 +  }
 +  return times.length ? Math.max(...times) : null;
 +};
@@ -422,10 +457,10 @@ index 82d94a4e1250e82fafeb518386ff37ccc2700c7a..dab647a5ad9cadbaae465da654bb20d3
  };
 diff --git a/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6521ede21c259a9c3b9d05824863c042e4b20def
+index 0000000000000000000000000000000000000000..2549c84849101a0b3855b05e35a05f63d215c7f4
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/answersAfterSolutions.test.mjs
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,139 @@
 +/*
 + * ONCE THE SOLUTIONS ARE OPEN, A LATER ANSWER DOES NOT COUNT.
 + *
@@ -448,7 +483,7 @@ index 0000000000000000000000000000000000000000..6521ede21c259a9c3b9d05824863c042
 +const ASSIGNMENT_ID = 'after-solutions-assignment';
 +const WARMUP_ID = 'after-solutions-warmup';
 +const ROLES = ['classwork', 'practice', 'dol', 'warmup'];
-+const STUDENTS = ['late', 'opened', 'practised', 'extended', 'unlocked', 'warm'];
++const STUDENTS = ['late', 'opened', 'practised', 'extended', 'unlocked', 'warm', 'again'];
 +const idOf = (name) => `after-solutions-${name}`;
 +const closedAt = Date.now() - HOUR;
 +const answeredAt = closedAt - HOUR;
@@ -542,6 +577,20 @@ index 0000000000000000000000000000000000000000..6521ede21c259a9c3b9d05824863c042
 +  assert.deepEqual(await send('warm', answer('warm', { assignmentId: WARMUP_ID })), REFUSED, 'its other sections were shown');
 +});
 +
++test('more time that has passed, and the solutions opened once more: a later answer does not count', async () => {
++  await openSolutions('again');
++  const movedClose = Date.now() + 2_000;
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('again'), ASSIGNMENT_ID)).set({
++    studentId: idOf('again'), assignmentId: ASSIGNMENT_ID, classId: CLASS_ID, lateDueAt: new Date(movedClose).toISOString(),
++  });
++  assert.deepEqual(await send('again', answer('again')), COUNTS, 'answered in the time the teacher gave');
++  await new Promise((done) => { setTimeout(done, movedClose + 200 - Date.now()); });
++  await openSolutions('again');
++  assert.deepEqual(await send('again', answer('again', { n: 1, capturedAt: movedClose - 1 })), REFUSED);
++  const { firstOpenedAtMs, lastOpenedAtMs } = (await db.collection('grades').doc(idOf('again')).collection('reviewMyWorkOpens').doc(ASSIGNMENT_ID).get()).data();
++  assert.ok(firstOpenedAtMs < movedClose && lastOpenedAtMs > movedClose, 'both times are kept');
++});
++
 +// Last: while one student has more time, nobody in the class is shown the solutions.
 +test('a teacher who gives more time after the opening gets the work', async () => {
 +  await openSolutions('extended');
@@ -553,10 +602,10 @@ index 0000000000000000000000000000000000000000..6521ede21c259a9c3b9d05824863c042
 +});
 diff --git a/tests/platform/answersAfterSolutions.test.mjs b/tests/platform/answersAfterSolutions.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e4c9c0f2c9d8670f527c3ffcb74211cc4959848b
+index 0000000000000000000000000000000000000000..5313c6118cdc0ecf283e2d3e0d4e14441a5f74bb
 --- /dev/null
 +++ b/tests/platform/answersAfterSolutions.test.mjs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,89 @@
 +/*
 + * ONCE THE SOLUTIONS ARE OPEN, A LATER ANSWER DOES NOT COUNT.
 + * The rule (functions/shared/solutionsOpened.mjs) and the page's side of it:
@@ -604,6 +653,8 @@ index 0000000000000000000000000000000000000000..e4c9c0f2c9d8670f527c3ffcb74211cc
 +  assert.equal(solutionsOpenedAt({ open: { firstOpenedAtMs: OPENED }, now: NOW }), OPENED);
 +  assert.equal(solutionsOpenedAt({ unlock: { unlocks: [{ solutionsFirstOpenedAtMs: 5 }, { solutionsFirstOpenedAtMs: OPENED, at: '2027-01-01T00:00:00Z' }] }, now: NOW }), OPENED, 'the latest unlock');
 +  assert.equal(solutionsOpenedAt({ open: { firstOpenedAtMs: OPENED + 9 }, unlock: { unlocks: [{ solutionsFirstOpenedAtMs: OPENED }] }, now: NOW }), OPENED + 9, 'opened again since');
++  assert.equal(solutionsOpenedAt({ open: { firstOpenedAtMs: 5, lastOpenedAtMs: OPENED }, now: NOW }), OPENED, 'the latest opening');
++  assert.equal(solutionsOpenedAt({ unlock: { unlocks: [{ solutionsFirstOpenedAtMs: 5, solutionsLastOpenedAtMs: OPENED }] }, now: NOW }), OPENED, 'and in the unlock');
 +  assert.equal(solutionsOpenedAt({ unlock: { unlocks: [{ at: new Date(OPENED).toISOString() }] }, now: NOW }), OPENED);
 +  for (const record of [{ open: {} }, { open: { firstOpenedAtMs: 'soon' } }, { unlock: {} }]) {
 +    assert.equal(solutionsOpenedAt({ ...record, now: NOW }), NOW, 'a record with no time still says they were opened');
@@ -644,3 +695,31 @@ index 0000000000000000000000000000000000000000..e4c9c0f2c9d8670f527c3ffcb74211cc
 +  await sendAnswersFirst({ studentId: 's1', assignmentId: 'a1', list: async () => { throw new Error('blocked'); } });
 +  await sendAnswersFirst({ studentId: null, assignmentId: 'a1', list: async () => assert.fail('not read') });
 +});
+diff --git a/tests/platform/latePassWoven.test.mjs b/tests/platform/latePassWoven.test.mjs
+index 4f1ab817ad888f2ae4bd1e9c0e4370f31451ec0c..45baa78a1e56030895109c740d14ed131584e231 100644
+--- a/tests/platform/latePassWoven.test.mjs
++++ b/tests/platform/latePassWoven.test.mjs
+@@ -269,6 +269,23 @@ test('Review My Work: the lock is written only after "See the solutions anyway"'
+   assert.equal(again.questions.length, 1);
+ });
+ 
++test('the first opening is kept and the latest is written each time, into the unlock too', async () => {
++  const db = rmwWorld();
++  const see = (now) => reviewMyWork.loadMyReviewWorkHandler({
++    db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1', latePass: 'seeSolutions' }, now, latePassCheck: cannot,
++  });
++  await see(RMW_NOW);
++  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW });
++  await see(RMW_NOW + HOUR);
++  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW + HOUR });
++  await reviewMyWork.recordClosedPracticeHandler({ db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1' }, now: RMW_NOW + 2 * HOUR });
++  assert.equal(db.store.get(LOCK).lastOpenedAtMs, RMW_NOW + 2 * HOUR);
++  const passDb = memoryDb(world({ [LOCK]: db.store.get(LOCK) }));
++  await allow(passDb);
++  const [entry] = passDb.store.get(UNLOCK).unlocks;
++  assert.deepEqual([entry.solutionsFirstOpenedAtMs, entry.solutionsLastOpenedAtMs], [RMW_NOW, RMW_NOW + 2 * HOUR]);
++});
++
+ test('Review My Work: a page from before the choice is refused in words, never locked silently', async () => {
+   const db = rmwWorld();
+   await assert.rejects(loadReview(db, {}, canReopen), (error) => {

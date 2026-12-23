@@ -6,8 +6,8 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 | | |
 | --- | --- |
-| Base | DOL-QUIZ-SERVER-MARKED-ONLY's new cut (tree `8126fe67dccb33d369d45717791392a492e0b955`) |
-| Tree after it | `95c42716f5d33e1641eaca445aeceb09f2ef7216` |
+| Base | DOL-QUIZ-SERVER-MARKED-ONLY (tree `88160d470f668a6f52b872ef6e0520890bf31a4a`) |
+| Tree after it | `07540531fa9e6743faf44a0817cb71e433142596` |
 | Patch | `AUDIT-SERVER-MARKED-ONLY.patch` |
 | sha256 | `8d38977689b8eda83e4ed29d3873125513a511e5e5273381a36f48559e27b550` |
 | Switch ledger | box (a), Q235; measure from its base |

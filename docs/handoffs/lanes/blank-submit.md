@@ -164,6 +164,8 @@ advanceSectionRecovery,allowLatePassAfterSolutions,applyWorkspaceDraftRecovery,a
 
 - #929 alone reaches 22 of them, all in the list. The one that records students' work is `ingestStudentSubmissions`.
 - The release script also marks `functions:path-admin` and Hosting, because both carry the shared files.
+- Checked again on main `c9734b4b6`: the same 57 for these two changes. Main has other server changes since, which reach
+  more functions, and one changes a seed file, for which the script answers every function.
 - The list covers only these two changes. If older merged work is still waiting to be deployed, run the script
   without `--functions` and it works out the list from what is live.
 - DOL-QUIZ-SERVER-MARKED-ONLY adds no function; it goes live with Hosting.
@@ -306,31 +308,36 @@ Raised only.
 `slice-patches/STEP-CREDIT-FOR-PROGRESS.md` (box a; needs a Functions deploy). This is the second cut. The first
 said every solve ended at the same credit; an auditor found honest solves that did not, and they do now.
 
-**For the owner to decide:** in Step Algebra, a student who solves a usual way sees the same step credit as today, at
-every step. A correct step that leads nowhere no longer adds credit. One honest habit still ends one step lower:
-writing x + 2x as 1x + 2x before adding (x + 2x = 9 ends at 67% where it was 83%). Final answers are marked as
+**For the owner to decide:** in Step Algebra, a student who solves a usual way ends with the same step credit as today.
+A few see less partway, so one who stops there can have less: in -3x + 6 = 3, dividing by 3 first shows 0 after that
+move where it was 33, and 90 when solved. A correct step that leads nowhere no longer adds credit. One honest
+habit still ends one step lower: writing x + 2x as 1x + 2x before adding (x + 2x = 9 ends at 67% where it was 83%). Final answers are marked as
 before, and no stored credit changes. The table is in the patch's note.
 
 ## Work that reaches the server late
 
-The server trusts a time the device sends. Three patches, in this order:
+The server trusts a time the device sends. Four patches on main `c9734b4b6`. `REOPENED-WARM-UP` lands first, on
+its own:
 
 | Patch | What it does | Owner's yes |
 | --- | --- | --- |
 | `COUNT-LATE-ARRIVALS` | A read-only count for the owner's own terminal. Run by nobody yet. | none needed to merge a tool; running it is the owner's |
-| `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | **not yet** |
-| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276, yes |
+| `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | none: students and teachers see no change |
+| `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | Q278, yes |
+| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276 and Q278, yes |
 
-The last two need a Functions deploy, before Hosting. `LATE-ARRIVALS` adds one function, `reviewLateAnswers`.
+The last three need a Functions deploy, before Hosting. `LATE-ARRIVALS` adds one function, `reviewLateAnswers`.
 The count: `node scripts/count-late-arrivals.mjs --project <id> --confirm-project <id>`. It prints numbers only.
 
-**For the owner to decide:**
+**The owner said yes (Q278):**
 
 1. After a student has opened the solutions, an answer that arrives later is not counted. Work finished before the
    close still counts while the solutions are unopened. The page first waits for that device's own answers to be
-   sent. A student whose answers sit on a second device that is offline loses them. Yes or no?
-2. An answer that arrives within 10 minutes of the close still counts by itself, for a slow connection. Is 10 right?
-3. Until the teacher decides, a waiting question stays unanswered in the gradebook. Is that right?
+   sent. A student whose answers sit on a second device that is offline loses them.
+2. An answer that arrives within 10 minutes of the close counts by itself, for a slow connection.
+3. Until the teacher decides, a waiting question stays unanswered in the gradebook.
+
+One step of a step-by-step question that arrives after the close always waits for the teacher: no saved draft holds it.
 
 **The words.** A student reads "Your answer arrived after the assignment closed. Your teacher will decide if it
 counts." Before the solutions, if answers are still on the device: "Your answers on this assignment are still being
