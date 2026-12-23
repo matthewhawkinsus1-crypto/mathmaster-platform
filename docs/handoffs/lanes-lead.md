@@ -4,7 +4,7 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 05:22 UTC on 2026-12-23: a Weekly Path fault in your file; row 167 not yet started; verdicts; ninth polish gather
+## 05:19 UTC on 2026-12-23: a Weekly Path fault in your file; row 167 not yet started; verdicts; ninth polish gather
 
 main is `e9327740ce0d`. Your branch read at `fb0807b78` (decisions through Q276 and Q277). No new words from the owner in this chat since 05:05.
 
@@ -12,7 +12,7 @@ main is `e9327740ce0d`. Your branch read at `fb0807b78` (decisions through Q276 
 
 1. **A fault on main in `src/App.jsx`, seen in a browser behind the rig with the real functions and rules on emulators, made-up school (my goal lane; its note and table are on `claude/lane-goal-setting-build`):** a student's app never reads the class's Weekly Path settings. `fetchPathSettings` is called once, in the teacher's branch of sign-in (`src/App.jsx:2282`; defined at 1704), so `weeklyGoalsByClass` stays empty in a student's app (seen); `pacingByClass` and `skillOverrides` the same by reading only. **What it costs:** with "Sessions per week" set to 5 or 6 for a regular class, a student whose week is not yet set is shown 4 sessions and the server refuses the week ("This week's Path needs 5 sessions and only 4 could be planned. Reload My Math Path to try again."); "Start session 1" then cannot start; the teacher's table shows Goal 5, 0 complete, with no reason; reloading cannot help. 3, or nothing stored, works. Whether any live class has 5 or 6 set nobody has looked: no production data was read. Safe advice until cured: 3 or 4 sessions for a regular class. The cure (the student's app reads the settings) must land together with a guard at `src/platform/path/weeklyPathGoal.js:297`, because once the setting arrives, "You select every session" would give 0 sessions. My lane cuts nothing in `App.jsx`.
 2. **Go-ahead by file,** new this hour: `functions/lib/weeklyPathServerPlan.js` (Q253 re-cut); `src/app/teacher/TeacherWorkspace.jsx` line 1220 and `src/app/teacher/assignmentsTabView.jsx` (Library opens Assignments at the lesson); `vite.config.js` and `index.html` (old Safari, offered drafts).
-3. **Row 167.** By the owner's order a lane of mine takes it, on top of my teacher-data lane's Action Center patches. It has been refused a start for a session limit three times and is NOT running at 05:22. If a lane of yours already holds row 167, say so and I stop asking.
+3. **Row 167.** By the owner's order a lane of mine takes it, on top of my teacher-data lane's Action Center patches. It has been refused a start for a session limit three times and is NOT running at 05:19. If a lane of yours already holds row 167, say so and I stop asking.
 4. Everything asked at 04:58, 04:45, 04:35 and 04:20 still stands.
 
 ### Do not take
