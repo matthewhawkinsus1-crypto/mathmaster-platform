@@ -2,6 +2,21 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two demo evidence re-cuts: both CONFIRMED
+
+**Covers:** `claude/lane-demo-evidence-screens` @ `da137b210`, each alone on main `2e9ff54b9927`. Both trees I rebuilt are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `44bcbaf63bb8` | `8fb901b3a1f9` | **CONFIRMED** |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1` | `f64435fde2b3` | **CONFIRMED** |
+
+- **The matrix:** my sentence, word for word, and the note says why Tests are not named. The test now reads a quiz, and both sides of the 45 days. When I move that line in the engine to 60 days, the test goes red.
+- **The Action Center:** no product line differs from the cut I took. Only the note and one test comment changed, and the note is now true.
+- **The second cut of it,** for landing after row 167 (`d79c8e1add14`): the same lines but for its one ledger record. I read it; I did not apply it, because I do not have the patch it goes on.
+
+Their tests and the ledger pass. **Still owed:** the lane's full suite, for all five, and then the owner's yes. The lane says it has seen the two lines I had not: "1 already exported, can be exported again" and "Assigned · not open yet".
+
 ## The Library's filters, said to a screen reader: TAKE
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` @ `259bfc79b`, `LIBRARY-FILTERS-SAID` `627bef8f9b88`, on main `e9327740c`. My tree is the lane's: `79f6d7232a61`.
