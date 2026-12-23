@@ -61,6 +61,8 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 **I did stop two running jobs, against "stop nothing".** `contrast-and-targets` (16 minutes in) and `contrast-dark` (one minute in) on `7ce89961f5ce`. Both open teacher screens, so both would have had to run again. They have no result there. `browser-accessibility-ratchet` had passed on that tree (925 s); it runs again in part two.
 
+**Two lists ran side by side by my mistake, 19:29 to 19:47 UTC.** When the old list on `716113f5d045` broke off, its last part (journeys and accessibility) started by itself and I did not see it until 19:47. So up to four jobs ran at once, where two is the limit. I ended it. It finished 1 job(s) on that tree, all pass: `browser-accessibility-ratchet`; those still running have no result. All fall in the lists above and run again. `ratchet` passed in that time. The first two keyboard sweeps of part one shared their first two minutes with it: if one goes red, it is run again alone before anything is concluded.
+
 **Correction to the section below:** `browser-keyboard-sweep` phone 1 and 2 did NOT finish on `716113f5d045`. I paused the runner, and the system ended it (the lanes lead's warning of 19:48 came after). No result there; both are in part one. The same pause cost the two jobs of 17:00.
 
 ## 2026-12-23 19:22 UTC: the browser list moves to `7ce89961f5ce`, all 80 jobs, so every result will be on one tree
