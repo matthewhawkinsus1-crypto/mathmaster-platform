@@ -59,3 +59,11 @@ After the first full suite, 2 also lists `purl.org` among the names that are nev
 | Full `npm run -s test:platform`, all three together | on tree `73d1e44c145d` (main `e9327740c`): 22,165 pass, 0 fail, 2 skipped. On tree `375a38cb4f9f` (main `2e9ff54b9`), run by audit nine: 22,171 pass, 0 fail, 2 skipped. An earlier run, on the cut before, had 2 failures: the `purl.org` name, now fixed, and a timing check (101 ms against 100, on a busy machine) in code these patches do not touch |
 
 Main has moved to `c9734b4b6`: all three still apply there, together tree `3ec101158824d623bb61fa9180be320505f5e170`. The suite has not been run on that tree.
+
+## The fix on #947: `A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947.patch`
+
+sha256 `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5`, on #947's head `cb0974ad8`; with it, tree `07247e0185dd12a138b4020fb0cf0802d4dec01d`. The change is in `lessonNotesPdf.js`; the only other file is that file's switch-ledger record.
+
+`npm run audit:theme-colors` stopped #947: patch 2 wrote the grey `#5f6368` a third time. This lane had not run that audit. The theme token is wrong here: the PDF's page is a white sheet in either theme, and on the dark theme `--mm-text-muted` is `#b4bdca`, a pale grey. The three places share one value now. The baseline is as it was, and a two-page PDF is the same, byte for byte, before and after.
+
+Checked: every step of the job "Tool tests, audits, builds and lint" passes here except its `npm ci`, which was not run; the PDF's browser test; 362 related platform tests. The full platform suite was not run again.
