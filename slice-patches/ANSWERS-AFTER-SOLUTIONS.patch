@@ -77,12 +77,12 @@ index 0000000000000000000000000000000000000000..846ffe7363c7f32d7ec30598adfaac7f
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..63cb5d6bf7df8cf4abd95760f9a85fce941089d7
+index 0000000000000000000000000000000000000000..6610bf4d838103f26c4726cac08ae2ddf325174e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"accb164e8d58e9ba","at":"+1506,10","box":"a","what":"The page waits for the answers still to be sent, and not for a try behind one a teacher has to look at"},
 +{"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json b/docs/plans/switch-ledger/src/platform/performance/outboxReader.js.json
@@ -343,7 +343,7 @@ index 24c8fb6c2dd3bad231a754b8fef9382c7d2bd56e..3d370708ee7e51a642cb9f24e43c5eac
          inFlight.current = false;
          setBusy(false);
 diff --git a/src/platform/performance/durableActionOutbox.js b/src/platform/performance/durableActionOutbox.js
-index d80fd9a057e6528d3a4784a58994dc47dd1cf35d..1343c43b58d3359635faf4ab498726b3c3dcd9e3 100644
+index d80fd9a057e6528d3a4784a58994dc47dd1cf35d..0d9f0882677b9d3f06233674c73c2f02370a2b2d 100644
 --- a/src/platform/performance/durableActionOutbox.js
 +++ b/src/platform/performance/durableActionOutbox.js
 @@ -27,6 +27,7 @@
@@ -354,13 +354,19 @@ index d80fd9a057e6528d3a4784a58994dc47dd1cf35d..1343c43b58d3359635faf4ab498726b3
  import {
    RETIRING_DISPOSITIONS,
    SUBMISSION_DISPOSITION,
-@@ -1502,4 +1503,8 @@ export const createMemoryOutboxStorage = (initial = [], { retired: initialRetire
+@@ -1502,4 +1503,14 @@ export const createMemoryOutboxStorage = (initial = [], { retired: initialRetire
    };
  };
  
-+/** An answer still to be sent. Work already with a teacher is not: sending it again changes nothing. */
-+export const isAnswerWaiting = (action) => isGradeBearingAction(action) && action.delivery?.disposition !== SUBMISSION_DISPOSITION.NEEDS_REVIEW;
-+setOutboxReader(async (query) => (await listDurableActions(query)).filter(isAnswerWaiting));
++/**
++ * The answers still to be sent. One a teacher has to look at is not, and
++ * neither is a later try at the same question: it is not sent before that one.
++ */
++export const answersWaiting = (actions) => groupDurableActionsIntoStreams(actions.filter(isGradeBearingAction)).flatMap(({ actions: tries }) => {
++  const stopped = tries.findIndex((action) => action.delivery?.disposition === SUBMISSION_DISPOSITION.NEEDS_REVIEW);
++  return stopped < 0 ? tries : tries.slice(0, stopped);
++});
++setOutboxReader(async (query) => answersWaiting(await listDurableActions(query)));
 +
  export { SUBMISSION_DISPOSITION };
 diff --git a/src/platform/performance/outboxReader.js b/src/platform/performance/outboxReader.js
@@ -602,10 +608,10 @@ index 0000000000000000000000000000000000000000..2549c84849101a0b3855b05e35a05f63
 +});
 diff --git a/tests/platform/answersAfterSolutions.test.mjs b/tests/platform/answersAfterSolutions.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5313c6118cdc0ecf283e2d3e0d4e14441a5f74bb
+index 0000000000000000000000000000000000000000..95f7057b4e76fa90cc193c0e5816cf34c9c2b4c4
 --- /dev/null
 +++ b/tests/platform/answersAfterSolutions.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,107 @@
 +/*
 + * ONCE THE SOLUTIONS ARE OPEN, A LATER ANSWER DOES NOT COUNT.
 + * The rule (functions/shared/solutionsOpened.mjs) and the page's side of it:
@@ -615,7 +621,7 @@ index 0000000000000000000000000000000000000000..5313c6118cdc0ecf283e2d3e0d4e1444
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { decideAfterSolutionsOpened, solutionsOpenedAt, SOLUTIONS_OPENED_REASON } from '../../functions/shared/solutionsOpened.mjs';
-+import { isAnswerWaiting } from '../../src/platform/performance/durableActionOutbox.js';
++import { answersWaiting, createMemoryOutboxStorage, drainDurableActions, enqueueDurableAction, listDurableActions } from '../../src/platform/performance/durableActionOutbox.js';
 +import { readQueuedAnswers } from '../../src/platform/performance/outboxReader.js';
 +import { ANSWERS_STILL_SENDING, sendAnswersFirst } from '../../src/platform/student/answersBeforeSolutions.js';
 +import { describeReviewLoadError } from '../../src/platform/student/reviewMyWorkModel.js';
@@ -666,7 +672,7 @@ index 0000000000000000000000000000000000000000..5313c6118cdc0ecf283e2d3e0d4e1444
 +  let pauses = 0;
 +  const run = sendAnswersFirst({
 +    studentId: 's1', assignmentId: 'a1', waitMs: 1000, everyMs: 400,
-+    list: async () => lists[Math.min(pauses, lists.length - 1)].filter(isAnswerWaiting),
++    list: async () => answersWaiting(lists[Math.min(pauses, lists.length - 1)]),
 +    pause: async () => { pauses += 1; },
 +  });
 +  return run.then(() => pauses);
@@ -679,6 +685,24 @@ index 0000000000000000000000000000000000000000..5313c6118cdc0ecf283e2d3e0d4e1444
 +  assert.equal(await sending([[queued({ kind: 'responseCheckpoint' })]]), 0, 'a draft');
 +  assert.equal(await sending([[queued({ delivery: { disposition: 'needs-review' } })]]), 0, 'already with the teacher');
 +  assert.equal(await sending([[queued({ delivery: { disposition: 'retryable' } })], []]), 1);
++});
++
++test('a second try behind one a teacher has to look at does not keep the solutions shut', async () => {
++  const storage = createMemoryOutboxStorage();
++  const list = async (query) => answersWaiting(await listDurableActions({ ...query, storage }));
++  const sent = [];
++  const drain = () => drainDurableActions({ storage, studentId: 's1', reconcile: async ({ actionId }) => { sent.push(actionId); return { disposition: actionId === 'other' ? 'retryable' : 'needs-review', reason: 'section-close-time-unknown' }; } });
++  const open = () => sendAnswersFirst({ studentId: 's1', assignmentId: 'a1', waitMs: 800, everyMs: 400, list, pause: drain });
++  for (const [n, actionId] of ['first', 'second'].entries()) {
++    await enqueueDurableAction({ actionId, kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 0, capturedAt: 1_000 + n, payload: {} }, { storage });
++  }
++  assert.equal((await list({ studentId: 's1' })).length, 2, 'neither has been sent yet');
++  await open();
++  assert.deepEqual([...new Set(sent)], ['first'], 'the second try is still behind it');
++  assert.equal((await listDurableActions({ storage, studentId: 's1' })).length, 2, 'and both are still on the device');
++
++  await enqueueDurableAction({ actionId: 'other', kind: 'ordinarySubmission', studentId: 's1', assignmentId: 'a1', questionIndex: 1, capturedAt: 2_000, payload: {} }, { storage });
++  await assert.rejects(open(), (error) => error.answersStillSending === true, 'an answer to another question is still waited for');
 +});
 +
 +test('the outbox is what the page reads', async () => {

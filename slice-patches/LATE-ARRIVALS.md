@@ -5,10 +5,10 @@ the same answer, saved with its own clock before the close.
 
 | | |
 | --- | --- |
-| Base | ANSWERS-AFTER-SOLUTIONS (tree `ed97497d55f2ec85d4e04b085fa68faf37bc423e`); lands after it |
-| Tree after it | `b3329e6730bedb4c9549c4a7bc81bebd82ccc565` |
+| Base | ANSWERS-AFTER-SOLUTIONS (tree `2ca225e82a8ae200a850552d1276b6feca03cb48`); lands after it |
+| Tree after it | `d07ecf87a1e64c1fd52fa11a35b7772b75e87b96` |
 | Patch | `LATE-ARRIVALS.patch` |
-| sha256 | `33d6238506662282fe5e438b75c3cc7f8f49c858230dc6a8a8e658dba1a69f86` |
+| sha256 | `5236e0ec78dea3ee2aef861987c7db6cb03d34333cfbe28404eb2481ff65b72a` |
 | Switch ledger | box (a), Q276 and Q278 |
 
 **It needs a Functions deploy, before Hosting.** One callable is new: `reviewLateAnswers`.
@@ -34,6 +34,9 @@ and in Grading, To review. It shows which questions and when they arrived, not t
 - Counting it sends it through the ordinary marking, in the order the answers were made. A class's own teacher
   decides, and only for a student still in the class.
 - An answer the teacher does not count stays in its receipt. Nothing already recorded is marked again.
+- **An answer the teacher does not count uses up none of the student's tries.** The next try at that question can be
+  recorded once every earlier one is recorded or decided, whether it came late too or in time that a teacher added.
+  This is the lane's proposal; it follows from "not counted" and the owner has not been asked about it by itself.
 
 ## Limits
 
@@ -41,6 +44,9 @@ and in Grading, To review. It shows which questions and when they arrived, not t
 - One step of a step-by-step question always goes to the teacher: no saved draft holds it.
 - Only the latest saved draft is kept, so an answer changed after the close goes to the teacher.
 - "Do not count" cannot be undone on the page.
+- After "Do not count", a page that is still open shows that try as used until it is loaded again.
+- If the teacher does not count a late request for a new version of a question, late answers to that new version
+  cannot be counted.
 - In the new teacher view it shows in Grading, To review, and not on Home.
 - An answer from a student who has changed class stays uncounted.
 
@@ -51,14 +57,13 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 
 ## Checks
 
-- Its own tests: `tests/platform/lateArrivals.test.mjs`, and eight through the signed-in callables on the emulator.
-  22 planted faults, each red. That a checkpoint saved in time counts is shown at unit speed: the emulator's own
+- Its own tests: `tests/platform/lateArrivals.test.mjs`, and ten through the signed-in callables on the emulator.
+  30 planted faults, each red. That a checkpoint saved in time counts is shown at unit speed: the emulator's own
   time cannot be set back.
-- Signed-in callable suite, with this lane's patches together: 139 of 139. Other emulator files that go through submission 136 of 136.
+- Signed-in callable suite, with this lane's patches together: 141 of 141. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
-- Full platform suite with this lane's patches together: 22,272 tests, 22,270 pass, 2 skipped, none failed,
-  on main `c9734b4b6`.
+- Full platform suite with this lane's patches together: being run again on this cut.
 - The teacher's panel in a browser at 1366 by 768 and 390 by 844, against a stand-in server: list, count, do not
   count, nothing waiting, and a failure. No sideways scroll.
-- First load, gzip as the budget counts it: student home 686.5 KB, teacher home 798.2 KB. The check passes.
+- First load, gzip as the budget counts it: student home 686.5 KB, teacher home 798.1 KB. The check passes.

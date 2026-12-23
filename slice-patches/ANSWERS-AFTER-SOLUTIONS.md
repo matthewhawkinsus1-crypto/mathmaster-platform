@@ -6,9 +6,9 @@ assignment is not counted. Honest work finished before the close still counts wh
 | | |
 | --- | --- |
 | Base | REOPENED-WARM-UP (tree `c7e30f6340f066419d7bb3394a16d62c010c09e1`) |
-| Tree after it | `ed97497d55f2ec85d4e04b085fa68faf37bc423e` |
+| Tree after it | `2ca225e82a8ae200a850552d1276b6feca03cb48` |
 | Patch | `ANSWERS-AFTER-SOLUTIONS.patch` |
-| sha256 | `ddb1e6634c90d8559ae6e54a1ae7a2d90479fb5704853f9f1d08dace312dc88f` |
+| sha256 | `f771ad60fb15d4d2bee60a987f42f5cc86d47a7a51aa2b1a082a8a9a5d91a40e` |
 | Switch ledger | box (a), the owner's yes to Q278 |
 
 **It needs a Functions deploy, before Hosting.** Going forward only: no stored result is worked out again.
@@ -17,6 +17,9 @@ assignment is not counted. Honest work finished before the close still counts wh
 answers on that assignment. If they are not in yet:
 
 > Your answers on this assignment are still being sent. Wait a moment, then try again.
+
+The page does not wait for an answer a teacher has to look at, nor for a later try at that question, which is not
+sent before it. Both stay on the device.
 
 An answer that is refused shows the sentence the page already has for closed work.
 
@@ -43,9 +46,8 @@ revokeRewardGrant, setLatePassClassPolicy, undoLatePassUse, undoPracticePassRede
 ## Checks
 
 - Its own tests: `tests/platform/answersAfterSolutions.test.mjs`, and eight through the signed-in callables on the
-  emulator (`tests/integration/callableBoundaries/answersAfterSolutions.test.mjs`). 15 planted faults, each red.
-- Signed-in callable suite, with this lane's patches together: 139 of 139. Other emulator files that go through submission: 136 of 136.
-- Full platform suite with this lane's patches together: 22,272 tests, 22,270 pass, 2 skipped, none failed,
-  on main `c9734b4b6`.
+  emulator (`tests/integration/callableBoundaries/answersAfterSolutions.test.mjs`). 17 planted faults, each red.
+- Signed-in callable suite, with this lane's patches together: 141 of 141. Other emulator files that go through submission: 136 of 136.
+- Full platform suite with this lane's patches together: being run again on this cut.
 - First load on that main, gzip as the budget counts it, all patches together: student home 686.5 KB. The check passes.
 - The page's wait was tested without a browser.

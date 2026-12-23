@@ -52,11 +52,12 @@ index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..253311f0df684e0e7b2a1505efa2a596
  | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
  | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index bfe0cab9f59542efac137676d24bf0c5a0e4e839..1adab880a6859386f8aad17eb752e43ab5c692f0 100644
+index bfe0cab9f59542efac137676d24bf0c5a0e4e839..f7c987fd8f9bf3958a6e1ab14b27a17bc3bc46b3 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -1,12 +1,27 @@
+@@ -1,12 +1,28 @@
  [
++{"key":"0e13be31bcf137f5","at":"+731,2","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
  {"key":"15356f8f89741bc4","at":"+592","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"243579fdc0073ac9","at":"+730,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -65,12 +66,12 @@ index bfe0cab9f59542efac137676d24bf0c5a0e4e839..1adab880a6859386f8aad17eb752e43a
  {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
 +{"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"69583b702de31747","at":"+616","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
 +{"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"85e807107ee71e7f","at":"+581,5","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"8129aef677cb25fb","at":"+752,7","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
  {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"a201e65f74f94492","at":"+763","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"aa287d098c251352","at":"+749,12","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
@@ -86,12 +87,12 @@ index bfe0cab9f59542efac137676d24bf0c5a0e4e839..1adab880a6859386f8aad17eb752e43a
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f87c6f4a364e5794cca6912917bb67205caf8494
+index 0000000000000000000000000000000000000000..a8c186ce8c2fd98c15997ca83f76564008516e93
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c38d8572d0a5fa92","at":"+1,128 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++{"key":"0b1be92cc2afc9c1","at":"+1,150 (added)","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json b/docs/plans/switch-ledger/functions/shared/persistencePending.mjs.json
 new file mode 100644
@@ -204,14 +205,14 @@ index 0000000000000000000000000000000000000000..e0dceeb340676662b80e471eb698dda3
 +{"key":"fe6804330898cf5b","at":"+89,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
-index 63cb5d6bf7df8cf4abd95760f9a85fce941089d7..110505b587cb2b54b4d8cb00792af502e872b057 100644
+index 6610bf4d838103f26c4726cac08ae2ddf325174e..76c1fbd058ba517c94c0319b210454e72fda681d 100644
 --- a/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 +++ b/docs/plans/switch-ledger/src/platform/performance/durableActionOutbox.js.json
 @@ -1,4 +1,6 @@
  [
 +{"key":"08396c8acf4ef751","at":"+1097","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"0ec4e711e7aee2a7","at":"+1506,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 +{"key":"32426a7c0865f174","at":"+1158","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"accb164e8d58e9ba","at":"+1506,10","box":"a","what":"The page waits for the answers still to be sent, and not for a try behind one a teacher has to look at"},
  {"key":"ed776381e1447eed","at":"+30","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
@@ -248,10 +249,10 @@ index 0000000000000000000000000000000000000000..2a0b2f39bee0c6a2563653322464a2f1
 +{"key":"5bf25fd765b470d1","at":"+101,8","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff09242b57d 100644
+index 65e23a2fc57893926914d4f4c0676db40111821f..84f4c2c0a073515d27c6217545252d6f879abf3e 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -581,6 +581,11 @@ async function submissionDisposition() {
+@@ -581,6 +581,18 @@ async function submissionDisposition() {
  
  const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
  
@@ -260,10 +261,17 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
 +  transaction.get(db.collection("studentWorkspaceDrafts").doc(`${studentId}__${assignmentId}`))
 +);
 +
++/** This student's receipts for one question, read only when a try waits for an earlier one (lateArrivals.mjs). */
++const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) => (
++  await transaction.get(db.collection(SUBMISSION_RECEIPT_COLLECTION)
++    .where("studentId", "==", studentId).where("assignmentId", "==", envelope.assignmentId)
++    .where("questionIndex", "==", envelope.questionIndex))
++).docs.map((entry) => entry.data() || {});
++
  /**
   * Ingest ONE envelope inside a transaction and return its receipt.
   *
-@@ -589,11 +594,13 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+@@ -589,11 +601,13 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
   * together — so a teacher never sees a grade without its evidence, and a
   * deadline can never turn one response into two attempts.
   */
@@ -278,7 +286,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
    const reviewMyWork = require("./lib/reviewMyWork");
    const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
  
-@@ -612,6 +619,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -612,6 +626,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
    const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
    const stamp = await districtStampFor();
  
@@ -287,7 +295,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
    let answerHistoryInput = null;
    const receipt = await db.runTransaction(async (transaction) => {
      answerHistoryInput = null;
-@@ -637,8 +646,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -637,8 +653,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       * outcome is carried alongside, for the recovery report rather than for
       * the queue.
       */
@@ -302,7 +310,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
        return {
          actionId: envelope.actionId,
          disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE,
-@@ -705,8 +718,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -705,14 +725,15 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
      // Whether this student had the solutions before this answer arrived
      // (solutionsOpened.mjs), from the server's own records. A teacher's draft
@@ -314,11 +322,25 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
        open: openSnapshot.exists ? openSnapshot.data() || {} : null,
        unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
        now,
-@@ -732,10 +746,22 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     });
+-    const ordinaryDecision = ingestion.decideSubmissionIngestion({
+-      envelope,
++    const decide = (numbered) => ingestion.decideSubmissionIngestion({
++      envelope: numbered,
+       assignmentExists: assignmentSnapshot.exists,
+       gradeRecordExists: gradeSnapshot.exists,
+       authorizedForClass: assignment
+@@ -732,10 +753,28 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        deliveryAttempts: envelope.deliveryAttempts || 0,
        now,
      });
 -    const decision = solutions.decideAfterSolutionsOpened({
++    let ordinaryDecision = decide(envelope);
++    if (ordinaryDecision.reason === "awaiting-earlier-attempt") {
++      const receipts = await receiptsForQuestion({ db, transaction, studentId, envelope });
++      const numbered = lateArrivals.numberedWithoutDeclined({ envelope, canonicalRecord, receipts });
++      if (numbered) ordinaryDecision = decide(numbered);
++    }
 +    const openedDecision = solutions.decideAfterSolutionsOpened({
        decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
        warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
@@ -338,7 +360,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
  
      if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
        // Nothing is written for a non-acceptance except, for a PROVEN one, the
-@@ -744,7 +770,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -744,7 +783,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
          return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
        }
@@ -353,7 +375,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
          studentId,
          actionId: envelope.actionId,
          assignmentId: envelope.assignmentId,
-@@ -753,6 +786,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -753,6 +799,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
          reason: decision.reason || null,
          capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
          issuedAt: FieldValue.serverTimestamp(),
@@ -361,7 +383,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
        }, { stored: receiptSnapshot }));
        return {
          actionId: envelope.actionId,
-@@ -800,6 +834,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -800,6 +847,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
            reason: "practice-pass-redeemed",
            capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
            issuedAt: FieldValue.serverTimestamp(),
@@ -369,7 +391,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
          }, { stored: receiptSnapshot }));
          return {
            actionId: envelope.actionId,
-@@ -901,6 +936,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -901,6 +949,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
          reason: built.reason,
          capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
          issuedAt: FieldValue.serverTimestamp(),
@@ -377,7 +399,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
        }, { stored: receiptSnapshot }));
        return {
          actionId: envelope.actionId,
-@@ -1012,6 +1048,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1012,6 +1061,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        // the gap between them rather than by moving the grade.
        academicOccurredAt: new Date(built.academicAt),
        issuedAt: FieldValue.serverTimestamp(),
@@ -385,7 +407,7 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
      }, { stored: receiptSnapshot }));
  
      answerHistoryInput = {
-@@ -3573,6 +3610,118 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+@@ -3573,6 +3623,118 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
    };
  }));
  
@@ -506,10 +528,10 @@ index 65e23a2fc57893926914d4f4c0676db40111821f..4bfa546bfbffcae80bfe112d4b821ff0
   *
 diff --git a/functions/shared/lateArrivals.mjs b/functions/shared/lateArrivals.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..cd23b3556939e880ad164d77b5ce1b80034379c8
+index 0000000000000000000000000000000000000000..983f4aeecebac30f2642915b492e7a124b746bfb
 --- /dev/null
 +++ b/functions/shared/lateArrivals.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,150 @@
 +/*
 + * AN ANSWER THAT REACHES THE SERVER AFTER THE ASSIGNMENT CLOSED.
 + *
@@ -525,6 +547,7 @@ index 0000000000000000000000000000000000000000..cd23b3556939e880ad164d77b5ce1b80
 + */
 +import { SUBMISSION_DISPOSITION } from './studentSubmissionDisposition.mjs';
 +import { normalizeStoredResponse } from './responseCheckpointSchema.mjs';
++import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 +
 +export const LATE_ARRIVAL_ALLOWANCE_MS = 10 * 60_000;
 +export const LATE_ARRIVAL_REASON = 'arrived-after-close';
@@ -633,10 +656,31 @@ index 0000000000000000000000000000000000000000..cd23b3556939e880ad164d77b5ce1b80
 +
 +export const receiptIsHeld = (receipt) => receipt?.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
 +
-+/** The answer a held receipt keeps, or null. */
-+export const heldEnvelopeOf = (receipt) => {
-+  if (!receiptIsHeld(receipt) || typeof receipt.heldEnvelope !== 'string') return null;
++const keptEnvelope = (receipt) => {
++  if (typeof receipt?.heldEnvelope !== 'string') return null;
 +  try { return JSON.parse(receipt.heldEnvelope); } catch { return null; }
++};
++/** The answer a held receipt keeps, or null. */
++export const heldEnvelopeOf = (receipt) => (receiptIsHeld(receipt) ? keptEnvelope(receipt) : null);
++
++/**
++ * A try the teacher did not count uses up none of the student's tries, but the
++ * device numbered the later ones after it. The same answer, numbered as the
++ * record stands, when every earlier try at the question is recorded or was not
++ * counted. Null when one still waits for the teacher or has not arrived.
++ *
++ * `receipts` are this student's receipts for the question.
++ */
++export const numberedWithoutDeclined = ({ envelope, canonicalRecord = null, receipts = [] } = {}) => {
++  const recorded = normalizeQuestionRecord(canonicalRecord).totalAttempts;
++  const before = Number(envelope?.previousTotalAttempts) || 0;
++  const earlier = receipts.filter((receipt) => {
++    const kept = keptEnvelope(receipt);
++    return kept && (Number(kept.variantIndex) || 0) === (Number(envelope.variantIndex) || 0) && (Number(kept.previousTotalAttempts) || 0) < before;
++  });
++  if (earlier.some(receiptIsHeld)) return null;
++  const declined = earlier.filter((receipt) => receipt.reason === LATE_ARRIVAL_DECLINED_REASON).length;
++  return declined > 0 && recorded < before && recorded + declined >= before ? { ...envelope, previousTotalAttempts: recorded } : null;
 +};
 diff --git a/functions/shared/persistencePending.mjs b/functions/shared/persistencePending.mjs
 index ee55c59d6f483263b928afa1f07c9ef0f8ec8abd..d35332bdb18f2615cf1a0785a066f6f0263a54f9 100644
@@ -969,7 +1013,7 @@ index 86fa55d0ccc2708b9745873db7057e5c08c49904..0824a4cdfee9835c2bbea1893e5cb718
          <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
          {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
 diff --git a/src/platform/performance/durableActionOutbox.js b/src/platform/performance/durableActionOutbox.js
-index 1343c43b58d3359635faf4ab498726b3c3dcd9e3..bdbf18cd26010caa4413abedae648fd86d616754 100644
+index 0d9f0882677b9d3f06233674c73c2f02370a2b2d..f70738aaedfa2a1ff51d6e9972234529f38d1a7d 100644
 --- a/src/platform/performance/durableActionOutbox.js
 +++ b/src/platform/performance/durableActionOutbox.js
 @@ -1094,6 +1094,7 @@ const emptyTally = () => ({
@@ -1149,10 +1193,10 @@ index 2549c84849101a0b3855b05e35a05f63d215c7f4..5c949364de96f92e3e8f849842ecb36d
  after(shutdown);
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a0b073909b2a8b08534eb8cb43f9bbf75a765b7c
+index 0000000000000000000000000000000000000000..3d310ce88d2e22d56e166bf4783770f179f72c5e
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,199 @@
 +/*
 + * AN ANSWER THAT ARRIVES AFTER THE CLOSE WAITS FOR THE TEACHER.
 + *
@@ -1176,7 +1220,7 @@ index 0000000000000000000000000000000000000000..a0b073909b2a8b08534eb8cb43f9bbf7
 +const closedAt = Date.now() - HOUR;
 +const CLOSED = 'late-arrivals-closed';
 +const JUST_CLOSED = 'late-arrivals-just-closed';
-+const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'extended', 'quick', 'moved', 'opens'];
++const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'moretime', 'extended', 'quick', 'moved', 'opens'];
 +const idOf = (name) => `late-arrivals-${name}`;
 +const people = {};
 +const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -1285,6 +1329,37 @@ index 0000000000000000000000000000000000000000..a0b073909b2a8b08534eb8cb43f9bbf7
 +  assert.deepEqual([receipt.reason, receipt.teacherReview.count, JSON.parse(receipt.heldEnvelope).response.value], ['teacher-did-not-count', false, '2x+1']);
 +  assert.deepEqual((await decide('declined', rows, true)).results.map((result) => result.disposition), ['duplicate']);
 +  assert.equal(await recordOf('declined'), undefined);
++});
++
++const declineFirst = async (name) => {
++  assert.deepEqual(await send(name, answer(name, { response: WRONG })), HELD);
++  await decide(name, await waiting(name), false);
++};
++const second = (name, over = {}) => answer(name, { tag: '-again', previousTotalAttempts: 1, record: { status: 'expired', attemptCount: 3, totalAttempts: 3 }, ...over });
++
++test('a second late try can be counted after the teacher did not count the first', async () => {
++  await declineFirst('again');
++  assert.deepEqual(await send('again', second('again')), HELD);
++  assert.deepEqual((await decide('again', await waiting('again'), true)).results.map((result) => result.disposition), ['accepted']);
++  assert.deepEqual(await waiting('again'), []);
++  const record = await recordOf('again');
++  assert.deepEqual([record.status, record.totalAttempts, record.attemptCount], ['correct', 1, 1], 'the first try uses up none');
++});
++
++test('a second try made in the time a teacher added counts once the first is decided, whichever way', async () => {
++  assert.deepEqual(await send('moretime', answer('moretime', { response: WRONG })), HELD);
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('moretime'), CLOSED)).set({
++    studentId: idOf('moretime'), assignmentId: CLOSED, classId: CLASS_ID, lateDueAt: new Date(Date.now() + HOUR).toISOString(),
++  });
++  const inTime = second('moretime', { response: WRONG, capturedAt: Date.now() - MINUTE });
++  assert.deepEqual(await send('moretime', inTime), [['retryable', 'awaiting-earlier-attempt']], 'the first still waits');
++  await decide('moretime', await waiting('moretime'), false);
++  assert.deepEqual(await send('moretime', second('moretime', { n: 1, capturedAt: Date.now() - MINUTE })), [['retryable', 'awaiting-earlier-attempt']], 'another question has its own tries');
++  assert.deepEqual(await send('moretime', inTime), COUNTS);
++  assert.deepEqual(await send('moretime', answer('moretime', { tag: '-third', previousTotalAttempts: 2, capturedAt: Date.now() - MINUTE })), COUNTS, 'and the one after it');
++  const record = await recordOf('moretime');
++  assert.deepEqual([record.status, record.totalAttempts], ['correct', 2]);
++  await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(idOf('moretime'), CLOSED)).delete();
 +});
 +
 +test('a slow connection at the close, and a teacher who gave more time, count as they did', async () => {
@@ -1601,10 +1676,10 @@ index 78db0da93774334590eddf3962eb4483369a2376..1332f093122b9399fe025f10f3603528
  
 diff --git a/tests/platform/lateArrivals.test.mjs b/tests/platform/lateArrivals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6594f844080e5fd6757e5fdd0166186ac3f49663
+index 0000000000000000000000000000000000000000..1fd1ac368d2f2b9b722dd2783478c40290d5526b
 --- /dev/null
 +++ b/tests/platform/lateArrivals.test.mjs
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,157 @@
 +/*
 + * An answer that arrives after the close waits for the teacher
 + * (functions/shared/lateArrivals.mjs), and what the student and the teacher
@@ -1614,7 +1689,7 @@ index 0000000000000000000000000000000000000000..6594f844080e5fd6757e5fdd0166186a
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import {
-+  LATE_ARRIVAL_ALLOWANCE_MS, MAX_HELD_ENVELOPE_LENGTH, answerSavedBeforeClose, arrivedAfterClose, decideLateArrival, heldEnvelopeOf, heldReceiptFields, sameAnswer, savedBeforeClose,
++  LATE_ARRIVAL_ALLOWANCE_MS, MAX_HELD_ENVELOPE_LENGTH, answerSavedBeforeClose, arrivedAfterClose, decideLateArrival, heldEnvelopeOf, heldReceiptFields, numberedWithoutDeclined, sameAnswer, savedBeforeClose,
 +} from '../../functions/shared/lateArrivals.mjs';
 +import { SUBMISSION_DISPOSITION as D, isTerminalDisposition, normalizeReconcileOutcome } from '../../functions/shared/studentSubmissionDisposition.mjs';
 +import { createMemoryOutboxStorage, drainDurableActions, enqueueDurableAction, listDurableActions } from '../../src/platform/performance/durableActionOutbox.js';
@@ -1710,6 +1785,26 @@ index 0000000000000000000000000000000000000000..6594f844080e5fd6757e5fdd0166186a
 +  assert.deepEqual(heldEnvelopeOf({ ...fields, disposition: D.HELD_FOR_TEACHER }), work);
 +  assert.equal(heldEnvelopeOf({ ...fields, disposition: D.PERMANENTLY_INVALID }), null, 'decided: not offered again');
 +  assert.equal(heldReceiptFields({ envelope: { ...work, note: 'x'.repeat(MAX_HELD_ENVELOPE_LENGTH) }, classId: 'c1', finalCloseAtMs: CLOSE }), null);
++});
++
++test('a try the teacher did not count does not hold back the next one', () => {
++  const receipt = (previousTotalAttempts, reason, over = {}) => ({
++    disposition: reason ? D.PERMANENTLY_INVALID : D.HELD_FOR_TEACHER, reason: reason || 'arrived-after-close', heldEnvelope: JSON.stringify({ ...envelope, previousTotalAttempts, ...over }),
++  });
++  const NOT_COUNTED = 'teacher-did-not-count';
++  const numbered = (previousTotalAttempts, receipts, totalAttempts = 0, over = {}) => numberedWithoutDeclined({
++    envelope: { ...envelope, previousTotalAttempts, ...over }, canonicalRecord: totalAttempts ? { status: 'attempted', totalAttempts, attemptCount: totalAttempts } : null, receipts,
++  })?.previousTotalAttempts ?? null;
++  assert.equal(numbered(1, [receipt(0, NOT_COUNTED)]), 0);
++  assert.equal(numbered(2, [receipt(0, NOT_COUNTED), receipt(1, NOT_COUNTED)]), 0);
++  assert.equal(numbered(2, [receipt(0, NOT_COUNTED)], 1), 1, 'the second was counted');
++  assert.equal(numbered(1, []), null, 'the first has not arrived');
++  assert.equal(numbered(2, [receipt(0, NOT_COUNTED)]), null, 'the second has not arrived');
++  assert.equal(numbered(2, [receipt(0, NOT_COUNTED), receipt(1)], 1), null, 'the second still waits for the teacher');
++  assert.equal(numbered(1, [receipt(0, NOT_COUNTED), receipt(1)]), 0, 'its own receipt is not an earlier try');
++  assert.equal(numbered(1, [receipt(0, 'solutions-already-opened')]), null, 'only what a teacher did not count');
++  assert.equal(numbered(1, [receipt(0, NOT_COUNTED, { variantIndex: 1 })]), null, 'another version of the question');
++  assert.equal(numbered(1, [{ disposition: D.ACCEPTED, reason: null }]), null, 'a receipt that keeps no answer');
 +});
 +
 +test('the device lets go of a held answer and says who decides', async () => {

@@ -337,6 +337,9 @@ The count: `node scripts/count-late-arrivals.mjs --project <id> --confirm-projec
 2. An answer that arrives within 10 minutes of the close counts by itself, for a slow connection.
 3. Until the teacher decides, a waiting question stays unanswered in the gradebook.
 
+**For the owner to know:** a try the teacher does not count uses up none of the student's tries. The lane chose this,
+because the try is not recorded.
+
 One step of a step-by-step question that arrives after the close always waits for the teacher: no saved draft holds it.
 
 **The words.** A student reads "Your answer arrived after the assignment closed. Your teacher will decide if it
