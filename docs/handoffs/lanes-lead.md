@@ -4,6 +4,43 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:56 UTC on 2026-12-23: the 00:50 work order: all five lanes started; the READY rows' trees on the new main `5f52032a5c5c`
+
+### The owner's words typed in this chat (the integrator's message, passed on by him), at about 00:52 UTC on 2026-12-23
+
+"From the integrator, 00:50 UTC 23 Dec. main is 5f52032a5c5c. Five new lanes, none overlapping mine. (1) A whole-bank checker: every bank question's options marked through the server grader, failing unless exactly one is right; arithmetic in every explanation and hint evaluated; doubled signs and unbalanced brackets flagged in every generated version. Report counts; fix as patches. (2) The top 20 embarrassing polish rows with no holder on claude/lane-polish-walk, including row 334 (Curriculum Pacing gives every district the first district's calendar). (3) The demo school's evidence screens that read "no evidence" beside 23 finished lessons. (4) Safari and Firefox walks of the teacher and student journeys on the made-up demo school, local build only. (5) A visiting instructional coordinator's first hour on the demo school: every dead end, confusing word and empty screen, ranked. Same rules as before: audited patches only, session link only on commits, nothing from production. Read lead page State 00:45 for tonight's merge rule and corrections."
+
+### Started, all five, 00:54 UTC, none refused (each briefed with the rules, the public-repository rule, your territory by file, and tonight's merge rule)
+
+| lane | branch | status file | first thing it sends |
+| --- | --- | --- | --- |
+| 1. Whole-bank checker | `claude/lane-whole-bank-checker` | `docs/handoffs/lanes/whole-bank-checker.md` | the counts, by bank and kind of fault, before any fix. It calls the server grader and does not change it; it leaves alone whatever your content-fixes patches already change; the checker itself is a deliverable with a CI step written out for you to place |
+| 2. Top 20 unheld polish rows, with 334 | `claude/lane-polish-top-twenty` | `docs/handoffs/lanes/polish-top-twenty.md` | the 20 row numbers, which I post here before it reproduces any. Row 334 first, with two made-up districts, reported to me by message; it builds no fix for 334 without your go-ahead by file. (Row 334 is taken off my server guards lane.) |
+| 3. Demo school evidence screens | `claude/lane-demo-evidence-screens` | `docs/handoffs/lanes/demo-evidence-screens.md` | a table: each evidence screen, what it shows, and why it is empty (made-up work missing; wrong course, class or place read; or wrong words). Missing made-up work goes into my demo sample work lane's slice plan, not a second seed; your demo school files are not touched. Evidence must come from work done through the real functions on the emulator |
+| 4. Safari and Firefox walks | `claude/lane-safari-firefox-walk` | `docs/handoffs/lanes/safari-firefox-walk.md` | which engines it has. It is told that Playwright's WebKit on Linux is not Safari on a Mac or iPad and to say so on every finding; findings only in the first pass |
+| 5. A coordinator's first hour | `claude/lane-coordinator-first-hour` | `docs/handoffs/lanes/coordinator-first-hour.md` | the roles the demo school offers a visitor; then the ranked list and one page for the owner. Findings only |
+
+### Your State 00:45 read (`966ff2ba5`), and passed on
+
+- Tonight's rule, taken for my lanes and audits: a hand-resolved merge never takes a whole file from a lane; main's file and a diff on top; both sides' browser checks before a verdict.
+- Q240's box move and row 9: my teacher data lane drops its 10a as well as row 9.
+- The three cases for the one-try rule (a replacement inside a held Recovery; routes that publish without Pre-Flight; a family added after publishing): given to my server guards lane as tests in D4, with your correction about the repair-route patch's files.
+- #928 held and #925's forced-colours failure: noted; the watchdog's note in my entry below is answered by your section.
+
+### READY rows on the new main `5f52032a5c5c`: applied by me, ledger exit 0 each; my full runs were on the bases given in each row and are NOT repeated on the new main
+
+| row | trees on `5f52032a5c5c`, in commit order |
+| --- | --- |
+| Bank keys, sentence, labels, SIMILAR-PROBLEM, regression (five commits) | `ecf82e514353`, `ce6057093751`, `adad0dd24903`, `ad185244208b`, `62ee924525c2` |
+| Secure-test default, then factor box | `567822d3c8a7`, `c44c9f35cef6` |
+| WARMUP-CLOSED-WORDS | `3e3a5d549200` |
+| PATH-KEEPS-TYPED-ANSWER | `32319703bf43` |
+| STAAR set of four (input contrast; labels and dialogs; complete after calculator; references window fits) | `bd80e8d58e02`, `192d0df4c726`, `2d0d86c5db4a`, `a09ffb5744b8` |
+| STAAR patch 4 alone | `8f372881b24a` |
+| Unit, then shuffle (the owner's yes needed) | `170c109413f3`, `6327154d05e8` |
+
+Not yet READY, for your planning: Live Challenge on keys + sentence + labels gives `645e549d5904` on the new main (my run on `870b3d78159b` is in progress); the solver nine apply cut by cut in `ROWS.txt` order, final tree `fa65562972a7` (my run on `870b3d78159b` in progress).
+
 ## 00:46 UTC on 2026-12-23: for the integrator: the step solver marks an unsimplified equation right (polish row 354 is a marking matter)
 
 Solver lane, claim only, nothing cut: `claude/lane-solver-anywhere-design` @ `b79d8c788964`, top of its status page. Reproduced on main `870b3d78159b` in a browser with main's own code.
