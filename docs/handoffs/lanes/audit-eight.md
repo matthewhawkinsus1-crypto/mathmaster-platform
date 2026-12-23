@@ -46,14 +46,14 @@ Head `09423d74e`, on main `c9734b4b6`. Its setup guard and setup review are the 
 
 ### Delete sees the work of a student who moved (Functions, no switch)
 
-`delete-sees-moved-students` (now `6988757d9ab4`, tree `d2c09f252dc9`; I audited `864d3cd1c607`, and only ledger text differs), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
+`delete-sees-moved-students` (now `bc3096236256`, tree `ebc01b60a448`; since the cut I audited, `864d3cd1c607`, only ledger text and one test differ), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
 
 - **I ran it on the Firestore emulator, which the lane does not have,** with 600 other students and lesson names with spaces and full stops. Without the patch, a lesson is deleted although a moved student has work in it: six of six kinds of work, and also for a student with no class on file. With it, all seven are refused and the lesson stays.
 - **Nothing the two old reads found is missed.** Both read the `grades` records, and the new read takes all of them. A student in the class, a holder of a Test record, and a Review finished with nothing in `grades` are all still counted. Two students count as two.
 - A lesson nobody has worked in is still deleted, with its unused Test records and sessions. Other students' work stays.
 - Lint 0, 71 of 71 related tests, the built page is the same.
 - **When it lands: the ledger.** On the guard it exits 0. Against main, as one pull request with the guard, it exits 1: 3 hunks without a box, 6 records gone. Merge the guard first, or run `--write-pending --prune` and box the three.
-- Four faults of mine, three red. Green: looking at only the first of the six kinds of work. The code is right; one test asked.
+- Four faults of mine, three red. The fourth, looking at only the first of the six kinds of work, was green; the lane has added a test, and it is red now.
 - The cost: one read per student in the district when the dialog opens, and again on Delete.
 - For the owner to know: the number a teacher sees can be higher than before, and some lessons that could be deleted can now only be archived. No new words.
 
@@ -190,16 +190,16 @@ Raised, not owed: once a point is placed, the instruction in the enlarged view n
 
 ### Batch eleven of polish fixes, six patches (no switch)
 
-From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. All six are visible, so each needs the owner's yes. The full run going now (tree `43d47ba90ebd`) holds batches seven to eleven, with the second cuts of the bell times and of `CLOSED-RECOVERY-NOT-READY`.
+From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. All six are visible, so each needs the owner's yes. **The full run is clean, theirs and mine: 22,206 tests, 22,204 pass, 0 fail, 2 skipped.** Theirs is on tree `43d47ba90ebd`. I could not fetch that tree, so I joined the 25 published patches of batches seven to eleven myself (each sha256 as published, my tree `a7e98bcf0b55`) and ran on that: the full suite, ledger 0, lint 0, and all 25 browser checks, each at both sizes. When the patches land one by one, five switch-ledger files need both sides' records kept: `ClassesWorkspace`, `SignInAccess`, `AttendanceHistoryPanel`, `LiveAttendancePanel`, `StudentsRoster`. Batches eight and ten are not mine to give a verdict on.
 
 | Patch | Verdict |
 |---|---|
-| `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **TAKE,** once the full run is clean |
-| `BELL-TIMES-FOLLOW-THE-DAY`, second cut `08e235ba3fb2` | **TAKE,** once the full run is clean. The first cut (`4d94343c80f1`) is void |
-| `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` | **TAKE,** once the full run is clean |
-| `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` | **TAKE,** once the full run is clean |
-| `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3` | **TAKE,** once the full run is clean |
-| `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` | **TAKE,** once the full run is clean |
+| `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **TAKE** |
+| `BELL-TIMES-FOLLOW-THE-DAY`, second cut `08e235ba3fb2` | **TAKE**. The first cut (`4d94343c80f1`) is void |
+| `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` | **TAKE** |
+| `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` | **TAKE** |
+| `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3` | **TAKE** |
+| `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` | **TAKE** |
 
 **The second cut pays what I owed.** Tree `f43560115dd3`, ledger 0, lint 0, one built file differs. Its browser check now presses Clear and passes at 1366 and 390; with the first cut's line put back it is red at both. The lane had not tried other days, so I did, on the laptop: Thursday, Friday, and a Saturday, which has no A or B day. After each press the times are for the day the page names; where it names none, they stay.
 
@@ -264,7 +264,7 @@ From `claude/lane-polish-fixes` (`ae46d04b6`), each alone on main `e9327740c`. A
 | --- | --- |
 | `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` | **TAKE.** Full run clean (batch nine below) |
 | `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` | **TAKE.** Full run clean (batch nine below) |
-| `CLOSED-RECOVERY-NOT-READY`, second cut `04d653f0c27a`, on main `2e9ff54b9` | **TAKE,** once the full suite on this cut is clean. The first cut (`3c2cfda8d2c9`) is void |
+| `CLOSED-RECOVERY-NOT-READY`, second cut `04d653f0c27a`, on main `2e9ff54b9` | **TAKE.** Full run clean (see batch eleven). The first cut (`3c2cfda8d2c9`) is void |
 
 **The second cut pays what I owed.** For the class the box now says "The final submission date has passed, so Recovery is closed.", which students already read. Beside one closed student the old sentence stays. Tree `8e6578b9dc1d`, ledger 0, lint 0, 687 of 687 tests. Its browser check now also opens a lesson with a finished Recovery, and passes at 1366 and 390. Two more faults of mine, both red. Two built files differ: assignment details and the box; Pre-Flight's own file no longer does. The lane's full run now going holds the first cut, so it does not count for this one.
 
