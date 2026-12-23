@@ -12,27 +12,19 @@ The lanes lead's rule of 07:46 UTC: a patch is not delivered until the browser c
 - **How:** CI's own commands, by the shared rig's runner, inside the sealed network.
 - **Which:** every check that opens a screen these patches touch. Checks of single maths tools come second.
 
-## 2026-12-23: AF-14 recut for fewer bytes, HELD, NOT DELIVERED YET
+## 2026-12-23: AF-14, HELD; the 11-byte recut is TAKEN BACK
 
-`slice-patches/polish-top-twenty/sign-in/google-sign-in-blocked.ON-TOP-OF-P36.patch`: main `2e9ff54b9927` with the first-hour lane's `sign-in-no-firebase-text` (P36, `21b79b2b`) in, tree `dc5c2bd0f7e97def9b32ee747624392f3b355bf5`. **Waits for the owner's yes: the words and the bytes.** sha256 `b4eab0561b8cdc05cbfe1336998010d09fb6a6b2b854a865c52e8d4f4c060406`, tree after `59d785177788e83709ce803eb59a19fede1c6c1c`. One file, `src/auth/authErrorText.js`. Server functions touched: none.
+`slice-patches/polish-top-twenty/sign-in/google-sign-in-blocked.patch`, on main `2e9ff54b9927`. **Waits for the owner's yes: the words and the bytes.** sha256 `b99fb430ac58d791758d7a261bdde2b0924b47eb9e2e30f7254393fc2ac31b12`, tree after `abc81bf9d547d1fd5c21e6f42e89a3157147458f`. One line in the list of sentences in `src/auth/authErrorText.js`; no code changes. Server functions touched: none.
 
 | Today | Proposed |
 | --- | --- |
 | Firebase: Error (auth/internal-error). | This network may be blocking Google. Use your ID and PIN, or your email and password. |
 
-- **Why on top of P36:** P36 covers half. It removes the Firebase text, but the person would read "Something went wrong. Try again.", and trying again does not help on a network that blocks Google. Both change the same lines.
-- **First load, by content: 11 compressed bytes more** on sign-in, the student's Home and the teacher's Home (P36's own 44 are apart).
-
-| What was tried | Bytes more |
-| --- | --- |
-| The sentence alone, on main | 47 |
-| The sentence in a file fetched only when Google fails | 85 to 94: the code that fetches it is on the first load |
-| A shorter sentence, "Use another way to sign in." | 40 |
-| The sentence, and a check that can never matter taken out | **11**, kept |
-| Five more ways to write the same function | 10 to 13 |
-
-- **The check taken out** compared the message with the code's own name. A code's name has no space in it, and a message with no space is already refused. 299 pairs of code and message give the same sentence before and after.
-- **Ran:** two tests, each red with its part undone; P36's six still pass; ledger 0. The first cut, `b99fb430`, same words, was seen on the emulator rig, which refuses Google for real, and passed the full suite: 22,166 tests, 22,164 passed, 0 failed, 2 skipped (they need the Firestore emulator). **Not run on this recut:** the full suite, the rig.
+- **First load, by content: 47 compressed bytes more** on sign-in, the student's Home and the teacher's Home (46 on top of P36). With "Use another way to sign in." it is 40.
+- **The recut `b4eab056` is withdrawn.** It reached 11 bytes by taking a check out of the function, and this lane wrote that the check could never matter. That was not proved. The check stops a bare code from being shown as a sentence. Today's codes come from a fixed list in the library, none with a space in it, so the check is not reached today; but a code with a space in it would then be shown as it is. The 299 pairs had no such code. With them added, 8 of 532 pairs differ.
+- **Loading the sentence only when Google fails** costs 85 to 94 bytes: the code that fetches it is on the first load.
+- **Ran:** its test, red with the line removed; seen on the emulator rig, which refuses Google for real, as a teacher and as a student; ledger, lint and build clean; the full suite alone, four shards, exit 0 each: 22,166 tests, 22,164 passed, 0 failed, 2 skipped (they need the Firestore emulator).
+- **Beside the first-hour lane's `sign-in-no-firebase-text` (P36, `21b79b2b`):** P36 covers half: it would say "Something went wrong. Try again.", and trying again does not help on a network that blocks Google. The two clash only in the ledger record (keep both entries); both patches' tests pass together.
 - **Rarely the same code means an answer the sign-in library could not read.** The sentence would then name Google by mistake.
 
 ## 2026-12-23: the last three walks: AI check, Google sign-in, the reset

@@ -1,0 +1,61 @@
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-google-sign-in-blocked.md b/docs/plans/switch-ledger/notes/polish-top-twenty-google-sign-in-blocked.md
+new file mode 100644
+index 000000000..39fb5517c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-google-sign-in-blocked.md
+@@ -0,0 +1,13 @@
++# Google sign-in on a network that blocks it (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes: the words and the bytes.** From row AF-14.
++
++**Where:** The sign-in screen, teacher or student, "Continue with Google", where the network refuses Google's script.
++
++| Today | Proposed |
++| --- | --- |
++| Firebase: Error (auth/internal-error). | This network may be blocking Google. Use your ID and PIN, or your email and password. |
++
++**What does not change:** Who can sign in and how. Every other sentence.
++
++**Rarely, the same code means something else:** an answer the sign-in library could not read. The sentence would then name Google by mistake.
+diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+new file mode 100644
+index 000000000..f8c91e209
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fc856bc727554897","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES, words and bytes: Google sign-in that cannot open says so in plain words (AF-14)"}
++]
+diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
+index 9d2992ceb..9630b1070 100644
+--- a/src/auth/authErrorText.js
++++ b/src/auth/authErrorText.js
+@@ -11,6 +11,7 @@ export const FRIENDLY_ERRORS = {
+   'auth/user-disabled': 'That account has been disabled. Ask your school administrator.',
+   'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+   'auth/popup-closed-by-user': 'The Google sign-in window closed before finishing.',
++  'auth/internal-error': 'This network may be blocking Google. Use your ID and PIN, or your email and password.',
+   'auth/network-request-failed': 'No connection. Check the network and try again.',
+   'auth/unauthorized-domain': 'This web address is not authorized for Google sign-in yet.',
+   'functions/unauthenticated': 'Sign in again to continue.',
+diff --git a/tests/platform/googleSignInBlocked.test.mjs b/tests/platform/googleSignInBlocked.test.mjs
+new file mode 100644
+index 000000000..ee01a8ea2
+--- /dev/null
++++ b/tests/platform/googleSignInBlocked.test.mjs
+@@ -0,0 +1,15 @@
++// A network that refuses Google's own script: the sign-in screen says so, and names another way in (polish top twenty, AF-14).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { describeAuthError } from '../../src/auth/authErrorText.js';
++
++test('Google sign-in that cannot open names the network and the other ways in, in plain words', () => {
++  // The two shapes the library writes: the released app's, and a development build's.
++  for (const message of ['Firebase: Error (auth/internal-error).', 'Firebase: An internal AuthError has occurred. (auth/internal-error).']) {
++    const said = describeAuthError({ code: 'auth/internal-error', message });
++    assert.match(said, /^This network may be blocking Google\./);
++    assert.match(said, /ID and PIN/);
++    assert.match(said, /email and password/);
++    assert.doesNotMatch(said, /Firebase|auth\/|try again/i);
++  }
++});
