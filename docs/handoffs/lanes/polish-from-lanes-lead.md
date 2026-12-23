@@ -12,6 +12,75 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Fifteenth gather, 11:12 UTC on 2026-12-23: 27 rows new since the fourteenth gather
+
+### lane-goal-setting-build @ `c756ef6bb` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher: Students, a student, My Math Path | "0 of 4 sessions complete" and "Grade so far 0 / 100" for a student who has done sessions this week. Weekly Path shows the right count | yes | teacher, visitor | `src/components/student/MyMathPathApp.jsx:467` (main `2e9ff54b9927`). This lane's held patch `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` | made-up school in the real app, in the browser |
+| Teacher: Students, a student, Learning Profile (and the student drawer), "This week" | It lists a newly planned week under "This week", not the one the student was given: a student given A.2A, A.3B and A.5A was shown A2.5A and A2.8A | yes | teacher, visitor | `src/components/teacher/StudentLearningProfileView.jsx:204`. This lane's held patch `PLANNED-IS-NOT-THE-GIVEN-WEEK` | made-up school in the real app, in the browser; the drawer seen for another student |
+| Teacher: Students, a student, My Math Path, the greeting | "Welcome back, Dunn, Harper!" and "Your weekly target": the student's own words, name turned round, on a teacher's screen | yes | teacher, visitor | `src/components/student/MyMathPathDashboard.jsx:72-73`. This lane's held patch `TEACHER-IS-NOT-GREETED-AS-THE-STUDENT` | made-up school in the real app, in the browser |
+
+### lane-box-options-shuffle-build @ `4c6c1fecd` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| A student's question answered in parts, a choice that is an interval with one square and one round end: for example Algebra II Honors, "For the absolute value parent function f(x)=\|x\|, identify its vertex, domain, and range" | An end is wrong: "[0, ∞)" reads "0, ∞)", beside "(0, ∞)", and "(−∞, 1]" reads "(−∞, 1])". The screen reader's words are right. On main, 12 of the 18 choices that begin with "[" lose it, and 2 more gain a bracket. **Cured by a held patch of the student screens lane,** INTERVAL-KEEPS-BOTH-ENDS (`b56985893d5c`): with it all of them are drawn right | yes | student, teacher | `src/MathDisplay.jsx` | built-in lessons, made-up students |
+
+### lane-checker-findings-build @ `480e3fec1` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Student, a lesson question after the page is reloaded or opened by its address (seen on main in the sealed rig, `Algebra1_DOL5_Review`, Practice Q26, twice at 1366 and once at 390 wide) | About a second after a complete answer is typed, Submit goes grey and stays grey for at least 5 seconds, with "Draft saved." and nothing to say why. By the question menu it stays on. Whether typing again brings it back was not tried | yes | student | not looked for | Sam Example, Period 1 |
+
+### lane-build-gate-rider @ `346604573` (11 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Switch on only.** 844x390, once a question has closed or a hint is offered | The closed card and the "Not quite" box are taller than the room between the lesson's bars, so "Show a hint" and the end of the card need a scroll; the label "This question is closed" alone takes 70 pixels | no | student on a phone held sideways | the shared lesson screen; `src/QuestionEngine.jsx:3546` for the label | made-up lesson, made-up student |
+| **Switch on only.** 1366x768 with the reference sheet open | The numbers on the picture's edges are very small, because the picture shrinks to make room for the buttons | no | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** Any Gate Rider question, 1024x768 and 768x1024; also 1366x768 with the reference sheet open | "Stretch" is cut to "Stretc" by its own − button, and "Peg 1", "Peg 2", "Peg 3" break onto two lines | yes | student, visitor | `src/tools/gateRider/gateRider.css` (.gr-steppers, .gr-name) | made-up lesson, made-up student |
+| **Fixed in 9B, held.** **Switch on only.** Any size, just after Submit | "The cart stopped." or "Every gate cleared." shows while the cart is still rolling, up to 3 seconds | yes | student, visitor | `src/tools/gateRider/GateRider.jsx` (.gr-result) | made-up lesson, made-up student |
+| **Fixed in 9B, held.** **Switch on only.** Any size, during a ride | Where the track is above or below the picture, the cart slides along the edge with no track under it; after a right answer it can end half cut off in the corner | yes | student, visitor | `src/tools/gateRider/gateRiderScene.js` (cartAt) | made-up lesson, made-up student |
+| **Fixed in 9A, held.** **Switch on only.** Right answer, 1366x768 (1024x768: a sliver shows) | The platform's "Correct! This question is complete." is behind the bottom bar, which grows a second row when a question closes | yes | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6; the bar is shared | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 844x390 | The "+" of Peg 2 and of Stretch is off the right side, with p(…) at each gate and part of "Start over"; no sideways scroll reaches them. Work View shows them all | yes | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (columns change at 760px of window, not of the tool's own width) | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 390x844, after Submit | The top of the picture is behind the "tries left" label; after the first miss the result is below the edge; after the last miss the closed card shows while the cart is still rolling; after a right answer the cart ends out of sight | yes | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx`, patch 6 | made-up lesson, made-up student |
+| **Fixed in 9A, held.** **Switch on only.** Reduced motion, 1366x768, three misses on one question | Only the first line of the closed card shows; the page does not go on to the rest | yes, for a visitor with reduced motion on | student, visitor | `src/tools/gateRider/GateRider.jsx`, patch 6 (what comes next is read before the question has closed) | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 200% text, 1366, 1024 and 390 wide | "Peg 1" to "Peg 3" and "Stretch" are covered by the − buttons; the numbers on the pegs are cut; after a miss the picture is under the task box | yes, if text size is shown | student, visitor | `src/tools/gateRider/gateRider.css` | made-up lesson, made-up student |
+| **Fixed in 9C, held.** **Switch on only.** 390x844, Submit before anything is moved | Nothing seems to happen; "Nothing has been moved yet…" is below the edge (it is said to a screen reader). At 844x390 half of it shows | yes, on a phone | student, visitor on a phone | `src/tools/gateRider/GateRider.jsx` (.gr-note) | made-up lesson, made-up student |
+
+### lane-coordinator-reports-design @ `51f300f5c` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Students, Open a student, Learning Profile tab, on a phone | Every card runs off the right side once the student has counted work, because the Depth of Knowledge table is 640 pixels wide. EV-1's third cut fixes it behind its switch; today's screen keeps it | yes, on a phone | teacher | `StudentLearningProfileView.jsx:129` and `:184`, `App.css:389` on `main` | the test school's student 910001, at 390 by 844 |
+| Students, Open a student, Learning Profile tab; also the hover text on the level badge | "19 of 12 usable pieces of evidence", nineteen out of twelve. Common once EV-1 is on; with it off this student reads "0 of 12" | yes | teacher, administrator | `StudentLearningProfileView.jsx:146`, `StudentPerformanceBadge.jsx:90` on `main` | the test school's student 910001 |
+
+### lane-demo-sample-work @ `cf55cf6c5` (3 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grading → Tests → Live proctor monitor | "Controls require the signed-in teacher role; there is no browser-stored proctor PIN.": a note for programmers, under the title | yes | teacher, visitor | `src/components/assessment/ProctorLiveMonitor.jsx` | preview `6816b351a`, 1366 by 768, practice tests patch (not delivered yet) |
+| The same, a test "Not started" | **Pause** is offered. By the server's rule it is refused: "Only an exam in progress can be paused." Read in the code, not pressed | yes, if pressed | teacher, visitor | the same file; `functions/testCycleFunctions.js`, `proctorExamAction` | same |
+| The same, a TSIA2 test (no time limit) | **+5 min** is offered. By the server's rule it is refused: "This exam is untimed; there is no time limit to extend." Read in the code, not pressed | yes, if pressed | teacher, visitor | the same two files | same |
+
+### lane-polish-fixes-assignments-library @ `0887c474d` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Assignments, opened from the Library with a folder or filter: press "Clear filter", main `c9734b4b6bbe`, 2026-12-23. Audit three saw it with HELD-LIBRARY-OPENS-ITS-LESSON; the button is main's own (read in the code, not driven on main alone) | The keyboard's place is lost: the button goes, and focus falls to the page | no | teacher | `src/app/teacher/assignmentsTabView.jsx:184` | made-up school |
+
+### lane-whole-bank-checker @ `e5869d42b` (5 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| My Math Path, grade 8: "Start Level 1" on "Approximating irrational numbers", or "Start session 4 of 4" on the weekly card | "This skill could not start. No active secure question family is published for texas:8.2B." | yes | student | `functions/mathPathFunctions.js:2686` | made-up grade 8 students, whole bank loaded, 1366 and 390 |
+| My Math Path, CCMR, search 8.8C in grade 8 | "This skill is not part of ASVAB math practice." It is, but the class has not reached it yet | yes | student | `src/platform/ccmr/assessmentPathways.js:512` | made-up grade 8 student, 1366 and 390 |
+| Teacher, Pacing: save the class at window 5. Then sign in as a student of that class and open My Math Path | The student's page still shows window 1 work as current | yes | teacher, student | `src/App.jsx:2282` | made-up class and student, position written into the emulator, 1366 |
+| My Math Path, an exam session the server refuses | "digitalSAT practice for A.5A is not published yet." The exam is named by its code name | yes | student | `functions/mathPathFunctions.js:2408` | made-up Algebra I students, index corrected by hand, 1366 and 390 |
+| My Math Path, open any multiple-choice question, pick a wrong option, press "Check my answer" | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |
+
 ## Fourteenth gather, 10:17 UTC on 2026-12-23: 10 rows new since the thirteenth gather
 
 ### lane-coordinator-reports-design @ `7feb45f9d` (1 new)
