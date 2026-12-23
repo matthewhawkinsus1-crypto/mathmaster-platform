@@ -4,7 +4,18 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: two roots under each other on the key, 23 December (read this first)
+## Newest: patch 18, 23 December (read this first)
+
+**18-KEY-GRAPHS-IT (`d0299584`, on 16, `main` `0d0883f236ff`): TAKE,** the owner's to decide. It will be laid again with 16 once 9 is cut again (see the next section); its code need not change.
+
+- **What it does:** where a question says "Then graph its solution", the key and the teacher copy also say the graph, in the words the key already uses for number lines. 42 questions. Nothing else on any sheet changes, and no student sheet.
+- **Right in all 42:** 36 different answers, each compared with the inequality the question gives by my own arithmetic, not the lane's reader: 36 of 36 agree, at both ends and on either side.
+- **Edge cases tried by hand:** fractions, two ends, intervals, numbers written on the other side, other letters: right. What it cannot read (a typed `\frac`, a mixed number, a root, 1,000, x ≠ 3) gets no graph line, never a wrong one.
+- **Five faults planted, all red;** one of them, a graph said for every inequality, only in `worksheetGivesRoomToDraw`.
+- **Pages:** key 738 to 740, teacher 1279 to 1281. No box at or over the foot's line. Two pages of the Honors packet's key read.
+- Build, first-load budget, lint, `audit:theme-colors` and the ledger against 16: exit 0. First load by content: 0 bytes. Worksheet tests, `switchLedger.test.mjs` among them: 295 of 295.
+
+## Two roots under each other on the key, earlier the same day
 
 **9.R9 (`5c020f2b`): TAKE WITH CHANGES.** I passed it from its fractions and missed its roots. It takes all the air from a line without a fraction, and a square root is tall too.
 
