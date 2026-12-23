@@ -10,7 +10,7 @@
 
 **Checks.** Faults planted: 4 of 4 made a test fail (one by unit test only, three by unit test and walk). The new walk `proctorSubmitJourneys.mjs` passes and is in the workflow. `secureResults` stops with 40 findings in this container, the same list with and without the patch: outside requests are blocked here. First load: 0 bytes. The monitor's own file: +205 compressed. The switch ledger exits 0.
 
-**Full test run:** on the earlier base, 22,128 tests, 22,126 passed, 0 failed, 2 skipped. On this one: running.
+**Full test run:** on the earlier base, 22,128 tests, 22,126 passed, 0 failed, 2 skipped. On this one: 22,220 tests, 22,218 passed, 0 failed, 2 skipped.
 
 **Audit nine: TAKE**. `secureResults` runs cleanly there with this patch in: 350 pass, 0 fail.
 

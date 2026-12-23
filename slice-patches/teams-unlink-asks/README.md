@@ -10,7 +10,7 @@
 
 **Checks.** Faults planted: 4 of 4 made a test fail, by unit test and walk. `teamsRemovalJourneys.mjs` step T1 covers it; the other TEAMS walks pass. First load: 0 bytes. The TEAMS screen's file: +136 compressed. The switch ledger exits 0.
 
-**Full test run:** on the earlier base, 22,127 tests, 22,125 passed, 0 failed, 2 skipped. On this one: running.
+**Full test run:** on the earlier base, 22,127 tests, 22,125 passed, 0 failed, 2 skipped. On this one: 22,219 tests, 22,217 passed, 0 failed, 2 skipped.
 
 **Audit nine: TAKE**.
 
