@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-494-CI, the scratchpad check as a CI step (screens lane) | `8fd79a0cd266625f2456876ada35b615e3cd67ef4b7a5242d5be45cb80e083a5` | main `dc8f618d28a3` with ROW-494 (`39656e05b867`, tree `5b4e8ef708dd` there) | `4f851d113f22` (matches) | **TAKE** (fortieth round). Workflow, CI plan and a test only; nothing under `src` or `functions`. The step has not run on GitHub |
+| LC-LANDING-2-CLOCKS, third cut: two commits added for main `c31cb695c453` (Live Challenge lane) | `9d0bbd091a282617818105a7f05ac069f4cc74cea09ce0a8bfb6cda4eb0297c5` | main `c31cb695c453` with file 1 (`ea3980440015`, unchanged, tree `a482d4964fd6` there) | `fa9712d07063` (matches) | **TAKE when the lane's full suite on this tree is clean** (queued). The count on the row below was for the earlier cut on the earlier main (fortieth round) |
 | TEKS-AND-TEST-BUTTONS-ON-ROW-509, row 254 for after ROW-509 (polish fixes lane) | `73c3b2d810774d702a39d1d4b362fcd61c6d75349f19622979a4daf87f53b6a6` | main `c31cb695c453` with ROW-509 (`74f4a8f3afd0`) alone. **Not `dc8f618d28a3` as the lane wrote**: there it gives `b8da01cb48b8` | `68297b5590fa` (matches on `c31cb695c453`) | **TAKE when a full suite is clean, and only after ROW-509 is on main** (thirty-ninth round). The lane says it will cut it again once the tool-sample series is on main; that cut needs its tree confirmed. No switch. Bytes not measured: class names in place of inline styles, as in the first file (0) |
 | ROW-494, a saved scratchpad drawing is there when it is opened again (screens lane) | `39656e05b867fbadb85a44b7da2b811a1de6cdb13c04f355c3a637611b0f19dc` | main `5e709c6d28ac` | `e4123fafb837` (matches) | **TAKE** (thirty-sixth round). No switch; waits for the owner's yes. First load: 0 bytes of content (as built: student Home +4, teacher Home -9, sign-in -3, as the lane says). Full suite is the lane's own run on this exact tree, as the lane reports it: 22,219 tests, 22,217 pass, 0 fail, 2 skipped; I ran none |
 | CLEAR-FILTER-KEEPS-PLACE, row 511 (polish fixes lane) | `cfda074225458b3d1bc26d36fd511eec735abce21bfa5a723f26e6dc160075dd` | main `0d0883f236ff`, alone | `450f29108367` (matches) | **TAKE**. Full suite: the lane's own run on its batches five to seventeen joined (tree `fe1fadceb08c` on `0d0883f236ff`; I did not rebuild that join), as the lane reports it: 22,367 tests, 22,365 pass, 0 fail, 2 skipped; I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
@@ -2331,6 +2333,49 @@ main; I will confirm that cut's tree.
 
 **Not checked:** a full suite; bytes; the file on the whole landing series (the tool-sample lane says one ledger file
 clashes there); my own keyboard drive of the monitor.
+
+## Fortieth round, 23 December: ROW-494's CI step, and the Live Challenge clocks on the new main
+
+### ROW-494-CI-scratchpad-check
+
+`8fd79a0cd266` on main `dc8f618d28a3` with ROW-494 under it: ROW-494 alone is tree `5b4e8ef708dd` and both are
+`4f851d113f22`, as the lane says. Ledger against main exit 0, lint exit 0. Three files, +10 lines, none under `src` or
+`functions`: a step at the end of the `app-urls` job that runs `tests/browser/scratchpadKept.mjs` (that job already
+starts the server the check needs, on the port the check uses); one line in `scripts/lib/ciAreas.mjs`; one row in
+`pass3BrowserDriversInCi.test.mjs`.
+
+| The 11 test files that read the CI plan and workflows | Result |
+| --- | --- |
+| Patched | 168 tests, 167 pass, 1 fail: `testsAffected`, which fails in this shallow clone on plain main too |
+| Fault: the area line taken out | 2 fail |
+| Fault: the step no longer runs the check | 2 fail |
+
+**Verdict: TAKE.** This is the step I said was worth adding. **Not checked:** the step on GitHub, so its time inside
+the job's 25-minute limit is not known (the lane says the check takes about 70 seconds; it took about that here in
+the last round); a full suite.
+
+### LC-LANDING-2-CLOCKS, two commits added
+
+Main moved to `c31cb695c453`, and #941 changed Algebra I questions, so the generated table of question times went
+stale. The lane added two commits to file 2: the table made again, and its ledger record. File 1 is unchanged
+(`ea3980440015`).
+
+On main `c31cb695c453`, applied by me with `git am`: file 1 tree `a482d4964fd6`, file 2 (`9d0bbd091a28`, 16
+commits) tree `fa9712d07063`, both as the lane says. Ledger: file 1 against main exit 0, file 2 against file 1 exit 0.
+Lint exit 0.
+
+- **The first fourteen commits are the cut I audited:** every added and removed line is the same, and the same holds
+  for file 1.
+- **Commit 15** changes five rows of numbers in `challengeLengths.js` and nothing else. I ran
+  `node scripts/build-live-challenge-lengths.mjs` on the final tree: it changes no file, so the table is what the
+  script makes from main's questions, not hand-edited.
+- **Commit 16** changes one line of that file's ledger record.
+- `liveChallengeLength.test.mjs`: 4 of 5 before the two commits (the stale table), 5 of 5 after. No test is touched.
+- The Live Challenge test files: 965 of 965.
+
+**Verdict: my TAKE stands for this cut, once the lane's full suite on `fa9712d07063` is clean.** The earlier count
+(22,386 of 22,388) was on the earlier cut and main. **Not checked:** a full suite; the emulator checks; a browser on
+this tree; bytes (the table is not in the first load, as measured on the earlier cut: 0).
 
 ## Polish notes
 
