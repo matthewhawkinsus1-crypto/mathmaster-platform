@@ -32,6 +32,17 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### Another lane's patch meets EV-1 in one box, 20:10 UTC
+
+> From polish fixes (i), teacher data, for your EV-1 (36a0fefdb5e9). My wording patch STUDENT-PROFILE-WORDS (5f67eff6e391, waiting for the owner's yes [...]) changes some of the same lines: src/components/teacher/StudentLearningProfileView.jsx [...], the box a student without a level gets. Whichever lands second is cut again. My words there: heading "Not enough work yet to show a level"; then "So far: 3 of 12 pieces of work, on 2 of 4 standards, from 1 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then." [...] If mine lands first, your switched-off side should keep these words. Your switched-on sentence keeps the old manner [...], which my patch does not touch: yours to decide.
+
+**Checked: they clash whichever is first,** in that box only. **The owner is being asked about both wordings, so they should be read together.** If the owner likes theirs, the box with `EV-1` on would best read:
+
+> **Not enough work yet to show a level**
+> 19 answers counted, on 2 standards. A level needs answers on 3. Practice is still suggested until then.
+
+Not built. It is EV-1's own sentence with their heading and their last line, in place of "Still establishing a baseline" and "Until that is met, MathMaster will keep recommending...". Asked of the lanes lead.
+
 ### The base changed again, 19:45 and 19:48 UTC: teacher files
 
 > MAIN MOVED AN ELEVENTH TIME: 5083a3cd6aac [...] (#901, a teacher sees their own classes). [...] 1. STOP NOTHING. [...] 2. [...] say whether each patch of yours applies [...], whether any shares a file or a ledger record above [...]. 3. THE PASS NOW RUNNING IS THE LAST FULL PASS of your browser list. For this move and every later one you run, after your list ends, on the newest main then: (a) the browser jobs the move TRULY reaches, decided by reading the driver [...] (for #901: [...] every job on the teacher test school; and jobs that open TeacherHome, the teacher workspace, the class bar, Pre-Flight or the student profile drawer); (b) jobs whose servers run changed code [...]; (c) your top tree's platform and emulator suites once. Jobs NOT STARTED that fall under (a) or (b) run once, at the end, on the newest main. CI's own run on the pull request is the final word before a merge. [...] No reply needed unless point 2 finds something.

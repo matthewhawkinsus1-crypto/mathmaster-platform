@@ -167,6 +167,7 @@ Each pair was applied both ways round on `e9327740ce0d`. Every held patch below 
 
 | Other work | EV-1 beside it, either order |
 | --- | --- |
+| `STUDENT-PROFILE-WORDS` (`5f67eff6e391`, polish fixes, teacher data; waits for the owner's yes) | **Clash, either way round, on `5083a3cd6aac`:** both change the box a student without a level gets, in `StudentLearningProfileView.jsx`. Whichever lands second is cut again. If theirs is first, `EV-1` switched off keeps their words. Checked with `EV-1` `36a0fefdb5e9` |
 | #926 | Code joins cleanly. It also changes `TexasStandardsDashboard.jsx`, `TeacherAnalyticsDashboard.jsx` and `TeacherWorkspace.jsx` |
 | #925 | One line by hand in `StudentsRoster.jsx`: the React import; keep both names. It also changes `TeacherWorkspace.jsx` |
 | Demo evidence: `TEKS-COUNTS-SUBMITTED-WORK` | Code joins cleanly, then change the one line above |
