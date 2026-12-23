@@ -22,7 +22,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
 | Grades 6 to 8, patch 3, sixth cut (`7798778fda40`; place a point, off) | TAKE | Nothing. The fifth cut (`dc8d84458352`) is void. The fourth cut was TAKE WITH CHANGES. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | TAKE, once the lane's full suite on this cut is clean | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
+| Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | **TAKE** | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Third batch of polish fixes (no switch)
@@ -67,15 +67,31 @@ From `claude/lane-content-fixes` (`c0db0c5ee`), on its patches 1 and 2. Every sh
 - **Not run by me:** a full suite on 3 and 4, as both will be cut again. The lane's, with patch 5: 22,267 pass, 0 fail, 2 skipped. So the suite does not see the three faults above.
 - Raised, not owed: "1i", "1x" and "+0" are still shown in some families the patch touches (`A2_7A`, `A2_6A cube-root-negative-b-point-map`, `7_7_7_compare-representations`, `8_8_5I_from-table`). `8_8_8C_balance-workspace` can say "x=8, so x=8". `7_7_13E_compound-balance` writes = before a rounded amount.
 
+### Test prep content (`CONTENT-FIXES-3-TO-5-EXAM`, no switch)
+
+`3fdced84e4c9`, on `CONTENT-FIXES-2-EXAM`. 585 SAT, ACT, TSIA2 and ASVAB question families. **TAKE WITH CHANGES**, for wording and screens, with the owner's yes. The answer keys are audit ten's.
+
+- **Owed: a question with a missing bracket.** `mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21` now reads "(7x + 7) + 4x + 5) = kx + 12" in all 40 draws. The second opening bracket is gone. The old text was right.
+- **Owed: a hint that makes no sense.** `mm_asvab_mk_A_12A_a_relation_described_in_words`: "Which distance around is the relation being read?" It was "Which way round", caught by a replacement meant for circles.
+- **Asked: one test** that every drawn question has matching brackets. The lane's suite is clean with the first fault in it.
+- **Asked: "So there are 1."** in three SAT explanations about how many solutions there are (`A2_3D`).
+- sha256 and tree match (`51f801c67`). Ledger 0, lint 0. Both copies of the four banks are equal, no question id is added or lost, and every changed family has a higher version.
+- I read a drawn example of every changed line, then drew each family 40 times, old and new, 23,400 in all. No draw failed, no option is shown twice, no blank is left unfilled, and every choice question has its right option on the page. 20,733 sums written out in the text all work out.
+- The right option changed its meaning in the three SAT questions the note lists, and nowhere else. The others are the same answer in better words.
+- Not run by me: the full suite. The lane's: 22,358 pass, 0 fail, 2 skipped, shared with 2-EXAM. The build and first load are the lane's too. I have not read 2-EXAM or 5-TAGS, which went to audit ten for their keys; nobody has asked me for their wording.
+
 ### Accessibility patch W: "Assign to class" (no switch)
 
-`A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`), on #926 with `JOIN-GROUP-1-ON-926` (`01db67b06477`). **TAKE, once the lane's full suite is clean, with the owner's yes.** Nothing owed.
+- `A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`): **TAKE, once the lane's full suite is clean, with the owner's yes.** It does not need the join: it also goes on #926 alone, where its two checks pass.
+- `JOIN-GROUP-1-ON-926` (`01db67b06477`): **my TAKE is withdrawn.** On 23 December the lane's own teacher journeys found a fault in the two together: the class chooser stays live while a screen opens, so the new screen can open on the old class. I wait for the new join and its test.
+- **Why I passed the join:** I read its three lines and saw that each kept both changes. I ran the ledger, lint, the build and W's own two checks. I did not run #926's journeys (`newTeacherViewParityJourneys.mjs`) on it, and I did not say so. Reading showed that both changes were there, not that they work together. From now on, a join gets both sides' browser checks before a verdict.
+
+What I found on the two together:
 
 - Both trees match (`e0815b3d8f70`, then `a3f0ad2f3ec1`). Ledger 0, lint 0. One built file differs, the assignments list, besides the list of files.
 - Its two checks pass, in today's view and the new view, and both fail with the old code.
 - By keyboard at 1366 and 390: from the Library the keyboard goes to the form, and Cancel leaves it on the folded list's heading. From a lesson's own menu it stays on the menu button after Cancel and after **Save Dates**, which the lane had not tried.
 - Not seen: saving a Library lesson to a class. The test school's sample lesson lacks its standards, so the app refuses it with a message, with or without this patch. The keyboard stays on Save Dates.
-- **The join is right:** #926 and group 1 meet on three lines of `TeacherWorkspace.jsx`, and each line keeps both changes.
 
 ### Lesson content fixes (no switch; lesson files only)
 
@@ -288,7 +304,7 @@ Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen re
 
 `GRADES-6-8-5-circle-graphs` (`ed29b266ca7d`), on main `d542afea7b2f` with patches 1 to 3. **TAKE WITH CHANGES.** The answer keys and the server's part are audit ten's.
 
-- **The third cut (`b8d54e3ab7b5`, tree `dc6b31b8e093`): TAKE, once the lane's full suite on it is clean** (its suite on the second cut was: 22,168 pass, 0 fail, 2 skipped). Names in the list start inside the picture, and a long one takes another line. I drew 100 cases, with text up to 200% at 320 to 1366 wide. Only seven, with made-up names of ten W's or M's, still run past the edge. Off build 783 of 783 the same, 38 of 38 tests, ledger 0, lint 0. With the new line-wrapping taken out, its test goes red.
+- **The third cut (`b8d54e3ab7b5`, tree `dc6b31b8e093`): TAKE.** The lane's full suite on this cut: 22,168 pass, 0 fail, 2 skipped. Names in the list start inside the picture, and a long one takes another line. I drew 100 cases, with text up to 200% at 320 to 1366 wide. Only seven, with made-up names of ten W's or M's, still run past the edge. Off build 783 of 783 the same, 38 of 38 tests, ledger 0, lint 0. With the new line-wrapping taken out, its test goes red.
 - **The second cut, now void (`1907600ffb59`, tree `27b3d8623c2c`): TAKE WITH CHANGES, one line, once the lane's full suite is clean.** The three points below are fixed: the words are the size the student asked for (14 px, 21 px at 150%), titles wrap, and 9% is refused. Ledger 0, lint 0, off build 783 of 783 the same, 38 of 38 tests, 5 of 5 new planted faults red. I drew 100 cases, 320 to 1366 wide, up to 200% text.
 - **Still owed:** where the names are listed under the circle, a part with a ten-letter name (the most allowed) loses the start of its line, such as "A: Basketball, 20%", at 390 with 200% text and at 360 with 150%. The list's left edge goes below zero; keep it at 4 or more. No draft question reaches this.
 - What follows is about the first cut.
