@@ -6,7 +6,19 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 None yet. No slice has been sent to this lane.
 
-## 23 December 2026, 04:25 UTC: ready, and what the first walk found
+## 23 December 2026, 04:15 UTC: the lanes lead's rulings, and how later slices are checked
+
+**Ruled by the lanes lead**
+- Slice 1 is cut again for the preview only, unless the owner accepts the new words for the video school. The owner is being asked.
+- The second student's supports are cleared, in the preview only. The one plan loses its inclusion line and minutes.
+- The four worst visitor rows go into the demo lane's next slices.
+- "Opens" with a due date goes to the teacher-data lane.
+
+**Added to every slice from now on:** walk at an evening clock and at a school-day clock.
+
+**The video school cannot be compared with `main`: it is not there.** `main` at `e9327740c` has no `demoSchool.js`, so its page ignores `demo=1` and opens the ordinary test school. The comparison must be with the preview branch the slice is cut on, without slice 1. On `19a69d6ac` the video school's starting records are 90, with hash `14457d3e3af32fbbf0d68f0587f10ed790b0e9b7e91fb00cda9873b676555d11` (`records.mjs`, fixed clock). The answers the demo adds after it opens are not in that hash and will be compared separately. The ordinary test school (no address options) is the same on `main` and on the preview: `403041bbcce95958e9ec9ace223076865526ca65b75efc9b8f1ae172d30e48b0`.
+
+## 23 December 2026, 04:14 UTC: ready, and what the first walk found
 
 **The rig is proved.** The shared rig (`claude/lane-safari-firefox-walk`) ended "chromium 159.0.8154.112: proved". The only requests its log holds are the proof's own, all refused. None came from the demo school during the walks.
 
