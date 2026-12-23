@@ -1,6 +1,6 @@
-From ff092e61f329285a18b8ffcf120cf46cc54cf564 Mon Sep 17 00:00:00 2001
+From 1efb1e8b0e20832b488122f4ced2c69f8976a8b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:10:31 +0000
+Date: Wed, 23 Dec 2026 15:21:31 +0000
 Subject: [PATCH] A button that waits can be read
 
 Polish walk rows 180 and 82, the buttons. Waits for the owner's yes.
@@ -88,10 +88,10 @@ index b6b59bb1a..cab2a1aea 100644
                fontWeight: 900,
                boxShadow: '0 -2px 12px rgba(255,255,255,.9)',
 diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
-index 01a550413..314dda566 100644
+index 7628f6e0b..f5b3b042e 100644
 --- a/tests/browser/liveChallengeChoiceKeyboard.mjs
 +++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
-@@ -77,6 +77,14 @@ const snapshot = async (page, pendingKey) => { await page.waitForTimeout(300); r
+@@ -83,6 +83,14 @@ const snapshot = async (page, pendingKey) => { await page.waitForTimeout(300); r
    };
  }, pendingKey); };
  
@@ -106,8 +106,8 @@ index 01a550413..314dda566 100644
  for (const viewport of VIEWPORTS) {
    const context = await browser.newContext({
      viewport: { width: viewport.width, height: viewport.height },
-@@ -104,6 +112,9 @@ for (const viewport of VIEWPORTS) {
-     check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && !state.pending, JSON.stringify(state));
+@@ -110,6 +118,9 @@ for (const viewport of VIEWPORTS) {
+     check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && state.pendingKeys.length === 0, JSON.stringify(state));
      check(vp, 'one tab stop, on the first option', state.tabIndexes.filter((value) => value === 0).length === 1 && state.tabIndexes[0] === 0, JSON.stringify(state.tabIndexes));
  
 +    const lockIn = page.getByRole('button', { name: 'Lock In Answer' });

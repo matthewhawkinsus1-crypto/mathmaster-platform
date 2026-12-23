@@ -212,6 +212,21 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## On the newest main, `dc8f618d28a3` (15:25 UTC, 23 December)
+
+- **24 of the 26 apply unchanged, same sha256. Two are re-cut**, because main (#936, Live Challenge on a shared device) changed lines beside theirs. git merged the code with no clash; the added and removed code and test lines are the same as before.
+
+| Patch | sha256 | Tree after, alone | Why |
+| --- | --- | --- | --- |
+| ROW-180-WAITING-BUTTONS | `c8644e357d89411885d84fa547077ce9240d5cc8c5bc49c6f18fa26acfc1a223` | `2d6e5740837d` | lines beside its change in `liveChallengeChoiceKeyboard.mjs` moved |
+| ROW-109-LIVE-NOT-CORRECT | `ab6d088c9d0a66ed696b7519059fb6b9ee1c960b8c1522d5b00e3cfe11a5a77a` | `e626265c4c57` | an import beside its own in `LiveChallengeStudent.jsx`, and that file's ledger record |
+
+- Both: ledger exit 0, `switchLedger.test.mjs` 14 of 14.
+- **All 26 stacked:** tree `a2e28c1c0acf`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
+- **`ALL-26-STACKED.patch` is cut again:** sha256 `a44690d43dc57ec3e97ba28d6a5ff6fade5d4aee17b94fe2c0cdfb59a6368434`, exactly that tree. **Unaudited join** until the audit reads it; its confirmation below is for the earlier file, `e388b4fbfbe0`.
+- **CI's browser jobs:** the run on `0d0883f236ff` in CI's fonts was stopped at 12 of 82, all 12 pass. By the lanes lead's rule for lists under a quarter done it starts again here.
+- **Running here, one after another:** the plain checks with `tests/tools`, the full platform suite, first-load bytes, all 82 browser jobs.
+
 ## NOT COUNTED: every browser result and picture drawn in Inter (14:15 UTC, 23 December)
 
 These containers drew text in Inter. CI draws it in DejaVu Sans, which is wider, so a layout that fits here could clip or wrap on CI. **Every browser result and every picture of mine below was drawn in Inter.** By the lanes lead's ruling a check that measures layout is then neither a pass nor a fail.
