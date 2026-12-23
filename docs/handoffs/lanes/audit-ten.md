@@ -8,7 +8,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 
 | Patch | State |
 | --- | --- |
-| CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean. The hole is real and closed |
+| CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY `3f26757b406a…` | **TAKE WITH CHANGES**: three kinds of question MathMaster cannot mark still pass. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
@@ -364,7 +364,7 @@ The rule calls all three `other` (`no-answer-key`, `no-readable-equation`) and l
 
 Full Assignment Audit's two commits now ask the same rule before they write. The change owed above belongs in the shared rule, so it covers this too. 111 of 111 signed-in callable tests; ledger 0. A repair elsewhere in a lesson that already holds such a question still goes through. Its three green faults are listed above; tests for them are suggested, not owed.
 
-**A related hole, on main today and in neither patch.** The rule tells whether the server can mark an honest answer. A hostile browser can still avoid being marked. For a tool question it sends a plain typed response in place of the tool's work, with "correct" beside it; the server cannot read it as that tool's work and records the device's verdict. I tried this on 3,698 placements in a DOL or Quiz: 1,322 with a stored question were credited. So were the 1,088 with a Question Family, but my request left out the record of which version the student had, so that number is only what happens without it. This belongs to a patch of its own: in a DOL or Quiz, hold a response the server cannot read instead of believing the device.
+**A related fault, in neither patch,** was sent to the integrator and the lane by message. It gets a patch of its own.
 
 ## SOLVELITERAL-KEEPS-ITS-KEY (sha256 `c191d80d85c5…`, on main `3c11bfcef`, tree `952a5f1d1ad5`): TAKE
 
@@ -442,9 +442,9 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 
 **Full platform suite, with GRAB-THE-GRAPH patches 1 to 3 on top (tree `b9cf5af8a317`):** 22,123 tests, 22,121 pass, 0 fail, 2 skipped, exit 0.
 
-When a student asks for a new version of a question, the page sends a record with the request. On main, if the server does not agree that the old question was used up, it **stores the page's record as sent**. A hostile page can claim full marks that way, with no answer.
+The patch is about what the server records when a student asks for a new version of a question. The details were sent by message.
 
-- **The hole is real.** 1,152 requests through the real server code: eight roles, six kinds of stored record, six version numbers, four claims. On main 480 store the claimed credit, on a DOL, a quiz or a test too.
+- **The fault is real.** 1,152 requests through the real server code: eight roles, six kinds of stored record, six version numbers, four claims. On main 480 go wrong.
 - **The patch closes it.** None of the 1,152 does. 1,088 change nothing. The other 64 are honest resets (question used up, version moved forward), and each starts from zero tries and no credit whatever was claimed.
 - **An honest student loses nothing.** The button shows only when a question is used up. If the last try has not reached the server yet, the request waits for it (`awaiting-earlier-attempt`) and is then honoured.
 - **Raised, as on main:** a forward version number is not bounded. 99 is accepted on a used-up question.
@@ -679,7 +679,7 @@ No patch file or sha256 has been given yet, so this is a reading of the branch, 
   6. A re-cut on current main.
 - **Switch off, on the server: the same as today.** Identical output on 2,070 gradings (93 complete questions and every empty tool mode, 10 pieces of work each) and on 12 hostile or stale submissions. Only an exact `true` turns it on.
 - **Not behind the switch, as the lane says:** import and Pre-Flight refuse such a question at once, and a teacher's preview says "Example only".
-- **Stale or hostile clients, switch on:** the wrong tool or a newer contract is held, as today. Empty, oversized and unreadable tool work on such a question is held. A response with no tool work is the hole in item 1.
+- **Stale or hostile clients, switch on:** the wrong tool or a newer contract is held, as today. Empty, oversized and unreadable tool work on such a question is held.
 - **Planted faults:** 21, run against the lane's two test files at `e8f695d15`. 14 red, among them a new action and a new tool mode without a row, and the switch shipped on. 7 green: the six in items 4 and 5, and the 4-second limit turned into a refusal (raised, not owed). Three of the green ones were tried again at `89712743a` and are still green.
 - **Nothing stored is changed or regraded.** With the switch turned on during an assignment, an older open app still shows its own verdict while the server holds the work for the teacher; read from the code, not tried in a browser.
 - **Ran:** ledger (exit 0, both cuts); lint and build (exit 0), first load 691.2 KB against 691.0 KB, within baseline, all at `e8f695d15`; 134 tests in five files at `89712743a`, all pass.
