@@ -76121,6 +76121,24 @@ index ac2ef28a0..273f0d70d 100644
      },
      "reads": 1,
      "writes": 4,
+diff --git a/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.test.mjs b/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.test.mjs
+index 3fae7b4b2..a90df5039 100644
+--- a/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.test.mjs
++++ b/tests/integration/callableBoundaries/answerFormKeyServerUnchanged.test.mjs
+@@ -21,8 +21,11 @@
+  * twice: with this folder and the corrected lesson on the code before the
+  * check (cbd6565cf^), and on this tree. The two must be the same, byte for
+  * byte. Against the record before, only the sha256 of the lesson documents
+- * may differ, never an answer, a read or a write. (answerFormKeyLesson.json
+- * has to equal the compiled lesson: tests/platform/answerFormKeyCheck.test.mjs.)
++ * may differ, never an answer, a read or a write. One exception: a
++ * correction to Question 14 (a2r1-p-14), which this test sends, also changes
++ * the planHash in the answers and the sha256 of the version event and the
++ * repair history. (answerFormKeyLesson.json has to equal the compiled lesson:
++ * tests/platform/answerFormKeyCheck.test.mjs.)
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
 diff --git a/tests/platform/asvabAuthorScripts.test.mjs b/tests/platform/asvabAuthorScripts.test.mjs
 new file mode 100644
 index 000000000..721d9cd81

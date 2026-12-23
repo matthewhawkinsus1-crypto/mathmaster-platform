@@ -33,7 +33,7 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-16-HINT-WORDS | five exam hints that did not fit every number drawn, and a test, both from audit eight | passed by audit eight; gated |
 | PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | gated: one full run on the last, which holds all four |
 | **PR-3 and PR-7, cut again** | a worked answer in one Algebra 2 Honors question used one set of numbers for every student; found by audit two | fixed, with a test over every lesson question that draws its numbers; gated: one full run on all eight files is clean |
-| **PR-1-FIX-RECORD; PR-4, PR-5, PR-7 cut again** | an emulator test keeps a recording made with one lesson these files correct | recording made again; with audit ten; emulator suites going |
+| **PR-1-FIX-RECORD; PR-4, PR-5, PR-7 cut again** | an emulator test keeps a recording made with one lesson these files correct | recording made again; passed by audit ten; emulator suites going |
 | PR-5-TEST-PREP | 2-EXAM and 3-TO-5-EXAM as one file, on PR-4 | gated: its own full run is clean |
 | PR-6-TOOLS | 6, 7, 8, 14 and 15 as one file, on PR-5 | passed by audits eight and ten; gated |
 | PR-7-HINTS, PR-8-NUMBERS-AND-BOXES | 9, 10, 11 and 16 as one file; 12 and 13 as another | passed by audit eight; gated |
