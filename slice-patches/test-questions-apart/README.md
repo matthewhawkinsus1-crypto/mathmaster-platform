@@ -36,24 +36,26 @@ Secure Test questions stay out of practice and live games: the next two parts.
 | | -2 | -3 |
 | --- | --- | --- |
 | Base | main `c9734b4b6bbe`, then SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, TEST-QUESTIONS-APART, WHOLE-SKILL-IS-READ (tree `249ca8861d76`) | -2 |
-| Tree after it | `293cf1aa7488` | `1ce70e9eecae` |
-| sha256 | `87cb15b3df38f19e95598b986de4d653d4f582a39e3f054ad97eddd824efb5bf` | `491858d883559645e7a4bc5a56dfb0859e6082b889586b1e0d99dfb176898518` |
+| Tree after it | `293cf1aa7488` | `e6d1d7682fc3` |
+| sha256 | `87cb15b3df38f19e95598b986de4d653d4f582a39e3f054ad97eddd824efb5bf` | `2cf32e16f16c8833968ade927b0a27b47d7e1531574eb98b3ca8f9101e8be11e` |
 | Switch ledger | box (d), a fix. No switch | the same |
+| Ledger files | Written for the whole set, in this order. If an earlier patch merges by itself, write them again | the same |
 | Deploy | **Database rules**, then **Functions** and **Hosting** | **Functions** and **Hosting** |
 
 **Nothing changes for a teacher or a student when these are released.** Two steps come after, and each needs the owner's own yes:
 
-1. Import new Test numbers, once -2 and -4 are released. The numbers never go in this repository.
+1. Import new Test numbers, once -2 and -4 are released, and while no Test is open. The numbers never go in this repository.
 2. Press the button that -3 adds in Administration, once -3 is released. It looks first and says a number. A second button does the work.
 
 **Checks**
 
 - The rules tests: 97 pass, 0 fail. The isolation tables have the new rows. Callable isolation for -2: 5 of 5.
-- 9 new tests on the emulator with the real functions, one with a student part way through a Test. The whole My Math Path suite with -2:
+- 12 new tests on the emulator with the real functions, one with a student part way through a Test. The whole My Math Path suite with -2:
   42 of 42.
-- Planted faults: 12 of 12 red for -2, 9 of 9 red for -3.
+- Planted faults: 12 of 12 red for -2, 14 of 14 red for -3.
 - The two buttons were pressed in a browser on a practice copy, at 1100 and 390 wide.
-- Ledger 0, lint 0, build 0. First load: at most 39 bytes more.
+- Ledger 0, lint 0, build 0. First load: at most 29 bytes more.
+- Audit four on -2: TAKE, once the full run is clean. -3 was cut again after their first reading.
 - Full run with -2, -3 and -4: going now.
 
 ## TEST-QUESTIONS-APART-4
@@ -62,9 +64,9 @@ The import refuses a known secure Test question that is not marked as one (`acti
 
 | | |
 | --- | --- |
-| Base | -3 (tree `1ce70e9eecae`) |
-| Tree after it | `35afdb052616` |
-| sha256 | `b94dc8084763cac3195f52a92e7619e2e3742e8d94e40938bc334d2f717b947d` |
+| Base | -3 (tree `e6d1d7682fc3`) |
+| Tree after it | `a65577dccb19` |
+| sha256 | `bc8a3c41769222f0c72b6aef2000cce0c328b66fb332c446da2a3a092ff0fd5c` |
 | Switch ledger | box (d), a fix. No switch |
 | Deploy | **Functions** and **Hosting** |
 
