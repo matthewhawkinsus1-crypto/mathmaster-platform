@@ -44,6 +44,25 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `5083a3cd6` (#901, 23 December)
+
+Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed.
+
+| Patch | Tree on `5083a3cd6` |
+|---|---|
+| ASVAB-1, 2, 3, 5, 6, in that order | `29e63d95d385`, `d098fd932b6b`, `cc8601b910fd`, `f7b306c30f08`, `0f41a0a5c85a` |
+| ASVAB-FIVE-ON-MAIN | `d3904068515f` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `3142900178be` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `d2d38b38e3dd`, `74cb9908be98`, `e9f391b597e5` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `75a53978f262`; `60f1c63c147d` |
+| All of them together | `842deb3d5010` |
+
+**Use the new cut of SECURE-TEST-FACTOR-BOX-KEY,** `98497a891cb6…`, with WHOLE-BANK-CHECKER. The older cut (`8a5b8b377173…`) turns its own test red on any `main` since #941: the test held one total of 3,258 choice boxes, and there are 3,260 now. The checker applies on the new cut unchanged.
+
+**That was the one red in the platform suite on `716113f5d`** (tree `969a429cb4bf`), which was built with the older cut. It comes with the older cut alone and none of this lane's patches: 3 of 3 pass just before #941, 1 of 3 red just after it. No question was wrong. With the new cut the same test passes on `5083a3cd6`.
+
+**Ran on `5083a3cd6`, all together:** the ledger (exit 0, clean), and the choice box test, the ledger's test and the checker's two tests: 57 pass, 0 fail, 0 skipped. **Waiting to run there:** the platform suite, tests/tools, the plain checks, lint, build, first load, the emulator suites and every CI browser job.
+
 ### On `main` `7ce89961f` (19:13, 23 December)
 
 Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed (#951, step credit), or one of its ledger records.

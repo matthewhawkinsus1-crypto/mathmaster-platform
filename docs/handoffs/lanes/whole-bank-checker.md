@@ -12,7 +12,11 @@
 
 ## Where it stands
 
-**`main` is now `7ce89961f` (23 December, 19:13).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None shares a file with what changed. The switch ledger is clean. The long run is still going on the `main` before it, `716113f5d`; on `6cfea1a58` all 62 commands that ran exit 0. [The trees and what ran](../../../slice-patches/README.md).
+**`main` is now `5083a3cd6` (#901, 23 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting.
+
+**One red in the long run on `716113f5d`, and it was an old copy.** The stack was built with an older cut of another lane's SECURE-TEST-FACTOR-BOX-KEY, whose test held a total that #941 made out of date. That lane had already cut it again (`98497a891cb6…`, audit two: TAKE). WHOLE-BANK-CHECKER applies on the new cut unchanged. All the suites, and all of CI's browser jobs, run once on `5083a3cd6` with it when the run on `716113f5d` ends. No browser job had started, so all of them were moved. [The trees and what ran](../../../slice-patches/README.md).
+
+**`main` before that was `7ce89961f` (23 December, 19:13).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None shares a file with what changed. The switch ledger is clean. The long run is still going on the `main` before it, `716113f5d`; on `6cfea1a58` all 62 commands that ran exit 0. [The trees and what ran](../../../slice-patches/README.md).
 
 **The base before that was `main` `6cfea1a58` (23 December, 17:09).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches a lesson file, the Path bank's course questions, the release identity or `fakeServer.js`. The ASVAB patches change the ASVAB bank, which did not move. The trees are in [the patch table](../../../slice-patches/README.md).
 
