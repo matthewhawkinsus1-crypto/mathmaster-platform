@@ -2,7 +2,7 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-23: main is now `7ce89961f5ce`: nothing recut, the browser list stays on `716113f5d045`
+## 2026-12-23: main is now `7ce89961f5ce`: nothing recut, and the browser list moves here
 
 **The patch files and their sha256 are unchanged,** and no patch touches a file main changed or its ledger record. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `8dc0fc27bab526c6add283630a133e66746e95ff`, ledger exit 0 above the P18 commit. The five platform test files main changed or added pass on it, 83 of 83. Not run on this main: the full platform suite, `tests/tools`, the browser jobs.
 
@@ -23,7 +23,9 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | `sign-in/google-sign-in-blocked` | `46aac8ffe4b118f085446e3a1cfcb48873b5ea2d` |
 | `tied-medal` | `febd93bbe4e5b95a78570e3e5d76161be39fe718` |
 
-**Owed on the newest main when the list ends (the lead, 19:20):** the browser jobs that load a differing built file or mark a step through a server, and the platform suite once on the whole stack. Main's side, by the lead's reading: CI green on `6cfea1a5890e`, run 51390600156, 101 success, 0 failed, 3 skipped.
+**The browser list moves to `7ce89961f5ce`** (stack tree `8dc0fc27bab5`, rig `5b720c821`), all 80 jobs, as soon as the two running on `716113f5d045` end. The lead's leave of 19:28: a job not yet started that opens the step solver, multi-relation algebra or linear intercepts, or marks a step through a server, runs once, here. A search of every job's drivers, helpers and pages, ignoring case, for step algebra, radical, multi-relation, linear intercept, `equationWorkspacePlanner` and the marking servers finds none of them in only two jobs, `pass3-systems-rush-screens` and `teams-family-emails`; those two had not started and run here with the rest. The search is wide (some jobs only share a helper that names a tool). Six jobs had finished on `716113f5d045`, exit 0 each: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` and `/2`; the search finds step algebra in all six, so they run again. **The list stays on this main from here.**
+
+**Owed when it ends:** the platform suite once on the whole stack, on the newest main. Main's side, by the lead's reading: CI green on `6cfea1a5890e`, run 51390600156, 101 success, 0 failed, 3 skipped.
 
 ## 2026-12-23: main is now `716113f5d045`: nothing recut
 
