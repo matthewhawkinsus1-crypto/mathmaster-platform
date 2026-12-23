@@ -1,8 +1,8 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 1c41ee0d298c9b2b562fb7111a472af8064c66c8..44687e327c296793b8373572b89ffb7ce70b6000 100644
+index af4584d600bd73c24eba57fce3572958906fc1bc..899f7cc50b08e85038d8c0a59ea92a4ddcfe655d 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
@@ -10,7 +10,7 @@ index 1c41ee0d298c9b2b562fb7111a472af8064c66c8..44687e327c296793b8373572b89ffb7c
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -189,6 +190,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -190,6 +191,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
  | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
@@ -1425,18 +1425,18 @@ index 0000000000000000000000000000000000000000..4d1b0e33ca85df1c1b3dfb5d97b1a953
 +  assert.equal(canGrab(undefined), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 4db8c7025fa83d8f084d132449fdd2f2b9cb35b6..f3d0d6c440e62ceb6eeb229d002c1f432122dc22 100644
+index 06c878d4c556f065ac048ed2e9e9b82441276d6e..27f17c629ea63e036eb7418dc0b26eec0efbc8fb 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
- import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+@@ -8,6 +8,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 +import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
  
  /*
   * A BUILD MUST BE ABLE TO NAME ITSELF.
-@@ -56,6 +57,8 @@ export default defineConfig(() => {
+@@ -59,6 +60,8 @@ export default defineConfig(() => {
        // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

@@ -1,0 +1,223 @@
+diff --git a/docs/plans/switch-ledger/notes/lab-graph-equal-units.md b/docs/plans/switch-ledger/notes/lab-graph-equal-units.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..63f7fe2834da53db1657c19c687e0d1e1625bf19
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lab-graph-equal-units.md
+@@ -0,0 +1,9 @@
++# The Transformations Lab's graph with equal units, box a
++
++A visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on the lab's usual window a unit up was drawn at 54% of a unit across, so y = |x| was not at 45 degrees, in the tool where a student reads steepness off the graph.
++
++**What changes:** the graph is narrower, with a unit the same length both ways, in all six modes. On a 1366 by 768 Chromebook it is as tall as it was. On a shorter window it is a little smaller, so the whole of it fits between the bars. On a large screen and on a phone it is taller.
++
++**What does not:** a window whose axes measure different things (0 to 100 against 10 across) is drawn as before. The window, the grid snap, the answer sent and the grading are the same, and `CoordinatePlane.jsx` is not touched.
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+index 576f97c746f9b4069bcec422756c821fa3c6c6de..04ad90ce72b578c3a6bedc61d9de64a5a7829ada 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+@@ -1,5 +1,10 @@
+ [
+ {"key":"3f77a2ecf5542eab","at":"+448","box":"b","what":"The closing brace of the fold above. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"61bcefa491a5038d","at":"+404","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
++{"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
++{"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
++{"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7ea4de1da9387296","at":"+28,2","box":"b","what":"The two imports for the panel and the rule for when it is offered. Both are used only inside the fold, and neither file runs anything when it loads, so both drop out of the build. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+-{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/labPlaneShape.js.json b/docs/plans/switch-ledger/src/tools/transformations/labPlaneShape.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c19440c755c59f5ddde94c911ed18149bbab69fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/transformations/labPlaneShape.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"36b3b9256ea893e4","at":"+1,46 (added)","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
++]
+diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
+index cf39a1ab554289caac09dafa66a0aa53451a5768..969777265aef371897863c5835682d4288604aac 100644
+--- a/src/tools/transformations/TransformationsLab.jsx
++++ b/src/tools/transformations/TransformationsLab.jsx
+@@ -12,6 +12,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { useMethodWithheld } from '../shared/ToolRuntimeContext';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import transformationsGrader from '../../../functions/shared/serverGrading/tools/transformationsLab.mjs';
++import { equalUnitBox, planeFrameStyle } from './labPlaneShape.js';
+ import { plotTransformFallbackMessage, plotTransformMissMessage } from './plotTransformFeedback.js';
+ import {
+   TRANSFORMATION_FAMILY_LABELS,
+@@ -231,7 +232,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+   // `enlargeable={false}`: this lab wraps its WHOLE split in Work View, so a
+   // second enlarge button on the plane inside it would open a shell within a
+   // shell and leave the parameter fields behind the inner backdrop.
+-  const graph = (functions, points = []) => <CoordinatePlane {...graphBounds} functions={functions} points={points} enlargeable={false} />;
++  const planeBox = equalUnitBox(graphBounds);
++  const planeFrame = planeBox ? planeFrameStyle(planeBox) : undefined;
++  const graph = (functions, points = []) => <div style={planeFrame}><CoordinatePlane {...graphBounds} {...planeBox} functions={functions} points={points} enlargeable={false} /></div>;
+   const feedbackParts = Array.isArray(feedback?.metadata?.parts) ? feedback.metadata.parts : [];
+   const feedbackPartCorrect = (id) => feedbackParts.some((part) => part.id === id && part.isCorrect);
+   const feedbackPartsCorrect = feedbackParts.filter((part) => part.isCorrect).length;
+@@ -376,8 +379,10 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+ 
+         {mode === 'plotTransform' ? <>
+           <p style={{ marginTop: 0 }}>Map <strong>S1 → P1, S2 → P2</strong>, and so on. Plot the transformed defining points in source order; the source graph stays visible while you work, its points squares and yours dots.</p>
++          <div style={planeFrame}>
+           <CoordinatePlane
+             {...graphBounds}
++            {...planeBox}
+             snapStep={questionData.snapStep || 1}
+             viewResetKey={questionData?.id ?? questionData?.prompt ?? null}
+             onPlot={(point) => {
+@@ -411,6 +416,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+             ariaLabel="Source graph and transformed-point plotting grid"
+             enlargeable={false}
+           />
++          </div>
+           {/* "Undo point" used to live here. It is gone because Universal Undo
+               now covers this lab: the platform control beside Submit takes back
+               a placed point, and in every other mode of this tool it takes back
+diff --git a/src/tools/transformations/labPlaneShape.js b/src/tools/transformations/labPlaneShape.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..acc198e0138cdd4e33027721b2c934120046f623
+--- /dev/null
++++ b/src/tools/transformations/labPlaneShape.js
+@@ -0,0 +1,46 @@
++/*
++ * THE LAB'S GRAPH, WITH ONE UNIT THE SAME LENGTH BOTH WAYS.
++ *
++ * The plane draws every window in a 560 by 380 box, so on the lab's usual
++ * window a unit up was 65% of a unit across: y = |x| was not at 45 degrees, in
++ * the one tool that asks a student to read steepness off the graph.
++ *
++ * The shared plane's own `equalUnits` keeps the width and grows the height, to
++ * 586 for the usual window: taller than the room between a Chromebook's pinned
++ * bars. This goes the other way. It is the largest drawing with equal units
++ * INSIDE today's box, so the graph is never taller than its box was, and its
++ * numbers keep their size.
++ */
++const BOX = { width: 560, height: 380, pad: 42 }; // CoordinatePlane.jsx's own
++
++// Outside this range the axes measure different things (0 to 1,000 against 0
++// to 5), and equal units would be a sliver. planeEqualUnits.js stops there too.
++const FLATTEST = 1 / 3;
++const TALLEST = 1.5;
++
++/** The plane's width and height in viewBox units, or null to leave it as it is. */
++export const equalUnitBox = ({ xMin, xMax, yMin, yMax } = {}, box = BOX) => {
++  const across = Number(xMax) - Number(xMin);
++  const up = Number(yMax) - Number(yMin);
++  if (!(across > 0) || !(up > 0) || up / across < FLATTEST || up / across > TALLEST) return null;
++  const unit = Math.min((box.width - box.pad * 2) / across, (box.height - box.pad * 2) / up);
++  return { width: Math.round(unit * across + box.pad * 2), height: Math.round(unit * up + box.pad * 2) };
++};
++
++/*
++ * HOW TALL IT MAY BE. The room is the window less the pinned task and the work
++ * bar as they are measured (App.css, stickyHeightRef); where nothing publishes
++ * them the pieces add up to the 240px every plane leaves. `beside` is what the
++ * boxes next to the graph need, so a student sees a number and the whole graph
++ * together: on a 1366 by 768 Chromebook the graph is as tall as it was. On a
++ * shorter window the graph alone is whole instead. 240px is as tall as a phone
++ * held sideways draws a plane.
++ */
++const ROOM = '(100dvh - var(--mm-sticky-task-top, 84px) - var(--mm-sticky-task-height, 84px) - var(--mm-action-bar-height, 72px))';
++
++/** The box the plane sits in: as wide as that height allows, and in the middle. */
++export const planeFrameStyle = ({ width, height }, beside = 140) => ({
++  width: '100%',
++  maxWidth: `calc(${(width / height).toFixed(4)} * max(240px, min(340px, ${ROOM} - 12px), ${ROOM} - ${beside}px))`,
++  margin: '0 auto',
++});
+diff --git a/tests/tools/transformationsLabEqualUnits.test.mjs b/tests/tools/transformationsLabEqualUnits.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..244962d7664721a2cb4f96172a5753e5084641b3
+--- /dev/null
++++ b/tests/tools/transformationsLabEqualUnits.test.mjs
+@@ -0,0 +1,83 @@
++/*
++ * ONE UNIT IS THE SAME LENGTH BOTH WAYS IN THE TRANSFORMATIONS LAB.
++ *
++ * The lab's graph drew a unit up at 54% of a unit across on its usual window,
++ * so y = |x| was not at 45 degrees. These tests draw the lab itself, in every
++ * mode, and measure the drawing.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { resolveTransformationsQuestion } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
++import { equalUnitBox, planeFrameStyle } from '../../src/tools/transformations/labPlaneShape.js';
++
++const EIGHT = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
++const QUESTIONS = {
++  match: { mode: 'match', family: 'absolute', target: { a: 1, h: 2, k: -1 } },
++  'match, an authored window': { mode: 'match', family: 'absolute', target: { a: 1, h: 2, k: -1 }, graphBounds: EIGHT },
++  'match, a wide window': { mode: 'match', family: 'linear', target: { a: 1, h: 2, k: -1 }, graphBounds: { xMin: -10, xMax: 10, yMin: -4, yMax: 6 } },
++  identify: { mode: 'identify', family: 'quadratic', function: { a: 1, h: 2, k: -1 } },
++  pointMap: { mode: 'pointMap', family: 'quadratic', function: { a: 2, h: 1, k: -3 }, parentPoint: [2, 4] },
++  plotTransform: { mode: 'plotTransform', family: 'absolute', function: { a: 1, h: 2, k: 1 }, sourcePoints: [[-2, 2], [0, 0], [2, 2]] },
++  describe: { mode: 'describe', family: 'quadratic', function: { a: -1, h: 2, k: 1 } },
++  anchor: { mode: 'anchor', family: 'absolute', function: { a: 1, h: -2, k: 3 } },
++};
++
++const drawLabs = async (questions) => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const Lab = (await server.ssrLoadModule('/src/tools/transformations/TransformationsLab.jsx')).default;
++    return Object.fromEntries(Object.entries(questions).map(([name, questionData]) => {
++      const html = renderToStaticMarkup(React.createElement(Lab, { questionData }));
++      const at = html.indexOf('data-mm-plane-part="paper"');
++      const paper = html.slice(html.lastIndexOf('<rect', at), at);
++      const size = (key) => Number(paper.match(new RegExp(` ${key}="([\\d.]+)"`))[1]);
++      const [width, height] = html.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*data-mm-plane=""/).slice(1).map(Number);
++      const { xMin, xMax, yMin, yMax } = resolveTransformationsQuestion(questionData).graphBounds;
++      return [name, { width, height, html, across: size('width') / (xMax - xMin), up: size('height') / (yMax - yMin) }];
++    }));
++  } finally {
++    await server.close();
++  }
++};
++
++test('in every mode a unit up is as long as a unit across, in a drawing no bigger than the plane\'s own box', async () => {
++  for (const [name, { width, height, html, across, up }] of Object.entries(await drawLabs(QUESTIONS))) {
++    assert.ok(Math.abs(up / across - 1) < 0.01, `${name}: up ${up.toFixed(2)}, across ${across.toFixed(2)}`);
++    assert.ok(width <= 560 && height <= 380 && (width === 560 || height === 380), `${name}: ${width} by ${height} fills the 560 by 380 box one way`);
++    const { maxWidth } = planeFrameStyle({ width, height });
++    assert.ok(html.includes(`max-width:${maxWidth}`), `${name}: its height is limited`);
++  }
++});
++
++test('a window whose axes measure different things is drawn as it was', async () => {
++  const tall = { mode: 'match', family: 'exponential', target: { a: 1, h: 0, k: 2, base: 2 }, graphBounds: { xMin: -5, xMax: 5, yMin: -10, yMax: 100 } };
++  const flat = { ...tall, family: 'root', graphBounds: { xMin: 0, xMax: 100, yMin: -2, yMax: 10 } };
++  for (const [name, { width, height, html }] of Object.entries(await drawLabs({ tall, flat }))) {
++    assert.deepEqual([width, height], [560, 380], name);
++    assert.doesNotMatch(html, /max-width:calc/, name);
++  }
++  for (const window of [undefined, {}, { xMin: 1, xMax: 1, yMin: 0, yMax: 1 }, { xMin: 'a', xMax: 2, yMin: 0, yMax: 1 }]) assert.equal(equalUnitBox(window), null);
++});
++
++// The frame's own calc, read as the browser reads it where nothing has measured the bars.
++const tallest = (windowHeight, box) => {
++  const sum = planeFrameStyle(box).maxWidth
++    .replace(/var\(--[\w-]+, (\d+)px\)/g, '$1').replace(/100dvh/g, windowHeight).replace(/(\d)px/g, '$1')
++    .replace('calc', '').replace(/\b(min|max)\b/g, 'Math.$1');
++  return Math.round(new Function(`return ${sum};`)() / (box.width / box.height));
++};
++
++test('the graph fits between the bars, with room for the boxes where there is any', () => {
++  const box = equalUnitBox({ xMin: -7, xMax: 7, yMin: -7, yMax: 9 });
++  assert.deepEqual(box, { width: 343, height: 380 });
++  assert.equal(planeFrameStyle(box).maxWidth.match(/var\(--/g).length, 6, 'the three bars, in both places');
++  // Nothing measured: the 240px every plane leaves.
++  assert.equal(tallest(768, box), 768 - 240 - 140);
++  assert.equal(tallest(633, box), 340);
++  assert.equal(tallest(390, box), 240, 'a phone held sideways');
++  assert.equal(tallest(1080, box), 700, 'a large screen');
++});
