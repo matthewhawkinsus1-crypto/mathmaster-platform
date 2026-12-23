@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-23, 20:25 UTC: pull request #962 is not my exit ticket fix, and the two agree
+
+The lead, 19:46, 19:50, 20:05 and 20:07 UTC, in short: #962 (head `d4cfb8e93233`, "exit ticket timing never set") changes the same files; is it my patch, and do mine and the UPGRADE add anything on top? Cut TIMING-ENDS, BACK-UNTIMED, their join, REVIEW-ASKS-FIRST and REVIEW-TITLE-ONCE again on `5083a3cd6aac` from main's records, no code line changed; one list of every patch; hashes to audits two and three, Gate Rider, The Balance and the lead. If #962 lands first, the record is joined once more on main after it. Gate Rider and audit three (19:46 and 20:00 UTC) found the same: only the record clashes; audit three's own join gives tree `4f0153980d1c`, the same as mine.
+
+**All five cuts were already made and sent (the section below).** #962 read only, tried in scratch, nothing of it is in any patch of mine.
+
+| Stored timing | What happens | #962 | TIMING-ENDS, BACK-UNTIMED, UPGRADE |
+| --- | --- | --- | --- |
+| never set | Review opens | shows it on when the lesson has an exit ticket, with the day the timer uses; main shows it off | nothing |
+| never set | Review is saved | leaves it unset if the box is left ticked, or if there is no exit ticket; main writes "off" | nothing |
+| never set | the last exit ticket is taken out, or one comes back | nothing | nothing, and rightly: the timer goes off and on by itself |
+| on | the last exit ticket is taken out in the question editor | nothing: another question is locked and timed | TIMING-ENDS turns it off and says so |
+| on | the same, by a content upgrade on the server | nothing | UPGRADE turns it off and says so |
+| off | an exit ticket is put back in the question editor | nothing | BACK-UNTIMED says that it is still off |
+
+- **Different faults, one meaning.** #962 mends Review for a lesson whose timing was never set. Mine act only on a stored "on" (TIMING-ENDS, UPGRADE) or a stored "off" (BACK-UNTIMED). Nothing contradicts. After TIMING-ENDS writes "off", #962's Review shows it off, which is what my words tell the teacher.
+- #962 also keeps a student's scratchpad pages; mine does not touch that.
+- **Tried in scratch:** `5083a3cd6aac` with #962 merged clashes in two ledger records (`TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`), in no code. Over it, TIMING-ENDS, BACK-UNTIMED, their join and the UPGRADE apply with no code clash; `ledger:switches` 0 once the records are joined; 253 of 253 tests on the exit ticket, its timer and its close, #962's own four among them. Not driven on screen.
+- If #962 lands first, the three exit ticket patches' ledger record is joined once more on main after it, and the hashes change again.
+
 ## 2026-12-23, 20:14 UTC: main is `5083a3cd6aac`; five re-cut for their records; the emulator suites are in
 
 The lead, 19:43 UTC, in short: main moved at 19:27 UTC (#901, a teacher sees their own classes; many teacher files). Stop nothing. Say whether each patch applies and whether it shares a file; a clash is cut again from main's file and goes to its audit again; a patch that reaches into what #901 changed in the class lists needs the integrator's word. The pass now running is the last full pass of the browser list; for later moves, only the jobs the move truly reaches, by reading the driver, and the top tree's platform and emulator suites once. CI's run on the pull request is the final word.
