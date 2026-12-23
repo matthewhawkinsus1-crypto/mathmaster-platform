@@ -41,12 +41,12 @@ index 0000000000000000000000000000000000000000..81223ca9249949369f3b425c7ed4ed79
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..021c40c6061a22c55ed0848a3406746c537e1911
+index 0000000000000000000000000000000000000000..0c7cfa5c1f4f158c42b76c9dfd1bbe0a05b196c6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"42e47498fffb45d9","at":"+1,111 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"0fcd6d884d346888","at":"+1,112 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs.json
 new file mode 100644
@@ -224,10 +224,10 @@ index 9b6044a59794f06dfdef334efbc994aec8ae3b00..aebd51ffe15e844045e918ce0e535966
  export default sameFactoredPolynomialExpression;
 diff --git a/functions/shared/functionNotation.mjs b/functions/shared/functionNotation.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d52e2b126030587733551eebda40836d960fd40d
+index 0000000000000000000000000000000000000000..99cc1253769730a9589b56853de2788950e9d856
 --- /dev/null
 +++ b/functions/shared/functionNotation.mjs
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,112 @@
 +// f(-x) is a function's value, not f times -x, so it is not -f(x).
 +//
 +// The readers of algebra take a letter before a bracket as a product, and most
@@ -317,7 +317,7 @@ index 0000000000000000000000000000000000000000..d52e2b126030587733551eebda40836d
 +  const used = [typedLetters, keyLetters].flat().map((entry) => entry.letter).join('');
 +  const free = SPARE_LETTERS.filter((letter) => !used.includes(letter));
 +  const values = [];
-+  const named = (ofNumber) => texts.map((text, side) => {
++  const [a, b] = texts.map((text, side) => {
 +    let out = '';
 +    let at = 0;
 +    for (const entry of [typedLetters, keyLetters][side]) {
@@ -329,15 +329,16 @@ index 0000000000000000000000000000000000000000..d52e2b126030587733551eebda40836d
 +      }
 +      out += text.slice(at, entry.index);
 +      // A name of its own, still written as a function: the readers take f(x)\log(x)
-+      // in either order, but not k\log(x), and have one for f^{-1}(x)=(x-3)/2.
-+      out += `${value.name}${value.inverse ? '^{-1}' : ''}(${/[a-z]/i.test(value.argument) ? 'x' : ofNumber})`;
++      // in either order, but not k\log(x), and have one for f^{-1}(x)=(x-3)/2. Of a
++      // number it stays of a number, so f(2)=(x-3)/2 is still a line. They may take
++      // k(2) as 2k, which would make f(2)^2 and 2f(2) one, so it is a number an
++      // answer will hardly have; and one box reads e^x-f(1/2) for its fraction alone.
++      out += `${value.name}${value.inverse ? '^{-1}' : ''}(${/[a-z]/i.test(value.argument.replace(/\\[a-zA-Z]+/g, '')) ? 'x' : '\\frac{1}{97}'})`;
 +      at = entry.end;
 +    }
 +    return out + text.slice(at);
 +  });
-+  // f(2) written k(x) may stand beside \log(x) in either order; written k(2) it
-+  // leaves f(2)=(x-3)/2 a line. Neither can make two values one.
-+  return ['x', '2'].some((ofNumber) => same(...named(ofNumber)));
++  return same(a, b);
 +};
 diff --git a/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs b/functions/shared/nonnegativeRadicalExpressionEquivalence.mjs
 index ab0cfa74dd6c977f39029ed1be7b322ce2f1e41d..69146f5c02d549cb67dc77dda5b77e1873351c4c 100644
@@ -443,10 +444,10 @@ index c9bf24f5cdd1cf4271624de8eb953b1433803fb2..def3c0ad37aca1d2d22fd64dfda36b2f
    // A decimal is refused for being one (0.5(√3 − 1), whose ½(√3 − 1) is
 diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..30d8afce51b09a4da3af548ae9013576f249e47e
+index 0000000000000000000000000000000000000000..b227038b112c3208a250e3639560b500a0878af2
 --- /dev/null
 +++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,100 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -483,7 +484,7 @@ index 0000000000000000000000000000000000000000..30d8afce51b09a4da3af548ae9013576
 +    ['f(-x)', '-f(x)'], ['-f(x)', 'f(-x)'], ['f(-x)', '-f\\left(x\\right)'], ['f(4x)', '4f(x)'], ['2f(x)', 'f(2x)'],
 +    ['g(-x)', '-g(x)'], ['h(2x)', '2h(x)'], ['h(-t)', '-h(t)'], ['h(x+2)', 'h(x)+2h'], ['g(t+2)', 'g(t)+2g'], ['h(g(2))', 'hg(2)'], ['h^{-1}(2)', '\\frac{2}{h}'], ['F(-x)', '-F(x)'], ['G(3x)', '3G(x)'],
 +    ['f(x+3)', 'f(x)+3'], ['f(x)+3', 'f(x+3)'], ['f(x+3)', 'f(x)+3f'], ['2f(x-1)+3', 'f(2x-2)+3'],
-+    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f(-x)\\log(x)', '-\\log(x)f(x)'], ['f(2x)\\cos(x)', '2\\cos(x)f(x)'], ['f(x)g(2)', 'f(2)g(x)'], ['f(2^x)', 'f(2^{-x})'], ['f(\\sqrt{x})', 'f(\\sqrt{2x})'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
++    ['f(2)', '2f'], ['f(2)=5', '2f=5'], ['f(-x)\\log(x)', '-\\log(x)f(x)'], ['f(2)^2', '2f(2)'], ['f(\\frac{1}{2})^2', '\\frac{1}{2}f(\\frac{1}{2})'], ['2f(2)', 'f(2)^2'], ['f(2)^3', '4f(2)'], ['g(2)^2+1', '2g(2)+1'], ['f(2)^2=16', '2f(2)=16'], ['f(2x)\\cos(x)', '2\\cos(x)f(x)'], ['f(x)g(2)', 'f(2)g(x)'], ['f(2^x)', 'f(2^{-x})'], ['f(\\sqrt{x})', 'f(\\sqrt{2x})'], ['f^{-1}(2)f(3)', 'f(2)f^{-1}(3)'], ['f(\\sqrt{2})g(\\sqrt{3})', 'f(\\sqrt{3})g(\\sqrt{2})'], ['h(\\frac{1}{2})', '\\frac{1}{2}h'], ['f(\\sqrt{2})g(3)', 'g(\\sqrt{2})f(3)'], ['f(\\sqrt{2})f(3)', 'f(2)f(3\\sqrt{2}/2)'], ['h(2)', '2h'], ['P(-t)', '-P(t)'], ['-C(x)', 'C(-x)'], ['R(3x)', '3R(x)'], ['F(2)', '2F'], ['f(x)', 'xf'], ['f(a+b)', 'fa+fb'], ['f(g(x))', 'g(f(x))'], ['f(x)^2', 'f(x^2)'],
 +    ['f^{-1}(x)', '\\frac{x}{f}'], ['g(x)=f(-x)', 'g(x)=-f(x)'], ['g(x)=2f(x)', 'g(x)=f(2x)'], ['y=f(x)', 'y=xf'],
 +    ['\\sqrt{f(4x)}', '2\\sqrt{f(x)}'], ['(x+2)f(-x)', '-(x+2)f(x)'], ['\\frac{f(-x)}{2}+1', '\\frac{-f(x)}{2}+1'], ['\\frac{f(x)}{g(-x)}', '-\\frac{f(x)}{g(x)}'],
 +  ]) assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
@@ -500,7 +501,7 @@ index 0000000000000000000000000000000000000000..30d8afce51b09a4da3af548ae9013576
 +  }
 +  // An argument no polynomial reader knows, in the box that is not told a way to grade.
 +  for (const [key, typed] of [
-+    ['(x+1)F(2^{x+1})', 'F(2^{x+1})(x+1)'], ['f(x)\\log(x)', '\\log(x)f(x)'], ['f(x)\\cdot\\ln(x)', '\\ln(x)\\cdot f(x)'], ['f(\\frac{1}{2})\\sin(x)', '\\sin(x)f(\\frac{1}{2})'], ['f(\\pi)+\\tan(x)f(x)', 'f(π)+f(x)\\tan(x)'], ['f(x)\\cos(x)+1', '1+\\cos(x)f(x)'],
++    ['(x+1)F(2^{x+1})', 'F(2^{x+1})(x+1)'], ['f(x)\\log(x)', '\\log(x)f(x)'], ['f(x)\\cdot\\ln(x)', '\\ln(x)\\cdot f(x)'], ['f(\\frac{1}{2})\\sin(x)', '\\sin(x)f(\\frac{1}{2})'], ['f(\\pi)+\\tan(x)f(x)', 'f(π)+f(x)\\tan(x)'], ['e^{x}-f(\\frac{1}{2})', 'e^x-f(1/2)'], ['f(x)\\cos(x)+1', '1+\\cos(x)f(x)'],
 +    ['f(\\sin(x))\\cos(x)', '\\cos(x)f(\\sin(x))'], ['\\log(f(x))g(x)', 'g(x)\\log(f(x))'], ['f(x)', 'f\\,(x)'],
 +    ['f(2^x)', 'f\\left(2^{x}\\right)'], ['f(\\sqrt{x})', 'f(√x)'], ['f(\\sin x)', 'f\\left(\\sin\\left(x\\right)\\right)'], ['f(sin x)', 'f(\\sin(x))'], ['f(1/(x+1))', 'f\\left(\\frac{1}{x+1}\\right)'], ['f(e^x)', 'f(e^{x})'], ['f(\\pi)', 'f(π)'],
 +    ['f(g(2^x))', 'f\\left(g\\left(2^{x}\\right)\\right)'], ['log(x)', '\\log\\left(x\\right)'],
@@ -537,6 +538,8 @@ index 0000000000000000000000000000000000000000..30d8afce51b09a4da3af548ae9013576
 +    ['g^{-1}(t)=-2t+5', 'g^{-1}(t)=5-2t'],
 +    ['f^{-1}(2)=5', 'f⁻¹(2)=5'],
 +    ['f(2)=(x-3)/2', 'f(2)=x/2-3/2'],
++    ['f(\\frac{1}{2})=(x-3)/2', 'f(\\frac{1}{2})=x/2-3/2'],
++    ['f(-\\frac{3}{4})=(x-3)/2', 'x/2-3/2=f(-\\frac{3}{4})'],
 +    ['f(n)=f(n-1)+3', 'f(n)=3+f(n-1)'],
 +    ['f(x)=\\begin{cases}x&x<0\\\\2x&x\\ge0\\end{cases}', 'f(x)=\\begin{cases}x & x<0\\\\ 2x & x\\ge 0\\end{cases}'],
 +    ['f^{-1}(2)=5, f^{-1}(3)=7', 'f⁻¹(2)=5, f⁻¹(3)=7'],
