@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/even-choice-shuffle.md b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-index 62cc9cfd0748e24198171fccf2937b722e7b09a1..4844446867175869e07c12760deb82f2f22c3dd4 100644
+index 62cc9cfd0748e24198171fccf2937b722e7b09a1..b9b9196ec6f301e4a331b76a9d9653d4d9863e34 100644
 --- a/docs/plans/switch-ledger/notes/even-choice-shuffle.md
 +++ b/docs/plans/switch-ledger/notes/even-choice-shuffle.md
-@@ -34,3 +34,9 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+@@ -34,3 +34,24 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
  ## One existing test is edited
  
  `tests/platform/packetToolPolishBoardTableLab.test.mjs` read the graph board's call to the end of its last bracket. The call now has one more argument. The test still holds that the meanings are shuffled with the question's and the field's seed.
@@ -11,24 +11,39 @@ index 62cc9cfd0748e24198171fccf2937b722e7b09a1..4844446867175869e07c12760deb82f2
 +
 +`src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment's date. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
 +
-+The same file pays for the prop's 14 bytes. Ten fallbacks that could never matter are taken out: each guards against a missing assignment, section or list where there is always one, or repeats an empty value that is read no differently from nothing. With both patches, student home and teacher home are 4 bytes smaller than on main.
++The same file pays for the prop's 14 bytes. Ten fallbacks that never change what is shown are taken out, listed below: five guard a case that cannot occur, and five give an empty value that is read no differently from nothing. With both patches, student home and teacher home are 4 bytes smaller than on main.
++
++The view returns before any of these lines when there is no assignment (`if (!assignment)`, at its top). `navigationSections` is built once, above them all, and gives every section an `entries` list and keeps only sections with at least one entry.
++
++| Taken out | What it guarded | Why that cannot occur |
++| --- | --- | --- |
++| `assignment?.` in the Guided Notes mode | No assignment | The view has returned already. An older assignment with no Guided Notes setting is still guarded, by the `?.` after it |
++| `assignment?.` in "Guided Notes" above the classwork | No assignment | The same, and the same `?.` stays |
++| `assignment?.title` in a question sent to the teacher | No assignment | The same. A missing title still gives an empty one |
++| `(section?.entries \|\| [])`, where a section tab lands | No section, or one with no list | It is called for each of `navigationSections`, and for the section named in a "locked" note only once that is found |
++| `(section?.entries \|\| [])`, a section's next question to work on | The same | It is called inside a search of `navigationSections`, and for the section that search found |
++| `(currentNavigationSection?.entries \|\| [])`, the question numbers | The question on screen belongs to no section | This can occur, and is still guarded: the `?.` stays, and nothing is drawn, as with an empty list |
++| `\|\| null`, a section's score | A section with no score yet | This can occur, and reads the same: the score line reads it only with `?.` and `?? 0` |
++| `\|\| null`, a section's official score | The same | The same |
++| `\|\| ''`, the next question's section label | No next question | This can occur, and reads the same: the question screen's own default is `''`, and it only asks whether there is a label |
++| `\|\| ''`, "Continue to ..." | No section to hand on to | This can occur, and reads the same: the default is `''`, and it is only read as `continueSectionLabel \|\| 'next section'` |
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a911d1ed9435a7afdb5bc384eb6b2a1b342b0b15
+index 0000000000000000000000000000000000000000..bdbb3b9e647f9f6f4931148bf98ae02e5731530b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"18d065817284f8d7","at":"+468","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"442b865eabc40ec5","at":"+1019","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"49b8e66566b99d6b","at":"+337","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"4e2ebbe5dd044b2b","at":"+1231","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"59012d8cc2607b9b","at":"+1332,2","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"5c67536fc9b5e5a3","at":"+608","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"61d3176bfe182f27","at":"+1558","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"18d065817284f8d7","at":"+468","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"442b865eabc40ec5","at":"+1019","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"49b8e66566b99d6b","at":"+337","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"4e2ebbe5dd044b2b","at":"+1231","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"59012d8cc2607b9b","at":"+1332,2","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"5c67536fc9b5e5a3","at":"+608","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"61d3176bfe182f27","at":"+1558","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
 +{"key":"a16cfdda8f6bea02","at":"+1489","box":"a","what":"The choice shuffle is made even: the question screen is given the assignment's date. Held for the owner's yes."},
-+{"key":"b140262731706d36","at":"+554","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
-+{"key":"dcd06c20345baa07","at":"+1554","box":"c","what":"A fallback that could never matter is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."}
++{"key":"b140262731706d36","at":"+554","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."},
++{"key":"dcd06c20345baa07","at":"+1554","box":"c","what":"A fallback that never changes what is shown is taken out, to pay for the createdAt prop in the first load. Nothing on the screen changes."}
 +]
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
 index a8365ef1bfffcf035997e06eacf1ab6249c36205..78aeebb05b54870f8ec59d93693f55344b4003c8 100644
