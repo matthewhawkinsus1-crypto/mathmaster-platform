@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 16:44 UTC: the 28 browser jobs that run again on the newest main, and why
+
+By the lanes lead's ruling of 16:52: one built file differs between `dc8f618d28a3` and `c31cb695c453`, `PathCoverageAudit.js`, and it is in no first load. The other 52 jobs stand on `dc8f618d28a3`. This replaces the wider choice in the entry below. Chosen by reading which files each job's drivers import; where I could not tell, the job is in.
+
+- **(a) They open the teacher screens, Administration's "Path content coverage" or a Path Simulator session among them (10):** accessibility certification: `ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `teacher-large-text/1` to `/3`, `teacher-a11y-sweep/1` to `/3`.
+- **(b) They drive the teacher-workflow harness, whose `fakeServer.js` runs the changed code (16):** student-teacher-journeys `teacher`, `teacher-case-review` (it holds `recoveryHoldJourneys`), `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`; student-runtime-browser-gates `pass3-student-screens-2`, `pass3-secure-screens`.
+- **(c) They read a lesson file that changed (2):** `every-question-renders` (every lesson file) and `student-runtime` (the radicals lessons).
+
+**Browser list on `dc8f618d28a3`:** running, not restarted; 3 of 80 finished, all pass.
+
 ## 2026-12-23, 16:40 UTC: main is now `c31cb695c453`: one clash, in a ledger record; cut 1 is re-cut in its two files
 
 Read from git: `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (#948, #941). #948 changes `functions/gradingFunctions.js`, which cut 1 also changes. **The code merges by itself. The clash is only in the ledger record of that file,** where #948 added two rows beside mine. I started from main's record and added my 19 rows in key order; all four of main's rows are there.
