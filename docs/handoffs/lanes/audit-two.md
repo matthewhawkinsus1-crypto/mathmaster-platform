@@ -4,8 +4,10 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| COMBINED-NINETEEN `39db6ce5765e…` | **TAKE WITH CHANGES** (one, tried: two modes of Transformations Lab still show Submit twice), once the owner says yes |
-| ONE-SUBMIT-IN-WORK-VIEW `40f4b45a279f…` | **TAKE WITH CHANGES** (the same one), once the owner says yes |
+| COMBINED-NINETEEN, re-cut `a5dd4c57e5d8…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `e16dd83925d3…` | **TAKE WITH CHANGES** (one, tried: the mark moves along its line in two files, or two `tests/tools` tests go red in CI), once the owner says yes |
+| STAAR-TASK-CARD-PINNED, re-cut `3cbf63317788…`, and POINT-CARD-SAYS-X-ONCE, re-cut `2ae343eab437…` | **CONFIRMED: TAKE**, each, once the owner says yes |
+| LETTER-ALONE-FINISHES `c78b921aa4dd…` (and the words after it `8ca1e400c053…`) | **NOT YET.** Three `tests/tools` tests go red in CI. My earlier TAKE missed them |
+| COMBINED-NINETEEN, first cut `39db6ce5765e…`, and ONE-SUBMIT-IN-WORK-VIEW, first cut `40f4b45a279f…` | TAKE WITH CHANGES (one); replaced by the re-cuts |
 | ANSWER-BOX-EMPTY-UNDER-EXAMPLE `405cbffd3c91…`, CORRECT-KEEPS-THE-WORK `2b894445c360…`, STAAR-TASK-CARD-PINNED `51d82a0b9d87…`, MAPPING-CIRCLES-IN-THE-OVAL `c30bea02705f…`, REGRESSION-TABLE-DRAWN `5a57a842ab4b…`, CALCULATOR-POINT-HINT `89da455a3fc4…`, POINT-CARD-SAYS-X-ONCE `292995bed9ba…`, LOADING-THE-TOOL `62c422071892…`, BUILDER-OPENS-EMPTY `70435f03cc42…`, MATH-SAMPLE-PALE-IN-DARK `446db9f26801…` | **TAKE**, each, once the owner says yes |
 | RECEIVED-COUNTS-QUESTIONS, re-cut `159c0c5172f4…` | **CONFIRMED: TAKE**, once the owner says yes |
 | The same patch, first cut `37a522df6aae…` | TAKE WITH CHANGES (one); replaced by the re-cut |
@@ -25,7 +27,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | DEMO-TRUE-SCREENS `b16400051eec…`, on the preview branch | **TAKE** |
 | QUESTION-BENCH-READS-SECTIONS `f0923eed236d…` | **TAKE WITH CHANGES** (one line), once the owner says yes |
 | QUESTION-BENCH-SUBMIT-COUNTS `66d6fa801d00…`, HONORS-MIX-READS-SECTIONS `a7bc72f2222c…` | **TAKE**, once the owner says yes |
-| LETTER-ALONE-FINISHES `35e275483f5c…` and the words after it `7764c44e2183…` | **TAKE**, once the owed suites and the owner's yes to the merge are in |
+| LETTER-ALONE-FINISHES `35e275483f5c…` and the words after it `7764c44e2183…` | Was TAKE. **Withdrawn: see NOT YET above** |
 | SOLVER-SUPPORT 5C, 5D, 5E on `5f52032a` | **TAKE**, each |
 | WORKSHEET-1-NUMBER-LINE `2852ebe6b9d3…` | **TAKE**, once the owner says yes |
 | SOLVED-BOARD-WORDS `f6b79031b312…` | **TAKE WITH CHANGES** (four), words to the owner; a live Solver Race marking fault found beside it |
@@ -71,6 +73,64 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## A folder of tests I had not been running, and what it changes
+
+CI runs `node --test tests/tools/*.test.mjs` (2,029 tests, `full-platform-suite.yml` line 480) beside the platform suite. My "full suite" figures were `tests/platform` only, and I did not always say so. That is my miss. I have now run it for the patches I have open, on main `2e9ff54b9927` unless named. Plain main passes all 2,029.
+
+| Patches | `tests/tools` |
+| --- | --- |
+| WHOLE-BANK-CHECKER last cut, TEST-SCRATCHPAD-KEEPS-DRAWING, CCMR re-cut, RECEIVED-COUNTS-QUESTIONS re-cut, CASE-REVIEW-UNFINISHED-COUNT, WEEKLY-PATH-PRACTICE-EXISTS, WORKSHEET-1, together | 2,029 pass |
+| ASVAB-1, 2, 3, 5 and 6, the two QUESTION-BENCH patches, HONORS-MIX and the two letter-alone patches, together | **3 fail**, all from LETTER-ALONE-FINISHES, which fails the same three alone |
+| The solver-support chain to 5B, on its own base | 2,029 pass |
+| COMBINED-SEVEN | 2,029 pass |
+| COMBINED-NINETEEN, first cut | **1 fails** |
+| COMBINED-NINETEEN, re-cut | **2 fail** |
+
+Not run there: worksheet patches 2 and 3, solver-support 5C to 5E, ASVAB-FIVE-OVER-CONTENT-FIXES, and older verdicts below.
+
+## COMBINED-NINETEEN and ONE-SUBMIT-IN-WORK-VIEW, the re-cuts: TAKE WITH CHANGES (one), once the owner says yes
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `a0fbee0a6`, base main `761c10b81bf7`. COMBINED-NINETEEN sha256 `a5dd4c57e5d8b6a91e22ba20125e11cdfe642d5d977f558cde8cbbc199f375b9`, my tree `d509649b2ebba43359a05b209de9c5a1bc64ad38`, on `2e9ff54b9927` `33f93d962dec`. ONE-SUBMIT sha256 `e16dd83925d3ab47ca19673ac5e81e0d6de732c305260525c10eff32e8fc6dbb`, my tree `381fde27ab35f0b23f5a48978aa98521d3468709`, on `2e9ff54b9927` `77284ac4d967`. All are the lane's trees. The combined patch is still the sum of its parts.
+
+**The lane made my change exactly as I wrote it, and what I wrote was wrong.** Two tests in `tests/tools` read a button's opening words in order, `<button type="button" onClick=`, and the mark now stands between them:
+
+- `systemsSeparatedRows.test.mjs`, "a 3×3 of such equations opens the equation-by-equation board": red since the first cut. I missed it.
+- `transformationsLabSharedGrading.test.mjs`, "identify starts with empty boxes": red because of my change.
+
+**The change.** Put the mark after the handler, so no test moves:
+
+- `src/tools/systemsWorkspace/EquationByEquationMode.jsx` line 253: `<button type="button" onClick={checkWork} data-submit-in-side-list="" style={actionStyle}>`
+- `src/tools/transformations/TransformationsLab.jsx` line 351: `<button type="button" onClick={check} disabled={identifyIncomplete} data-submit-in-side-list="" style=...`
+
+Tried: 2,029 of 2,029 pass, and so do the 169 platform tests that read these files. The page is the same: only the order on the line moves. The two lines need their switch-ledger records written again.
+
+**The rest of the difference is as the lane says.** `oneSubmitInWorkView`, `staarTaskPinned` and `pointCardSaysXOnce` on the re-cut over the newest main: 124 checks pass, nothing tried to reach a real host. Ledger 0 unexplained. First load 0 bytes by content for all three pages. I did not run the platform suite again on the re-cut.
+
+## STAAR-TASK-CARD-PINNED and POINT-CARD-SAYS-X-ONCE, the re-cuts: CONFIRMED, TAKE once the owner says yes
+
+**Covers:** the same branch, commit and base. STAAR sha256 `3cbf633177884601fda89a5db8b765a6bae25801fe0284e4f1894d9b416c5b40`, tree `b900437a3d4c629158a6a53c0dede9eeaed7600f`. POINT-CARD sha256 `2ae343eab43771a9e582494ff9e6031dec701307af0b7de12de40534a8dd6fe0`, tree `7a4bc539004950b722911dc05a0d44a608f59ba6`. Both trees are mine too.
+
+- STAAR: the comment only, and it is now true.
+- POINT-CARD: one product line I had not asked for, and it is right. A card ending "x = 2." no longer gets ": x = 2" after its full stop; "x = 20" and "x = 2.5" still do not count as "x = 2". The new test holds all of these; with the guard taken out it goes red.
+
+## LETTER-ALONE-FINISHES: my TAKE is withdrawn, NOT YET
+
+**Covers:** `claude/lane-solver-anywhere-design` at `af3cf0c2f`, `slice-patches/letter-alone/`, sha256 `c78b921aa4dd3b9f6274fc8bc400dd1ee670169b1eb657af10c3881d5e8264ee`, applied on main `2e9ff54b9927`.
+
+**The fault.** Three tests in `tests/tools` pass on main and fail with this patch alone, so CI would be red:
+
+- `literalWorkspaceSharedGrading.test.mjs` line 259: F = (9/5)C + 32 solved for C, each step kept as written.
+- `stepAlgebraSharedGrading.test.mjs` line 646: (3x + 6 + 2 − 8 + 4 − 4 + 1 − 1 + 5 − 5)/3 = 5.
+- `stepAlgebraSharedGrading.test.mjs` line 1014: d = rt divided by r and kept as written, d/r = (rt)/r.
+
+All three hold as right what the new rule calls unfinished. So the rule does what it says, but the tests must move, each with its reason beside it.
+
+**What they show that the lane's page does not say:** formulas are covered too. A student who solves d = rt by dividing and keeps (rt)/r is finished on main and is not with the patch. I found no built-in question that solves a formula this way, so it would reach questions teachers make. The owner's question should say so.
+
+**Two of the three tests also guard old saved answers** against being marked wrong later. The part that checks this comes after the line that fails, so it does not run at all with the patch. The lane should show it still holds.
+
+The words patch after it (`8ca1e400c053…`) needs this one, so it waits as well.
 
 ## COMBINED-NINETEEN: TAKE WITH CHANGES (one), once the owner says yes
 
