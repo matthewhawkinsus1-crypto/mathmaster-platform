@@ -1,15 +1,17 @@
 # LETTER-ALONE-FINISHES (fix B)
 
-**LAND WHEN NO CLASS IS WORKING. A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try.**
+**It changes marks, and it is wider than the owner's words.** His Q254, 23 December 2026, "Accept 253 and 254" (`docs/commercial/owner-decisions.md` at `7f2d1ef69`), says an equation is not solved until like terms are combined. This rule asks for the letter alone as written. So 1w = 5, w/1 = 5, w + 0 = 5 and −(−w) = 5 no longer finish an equation either, and his words do not cover those. The lanes lead has put them to him.
 
-**It changes marks.** The owner answered the rule, Q254, 23 December 2026: "Accept 253 and 254" (`docs/commercial/owner-decisions.md` at `7f2d1ef69`). Still owed before it lands: his yes to the merge by number, the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`, and audit two.
+**LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT.** A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try. On a question that allows one try, that is the only try.
 
-## Two patches, in this order (main `5f52032a5c5c`)
+**Audit two: TAKE, both patches** (`audit-two.md` at `167f7cc93`), read on `5f52032a`. The code has not changed since; its corrections to the count, the words and two test lines are in. Still owed before it lands: the full suite and the grading emulators, the owner's yes to the merge by number, and the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`.
+
+## Two patches, in this order (main `44403d0d1fe9`)
 
 | | Patch | Tree on main | Tree on the twelve solver cuts | sha256 |
 | --- | --- | --- | --- | --- |
-| 1 | `LETTER-ALONE-FINISHES`: the rule | `aa7bf84402d3e7206f35f87480d51de305ed1143` | `4b844fbd185a08d75e0de9fa66a66ce1802c2121` | `35e275483f5c1f963a338fb9dd8e7a246113d6f5ef98387ea71090ea76ef36dd` |
-| 2 | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what is kept of the words patch | `ec6e7570b77914f2093209a38cb9f8b96d605a3e` | `4cdc41705d289b016e324430eb45e47cbe054b2a` | `7764c44e21830abd58777bd74420ca5070d3e2fef19af94ec1655cd7e93b91c0` |
+| 1 | `LETTER-ALONE-FINISHES`: the rule | `ed4e506667225061a264ed2ec3fcfd48ff25c5eb` | `98b46025435f6f7a1f4badb62b4cb27c7740a5d8` | `c78b921aa4dd3b9f6274fc8bc400dd1ee670169b1eb657af10c3881d5e8264ee` |
+| 2 | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what is kept of the words patch | `7757206b5b9ac2ff5d23c5f0a83b3e5c7608ca6d` | `5e02eb10d303cfa3b85cef9ef7af58074a532c0d` | `8ca1e400c053bc4072d6b3eab0f65d0c8877575b00aff9f973c1d3fd09b80cd0` |
 
 Each ledger exits 0 against its parent. Patch 1 stands alone; patch 2 is words only and needs patch 1. `../solved-board-words/` is withdrawn (the lead's word, 23 Dec 01:51 UTC): do not land it.
 
@@ -17,7 +19,7 @@ Each ledger exits 0 against its parent. Patch 1 stands alone; patch 2 is words o
 
 A race is marked by its own marker, `gradeSolverRaceRelation`, which always wanted the letter alone. The board did not: it called (10x − 5x)/5 = (9 − 24)/5 solved, sent it by itself, and the race marked it wrong. Audit two found it. **Patch 1 alone cures it.**
 
-- Over every kind of equation round, 12 of each, both ways through: main calls 353 boards solved, sends them all, and 62 are marked wrong. With patch 1 none of the 62 is sent; the other 291 still are, and are right. The test holds that the board and the race agree on every one, and goes red with the old rule back.
+- Over every kind of equation round, 12 of each, moving the letter to either side and clearing a minus sign either way: main calls 516 boards solved and would send them all, and the race marks 220 of them wrong. With patch 1 none of the 220 is sent; the other 296 still are, and are right. (The first count, 62 of 353, never cleared the sign with × −1.) The test holds that the board and the race agree on every one.
 - On the race's own page, three rounds: on main each was sent and marked wrong. With patch 1 each waits, says what is left, and is sent and marked right once simplified.
 
 **A correction:** I had written that the grader marks both race kinds right. That is the lesson's grader, not the race's.
@@ -34,6 +36,7 @@ Dropped, because the owner's rule makes them untrue: "The left side simplifies t
 | --- | --- | --- |
 | 3w − 2w = −25 | finished, marked right | not finished; Submit is not offered |
 | (−3x + 5x)/2 = (−14 + 18)/2 | finished, marked right | not finished; Submit is not offered |
+| 1w = 5, w/1 = 5, w + 0 = 5, −(−w) = 5 | finished, marked right | not finished; Submit is not offered |
 | w = −9 − 16 | finished, marked right | the same |
 | (w) = −25 | finished, marked right | the same |
 
@@ -45,9 +48,12 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 ## How much changes
 
-- **Built-in lessons: 13 of the 52** Step Algebra questions that open this board, in 4 lessons, have a finishing board that no longer counts. They are named in the test. One route was tried (terms to one side, numbers off it, divide, each step kept as written), so it is a lower bound.
+- **Built-in lessons: 20 of the 52** Step Algebra questions that open this board can reach a finishing board that no longer counts. All 20 are named in the tests.
+  - 13 do when each step is kept as written.
+  - 7 more do when the letter is moved to the other side and its minus sign cleared last by multiplying by −1: `m3l1-wu-1`, and `tg-u6-q1`, `q2` and `q3` in both Thanksgiving packets. Audit two found them; the test now walks that way too.
 - **Solver Race:** no mark is lost; see above.
 - Every such board has a way on: Simplify takes the letter there, and the work is then marked right. For a sum over a number, like (−3x + 5x)/2, Simplify offers no part to press; the student types the whole side, under "Or type a simpler version of".
+- **To improve later, not a condition (audit two):** on (5x − 3x)/2 = (−14 + 18)/2 the words mean the left side, but Simplify highlights only the right side's fraction. It should point at the side the words name.
 
 ## Work already stored: forward only
 
@@ -62,8 +68,6 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 ## Checks
 
-- Patch 1: 5 tests, 9 of 9 planted faults caught. Patch 2: 4 tests, 9 of 9 caught. Lint 0.
-- The 289 test files nearest the rule: 3,070 of 3,070, before the race test and the last wording were added. The 49 nearest with both patches: 379 of 379, before the last wording; its own four files pass after it.
-- First load by content, both patches: 0 / 0 / 0.
-- In a browser, behind a network block: the two equations at 1366 and 390 with verdicts shown and withheld (before the last wording); the race rounds; the repository's own race driver, exit 0. The race page tried `apis.google.com` four times; all refused.
-- The full platform suite and the emulator suites for grading, on patch 1: queued.
+- On `44403d0d`: patch 1, 5 tests pass and 12 of 12 planted faults go red, audit two's two among them. Patch 2, 4 tests pass (9 of 9 faults on the earlier cut). Lint 0.
+- On the earlier cut, same code: the 289 test files nearest the rule, 3,070 of 3,070; first load by content 0 / 0 / 0; in a browser behind a network block, the two equations at 1366 and 390 and the race rounds. The race page tried `apis.google.com` four times; all refused.
+- **Running now, no result yet:** the full platform suite and the grading emulators, on `44403d0d` with both patches.

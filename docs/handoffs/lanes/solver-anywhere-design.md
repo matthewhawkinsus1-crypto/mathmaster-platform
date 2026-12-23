@@ -11,7 +11,32 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `06dfdc16382a` (23 Dec 2026): the chain to use, all twelve
+## THE CHAIN ON MAIN `44403d0d1fe9` (23 Dec 2026): the chain to use, all twelve
+
+`slice-patches/restack-44403d0d/`. Main's Honors change added rows to two ledger records that 4 and 5B also write, so those two are cut again; no line of their code or tests differs.
+
+| Patch `SOLVER-SUPPORT-…` | Audit | Tree after it | Ledger vs parent | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | audit two; same bytes | `5e2466965d85085edecbabb36c1a7fa06d1469f8` | exit 0 | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | audit two; same bytes | `b909ed2bc5a498e38826ed04dd23df0e33aaef38` | exit 0 | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | audit two; same bytes | `bbf1beed02d75e65280170236c8637eb8e10f1d6` | exit 0 | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | audit two; same bytes | `3c99a7373bd4a619cfb76c07d866c418a964c27d` | exit 0 | `9bf609a7324009aa6e88acb3311c091f83fb0e13099a614a943ed42824f1b843` |
+| `3B-CALLER` | audit two; same bytes | `af5b9289a1f65d2455798c2675aeae448cd93045` | exit 0 | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | audit two; same code, ledger rows joined | `3cb972b6d54a74c178caceaf77e87cb2182dc800` | exit 0 | `9991bc218d521638e473d8e8996f0473d7536bc0e631af8725fc1ea30318a008` |
+| `1B-V5-QUESTIONS` | audit two; same bytes | `58f21ab2a6119e75c3bcd4e8421e761ae5820439` | exit 0 | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | audit two; same bytes | `bd00461085c3096438b77024838546e012b7a4cb` | exit 0 | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | audit two; same code, ledger rows joined | `568f0d56bedbee1feb11104e909eb3c3250a5c3f` | exit 0 | `9299ae39dcb73ab4802cbe3378bb7f74c0807145a91ac81fadc1daf94ebffd6a` |
+| `5C-BUTTON` | TAKE, audit three; same bytes | `9da39cb6db26fa9879893c7511d5daed3328692e` | exit 0 | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
+| `5D-STUDENT-LESSON` | CONFIRMED, audit three (`726a73fa3`); same bytes | `02a5b7255248529302c2fe8c973e4d73fdf09d89` | exit 0 | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
+| `5E-PREVIEW` | TAKE, audit three; same bytes | `ad942a59c221acfd361f51ca7f3cae29035557d2` | exit 0 | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
+
+The 77 test files nearest these cuts and main's change: 916 of 916.
+
+**Fix B and its words: audit two says TAKE, both** (`167f7cc93`). Its corrections are in: 20 questions, not 13; the rule is wider than the owner's Q254 words; a one-try question loses its only try; two test lines. Hashes and trees: `slice-patches/letter-alone/README.md`. The owner has not yet answered on the wider rule.
+
+**The long suites on this main:** fix B with its words first, then the twelve. Tree `7757206b5b9a`, started 03:21 UTC: lint, manifest (280 = 280, identical), build and budget exit 0; first load exit 0, no file's content differs. The platform suite is running, no result yet. The run of the twelve on `06dfdc16` was stopped part-way through the platform suite when main moved: lint, manifest, build, budget and first load had exited 0 there. On `5f52032a` the twelve's platform suite had exited 0 at 02:37 UTC (22,257 tests, 22,255 pass, 0 fail, 2 skipped).
+
+## THE CHAIN ON MAIN `06dfdc16382a` (23 Dec 2026): superseded by the chain on `44403d0d`
 
 `slice-patches/restack-06dfdc16/`. Audit three's page: `audit-three.md` at `e5f5d6d26`, `claude/lane-audit-three`.
 
@@ -36,7 +61,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **Fix B on this main:** both patches of `slice-patches/letter-alone/` apply unchanged, ledgers exit 0: trees `a08613ee078e` and `56fbb140efd1` on main, `d862c4d7c643` and `10d86d28f84f` on the twelve.
 
-**The long suites** start again on this main, first the twelve, then fix B, when the platform run on the older tree ends. No result yet.
+**The long suites** moved to `44403d0d`.
 
 ## THE CHAIN ON MAIN `5f52032a5c5c` (23 Dec 2026): superseded by the chain on `06dfdc16`
 
@@ -241,11 +266,11 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 - **A. The words only,** marking unchanged: `src/StepByStepAlgebraCore.jsx`, the message after a move (shown and withheld), with a small text-only "stands alone" check beside `equationIsSolved`. For example: "Solved: the left side simplifies to w. Combine the like terms to see w alone." It says what is left without telling a student that accepted work is wrong.
 - **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the engine's own note wants (x = 21 − 6 is solved). It changes marks, and needs a decision on work already stored.
 
-**What is delivered, 23 Dec: `slice-patches/letter-alone/`, two patches in order. LAND WHEN NO CLASS IS WORKING.** The owner answered the rule (Q254, "Accept 253 and 254"): like terms not combined is not solved, nothing regraded.
-1. `LETTER-ALONE-FINISHES` (fix B) changes marks. It also ends the live Solver Race fault audit two found: the board sent rounds the race marked wrong (62 of 353 boards on main, 0 with it).
+**What is delivered, 23 Dec: `slice-patches/letter-alone/`, two patches in order, both TAKE (audit two). LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT.** The count above is now 20, not 13. The owner answered the rule (Q254, "Accept 253 and 254"): like terms not combined is not solved, nothing regraded.
+1. `LETTER-ALONE-FINISHES` (fix B) changes marks. It also ends the live Solver Race fault audit two found: the board sent rounds the race marked wrong (220 of 516 boards on main, 0 with it).
 2. `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what stays true of fix A. Fix A itself is **withdrawn** (audit two: TAKE WITH CHANGES; its full suite had passed).
 
-Owed: the long suites on patch 1 (queued), audit two, the integrator's word on `algebraAstEngine.mjs`, the owner's yes to the merge by number.
+Owed: the long suites (running), the integrator's word on `algebraAstEngine.mjs`, the owner's word on the wider rule, and his yes to the merge by number.
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
 
@@ -263,6 +288,7 @@ Raise only; seen on made-up data in the local harness. Newest at the top.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Step Algebra, (5x − 3x)/2 = (−14 + 18)/2, with the letter-alone patch on, after pressing Simplify (audit two saw it) | The board says to simplify the left side, but Simplify highlights only the right side's fraction; the left side is offered lower down, to type | no | student | `src/platform/algebra/simplify/` (not traced) | a made-up equation |
 | Solver Race, a round with the variable on both sides (10x − 9 = 5x − 24), after subtracting 5x | 5x − 5x stays on the right and cannot be crossed out; Simplify does take it | no | student | not known (seen on main; the round writes 5*x) | made-up race rounds |
 | A question after a wrong answer (demo student, Classwork, submit a wrong number) | Under "Not quite. You have 2 tries left." it says only "Focus on: w." | yes | student | `src/QuestionEngine.jsx` (not traced) | one number box labelled w |
 | The worked solution after the last try | The answer reads "w: -25", not "w = -25" | no | student | not known | the same question |
@@ -1316,6 +1342,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch and read the section on `06dfdc16382a` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-06dfdc16/`, in the table's order, to `06dfdc16`.
+Fetch this branch and read the section on `44403d0d1fe9` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-44403d0d/`, in the table's order, to `44403d0d`.
 
-**Next:** the full gates on the twelve; audit three on 5D's change; fix B (below) at audit two; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the long suites, fix B with its words and then the twelve; the owner's word on fix B's wider rule; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.

@@ -1,3 +1,5 @@
+**Superseded** by `../restack-44403d0d/`: main moved, and 4 and 5B no longer apply.
+
 # The solver as a support, on main `06dfdc16382a`: all twelve
 
 In the order of `ROWS.txt`. Every file but 5D is byte for byte the one its audit read: 0 to 5B by audit two, 5C and 5E by audit three (TAKE). 5D is cut again for audit three's change, with one more test beside it; tests only.

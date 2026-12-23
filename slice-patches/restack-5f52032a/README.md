@@ -1,4 +1,4 @@
-**Superseded** by `../restack-06dfdc16/`; only 5D differs.
+**Superseded** by `../restack-44403d0d/`.
 
 # The solver as a support, on main `5f52032a5c5c`: all twelve
 

@@ -1,4 +1,4 @@
-From 77449520d13d342dce2c73a07be51ace26caded5 Mon Sep 17 00:00:00 2001
+From 574ae6878c8c50531289f4d3a6d96aec58e81c79 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:09:13 +0000
 Subject: [PATCH] Step Algebra's words over a finished board: what the other
@@ -11,8 +11,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
  .../platform/algebra/solvedBoardWords.js.json |   3 +
  src/StepByStepAlgebraCore.jsx                 |   5 +-
  src/platform/algebra/solvedBoardWords.js      |  36 +++
- tests/platform/solvedBoardWords.test.mjs      | 206 ++++++++++++++++++
- 6 files changed, 260 insertions(+), 2 deletions(-)
+ tests/platform/solvedBoardWords.test.mjs      | 218 ++++++++++++++++++
+ 6 files changed, 272 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
  create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
@@ -126,16 +126,16 @@ index 0000000000000000000000000000000000000000..017ce1d7890c9056498bec413f72dd2e
 +};
 diff --git a/tests/platform/solvedBoardWords.test.mjs b/tests/platform/solvedBoardWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d887d5667
+index 0000000000000000000000000000000000000000..5c1a4f4613b2d9106ac2052bc1c884eadabea0e1
 --- /dev/null
 +++ b/tests/platform/solvedBoardWords.test.mjs
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,218 @@
 +// STEP ALGEBRA SAYS "ISOLATED" ONLY WHERE THE LETTER STANDS ALONE.
 +//
 +// The owner's rule (Q254, 23 December 2026): an equation with like terms not combined is not solved. Held here:
 +//   - over every built-in lesson question that opens this board, and every kind of Solver Race equation, kept as written:
 +//     a finished board has the letter alone and the words match it;
-+//   - the 13 questions whose board stops short are named: it is not finished, not marked right, and told what is left;
++//   - the 20 questions whose board stops short are named: it is not finished, not marked right, and told what is left;
 +//   - verdicts withheld, the words never say "solved".
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -157,8 +157,14 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 +
 +const NOT_ALONE = Object.freeze([
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q1',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q2',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q3',
 +  'Algebra1_Thanksgiving_Packet.json tg-u6-q5',
 +  'Algebra1_Thanksgiving_Packet.json tg-u6-q7',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q1',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q2',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q3',
 +  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q5',
 +  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q7',
 +  'T1_L1_Solving_Linear_Equations.json m3l1-cw-3',
@@ -167,6 +173,7 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +  'T1_L1_Solving_Linear_Equations.json m3l1-pr-1',
 +  'T1_L1_Solving_Linear_Equations.json m3l1-pr-3',
 +  'T1_L1_Solving_Linear_Equations.json m3l1-pr-4',
++  'T1_L1_Solving_Linear_Equations.json m3l1-wu-1',
 +  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-cw-3',
 +  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-cw-4',
 +  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-wu-2',
@@ -200,13 +207,16 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +  return found;
 +};
 +
-+/** The boards a student leaves who moves the letter's terms to `side`, the numbers off it, then divides, keeping every step as written. */
-+const boardsKeptAsWritten = (question, side) => {
-+  const start = parseEquationInput(question);
++/**
++ * The last board (one for each ending) of a student who moves the letter's terms to `side`, the numbers off it, then divides, keeping every step
++ * as written. A letter left negative is divided out both ways: by −3 at once, and by 3 and then × −1 (`signLast`).
++ */
++const boardsKeptAsWritten = (start, side, signLast = false) => {
 +  const letter = start.objective?.variable || start.variable || 'x';
 +  const other = side === 'left' ? 'right' : 'left';
 +  const holds = (term) => new RegExp(`(^|[^A-Za-z])${letter}([^A-Za-z]|$)`).test(term.magnitudeText);
-+  const boards = [];
++  const ends = [];
++  let last = null;
 +  let equation = start;
 +  for (let step = 0; step < 8 && !isSolvedEquation(equation); step += 1) {
 +    const term = splitAdditiveTerms(equation[other]).find(holds) || splitAdditiveTerms(equation[side]).find((entry) => !holds(entry));
@@ -217,15 +227,17 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +    } else {
 +      const coefficient = getLinearForm(equation[side], letter)?.coefficient;
 +      if (!coefficient || coefficient === 1) break;
-+      move = { operation: 'divide', operand: String(coefficient) };
++      if (coefficient < 0 && !signLast) ends.push(...boardsKeptAsWritten(equation, side, true));
++      if (signLast && coefficient === -1) move = { operation: 'multiply', operand: '-1' };
++      else move = { operation: 'divide', operand: String(signLast ? Math.abs(coefficient) : coefficient) };
 +    }
 +    const pending = makePendingMove({ equation, ...move });
 +    const next = resolveEquationAfterKeepingMove(pending, pending.requiredCancellationSides);
 +    if (!next || (next.left === equation.left && next.right === equation.right)) break;
 +    equation = next;
-+    boards.push(equation);
++    last = equation;
 +  }
-+  return boards;
++  return last ? [last, ...ends] : ends;
 +};
 +/** The last board of each way through (the letter's terms to the left, or to the right), finished or not. */
 +const lastBoards = (question) => {
@@ -235,7 +247,7 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +    if (!start?.left || !start?.right || (start.objective?.kind || 'isolate') !== 'isolate') return [];
 +  } catch { return []; }
 +  return ['left', 'right'].flatMap((side) => {
-+    try { return boardsKeptAsWritten(question, side).slice(-1); } catch { return []; } // a formula this route cannot read
++    try { return boardsKeptAsWritten(parseEquationInput(question), side); } catch { return []; } // a formula this route cannot read
 +  });
 +};
 +
@@ -274,7 +286,7 @@ index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d
 +};
 +const raceMarks = (question) => ({ left, right }) => serverGrade(question, { finalEquation: equationLatexOrText({ left, right }) }).isCorrect === true;
 +
-+test('every built-in lesson question kept as written: a finished board has the letter alone and says so, and the 13 that stop short are not finished and are told what is left', () => {
++test('every built-in lesson question kept as written: a finished board has the letter alone and says so, and the 20 that stop short are not finished and are told what is left', () => {
 +  const stopsShort = new Set();
 +  let finished = 0;
 +  for (const [name, versions] of lessonQuestions()) {
