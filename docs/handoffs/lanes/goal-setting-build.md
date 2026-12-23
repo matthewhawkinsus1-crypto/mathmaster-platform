@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 14:14 UTC: every browser result so far was drawn in Inter, not in CI's font; the layout ones are NOT COUNTED
+
+The lanes lead's ruling of 14:12. These containers draw text in Inter; CI draws it in the wider DejaVu Sans. No lane file here ever set `FONTCONFIG_FILE`, so every browser run and every picture of this lane before this section is in Inter. The shared rig is now at `933dde7ac`, which draws in CI's fonts.
+
+| result | where it was run | standing |
+| --- | --- | --- |
+| all `accessibility-certification`, `theme-certification`, `browser-large-text` and `new-teacher-view` jobs | six joined on `c9734b4b6bbe`; fault 4 on `2e9ff54b9927` | NOT COUNTED (layout) |
+| `student-runtime-browser-gates/student-runtime` 1 to 4, `pass3-student-screens` 1 and 2, `pass3-secure-screens` | six joined on `c9734b4b6bbe` | NOT COUNTED: they mix behaviour and layout, so none is kept |
+| `student-teacher-journeys/teacher` (and `teacher-case-review`, `app-urls`, if they pass) | six joined on `c9734b4b6bbe` | behaviour, kept, "drawn in Inter"; run again anyway, below |
+| this lane's own checks of the student detail tabs: the count, the heading and the "Planned from today's evidence" words, red on main and green with the patch, also on the preview | several | behaviour (they read text), kept, "drawn in Inter" |
+| node suites, tools, plain checks, builds, first load, emulator suites | | open no page; not affected |
+
+**Audit two's TAKE** on fault 4, the given week, the teacher heading and the planned list did not come from these jobs, but its condition "CI's checks" did: that condition is open until the runs below end.
+
+**Every picture on this branch is in Inter:** `slice-patches/given-week/`, `slice-patches/weekly-path-settings/`, `slice-patches/evidence/`, `slice-patches/q253/` if any, and `docs/plans/2026-12-22-goal-setting-owner-sheet/`. The ones for the owner are to be taken again when next touched.
+
+**The run on `c9734b4b6bbe` stops** when its two running jobs end; its other jobs would not count. **In its place, every one of its jobs runs in CI's fonts on the newest main:** 57 browser jobs (39 with layout first, 18 journeys after), on the six joined on `0d0883f236ff` (tree `821df75c68c1`), with the secure exam job also run with `--still-window`. I chose the newest main and not the old tree, because the old tree's result would have to be made again on this one. If a job goes red there, that job is run on main alone in the same fonts. The node and emulator checks run between the two groups.
+
 ## 2026-12-23 13:55 UTC: main moved a fifth time, to `0d0883f236ff` (#944); every held patch still applies
 
 49 files differ from `474dd9eef5ed`. One of them is also touched here: `tests/browser/teacherWorkflow/fakeFunctions.js`, the browser harness's stand-in, in the given-week patch. Main's change sits ten lines above ours; the patch file applies as it is, and the change it makes is the same.
