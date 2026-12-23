@@ -478,15 +478,15 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
         questions: originalQuestions,
       });
       if (!navigator.clipboard?.writeText) {
-        throw new Error('This browser cannot copy the Safe Live Repair Pack prompt automatically. Use a browser with clipboard permission.');
+        throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
       }
       await navigator.clipboard.writeText(request);
       toastSuccess?.(
-        'Safe Repair Pack prompt copied',
-        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Import Safe Repair Pack.',
+        'Repair request copied',
+        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Upload the AI’s repair.',
       );
     } catch (packError) {
-      setError(packError.message || 'MathMaster could not build the Safe Live Repair Pack prompt.');
+      setError(packError.message || 'MathMaster could not build the repair request.');
     }
   };
 
@@ -535,7 +535,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
         appendedSections,
       });
     } catch (packError) {
-      setError(packError.message || 'MathMaster could not import this Safe Live Repair Pack.');
+      setError(packError.message || 'MathMaster could not use this repair file.');
     } finally {
       setRepairBusy(false);
       setSaving(false);
@@ -691,9 +691,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                     onClick={copySafeRepairPackRequest}
                     disabled={repairBusy || saving}
                     style={{ padding: '8px 12px', border: '1px solid #81c995', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-success-text)', fontWeight: 900 }}
-                    title="Copy the exact MathMaster Safe Live Repair Pack contract plus the protected live questions for an AI."
+                    title="Copies these questions, with instructions, for an AI to repair."
                   >
-                    Copy Safe Repair Pack Prompt
+                    Copy repair request for AI
                   </button>
                   <input
                     ref={repairPackInputRef}
@@ -707,9 +707,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                     onClick={() => repairPackInputRef.current?.click()}
                     disabled={repairBusy || saving}
                     style={{ padding: '8px 12px', border: 0, borderRadius: 8, background: '#188038', color: '#fff', fontWeight: 900 }}
-                    title="Import a MathMaster Safe Live Repair Pack, validate every protected question, and save all approved repairs together."
+                    title="Checks every question in the file the AI gave you, then saves the repairs together."
                   >
-                    {repairBusy ? 'Checking Repair Pack…' : 'Import Safe Repair Pack'}
+                    {repairBusy ? 'Checking the repair…' : 'Upload the AI’s repair'}
                   </button>
                 </>
               )}
