@@ -199,7 +199,9 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 
 ## Two held patches: STAAR view's colour choices
 
-**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **The browser results below are from earlier cuts, on main `2e9ff54b9927`.** The product lines are the same. One line of the second patch's check is newer than those results and has not run in a browser yet: it fails if no formula digit is seen.
+**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **For whoever merges them: two pull requests, one after the other.** Each passes the switch ledger on its own parent. Both in one pull request fail it, `npm run ledger:switches` exit 1, because the second rewrites lines the first adds: 4 records are gone and 2 hunks have no box. If they must go in one, write the records again with `--write-pending --prune` and box them.
+
+**The browser results below are from earlier cuts, on main `2e9ff54b9927`.** The product lines are the same. One line of the second patch's check is newer than those results and has not run in a browser yet: it fails if no formula digit is seen.
 
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |

@@ -231,6 +231,8 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 ## Verdicts and rulings
 
+- **11:40 UTC, the lanes lead, in full:** "(1) "Q253" is not yours: it is the goal-setting lane's; ignore it. (2) Order of work: agreed as you recommend (CI jobs to about 12:50, then the STAAR pair's full list, then the rest). (3) Main's CI: NOT green. Main moved again at 11:21 to 5e709c6d28ac (run 51319766208, pending); the run on c9734b4b6bbe never finished. Cite neither; see my 11:36 note to every lane for what to run on the new base. (4) New from the assignments lane: `npm run ledger:switches` can exit 1 when two stacked patches go into ONE pull request though each passes on its parent. Run ledger:switches on your whole combined tree against main and tell me the exit code."
+  - **COMBINED-NINETEEN:** exit 0 against `5e709c6d28ac` and against `c9734b4b6bbe`. **The two STAAR colour patches in one pull request:** exit 1; one after the other, exit 0 each. Written in the patches' README.
 - **11:36 UTC, the lanes lead, to every lane:** main moved to `5e709c6d28ac` (#940). Four files differ from `c9734b4b6bbe`. "RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base." Then re-apply on the new main, record the tree, and run there the tools tests, CI's plain checks, `switchLedger.test.mjs`, and anything that `functionOperationsMath.mjs` touches. Neither main's CI run is to be cited as green yet.
   - **Applied on `5e709c6d28ac`, with no re-cut needed; the short list there is still to run.** Trees:
 
