@@ -2,6 +2,106 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Top twenty, second set, and one Action Center sentence
+
+| Patch | sha256 | Tree on `06dfdc16382a` | Verdict |
+|---|---|---|---|
+| `classes-before-repairs` (159) | `1ab87f4bfcc5` | `7f00710ece90` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| `demo-plain-words` (143) | `8140706f9df8` | `0bd789a3d56e` | **TAKE** once the owner says yes |
+| `path-coverage-words` (152, 160) | `8be2387f0bda` | `f23103209803` | **TAKE** once the owner says yes |
+| `this-week-for-a-teacher` (321) | `3365d96f2b85` | `b167b0821eec` | **TAKE** once the owner says yes |
+| `graded-means-finished` | `5652f4fce5b7` | `2c39e90a92e4` | **TAKE** once the owner says yes |
+| `ACTION-CENTER-EMPTY-WORDS` | `120a72b2f5b1` | `01be2bedf393` on `44403d0d1fe9`, over `ACTION-CENTER-TABLE` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+
+**Covers:** `claude/lane-polish-top-twenty` @ `052dcdc01` and `claude/lane-polish-fixes-teacher-data` @ `4b60561d8`. I compared main and the patches on the made-up school at 1366 by 768, behind my network block.
+
+### classes-before-repairs: it buries the crash alert
+It moves the box that shows crashes to the bottom of the page. The code beside the moved line says that box is there so "the owner sees a crash alert on opening Administration". I put one failure in the made-up school that needs a look today:
+
+| | Alert | "Create a class" |
+|---|---|---|
+| Main | 348 px down, in view | 3,307 px |
+| The patch | **4,160 px down** | 254 px |
+| With my change | 248 px, in view | 352 px |
+
+**The change:**
+1. `src/components/admin/PlatformHealth.jsx`: `export default function PlatformHealth({ children = null })`. The `summary.alerts.length ? (<div role="alert" …>) : null` block moves, unchanged, from inside the first section to the top of the returned `<div>`, followed by `{children}`.
+2. `src/app/teacher/administrationView.jsx`: `<><ClassesAdmin /><PlatformHealth /></>` becomes `<PlatformHealth><ClassesAdmin /></PlatformHealth>`.
+3. `tests/platform/adminClassesBeforeRepairs.test.mjs`: the last pattern matches that line, and the test also asserts that in `PlatformHealth.jsx` `role="alert" style` comes before `{children}`, and that before `id="platform-health-today"`.
+4. The ledger records for those lines.
+
+Tried 1 to 3: the test passes, and on screen the alert is first and classes come next. With no failure today the page is as the lane made it.
+
+Otherwise the patch only moves boxes: the same 48 controls and the same 37 buttons, and who can open the page does not change.
+
+### ACTION-CENTER-EMPTY-WORDS: the sentence can be false
+Your question was whether "Nothing is waiting here right now." can show while something is waiting. **It can.** The screen waits only for grade exports. Family follow-ups, support events, discipline rows and retests load on their own, and the screen is not told when one is late or fails.
+
+I made a school whose one open item is an overdue family follow-up:
+
+| Family contacts load | The patch says |
+|---|---|
+| Normally | the row is there |
+| Six seconds late | "Nothing is waiting here right now.", then the row appears |
+| Fails | "Nothing is waiting here right now.", for good |
+
+Main has the same gap, but "No open actions match these filters." promises less.
+
+**The change:** a sentence that stays true, such as **"No open actions to show right now."**, in the five files that hold the line. Tried: all 13 tests pass. Telling the screen when the other four are late or have failed is the real cure, and a row of its own.
+
+**The two existing checks still protect what they did.** With the wait for grade exports taken out, both the changed one and the new one go red. The browser journey passes at both sizes and looks for both sentences.
+
+### The other four
+- **`demo-plain-words`:** the same 10 controls and the same numbers on the page; it shows a teacher nothing new. One wording to fix or accept: the overview reads "14 Assignments" and "58 Graded assignments". The 58 are results, one per student and lesson. "Graded results" would be right.
+- **`path-coverage-words`:** nothing is hidden and no count changes. The table has 10 cells that said "Needs work" and has 10 that say "Not available yet", in the same red; every other state matches one for one, and the total stays 48. The two existing tests check the same things as before: one finds the folded section by its new title, the other the table by its new name. **Older than this patch:** the total counts 48 missing supports and the table shows 10 of them. Translation, glossary, graphic organizer and large text have no column.
+- **`graded-means-finished`:** every percent on the student's Grades page is the same. "3 graded" becomes "2 graded, 1 in progress". By reading, work in progress is always inside the old count, so the two always add up to it.
+- **`this-week-for-a-teacher`:** every reason the planner can give has words, and an unknown one still shows. One thing is lost: the student's sentence names the test ("Your … is coming up"), and the teacher's says only "a test". I read this one and ran its tests; I did not open it on screen.
+
+**Also:** each patch's tests and ledger pass. First load by content, the five second-set patches together with my change: 0. **Not run:** the whole suite, a phone.
+
+**For the owner,** each on its own yes: the words and the order in the tables above, plus: "May the Action Center say *No open actions to show right now.* when no filter is chosen?"
+
+## Three re-cuts on main `44403d0d1fe9`
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `assignment-panel-presence` | `27b5f382d742` | `28cb6e5a4c33` | **CONFIRMED** |
+| Solver 4, the teacher's setting | `9991bc218d52` | `3cb972b6d54a` | **CONFIRMED as a re-cut** |
+| Solver 5B, the panel | `9299ae39dcb7` | `568f0d56bedb` | **CONFIRMED as a re-cut** |
+
+**Covers:** `claude/lane-review-teacher-first-hour` @ `055911b67` and `claude/lane-solver-anywhere-design` @ `0cf1f6efd`, `slice-patches/restack-44403d0d/`. I rebuilt the trees and they are the lanes', to the last of the twelve solver slices (`ad942a59c221`). Difference only. **I have not read solver 4 and 5B in full.** I confirm only that each re-cut says the same as the cut before it.
+
+- **`assignment-panel-presence`:** every line of product, test and note is the one I read. Only the ledger record for `AssignmentHub.jsx` differs: main's 9 rows are all there and the patch adds its 3, sorted. Its 3 tests and the ledger pass.
+- **Solver 4 and 5B:** every added and removed line of code, test and note is the same, in the same order. Only ledger records and places differ. The other ten patch files are byte for byte the ones I had. The ledger passes for both.
+- **#918 is whole.** With all twelve on, `assignmentAiService.js` and `LessonPreflightModal.jsx` differ from main only by added lines, and every line #918 put in them is there, in order. Its own test passes 6 of 6, so the Honors builder stays off, and the two other tests it changed pass too.
+
+## Number boxes, cut again: read as a new change
+
+| Patch | sha256 | Tree on `06dfdc16382a` | On `44403d0d1fe9` | Verdict |
+|---|---|---|---|---|
+| `NUMBER-BOX-KEEPS-TYPED-WORDS` | `6c08c163a3b5` | `701ecbc00c71` | `759f95e5ae62` | **TAKE** once the owner says yes |
+
+**Covers:** `claude/lane-answer-checker-survey` @ `36d0eaa09`. The tree is the lane's. My "times" change is met: the lane was right that the one word was not enough.
+
+**What I typed**, into the real boxes on main and with the patch, behind my network block, then marked by the lesson's grader and the server's:
+
+| Answers | Marks | Right on main, wrong now |
+|---|---|---|
+| My earlier 3,587 | 972,309 | **1**: "2Theta" with a capital, where the answer is 2θ |
+| 5,083 new ones: 229 words after four numbers, 22 values joined by "times" in every spacing, products and formulas | 6,633 | 303, every one with a letter in the answer (below) |
+
+- **No word turned into a sign that main left alone.** I looked for this in all 8,670.
+- **The 303 all need an answer that holds e, x, i, r, h, θ or "cm" as a letter**, such as "etimes3" for 3e, "3timesx" for 3x, "2pirh", "pi theta". No answer made only of digits, π, roots and logs was lost.
+- **No number box in the content has such an answer.** I searched every lesson and bank file: 1,875 number boxes, none with a letter in its key. Generated answers are the lane's count.
+- **The secure Test box** sent exactly what the lesson box sent, for all 5,083.
+- **Editing holds:** backspacing, filling a numerator later, typing slowly, adding to a stored answer. One small difference: "2pies" with three backspaces leaves "2p"; main leaves "2".
+
+**Still shown as a sign, none worse than main:** one-word units that stop where a product could, such as pint (πnt), pie, pig, pin and pit. "3 pints" is right; "1 pint" shows as 1πnt. The lane's note says one word of its 220 is still garbled, which is true of its list, not of all words.
+
+**Also:** the lane's 4 tests and 46 related ones pass, five breaks of my own each went red, first load by content is 0, the ledger passes. **Not run:** the lane's own browser check on this cut, a phone.
+
+**For the owner,** unchanged: "In a number box, *40 visitors* would stay as typed, instead of turning into 40visit∨s. This narrows your 18 December decision to keep the editor's shortcuts, for number boxes only. Yes?"
+
 ## Secure Test: two patches for the open tools
 
 | Patch | sha256 | Tree on `5f52032a5c5c` | On `06dfdc16382a` | On `44403d0d1fe9` | Verdict |
