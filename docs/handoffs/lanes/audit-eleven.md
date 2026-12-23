@@ -3092,6 +3092,30 @@ Recorded as the lane reports them, on #954 at `84647eb8e5` with the content less
 skipped; emulator 26 of 26. I have not rebuilt that tree (the head of #954 moved from the one I applied on).
 Patches 4 and 5 are running.
 
+## A standing step from 23 December: workflow files must parse and keep their jobs
+
+From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
+whole workflow would not have loaded). **For every patch that touches `.github/workflows`: after applying, parse
+each changed file with a YAML parser and confirm no job is lost against main.** I do this from now on and say so
+in each round.
+
+Done once over everything I still hold, 23 December: 305 different trees from my audits (every patch I have
+applied since the first round that is still tagged here), 6,100 workflow files parsed with the repository's own
+YAML library, each compared with the main it was cut on. **No file fails to parse; no job is lost.** By name, the
+recent ones that touch a workflow:
+
+| Patch | Workflow | Jobs | Steps |
+| --- | --- | --- | --- |
+| LC-DEMO-02 recut | `student-teacher-journeys.yml` | 24 to 24 | 155 to 156 |
+| LC-DEMO-06 recut | the same | 24 to 24 | 155 to 156 |
+| COUNTDOWN-IN-ITS-BOX | the same | 24 to 24 | 155 to 156 |
+| Polish batch seventeen, four joined | the same | 24 to 24 | 155 to 159 |
+| ROW-236-233 second cut | the same | 24 to 24 | 156 to 157 |
+| The places lane's 27 | `student-runtime-browser-gates.yml` | 10 to 10 | 105 to 109 |
+
+**Not covered:** trees I no longer hold; whether GitHub itself accepts each file (a parser proves the YAML, not
+every rule of the workflow format); whether a new step runs and passes in CI.
+
 ## Polish notes
 
 Raised only; none holds a patch.
