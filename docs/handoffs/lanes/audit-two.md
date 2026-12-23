@@ -4,8 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **Read right. No verdict yet:** it waits for the lane's full suite and CI's browser jobs, and needs the owner's yes (it marks more strictly) |
-| WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | **NOT YET there.** It applies, but its own test is red: 132 answers are new or changed since its record |
+| WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | Red there: 132 answers were not in its record. Replaced by the new cut |
 | COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
 | LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
 | DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
@@ -102,6 +103,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The newest main, `716113f5d045`
+
+It changes how the step solver judges odd roots (#949). Every open patch of mine applies there as it is. The two that lean on that marking I ran there, and both hold:
+
+- **LETTER-ALONE-FINISHES and its words:** tree `85c85c0c4335`, ledger 0, 2,008 platform tests about algebra and marking and 2,031 tool tests, 0 fail.
+- **WHOLE-BANK-CHECKER, the new cut:** tree `a2771501733e`, 148 known faults and 0 new, its 40 checker tests pass.
+
+Built only, nothing run: COMBINED-NINETEEN `a60829a5afb1`, ONE-SUBMIT `150b1526d1d2`, the regression patch on SIMILAR-PROBLEM `96ee98bf5486`, PATH-A with PATH-B and the sentence `55edb510c7b1`, REPORT-SAVED-PATH-SETTINGS `b31a6b8b29ec`, REVIEW-ASKS-FIRST `c447202607fa`, REVIEW-TITLE-ONCE `1b4095212db5`, ASSIGNMENT-MENU-FITS `57a931dbef41`, the repair pair with its record `d4ec77f519a8`, the goal lane's four `d4e314e898bf`.
+
+## WHOLE-BANK-CHECKER, the cut with main's changed answers read: CONFIRMED, TAKE
+
+**Covers:** `claude/lane-whole-bank-checker` at `50703e307`, `slice-patches/WHOLE-BANK-CHECKER.patch`, sha256 `430bdf8fcfe47c4f4f25e1f1067201ae1b9baf1830b5865b26d3309c59b29e71`, on main `6cfea1a5890e` with the two SECURE-TEST patches under it. My trees are `b456ab5bf9f5` before and `b32b86c749b7` after, both the lane's.
+
+- **Two files differ from the cut I held:** the record, where 138 of its 3,617 lines moved, none added or gone, and a table in `docs/platform/WHOLE_BANK_CHECK.md` that says who read what. No code.
+- **I read all 138, not a sample,** in a different printed version of each question than the lane used, and worked each answer from the question's own words, table or graph. I found no fault. This was a second AI session; no person has read them, as the lane's table also says.
+- **Every accepted spelling, checked by calculation.** A program compared each one with its key over up to 30 versions of each question: 6,490 pairs. All agree but for five kinds, which I read by eye and which are right: "0 ≤ h ≤ 2" beside "h ≤ 2" for hours; P(0) beside P₀, and V(0) beside V₀; a rule written for the next term beside the same rule for this term; one zero-coefficient spelling; and "no solution" in words.
+- **The lane's own list of risky ones is in that:** the 1,830 pairs of the reverse-build square root, the tolerance spellings, the average speeds with reduced fractions, the exact roots, and the three-row tables, where just one row matches.
+- **Run on this cut:** the checker ends at 0, 148 known faults and 0 new; its tests, 54 pass; ledger 0 on its parent and on main; `tests/tools` and the 16 plain checks, all 0.
+- Not run: the whole platform suite, CI's browser jobs. Nothing under `src/` or `functions/` changes.
+- On main as it moved while I read, `716113f5d045`, it holds too (above).
+- **It will go stale again** each time main changes a question no rule can work out. That is its purpose, but whoever lands bank content after it must expect to read those answers.
 
 ## PATH-BANK-REGRESSION-TOLERANCE: read right, the verdict held
 
