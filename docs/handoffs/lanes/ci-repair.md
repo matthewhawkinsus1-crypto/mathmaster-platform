@@ -454,6 +454,25 @@ because 86 files share one emulator and others seed Algebra I questions. Fix:
 `slice-patches/lifecycle-test-seeds-findable-questions.patch`, test only; alone 10 of 10, the
 suite 702 of 702.
 
+## 13. Landing order for one tests-and-drivers pull request (23 December 2026)
+
+On main `5e709c6d28acea39ecb569e95f1e38ff8e7d5273`. Each patch applies **unchanged** (the sha256
+is the one audited), in this order, and no two touch the same file. No recut was needed.
+
+| # | Patch | sha256 | Tree after, applied in this order |
+| --- | --- | --- | --- |
+| 1 | `keyboard-sweep-waits-for-panel-focus.patch` | `dffcaed6d5f14d9f73fd399016c062c5d6b0b3b61f68c8dc988177583c940232` | `0a566bf93bf29c76916361a1275cce1cea13be8e` |
+| 2 | `every-question-holds-dev-server-socket.patch` | `bade70607bb9cf0f49663dc075cfc482f141766dd1eb73bdc06ad858d8ec3540` | `5bd04eb39084c046d017eddf8ed92483ba7e9e99` |
+| 3 | `launch-finish-waits-for-standings.patch` (2nd cut) | `d7502b7a390b550eb7e736729184f48626d63a9bd255e35459d5aa83c0520638` | `e4838bdc423233fa9bbf4187b646d39d960da81c` |
+| 4 | `lifecycle-test-seeds-findable-questions.patch` | `0814c36295a59a0b23c3fb817444ff6c9dfd24551b6bebea21529229a5b77def` | `748d86002cf18a55dadb60adc7392be92ab4bae0` |
+
+Stop after 3 for the three the integrator named (tree `e4838bdc4…`); 4 is the lifecycle test
+fix and can ride along once audit four has judged it. On the tree after all four: the four new
+platform tests and the three that pin the same files pass, and lint passes. The emulator
+certifications and browser runs were done per patch on `c9734b4b6` / `e9327740c`, not again on
+this tree. Not in this order: `every-question-server-log-on-failure.patch` (a workflow change,
+the owner's yes).
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
