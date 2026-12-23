@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Attendance marks share one message, corrected: TAKE once the owner says yes (23 December 2026, 14:50 UTC)
+
+**Covers:** `claude/lane-review-accessibility` at `93a42ad88`, sha256 `6fa67f91f007` (from `599561a5ff39`), on main `0d0883f236ff` over `6b7eff81b5ac`, `024987bce24c`, `980fc0664d75` and `bf6d36f7ae73`. Tree `c054fe843d82`, the lane's.
+
+My change is in: two students who each need a look are two messages again. The new test goes red when it is taken out. 364 related tests, 0 fail, 0 skipped.
+
+**These five land together,** and `980fc0664d75` not without this one: the switch ledger is exit 0 on the five against main, and 1 on the last against the one before it.
+
+**One question for the owner covers their bytes:** the five add 230 bytes to sign-in, 235 to Student Home and 251 to Teacher Home (compressed, names held still; I measured it). For that:
+
+- a double-click no longer answers "Are you sure?", nor resets a Test;
+- the same good news replaces the last message, and attendance marks share one;
+- the first attendance mark of a day is no longer called a correction.
+
+**Owed:** CI's whole private-controls job in CI's fonts on this tree, queued here; the lane's full suite and other browser jobs.
+
 ## Administration opens on classes, cut again: TAKE once the owner says yes (23 December 2026, 14:49 UTC)
 
 **Covers:** `classes-before-repairs` (row 159), `claude/lane-polish-top-twenty` at `648b757b0`, sha256 `55db92441fe7` (from `83274c2c246b`), on main `0d0883f236ff`, tree `32c38ff6e187`, rebuilt from scratch.
