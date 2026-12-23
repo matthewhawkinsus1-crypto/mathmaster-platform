@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-LANDING-1-PACE-RACE, the banner and the clock's name as one file (Live Challenge lane) | `ea39804400153ca91c4cf0e20d31b5ccc8489bf97cf79566ad67125bb2460b0f` | main `dc8f618d28a3` | `27be123cfb7d` (matches, by `git am`) | **TAKE when the lane's full suite is clean** (queued, not run). The two patches I passed, the same lines (thirty-second round). No switch: two fixes. First load: 0 bytes of content |
+| LC-LANDING-2-CLOCKS, the seven LC-19 and LC-23 patches and two closing commits (Live Challenge lane) | `e96ba943439ff30870b31174c4989ef63345ce306c0db65c1399d9db99f076a7` | file 1 on main `dc8f618d28a3` | `e5a335de70a7` (matches, by `git am`) | **TAKE when the lane's full suite is clean** (queued, not run). It lands after file 1; its ledger is exit 0 only against file 1's head. The closing commit loosens nothing (thirty-second round). Switches off: the build is file 1's, 0 of 784 files differ |
 | ROW-232, a section that closed with nothing answered (screens lane) | second cut `b827124008e5956ac2eb0ffcf18601168d0872f3a91a7bcc4debb2eb52341f10` (first cut `fc844bfe9551`) | main `5e709c6d28ac` | `c4c5aab39705` (matches; first cut `c29b25e82a7a`) | **TAKE**. The test owed is made in the second cut (thirty-first round). No switch; the new words need the owner's yes. First load, exact gzip bytes: student Home +150 (702,508 to 702,658; +132 with hash names normalised), teacher Home +143 (+132), sign-in -5 (0); the lane reports the owner accepted these (Q304, which I did not see). Full suite is the lane's own run on the first cut, as the lane reports it: 22,220 tests, 22,218 pass, 0 fail, 2 skipped; not run again on the second, and I ran none |
 | CONDUCT-FORM-WORDS (the owner's words, Q292 to Q294 as the lane reports) (polish fixes lane) | `b98c4cab321e67c937d0115d6e16faedb8c9e0effad3fa08b8b316ba88062413` | main `0d0883f236ff`, alone | `51847b54dd23` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
 | GRADE-EXPORT-WORDS (the owner's words) (polish fixes lane) | `883e2de72103694181883a8f7e77c85d68a12e00e44369783862780fd9954b26` | main `0d0883f236ff`, alone | `00ae823e230f` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
@@ -1846,6 +1848,47 @@ ticket's words and the count; nothing automatic holds the Warm-Up's.
 not check it either; I tried and my own script did not reach it, so I say nothing about it); a close by the teacher's
 hand on a screen; 390 wide by my own hand (the lane's check covers it); dark theme; a screen reader; the patch on the
 newer main. I ran no full suite on this tree.
+
+## Thirty-second round, 23 December: the Live Challenge lane's two landing files
+
+The nine patches I passed, cut again for main `dc8f618d28a3` (#936 is merged). Both checksums match. Applied in order
+with `git am`, the trees are the lane's: `27be123cfb7d` and `e5a335de70a7`. (An earlier file, LC-LANDING-AFTER-936, was
+replaced by these before I read it.)
+
+| Check | File 1 | File 2 on file 1 |
+| --- | --- | --- |
+| Ledger | exit 0 against main | exit 0 against file 1's head; exit 1 against main, as the lane says |
+| Lint | | exit 0 |
+| Live Challenge node tests (`liveChallenge*`, `challenge*`) | | 979 of 979 |
+| Build, switches off | 436 of 784 files differ from main (two fixes with no switch, and hash names) | the same as file 1's: 0 of 784 differ |
+| First load, gzip, hash names normalised | 0 on all three pages | 0 |
+| First-load budget | | within baseline |
+
+**Is it the same work?** For each of the 58 files outside `docs/` that the two files change, I compared every added
+and removed line with the cuts I audited (the LC stack on main `3c11bfcef`, and the banner and clock name). 55 carry
+exactly the same change. The three that differ are one point, and it is the one the lane names:
+
+- `LiveChallengeStudent.jsx`: step 3's follow-up gave the red banner a condition of its own behind the pace switch
+  (`__LIVE_CHALLENGE_PACE__ && endsAtMs <= 0 ? false : …`). The banner fix, which has no switch, already says
+  `endsAtMs > 0 &&` on that line. The landing file keeps the banner fix's line and drops the other.
+- `liveChallengeQuestionStyle.test.mjs` holds the line as it now reads.
+- `liveChallengeSwitchedOffScreens.test.mjs`: the closing commit takes out one pattern, `/<= 0 \? !1 : /`.
+
+**The plain statement the integrator asks for.** The closing commit only drops a check for a line the series no longer
+has, and it loosens nothing. That check proved that a switched-on build held step 3's own condition and a switched-off
+build did not. There is no such condition now: a round with no deadline is calm on one line that no switch reads, so
+the page is the same on and off at that point and there is nothing for an on-and-off check to tell apart. What holds
+the case is `liveChallengePaceRaceBanner.test.mjs`, which draws the round and looks at the banner. I put the fault back
+(a round with no deadline alarms again): **red, 2 fail of 979**. A No clock round is a pace round with no deadline, which
+is what that test draws. I do not think the switched-on case needs a test of its own.
+
+The second closing commit is ledger records only (15 lines out of three record files); the ledger is exit 0 with it.
+
+**Verdict: TAKE both, in order, when the lane's full suite on the two together is clean.** It is queued, not run, and
+I ran none.
+
+**Not checked:** a browser on these trees (the screen lines are the ones I drove before); the emulator suites; the
+ten demo fixes in `LC-DEMO.md`, which the lane asked me to wait on; a full suite.
 
 ## Polish notes
 
