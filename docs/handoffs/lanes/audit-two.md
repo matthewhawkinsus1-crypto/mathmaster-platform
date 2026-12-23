@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WORKSHEET-3-PAGE-FLOW `a9c934d1bdd8…`, on patches 1 and 2 | **TAKE**, once the owner says yes; one test recommended. Read whole before it moved to the worksheet audit |
+| QUESTION-BENCH-READS-SECTIONS re-cut `222d86a4df3d…`, QUESTION-BENCH-SUBMIT-COUNTS re-cut `faf3efd6cff0…`, HONORS-MIX-READS-SECTIONS re-cut `aa73e0debb1b…` | **CONFIRMED**, each; still the owner's yes |
 | WORKSHEET-2-ANSWER-KEY `13b236a05448…`, on worksheet patch 1 | **TAKE WITH CHANGES** (one, tried), once the owner says yes; no wrong answer found |
 | DEMO-TRUE-SCREENS `b16400051eec…`, on the preview branch | **TAKE** |
 | QUESTION-BENCH-READS-SECTIONS `f0923eed236d…` | **TAKE WITH CHANGES** (one line), once the owner says yes |
@@ -53,6 +55,69 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
 
+## The three re-cuts from the demo evidence lane: CONFIRMED
+
+**Covers:** `claude/lane-demo-evidence-screens` at `4e68c30d426c`, `slice-patches/`, on main `44403d0d1fe9`. My trees are the lane's:
+
+| Patch | sha256 | My tree |
+| --- | --- | --- |
+| QUESTION-BENCH-READS-SECTIONS | `222d86a4df3dcc739c8d4f21a436662948c1b67afff178184699330ff333f438` | `6eccecfc1dad` |
+| QUESTION-BENCH-SUBMIT-COUNTS, on the first | `faf3efd6cff0e6eafe22aa6764ca067a7589885b950335b3f338f4547030116d` | `795fd60c7f6e` |
+| HONORS-MIX-READS-SECTIONS, alone | `aa73e0debb1b599b3c50ade6ecc10d9414d81b65809f0acaca6fe30c43a07b84` | `04d857b59f2a` |
+| All three together | | `acb3f9ec7458` |
+
+Compared line by line with the ones I took: the bench patch has my one line and two new tests; the other two are unchanged but for dates and the ledger's order. Ledger 0. 96 related tests pass, 0 skipped. I broke both guarded lines: taking my line out turns the family test red, and not preparing the question as a student's page does, which stayed green before, now turns the new test red. The lane's full suite on all three was still running when I read its page. The owner's yes is still needed, in the words already on this page.
+
+## WORKSHEET-3-PAGE-FLOW: TAKE, once the owner says yes
+
+This patch moved to the worksheet audit while I was finishing it. This is the whole reading, for that audit to use.
+
+**Covers:** `claude/lane-worksheet-whole` at `a394ce97f0ee`, `slice-patches/WORKSHEET-3-PAGE-FLOW.patch`, sha256 `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2`. On main `5f52032a5c5c` with patches 1 and 2 (`9c378c26e716`) my tree is `3cdc347f5bad`, the lane's. Ledger 0.
+
+**One thing in the lane's account is wrong, and it makes the patch matter more.** It says all 57 student sheets print on main and no student question is parted. That holds only without the site's own stylesheet. With it, the **student sheet** of Systems of Linear Inequalities (`T2_L5`) and its honors version fail too: "Question 13 in "Classwork" is taller than one printable page." So a teacher or student cannot print those two lessons at all today. With the patch they print, and question 13 goes over two pages. The lane's browser check should load the site's stylesheet.
+
+**What I checked**, in the sealed browser at 1366 by 768, with the site's stylesheet, all 57 lessons and all three copies, 171 exports:
+
+- 8 exports fail before the patch, 0 after. No page runs over its foot, none has no question, no heading stands alone at the foot, and no notice is printed.
+- In the 163 that printed before, the words, the graphs, the order and the questions on each page are the same. The one difference: a section that begins at the top of a page no longer says "continued".
+- 14 cards are parted in the 8 exports that failed. Each piece keeps its number, and every answer line and solution line the key should print is there once. No student sheet has an answer or solution box.
+- I printed three copies of `T2_L5` and `T2_L4` with the real PDF maker and looked at the parted pages. The graphs stay with their question and the answers follow under "Question · continued".
+- Made-up giants: 500 answer lines give 14 full pages, 120 choices give 7, 40 graphs give 12. None loops, and no line is lost or printed twice. A single paragraph taller than a page is replaced by the notice, and the rest prints. It gets slow only far past any real lesson (500 lines took 99 seconds here).
+- 51 worksheet tests pass, 0 skipped. First load by content against main: 0 bytes, no file changed.
+
+**Tests.** Of 14 faults I planted, 8 turned red. Two of the six that stayed green are in the flow: pieces lost when a cut fails under the sheet's title, and a new section called "continued". The test below passes today and turns both red. I recommend it, but it need not hold the patch. The other four are in the page's own drawing (the number on a continued card, where the foot is, whether an answer box may be parted, the notice's words), which only a browser check can see. The lane says plainly that its check is run by hand and is not in CI.
+
+```diff
+diff --git a/tests/platform/worksheetPageFlow.test.mjs b/tests/platform/worksheetPageFlow.test.mjs
+index cc01fd527..52d85a4b4 100644
+--- a/tests/platform/worksheetPageFlow.test.mjs
++++ b/tests/platform/worksheetPageFlow.test.mjs
+@@ -112,6 +112,15 @@ test('a question that fits a page is never cut, and a heading says when it is co
+   ]);
+ });
+ 
++test('a question whose first line fits no room under the title moves whole, losing nothing; a section that begins there is not called continued', async () => {
++  const lines = (name, count) => new Piece(name, 0, { lead: 0, children: Array.from({ length: count }, (_, line) => new Piece(`${name}l${line}`, 40)) });
++  const first = await layOut([{ label: 'Practice', questions: [{ number: 1, blocks: () => [lines('a', 2), block('b', 20)] }] }], 100);
++  assert.deepEqual(printed(first), ['al0', 'al1', 'b']);
++  const small = { number: 1, blocks: () => [block('a1', 40)] };
++  const pages = await layOut([{ label: 'Warm-Up', questions: [small] }, { label: 'Practice', questions: [{ number: 1, blocks: () => [block('p1', 90)] }] }], 160);
++  assert.deepEqual(pages[1].leaves(), ['=Practice', '#question 1', 'p1']);
++});
++
+ test('a question that cannot be drawn or fitted leaves a notice, and the rest of the sheet prints', async () => {
+   const good = (number) => ({ number, blocks: () => [block(`q${number}`, 40)] });
+   const pages = await layOut([{ label: 'Practice', questions: [
+```
+
+**Small things to know:** an empty work box can land alone on the next page (`T2_L5` student sheet, page 10). When the first question's opening paragraph is taller than a page, page 1 holds only the sheet's title. When a question's words do not fit a page, the key's notice also replaces its answer.
+
+**Not run by me:** the full suite (the lane's: 22,142 run, 22,140 pass, 0 fail, 2 skipped) and the Export dialog itself.
+
+**For the owner, in plain words:** today Systems of Linear Inequalities and its honors version cannot be printed at all, and Graphing Inequalities in Two Variables and its honors version have no teacher copy, because one question is taller than a page. With this, that question carries on over the next page, marked "Question · continued", and every lesson prints. If a question still could not fit, the sheet says so and prints the rest. There is no switch. Is that all right to go live?
+
+**WORKSHEET-2B** (`c347263321c6…`), seen but not audited: its code and test are line for line the change I wrote under patch 2; only ledger records are added.
+
 ## WORKSHEET-2-ANSWER-KEY: TAKE WITH CHANGES (one), once the owner says yes
 
 **Covers:** `claude/lane-worksheet-whole` at `e5830c00acc3`, `slice-patches/`, sha256 `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937`. On main `5f52032a5c5c` with worksheet patch 1 (`b473c6fd9c05`) my tree is `9c378c26e716`, the lane's. On `06dfdc16382a` my trees are `e297bdc7afec` and `ba9996df22a2`, the lane's. Both patches also apply cleanly on main `44403d0d1fe9` (tree `04079a05d889`). Switch ledger: 0 offenders.
@@ -68,7 +133,7 @@ All 1,729 built-in questions, for two made-up viewers (3,458), print an answer. 
 | Step algebra, all 238 | My own reader puts 7,200 values, and each stated boundary, into the question's own equation | 0 |
 | Systems, 126 | Solved again from the equations in the prompt | 0 |
 | The other 174 systems and inequalities (79 different) | Read by hand: boundaries, solid or dashed, shading, corners | 0 |
-| Card sorts, sort boards, lines, polynomials and division, matrices, radicals, sequences, inverses, intervals, mappings, function graphs, new item formats, models and tables | Every different question read by hand, about 440. Answers that rest on a drawn graph or a hidden set of points I checked against the prompt only | 0 |
+| Card sorts, sort boards, lines, polynomials and division, matrices, radicals, sequences, inverses, intervals, mappings, function graphs, new item formats, models and tables | Every different question read by hand, 495. Answers that rest on a drawn graph or a hidden set of points I checked against the prompt only | 0 |
 | Questions in parts | 100 drawn at random and read by hand; the lane marks all of them | 0 |
 
 Against the key as it prints today, 680 answers change only a sign's look (`<=` to `≤`, `=: ` to `=`) and 114 are fuller or reworded. The one thing lost: a synthetic division used to say "(remainder −14)" and now shows it only as the last number of the bottom row.
@@ -257,7 +322,7 @@ The green one: the bench using a lesson's questions without preparing them as a 
 | 1, `LETTER-ALONE-FINISHES`, the rule. **Changes marks** | `35e275483f5c1f963a338fb9dd8e7a246113d6f5ef98387ea71090ea76ef36dd` | `aa7bf84402d3` | 0 |
 | 2, `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`, words only, on 1 | `7764c44e21830abd58777bd74420ca5070d3e2fef19af94ec1655cd7e93b91c0` | `ec6e7570b779` | 0 |
 
-**Still owed before it lands:** the lane's full suite and its grading emulators. My own full platform suite on both patches is running; I will add its result here.
+**Still owed before it lands:** the lane's full suite and its grading emulators. My own full platform suite on both patches (tree `ec6e7570b779`) is done: 22,134 tests, 22,131 pass, 2 skipped (they need the database emulator), 1 fail. The one that fails is "over past pull requests, the affected set includes every test…", which fails here on plain main too, because this copy of the repository holds only recent history.
 
 ### The questions
 
