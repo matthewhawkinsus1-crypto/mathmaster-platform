@@ -2,6 +2,23 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): two corrections to the claim below
+
+**Truly whole is 566, not 583.** The parent access lane mended its count (script and list at `04c9f062fe17`): some questions keep words in places the first rules did not read, such as 8 "fill in from a list" questions. My run of the mended script gives the same list, line for line, and a second made-up viewer gives the same totals.
+
+| All 1,729 built-in questions | Mended count | After looking at the graphs too |
+| --- | --- | --- |
+| Whole | 754 | **566** |
+| Words are whole, but the graph or the place to graph is not | not counted | **188** |
+| Parts missing | 816 | 816 |
+| Cannot be done from the sheet | 159 | 159 |
+
+Of the 188: 125 have no grid, 42 no number line, 17 no end dots, 10 no axis names, 2 no names on the graph, 2 a grid too small. A question can lose more than one.
+
+**The answer key: 652 questions show no answer at all, not 674.** 674 print no answer in words, but the 22 number line questions among them do draw the solved line. The 11 relationship questions name only the two quantities and leave out the rest.
+
+The lead has made the answer key its own slice, next after the number line patch and before the kinds of question on the student sheet.
+
 ## 2026-12-23 (UTC): step 1, the claim. Nothing is cut yet.
 
 **The parent access lane's count is right for what it measured, and the real position is worse.** It counted words and choices. The printed pages also lose parts of graphs.
@@ -56,7 +73,7 @@ Authors often write the right choice first. The screen shuffles choices for that
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Answer Key PDF, exported from an assignment | 674 of the 1,729 built-in questions print no answer at all, among them every step-by-step algebra, systems and number line question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
+| Answer Key PDF, exported from an assignment | 652 of the 1,729 built-in questions show no answer at all, among them every step-by-step algebra and systems question | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `answerLinesFromResolvedQuestion` | built-in lessons, made-up viewer |
 | Any worksheet PDF, "Given" box | An inequality is printed twice, once as "Equation" and once as "Inequality" (44 questions); 21 show `>=` or `<=` for ≥ or ≤ | yes | student, teacher | same file, `structuredGivenLinesFromResolvedQuestion` | same |
 | Worksheet PDF, radical equations (honors, step algebra) | `sqrt(x + 4)` or `nthRoot(3x + 4, 3)` in place of a root sign (10 questions); one shows bare dollar signs | yes | student, teacher | same function | same |
 | Any worksheet PDF, page ends | A section heading alone at the foot of a page, with its first question on the next | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `buildPages` | same |

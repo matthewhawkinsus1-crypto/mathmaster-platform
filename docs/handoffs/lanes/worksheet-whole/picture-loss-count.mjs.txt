@@ -1,55 +1,18 @@
+// node recount.mjs <dump.json> <whole-question-list.csv> : "whole" by their list, less what the picture loses
 import {readFileSync} from 'node:fs';
-const n=s=>String(s??'').replace(/[−–]/g,'-').replace(/\\(left|right|,|;|!|text|mathrm|dfrac|tfrac|frac)/g,'').replace(/[\s$\\{}*·]/g,'').toLowerCase();
-const text=o=>n([o.print.prompt,o.print.directions,o.print.scenario,...o.print.givens,...o.print.choices.map(c=>c.text)].join(' '));
-
-const kinds=o=>new Set(o.print.visuals.map(v=>v.kind));
-const lab=x=>x==null?'':typeof x==='object'?(x.label??x.text??x.title??x.latex??''):x;
-const ptIn=(t,p)=>t.includes(n(`(${p.x},${p.y})`));
-// Returns {need:[missing things the question cannot be done without], part:[answer parts/choices not on the sheet]}
-const judge=o=>{ const q=o.q,t=text(o),K=kinds(o),need=[],part=[]; const miss=(v)=>{const s=n(lab(v));return s&&!t.includes(s)};
- const type=o.type;
- if(type==='figureMatch') need.push('cards');
- if(type==='graphChoicePreview'){ if((q.workflow?.[0]?.choices||[]).some(miss)) need.push('choices'); if(/graph shown|shown/i.test(q.prompt)&&!K.size) need.push('graph'); }
- if(type==='functionGraph') part.push('stages');
- if(type==='openSortBoard'){ if((q.items||[]).some(i=>[i.label,i.text,i.latex].filter(Boolean).some(miss)||i.graph||i.table||i.figure)) need.push('cards'); if((q.categories||[]).some(miss)) part.push('group names'); }
- if(type==='relationMapping'&&!K.has('mapping')&&(q.pairs||[]).some(p=>!ptIn(t,Array.isArray(p)?{x:p[0],y:p[1]}:p))) need.push('pairs');
- if(type==='linearTableWorkbench'&&!K.has('table')) need.push('table');
- if(type==='representationBridge'){ const s=q.source||{}; if(s.prompt&&miss(s.prompt)) need.push('situation'); if((s.points||s.rows||[]).some(p=>!ptIn(t,p))&&!K.size) need.push(s.kind==='table'?'table':'graph'); if(s.equation&&miss(s.equation)) need.push('equation'); if(Object.values(q.context||{}).some(c=>c?.choices?.some(miss))) part.push('choices'); }
- if(type==='responseFormats'){ const all=[...(q.tiles||[]),...(q.options||[]),...(q.choices||[]),...(q.rows||[]),...(q.columns||[]),...(q.lines||[]),...(q.blanks||[]).flatMap(b=>b.options||b.choices||[])]; if(all.some(miss)) need.push('tiles, choices or rows'); }
- if(type==='dataModelingLab'&&(q.points||[]).some(p=>!ptIn(t,p))) need.push('data');
- if(type==='transformationsLab'){ if(q.mode==='plotTransform'&&(q.sourcePoints||[]).some(p=>!ptIn(t,p))) need.push('labelled points'); if(q.mode==='identify') need.push('graph'); if(['describe','match'].includes(q.mode)&&!/[=]/.test(q.prompt)) need.push('graph'); if(q.mode==='match'&&/dashed graph is|target transformation/i.test(q.prompt)) need.push('graph'); }
- if(type==='relationshipModel'&&(q.quantities||[]).some(miss)) part.push('choices');
- if(type==='relationshipModel'&&q.scenario&&miss(q.scenario)) need.push('situation');
- if(type==='expressionMeaning') part.push('choices');
- if(type==='contextInterpretation'&&(q.quantityChoices||[]).some(miss)) part.push('choices');
- if(type==='functionCharacteristics'&&(q.behaviorChoices||[]).some(miss)) part.push('choices');
- (q.answerFields||[]).forEach(f=>{ if((f.options||[]).some(miss)) part.push('choices'); if(miss(f.label)) part.push('part label'); });
- (q.analysisRequests||[]).forEach(f=>{ if(f.label&&miss(f.label)) part.push('part label'); });
- return {need:[...new Set(need)],part:[...new Set(part)]};
-};
-
-const verdict = (o) => {
-  const j = judge(o);
-  if (o.type === 'matrixLab' && /already shown/.test(o.q.prompt) && !kinds(o).has('matrices')) j.need.push('matrix');
-  // One box labelled "Answer" or "n =" loses nothing.
-  if (o.type === 'multiAnswer' && (o.q.answerFields || []).length === 1 && !j.part.includes('choices')) j.part = [];
-  const drawn = (list) => (list || []).some((i) => i.graph || i.table || i.figure);
-  const picture = o.type === 'graphChoicePreview' || j.need.some((x) => ['graph', 'labelled points', 'data', 'matrix'].includes(x))
-    || (o.type === 'figureMatch' && drawn(o.q.workflow?.[0]?.items)) || (o.type === 'openSortBoard' && drawn(o.q.items));
-  return { type: o.type, role: o.role, ...j, picture, result: j.need.length ? 'cannot' : j.part.length ? 'parts' : 'whole' };
-};
-
-const all=JSON.parse(readFileSync(process.argv[2])).map(o=>({...o,type:o.q.type}));
-const r={};const by={};let any=0;
-for(const o of all){const v=verdict(o).result; if(v!=='whole') continue; const q=o.q,V=o.print.visuals,K=new Set(V.map(x=>x.kind)),l=[];
- const gs=V.flatMap(v=>v.kind==='graph'?[v.graph]:v.kind==='graphChoices'?v.graphs.map(g=>g.graph):[]);
- const F=g=>g.functions||[],ends=f=>[['min','minClosed'],['max','maxClosed']].filter(([k])=>f.domain&&f.domain[k]!=null&&Number.isFinite(+f.domain[k]));
- if(q.type==='systemsWorkspace'&&q.mode!=='algebraic'&&!K.size) l.push('no grid to graph on');
- if(q.type==='stepAlgebra'&&/graph/i.test(q.prompt)&&!K.has('numberLine')) l.push('no number line to graph on');
- if(['transformationsLab','sequenceExplorer','inverseCompositionLab','representationBridge'].includes(q.type)&&/graph|plot/i.test(q.prompt)&&!K.size) l.push('no grid to graph on');
- if(gs.some(g=>F(g).some(f=>ends(f).length))) l.push('end dots not drawn');
- if(gs.some(g=>(g.points||[]).some(p=>p.label)||F(g).some(f=>f.label))) l.push('names of points or lines not drawn');
- if(gs.some(g=>g.xAxisLabel||g.yAxisLabel)) l.push('axis names not drawn');
- l.forEach(x=>{r[x]=(r[x]||0)+1;}); if(l.length){any++;by[q.type]=(by[q.type]||0)+1}
-}
-console.log('whole by the lane rule but losing something in the picture:',any,r,by);
+const [,,D,L]=process.argv;const all=JSON.parse(readFileSync(D));
+const V={};readFileSync(L,'utf8').trim().split('\n').slice(1).forEach(l=>{const c=l.split(',');V[c.slice(0,3).join('|')]=c[4]});
+const t={},r={},k={};let lost=0,noKey=0,un=0,raw=0,ids=0;const key={};
+for(const o of all){const q=o.q,id=[o.file.split('/').pop(),q.questionId,o.role].join('|');const v=V[id];if(!v){un++;continue}t[v]=(t[v]||0)+1;
+ const a=o.key.answerLines||[],m=(key[q.type]??={all:0,none:0,raw:0});m.all++;if(!a.length){m.none++;noKey++}if(a.some(l=>/"\w+":|\[object/.test(l))){m.raw++;raw++}
+ if(v!=='whole')continue;
+ const P=o.print.visuals,K=new Set(P.map(x=>x.kind)),l=[],gs=P.flatMap(v=>v.kind==='graph'?[v.graph]:v.kind==='graphChoices'?v.graphs.map(g=>g.graph):[]),F=g=>g.functions||[];
+ if(q.type==='systemsWorkspace'&&q.mode!=='algebraic'&&!K.size)l.push('grid');
+ if(q.type==='stepAlgebra'&&/graph/i.test(q.prompt)&&!K.has('numberLine'))l.push('number line');
+ if(['transformationsLab','sequenceExplorer','inverseCompositionLab','representationBridge'].includes(q.type)&&/graph|plot/i.test(q.prompt)&&!K.size)l.push('grid');
+ if(gs.some(g=>F(g).some(f=>f.domain&&['min','max'].some(x=>f.domain[x]!=null&&Number.isFinite(+f.domain[x])))))l.push('end dots');
+ if(gs.some(g=>(g.points||[]).some(p=>p.label)||F(g).some(f=>f.label)))l.push('names on graph');
+ if(gs.some(g=>g.xAxisLabel||g.yAxisLabel))l.push('axis names');
+ const b=P.find(x=>x.kind==='blankGraph');if(b&&q.graphBounds&&(q.graphBounds.xMax>b.bounds.xMax||q.graphBounds.yMax>b.bounds.yMax))l.push('grid too small');
+ l.forEach(x=>r[x]=(r[x]||0)+1);if(l.length){lost++}}
+console.log(t,'unmatched',un,'| whole but losing in the picture',lost,r,'| truly whole',t.whole-lost,'| key: none',noKey,'raw data',raw);console.table(key);
