@@ -66,9 +66,9 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | --- | --- | --- |
 | Action Center, first cuts `a65e7964` and `ab7a3fc6` | Take with changes, tests only (`claude/lane-ll-audit-row-167` at `98e37026`): two browser checks did not wait for the discipline rows | They now wait for a row of each source. With that answer 2.5 seconds late, the old cut is red and the new one passes. 480, 600 and 700 added. The driver's "passed" list was also wrong when settings ran side by side; its exit code was right |
 | Action Center, second cuts `a801cfef` and `153c5979` | Take (`f4db12bd4`) | One test line changed since, on the lead's ruling |
-| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | Waiting | The one to land. The same phone rules, on landing file 04's lines |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `c74ca738`, and the alternatives `4c3b6ddd` and `44feab18` | **Take** (`d1f61e389`) | The first is the one to land. The same phone rules, on landing file 04's lines |
 | `BELL-SCHEDULE-PHONE`, first cut `bb009332` | Take with changes (`f4db12bd4`): the keyboard ring round the time boxes was cut off, and no test saw it | The audit's cure is in, for the time boxes on a phone only; the shared rule at `src/index.css:298` is not touched. The browser check now Tabs through all 48 boxes and asks for a whole ring; with the cure out it is red, and so is the platform test |
-| `BELL-SCHEDULE-PHONE`, the re-cut | Waiting | |
+| `BELL-SCHEDULE-PHONE`, the re-cut `8c5e8caa` | **Take** (`d1f61e389`), nothing left to change | |
 
 ## The same fault on other screens: who holds the file
 
