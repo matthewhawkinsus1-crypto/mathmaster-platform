@@ -6,7 +6,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 **`716113f5d045` (the base now, 23 December, 18:02 UTC): no result yet.** CI's run is `51401644596`. Do not cite it until this line says it finished.
 
-**`6cfea1a5890e` (17:09 UTC): no result yet.** CI's run is `51390600156`. Do not cite it until this line says it finished.
+**`6cfea1a5890e` (17:09 UTC): green.** CI run `51390600156`, finished 18:35 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. No browser job has been run on it here.
 
 **`c31cb695c453` (16:32 UTC): no result, and there will be none.** Its CI run `51382779513` was cancelled when `main` moved on.
 
