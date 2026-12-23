@@ -27,7 +27,7 @@ The preview has moved one commit, to `e8dc866bb163`, a line of its README. All e
 
 **Why the chain does not end at the audit's tree `29ba8c245491`:** that tree is without the fifth patch, and has the old times.
 
-**The suite cannot run on `main` at `2e9ff54b9927`.** The demo school is not on `main`, and the preview does not hold that `main` yet: a trial merge conflicts, in `vite.config.js` and two test files at least. It is the integrator's merge. The suite runs on the preview's base instead.
+**The suite cannot run on `main` at `2e9ff54b9927`.** The demo school is not on `main`, and the preview does not hold that `main` yet: a trial merge of the two stops on 20 files, all of them without these patches as well. It is the integrator's merge. The suite runs on the preview's base instead.
 
 | Run | Result |
 | --- | --- |
@@ -35,7 +35,7 @@ The preview has moved one commit, to `e8dc866bb163`, a line of its README. All e
 | Period 5 set back to Standard; a note reading "Has ADHD." | Red each time |
 | `demoEveryScreen.mjs`, and the preview's own driver | Pass |
 | Switch ledger, `--base 19a69d6ac` | Exit 0 |
-| Full platform suite, on these eight | **Running as this is pushed** |
+| Full platform suite, on these eight | 22,503 tests: 22,501 pass, 0 fail, 2 skipped |
 
 ## 23 December 2026, 06:15 UTC: the class of thirty is at work as the demo opens
 
