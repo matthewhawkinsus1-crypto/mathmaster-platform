@@ -1,58 +1,64 @@
-NOT TO BE USED BEFORE THE OWNER'S YES to the student's words: the same version 6 with its two word rows filled in. Nothing else differs. It makes the two-device fault rarer; only the server can close it. Base: main e9327740c.
+HELD: two switch-ledger rows are open on purpose, until the owner says yes to the student's words. A Test answer whose save failed is tried again (finding 26), version 7. It makes the two-device fault rarer; only the server can close it. Base: main e9327740c.
 
 diff --git a/docs/plans/switch-ledger/notes/retry-a-failed-save.md b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 new file mode 100644
-index 000000000..5b735dcd3
+index 000000000..733dccfae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 @@ -0,0 +1,13 @@
 +# A Test answer whose save failed is tried again (lane: student Chromebook day, finding 26)
 +
-+Two hunks are box **a**, words the owner said yes to: the save line in `SecureExamContainer.jsx` (`SAVE_LABEL`) and the sentence on the finished screen in `secureExamNavigationModel.js` (`finishedSummary`).
++**The ledger check fails on two rows on purpose, until the owner says yes to the student's words.** They are the save line in `SecureExamContainer.jsx` (`SAVE_LABEL`) and the sentence on the finished screen in `secureExamNavigationModel.js` (`finishedSummary`). With the yes, both are box **a**; the patch with them filled in is beside this one.
 +
 +Every other hunk is box **d (a fix)**. On main, a save that fails while the Wi-Fi stays connected is not sent again until the student types, because the browser never says "online". An answer typed before a short outage was lost at the end of the Test though the internet was back. It is now tried again after about 5, 10, 20 and then every 30 seconds, and once more 4 seconds before the end. A request with no answer after 12 seconds is given up, so that it does not hold back the saves behind it.
 +
 +Once the Test is turned in, or its screen is gone (the student signed out), nothing waiting is sent: no save, no refresh, no turning in.
 +
-+**One Test open on two devices.** When the student's other device has saved an answer to the same question, that answer stays and this page says: "Not saved from this device: your other device has saved an answer to this question. To use the one here, change it." The first press of Next stops once to say so. The answer typed here stays on the screen and on the device, marked not saved, and is sent when the student changes it. The page cannot know which was typed last, so the student decides; `main` keeps the one typed here by itself, and there a newer answer typed here is better served. Asking the server moves where the Test opens again to that question, on the other device too. This makes the fault rarer and does not close it: the server keeps a device's verdict, and that is the integrator's part.
++**One Test open on two devices.** When the student's other device has saved an answer to the same question, that answer stays and this page says: "Not saved from this device: your other device has saved an answer to this question. To use the one here, change it." The first press of Next, or of anything else that leaves the question, stops once to say so, and the finished screen says the last answer may not have arrived if time runs out on it. The answer typed here stays on the screen and on the device, marked not saved, and is sent when the student changes it. The page cannot know which was typed last, so the student decides; `main` keeps the one typed here by itself, and there a newer answer typed here is better served. An answer typed here and not yet sent is sent without asking, as on `main`. Asking the server moves where the Test opens again to that question, on the other device too. This makes the fault rarer and does not close it: the server keeps a device's verdict, and that is the integrator's part.
 +
 +No switch: it changes nothing until a save has failed or hung. A save cannot count twice: the server keeps one draft a question and refuses a revision that is not newer (`staleDraftWrite`), and a late reply counts only for the answer it was sent with. The sandbox hook in `secureExamService.js` is reached only in the mock school. Nothing joins the first load.
 +
 +Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..5233bafaa 100644
+index d3d9adc70..51d6320b8 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,5 +1,30 @@
+@@ -1,5 +1,35 @@
  [
-+{"key":"0b5f2bf585345fb7","at":"+1066","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"0527121f39c23771","at":"+721","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"2d11ae4d974131f5","at":"+1130","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"39efdebd683dd652","at":"+567","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"3f243bdc21664467","at":"+801","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"43b3300ba94caebe","at":"+879,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"46323e313d1779da","at":"+520,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"491812a6a804441b","at":"+935","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"4a4186996d974ecb","at":"+211,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"551879fb7c429714","at":"+188,5","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
++{"key":"551879fb7c429714","at":"+188,5","box":null,"what":"NEEDS A BOX: the save line's words; box a once the owner says yes"},
++{"key":"5bd79c48aef2379f","at":"+718,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"668246ec5f1c8edb","at":"+684","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"787472aba2882607","at":"+704","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"764f35143205c317","at":"+961","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"7c74f2d191177015","at":"+17,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"8a4cad30aeb2bdd3","at":"+1067","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"8a9329c9264f6a44","at":"+511,7","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"8c9fe095ec918621","at":"+543,30","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"9791640bee9b6b5e","at":"+693,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"991e61ed3ba7c5bf","at":"+552","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"9dbbea71a2245a62","at":"+154","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"9eb5512b83a31ef7","at":"+678","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 +{"key":"a3168ed7286dd98f","at":"+924","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"ac77defbb837f45a","at":"+606,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"ae37dffbac18186e","at":"+207,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"b7579a88d2f3b3e8","at":"+547,32","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"c6802df01d20a9c1","at":"+574","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"cb06c8e4ccf5f73a","at":"+783","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+-{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
 +{"key":"e1bde6c0f96f496a","at":"+675","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"e8f98ed32985c5b9","at":"+164,10","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
- {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
++{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"f6351aa42c9590a3","at":"+522,11","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/useSaveRetry.js.json b/docs/plans/switch-ledger/src/components/assessment/useSaveRetry.js.json
 new file mode 100644
@@ -65,30 +71,30 @@ index 000000000..00149e5f3
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/saveAttempt.js.json b/docs/plans/switch-ledger/src/platform/assessment/saveAttempt.js.json
 new file mode 100644
-index 000000000..4e31d5256
+index 000000000..3cb537326
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/saveAttempt.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d1f7bb68accb877e","at":"+1,99 (added)","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
++{"key":"4c08babe38864619","at":"+1,97 (added)","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 new file mode 100644
-index 000000000..691eba5a1
+index 000000000..7ef6a267a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 @@ -0,0 +1,5 @@
 +[
 +{"key":"10a2eae3691dba46","at":"+590","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"1b4cda962170be95","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"5798da567570f947","at":"+578,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes (retry-a-failed-save)"}
++{"key":"5798da567570f947","at":"+578,4","box":null,"what":"NEEDS A BOX: the finished screen's sentence; box a once the owner says yes"}
 +]
 diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
 new file mode 100644
-index 000000000..03aeeb334
+index 000000000..a447d7b00
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/services/secureExamService.js.json
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +[
 +{"key":"1069e654f91a3a1d","at":"+552","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"43e825f7b97886f4","at":"+462,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
@@ -96,10 +102,11 @@ index 000000000..03aeeb334
 +{"key":"7496a3a7ae3bd9b2","at":"+456","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"94c7ab73a08993f1","at":"+472","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"964516ecdf6d6b03","at":"+466,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"edfd924e6cd48711","at":"+426","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"f831c74df2fbc146","at":"+402","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..e8b03bbec 100644
+index b29c70938..7e0f5555b 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
 @@ -14,6 +14,8 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
@@ -164,7 +171,7 @@ index b29c70938..e8b03bbec 100644
  // The answer WAS saved; it is the next question that did not arrive.
  const OPEN_FAILED = 'That question couldn\'t open. Your answers are saved — check your connection, then try again.';
  // Time ran out and the test could not be turned in: the server was not reached.
-@@ -502,6 +519,13 @@ export const SecureExamContainer = ({
+@@ -502,6 +519,17 @@ export const SecureExamContainer = ({
      } : current));
    }, []);
  
@@ -173,12 +180,16 @@ index b29c70938..e8b03bbec 100644
 +  const goneRef = useRef(false);
 +  // Whose draft the server held when this page opened each question (saveAttempt.js, two devices).
 +  const openedWithRef = useRef(new Map());
++  // The question whose answer typed here is not saved because another device's is, and those the student was told
++  // of when leaving them. The page can find it out by itself, or open on it, so a move asks here, not the save.
++  const elsewhereRef = useRef(null);
++  const toldRef = useRef(new Set());
 +  useEffect(() => { goneRef.current = false; return () => { goneRef.current = true; }; }, []);
 +
    /*
     * SAVE THE PENDING DRAFT NOW. Returns { ok } or { ok: false, problem }.
     *
-@@ -511,17 +535,48 @@ export const SecureExamContainer = ({
+@@ -511,17 +539,50 @@ export const SecureExamContainer = ({
     */
    const sendPendingDraft = useCallback(async () => {
      const pending = pendingDraftRef.current;
@@ -197,9 +208,11 @@ index b29c70938..e8b03bbec 100644
 +        // Typed here in the meantime, or the screen went: as if asked afresh.
 +        if (pendingDraftRef.current !== pending || goneRef.current || terminal.has(sessionRef.current?.status)) return sendPendingDraftRef.current();
 +        if (answeredElsewhere(held.draftResponse, { writer: draftWriter, openedWith: openedWithRef.current.get(questionInstanceId) })) {
-+          // Its copy stays on this device, not saved: the question shows it again. A first Next says so; a second goes on.
++          // Its copy stays on this device, not saved: the question shows it again (tellBeforeLeaving).
 +          pendingDraftRef.current = null;
 +          openedWithRef.current.set(questionInstanceId, heldDraftKey(held.draftResponse));
++          elsewhereRef.current = questionInstanceId;
++          toldRef.current.delete(questionInstanceId);
 +          setSaveState('elsewhere');
 +          return { ok: false, problem: { kind: 'elsewhere' } };
 +        }
@@ -230,7 +243,7 @@ index b29c70938..e8b03bbec 100644
        const problem = classifySecureExamError(saveError, { expiresAt: sessionRef.current?.expiresAt });
        if (problem.kind === 'itemClosed') {
          // The question no longer takes answers (its module closed, or it was
-@@ -530,7 +585,7 @@ export const SecureExamContainer = ({
+@@ -530,7 +591,7 @@ export const SecureExamContainer = ({
          setSaveState('idle');
          return { ok: true };
        }
@@ -239,7 +252,20 @@ index b29c70938..e8b03bbec 100644
        return { ok: false, problem };
      }
    }, [mergeSaveResult]);
-@@ -547,7 +602,7 @@ export const SecureExamContainer = ({
+@@ -542,12 +603,20 @@ export const SecureExamContainer = ({
+   const serialSaveRef = useRef(null);
+   if (!serialSaveRef.current) serialSaveRef.current = createSerialSaver(() => sendPendingDraftRef.current());
+   const saveDraftNow = useCallback(() => serialSaveRef.current(), []);
++  // Before a move, after the save: an answer typed here that is not the saved one stops it once, to tell the student.
++  // (Submit is on the review, which a move opened.)
++  const tellBeforeLeaving = useCallback((saved) => {
++    const left = elsewhereRef.current;
++    if (!left || toldRef.current.has(left)) return;
++    toldRef.current.add(left);
++    Object.assign(saved, { ok: false, problem: { kind: 'elsewhere' } });
++  }, []);
+ 
+   // The session as the server has it now (a teacher's pause, resume, added
    // time or submit). Start returns a paused or finished session unchanged.
    const refreshSession = useCallback(async () => {
      const active = sessionRef.current;
@@ -248,7 +274,7 @@ index b29c70938..e8b03bbec 100644
      try {
        const result = await startSecureExamSession({ examSessionId: active.examSessionId, examType: active.examType });
        if (result?.session) setSession(result.session);
-@@ -621,6 +676,7 @@ export const SecureExamContainer = ({
+@@ -621,6 +690,7 @@ export const SecureExamContainer = ({
      });
      const instance = issued.recorded === true ? null : (issued.questionInstance || null);
      let resend = null;
@@ -256,7 +282,7 @@ index b29c70938..e8b03bbec 100644
      if (instance) {
        const local = readLocalDraft(activeSessionId, instance.questionInstanceId);
        const serverDraft = issued.draftResponse?.responsePayload || null;
-@@ -628,18 +684,24 @@ export const SecureExamContainer = ({
+@@ -628,19 +698,27 @@ export const SecureExamContainer = ({
        const restored = deviceWins
          ? { ...local.responsePayload, ...(Array.isArray(serverDraft?.workspaceDrafts) ? { workspaceDrafts: serverDraft.workspaceDrafts } : {}) }
          : serverDraft;
@@ -278,11 +304,31 @@ index b29c70938..e8b03bbec 100644
          };
        }
        setSaveState(serverDraft || deviceWins ? 'saved' : 'idle');
++      elsewhereRef.current = elsewhere ? instance.questionInstanceId : null;
 +      if (elsewhere) setSaveState('elsewhere');
      } else {
++      elsewhereRef.current = null;
        setQuestion(null);
        setSaveState('idle');
-@@ -857,17 +919,27 @@ export const SecureExamContainer = ({
+     }
+@@ -702,6 +780,7 @@ export const SecureExamContainer = ({
+     setBusyState(true); setError(''); setNotice('');
+     try {
+       const saved = await saveDraftNow();
++      tellBeforeLeaving(saved);
+       if (!saved.ok) {
+         if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
+         return;
+@@ -719,7 +798,7 @@ export const SecureExamContainer = ({
+     } finally {
+       setBusyState(false);
+     }
+-  }, [answerSettled, handleProblem, openPosition, saveDraftNow, setBusyState]);
++  }, [answerSettled, handleProblem, openPosition, saveDraftNow, tellBeforeLeaving, setBusyState]);
+ 
+   const start = async () => {
+     let started = null;
+@@ -857,18 +936,29 @@ export const SecureExamContainer = ({
      return () => { window.removeEventListener('online', retry); window.removeEventListener('offline', markOffline); };
    }, [runAutosave]);
  
@@ -308,9 +354,11 @@ index b29c70938..e8b03bbec 100644
        localAt,
 +      position: positionRef.current,
      };
++    elsewhereRef.current = null;
      setSaveState('saving');
      if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
-@@ -1020,6 +1092,8 @@ export const SecureExamContainer = ({
+     draftTimerRef.current = window.setTimeout(() => { draftTimerRef.current = null; runAutosave(); }, 500);
+@@ -1020,6 +1110,8 @@ export const SecureExamContainer = ({
      if (session?.examSessionId && terminal.has(session.status)) clearLocalDrafts(session.examSessionId);
    }, [session?.examSessionId, session?.status]);
  
@@ -319,7 +367,7 @@ index b29c70938..e8b03bbec 100644
    const finish = useCallback(async (reason = 'studentSubmit') => {
      const active = sessionRef.current;
      if (!active?.examSessionId || terminal.has(active.status) || finishingRef.current) return;
-@@ -1030,10 +1104,12 @@ export const SecureExamContainer = ({
+@@ -1030,10 +1122,12 @@ export const SecureExamContainer = ({
        // server finalizes from the last SAVED draft, so save it first. At the
        // deadline the test ends either way.
        const saved = await saveDraftNow();
@@ -328,11 +376,11 @@ index b29c70938..e8b03bbec 100644
          if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
          return;
        }
-+      setUnsavedAtEnd(!saved.ok);
++      setUnsavedAtEnd(!saved.ok || Boolean(elsewhereRef.current));
        const result = await finalizeSecureExam({ examSessionId: active.examSessionId, reason });
        pendingDraftRef.current = null;
        latestDraftsRef.current.clear();
-@@ -1113,7 +1189,7 @@ export const SecureExamContainer = ({
+@@ -1113,7 +1207,7 @@ export const SecureExamContainer = ({
    }
  
    if (terminal.has(session.status)) {
@@ -376,10 +424,10 @@ index 000000000..4a6ee2442
 +}
 diff --git a/src/platform/assessment/saveAttempt.js b/src/platform/assessment/saveAttempt.js
 new file mode 100644
-index 000000000..aeb8df000
+index 000000000..0abf5bd24
 --- /dev/null
 +++ b/src/platform/assessment/saveAttempt.js
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,97 @@
 +/*
 + * A TEST ANSWER'S SAVE: GIVEN UP WHEN NO ANSWER COMES, AND TRIED AGAIN.
 + *
@@ -400,14 +448,12 @@ index 000000000..aeb8df000
 + * this page that is older than, or the same as, the one it holds
 + * (`draftRevision`; functions/lib/secureExamItems.js staleDraftWrite).
 + *
-+ * TWO DEVICES. That guard knows one page's saves only. So an answer that failed
-+ * is not sent again until the server has said whose draft it holds: this page's,
-+ * or the one this page opened the question with. Any other was saved at another
-+ * device since, and stays (`answeredElsewhere`): which of the two was typed last
-+ * cannot be known here, so the student is told, and an answer changed here is
-+ * sent. No clock is compared. Between asking and sending there is a moment in
-+ * which the other device can still save; only the server could close that, and
-+ * the save carries what it needs (`lastSeenDraft`).
++ * TWO DEVICES. An answer saved from another device is not replaced by an older
++ * one from this device: a failed answer is sent again only when the server still
++ * holds this page's own draft, or the one this page opened the question with
++ * (`answeredElsewhere`). Otherwise the student is told, and decides. No clock is
++ * compared. This does not close the matter: the server keeps the verdict, and a
++ * save tried again carries what it needs for that (`lastSeenDraft`).
 + */
 +export const SAVE_WAIT_MS = 12 * 1000;
 +export const LAST_TRY_MS = 4 * 1000;
@@ -513,7 +559,7 @@ index 2eff227b9..20e7393b1 100644
  
  /**
 diff --git a/src/services/secureExamService.js b/src/services/secureExamService.js
-index c617d2719..81f2e7e39 100644
+index c617d2719..eaee525dd 100644
 --- a/src/services/secureExamService.js
 +++ b/src/services/secureExamService.js
 @@ -399,6 +399,7 @@ export const getStudentSecureExamReview = async ({ examSessionId }) => {
@@ -524,7 +570,15 @@ index c617d2719..81f2e7e39 100644
      let session = examSessionId ? mockSessions.get(examSessionId) : null;
      if (!session) {
        // The sandbox has no teacher to create the session first.
-@@ -452,13 +453,18 @@ export const issueSecureExamQuestion = async ({ examSessionId, position = undefi
+@@ -422,6 +423,7 @@ export const startSecureExamSession = async ({ examSessionId = null, examType =
+ export const issueSecureExamQuestion = async ({ examSessionId, position = undefined, closeModule = false } = {}) => {
+   const target = Number.isInteger(position) ? { position } : {};
+   if (isMock()) {
++    await globalThis.__secureSandboxBeforeIssue?.();
+     const session = mockSessionFor(examSessionId);
+     assertMockInProgress(session);
+     const resolved = mockTarget(session, target.position, closeModule === true);
+@@ -452,13 +454,18 @@ export const issueSecureExamQuestion = async ({ examSessionId, position = undefi
   * flag. `flagged` alone leaves the saved answer untouched. Nothing is graded.
   *   → { success, recorded, navigation, answeredQuestions }
   */
@@ -544,7 +598,7 @@ index c617d2719..81f2e7e39 100644
      const session = mockSessionFor(examSessionId);
      assertMockInProgress(session);
      if (!hasPayload && !('flagged' in flag)) throw mockError('invalid-argument', 'Send an answer draft or a review flag.');
-@@ -467,13 +473,13 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
+@@ -467,13 +474,13 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
        throw mockError('failed-precondition', 'That question is no longer active.');
      }
      if (hasPayload) {
@@ -560,7 +614,7 @@ index c617d2719..81f2e7e39 100644
  };
  
  /*
-@@ -543,6 +549,7 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
+@@ -543,6 +550,7 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
  /** Submit (or, at the verified deadline, time out) the test. Grades every open draft. */
  export const finalizeSecureExam = async ({ examSessionId, reason = 'studentSubmit' }) => {
    if (isMock()) {
@@ -592,10 +646,10 @@ index 86c1fa588..3467d39f2 100644
        studentId: 'harness-student', examType: 'courseTest', title: 'Unit 4 Test: Linear Equations',
 diff --git a/tests/browser/secureSaveRetry.mjs b/tests/browser/secureSaveRetry.mjs
 new file mode 100644
-index 000000000..9b8d6ff82
+index 000000000..c0e096c25
 --- /dev/null
 +++ b/tests/browser/secureSaveRetry.mjs
-@@ -0,0 +1,291 @@
+@@ -0,0 +1,362 @@
 +// A SAVE THAT FAILED IS TRIED AGAIN BY ITSELF, in a real browser (1366x768).
 +//
 +//   node tests/browser/secureSaveRetry.mjs
@@ -777,6 +831,31 @@ index 000000000..9b8d6ff82
 +  check(await box(page) === '47' && await state(page) === 'elsewhere', 'back at the question: what was typed here is still there, still said not to be saved', JSON.stringify([await box(page), await state(page)]));
 +  await type(page, '1');
 +  check(await reaches(page, 'saved', 8000) && await server(page) === '471', 'and changing it saves it', String(await server(page)));
++  await next(page);
++  await page.locator('[data-secure-nav="previous"]:enabled').waitFor({ timeout: 8000 }).catch(() => {});
++  check(await page.getByRole('alert').filter({ hasText: ELSEWHERE }).count() === 0 && await page.locator('[data-secure-nav="previous"]').isEnabled(), 'after which Next goes on at once');
++  await page.locator('[data-secure-nav="previous"]').click();
++  await page.waitForFunction(() => document.querySelector('main math-field')?.value === '471', null, { timeout: 8000 }).catch(() => {});
++  // Twice more, and each time the page finds it out by itself. First the student changes the answer before leaving.
++  const again = async (theirs, key) => {
++    await page.evaluate((answer) => window.__secureHarness.saveDraft(0, { answer }), theirs);
++    await line(page, 'down');
++    await type(page, key);
++    await reaches(page, 'error', 5000);
++    await line(page, 'up');
++    return reaches(page, 'elsewhere', 12000);
++  };
++  check(await again('66', '2'), 'it happens again: the page says so');
++  await type(page, '3');
++  await reaches(page, 'saved', 8000);
++  await next(page);
++  await page.locator('[data-secure-nav="previous"]:enabled').waitFor({ timeout: 8000 }).catch(() => {});
++  check(await server(page) === '47123' && await page.locator('[data-secure-nav="previous"]').isEnabled() && await page.getByRole('alert').filter({ hasText: ELSEWHERE }).count() === 0, 'changed and saved: Next goes on at once', String(await server(page)));
++  await page.locator('[data-secure-nav="previous"]').click();
++  await page.waitForFunction(() => document.querySelector('main math-field')?.value === '47123', null, { timeout: 8000 }).catch(() => {});
++  await again('77', '4');
++  await next(page);
++  check(await page.getByRole('alert').filter({ hasText: ELSEWHERE }).waitFor({ timeout: 8000 }).then(() => true).catch(() => false) && await server(page) === '77', 'and once more: the student is told again on leaving', String(await server(page)));
 +  await page.close();
 +  page = await newerHere();
 +  await page.evaluate(() => window.__secureHarness.proctor('lock'));
@@ -787,6 +866,52 @@ index 000000000..9b8d6ff82
 +  await page.waitForFunction(() => document.querySelector('main math-field')?.value !== undefined && document.querySelector('[data-secure-save-state]'), null, { timeout: 45000 }).catch(() => {});
 +  await page.waitForTimeout(6000);
 +  check(await box(page) === '47' && await state(page) === 'elsewhere' && await server(page) === '55', 'paused and resumed in between: the same', JSON.stringify([await box(page), await state(page), await server(page)]));
++  await page.close();
++  // EVERY WAY OFF THE QUESTION WHILE THE PAGE IS STILL ASKING, by itself, whose answer the server holds. The reply takes 2.5 s.
++  const told = (page) => page.getByRole('alert').filter({ hasText: ELSEWHERE }).waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
++  const asking = async (how) => {
++    const asked = await newerHere();
++    await asked.evaluate(() => { globalThis.__asked = 0; globalThis.__secureSandboxBeforeIssue = async () => { globalThis.__asked += 1; await new Promise((resolve) => { setTimeout(resolve, 2500); }); }; });
++    if (how === 'online') await asked.evaluate(() => window.dispatchEvent(new Event('online')));
++    await asked.waitForFunction(() => globalThis.__asked > 0, null, { timeout: 9000 });
++    await asked.waitForTimeout(300);
++    return asked;
++  };
++  for (const [name, off] of [
++    ['Next', next],
++    ['Review and submit', (at) => at.locator('[data-secure-nav="review"]').click()],
++    ['the question list', async (at) => { await at.getByRole('button', { name: /Question 1 of/ }).click(); await at.locator('#secure-question-list button').nth(1).click(); }],
++  ]) {
++    page = await asking(name === 'Next' ? 'online' : 'by itself');
++    await off(page);
++    check(await told(page) && await box(page).catch(() => 'moved on') === '47', `still asking, then ${name}: the page stays and says it is not saved`, await box(page).catch(() => 'moved on'));
++    await page.close();
++  }
++  page = await newerHere();
++  await page.waitForSelector('[data-secure-save-state="elsewhere"]', { timeout: 12000 });
++  await page.waitForTimeout(1000);
++  await next(page);
++  check(await told(page) && await box(page).catch(() => 'moved on') === '47', 'found by itself some time before: the first Next still stops', await box(page).catch(() => 'moved on'));
++  await page.close();
++  page = await newerHere();
++  await page.evaluate(() => window.__secureHarness.remount());
++  await page.getByRole('button', { name: 'Start Test' }).click();
++  await page.waitForSelector('[data-secure-save-state="elsewhere"]', { timeout: 12000 });
++  await next(page);
++  check(await told(page) && await box(page).catch(() => 'moved on') === '47', 'loaded again: the first Next stops', await box(page).catch(() => 'moved on'));
++  await next(page);
++  await page.locator('[data-secure-nav="previous"]:enabled').waitFor({ timeout: 8000 });
++  check(await server(page) === '55', 'and the second goes on');
++  await page.close();
++  // Time runs out on it: the finished screen says so.
++  page = await open('timeout');
++  await page.locator('main math-field').first().waitFor({ timeout: 5000 });
++  await line(page, 'down');
++  await type(page, '4');
++  await reaches(page, 'error', 3000);
++  await page.evaluate(async () => { globalThis.__line = 'up'; await window.__secureHarness.saveDraft(0, { answer: '55' }); window.dispatchEvent(new Event('online')); });
++  await page.waitForSelector('[data-secure-finished="time_expired"]', { timeout: 20000 });
++  check(/Your last answer may not have reached MathMaster in time\. Tell your teacher\./.test(await page.locator('[data-secure-finished] p').first().innerText()), 'time runs out on it: the finished screen says so', await page.locator('[data-secure-finished] p').first().innerText());
 +  await page.close();
 +}
 +// THE PAGE IS LOADED AGAIN on an answer that was not saved. The server holds an older draft of the page before: not another device's.
