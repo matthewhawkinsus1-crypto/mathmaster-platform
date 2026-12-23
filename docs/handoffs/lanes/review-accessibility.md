@@ -1688,6 +1688,8 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 This replaces the lists in part 33. `browser-accessibility-ratchet` and `browser-accessibility-contrast-and-targets` were running on `7ce89961f5ce` when main moved; they finish there and run again.
 
+**Browser jobs at 21:46 UTC on `7ce89961f5ce`, tree `1ac33f7582e7`: 20 of 26 passed, 0 failed, 6 not finished.** The run was stopped by this machine's two-hour limit, not by a failure, and carries on from where it was. Not finished: `student`, `student-teaching`, `student-replays`, `every-question-renders`, `student-representations`, `work-view-matrix`. The 40 on `5083a3cd6aac` come after them; none has started.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
