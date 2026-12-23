@@ -398,7 +398,18 @@ The lead's order is on `dc8f618d28a3`: the student 26, then row 167's A, B, bar 
 
 Ledger: the four exit 0 against `20d09d1732c8` and against main. The strip exits 0 against the four; **against main it exits 1**, because it changes the same file again: it must be a pull request after the four, not one with them. The strip's ordinary file does not apply after the join, because the record it changes was redone; that is the only reason for the second file.
 
-**The full suite, the tools tests and the plain checks run on the last tree in this table.**
+**Main moved again, to `c31cb695c453`** (157 files, lessons and marking; none of this lane's). The whole order applies there unchanged, same sha256:
+
+| Step | Tree on `c31cb695c453` |
+| --- | --- |
+| the student 26 | `b404ade08991` |
+| row 167 A, B, bar, L | `6245512d94f8`, `aae83f9dfef0`, `7e9419baec97`, `ff999f3812c1` |
+| `ASSIGNMENT-SHEET-FOUR-JOINED` | `a1cb9750debb` (ledger 0 against the step before and against main) |
+| `ASSIGNMENT-SHEET-STRIP-AFTER-THE-FOUR-JOINED` | `5327278cb4ca` (ledger 0 against the four) |
+
+On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on the one before) and `e2137d9b2891`.
+
+**The full suite, the tools tests and the plain checks run on `5327278cb4ca`.**
 
 # Which font
 
