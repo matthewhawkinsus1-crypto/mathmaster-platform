@@ -19,7 +19,7 @@ git -C "$co" apply --3way "$co.overlay.patch" || {
   python3 - "$co/tests/browser/teacherWorkflow/fakeFunctions.js" <<'PY'
 import re, sys
 path = sys.argv[1]
-text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', lambda m: m[1] + '  },\n' + m[2], open(path).read(), flags=re.S | re.M)
+text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', lambda m: m[1] + ('  },\n' if m[1].strip() and not m[1].rstrip().endswith('},') else '') + m[2], open(path).read(), flags=re.S | re.M)
 open(path, 'w').write(text)
 sys.exit(0 if count == 1 else 1)
 PY
