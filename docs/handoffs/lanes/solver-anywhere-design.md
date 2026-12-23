@@ -13,8 +13,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## MAIN MOVED AGAIN: `474dd9eef5ed` (#942, 13:05 UTC, 23 Dec). The chain to use is `slice-patches/restack-474dd9ee/`
 
-- **5C did not apply** (`vite.config.js`, import order) and is cut again, sha256 `55945eb1a877`; not yet read by an audit. All else applies as the same files. Trees: thirteen `588190112fa2`, alternative `e717b58c08d9`, letter pair on main `e483e04f93fc`. Ledger exit 0 throughout. Told the lead at 13:17.
-- The 85 and 72 browser jobs still finish on `c9734b4b6bbe`. **Everything below that says it will run on `480698680928` with `n5a`, `n5b` or `n5m` now runs on `474dd9eef5ed`:** those trees were moved before any of it started. The thirteen's list has two more jobs: `pass3-student-screens-2`, and our own browser check inside the new student view.
+- **5C did not apply** (`vite.config.js`, import order) and is cut again, sha256 `55945eb1a877`; sent to audit three on the lead's word (13:17). All else applies as the same files. Trees: thirteen `588190112fa2`, alternative `e717b58c08d9`, letter pair on main `e483e04f93fc`. Ledger exit 0 throughout. Told the lead.
+- The 85 and 72 browser jobs still finish on `c9734b4b6bbe`. **Everything below that says it will run on `480698680928` with `n5a`, `n5b` or `n5m` now runs on `474dd9eef5ed`:** those trees were moved before any of it started, and the lead agreed. The lead wants to know if the plain `pass3-secure-screens` run now passes here. The thirteen's list has two more jobs: `pass3-student-screens-2`, and our own browser check inside the new student view.
 - Light checks on this main (near tests, CI's tool-test job, first load by content), both stacks: `$S/light6.sh`, results `$S/light6/progress`.
 - On `480698680928` the thirteen's tool-test job: 21 of 21 exit 0.
 - `secureExamNavigation.mjs` on this main no longer resizes the window, so the known local red may pass here in the plain run.
