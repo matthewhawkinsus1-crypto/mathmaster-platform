@@ -381,6 +381,44 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
   }, { wide: true });
 });
 
+test('on a phone the top bar is silent while work is saved, and says so the moment it is not', async () => {
+  await withChrome(async ({ draw, container }) => {
+    const said = async (saveStatus) => {
+      await draw(frameWith(routesFor('save', {}), { account: account(), saveStatus }));
+      return find(container.querySelectorAll('header')[0], (element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
+    };
+    assert.deepEqual(await said({ tone: 'saved', text: 'All work saved' }), []);
+    assert.deepEqual(await said({ tone: 'offline', text: 'Offline' }), ['Offline']);
+    assert.deepEqual(await said({ tone: 'attention', text: 'Not saved yet' }), ['Not saved yet']);
+  });
+});
+
+test('Log Out leaves full screen, and keeps the choice for the next time this student signs in', async () => {
+  await withChrome(async ({ draw, press, container, server }) => {
+    const React = (await import('react')).default;
+    const { useStudentFrameAccount } = await server.ssrLoadModule('/src/app/student/next/studentFrameAccount.js');
+    const { readStudentFullScreen } = await server.ssrLoadModule('/src/platform/student/nextView/studentFullScreen.js');
+    const heard = new Set();
+    const { addEventListener, removeEventListener } = document;
+    document.addEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.add(fn); else addEventListener?.call(document, type, fn, ...rest); };
+    document.removeEventListener = (type, fn, ...rest) => { if (type === 'fullscreenchange') heard.delete(fn); else removeEventListener?.call(document, type, fn, ...rest); };
+    // The browser tells the page after it has changed.
+    const change = (element) => { document.fullscreenElement = element; for (const fn of [...heard]) fn({ type: 'fullscreenchange' }); };
+    document.fullscreenEnabled = true;
+    document.fullscreenElement = null;
+    document.documentElement.requestFullscreen = async () => change(document.documentElement);
+    document.exitFullscreen = async () => change(null);
+    let told = null;
+    const Strip = () => { told = useStudentFrameAccount(); return null; };
+    const out = [];
+    await draw(frameWith(routesFor('out', {}), { account: account({ onLogout: () => out.push('logged out') }) }), React.createElement(Strip));
+    await press(find(container, (element) => element.hasAttribute('data-student-full-screen'))[0]);
+    assert.deepEqual([document.fullscreenElement !== null, readStudentFullScreen('910004')], [true, true], 'in full screen, by the button');
+    await React.act(async () => { told.onLogout(); });
+    assert.deepEqual([out, document.fullscreenElement === null, readStudentFullScreen('910004')], [['logged out'], true, true]);
+  }, { wide: true });
+});
+
 test('a grade open inside Grades is one level down in the frame (slice 2b): Up and its crumb close it, and Grades stays the place', async () => {
   await withVite(async ({ server }) => {
     const React = (await import('react')).default;

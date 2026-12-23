@@ -157,6 +157,9 @@ test('a secure exam has its own full screen: this one asks for nothing, offers n
     assert.equal(page.hook().offered, false);
     await page.say('click');
     assert.equal(page.asked(), 0);
+    // Nor for a caller that asks anyway: a button drawn before the exam began, pressed after.
+    await page.toggle();
+    assert.deepEqual([page.asked(), document.fullscreenElement === null], [0, true]);
     // The exam's own full screen comes and goes.
     document.fullscreenElement = document.documentElement;
     await page.say('fullscreenchange');

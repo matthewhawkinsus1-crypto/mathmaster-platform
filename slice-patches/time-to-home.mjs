@@ -1,4 +1,8 @@
 /*
+ * The places lane's time-to-home.mjs (6bbfe2266) with one more moment, `work`: the first piece of work a student can start
+ * ("Unit 4 Test") is on screen. `name` waits for a Recovery that today's Home shows early only as an old line in "What changed".
+ * Its second build is the harness's production config with globalThis.__NEW_STUDENT_VIEW__ defined as 'true'. RAW=<file> keeps every run.
+ *
  * Time until the student's Home is drawn, today against new. From the repository root, on a quiet machine:
  *
  *   SOURCEMAP=off OUT_DIR=/tmp/h/today npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs
@@ -9,7 +13,7 @@
  * name: the first assignment is on screen. counts: "Second chances" is, the last part. frame: the menu is. opening: the waiting screen.
  */
 import {createRequire} from 'node:module';
-import http from 'node:http';import {readFileSync,existsSync,statSync} from 'node:fs';import {gzipSync} from 'node:zlib';import {extname} from 'node:path';
+import http from 'node:http';import {readFileSync,existsSync,statSync,writeFileSync} from 'node:fs';import {gzipSync} from 'node:zlib';import {extname} from 'node:path';
 import { newSchoolContext } from '../tests/browser/teacherWorkflow/schoolClock.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const T={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
@@ -21,9 +25,9 @@ for(const net of (process.argv[4]||'cpu,net').split(','))for(let i=0;i<=RUNS;i++
  const c=await newSchoolContext(browser,process.env.PHONE?{viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:3}:{viewport:{width:1366,height:768}});const p=await c.newPage();
  await p.route(/^(?!http:\/\/127)/,r=>r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
  const cdp=await c.newCDPSession(p);await cdp.send('Network.enable');await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});if(NET[net])await cdp.send('Network.emulateNetworkConditions',NET[net]);
- await p.addInitScript(()=>{const t=window.__t={};const M={h1:()=>[...document.querySelectorAll('h1')].some(e=>e.checkVisibility()),frame:()=>document.querySelector('.sv-rail,.sv-bar'),opening:()=>/Opening Home|Loading/.test(document.body?.innerText||''),name:()=>(document.body?.innerText||'').includes('Linear Relationships — DOL Recovery Check'),button:()=>[...document.querySelectorAll('button')].some(e=>/^Open Recovery\b/.test(e.innerText.trim())&&e.checkVisibility()),counts:()=>/Second chances/.test(document.body?.innerText||'')};const see=()=>{for(const k in M)if(!t[k]&&M[k]())t[k]=Math.round(performance.now());requestAnimationFrame(see)};requestAnimationFrame(see)});
+ await p.addInitScript(()=>{const t=window.__t={};const M={h1:()=>[...document.querySelectorAll('h1')].some(e=>e.checkVisibility()),frame:()=>document.querySelector('.sv-rail,.sv-bar'),opening:()=>/Opening Home|Loading/.test(document.body?.innerText||''),name:()=>(document.body?.innerText||'').includes('Linear Relationships — DOL Recovery Check'),button:()=>[...document.querySelectorAll('button')].some(e=>/^Open Recovery\b/.test(e.innerText.trim())&&e.checkVisibility()),work:()=>/Unit 4 Test — Linear Functions/.test(document.body?.innerText||''),counts:()=>/Second chances/.test(document.body?.innerText||'')};const see=()=>{for(const k in M)if(!t[k]&&M[k]())t[k]=Math.round(performance.now());requestAnimationFrame(see)};requestAnimationFrame(see)});
  const url=`http://127.0.0.1:${servers[k].address().port}/?reset=1&as=student&studentId=910975&recovery=p0&innerScreens=1${k.startsWith('new')?'&studentView=new':''}`;
  await p.goto(url,{waitUntil:'commit'});
  await p.waitForFunction(()=>window.__t.name&&window.__t.counts,null,{timeout:60000});await p.waitForTimeout(1500);const t=await p.evaluate(()=>window.__t);if(i>0)(out[net+' '+k]??=[]).push(t);await c.close();}
-for(const[k,a]of Object.entries(out)){const md=x=>{const v=a.map(t=>t[x]||0).sort((p,q)=>p-q);return v[v.length>>1]};console.log(k.padEnd(14),['h1','frame','opening','name','button','counts'].map(x=>x+' '+md(x)+' ['+a.map(t=>t[x]||'-').join(' ')+']').join('  '))}
-await browser.close();process.exit(0)
+for(const[k,a]of Object.entries(out)){const md=x=>{const v=a.map(t=>t[x]||0).sort((p,q)=>p-q);return v[v.length>>1]};console.log(k.padEnd(14),['work','frame','opening','name','counts'].map(x=>x+' '+md(x)+' ['+a.map(t=>t[x]||'-').join(' ')+']').join('  '))}
+writeFileSync(process.env.RAW||"/dev/null",JSON.stringify(out));await browser.close();process.exit(0)

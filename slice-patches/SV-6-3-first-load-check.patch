@@ -85,7 +85,7 @@ index a05126c71..2669a9c99 100644
  };
  
 diff --git a/tests/platform/firstLoadBudget.test.mjs b/tests/platform/firstLoadBudget.test.mjs
-index fd1babfc2..9c812218d 100644
+index fd1babfc2..6b762b0a2 100644
 --- a/tests/platform/firstLoadBudget.test.mjs
 +++ b/tests/platform/firstLoadBudget.test.mjs
 @@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
@@ -96,7 +96,7 @@ index fd1babfc2..9c812218d 100644
    TEACHER_HOME_KEYS,
    baselineFrom,
    compareToBaseline,
-@@ -111,6 +112,39 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
+@@ -111,6 +112,41 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
    assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
  });
  
@@ -128,7 +128,9 @@ index fd1babfc2..9c812218d 100644
 +  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 +  const [frame, home] = NEW_STUDENT_HOME_KEYS;
 +  assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
-+  assert.match(read('src/app/student/next/studentFrameSlot.js'), new RegExp(`lazy\\(\\(\\) => import\\('\\./${frame.split('/').pop()}'\\)\\)`));
++  const slot = read('src/app/student/next/studentFrameSlot.js');
++  assert.match(slot, new RegExp(`export const loadStudentFrame = globalThis\\.__NEW_STUDENT_VIEW__ \\? \\(\\) => import\\('\\./${frame.split('/').pop()}'\\)`));
++  assert.match(slot, /const StudentFrameChrome = globalThis\.__NEW_STUDENT_VIEW__ \? lazy\(loadStudentFrame\) : null;/);
 +  assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
 +  assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
 +});

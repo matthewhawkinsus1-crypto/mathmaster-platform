@@ -1,14 +1,13 @@
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 6ef7cfd3b..47942a7c3 100644
+index 7369e544f..9c9f6e356 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -5,5 +5,6 @@
- {"key":"4919f8966233a8c5","at":"+13,2","box":"b","what":"the new view's screen mounts (slices 3, 4 and 6), used only in folded statements: with NEW_STUDENT_VIEW off these imports are dropped"},
+ {"key":"5bff09cf6ebee5ab","at":"+168,16","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
--{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"}
-+{"key":"ee2286a951445e08","at":"+150,6","box":"b","what":"Home's own \"could not load\" message offers no way Home: the test folds, so with NEW_STUDENT_VIEW off the line is main's"},
-+{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"f960d24877e02356","at":"+151,6","box":"b","what":"mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 index cc0cfea63..824fd1647 100644
@@ -23,7 +22,7 @@ index cc0cfea63..824fd1647 100644
  {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
  {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index 0d3f6ad0f..f5cade358 100644
+index 76873031d..99eba124b 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
 @@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon

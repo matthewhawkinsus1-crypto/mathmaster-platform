@@ -23,7 +23,7 @@
  *   - a secure practice test, once started, is today's screen: no frame, the
  *     same words, every control in the same place.
  *
- *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,hide,leave,secure]
+ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,room,path,hide,leave,secure]
  *
  * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
  * started and stopped (support/newStudentViewHarness.mjs).
@@ -227,6 +227,9 @@ const measure = () => {
   };
 };
 
+// The h1s a screen reader hears: drawn, or hidden from sight only.
+const mainHeadings = (page) => page.evaluate(() => [...document.querySelectorAll('h1')].filter((heading) => heading.checkVisibility({ visibilityProperty: true }) && !heading.closest('[aria-hidden="true"]')).map((heading) => heading.textContent.trim()));
+
 const audit = async (view) => {
   for (const place of PLACES) {
     const label = `${place.name}, ${view.name}`;
@@ -239,6 +242,14 @@ const audit = async (view) => {
       check(`${label}: ${place.up ? 'one way out' : 'a place has no Up'}`, seen.exits.length === (place.up ? 1 : 0), JSON.stringify(seen.exits));
       check(`${label}: drawn ${view.dark ? 'dark' : 'light'}`, await page.evaluate(() => document.documentElement.dataset.theme) === (view.dark ? 'dark' : 'light'));
       check(`${label}: a heading`, seen.headings.length >= 1, JSON.stringify(seen.headings));
+      const main = await mainHeadings(page);
+      let mainToday = 1;
+      if (main.length > 1) {
+        const before = await openPlace(place, { ...view, today: true });
+        mainToday = (await mainHeadings(before.page)).length;
+        await before.context.close();
+      }
+      check(`${label}: one main heading for a screen reader, or as many as today`, main.length >= 1 && main.length <= mainToday, JSON.stringify([main, mainToday]));
       const small = seen.controls.filter((control) => control.height < (view.phone ? 44 : 32));
       if (small.length) {
         const before = await openPlace(place, { ...view, today: true });
@@ -287,6 +298,40 @@ const tabTo = async (page, words, limit = 60) => {
   }
   return false;
 };
+// A place's question has no strip of its own, so in full screen and in a short window (a laptop zoomed to 200%) the top
+// bar stays: the way out, and the button that ends full screen, with the focus still on it.
+const roomToLeave = async () => {
+  for (const name of ['Recovery', 'Recovery practice', 'Path session']) {
+    const place = PLACES.find((entry) => entry.name === name);
+    const seen = (page) => page.evaluate(() => {
+      const drawn = (selector) => [...document.querySelectorAll(selector)].filter((element) => element.checkVisibility({ visibilityProperty: true })).map((element) => (element.getAttribute('aria-label') || element.innerText).trim());
+      return { full: Boolean(document.fullscreenElement), focus: (document.activeElement?.getAttribute('aria-label') || document.activeElement?.innerText || '').trim().slice(0, 30), buttons: drawn('[data-student-full-screen]'), ways: [...drawn('.sv-top button[data-student-up]'), ...drawn('[data-place-exit]')], rail: drawn('.sv-rail').length };
+    });
+    const { context, page } = await openPlace(place, { size: LAPTOP });
+    const label = `${name}, 1366`;
+    // From the top of the page: Tab past its end is the browser's own bar, and a page without the focus is refused full screen.
+    await page.locator('.sv-top button[data-student-up]').focus();
+    check(`${label}: Tab reaches Full screen`, await tabTo(page, /^Full screen$/, 60), await focusOn(page));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const during = await seen(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-full.png` });
+    check(`${label}: in full screen, one "Exit full screen", still in focus, one way out, and no rail`, during.full && during.buttons.join() === 'Exit full screen' && during.focus === 'Exit full screen' && during.ways.length === 1 && during.rail === 0, JSON.stringify(during));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const after = await seen(page);
+    check(`${label}: the same press ends it, and the page is as it was`, !after.full && after.buttons.join() === 'Full screen' && after.focus === 'Full screen' && after.rail > 0, JSON.stringify(after));
+    await context.close();
+    const small = await openPlace(place, { size: { width: 683, height: 384 } });
+    const zoomed = await seen(small.page);
+    if (SHOTS) await small.page.screenshot({ path: `${SHOTS}/${name.toLowerCase().replace(/ /g, '-')}-zoomed.png` });
+    check(`${name}, a laptop at 200%: one way out`, zoomed.ways.length === 1, JSON.stringify(zoomed));
+    await small.context.close();
+  }
+};
+
 const recoveryByKeyboard = async (view) => {
   const { context, page } = await openPlace(PLACES.find((place) => place.name === 'Recovery'), view);
   const label = `Recovery by keyboard, ${view.name}`;
@@ -301,6 +346,15 @@ const recoveryByKeyboard = async (view) => {
   await page.keyboard.press('Enter');
   check(`${label}: it leaves the Recovery for the assignment`, await page.waitForSelector('[data-recovery-runner]', { state: 'detached', timeout: 15000 }).then(() => true, () => false));
   check(`${label}: the question's layout goes with it`, await page.evaluate(() => !document.documentElement.dataset.questionLayout));
+  if (view.phone) {
+    await openRecovery(/^Continue Exit ticket Recovery/)(page);
+    // The dock's arrows are today's own Next and Previous.
+    const at = (number) => page.waitForFunction((which) => new RegExp(`Question ${which} of 3`).test(document.querySelector('[data-recovery-runner]')?.innerText || ''), number, { timeout: 5000 }).then(() => true, () => false);
+    await press(page, 'Next question');
+    const second = await at(2);
+    await press(page, 'Previous question');
+    check(`${label}: the dock's Next and Previous go to the next question and back`, second && await at(1), String(second));
+  }
   if (!view.phone) {
     await openRecovery(/^Continue Exit ticket Recovery/)(page);
     check(`${label}: the answer is there on coming back`, await page.waitForSelector('[data-recovery-item-state="saved"]', { timeout: 15000 }).then(() => true, () => false));
@@ -575,6 +629,7 @@ const runs = Object.entries({
     await startAnswers();
     await opensAtItsTop(VIEWS.find((entry) => entry.phone));
     for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
+  room: roomToLeave,
   hide: async () => { for (const view of VIEWS.filter((entry) => !entry.dark)) { await hiddenEverywhere(view); await estimateHidden(view); } },
   path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
   'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },

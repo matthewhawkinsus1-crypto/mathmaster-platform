@@ -76,7 +76,7 @@ test.before(async () => {
       name: 'two-homes', enforce: 'pre',
       load: (id) => {
         const [, name] = /\/(StudentDashboardView|StudentNextHome)\.jsx$/.exec(id) || [];
-        return name ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard);` : null;
+        return name ? `import { createElement } from 'react'; globalThis.__homesAskedFor.push('${name}'); export default (props) => createElement('p', null, '${name} ' + props.dashboard + (props.recommended?.pacing || ''));` : null;
       },
     }],
   });
@@ -106,14 +106,27 @@ for (const [what, optedIn, frame, expected] of [
     const container = document.createElement('div');
     document.body.appendChild(container);
     const reactRoot = createRoot(container);
-    await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', next: { student: { id: studentId } } })); });
+    await React.act(async () => { reactRoot.render(React.createElement(Home, { dashboard: 'week', recommended: { pacing: null }, next: { student: { id: studentId }, forToday: () => ({ pacing: ', its pacing' }) } })); });
     // Its code was here: no "Opening Home…" on the way.
-    assert.equal(container.textContent, `${expected} week`);
+    assert.equal(container.textContent, `${expected} week${optedIn ? '' : ', its pacing'}`, 'and today\'s has what only it reads (next.forToday)');
     await settle();
     assert.deepEqual(asked, [expected], 'the other Home was not fetched');
     await React.act(async () => { reactRoot.unmount(); });
   });
 }
+
+test('a device someone opted in on asks for the new Home as soon as the app\'s file runs, and any other for neither', async () => {
+  for (const [keys, expected] of [[[], []], [[newStudentViewStorageKey('early')], ['StudentNextHome']]]) {
+    server.moduleGraph.invalidateAll();
+    asked.length = 0;
+    Object.defineProperties(localStorage, { length: { value: keys.length, configurable: true }, key: { value: (index) => keys[index], configurable: true } });
+    await server.ssrLoadModule('/src/app/lazyScreens.js');
+    await settle();
+    assert.deepEqual(asked, expected);
+  }
+  delete localStorage.length;
+  delete localStorage.key;
+});
 
 test('a new view whose frame never arrives still gets today\'s Home, fetched then', async () => {
   server.moduleGraph.invalidateAll();
