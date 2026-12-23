@@ -262,7 +262,7 @@ Still open. PA13 to PA17 are new and belong to the login design in section 8.
 | **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, and secure tests be reviewed only at school? *(new)* | **Yes.** |
 | **PA15** | For My Math Path, should a parent see each skill with one example, not the child's own questions? *(new)* | **Yes.** The child's own questions show how the child is doing. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
-| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Wait for one count first** (slice L0): how many questions can be shown properly to a parent. If most can, **yes.** Turning it on is a separate yes. |
+| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** The count is done (section 8): today's printed worksheet shows only 45% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, repeats the count, and stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
 
 **For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? The research notes that a district can also put this to its own attorney or to the state agency.
 
@@ -410,16 +410,81 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 | Slice | What | Mine, days | The audit's, days |
 | --- | --- | --- | --- |
-| **L0** | **The count: which questions can be shown properly. Before you approve the rest.** | in L4 | in L4 |
+| **L0** | The count: which questions can be shown whole. **Done 2026-12-23 UTC, below.** | done | done |
 | **L1** | Both rules files narrowed, and the check on who is let in | 4 to 6 | 5 to 8 |
 | **L2** | The records, the district list tool, and deletion, combine, export and purge | 6 to 8 | 8 to 12 |
 | **L3** | Sign-in and sign-out, and the email trial | 5 to 7 | 8 to 11 |
-| **L4** | The server's view-only lesson | 7 to 10 | 10 to 16 |
+| **L4** | The server's view-only lesson, with the answer parts, choices, cards and pictures that the worksheet leaves out | 7 to 10 | 10 to 16 |
 | **L5** | The families page and the Parents screen, in English and Spanish | 5 to 7 | 6 to 9 |
 | **L6** | A full rehearsal with two made-up districts, plus phone, keyboard and screen-reader checks | 3 to 4 | 4 to 6 |
 | | **Total** | **30 to 42** | **41 to 62** |
 
 **L1 is worth doing even if you wait on the rest.** It should change nothing a student or teacher sees, and its tests must prove that.
+
+### The count: how much can be shown (L0)
+
+**Today's printed worksheet is not good enough to reuse.** It shows fewer than half the questions whole. Most of what is missing is plain text, so it can be added.
+
+| All 1,729 built-in questions | Number | Share (rounded) |
+| --- | --- | --- |
+| **Whole:** everything a student needs is on the sheet | 772 | 45% |
+| **Parts missing:** the main question is there, but not the labels of its answer parts, or the choices to pick from | 806 | 47% |
+| **Cannot be done from the sheet:** the cards, table, data or picture is missing | 151 | 9% |
+
+- **In "parts missing," 454 questions lose their choices.** The rest lose only labels. A label is often the real question, such as "7(x − 1) = 7x − 7 has …".
+- **What would fix it:** 891 of the 957 need only words or a simple table. The other **66 (4%)** need a picture. That could bring about 96% whole **before any picture is drawn**. This is worked out from the data, not tried.
+- **The audit's first figure was about 94** with nothing to work from. Mine is higher because I also counted a question as failing when it has a prompt but its data is missing, and I counted missing parts.
+
+| Kind of question | In all | Whole | Parts missing | Cannot be done |
+| --- | --- | --- | --- | --- |
+| Answer in parts (`multiAnswer`) | 965 | 185 | 780 | 0 |
+| Systems of equations and inequalities | 150 | 150 | 0 | 0 |
+| Step-by-step algebra | 119 | 119 | 0 | 0 |
+| Polynomials | 71 | 71 | 0 | 0 |
+| Transformations | 55 | 16 | 0 | **39** |
+| Reading a function from its graph | 38 | 32 | 6 | 0 |
+| Radical equations | 35 | 35 | 0 | 0 |
+| Matrices | 33 | 32 | 0 | 1 |
+| Sort into groups | 32 | 0 | 0 | **32** |
+| Tiles, choices and true-or-false tables | 32 | 8 | 0 | **24** |
+| Graph analysis | 30 | 30 | 0 | 0 |
+| Graph a line | 29 | 29 | 0 | 0 |
+| Number line | 22 | 22 | 0 | 0 |
+| Match figures or cards | 20 | 0 | 0 | **20** |
+| Connect a situation, graph and equation | 20 | 9 | 0 | **11** |
+| Mappings | 13 | 8 | 0 | 5 |
+| Model a relationship | 11 | 0 | 11 | 0 |
+| Sequences | 11 | 11 | 0 | 0 |
+| Inverses and composition | 8 | 8 | 0 | 0 |
+| Prove a rate from a table | 8 | 0 | 0 | **8** |
+| Choose with a graph preview | 7 | 0 | 0 | **7** |
+| Simplify radicals | 6 | 6 | 0 | 0 |
+| Explain a point | 5 | 0 | 5 | 0 |
+| Fit a line to data | 4 | 0 | 0 | **4** |
+| Explain an expression | 2 | 0 | 2 | 0 |
+| Complete a function's graph | 2 | 0 | 2 | 0 |
+| Complete a table | 1 | 1 | 0 | 0 |
+| **Total** | **1,729** | **772** | **806** | **151** |
+
+**What this changes in the design**
+
+1. L4 writes out the answer parts, choices, cards and tables for each kind of question. It starts from the worksheet but is not the worksheet.
+2. **A question is shown whole or not at all.** A half-shown question would mislead a parent. If anything is missing, they read "This question can't be shown here yet."
+3. **Pictures are drawn by the server.** For 133 questions, the data behind the graph holds the function's own numbers, which can be the answer. Only the finished picture is sent.
+4. **"Given" lines are checked too.** For 5 number line questions, the sheet prints the inequality the student is meant to work out.
+
+**How it was counted**
+
+- **What:** the 57 lesson files in `teacher-import-jsons/`, on `main` at `870b3d781`. Made-up viewer, no student data, no live system, no product code changed.
+- **Steps:** each file went through the platform's own importer, then its own student worksheet builder. A rule for each of the 27 kinds compared what the question holds with what the sheet's words, choices and pictures hold.
+- **Checks:** a second made-up viewer gave the same totals. I read 60 results by hand, 20 from each group. That led to one change: a single box labelled "Answer" or "n =" no longer counts as a missing part.
+
+**What the count does not say**
+
+- I did not print or look at a finished sheet. The count is of what the sheet is given, not how it looks.
+- Teachers' own lessons and the My Math Path questions were not counted.
+- Many honors files repeat questions from the regular lesson, so the same question can count twice.
+- The rules are mine. Someone else might draw the line between "whole" and "parts missing" a little differently.
 
 ### Tests it must pass
 
@@ -436,7 +501,7 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 ### What must be proved or decided before building
 
 1. **The one-time email.** Today only password resets are emailed, by the sign-in provider (`src/auth/authService.js:187`). Whether that provider's own link email fits (limits, sender name, arriving in school inboxes, an address that is already a teacher's) needs a trial with made-up accounts. If it does not fit, an email company would be a **new outside service** and a decision for you.
-2. **How many questions can be shown (L0, before you approve).** The printed student worksheet is the starting point (`src/platform/resources/assignmentWorksheetPdfModel.js`). It leaves out the answers, but not every question survives. The audit's first rough figure: **of 1,729 built-in questions, about 94 (5%) print with nothing to work from.** Most are sort boards (28 of 32) and figure matches (17 of 20). The built-in lessons use 28 kinds of question.
+2. **Whether L4 really reaches 95%.** The count below says it should, but nobody has built or tried it.
 3. **What the district's list really looks like,** and how many parents have no email.
 4. **The attorney's question** in section 7.
 
@@ -447,4 +512,4 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - For the parent-login law, I relied on the research page and did not repeat its reading. It found no ruling that settles the question, and could not open the state's decisions database.
 - For the other laws, court decisions, agency guidance and federal language-access rules. Only their text was read.
 - How the student's Grades page prints today.
-- For section 8: nothing was run or tried. The sign-in provider's link email was not tested, and its limits were not looked up. The counts of functions and of questions are the audit's; I did not repeat them.
+- For section 8: nothing was run or tried. The sign-in provider's link email was not tested, and its limits were not looked up. The count of functions is the audit's; I did not repeat it.

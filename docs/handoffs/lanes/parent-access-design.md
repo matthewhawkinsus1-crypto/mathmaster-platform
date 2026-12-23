@@ -2,6 +2,14 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: the count (L0) is done
+
+- **Asked by:** the lanes lead ("YES, do the L0 count now: read-only, in scratch, over the 1,729 built-in questions").
+- **Result:** of 1,729 questions, today's student worksheet shows **772 whole (45%)**, **806 with parts missing (47%)** and **151 that cannot be done from the sheet (9%)**. By kind, with the method and its limits, in section 8.
+- **What it means:** the parent page cannot reuse the worksheet as it is. 891 of the 957 failures need only words or a table; 66 need a picture. Worked out from the data, not tried.
+- **PA17** now recommends yes, on the condition that L4 repeats the count and stops for the owner under 95%.
+- **Ran:** the platform's own importer and worksheet builder on 57 lesson files at `870b3d781`, in scratch, twice (two made-up viewers, same totals); 60 results read by hand. **Not run:** no finished PDF was printed or looked at; no test suite, emulator or browser.
+
 ## 2026-12-22, about 23:57 UTC: section 8 corrected after audit two
 
 - **Verdict received:** "a sound design, with corrections" (**Corrections, not CONFIRMED**), on `ebf63a25ce1e`. In full: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`, "THE PARENT LOGIN DESIGN, section 8".
@@ -70,7 +78,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design, after the count in L0.
+In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and new PA13 to PA17 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design; the count it waited for is done.
 
 ## Needed from the integrator, only if PA9 is a yes
 
@@ -80,10 +88,12 @@ By file: `functions/shared/districtFeatures.mjs`, `src/platform/district/distric
 
 ## Polish notes
 
-Found by reading the code and the design. No screen was opened, so no made-up data was used.
+Found by reading the code and the design, and (first two rows) by running the worksheet builder on the built-in lessons. No screen was opened and no PDF was printed.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| A teacher prints the student worksheet of an assignment | Questions with several answer parts print without the parts' labels or choices, and sorting questions print without their cards: 957 of the 1,729 built-in questions are missing something a student needs | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:444` | the 57 built-in lesson files, a made-up viewer |
+| The same worksheet, number line questions from a word problem | Under "Given", 5 questions print the inequality the student is meant to work out | yes | teacher, student | `src/platform/resources/assignmentWorksheetPdfModel.js:264` | the same |
 | Parent Contact, "Record contact", choose a student, press "Generate progress brief" | The brief has a "Copy brief" button and nothing says it is for staff only, yet it can include integrity actions, support history and earlier contact notes | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:98`, `src/platform/teacher/parentContactCenter.js:138` | none (read in code) |
 | The same brief | It always prints "Neutral class context: not shown (fewer than 5 values or insufficient data)", because the screen never passes it the class's grades | yes | teacher | `src/platform/teacher/parentContactCenter.js:148` | none (read in code) |
 | Student goal setting, the box for a student's own words (design and mock-up only, not built) | "Only you and your teacher can read this", which is not true if a parent asks the school. New words settled (Q232) | no, not on a screen yet | student | `docs/plans/2026-12-20-student-goal-setting-design.md:335` on `claude/lane-goal-setting-design` | none (read in the design) |
