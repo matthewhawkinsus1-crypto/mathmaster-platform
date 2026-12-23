@@ -23,7 +23,11 @@
  *   - the dot where the planes meet is not drawn where verdicts are withheld
  *     (an exit ticket), and is drawn in practice;
  *   - what is sent is the twelve numbers and nothing else (a list of moves and
- *     nothing else, for Turn the planes): not which plane was chosen.
+ *     nothing else, for Turn the planes): not which plane was chosen, not the rows.
+ *
+ * And, from the audit of Turn the planes: a plane is never its own partner; choosing
+ * another plane or partner puts the multiple back to 0; the forty-first move is
+ * refused on screen and forty are sent.
  */
 import assert from 'node:assert/strict';
 
@@ -259,5 +263,55 @@ for (const role of ['practice', 'dol']) {
   assert.deepEqual(errors, []);
 }
 
+/* ------------- Turn the planes: the partner, the multiple, and the most moves one answer holds */
+{
+  const { page, errors } = await open('item=turn');
+  const dialValue = () => page.locator('[data-plane-space-dial-value]').innerText();
+  const partners = () => page.locator('[data-plane-space-partner]').evaluateAll((buttons) => buttons.map((button) => `${button.getAttribute('data-plane-space-partner')}${button.getAttribute('aria-pressed') === 'true' ? '*' : ''}`));
+  // A plane is never its own partner, whichever plane is chosen.
+  for (const letter of ['A', 'B', 'C']) {
+    await page.locator(`[data-plane-space-choose="${letter}"]`).click();
+    const offered = await partners();
+    assert.equal(offered.length, 2);
+    assert.ok(offered.every((name) => !name.startsWith(letter)), `plane ${letter} is not offered as its own partner (${offered})`);
+    assert.equal(offered.filter((name) => name.endsWith('*')).length, 1, 'one partner is chosen');
+  }
+  // Choosing another plane puts the multiple back to 0: a multiple set for one plane is not carried to the next.
+  await page.locator('[data-plane-space-choose="A"]').click();
+  await page.locator('[data-plane-space-dial="up"]').click();
+  await page.locator('[data-plane-space-dial="up"]').click();
+  assert.equal(await dialValue(), '2');
+  await page.locator('[data-plane-space-choose="C"]').click();
+  assert.equal(await dialValue(), '0', 'choosing another plane puts the multiple back to 0');
+  // So does choosing another partner.
+  await page.locator('[data-plane-space-dial="up"]').click();
+  await page.locator('[data-plane-space-partner]:not([aria-pressed="true"])').click();
+  assert.equal(await dialValue(), '0', 'choosing another partner puts the multiple back to 0');
+
+  // Forty moves is the most one answer holds. The forty-first is refused on screen, and is not sent.
+  const flip = page.locator('[data-plane-space-scale="-1"]');
+  for (let move = 0; move < 40; move += 1) await flip.click();
+  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40');
+  assert.equal((await page.locator('[data-plane-space-note]').innerText()).trim(), '');
+  const rowsAtForty = await planes(page);
+  await flip.click();
+  await settle(page);
+  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40', 'the forty-first move is not made');
+  assert.deepEqual(await planes(page), rowsAtForty, 'and the planes stay as they were');
+  assert.match(await page.locator('[data-plane-space-note]').innerText(), /40 moves, the most one answer can hold/);
+  await page.locator('[data-plane-space-dial="up"]').click();
+  await page.locator('[data-plane-space-lock]').click();
+  await settle(page);
+  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-moves'), '40', 'nor is an add move');
+  await page.locator('[data-plane-space-submit]').click();
+  await page.waitForFunction(() => window.__mmGraded.length > 0);
+  const sent = (await page.evaluate(() => window.__mmGraded)).at(-1);
+  const work = sent.toolResponse?.response ?? JSON.parse(sent.toolResponse?.value ?? sent.responseKey);
+  assert.deepEqual(Object.keys(work), ['moves']);
+  assert.equal(work.moves.length, 40, 'forty moves are sent');
+  await page.close();
+  assert.deepEqual(errors, []);
+}
+
 await browser.close();
-console.log('Plane Space screen checks passed at 1366x768: focus stays with a keyboard user (a number at its limit, Start over, Do this move, the Next button after a right Submit); the words follow a drag; the dot is withheld in an exit ticket; only the work is sent.');
+console.log('Plane Space screen checks passed at 1366x768: focus stays with a keyboard user (a number at its limit, Start over, Do this move, the Next button after a right Submit); the words follow a drag; the dot and the words are withheld in an exit ticket; only the work is sent; the forty-first move is refused.');
