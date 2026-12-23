@@ -56,6 +56,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 09:52 UTC, the lanes lead.** Prepare a held patch on A1 with the note naming only the rule, "equivalent radical forms are graded alike". It does not land without the integrator's word for that file and the owner's yes. It goes ahead of group B's CI list.
 
+- **2026-12-23, 10:17 UTC, the lanes lead, to every lane.** Main moved to `c9734b4b6bbe`. Do not stop a running check. Then apply every patch on it, alone and in stack; report which apply unchanged and which need a re-cut, and whether a merge does what one of these does or changes the sweep's counts. Results on `2e9ff54b9927` are evidence for that base only. Ready needs, on the new main: the apply, `tests/platform`, `tests/tools`, CI's plain checks (`audit:answer-acceptance` above all) and CI's browser jobs. Main alone may cite CI's run on `c9734b4b6bbe` only once the lead reports it green.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -80,6 +82,26 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 10:25 UTC: on the new main, `c9734b4b6bbe`
+
+**All ten apply unchanged, in order. No re-cut.** The sha256 of each file stays. The eight merges since `2e9ff54b9` touch no file these patches change. Switch ledger exit 0 for each on the one before it.
+
+| Patch | Tree it gives on `c9734b4b6bbe`, on top of the ones above it |
+|---|---|
+| A1 | `d48e66d4acc61f0d735ddfb1249a20d48a336f63` |
+| A2 | `691fd384191d7929f1c62cf29809e32cc26b3e5d` |
+| A3 | `d87f250e6153913bde565e717609faeee4a27452` |
+| A4 | `75cca05c2f4edf1d7ad91a803b5ccd5dd77c3a0d` |
+| B1 | `72fd5394506e21fdb15c52090e166029e3410cb4` |
+| B2 | `a6cee0a07cdc0b7e3112772f169e21300bdd5667` |
+| B3 | `4ba96b507ad508457e6fd9f019524e6e96a67832` |
+| B4 | `d34fba80c61bd4bf166516565145a59409ac81c4` |
+| B5 | `a5f909f57ba8b4bcb115b1c7383d88b3120315cb` |
+| B6 | `cd28d0c943d8503c314243a27971786389cbdac0` |
+
+- **Alone on main:** A1, A2, A3 and B6 apply. A4 needs A1. B1 needs A3, and B2 to B5 need the ones before them. It was so on the old main too.
+- **Running on all ten:** the platform suite, `tests/tools`, CI's plain checks, 12 emulator suites, then 70 browser jobs (224 commands). Also the sweep of every shipped answer on this main, with and without the patches.
 
 ### 23 December, 10:20 UTC: B2's hold sentence, looked at in the real app
 
