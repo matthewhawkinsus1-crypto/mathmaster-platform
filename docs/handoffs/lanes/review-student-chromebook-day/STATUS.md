@@ -10,8 +10,10 @@ on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 
 **`main` moved to `716113f5d045` at 18:02 UTC** (#949). Every patch applies unchanged; ledger 0 for each alone and all together: `1870b6bb1d43`, with the Warm-Up and bell words `3ce8549a5e10`. Slices 1 to 4
 in order `42d5e243bc8c`, `abf309beb28f`, `facb540cc381`, `22fafe86e1f6`; own numbers `318e28af9df3`, retry filled in `b5161d8396e0`, Q215 `b9d8afef352b`, Warm-Up `7823be2caf53`, bell `9ad9b54101ff`. Its
-new test: 8 of 8 on the whole stack. Built with name and time held still, two of 783 files differ from `6cfea1a5890e`: `stepAlgebraEquationVerdict` and `editorPreflightWorker`. **Run on
-this `main`:** radical-step-algebra, radical-workshop, radical-server-grading, step-algebra-operand, student-replays, question-editor; then the plain checks and all 39 emulator suites.
+new test: 8 of 8 on the whole stack. Built with name and time held still, two of 783 files differ from `6cfea1a5890e`: `stepAlgebraEquationVerdict` and `editorPreflightWorker`. **From 18:22 UTC the whole browser
+list runs on this `main`**, every patch together, by the lead's ruling of 18:25: 57 jobs not finished before, then the three finished ones again, because each marks a step or opens the systems tools
+(pass3-secure-screens, pass3-student-screens-2, browser-accessibility-keyboard-and-names). Then the plain checks, the full suite of the whole stack, all 39 emulator suites, and the full suites of the single patches
+(those on `dc8f618d28a3`). This replaces the split between two mains given further down.
 
 **`main` moved to `6cfea1a5890e` at 17:09 UTC** (#952). Every patch applies unchanged; ledger 0 for each alone and all together: `401248348d29`, with the Warm-Up and bell words
 `efc303654cba`. Slices 1 to 4 in order `a10211c99daf`, `454273f27862`, `a3bd5efe52c0`, `a485fa8d2451`; own numbers `989813de0b2a`, retry filled in `2c10af10e161`, Q215 `696954afe8be`, Warm-Up
