@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The Test questions, with the check corrected: CONFIRMED (23 December 2026, 14:47 UTC)
+
+**Covers:** `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION`, sha256 `024987bce24c` (from `2bece80ad579`), on main `0d0883f236ff` after `6b7eff81b5ac`. Tree `b940d306960b`, the lane's; with `980fc0664d75` on it `8882342da072`, ledger exit 0 on the three.
+
+Only the one line of the check differs, as I wrote it. In CI's fonts, journey P8 at 390 by 844 and 1366 by 768: 38 checks pass. It lands with the double-click cure, once the owner says yes to their bytes. **Owed:** CI's whole private-controls job in CI's fonts on the final set; I will run it when the attendance patch is cut again, since that edits the same file.
+
 ## Attendance marks share one message: TAKE WITH CHANGES, and a miss of mine in the patch under it (23 December 2026, 14:40 UTC)
 
 **Covers:** `ATTENDANCE-MARKS-SHARE-ONE-MESSAGE-AFTER-REPEATED-AND-FIRST-MARK`, `claude/lane-review-accessibility` at `e699b648a`, sha256 `599561a5ff39`, on main `0d0883f236ff` with `6b7eff81b5ac`, `2bece80ad579`, `980fc0664d75` and `bf6d36f7ae73` under it. Tree `db2936005a14`, the lane's.
