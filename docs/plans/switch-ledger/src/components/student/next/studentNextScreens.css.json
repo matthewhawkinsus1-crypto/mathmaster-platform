@@ -1,6 +1,3 @@
 [
-{"key":"27bc5f26ebdd2123","at":"+142,5","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"ef36d510af1d63f4","at":"+123,27","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+{"key":"42dd67888301a871","at":"+1,188 (added)","box":null,"what":"NEEDS A BOX: +.svn-page { box-sizing: border-box; max-width: 1240px; margin: 0 auto; padding: 14px 20px 32px; color: var(--mm-text); font-size: calc(14 *"}
 ]

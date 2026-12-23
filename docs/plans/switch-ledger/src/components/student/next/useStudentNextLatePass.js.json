@@ -1,8 +1,3 @@
 [
-{"key":"2a1c18e682d6f1e7","at":"+47,7","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"69789b1d2affe759","at":"+19,14","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"8fc9a49e0b952e23","at":"+34,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"9b7b30da8b1588b2","at":"+19","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"ca52087767446ef2","at":"+38,3","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-{"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+{"key":"8d07feb5945a61c1","at":"+1,52 (added)","box":null,"what":"NEEDS A BOX: +import { useCallback, useEffect, useMemo, useRef, useState } from 'react';"}
 ]
