@@ -19,6 +19,8 @@ If he does not want that, a side of 1 times the letter can be let through; the o
 | 1 | `LETTER-ALONE-FINISHES`: the rule. **Cut again 23 December, 10:30 UTC** (was `c78b921aa4dd…`) | `da5e95a58720` | `ac885057df3b` | `cebaa97c8c26d8fae8ceeb70c36361fbf5417674e988500d6e74a323a6559e06` |
 | 2 | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what is kept of the words patch. The same file | `679f8d342219` | `058ce44ea56f` | `8ca1e400c053bc4072d6b3eab0f65d0c8877575b00aff9f973c1d3fd09b80cd0` |
 
+**On main `c9734b4b6bbe`** both apply as cut, ledger exit 0: trees `7a25df510165` then `c2666f4d5aca`; on the thirteen there, `44ef77dd8d6e` then `665f8c55acf5`. `tests/tools` with both: 2,029 of 2,029, exit 0; their own tests 10 of 10.
+
 **How they can land:** as one pull request or as two, in this order, on main alone or on the thirteen solver cuts. In one pull request together with the thirteen, they also need that chain's `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS.patch`; that join was last tried with the earlier cut.
 
 ## Existing checks it edits
@@ -90,7 +92,7 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 ## Checks
 
-- **The new cut:** its own tests 6 of 6; the two `tests/tools` files 54 of 54. A 1 let through before the letter turns the formula test red. CI's "Tool tests, audits, builds and lint" job, step by step on both patches: `tests/tools` all pass and the 15 steps after it exit 0; the answer-acceptance audit, builds, budget and lint are running. Then, by themselves: 72 of CI's browser jobs, the platform suite and all 38 emulator suites.
+- **The new cut:** its own tests 6 of 6; the two `tests/tools` files 54 of 54. A 1 let through before the letter turns the formula test red. CI's "Tool tests, audits, builds and lint" job, step by step on both patches: all 21 commands exit 0 on `2e9ff54b9927`. Queued on `c9734b4b6bbe`: the same job, the platform suite, 72 of CI's browser jobs and all 38 emulator suites.
 - The results below are the earlier cut's; the code is the same.
 - On `44403d0d`: patch 1, 5 tests pass and 12 of 12 planted faults go red, audit two's two among them. Patch 2, 4 tests pass (9 of 9 faults on the earlier cut). Lint 0.
 - On the earlier cut, same code: the 289 test files nearest the rule, 3,070 of 3,070; first load by content 0 / 0 / 0; in a browser behind a network block, the two equations at 1366 and 390 and the race rounds. The race page tried `apis.google.com` four times; all refused.

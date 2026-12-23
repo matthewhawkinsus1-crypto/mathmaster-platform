@@ -1,0 +1,1250 @@
+From 3e305dc2a6b9dfee2fad3ede3f06b7b94c343d82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:06:32 +0000
+Subject: [PATCH] Solver as a support, slice 1b: the resolver reads an
+ assignment's own question shape, failing closed
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice1b.md           | 230 +++++++
+ .../policies/solverSupportPolicy.js.json      |   7 +-
+ src/platform/policies/solverSupportPolicy.js  | 288 +++++++-
+ tests/platform/solverSupportPolicyV5.test.mjs | 649 ++++++++++++++++++
+ 4 files changed, 1168 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice1b.md
+ create mode 100644 tests/platform/solverSupportPolicyV5.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e822f365b6a876cf650e5efcd8f50d3cbf91de2a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -0,0 +1,230 @@
++# Solver as a support, slice 1b: the resolver reads an assignment's own question shape (lane `claude/lane-solver-anywhere-design`)
++
++The lanes lead's ruling (b), 2026-12-21: 1b ADDS the V5 reading on top of slice 1; slice 1 is not recut, and its tests are untouched. Base: the `dc6c894e3e0f` stack (0 to 4 with GOALS-0, plus #850), because slice 5, which wires it, sits there. The resolver is loaded by nothing on this base, so every hunk is **(b)**.
++
++## Why
++
++Slice 1 read only the path bank's item shape (`assessedConstruct`, `alignmentKeys`, a `response` item with `responseFields`). QuestionEngine holds an assignment's questions in the V5 shape (`standard`, `alignments`, a `type`). On the 57 built-in lessons (1,729 questions, as an assignment stores them) the bank reading found **3** solving standards and **0** typed questions: the button could never have been offered on an assignment.
++
++## The V5 reading, failing closed
++
++A V5 question (one with a `type` other than the bank's `response`) is offered only if every condition holds; anything not named is refused:
++- a solving standard from `standard` or an alignment's `code` (or, for a typed item, the bank's fields), from the one shared list `SOLVING_SUPPORT_STANDARDS`;
++- its family, when it names one (`familyId`, `questionFamily.familyId`), not on the bank's excluded or not-yet lists (the same constants, so equal by construction);
++- not `secure`, and its own role, when it states one, Classwork or Practice;
++- type `multiAnswer` (`SOLVER_SUPPORT_V5_TYPES`), and every answer field of an allowed input profile (`SOLVER_SUPPORT_V5_INPUT_PROFILES`).
++
++**Input profiles, each justified or dropped:**
++- `number`: **kept**, e.g. "What value of w makes the equation 3(w + 3) = 2(w − 8) true?" (Algebra1_DOL5_Review, q08).
++- `expression`: dropped. One built-in item only, mixed with numbers (consecutive even integers), and no example of an expression answer reached by solving one equation.
++- `equation`: dropped. The built-in items are "write a system" tasks, where writing the equation is the measured skill.
++- `set`: dropped. No built-in item.
++- `orderedPair`: dropped. A system's solution; the panel solves one equation.
++
++**Every other type is refused until someone rules otherwise:** `stepAlgebra` 79, `systemsWorkspace` 60, `responseFormats` 14, `figureMatch` 10, `intervalNumberLine` 8, `system` 8, `contextInterpretation` 5, `expressionMeaning` 1, and any unknown type.
++
++## The recount (built-in lessons; generated instances from the platform's own generator; the set-up check is slice 2's)
++
++| Lesson (all Algebra I) | Solving standard | Refused: role | Refused: type | Refused: input profile | Admitted, sets up | Admitted, no equation in the item |
++| --- | --- | --- | --- | --- | --- | --- |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | 12 | 0 | 2 | 2 | 5 | 3 |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | 13 | 0 | 3 | 2 | 4 | 4 |
++| `algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json` | 6 | 0 | 6 | 0 | 0 | 0 |
++| `algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json` | 8 | 0 | 8 | 0 | 0 | 0 |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations.json` | 37 | 5 | 20 | 12 | 0 | 0 |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | 38 | 5 | 15 | 15 | 1 | 2 |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json` | 36 | 4 | 19 | 13 | 0 | 0 |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json` | 35 | 4 | 13 | 17 | 0 | 1 |
++| `algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json` | 21 | 2 | 12 | 7 | 0 | 0 |
++| `algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json` | 29 | 2 | 12 | 14 | 1 | 0 |
++| `algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json` | 34 | 5 | 14 | 15 | 0 | 0 |
++| `algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json` | 34 | 5 | 15 | 12 | 2 | 0 |
++| `algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json` | 1 | 1 | 0 | 0 | 0 | 0 |
++| `algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json` | 1 | 1 | 0 | 0 | 0 | 0 |
++| `thanksgiving-packet/Algebra1_Thanksgiving_Packet.json` | 22 | 0 | 21 | 1 | 0 | 0 |
++| `thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json` | 26 | 0 | 25 | 1 | 0 | 0 |
++| **Total, 16 lessons** | **353** | **34** | **185** | **111** | **13** | **10** |
++
++Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries: 7 single-equation items and 6 systems items** (corrected by the audit; the first cut said 9 and 4), and 10 hold no equation in the item (stories, "build an equation"). Slice 5 offers the button only where the item's equation sets up (the ruling's item 3), so **13 of 353**, in 5 lessons.
++
++**Against the design's numbers** (16 carried / 1 after the square-root fix / 4 waiting on inequalities / 14 not offered): those counted **My Math Path's question bank**, which stores the bank shape; **assignments store the V5 shape**, with other types and multi-part fields, so the reach on assignments is far smaller. **My Math Path and secure exams (`RichQuestionRuntime`) are NOT wired by slice 5**: the button is only on the student assignment screen.
++
++## Rulings recorded (lanes lead, 2026-12-21 05:04 UTC)
++
++**1. Story items stay refused (for the owner).** The set-up check (slice 2) reads only the equation the student types: one `=`, readable, a letter, linear in the chosen letter, nothing it cannot carry. **It never compares the equation with the question, its answer key or its story.** A wrong equation solved correctly gives a wrong answer with every move accepted. So the student learns nothing from the panel about whether their equation is right, beyond the sentence the panel shows first: "The solver checks your moves, not your equation. Check your equation against the question." The answer box still grades the answer as before. **Admitting an item with no equation in it** would mean dropping the item-must-set-up gate for those items (slice 5's entry). The button would then appear on a story, and only the student's own equation would be checked for solvability. Comparing their equation with the item's key, for example by solving it and checking the result against the key, would tell the student whether their answer is right before they submit. That is a verdict, so it is not proposed. It takes the owner's yes. The 10 items:
++
++| Lesson | Question | Prompt (one instance) |
++| --- | --- | --- |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q07` | Triangle JKL has side lengths JK = x units, KL = 10 units and JL = 2(x − 2) units. The perimeter of the triang… |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q09` | A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shir… |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q13` | A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Pl… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q07` | Triangle JKL has side lengths JK = x units, KL = 10 units and JL = 2(x − 2) units. The perimeter of the triang… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q09` | A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shir… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q13` | A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Pl… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-honors-q33` | Company A charges 14 dollars plus 11 dollars per hour to rent a machine. Company B charges 26 dollars plus 5 d… |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | `m3l1h-pr-9` | Parameters. Use the structure of each equation to find the missing number. Explain to yourself why it works be… |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | `m3l1h-pr-10` | Build an equation. Complete each equation so that it has the solution type described. Justify each choice by s… |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json` | `m3l3h-pr-16` | Exam-style. A delivery driver earns $15 per shift plus $0.20 for each mile driven, t. The inequality 0.2t + 15… |
++
++**2. The error-analysis item.** "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (DOL5 Review q21, both copies) must not be offered: the solver would hand over the correct working the student is asked to find the flaw in. **Refused by name** (`SOLVER_SUPPORT_V5_REFUSED`, with the reason beside each). The lesson files carry no lesson id, so the key is the one lesson-specific identity the question holds, its section id (`dol5-review-practice`, `dol5-honors-review-practice`), with its question id. **A tripwire test** (`solverSupportPolicyV5.test.mjs`, a test only) runs the resolver over all 57 built-in lessons and fails if any question admitted by shape reads like error analysis or a property check, unless it is on that list. The wording comes from the bank's excluded families: "a student says / solves / writes", "correct the …", "which step is wrong", "how many solutions", plus error, mistake, flaw, incorrect step, "who is correct". **The durable fix, proposed and not built:** an authoring marker on V5 questions, for example `measures: ["errorAnalysis"]` or `interactionMode: "errorAnalysis"`. The authoring contract would require it where a prompt asks the student to find, judge or correct someone's work, the built-in lessons would carry it, and the resolver would refuse on it. It is an authoring change, so it is the owner's and the authoring lane's.
++
++**3. Teacher-authored and AI-built assignments.** The recount covers the built-in lessons only. A V5 question from the lesson builder, an AI-built assignment or an edited question goes through **the same gates, failing closed**: a solving standard; `multiAnswer` with number fields only; not secure; Classwork or Practice; its own prompt holding an equation the set-up check carries; and not on the refused list. **The risk, stated plainly: a teacher-written or AI-built error-analysis item with those properties would pass.** There is no marker to refuse it on, and the tripwire sees only the built-in lessons. It goes to the owner with point 2.
++
++**4. The systems items (six of the 11 shown: dol5-review-q10, q23 in both copies, m3t2l1h-pr-16, m3t2l2h-pr-15, pr-16)** (for example "If y = 2x + 1 and 3x + 2y = 23, what is the value of x + y?"). The student sees the button, writes one equation of their own, for example the substitution 3x + 2(2x + 1) = 23, chooses x, and solves it. This is right: substituting, the systems skill A.5C measures, stays the student's to write. The panel then carries only the one-variable solving, as it does on A.5A items. So the count stays 11. **The precision for the owner:** the check accepts one of the item's own two-letter equations as given (for example y = 2x + 1) and solves it for the chosen letter in terms of the other. The button is usable without substituting, but that hands over no answer: the item asks for a number, and one equation in two letters does not give it.
++
++**Open for the lead and the owner:**
++1. The 10 story items with no equation in the item are refused under item 3 as written. The design's main case was such items, with the student writing the equation.
++2. "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (Algebra1_DOL5_Review and its Honors copy, q21) passes every gate. It is the find-the-flawed-step kind the bank list excludes, but V5 items carry no family id or tag to key an exclusion on.
++
++## The audit's delta (lanes lead, 2026-12-21 06:27 UTC)
++
++**Two more refused by name.** `m3l1h-pr-9` ("Parameters") and `m3l1h-pr-10` ("Build an equation") in T1_L1_Solving_Linear_Equations_Honors, section `practice`. Their equations sit in the answer-field LABELS ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer. Before this delta only slice 5's prompt-must-set-up gate hid them.
++
++**Structural refusals at runtime, failing closed** (no wording heuristics in the resolver):
++- `labelHoldsEquation`: an answer field's label holding a relation sign (`=`, `<`, `>`, `≤`, `≥`, `≠`, `\le`, `\ge`, `\ne`) with expression content (a letter or a digit) on both sides of it. "w =", "x =", "k =", "The value of x + y" and "JK (units)" are bare targets and pass. The reason is `labelHoldsEquation`.
++- A question carrying a `table` is refused, with the reason `carriesTable`.
++- Each costs none of the 11 (pinned: on the built-in lessons, every question these two rules touch is already on the refused list; q21 has a table, and pr-9 and pr-10 have label equations).
++
++**Hardening.** The type must be the exact string `multiAnswer` (no trimming, no array). Any truthy `secure` refuses.
++
++**The tripwire** reads the answer-field labels as well as the prompt, and its wording adds "infinitely many", "no solution" and "solution type". It is still a test only.
++
++**The recount, re-run after the delta:** still **11, the same list** (dol5-review q08, q10, q20, q23; the Honors copy's q08, q20, q23; m3l1h-pr-15; m3t2l1h-pr-16; m3t2l2h-pr-15, pr-16): 5 single-equation and 6 systems items.
++
++## For the owner, with the marker proposal (point 2 above)
++
++- **The refusal key does not follow a copy.** `SOLVER_SUPPORT_V5_REFUSED` is keyed on section id + question id. A teacher who copies q21 into another assignment's section gets an item the list does not know. On that copy, only the structural rules (here, its table) or a marker can refuse it.
++- **The audit built three items that the first cut OFFERED:** a "which step is wrong" item, a "who is correct" item, and an item with an equation in its answer label. The label rule now stops the third. The first two pass unless they carry a table: the resolver has no wording rule, by design, so only the marker closes them.
++- **"Lee got x = 5 for 2x + 3 = 13. What should x be?" still passes**: one number field, a bare label, no table, a solvable equation in the prompt. Only a marker closes it.
++
++## The audit's second delta (lanes lead, 2026-12-21 07:49 UTC)
++
++**1. A stimulus refuses.** Any truthy `question.stimulus` refuses, with the reason `carriesStimulus`. The multiAnswer screen draws it with `<PathQuestionStimulus stimulus={question.stimulus} />` (`src/MultiAnswerGrader.jsx:559`), the component that carries "another student's work to find the error in" (`steps`, `table.rows`, `panels[]`).
++- The audit's constructed "Find the mistake in Maya's work", with `stimulus.steps`, was offered. It is now refused.
++- Tested with steps, a table, panels, an empty object, a string and an array.
++- 0 of the built-in questions carry a stimulus.
++
++**2. Relation signs.** These now count as signs:
++- the look-alikes ＝ ﹦ ⩽ ⩾ ≦ ≧ ≈ ≡;
++- the TeX commands `\le` `\leq` `\leqq` `\leqslant` `\ge` `\geq` `\geqq` `\geqslant` `\ne` `\neq` `\lt` `\gt` `\approx` `\equiv`;
++- the HTML entities `&lt;` `&gt;` `&le;` `&ge;` `&ne;` `&equals;` in any case, their numeric forms (decimal and hex), and any depth of `&amp;` escaping (`&amp;lt;`, `&amp;amp;lt;`).
++
++Expression content is now any letter or digit in any script (θ, full-width ２), not ASCII only.
++
++**3. TeX.** A command counts only as a whole word (`(?![A-Za-z])`). So `\left`, `\leftarrow`, `\leftrightarrow`, `\neg` and `\gets` are not signs, and "3\left(x+1\right)" passes as a pure expression. "3\left(x+1\right) \le 9" refuses. Both directions are tested.
++
++**4. What the screen shows of a field.** Each of `label`, `prompt` and `id` that is present is read:
++- the box shows `field.label || field.id` (`src/MultiAnswerGrader.jsx:57`, `:63`);
++- `field.prompt` stands in for a label at `src/MultiAnswerGrader.jsx:180`.
++
++**5. Unknown means no.** If a label, prompt or id is present but is not a string (a number, an object, an array, a boolean), the question is refused with the reason `fieldTextNotText`. Arrays are no longer joined.
++
++**6. Known over-refusals, left failing closed.** These labels refuse although the field asks for a bare value: "w (w > 0)", "a ≠ 0", "units = cm", and an HTML tag in a label ("<b>x</b> = …"). None occurs in the built-in lessons.
++
++**7. Other carriers, checked against the render path.** QuestionEngine renders a `multiAnswer` question with `MultiAnswerGrader` (`src/QuestionEngine.jsx:2874`). That screen draws `QuestionVisual` (`src/MultiAnswerGrader.jsx:558`) and the stimulus (`:559`).
++
++| Carrier | Drawn on the multiAnswer screen? | Here |
++| --- | --- | --- |
++| `table` | Yes: `src/QuestionVisual.jsx:32` (`displayTableFor`, which reads only `question.table`: `src/platform/question/displayTable.js:33`) | refuses (`carriesTable`, the first delta) |
++| `matrices` | Yes: `src/QuestionVisual.jsx:36` (`readDisplayMatrices`), drawn at `:72`–`:83` | refuses (`carriesTable`) |
++| `mathDisplay`, `supportingMath` | Yes: `src/QuestionVisual.jsx:31`, drawn at `:47`–`:71` | refuses (`carriesMathDisplay`) |
++| `stimulus` | Yes: `src/MultiAnswerGrader.jsx:559` | refuses (`carriesStimulus`) |
++| `tableData` | No: read nowhere on this path (it is a tool-capability key: `src/platform/workView/workViewCapabilities.js:5`) | not refused |
++| `tables` | No: read nowhere on this path | not refused |
++| `figure.table` | No: `figure` is drawn (`src/QuestionVisual.jsx:38`, a geometry drawing), but the figure model never reads a `table` key (`src/platform/figures/questionFigure.js`) | not refused |
++| A field's own `table` | No: `MultiAnswerGrader` never reads `field.table` | not refused |
++
++A source test pins the "No" rows. It fails if `tableData`, `.tables`, `figure.table` or `field.table` appears in MultiAnswerGrader, QuestionVisual, displayTable or questionFigure.
++
++**Open, for the lead:** a drawn `figure` (a triangle, angles on a line) is shown beside the prompt and is not refused. It is a drawing, not a table or another student's work. (Corrected in the third delta: 2 of the 19 admitted questions do carry a figure and a graph, neither among the 11. The third delta reads every string in them.)
++
++**8. The recount, re-run after this delta** (instanced by the platform's own generator, as before): still **11, the same list**. The shape tally is unchanged: 19 admitted, 296 notATypedResponse, 4 excludedItem, 34 role. No instanced question is refused by the new rules, and the tripwire pins that the structural rules touch only the 4 questions already on the refused list.
++
++
++## The audit's third delta (lanes lead, 2026-12-21 09:54 UTC)
++
++**1. The heading.** `question.heading` is drawn word for word as the screen's h2 (`src/MultiAnswerGrader.jsx:547`), and nothing read it. It now goes through the sign test; an equation in it refuses (`drawnTextHoldsEquation`), and a heading present but not a string refuses (`drawnTextNotText`). The audit's "Kai's work: 6x − 4 = 4x + 2, so 2x = 6" was offered and is now refused. 0 of 1,729 built-in questions carry a heading.
++
++**2. The placeholder.** `field.placeholder` is drawn word for word (`answerFormatHints.js:261-262`, drawn at `MultiAnswerGrader.jsx:500` and `:522`). It is added to the field texts read. My census counts 44 placeholder fields in 23 questions of the 1,729 (the lead's figure was 24); none is among the 19 admitted.
++
++The same reading closes the field's other drawn content: a field with `options` or `choices` (choice buttons, `choiceOptions.js`) or a `checkpoint` (a step done in the workspace before the box opens, ShowTheStep) refuses (`fieldDrawsMore`). This includes an empty list, failing closed; an absent or falsy value does not refuse. No admitted field carries any of them.
++
++**3 and 5. Graphs and figures, read whole.** GraphDisplay draws these texts from a graph:
++- `caption`; curve labels (`functions[].label`); point labels (`points[].label`);
++- the axis labels and units; the equation (`equationLatex` with `showEquation`);
++- the highlight label; and Read aloud speaks `ariaLabel` and `accessibleDescription`.
++
++The figure model draws vertex, angle and ray labels. Rather than name those keys, the rule reads every string anywhere inside `graph`, `visual`, `figure` and each of `candidateGraphs` (its `id`, `label` and `graph`), plus `graphTitle`. Numbers and booleans are coordinates and flags. The walk is bounded (depth 12, 5,000 leaves); past either bound, unknown means no.
++
++The 2 admitted questions that carry a figure and a graph pass: their strings hold no relation.
++
++**4. Signs.** Field texts are now read as the screen shows them:
++- HTML entities are decoded (named, decimal, hex, `&amp;` to any depth), then Unicode NFKC is applied (＝ ﹦ ＜ ﹤ ＞ ﹥ become = < >).
++- The signs are = < >, the whole relation block U+2241–U+2277 (≁ … ≷, including ≃ ≅ ≈ ≔ ≲ ≳ ≮), ∼ ∽, ⋚ ⋛ ⋜ ⋝, ⩵ ⩶ ⩽ ⩾ and ꞊.
++- The TeX relation commands are the full family: `\doteq \sim \simeq \cong \approxeq \lesssim \coloneqq \ll \not` and kin, each only as a whole word.
++- The HTML relation entities are the full family: `&les; &leqslant; &nlt; &ngt; &lE; &lsim; &cong; &sim; &colone; &NotEqual; &LessEqual;` and kin.
++- **A run of signs is one sign:** NFKC turns ⩵ into "==", and before this "x == 3", "x = = 3" and "x <= 3" passed.
++- `\simplify`, `\llap`, `&nbsp;`, `&angle;`, `&apos;` and `&prime;` are not signs (tested).
++- A 100 KB text is read in milliseconds (tested).
++
++**6. Closing the class: a source-pinned test, not a manual list.** The test (`closing the class`) enumerates from source every property read off a question, a field or a candidate graph. It covers `MultiAnswerGrader.jsx`, `QuestionVisual.jsx`, and every module they hand a question or field to: displayTable, displayMatrices, answerFormatHints, choiceOptions, followThroughNames, answerShapeGuard, answerEntryTools, interactionContract, withheldVerdictKeypad, labelFormat and checkpointShape. It includes destructuring.
++
++The enumeration must equal a commented list. A new property read there turns the test red, and so does a listed one no longer read. A second test pins every module the two screen files load (a new import turns it red). A third test probes each property the list calls a RULE and requires the resolver to refuse it, so the list cannot claim a rule that does not exist.
++
++The list, as the test holds it:
++
++| On | Read by a rule | Listed as unable to carry work |
++| --- | --- | --- |
++| question | `heading`, `graphTitle`, `graph`, `visual`, `candidateGraphs`, `figure`, `stimulus`, `table`, `matrices`, `mathDisplay`, `supportingMath`, `type` | `prompt` (the item itself: slice 5's item gate; error-analysis wording is the marker's, Q92); `answerFields` (each field below); `tableCaption` (only above a table, which refuses); `matrixLayout` (only between matrices, which refuse); `questionId` (the choice-order seed); `candidateGraphsInOrder` (layout); `permittedTools` (opens a tool panel that draws no question text); `recipe`, `responseFields`, `responses`, `teacherExcluded`, `workflow`, `workflowProvenance` (read by interactionContract to choose a keypad, never drawn) |
++| field | `label`, `prompt`, `id`, `placeholder`, `options`, `choices`, `checkpoint`, `inputProfile` | `followThrough` (draws other fields' names: their label or id, both read); `answerFormat`, `inputContract`, `inputMode`, `notation`, `type` (platform words only: a format id is looked up in MathMaster's table, never echoed, `answerFormatHints.js:112-119`, `:275-283`); `labelFormat`, `labelLatex` (how the label is set); `requiredSymbols`, `toolProfile`, `numberRules`, `optionsInferred` (keypad and checks); `answer`, `acceptedAnswers`, `correctAnswer`, `expected` (the key: never drawn) |
++| candidate graph | `id`, `label`, `graph` | none |
++
++**What the pin does not see, stated plainly:**
++- It is faithful for direct reads (`question.x`, `field?.x`, destructuring) in the listed files, under the parameter names they use.
++- A callee that renames its parameter, or reads through a computed key, would not be seen. The import pin catches a new module, not a new read inside a module already listed.
++- GraphDisplay and the figure model need no list, because the rule reads them whole.
++- Out of this delta's scope: texts QuestionEngine draws outside the multiAnswer screen (`hints`, `scaffold`, `solutionReview`, `attemptFeedback`, `supportHints`, `sectionTitle`). These are the teacher's supports, not the item, and none is read here. They are listed as open for the lead.
++
++**An allow-list of keys instead (not built; for the long term).**
++- The 11 carry these question keys: `type answerFields prompt scaffold hints solutionReview studentActions attemptFeedback supportHints dok difficultyBand activityRole questionId sectionId sectionTitle questionFamily questionWeight questionWeightBasis standard alignments`. One of them also carries `calculatorPolicy assessmentContext familyId familyVersion assessedConstruct taskType representation assessmentItemFormat ccmrChallengeTier ccmrFamilyRole ccmrAuthenticLanguage ccmrSource`. Their fields carry `id label answer inputProfile answerFormat inputContract requiredSymbols numberRules`.
++- An allow-list of exactly those keys would refuse everything else by default. Among the 19 admitted, it would drop the 2 with a figure and a graph, and the fields with `numericTolerance`; it would keep all 11.
++- My view: it is the better long-term shape for safety, because an unknown key means no without anyone having to notice a new drawn text. The cost is that every benign key a future schema adds must be added by hand, or the feature silently shrinks. The source-pinned test above is the cheaper guard until that trade is wanted.
++
++**7. The recount, re-run after this delta** (instanced by the platform's own generator): still **11, the same list**. The shape tally is unchanged: 19 admitted, 296 notATypedResponse, 4 excludedItem, 34 role. No instanced question is refused by the new rules. The tripwire pins `structuralOnListed === 4` over every structural reason, including the three new ones.
++
++## The recut on main `f3156b0b`: the audit's three small things (lanes lead, 2026-12-21 10:47 UTC)
++
++The audit took delta 3 at 10:45 UTC with nothing owed. It judged that QuestionEngine's own texts (hints, scaffold, attemptFeedback, solutionReview, supportHints) need no rule: they are supports, and are already recorded as support. `sectionTitle` (for example a teacher's section titled "Find the error") is read by nothing; it belongs with the marker (Q92).
++
++Three small things, each a separate commit at the end of 1b:
++
++**(a) Unknown means no, even when reading throws.** `solverSupportOffer` and `v5QuestionRefusal` catch anything that throws while their inputs are read, and refuse with the reason `unreadable` instead of throwing out. That covers a throwing getter or a hostile proxy, in the question, a field, a figure deep inside, the tool policy, or the calculator's inputs.
++
++**(b) The closing test's scan, widened.**
++- It now reads the two screen files and **every module they import** (37 files), not only the 13 listed. `answerEntryUx.js` and `MathText.jsx` are among them.
++- It catches destructuring with `let` and `var`, from `object || {}` or `object ?? {}`, and in a parameter list (`question: { heading }`).
++- The new reads it found are all non-drawing: `ordinaryResponseGrading.mjs` grades; `quadrantLabels.js` reads the prompt and stem only to decide whether to draw its own quadrant names; and in `answerEntryUx.js`, `field` is a DOM element (listed as such). They are listed, with `secure` as a RULE.
++- Its header states what it still cannot see: an alias, a computed key, a whole-object read (`Object.values`, `JSON.stringify`, a spread handed outside the list), a module reached only through another module's imports, and a receiver under another name.
++
++**(c) Signs.**
++- Invisible format characters (Unicode Cf: zero-width space, non-joiner, word joiner, soft hyphen) are dropped before the signs are read, so "=" + U+200B + "=" is one run.
++- ∝ counts as a sign, as `\propto` already did.
++
++Exotic look-alikes deliberately left (not read as signs): the relations outside the blocks read, including ⪇ ⪈ ⪯ ⪰ ⩦ ⩷ ⩹ ⩺ ⫺ ⊜ ⧤ ⦁; mathematical-alphanumeric or tag-character spellings; and a sign drawn as an image or with CSS. None occurs in the built-in lessons.
++
++Mutations, 9 of 9 red: each guard removed (2); format characters kept; ∝ dropped; `let`, `var … || {}` and parameter-list destructuring each added to the screen; a read added to answerEntryUx.js; a read added to MathText.jsx.
++
++## The audit's change to 1b (lanes lead, 2026-12-22 04:54 UTC)
++
++- **The hole:** the audit read the last five commits ((a), (b), (c)) for the first time. (a) and (b) are right. (c) is right for ∝ and wrong here: it **deleted** invisible characters before reading signs, so a TeX sign followed by one was glued to the next letter and stopped being a sign. `6 \le<ZW>x + 2`, `6x \ne<ZW>y + 1` and `6 \le&#8203;x + 2` were refused before (c) and admitted after it.
++- **The fix** (`solverSupportPolicy.js`): an invisible character is read as a **space**, never removed. "=" + U+200B + "=" is still one run.
++- **The pin:** the three labels, plus the word-joiner and non-joiner cases, are refused. The test is red without the fix: with the old line it fails 1 of 29.
++- **Checks:** 50 of 50 tests pass with slice 1's; the built-in count does not move (19 admitted, 11 shown).
++- **Ledger:** the resolver's row is re-keyed (`101b7a7f…` → `3194d840…`), with its text adding the rule.
++
++## Re-stacked on `main` `c874fbe1` (2026-12-22)
++
++- **The closing test's list gains two entries**, both from #879, which made the multiAnswer screen ask a box for a form. The field property `answerForm`: it is compared with the platform's own two set forms (`complexStandardForm`, `fraction`), any other value is ignored, and it is never shown. The module `useAnswerFormRules.js`: it gives the platform's own sentence when an entry is not in that form. Neither can carry a line of work, so the resolver's rules do not change.
++- **Slice 1's ledger row (`8c4693fca57575ac`) stays** in `solverSupportPolicy.js.json`, byte for byte. The earlier cut of 1b replaced it; a slice never drops another slice's row.
++
++**Re-cut on slice 1's re-cut (2026-12-22):** the V5 reading is unchanged; its tests hand the resolver the shared modules first.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 5b5f1bc01c1caafc449ce0034b90f86f93a56a47..34805c87fc2222201a8f8b1a600cc4e16e2f3f90 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
++{"key":"0b0b697058f245b7","at":"+441","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"3194d84002ea1972","at":"+186,245","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read; an invisible character read as a space, never removed, so a TeX sign stays a sign). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"a9879fd9401506d5","at":"+460,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"c4fd96c2add1ce63","at":"+120,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
++{"key":"e3b29fd3e91dab06","at":"+489,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4f3ac51d9 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -117,6 +117,19 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+   CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
+   COURSE_UNKNOWN: 'courseUnknown',
+   ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
++  // Slice 1b, structural refusals of an assignment question (V5).
++  LABEL_HOLDS_EQUATION: 'labelHoldsEquation',
++  CARRIES_TABLE: 'carriesTable',
++  // Slice 1b, second audit delta.
++  FIELD_TEXT_NOT_TEXT: 'fieldTextNotText',
++  CARRIES_STIMULUS: 'carriesStimulus',
++  CARRIES_MATH_DISPLAY: 'carriesMathDisplay',
++  // Slice 1b, third audit delta.
++  DRAWN_TEXT_HOLDS_EQUATION: 'drawnTextHoldsEquation',
++  DRAWN_TEXT_NOT_TEXT: 'drawnTextNotText',
++  FIELD_DRAWS_MORE: 'fieldDrawsMore',
++  // Reading the question threw (a throwing getter, a hostile proxy): unknown means no.
++  UNREADABLE: 'unreadable',
+ });
+ 
+ /*
+@@ -170,6 +183,251 @@ export const isTypedResponseQuestion = (question = {}) => {
+   return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
+ };
+ 
++/*
++ * SLICE 1b: THE ASSIGNMENT'S OWN QUESTION SHAPE (Assignment V5).
++ *
++ * The reading above is the path bank's item shape (`assessedConstruct`,
++ * `alignmentKeys`, `responseFields`). QuestionEngine holds an assignment's
++ * questions in the V5 shape instead: the standard in `standard` and
++ * `alignments`, and a `type` (`multiAnswer` with `answerFields`,
++ * `stepAlgebra`, `systemsWorkspace`, …). Read on the 57 built-in lessons, the
++ * bank reading found 3 solving standards and no typed question, so the button
++ * could never be offered on an assignment (the lanes lead's ruling (b),
++ * 2026-12-21). This reads the V5 shape too, failing closed: a V5 question
++ * is offered only if EVERY condition holds, and anything not named is refused.
++ *   - a solving standard from `standard` or `alignments`, from the same list;
++ *   - type `multiAnswer`, with answer fields that are ALL of an allowed
++ *     input profile. Only `number` is allowed: "What value of w makes the
++ *     equation 3(w + 3) = 2(w - 8) true?" (the profiles left out, and why,
++ *     are in the slice's notes). Every other type is refused, including
++ *     every solver or workspace type, until someone rules otherwise;
++ *   - not secure, and its own role (when it states one) Classwork or Practice;
++ *   - its family, when it names one, not on the excluded or not-yet lists,
++ *     the same lists as the bank's.
++ */
++export const SOLVER_SUPPORT_V5_TYPES = Object.freeze(['multiAnswer']);
++export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
++
++/*
++ * Built-in assignment questions refused by name (the lanes lead's ruling,
++ * 2026-12-21). V5 items carry no family id or tag to key an exclusion on, and
++ * the lesson files carry no lesson id, so each is keyed by the one
++ * lesson-specific identity the question itself holds, its section id, with
++ * its question id. A tripwire test (solverSupportPolicyV5.test.mjs) runs the
++ * resolver over every built-in lesson and fails if an admitted question reads
++ * like error analysis and is not here. The durable fix is an authoring marker
++ * (proposed in the slice's notes).
++ */
++export const SOLVER_SUPPORT_V5_REFUSED = Object.freeze([
++  Object.freeze({ sectionId: 'dol5-review-practice', questionId: 'dol5-review-q21', reason: 'Error analysis: "Kai made one error". The solver would hand over the correct working the student is asked to find the flaw in (Algebra1_DOL5_Review.json).' }),
++  Object.freeze({ sectionId: 'dol5-honors-review-practice', questionId: 'dol5-review-q21', reason: 'The same item in the Honors copy (Algebra1_DOL5_Review_Honors.json).' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-9', reason: '"Parameters": the equations are in the answer-field labels ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-10', reason: '"Build an equation": the equations are in the answer-field labels, with a blank for the student to choose ("3(x + 4) − x = ___x + 1 has no solution when the blank is"), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
++]);
++const V5_REFUSED_KEYS = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
++
++/** A question in the assignment's V5 shape: a `type`, and not the bank's `response`. */
++export const isAssignmentV5Question = (question = {}) => isObject(question) && clean(question.type) !== '' && clean(question.type) !== 'response';
++
++/** The TEKS code an assignment question names (`standard`, or an alignment's `code`), if it is a solving standard. */
++export const v5SolvingStandardOf = (question = {}) => {
++  const alignments = Array.isArray(question?.alignments) ? question.alignments : [];
++  const codes = [question?.standard, ...alignments.map((alignment) => (isObject(alignment) ? alignment.code : alignment))];
++  return codes.map((code) => clean(code).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code)) || null;
++};
++
++const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
++
++/*
++ * A text the student screen draws that itself holds an equation or a
++ * relation, not a bare target. A relation sign with expression content (a
++ * letter or a digit, in any script) on BOTH sides of it: "4(2x − k) = 8x − 12
++ * has … when k =" holds one; "w =", "x =", "The value of x + y" and "JK
++ * (units)" do not.
++ *
++ * Read as the screen shows it: HTML entities decoded (named, decimal, hex, and
++ * &amp; to any depth), then Unicode NFKC (＝ ﹦ ＜ ﹤ become = and <).
++ *
++ * The signs: = < > ∝; every relation in U+2241–U+2277 (≁ … ≷: ≃ ≅ ≈ ≔ ≠ ≡ ≤ ≥
++ * ≦ ≧ ≮ ≲ …), ∼ ∽, ⋚ ⋛ ⋜ ⋝, ⩵ ⩶ ⩽ ⩾ and ꞊; and the TeX relation commands
++ * (\le \leq \leqslant \leqq \ne \neq \doteq \sim \simeq \cong \approx \equiv
++ * \coloneqq \ll \lesssim and their kin), each only as a whole command:
++ * `\left`, `\leftarrow` and `\neg` are not signs, so "3\left(x+1\right)" is a
++ * pure expression. A run of signs ("==", "= =", "<=") is one sign.
++ *
++ * Fail closed: a side condition ("w (w > 0)", "a ≠ 0", "units = cm") refuses
++ * too; those are known over-refusals (docs/plans/switch-ledger/notes/
++ * solver-support-slice1b.md).
++ */
++const TEX_RELATIONS = [
++  'le', 'leq', 'leqq', 'leqslant', 'ge', 'geq', 'geqq', 'geqslant', 'lt', 'gt', 'ne', 'neq', 'not',
++  'nless', 'ngtr', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'lneq', 'gneq', 'lneqq', 'gneqq',
++  'll', 'gg', 'lll', 'ggg', 'lessgtr', 'gtrless', 'lesssim', 'gtrsim', 'lessapprox', 'gtrapprox', 'lessdot', 'gtrdot',
++  'eqslantless', 'eqslantgtr', 'approx', 'approxeq', 'thickapprox', 'sim', 'nsim', 'simeq', 'thicksim', 'backsim', 'backsimeq',
++  'eqsim', 'cong', 'ncong', 'equiv', 'doteq', 'doteqdot', 'Doteq', 'risingdotseq', 'fallingdotseq', 'eqcirc', 'circeq',
++  'triangleq', 'bumpeq', 'Bumpeq', 'asymp', 'coloneqq', 'Coloneqq', 'coloneq', 'eqqcolon', 'eqcolon', 'vcentcolon',
++  'prec', 'succ', 'preceq', 'succeq', 'propto',
++];
++const ONE_SIGN = `[=<>\\u221D\\u2241-\\u2277\\u223C\\u223D\\u22DA-\\u22DD\\u2A75\\u2A76\\u2A7D\\u2A7E\\uA78A]|\\\\(?:${TEX_RELATIONS.join('|')})(?![A-Za-z])`;
++// A run of signs is one sign: "==" (NFKC's ⩵), "= =", "<=", "\\le=".
++const RELATION_SIGN = new RegExp(`(?:${ONE_SIGN})(?:\\s*(?:${ONE_SIGN}))*`, 'u');
++const CONTENT = /[\p{L}\p{N}]/u;
++// HTML named entities for relations (their case kept loose: fail closed).
++const ENTITY_RELATIONS = [
++  'lt', 'gt', 'le', 'ge', 'leq', 'geq', 'ne', 'equals', 'les', 'ges', 'leqslant', 'geqslant', 'lE', 'gE', 'leqq', 'geqq',
++  'nlt', 'ngt', 'nle', 'nge', 'nles', 'nges', 'nleq', 'ngeq', 'nleqq', 'ngeqq', 'nleqslant', 'ngeqslant', 'nlE', 'ngE',
++  'lne', 'gne', 'lnE', 'gnE', 'lneq', 'gneq', 'lneqq', 'gneqq', 'lsim', 'gsim', 'lap', 'gap', 'lessapprox', 'gtrapprox',
++  'lesssim', 'gtrsim', 'lessgtr', 'gtrless', 'lg', 'gl', 'll', 'gg', 'Lt', 'Gt', 'sim', 'nsim', 'simeq', 'sime', 'nsime',
++  'cong', 'ncong', 'approx', 'ap', 'nap', 'ape', 'apE', 'approxeq', 'asymp', 'equiv', 'nequiv', 'Congruent', 'NotEqual',
++  'NotLess', 'NotGreater', 'LessEqual', 'GreaterEqual', 'LessSlantEqual', 'GreaterSlantEqual', 'LessTilde', 'GreaterTilde',
++  'LessLess', 'GreaterGreater', 'Equal', 'EqualTilde', 'Tilde', 'TildeEqual', 'TildeFullEqual', 'NotTilde', 'colone',
++  'coloneq', 'Colone', 'ecolon', 'eqcolon', 'doteq', 'esdot', 'DotEqual', 'bump', 'bumpe', 'Bumpeq', 'eqsim',
++  'eqslantless', 'eqslantgtr', 'els', 'egs', 'el', 'eg', 'pr', 'sc', 'pre', 'sce', 'prec', 'succ', 'preceq', 'succeq', 'prop', 'propto',
++].sort((one, two) => two.length - one.length);
++const ENTITY_RELATION = new RegExp(`&(?:${ENTITY_RELATIONS.join('|')})(?![A-Za-z]);?`, 'gi');
++const codePoint = (value) => {
++  try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
++};
++const decodeEntities = (text) => {
++  let decoded = text;
++  // &amp;amp;lt; → &amp;lt; → &lt;, as deep as it is escaped.
++  for (let previous = ''; previous !== decoded;) {
++    previous = decoded;
++    decoded = decoded.replace(/&amp;/gi, '&');
++  }
++  return decoded
++    .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
++    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
++    .replace(ENTITY_RELATION, '=');
++};
++/** Absent (null, undefined) holds nothing; a text is read; anything else is unknown, and unknown means yes. */
++export const labelHoldsEquation = (label) => {
++  if (label === null || label === undefined) return false;
++  if (typeof label !== 'string') return true;
++  // Invisible format characters (zero-width space, joiner, soft hyphen: Unicode Cf) are read as a SPACE, never
++  // removed: "=\u200B=" stays one run, and a TeX sign followed by one ("\\le\u200Bx") is not glued to the next letter.
++  const parts = decodeEntities(label).normalize('NFKC').replace(/\p{Cf}/gu, ' ').split(RELATION_SIGN);
++  if (parts.length < 2) return false;
++  for (let index = 0; index < parts.length - 1; index += 1) {
++    if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
++  }
++  return false;
++};
++
++/*
++ * What the multiAnswer student screen draws of a field, each read when
++ * present (a present value that is not a string refuses):
++ *   - `label || id` on the box (MultiAnswerGrader.jsx:57, :63);
++ *   - `prompt`, where a label is read elsewhere (MultiAnswerGrader.jsx:180);
++ *   - `placeholder`, word for word in the box (answerFormatHints.js:261-262,
++ *     drawn at MultiAnswerGrader.jsx:500 and :522).
++ * A field that draws more than text refuses: `options` or `choices` (choice
++ * buttons, choiceOptions.js) and `checkpoint` (a step done in the workspace
++ * before the box opens, ShowTheStep).
++ */
++export const SOLVER_SUPPORT_FIELD_TEXTS = Object.freeze(['label', 'prompt', 'id', 'placeholder']);
++export const SOLVER_SUPPORT_FIELD_DRAWS_MORE = Object.freeze(['options', 'choices', 'checkpoint']);
++const present = (value) => value !== null && value !== undefined;
++const fieldTextRefusal = (field) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  if (!isObject(field)) return R.FIELD_TEXT_NOT_TEXT;
++  for (const key of SOLVER_SUPPORT_FIELD_TEXTS) {
++    if (present(field[key]) && typeof field[key] !== 'string') return R.FIELD_TEXT_NOT_TEXT;
++  }
++  if (SOLVER_SUPPORT_FIELD_TEXTS.some((key) => labelHoldsEquation(field[key]))) return R.LABEL_HOLDS_EQUATION;
++  if (SOLVER_SUPPORT_FIELD_DRAWS_MORE.some((key) => field[key])) return R.FIELD_DRAWS_MORE;
++  return null;
++};
++
++/*
++ * Every authored string inside a drawn graph or figure, wherever it sits:
++ * GraphDisplay draws a graph's caption, curve labels, point labels, axis
++ * labels and units, its equation and its highlight label, and speaks its
++ * description; the figure model draws vertex, angle and ray labels. Reading
++ * every string leaf (numbers and booleans are coordinates and flags) closes
++ * the class instead of naming keys. Depth and size are bounded: past them,
++ * unknown means no.
++ */
++const LEAF_LIMIT = 5000;
++const DEPTH_LIMIT = 12;
++const drawnStringsHoldEquation = (value) => {
++  let seen = 0;
++  const walk = (node, depth) => {
++    seen += 1;
++    if (seen > LEAF_LIMIT || depth > DEPTH_LIMIT) return true;
++    if (typeof node === 'string') return labelHoldsEquation(node);
++    if (Array.isArray(node)) return node.some((child) => walk(child, depth + 1));
++    if (isObject(node)) return Object.values(node).some((child) => walk(child, depth + 1));
++    return false;
++  };
++  return walk(value, 0);
++};
++
++/*
++ * The question-level texts the multiAnswer screen draws, besides the prompt
++ * (the item itself, which slice 5's item gate reads): `heading`, the screen's
++ * h2, word for word (MultiAnswerGrader.jsx:547); the graphs (`graph`, a
++ * `visual` of type graph, each of `candidateGraphs` with its `label`, and
++ * `graphTitle`: QuestionVisual.jsx:27, MultiAnswerGrader.jsx:587-594); and
++ * the `figure` (QuestionVisual.jsx:38).
++ */
++const drawnQuestionTextRefusal = (question) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  for (const key of ['heading', 'graphTitle']) {
++    if (present(question[key]) && typeof question[key] !== 'string') return R.DRAWN_TEXT_NOT_TEXT;
++    if (labelHoldsEquation(question[key])) return R.DRAWN_TEXT_HOLDS_EQUATION;
++  }
++  const drawn = [question.graph, question.visual, question.figure, question.candidateGraphs].filter(present);
++  if (drawn.some(drawnStringsHoldEquation)) return R.DRAWN_TEXT_HOLDS_EQUATION;
++  return null;
++};
++
++const v5QuestionRefusalReading = (question = {}) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  // The standard as V5 states it, or as the bank does (a typed item may carry either).
++  if (!isObject(question) || !(v5SolvingStandardOf(question) || solvingStandardOf(question))) return R.NOT_A_SOLVING_STANDARD;
++  if (V5_REFUSED_KEYS.has(`${clean(question.sectionId)}|${clean(question.questionId)}`)) return R.EXCLUDED_ITEM;
++  const family = v5FamilyKey(question);
++  if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
++  if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
++  // Any truthy `secure` refuses, not only `true`.
++  if (question.secure) return R.RUNTIME_MODE;
++  if (clean(question.activityRole) && !SOLVER_SUPPORT_ROLES.includes(roleOf(question.activityRole))) return R.ROLE;
++  // The type exactly as named: a string, untrimmed, no array.
++  if (typeof question.type !== 'string' || !SOLVER_SUPPORT_V5_TYPES.includes(question.type)) return R.NOT_A_TYPED_RESPONSE;
++  const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
++  if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
++  // Structural refusals: an equation in what a field shows (the solver would
++  // give the answer it asks for), and anything else the multiAnswer screen
++  // draws beside the prompt that the set-up check never reads:
++  //   - stimulus: another student's work to find the error in
++  //     (MultiAnswerGrader.jsx:559, PathQuestionStimulus);
++  //   - table and matrices (QuestionVisual.jsx:32 and :36);
++  //   - mathDisplay or supportingMath (QuestionVisual.jsx:31).
++  for (const field of fields) {
++    const refusal = fieldTextRefusal(field);
++    if (refusal) return refusal;
++  }
++  const drawnRefusal = drawnQuestionTextRefusal(question);
++  if (drawnRefusal) return drawnRefusal;
++  if (question.stimulus) return R.CARRIES_STIMULUS;
++  if (question.table || question.matrices) return R.CARRIES_TABLE;
++  if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;
++  return null;
++};
++
++/**
++ * The reason a V5 question is refused, or null when its shape may be offered.
++ * Anything that throws while the question is read refuses: unknown means no.
++ */
++export const v5QuestionRefusal = (question = {}) => {
++  try {
++    return v5QuestionRefusalReading(question);
++  } catch {
++    return SOLVER_SUPPORT_REASONS.UNREADABLE;
++  }
++};
++
+ const no = (reason) => Object.freeze({ offered: false, reason });
+ 
+ /**
+@@ -180,7 +438,7 @@ const no = (reason) => Object.freeze({ offered: false, reason });
+  * `calculator` is exactly what resolveCalculatorPolicy takes for this student
+  * and this question.
+  */
+-export const solverSupportOffer = ({
++const offerReading = ({
+   districtFeatureOn = false,
+   toolPolicy = null,
+   host = null,
+@@ -199,10 +457,16 @@ export const solverSupportOffer = ({
+   const runtime = resolveQuestionRuntimePolicy(runtimeMode);
+   if (runtime.secure === true || runtime.mode !== SOLVER_SUPPORT_RUNTIME_MODE) return no(R.RUNTIME_MODE);
+   if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
+-  if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
+-  if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
+-  if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
+-  if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  if (isAssignmentV5Question(question)) {
++    // Slice 1b: an assignment's own question (V5), read in its own shape.
++    const refusal = v5QuestionRefusal(question);
++    if (refusal) return no(refusal);
++  } else {
++    if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
++    if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
++    if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
++    if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  }
+   if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
+   // A second, independent gate: the activity policy the calculator is asked
+   // with must itself be Classwork or Independent Practice and not secure, so
+@@ -222,5 +486,19 @@ export const solverSupportOffer = ({
+   return Object.freeze({ offered: true, reason: R.OFFERED });
+ };
+ 
++/**
++ * May "Solve it step by step" be offered on this question, here? (The rules
++ * are offerReading's, above.) Anything that throws while the inputs are read
++ * (a throwing getter, a hostile proxy, in the question, the policy or the
++ * calculator's inputs) refuses instead of throwing out: unknown means no.
++ */
++export const solverSupportOffer = (inputs) => {
++  try {
++    return offerReading(inputs);
++  } catch {
++    return no(SOLVER_SUPPORT_REASONS.UNREADABLE);
++  }
++};
++
+ SOLVER_SUPPORT_EXCLUDED_FAMILIES.forEach((id) => EXCLUDED_KEYS.add(familyKey(id)));
+ SOLVER_SUPPORT_NOT_CARRIED_YET.forEach((id) => NOT_CARRIED_KEYS.add(familyKey(id)));
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..05f3e6a3dc0f676081b1ca7cffffb66255de6b67
+--- /dev/null
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -0,0 +1,649 @@
++// THE SOLVER AS A SUPPORT, SLICE 1b: THE RESOLVER READS AN ASSIGNMENT'S OWN
++// QUESTION SHAPE (Assignment V5), FAILING CLOSED.
++//
++// The lanes lead's ruling (b), 2026-12-21. Slice 1 read only the path bank's
++// item shape, so on the 57 built-in lessons no assignment question could be
++// offered. 1b adds the V5 reading beside it; slice 1's own tests are
++// untouched (tests/platform/solverSupportPolicy.test.mjs). Every condition is
++// held both ways, and everything not named is refused.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
++import {
++  SOLVER_SUPPORT_EXCLUDED_FAMILIES,
++  SOLVER_SUPPORT_NOT_CARRIED_YET,
++  SOLVER_SUPPORT_REASONS as R,
++  SOLVER_SUPPORT_V5_INPUT_PROFILES,
++  SOLVER_SUPPORT_V5_REFUSED,
++  SOLVER_SUPPORT_V5_TYPES,
++  SOLVING_SUPPORT_STANDARDS,
++  bindSolverSupportPolicy,
++  isAssignmentV5Question,
++  solverSupportOffer,
++  labelHoldsEquation,
++  v5QuestionRefusal,
++  v5SolvingStandardOf,
++} from '../../src/platform/policies/solverSupportPolicy.js';
++import { SOLVER_SUPPORT_POLICY_MODULES } from '../../src/platform/policies/solverSupportPolicyModules.js';
++import { ACTIVITY_POLICIES, ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
++import { QUESTION_RUNTIME_MODES } from '../../functions/shared/questionRuntimePolicy.mjs';
++import { COURSES } from '../../functions/shared/classModel.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++bindSolverSupportPolicy({ ...SOLVER_SUPPORT_POLICY_MODULES, COURSES });
++
++// As an assignment stores it (Algebra1_DOL5_Review.json, q08, one instance).
++const V5 = Object.freeze({
++  questionId: 'dol5-review-q08',
++  type: 'multiAnswer',
++  prompt: 'What value of w makes the equation 3(w + 3) = 2(w − 8) true?',
++  answerFields: [{ id: 'w', label: 'w', answer: '-25', inputProfile: 'number', answerFormat: 'number' }],
++  activityRole: 'practice',
++  questionFamily: { scope: 'assignment' },
++  standard: 'A.5A',
++  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }],
++});
++const OFFERED = Object.freeze({
++  districtFeatureOn: true,
++  toolPolicy: { solverSupport: true },
++  host: 'assignment',
++  activityRole: ACTIVITY_ROLES.PRACTICE,
++  runtimeMode: QUESTION_RUNTIME_MODES.PRACTICE,
++  verdictsWithheld: false,
++  question: V5,
++  calculator: { activityPolicy: ACTIVITY_POLICIES.practice, assignmentCalculatorMode: 'scientific', course: 'algebra1' },
++});
++const offer = (question) => solverSupportOffer({ ...OFFERED, question });
++
++test('an assignment question in its own shape is offered when every condition holds', () => {
++  assert.equal(isAssignmentV5Question(V5), true);
++  assert.equal(v5QuestionRefusal(V5), null);
++  assert.deepEqual({ ...offer(V5) }, { offered: true, reason: R.OFFERED });
++});
++
++test('the standard: from `standard` or an alignment\'s code, from the one shared list; any other standard is refused', () => {
++  for (const code of SOLVING_SUPPORT_STANDARDS) {
++    assert.equal(v5SolvingStandardOf({ standard: code }), code, code);
++    assert.equal(v5SolvingStandardOf({ alignments: [{ code }] }), code, `${code} in alignments`);
++    assert.equal(v5SolvingStandardOf({ alignments: [`texas:${code}`] }), code, `${code} as a key`);
++  }
++  for (const question of [{ ...V5, standard: 'A.2B', alignments: [] }, { ...V5, standard: '6.10B', alignments: [] }, { ...V5, standard: '', alignments: [] }, { ...V5, standard: undefined, alignments: undefined }]) {
++    assert.equal(offer(question).reason, R.NOT_A_SOLVING_STANDARD, String(question.standard));
++  }
++  assert.equal(offer({ ...V5, standard: 'A.2B', alignments: [{ code: 'A.5A' }] }).offered, true, 'an aligned solving standard is enough');
++});
++
++test('only `multiAnswer`: every solver, workspace and other type is refused, and an unknown one', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_V5_TYPES], ['multiAnswer']);
++  for (const type of ['stepAlgebra', 'systemsWorkspace', 'system', 'algebra', 'figureMatch', 'intervalNumberLine', 'contextInterpretation', 'expressionMeaning', 'responseFormats', 'literal', 'numberLine', 'graphing', 'table', 'orderedPair', 'somethingNew']) {
++    assert.equal(offer({ ...V5, type }).reason, R.NOT_A_TYPED_RESPONSE, type);
++  }
++});
++
++test('only number fields: any other profile, an unknown one, a mixed set or no field is refused', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_V5_INPUT_PROFILES], ['number']);
++  for (const inputProfile of ['expression', 'equation', 'set', 'orderedPair', 'choice', 'text', 'inequality', 'interval', 'fraction', 'unknownProfile', '', undefined]) {
++    assert.equal(offer({ ...V5, answerFields: [{ id: 'a', inputProfile }] }).reason, R.NOT_A_TYPED_RESPONSE, String(inputProfile));
++  }
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: 'choice' }] }).reason, R.NOT_A_TYPED_RESPONSE, 'mixed');
++  assert.equal(offer({ ...V5, answerFields: [] }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ ...V5, answerFields: undefined }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: ' Number ' }] }).reason, R.NOT_A_TYPED_RESPONSE, 'spelled exactly');
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: 'number' }] }).offered, true, 'two number fields');
++});
++
++test('a secure question, or one whose own role is not Classwork or Practice, is refused', () => {
++  assert.equal(offer({ ...V5, secure: true }).reason, R.RUNTIME_MODE);
++  for (const activityRole of ['warmup', 'dol', 'quiz', 'test', 'review', 'corrections', 'somethingElse']) {
++    assert.equal(offer({ ...V5, activityRole }).reason, R.ROLE, activityRole);
++  }
++  for (const activityRole of ['classwork', 'practice', ' Practice ', undefined]) {
++    assert.equal(offer({ ...V5, activityRole }).offered, true, String(activityRole));
++  }
++});
++
++test('the excluded and not-yet families: the bank\'s lists, read from a V5 question\'s family id too, in any case', () => {
++  for (const familyId of SOLVER_SUPPORT_EXCLUDED_FAMILIES) {
++    assert.equal(offer({ ...V5, familyId }).reason, R.EXCLUDED_ITEM, familyId);
++    assert.equal(offer({ ...V5, questionFamily: { scope: 'assignment', familyId: ` ${familyId.toUpperCase()} ` } }).reason, R.EXCLUDED_ITEM, `${familyId} in questionFamily`);
++  }
++  for (const familyId of SOLVER_SUPPORT_NOT_CARRIED_YET) {
++    assert.equal(offer({ ...V5, familyId }).reason, R.NOT_CARRIED_YET, familyId);
++  }
++  assert.equal(offer({ ...V5, familyId: 'mathmaster:A.5A:v2-two-step' }).offered, true, 'a family on neither list');
++});
++
++test('the bank\'s shape is read as before: a `response` item or one with no type takes the bank\'s reading', () => {
++  const bank = { familyId: 'mathmaster:A.5A:v2-two-step', questionType: 'response', assessedConstruct: 'A.5A', responseFields: [{ inputProfile: 'number' }] };
++  assert.equal(isAssignmentV5Question(bank), false);
++  assert.equal(isAssignmentV5Question({ ...bank, type: 'response' }), false);
++  assert.equal(offer(bank).offered, true);
++  // A bank item is never offered by the V5 reading's fields alone.
++  assert.equal(offer({ standard: 'A.5A', answerFields: [{ inputProfile: 'number' }] }).reason, R.NOT_A_SOLVING_STANDARD);
++});
++
++test('the other gates still apply to a V5 question (district, assignment, host, role, mode, verdicts, calculator, course)', () => {
++  const at = (overrides) => solverSupportOffer({ ...OFFERED, ...overrides }).reason;
++  assert.equal(at({ districtFeatureOn: false }), R.DISTRICT_OFF);
++  assert.equal(at({ toolPolicy: {} }), R.ASSIGNMENT_OFF);
++  assert.equal(at({ host: 'path' }), R.HOST);
++  assert.equal(at({ activityRole: 'test' }), R.ROLE);
++  assert.equal(at({ runtimeMode: QUESTION_RUNTIME_MODES.SECURE_TEST }), R.RUNTIME_MODE);
++  assert.equal(at({ verdictsWithheld: true }), R.VERDICTS_WITHHELD);
++  assert.equal(at({ calculator: null }), R.CALCULATOR_UNAVAILABLE);
++  assert.equal(at({ calculator: { ...OFFERED.calculator, course: 'Algebra I' } }), R.COURSE_UNKNOWN);
++});
++
++test('the refused list: the error-analysis item in both copies, and the two label-equation items; the same question id elsewhere is not', () => {
++  assert.deepEqual(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`), [
++    'dol5-review-practice|dol5-review-q21', 'dol5-honors-review-practice|dol5-review-q21', 'practice|m3l1h-pr-9', 'practice|m3l1h-pr-10',
++  ]);
++  for (const { sectionId, questionId, reason } of SOLVER_SUPPORT_V5_REFUSED) {
++    assert.ok(reason.length > 20, 'each with its reason');
++    assert.equal(offer({ ...V5, sectionId, questionId }).reason, R.EXCLUDED_ITEM, `${sectionId} ${questionId}`);
++    assert.equal(offer({ ...V5, sectionId: ` ${sectionId} `, questionId }).reason, R.EXCLUDED_ITEM, 'trimmed');
++  }
++  assert.equal(offer({ ...V5, sectionId: 'another-lesson-practice', questionId: 'dol5-review-q21' }).offered, true, 'keyed by section too');
++  assert.equal(offer({ ...V5, sectionId: 'dol5-review-practice', questionId: 'dol5-review-q20' }).offered, true, 'and by question');
++});
++
++// THE TRIPWIRE (a test only, never runtime logic): every built-in lesson, run
++// through the resolver as an assignment stores it. No ADMITTED question may
++// read like error analysis or a property-revealing check (the wording of the
++// bank's excluded families: "a student says/solves/writes", "correct the …",
++// "which step is wrong", "how many solutions") unless it is on the refused list.
++const ERROR_ANALYSIS = /infinitely many|no solution|solution type|\berror\b|\bmistake|\bflaw|incorrect step|who is correct|which step is wrong|step is wrong|\bcorrect (the|this|their|his|her|a|that)\b|student'?s? (work|solution|claim)|a student (says|solves|writes|claims)|\bhow many solutions\b/i;
++const LESSONS = 'teacher-import-jsons';
++// Every structural refusal (slice 1b and its three audit deltas).
++const STRUCTURAL = [R.LABEL_HOLDS_EQUATION, R.CARRIES_TABLE, R.FIELD_TEXT_NOT_TEXT, R.CARRIES_STIMULUS, R.CARRIES_MATH_DISPLAY, R.DRAWN_TEXT_HOLDS_EQUATION, R.DRAWN_TEXT_NOT_TEXT, R.FIELD_DRAWS_MORE];
++
++test('the tripwire: no admitted built-in question reads like error analysis, unless it is on the refused list', async () => {
++  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++  const files = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(path.join(ROOT, dir)).sort()) {
++      const rel = path.join(dir, name);
++      if (statSync(path.join(ROOT, rel)).isDirectory()) walk(rel);
++      else if (name.endsWith('.json')) files.push(rel);
++    }
++  };
++  walk(LESSONS);
++  const server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++    const { buildPreflightReviewedAssignmentV5 } = await server.ssrLoadModule('/src/components/teacher/preflightV5Review.js');
++    const { canonicalV5PersistencePatch, getStoredAssignmentQuestions } = await server.ssrLoadModule('/src/platform/contract/storedAssignmentV5.js');
++    const refused = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
++    let admitted = 0;
++    let caught = 0;
++    let structuralOnListed = 0;
++    const leaks = [];
++    for (const file of files) {
++      const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++      const stored = { ...canonicalV5PersistencePatch(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {})), schemaVersion: 5 };
++      for (const question of getStoredAssignmentQuestions(stored) || []) {
++        // The prompt and every answer field's label (an equation can sit in a label).
++        const labels = (Array.isArray(question.answerFields) ? question.answerFields : []).map((field) => field?.label ?? '');
++        const wording = [question.prompt, ...labels].some((text) => ERROR_ANALYSIS.test(String(text ?? '')));
++        const key = `${question.sectionId}|${question.questionId}`;
++        if (wording && refused.has(key)) caught += 1;
++        // The structural rules cost no built-in question that every other gate admits: what they touch is on the refused list.
++        const unlisted = v5QuestionRefusal({ ...question, sectionId: 'none', questionId: 'none' });
++        if (STRUCTURAL.includes(unlisted)) {
++          assert.ok(refused.has(key), `${file} ${key}: a structural refusal outside the refused list`);
++          structuralOnListed += 1;
++        }
++        if (v5QuestionRefusal(question) !== null) continue;
++        admitted += 1;
++        if (wording) leaks.push(`${file} ${key}: ${String(question.prompt).slice(0, 90)}`);
++      }
++    }
++    assert.ok(files.length >= 57, `${files.length} lessons`);
++    assert.ok(admitted >= 15, `${admitted} questions admitted by shape`);
++    assert.equal(caught, 4, 'every refused item reads like it, and the list holds them');
++    assert.deepEqual(leaks, []);
++    // q21 (a table) in both copies, and m3l1h-pr-9 and pr-10 (equations in labels): the structural rules alone would refuse them too,
++    // and they refuse nothing else: not one of the admitted questions is lost to them.
++    assert.equal(structuralOnListed, 4);
++  } finally {
++    await server.close();
++  }
++});
++
++test('structural: an answer-field label that holds an equation or relation refuses; a bare target does not (both ways)', () => {
++  for (const label of ['4(2x − k) = 8x − 12 has infinitely many solutions when k =', '3(x + 4) − x = ___x + 1 has no solution when the blank is', 'x + 2 < 7 when x is', 'y ≥ 3 for', '2x \\le 9 when', 'a = b', '1=1']) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++  for (const label of ['w =', 'x =', 'k =', '= x', 'The value of x + y', 'The value of x − 4', 'JK (units)', 'Answer', '', undefined, '= =', '< 5 >']) {
++    assert.equal(labelHoldsEquation(label), false, String(label));
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, String(label));
++  }
++  // One field with an equation among bare ones still refuses.
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label: 'x =' }, { inputProfile: 'number', label: 'when 2x = 6, y =' }] }).reason, R.LABEL_HOLDS_EQUATION);
++});
++
++test('structural: a question that carries a table refuses', () => {
++  for (const table of [{ rows: [] }, [['Step', 'Work']], 'a table']) assert.equal(offer({ ...V5, table }).reason, R.CARRIES_TABLE, JSON.stringify(table));
++  for (const table of [undefined, null, false, '']) assert.equal(offer({ ...V5, table }).offered, true, String(table));
++});
++
++test('hardening: the type exactly as named (no trimming, no array), and any truthy secure refuses', () => {
++  for (const type of [' multiAnswer ', 'multiAnswer ', 'MultiAnswer', ['multiAnswer']]) {
++    assert.equal(offer({ ...V5, type }).reason, R.NOT_A_TYPED_RESPONSE, JSON.stringify(type));
++  }
++  for (const secure of [true, 1, 'yes', 'false', {}, []]) assert.equal(offer({ ...V5, secure }).reason, R.RUNTIME_MODE, JSON.stringify(secure));
++  for (const secure of [false, 0, '', null, undefined]) assert.equal(offer({ ...V5, secure }).offered, true, String(secure));
++});
++
++// SECOND AUDIT DELTA (lanes lead, 07:49 UTC).
++
++test('a question carrying a stimulus (another student\'s work to find the error in) refuses, whatever it holds', () => {
++  const stimuli = [
++    { steps: ['3(x + 2) = 15', '3x + 2 = 15', '3x = 13'] },
++    { table: { columns: [{ key: 'step', label: 'Step' }], rows: [{ step: '3x + 2 = 15' }] } },
++    { panels: [{ title: 'Maya', steps: ['2x = 8', 'x = 6'] }] },
++    {},
++    'Find the mistake in Maya\'s work.',
++    ['3x + 2 = 15'],
++  ];
++  for (const stimulus of stimuli) assert.deepEqual({ ...offer({ ...V5, stimulus }) }, { offered: false, reason: R.CARRIES_STIMULUS }, JSON.stringify(stimulus));
++  // The audit's constructed item: offered before this delta.
++  const maya = { ...V5, prompt: 'Find the mistake in Maya\'s work. What should x be in 3(x + 2) = 15?', stimulus: { steps: ['3x + 2 = 15', '3x = 13'] } };
++  assert.equal(offer(maya).reason, R.CARRIES_STIMULUS);
++  for (const stimulus of [undefined, null, false, '', 0]) assert.equal(offer({ ...V5, stimulus }).offered, true, String(stimulus));
++});
++
++test('relation signs: the look-alikes, TeX commands and HTML entities count; a sign on one side only does not', () => {
++  const holds = [
++    'x ＝ 3', 'x ﹦ 3', 'x ⩽ 3', 'x ⩾ 3', 'x ≦ 3', 'x ≧ 3', 'x ≈ 3', 'x ≡ 3',
++    'x &lt; 3', 'x &gt; 3', 'x &le; 3', 'x &ge; 3', 'x &ne; 3', 'x &equals; 3', 'x &LT; 3',
++    'x &#60; 3', 'x &#x3c; 3', 'x &#X3C; 3', 'x &#62; 3', 'x &#8804; 3', 'x &#x2264; 3', 'x &#8805; 3', 'x &#8800; 3', 'x &#61; 3',
++    'x &amp;lt; 3', 'x &amp;amp;lt; 3', 'x &amp;#60; 3',
++    'x \\le 3', 'x \\leq 3', 'x\\leqslant 3', 'x \\ge 3', 'x\\geq 2', 'x \\geqslant 2', 'x \\ne 1', 'x \\neq 1', 'x \\lt 3', 'x \\gt 3', 'x \\approx 3', 'x \\equiv 3', 'x \\leqq 3', 'x \\geqq 3',
++    'θ = 30', '２x = ６',
++  ];
++  for (const label of holds) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++  for (const label of ['x &lt;', '&lt; 5 &gt;', 'x ＝', '≈ 3', '\\le 3', 'x \\ge', 'AT&T units', 'x &amp; y']) {
++    assert.equal(labelHoldsEquation(label), false, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, label);
++  }
++});
++
++test('TeX: \\left, \\leftarrow and \\neg are not signs, so a pure expression label passes; a real sign beside them still refuses', () => {
++  for (const label of ['3\\left(x+1\\right)', '\\left(2x - 4\\right)', 'x \\leftarrow y', '\\neg p', 'x \\gets y', '\\leftrightarrow']) {
++    assert.equal(labelHoldsEquation(label), false, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, label);
++  }
++  for (const label of ['3\\left(x+1\\right) \\le 9', '3\\left(x+1\\right) = 9', '\\left(x\\right) \\geq 2', '3\\left(x+1\\right)\\ne 0']) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++});
++
++test('what the screen shows of a field: label, prompt and id are each read when present', () => {
++  const refuses = [
++    { inputProfile: 'number', label: 'x', prompt: 'when 2x = 6, x =' },
++    { inputProfile: 'number', prompt: 'when 2x = 6, x =' },
++    { inputProfile: 'number', id: '2x=6' },
++    { inputProfile: 'number', label: 'x =', id: 'x<3' },
++    { inputProfile: 'number', label: '', id: 'y = 2' },
++  ];
++  for (const field of refuses) assert.equal(offer({ ...V5, answerFields: [field] }).reason, R.LABEL_HOLDS_EQUATION, JSON.stringify(field));
++  for (const field of [{ inputProfile: 'number', id: 'w', label: 'w', prompt: 'w =' }, { inputProfile: 'number', id: 'x' }, { inputProfile: 'number' }, { inputProfile: 'number', label: null, prompt: undefined }]) {
++    assert.equal(offer({ ...V5, answerFields: [field] }).offered, true, JSON.stringify(field));
++  }
++});
++
++test('a label, prompt or id present but not a string refuses: unknown means no (arrays are not joined)', () => {
++  for (const key of ['label', 'prompt', 'id']) {
++    for (const value of [5, 0, {}, { text: 'x' }, ['x'], ['x', '=', '3'], true, false]) {
++      assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', [key]: value }] }).reason, R.FIELD_TEXT_NOT_TEXT, `${key}: ${JSON.stringify(value)}`);
++    }
++  }
++  assert.equal(labelHoldsEquation(['x', '=', '3']), true, 'not joined, and unknown');
++  assert.equal(labelHoldsEquation({}), true);
++  assert.equal(labelHoldsEquation(7), true);
++  // A field that is not an object at all fails the profile check first.
++  assert.equal(offer({ ...V5, answerFields: [null] }).reason, R.NOT_A_TYPED_RESPONSE);
++});
++
++test('the other carriers the multiAnswer screen draws refuse: table, matrices, mathDisplay, supportingMath', () => {
++  for (const matrices of [{ A: { rows: [[1, 2], [3, 4]] } }, {}, 'A']) assert.equal(offer({ ...V5, matrices }).reason, R.CARRIES_TABLE, JSON.stringify(matrices));
++  for (const key of ['mathDisplay', 'supportingMath']) {
++    for (const value of ['3(w + 3) = 2(w − 8)', { value: 'x + 1', format: 'latex' }, {}]) assert.equal(offer({ ...V5, [key]: value }).reason, R.CARRIES_MATH_DISPLAY, `${key}: ${JSON.stringify(value)}`);
++    for (const value of [undefined, null, '']) assert.equal(offer({ ...V5, [key]: value }).offered, true, `${key}: ${String(value)}`);
++  }
++});
++
++test('the carriers the multiAnswer screen does not draw: tableData, tables, figure.table and a field\'s own table are read nowhere on its render path', () => {
++  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++  // The multiAnswer screen: MultiAnswerGrader (QuestionEngine.jsx renders it for `multiAnswer`), the visual it draws, and the table model.
++  for (const file of ['src/MultiAnswerGrader.jsx', 'src/QuestionVisual.jsx', 'src/platform/question/displayTable.js', 'src/platform/figures/questionFigure.js']) {
++    const source = readFileSync(path.join(ROOT, file), 'utf8');
++    assert.doesNotMatch(source, /\btableData\b|\.tables\b|figure\??\.table\b|field\??\.table\b/, file);
++  }
++  // Not drawn, so not refused (the notes list them).
++  for (const extra of [{ tableData: [[1, 2]] }, { tables: [{ rows: [] }] }, { figure: { type: 'triangle', table: { rows: [] } } }]) {
++    assert.equal(offer({ ...V5, ...extra }).offered, true, JSON.stringify(extra));
++  }
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label: 'w', table: { rows: [] } }] }).offered, true);
++});
++
++// THIRD AUDIT DELTA (lanes lead, 09:54 UTC).
++
++test('the heading, the screen\'s h2, is read: an equation in it refuses, and a heading that is not a string refuses', () => {
++  const kai = { ...V5, heading: 'Kai\'s work: 6x − 4 = 4x + 2, so 2x = 6' };
++  assert.equal(offer(kai).reason, R.DRAWN_TEXT_HOLDS_EQUATION, 'the audit\'s Kai item, offered before this delta');
++  for (const heading of [5, {}, ['Kai'], true]) assert.equal(offer({ ...V5, heading }).reason, R.DRAWN_TEXT_NOT_TEXT, JSON.stringify(heading));
++  for (const heading of [undefined, null, '', 'Your answer', 'Solve for w']) assert.equal(offer({ ...V5, heading }).offered, true, String(heading));
++});
++
++test('a field\'s placeholder is read; a field that draws choices or a step refuses', () => {
++  assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], placeholder: 'Lee wrote 2x + 3 = 13, so x = 5' }] }).reason, R.LABEL_HOLDS_EQUATION);
++  assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], placeholder: 7 }] }).reason, R.FIELD_TEXT_NOT_TEXT);
++  assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], placeholder: 'for example -3' }] }).offered, true);
++  for (const extra of [{ options: ['5', '6'] }, { choices: ['x = 5'] }, { checkpoint: { stepMoves: 1 } }]) {
++    assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], ...extra }] }).reason, R.FIELD_DRAWS_MORE, JSON.stringify(extra));
++  }
++  // Present and truthy refuses, an empty list too (fail closed); absent or falsy does not.
++  for (const extra of [{ options: [] }, { choices: [] }]) {
++    assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], ...extra }] }).reason, R.FIELD_DRAWS_MORE, JSON.stringify(extra));
++  }
++  for (const extra of [{ options: null }, { choices: null }, { checkpoint: false }]) {
++    assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], ...extra }] }).offered, true, JSON.stringify(extra));
++  }
++});
++
++test('graphs and figures: every authored string inside them is read, wherever it sits', () => {
++  const graphs = [
++    { caption: 'Kai\'s work: 2x = 6' },
++    { functions: [{ type: 'linear', m: 2, b: 1, label: 'y = 2x + 1' }] },
++    { points: [{ x: 1, y: 3, label: 'x = 1' }] },
++    { xAxisLabel: 'x = hours' },
++    { equationLatex: 'y=2x+1', showEquation: true },
++    { interactionHighlight: { label: '2x &lt; 6' } },
++    { deep: { deeper: [{ deepest: 'a ≔ b' }] } },
++  ];
++  for (const graph of graphs) {
++    assert.equal(offer({ ...V5, graph }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, `graph ${JSON.stringify(graph)}`);
++    assert.equal(offer({ ...V5, visual: { type: 'graph', ...graph } }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, `visual ${JSON.stringify(graph)}`);
++    assert.equal(offer({ ...V5, candidateGraphs: [{ id: 'A', graph }] }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, `candidate ${JSON.stringify(graph)}`);
++  }
++  assert.equal(offer({ ...V5, candidateGraphs: [{ id: 'A', label: 'Graph of y = 2x' }] }).reason, R.DRAWN_TEXT_HOLDS_EQUATION);
++  assert.equal(offer({ ...V5, candidateGraphs: [{ id: 'x=1' }] }).reason, R.DRAWN_TEXT_HOLDS_EQUATION);
++  assert.equal(offer({ ...V5, graphTitle: 'y = 2x + 1' }).reason, R.DRAWN_TEXT_HOLDS_EQUATION);
++  assert.equal(offer({ ...V5, graphTitle: 3 }).reason, R.DRAWN_TEXT_NOT_TEXT);
++  for (const figure of [{ type: 'triangle', vertices: [{ label: 'A = 40°' }] }, { angles: [{ label: '2x + 10 = 50' }] }, { rayLabels: ['x &lt; 3'] }]) {
++    assert.equal(offer({ ...V5, figure }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, JSON.stringify(figure));
++  }
++  // Graphs and figures that draw no relation pass: curves, plain labels, coordinates.
++  const plain = { graph: { functions: [{ type: 'linear', m: 2, b: 1, label: 'f' }], points: [{ x: 1, y: 3, label: 'A' }], caption: 'Hours worked', xAxisLabel: 'hours', stroke: '#1a73e8' }, figure: { type: 'triangle', vertices: [{ label: 'A' }, { label: 'B' }], angles: [{ label: '(2x + 10)°' }] }, candidateGraphs: [{ id: 'A', label: 'Graph A', graph: { m: 1, b: 0 } }], graphTitle: 'Distance over time' };
++  assert.equal(offer({ ...V5, ...plain }).offered, true);
++  // Bounded: past the depth or the size, unknown means no.
++  let nested = 'x'; for (let index = 0; index < 20; index += 1) nested = { child: nested };
++  assert.equal(offer({ ...V5, figure: nested }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, 'too deep');
++  assert.equal(offer({ ...V5, graph: { points: Array.from({ length: 6000 }, (_, x) => ({ x, y: x })) } }).reason, R.DRAWN_TEXT_HOLDS_EQUATION, 'too large');
++});
++
++test('signs, read as the screen shows them: NFKC, the remaining look-alikes, TeX commands and HTML entities', () => {
++  const holds = [
++    'x ꞊ 3', 'x ＜ 3', 'x ＞ 3', 'x ﹤ 3', 'x ﹥ 3', 'x ≲ 3', 'x ≳ 3', 'x ≃ 3', 'x ≅ 3', 'x ∼ 3', 'x ≔ 3', 'x ⩵ 3', 'x == 3', 'x = = 3', 'x <= 3', 'x \\le= 3', 'x ≮ 3', 'x ≪ 3', 'x ⋜ 3', 'x =\u0338 3', 'x <\u0338 3',
++    'x \\doteq 3', 'x \\sim 3', 'x \\simeq 3', 'x \\cong 3', 'x \\lesssim 3', 'x \\coloneqq 3', 'x \\not= 3', 'x \\ll 3', 'x \\approxeq 3',
++    'x &les; 3', 'x &leqslant; 3', 'x &nlt; 3', 'x &ngt; 3', 'x &lE; 3', 'x &lsim; 3', 'x &cong; 3', 'x &sim; 3', 'x &colone; 3', 'x &NotEqual; 3', 'x &LessEqual; 3', 'x &amp;les; 3', 'x &#8818; 3', 'x &#xA78A; 3', 'x &#xFF1C; 3',
++  ];
++  for (const label of holds) assert.equal(labelHoldsEquation(label), true, label);
++  for (const label of ['x &nbsp; y', '&angle;ABC', 'it&apos;s x', 'x&prime;', '\\simplify x', '\\llap x', '\\similar', 'x \\cdot y', 'café', 'ﬁve x']) {
++    assert.equal(labelHoldsEquation(label), false, label);
++  }
++});
++
++test('no slow reading: a 100 KB text, and a large graph, are read in well under a second', () => {
++  for (const text of ['x'.repeat(100_000), '&amp;'.repeat(20_000) + 'lt;', '\\'.repeat(50_000) + 'le', `${'a='.repeat(50_000)}`, '&#'.repeat(50_000)]) {
++    const start = performance.now();
++    labelHoldsEquation(text);
++    assert.ok(performance.now() - start < 500, `${text.slice(0, 12)}…: ${Math.round(performance.now() - start)} ms`);
++  }
++  const start = performance.now();
++  offer({ ...V5, graph: { points: Array.from({ length: 4000 }, (_, x) => ({ x, y: x, label: 'P' })) } });
++  assert.ok(performance.now() - start < 500);
++});
++
++/*
++ * CLOSING THE CLASS: every question and field property the multiAnswer
++ * student screen reads, from MultiAnswerGrader.jsx, QuestionVisual.jsx and
++ * EVERY module the two of them import, is listed here with how it is
++ * handled. A property read there that is not listed turns this red, and so
++ * does one listed that is no longer read. Each RULE entry is held by the
++ * resolver itself (a probe refuses), so the list cannot claim a rule that
++ * does not exist. Graphs and figures are read whole (every string leaf), so
++ * GraphDisplay's and the figure model's own keys need no list.
++ *
++ * What the scan reads: `question.x`, `question?.x` (and the same for field
++ * and candidate, and a module's own name for a field, such as `part`);
++ * destructuring with const, let or var, from the object or from `object ||
++ * {}` / `object ?? {}`; and destructuring in a parameter list (`question: {
++ * heading }`).
++ *
++ * What it cannot see, stated plainly: an alias (`const q = question;
++ * q.heading`); a computed key (`question[key]`); a whole-object read
++ * (`Object.values(question)`, `JSON.stringify(question)`, a spread handed to
++ * a module outside this list); a module reached only through another module's
++ * imports (one level is scanned: the two screen files' own imports); and a
++ * receiver under another name.
++ */
++const RULE = 'rule';
++const QUESTION_PROPERTIES = {
++  prompt: 'the item itself: slice 5\'s item gate reads it; error-analysis wording is the marker\'s (Q92)',
++  answerFields: 'each field, below',
++  heading: RULE, graphTitle: RULE, graph: RULE, visual: RULE, candidateGraphs: RULE, figure: RULE,
++  stimulus: RULE, table: RULE, matrices: RULE, mathDisplay: RULE, supportingMath: RULE, type: RULE,
++  tableCaption: 'drawn only above a table, and a table refuses',
++  matrixLayout: 'drawn only between matrices, and matrices refuse',
++  questionId: 'not drawn: the choice-order seed',
++  candidateGraphsInOrder: 'not text: how candidate graphs are laid out',
++  permittedTools: 'not text: opens a tool panel (linear regression), which draws no question text',
++  // interactionContract.js reads these to choose a keypad; it draws none of them.
++  recipe: 'not drawn: keypad choice', responseFields: 'not drawn: keypad choice', responses: 'not drawn: keypad choice',
++  teacherExcluded: 'not drawn: keypad choice', workflow: 'not drawn: keypad choice', workflowProvenance: 'not drawn: keypad choice',
++  secure: RULE,
++  // ordinaryResponseGrading.mjs grades what was typed: it draws nothing.
++  acceptedAnswers: 'not drawn: grading', answer: 'not drawn: grading', differentiation: 'not drawn: grading',
++  generator: 'not drawn: grading', questionFamily: 'not drawn: grading', solution: 'not drawn: grading',
++  solveFor: 'not drawn: grading', target: 'not drawn: grading', variants: 'not drawn: grading',
++  // quadrantLabels.js reads the prompt and the stem to decide whether to name the quadrants: the names it draws are the platform's.
++  stem: 'not drawn: read to decide whether quadrant names are drawn (the platform\'s own words)',
++};
++const FIELD_PROPERTIES = {
++  label: RULE, prompt: RULE, id: RULE, placeholder: RULE, options: RULE, choices: RULE, checkpoint: RULE,
++  followThrough: 'draws other fields\' names, which are their label or id: both read by the rule',
++  // The platform's own words only: a format id is looked up in MathMaster's table (answerFormatHints.js), never echoed.
++  answerFormat: 'platform words only', inputContract: 'platform words only', inputMode: 'platform words only', inputProfile: RULE,
++  // One of the platform's own set forms (answerFormRules.mjs); anything else is ignored, and the authored value is never shown.
++  answerForm: 'platform words only',
++  notation: 'platform words only', type: 'platform words only', labelFormat: 'not text: how the label is set', labelLatex: 'not text: how the label is set',
++  requiredSymbols: 'not text: keypad keys', toolProfile: 'not text: keypad', numberRules: 'not text: the box\'s number check',
++  optionsInferred: 'not text: marks options as the platform\'s',
++  // The key: never drawn (a number box never shows an example it would mark right: answerFormatHints.js).
++  answer: 'not drawn: the key', acceptedAnswers: 'not drawn: the key', correctAnswer: 'not drawn: the key', expected: 'not drawn: the key',
++  // ordinaryResponseGrading.mjs grades what was typed: it draws nothing.
++  equivalence: 'not drawn: grading', numericTolerance: 'not drawn: grading', partialCredit: 'not drawn: grading',
++  scoreWeight: 'not drawn: grading', value: 'not drawn: grading',
++};
++// A file where a receiver name is not a question or a field (answerEntryUx.js: `field` is a DOM element).
++const NOT_QUESTION_DATA = { 'src/platform/interaction/answerEntryUx.js': ['field'] };
++const CANDIDATE_PROPERTIES = { id: RULE, label: RULE, graph: RULE };
++// Per-file receiver names, besides question, field and candidate, which are read in every scanned file.
++const SCREEN_SOURCES = {
++  'src/MultiAnswerGrader.jsx': { question: 'question', field: 'field', candidate: 'candidate' },
++  'src/QuestionVisual.jsx': { question: 'question' },
++  'src/platform/question/displayTable.js': { question: 'question' },
++  'src/platform/math/displayMatrices.js': { question: 'question' },
++  'src/platform/interaction/answerFormatHints.js': { field: 'field' },
++  'src/platform/interaction/choiceOptions.js': { field: 'field', question: 'question' },
++  'functions/shared/followThroughNames.mjs': { field: 'field|part' },
++  'src/platform/interaction/answerShapeGuard.js': { field: 'field' },
++  'src/platform/interaction/answerEntryTools.js': { field: 'field' },
++  'src/platform/interaction/interactionContract.js': { field: 'field', question: 'question' },
++  'src/platform/interaction/withheldVerdictKeypad.js': { field: 'field' },
++  'src/labelFormat.js': { field: 'field' },
++  'src/platform/supports/showTheStep/checkpointShape.js': { field: 'part' },
++};
++// Every module the two screen files load, and why it is or is not a source above.
++const SCREEN_IMPORTS = {
++  react: 'framework',
++  './MathInput': 'the box: draws the placeholder and aria label it is handed (read above)',
++  './MathDisplay': 'draws a field label or mathDisplay it is handed (read above)',
++  './QuestionPrompt': 'draws the prompt (the item)',
++  './QuestionVisual': 'a source above',
++  './MultiAnswerGrader.css': 'style',
++  './GraphDisplay': 'draws a graph: read whole by the rule',
++  './components/student/PathQuestionStimulus.jsx': 'draws the stimulus: refused whole',
++  './components/assessment/LinearRegressionPanel.jsx': 'a tool, handed no question text',
++  './answerUtils': 'reads the key (acceptedAnswers): never drawn',
++  '../functions/shared/ordinaryResponseGrading.mjs': 'grading: draws nothing',
++  '../functions/shared/formSpecificFieldGrading.mjs': 'grading: draws nothing',
++  './labelFormat': 'a source above',
++  './platform/interaction/answerEntryTools.js': 'a source above',
++  './platform/interaction/answerFormatHints.js': 'a source above',
++  './platform/interaction/interactionContract.js': 'a source above',
++  './platform/interaction/withheldVerdictKeypad.js': 'a source above',
++  './platform/interaction/answerShapeGuard.js': 'a source above',
++  '../functions/shared/typedEntryGuard.mjs': 'the platform\'s own notice about what was typed: no authored text',
++  '../functions/shared/followThroughNames.mjs': 'a source above',
++  './platform/interaction/useAnswerFormRules.js': 'compares answerForm with the platform\'s two set forms and gives the platform\'s own sentence: no authored text',
++  './platform/interaction/useFollowThroughRules.js': 'reads followThrough rules for grading: draws nothing',
++  './components/common/TypedEntryNotice.jsx': 'draws the platform\'s own notice',
++  './useUndoHistory': 'state',
++  './tools/shared/toolDraftShape.js': 'state',
++  './platform/interaction/choiceOptions.js': 'a source above',
++  './components/common/mathSegments.js': 'formats a text it is handed',
++  './components/common/MathText.jsx': 'draws a text it is handed',
++  './platform/interaction/choiceGroup.js': 'choice keyboard behaviour',
++  './components/common/GradedEntryMark.jsx': 'the platform\'s own right/wrong mark',
++  './platform/interaction/answerEntryUx.js': 'focus behaviour (DOM)',
++  './ui/srOnly.js': 'style',
++  './platform/supports/showTheStep/checkpointShape.js': 'a source above',
++  './platform/graph/quadrantLabels.js': 'the platform\'s own quadrant names',
++  './platform/language/figureReadings.js': 'Read aloud of what is drawn (read above)',
++  './platform/math/displayMatrices.js': 'a source above',
++  './platform/question/displayTable.js': 'a source above',
++  './components/common/MatrixGrid.jsx': 'draws matrices: refused whole',
++  './components/question/QuestionFigure.jsx': 'draws the figure: read whole by the rule',
++};
++
++test('closing the class: every property the multiAnswer screen reads is handled by a rule or listed as unable to carry work', () => {
++  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++  const SCREEN_FILES = ['src/MultiAnswerGrader.jsx', 'src/QuestionVisual.jsx'];
++  const importSpecifiers = (source) => [...source.matchAll(/(?:from |import |import\()\s*'([^']+)'/g)].map((match) => match[1]);
++  const resolveModule = (from, specifier) => {
++    if (!specifier.startsWith('.')) return null;
++    const base = path.join(path.dirname(from), specifier);
++    return ['', '.js', '.jsx', '.mjs'].map((ending) => base + ending).find((candidate) => {
++      try { return statSync(path.join(ROOT, candidate)).isFile(); } catch { return false; }
++    }) ?? null;
++  };
++  // The two screen files, every module they import (style sheets aside), and the listed callees.
++  const scanned = new Set([...SCREEN_FILES, ...Object.keys(SCREEN_SOURCES)]);
++  const imports = new Set();
++  for (const file of SCREEN_FILES) {
++    for (const specifier of importSpecifiers(executableSource(readFileSync(path.join(ROOT, file), 'utf8')))) {
++      imports.add(specifier);
++      const resolved = resolveModule(file, specifier);
++      if (resolved && !resolved.endsWith('.css')) scanned.add(resolved.split(path.sep).join('/'));
++    }
++  }
++  assert.ok(scanned.has('src/platform/interaction/answerEntryUx.js') && scanned.has('src/components/common/MathText.jsx'), 'the imported modules are scanned');
++  const found = { question: new Set(), field: new Set(), candidate: new Set() };
++  for (const file of scanned) {
++    const source = executableSource(readFileSync(path.join(ROOT, file), 'utf8'));
++    const receivers = { question: 'question', field: 'field', candidate: 'candidate' };
++    for (const [kind, names] of Object.entries(SCREEN_SOURCES[file] || {})) receivers[kind] = `${receivers[kind]}|${names}`;
++    for (const name of NOT_QUESTION_DATA[file] || []) delete receivers[name];
++    for (const [kind, names] of Object.entries(receivers)) {
++      const add = (list) => list.split(',').map((part) => part.trim().replace(/^\.\.\./, '').split(/[\s=:]/)[0]).filter(Boolean).forEach((name) => found[kind].add(name));
++      for (const match of source.matchAll(new RegExp(`\\b(?:${names})\\??\\.([A-Za-z_$][\\w$]*)`, 'g'))) found[kind].add(match[1]);
++      // Destructured with const, let or var, from the object or from `object || {}` / `object ?? {}`.
++      for (const match of source.matchAll(new RegExp(`\\b(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*(?:${names})\\b`, 'g'))) add(match[1]);
++      // Destructured in a parameter list: ({ question: { heading } }).
++      for (const match of source.matchAll(new RegExp(`\\b(?:${names})\\s*:\\s*\\{([^}]*)\\}`, 'g'))) add(match[1]);
++    }
++  }
++  assert.deepEqual([...found.question].sort(), Object.keys(QUESTION_PROPERTIES).sort(), 'question properties read by the screen');
++  assert.deepEqual([...found.field].sort(), Object.keys(FIELD_PROPERTIES).sort(), 'field properties read by the screen');
++  assert.deepEqual([...found.candidate].sort(), Object.keys(CANDIDATE_PROPERTIES).sort(), 'candidate graph properties read by the screen');
++  // The screen files load nothing that is not accounted for.
++  assert.deepEqual([...imports].sort(), Object.keys(SCREEN_IMPORTS).sort(), 'modules the screen loads');
++});
++
++test('closing the class: each RULE in the list is held by the resolver (a probe of it refuses)', () => {
++  const probeText = 'a = b';
++  const questionProbes = {
++    heading: probeText, graphTitle: probeText, graph: { caption: probeText }, visual: { type: 'graph', caption: probeText },
++    candidateGraphs: [{ id: 'A', label: probeText }], figure: { label: probeText }, stimulus: {}, table: { rows: [] },
++    matrices: { A: {} }, mathDisplay: 'x', supportingMath: 'x', type: 'multipleChoice', secure: true,
++  };
++  for (const [key, handling] of Object.entries(QUESTION_PROPERTIES)) {
++    if (handling !== RULE) continue;
++    assert.ok(key in questionProbes, `a probe for question.${key}`);
++    assert.equal(offer({ ...V5, [key]: questionProbes[key] }).offered, false, `question.${key}`);
++  }
++  const fieldProbes = { label: probeText, prompt: probeText, id: probeText, placeholder: probeText, options: ['1'], choices: ['1'], checkpoint: {}, inputProfile: 'text' };
++  for (const [key, handling] of Object.entries(FIELD_PROPERTIES)) {
++    if (handling !== RULE) continue;
++    assert.ok(key in fieldProbes, `a probe for field.${key}`);
++    assert.equal(offer({ ...V5, answerFields: [{ ...V5.answerFields[0], [key]: fieldProbes[key] }] }).offered, false, `field.${key}`);
++  }
++  for (const [key, probe] of Object.entries({ id: probeText, label: probeText, graph: { caption: probeText } })) {
++    assert.equal(CANDIDATE_PROPERTIES[key], RULE);
++    assert.equal(offer({ ...V5, candidateGraphs: [{ [key]: probe }] }).offered, false, `candidate.${key}`);
++  }
++});
++
++// THE RECUT ON MAIN: THE AUDIT'S THREE SMALL THINGS (lanes lead, 10:47 UTC).
++
++test('(a) anything that throws while the question or the inputs are read refuses, and never throws out', () => {
++  const throwing = (key) => Object.defineProperty({ ...V5 }, key, { get() { throw new Error('hostile'); }, enumerable: true });
++  for (const key of ['type', 'answerFields', 'heading', 'graph', 'stimulus', 'standard', 'secure']) {
++    assert.deepEqual({ ...offer(throwing(key)) }, { offered: false, reason: R.UNREADABLE }, key);
++    assert.equal(v5QuestionRefusal(throwing(key)), R.UNREADABLE, key);
++  }
++  const hostileField = Object.defineProperty({ inputProfile: 'number' }, 'label', { get() { throw new Error('hostile'); }, enumerable: true });
++  assert.equal(offer({ ...V5, answerFields: [hostileField] }).reason, R.UNREADABLE);
++  const proxy = new Proxy({ ...V5 }, { get() { throw new Error('hostile'); }, ownKeys() { throw new Error('hostile'); } });
++  assert.equal(offer(proxy).reason, R.UNREADABLE);
++  // A hostile figure deep inside, read by the walk.
++  assert.equal(offer({ ...V5, figure: { vertices: [new Proxy({}, { ownKeys() { throw new Error('hostile'); } })] } }).reason, R.UNREADABLE);
++  // The inputs themselves.
++  assert.equal(solverSupportOffer(new Proxy({}, { get() { throw new Error('hostile'); } })).reason, R.UNREADABLE);
++  assert.equal(solverSupportOffer({ ...OFFERED, toolPolicy: new Proxy({}, { get() { throw new Error('hostile'); } }) }).reason, R.UNREADABLE);
++  assert.equal(solverSupportOffer({ ...OFFERED, calculator: Object.defineProperty({ ...OFFERED.calculator }, 'activityPolicy', { get() { throw new Error('hostile'); } }) }).reason, R.UNREADABLE);
++  // The ordinary question is still offered.
++  assert.equal(offer(V5).offered, true);
++});
++
++test('(c) a zero-width character inside a run of signs does not split it; ∝ is a sign, as \\propto is', () => {
++  for (const label of ['x =\u200B= 3', 'x =\u200C= 3', 'x <\u2060= 3', 'x =\u00AD= 3', 'x\u200B=\u200B3', 'x ∝ y', 'p &#8733; q']) {
++    assert.equal(labelHoldsEquation(label), true, JSON.stringify(label));
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, JSON.stringify(label));
++  }
++  for (const label of ['w\u200B =', '\u200B=\u200B', '∝ k']) assert.equal(labelHoldsEquation(label), false, JSON.stringify(label));
++});
++
++test('1b audit change: an invisible character after a TeX sign is read as a space, so the sign is not glued to the next letter', () => {
++  // Refused before (c), admitted by (c) (which deleted the character), refused again now.
++  for (const label of ['6 \\le\u200Bx + 2', '6x \\ne\u200By + 1', '6 \\le&#8203;x + 2', '6 \\le\u2060x + 2', '6 \\geq\u200Cx']) {
++    assert.equal(labelHoldsEquation(label), true, JSON.stringify(label));
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, JSON.stringify(label));
++  }
++  // Still one run, still no sign where there is none.
++  assert.equal(labelHoldsEquation('x =\u200B= 3'), true);
++  assert.equal(labelHoldsEquation('3\\left\u200B(x+1\\right)'), false);
++  assert.equal(labelHoldsEquation('w\u200B ='), false);
++});
+-- 
+2.43.0
+

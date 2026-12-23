@@ -11,7 +11,15 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `2e9ff54b9927` (23 Dec 2026): the chain to use, the twelve and 5F
+## THE CHAIN ON MAIN `c9734b4b6bbe` (23 Dec 2026, 10:45 UTC): the chain to use, all thirteen
+
+`slice-patches/restack-c9734b4b/`: README (what is new, trees, hashes), ROWS.txt. Last tree of the thirteen `b6c587fe7728`; five cuts re-cut for ledger records only (3A, 3B, 4, 5C, 5D). Every cut is audited; the five need a short confirm. Letter-alone pair on this main: same files, trees `7a25df510165` then `c2666f4d5aca`; `tests/tools` 2,029 of 2,029, own tests 10 of 10; with audit two.
+
+**Running, in order (`$S/ci/chain3.sh`, resumable):** the thirteen (`$S/rc5b`): `g13/progress`, then 85 browser jobs (`progress.tsv`, then `progressN13.tsv`), then 38 emulator suites (`emuN13/progress`). Then the letter pair (`$S/let`): `gL`, 72 browser jobs (`progressNL.tsv`), `emuNL`.
+
+**What was finished on `2e9ff54b9927` before the switch:** the thirteen: CI's tool-test job, 21 commands, all exit 0; browser jobs, 25 of 85, 24 exit 0, one the known local result; two more were left to finish. The letter pair: the same tool-test job, all exit 0. The other browser jobs were not started there.
+
+## THE CHAIN ON MAIN `2e9ff54b9927` (23 Dec 2026): superseded by the chain on `c9734b4b6bbe`
 
 `slice-patches/restack-2e9ff54b/`; its README has how they can land and what 5F does. 3A is cut again for a ledger record main started; 5F is the fix the lead ordered after the walk; the other eleven are the same bytes.
 

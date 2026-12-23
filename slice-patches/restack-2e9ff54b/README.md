@@ -1,3 +1,5 @@
+**SUPERSEDED by `../restack-c9734b4b/`,** 23 December, 10:45 UTC: main moved to `c9734b4b6bbe`. `EDITED-CHECKS.md` here is still the list in force.
+
 # The solver as a support, on main `2e9ff54b9927`: the twelve, and 5F on top
 
 **FIRST LOAD: SWITCHED ON, THE TWELVE ADD 70 COMPRESSED BYTES TO STUDENT HOME, WHICH HAS VERY LITTLE ROOM.** The integrator counts 989 bytes left on main before the check fails; my build on `44403d0d` left 786. As these files ship, with the button's build switch off, they add 0. 5F's own bytes with the switch on were not measured.
