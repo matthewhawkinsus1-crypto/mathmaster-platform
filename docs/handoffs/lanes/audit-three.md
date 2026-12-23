@@ -2,6 +2,87 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## STAAR colours, the task band, a Test's checks; and main `5083a3cd6aac` (23 December 2026, 20:00 UTC)
+
+All read, broken and driven on main `7ce89961f5ce`, in CI's fonts, behind the block. Main moved to `5083a3cd6aac` (#901) as I finished: all four sets below apply there unchanged, alone, ledger 0.
+
+| Patch | sha256 | Tree on `7ce89961f5ce` | On `5083a3cd6aac` | Verdict |
+| --- | --- | --- | --- | --- |
+| `STAAR-ANSWER-BOX-COLOURS`, alone | `3c7a8f2ddc20` | `36d7a363fa54` | `3740c2a495e2` | TAKE once the owner says yes |
+| with `STAAR-EVERY-WORD-COLOURS` and `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS` | `7b02d4aa3a05`, `782fa35d987d` | `347fa24a8844` | `cb1caed7b434` | **TAKE WITH ONE CHANGE**, then the owner's yes |
+| `SOLID-TASK-BAND` | `d33bcc32881d` | `6fa52ce7ab0c` | `ba2e362313c2` | TAKE once the owner says yes |
+| `TEST-CHECKS-WORDS` (J) | `39f8499c3cca` | `6c0d10aebfed` | `b7c804b5e41e` | **TAKE WITH ONE CHANGE**, then the owner's yes |
+
+The first three trees of the lane, and J's, are what I rebuilt. The joined tree of all of them on `7ce89961f5ce` is `4540d989c9a2`. First load of the join by content: 1 byte less on sign-in and both Homes, one stylesheet.
+
+### STAAR colours
+
+- **The change.** With the second patch, in all three dark choices, the scratchpad's selected **Pen** button is blank: black on black. Main can be read there. Its Eraser, Undo, Close and page arrows are blank on main already. Those buttons name no colour, so the browser's black is used. **In `src/components/staar/StaarShell.css`, before `body.mm-staar-active`, add:** `.staar-shell:not([data-staar-scheme='default']) .staar-scroll [aria-label='Full-screen scratchpad'] button { color: var(--staar-fg); }`. Tried: every scratchpad button can be read, the lane's whole check passes, 248 of 248, and 215 unit tests of the styles pass. A wider rule, for every dialog, blanks Work View's Submit; I tried that first. Please add the scratchpad to the check, which does not open it.
+- **What the lane had not looked at, I did,** at 1366 by 768: both calculators and the scratchpad open, and eleven built-in question types with graphs and tools on the STAAR screen. In White on Black, words under 4.5 to 1 fall from 258 to 22 of 716; in Yellow on Blue from 260 to 24. Both calculators can be read. The standard colours: none faint before or after.
+- **Left over, the same on main:** the numbers on some graphs' axes (3.47 to 1, and 2.65 in Yellow on Blue), and the "Step 1" heading of the function graph on its pale fade.
+- The lane's check on main's stylesheet: 138 of 248 fail, as it says. **My breaks:** five turn the unit test red (typed colour, paler sample, one colour forgotten, no thick edge, windows left out). Two pass it (words on the teal strip, the Help button's ground) and with both in, the browser check fails 42 times. CI runs that file whole.
+- **For the owner:** in a colour choice, right and wrong are told by a tick or a cross and words, no longer by green and red. May students see that? Formulas in CI's own browser stay for CI to confirm.
+
+### SOLID-TASK-BAND
+
+Two colours lose their last see-through part, light and dark. The check passes 9 of 9 and fails with one value at 0.99. I looked at a scrolled lesson in light and dark: nothing else moves. **For the owner:** may the grey band beside the fixed task be solid?
+
+### TEST-CHECKS-WORDS (J)
+
+I had not read J before, so I read all of it, not only what was added.
+
+- **The change.** "No answers are sent to a student's device" says more than is checked: the check reads the Test's own plan for its questions, nothing else in the lesson. **In `functions/shared/testCyclePreflight.mjs`, the `noSerializedAnswerKeys` label, write "No Test answers are sent to a student's device"**, and the same in `tests/platform/testChecksWords.test.mjs` and the note's table. Tried: 64 tests in the four platform files pass.
+- "Ready to assign" is true of a Test on hold too: a hold is put first in the list and turns the box to "Not ready to assign yet".
+- **The four edited tests** compare the new words as exactly as before. The new one, `testCycleRichToolCertification.test.mjs:202`, on the emulator: 8 of 8; main's copy fails at 202 only; one word dropped on the server fails at 202.
+- Most of the words come from the server, so they change when the functions are deployed. **For the owner:** the table of words in J's note; and "enough equal questions" may read oddly.
+
+### Main `5083a3cd6aac` (#901, a teacher sees their own classes)
+
+**Five taken sets no longer apply. In each, only a ledger record clashes; every line of code applies.** I joined them in scratch, main's rows and the patch's together, ledger 0 each:
+
+| Set | Clashing patch | Record of | Tree joined |
+| --- | --- | --- | --- |
+| solver set with the ALTERNATIVE | slice 4 `a95cf48761d7` | `LessonPreflightModal.jsx` | `3da93c06d959` |
+| the five that land together | `bf6d36f7ae73`, then `6fa67f91f007` | `attendanceExtensionControls.js` | `1a1624c64d73` |
+| landing 01 + 02 | 02 `c3549cfc34b2` | `gradebookTabView.jsx` | `5a34f812d84a` |
+| exit tickets and join | `bd7687ecd7ad`, `190d66b0698a`, `f4850f7d4555` | `workspaceAssignmentActions.js` | `4f0153980d1c` |
+| teacher data N | `f301cd506083` | `gradebookTabView.jsx` | `43de87074336` |
+
+**Everything else applies unchanged, ledger 0:**
+
+| Stack | Tree on `5083a3cd6aac` |
+| --- | --- |
+| EV+CR | `7b2850e44da6` |
+| skiplink | `e65e18af14ab` |
+| slices1-4 | `2f828e7a9016` |
+| slices+v9+join | `6ccf0daf2c96` |
+| v9alone | `3583c81bf1d8` |
+| 092fae713174-FAILURE-NOTICES-NOT-READ | `c7f2eba94a72` |
+| 04d7f9cd05b4-GRADE-EXPORT-NEEDS-REVIEW-WORDS | `daa43a9604f2` |
+| 5b5abcc081f2-GRADE-EXPORT-OPEN-GRADES-NAMES | `21b58fd30b71` |
+| db2e908eb597-LIVE-ATTENDANCE-KEEPS-PLACE | `ba90dbfb28ea` |
+| 49d48fb20a98-ATTENDANCE-HISTORY-KEEPS-PLACE | `5cb3247cab97` |
+| grades-caught-up | `bcce677c378b` |
+| bell-schedule-save-words | `d258f4f0a36e` |
+| live4 | `5ba2c20a580f` |
+| reward2 | `402681e9fcb5` |
+| discipline-PU | `fd004a87f206` |
+| answerbox | `22c9c43be020` |
+| cursorcure | `82d9d9efb7f0` |
+| own | `403f755c5db9` |
+| classes | `59699e4cdd9d` |
+| B | `8411f8e1c946` |
+| onhold | `cc5d6b495c0d` |
+| heldupgrade | `293e0aec4964` |
+| EDITOR-SHOWS-THE-QUESTION | `66786842f43a` |
+| REPAIR-SAYS-WHAT-CHANGED | `be1019201c94` |
+| CLIPBOARD-REFUSED-IN-WORDS | `74f431da19a6` |
+| REPAIR-CENTER-PLAIN-WORDS | `7dd27013a329` |
+| EDITOR-COUNTS-QUESTIONS | `134bfc7420ad` |
+| EDITOR-NAMES-GRADE-EXPORT | `d9b4b5b745ae` |
+
+**Not run on this main:** any test, suite, emulator, browser job or build.
+
 ## Main `7ce89961f5ce` (#951): everything taken applies (23 December 2026, 19:29 UTC)
 
 **Covers:** every stack I have taken, the six word cuts of the question editor included, from scratch on main `7ce89961f5ce` (hash from git), whole-stack ledger against main: all exit 0. Same patch files as before. None touches a file #951 changed, or its ledger record. No verdict changes.
