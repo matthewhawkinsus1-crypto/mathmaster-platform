@@ -199,7 +199,10 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 
 ## Two held patches: STAAR view's colour choices
 
-**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **For whoever merges them: two pull requests, one after the other.** Each passes the switch ledger on its own parent. Both in one pull request fail it, `npm run ledger:switches` exit 1, because the second rewrites lines the first adds: 4 records are gone and 2 hunks have no box. If they must go in one, write the records again with `--write-pending --prune` and box them.
+**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **For whoever merges them, two routes:**
+
+- **Two pull requests, one after the other.** Each passes the switch ledger on its own parent. Leave the join out.
+- **One pull request:** both patches, then `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`. It changes ledger records only, one file. sha256 `782fa35d987d79ea676a83cb94dec31fc949536f91e86667b6cd3555223c5570`, tree `0870cd2967b2f799ba66d4cbb15d5285aee1d804`; on main `5e709c6d28ac`, tree `279c61a6bfb65bfb23b07ecfceb7d23382cfe496`. Without it `npm run ledger:switches` exits 1, because the second patch rewrites lines the first adds; with it, exit 0. `switchLedger.test.mjs` exits 0 either way.
 
 **The browser results below are from earlier cuts, on main `2e9ff54b9927`.** The product lines are the same. One line of the second patch's check is newer than those results and has not run in a browser yet: it fails if no formula digit is seen.
 
