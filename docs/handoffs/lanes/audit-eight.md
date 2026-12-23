@@ -36,7 +36,22 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - **A second fault, on the same button:** when the save is refused, the screen says nothing. The review stays open and the reason goes only to the browser's console. A teacher also meets this on a lesson assigned to classes of another course.
 - Not run: production, or the database rules. As I read the rules, they do not refuse a teacher's change to these fields.
 
+### Delete sees the work of a student who moved (Functions, no switch)
+
+`delete-sees-moved-students` (`864d3cd1c607`, tree `84565311821c`), on the setup guard, from `claude/lane-grades-6-8-tools`: **TAKE, once the lane's full suite is clean.** It closes a real way to lose student work.
+
+- **I ran it on the Firestore emulator, which the lane does not have,** with 600 other students and lesson names with spaces and full stops. Without the patch, a lesson is deleted although a moved student has work in it: six of six kinds of work, and also for a student with no class on file. With it, all seven are refused and the lesson stays.
+- **Nothing the two old reads found is missed.** Both read the `grades` records, and the new read takes all of them. A student in the class, a holder of a Test record, and a Review finished with nothing in `grades` are all still counted. Two students count as two.
+- A lesson nobody has worked in is still deleted, with its unused Test records and sessions. Other students' work stays.
+- Lint 0, 71 of 71 related tests, the built page is the same.
+- **When it lands: the ledger.** On the guard it exits 0. Against main, as one pull request with the guard, it exits 1: 3 hunks without a box, 6 records gone. Merge the guard first, or run `--write-pending --prune` and box the three.
+- Four faults of mine, three red. Green: looking at only the first of the six kinds of work. The code is right; one test asked.
+- The cost: one read per student in the district when the dialog opens, and again on Delete.
+- For the owner to know: the number a teacher sees can be higher than before, and some lessons that could be deleted can now only be archived. No new words.
+
 ### The fix for that guard
+
+**Recut on main `c9734b4b6` as one commit, `6ba77ae64d7b`, tree `e024e3a77cf9`: the same code and tests, line for line; only ledger records differ. TAKE, once its full suite is clean, with the owner's yes.** What follows is the cut I audited.
 
 **Third cut, `4e9baa68da98`, on main `44403d0d1`, tree `2633f8b6fa40`: TAKE, with the owner's yes on its sentences.** The lane's full suite is clean: 22,170 tests, 22,168 pass, 0 fail, 2 skipped. **It needs Functions and Hosting deployed together.** From `claude/lane-grades-6-8-tools`, no switch.
 
@@ -62,7 +77,9 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
 
-**Now `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE.** The lane's full suite: 22,176 tests, 22,174 pass, 0 fail, 2 skipped. Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
+**Recut on the one above, `7c7e1d5aa777`, tree `a94290de4357`: the same code and tests, line for line. TAKE, once its full suite is clean.**
+
+**Before that, `fad93c1039f2`, tree `efacaa81c0b5`, on the third cut above: TAKE.** The lane's full suite: 22,176 tests, 22,174 pass, 0 fail, 2 skipped. Only 11 lines of tests are new since `94fe576fadaf` (tree `24360edc14b0`). They are the two tests I asked of the guard, and both of my faults are red now.
 
 - **What I owed it is done.** The first cut (`04563ac0f4ad`) let Save open on a saved Test the server would refuse. That half is out, with its row in the note, and nothing else changed. A Test waits for the server again, as on main.
 - Two of the tests I asked for are in: a late date after its due date moves, and errors the lesson already had.
