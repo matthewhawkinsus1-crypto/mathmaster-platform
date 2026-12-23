@@ -1505,6 +1505,28 @@ First load is one byte more on each page than part 25 says (+230, +235, +251, on
 
 **All 38 browser jobs load a file this merge changed.** The app's own pages import `sectionDeadline.mjs`, `studentSubmissionDisposition.mjs` and `submissionIngestion.mjs` from `functions/shared`, so the change reaches the browser although nothing under `src/` but the Path manifest moved. Counted by following the imports of the 132 test pages: 110 reach a changed file, and every job opens at least one of them. The count follows import lines only and matches pages to jobs by name, so it may count a job too many.
 
+# Part 30: the second run on `c31cb695c453`: 28 of the 38 browser jobs (23 December)
+
+**The lanes lead's call.** The goal lane built both mains and compared all 740 built files: only `assets/PathCoverageAudit.js` differs. So a job on built pages stands. After the running list ends, two kinds of job run again: (a) those that run the changed server code through `fakeServer.js`, and (b) those that open a screen the fifteen patches change. This narrows what part 29 says.
+
+**No function that changed is called from `src/`.** They are `decideSubmissionIngestion`, `classifyCapturedSubmission` and the new `teacherHadWarmupOpenAt`. Outside `functions/`, only `tests/browser/teacherWorkflow/fakeServer.js` calls them (the first and the last; the second is called by the first). So part 29's 110 test pages load the changed text, and only pages served by `fakeServer.js` can run it.
+
+| Runs again | Why |
+|---|---|
+| `teacher`, `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `radical-server-grading`, `private-controls`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys` | (a) teacherWorkflow journeys, on `fakeServer.js`. `private-controls` is (b) too: Tests, attendance and the questions |
+| `pass3-student-screens-2` | (a) three of its checks open the teacherWorkflow app: the new student view's bar and secure test, and the algebra step |
+| `browser-teacher-a11y-sweep` 1 to 3 | (b) Conduct, live attendance and TEKS scenes; this lane's own scenes are in it |
+| `browser-teacher-large-text` 1 to 3, `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `forced-colours/desktop`, `forced-colours/phone` | (b) the certified teacher screens: Attendance History, Discipline Tracker, TEKS & Mastery with its pathway |
+| `browser-accessibility-new-teacher-view` | (b) the same panels inside the new teacher view |
+| `browser-accessibility-keyboard-and-names` | (b) its landmarks check opens Secure Exams with a Test in it |
+| `browser-readability` | (b) opens Secure Exams. The weakest reason here: its school has no Test |
+| `live-challenge-option-b/browser` | (b) the rewards list editor |
+| `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle` | (b) the Test controls |
+
+**Not run again (10); their results on `dc8f618d28a3` stand:** `student-runtime` 1 to 4, `pass3-student-screens`, `student`, `student-representations`, `accommodation-review`, `work-view-opener-cover`, `browser-accessibility-math-tools-lab-contrast-dark`. Most of their pages load the shared message box (`Toast.jsx`), which a patch changes, but the merge did not touch it. `work-view-opener-cover` opens the teacherWorkflow app only to measure where things are.
+
+This was sorted by reading the checks and their imports, not by recording what each job calls. The list was checked against the runner: 28 jobs, 117 commands, tree `d9d1fb5622dc`.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
