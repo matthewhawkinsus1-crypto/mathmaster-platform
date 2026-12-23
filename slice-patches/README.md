@@ -36,16 +36,16 @@ They are cut on 4E.
 | 12 | `WORKSHEET-12-GRAPH-ORDER.R8.HELD.patch` | Graphs to choose from in the screen's order. Same code | `8b6523333aa9ea0f002a00d595ec92aa23562d31` | `78e330baf615342e477400cc66a496860cfc00c48f9c256371141e2060226349` |
 | **14** | `WORKSHEET-14-NO-EMPTY-BOX.R5.HELD.patch` | No empty working box under a printed answer. `main` prints it too: **by itself, the owner's to take or leave** | `63d56ad0f3d13ed06715445e2ee6fd57164c2a4c` | `42ae62a9f06813bb8627d87fa3b191dd9fb1bde1b86a885c42a9ae0e780eb3ae` |
 | **15** | `WORKSHEET-15-GRAPHED-SYSTEM.R5.HELD.patch` | A system "graphed for you" is graphed. The paper had an empty plane | `6004c0848d3424ffe8588f3f1df16f47ad9c6ed7` | `750fb772b6be68908339c97e7e8cf2ce5a6af3d7d9770e6580a999981d5772e4` |
-| **16** | `WORKSHEET-16-FEWER-PAGES.R2.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `903586ab45e8a7db14140c0144b7a655293c3b5f` | `2df1e09bdac0f4c2388f0159b7980476fb6d73a8f0b459a033b9ddc37dd33f12` |
+| **16** | `WORKSHEET-16-FEWER-PAGES.R3.HELD.patch` | The same questions on fewer pages: a graph by itself stands beside its work box or its answer, a key prints no empty plane, and no heading says only "Graph" | `b0e022d9a867a2d4cdff4ef6c13f6d0cfc93f1a9` | `1edbe0be73c068a55618faffd565a333ef0bfe8f8fa8d397011c5183f6b8554a` |
 
 ## On top of 16, each by itself
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R7.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `7bf053bdb43494f942dc95b79575588740a40cf8` | `d9f6852949f9f695d02212ca3a009c93b5c4a1a93df02566a24c48e8cd14f7aa` |
-| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R5.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `b48e65f9d317`), never before it | `7655adc41dba3eba0791fd210c419b69ba59a26e` | `830c8361fc848edfda8566d94c7b235e6052f2c2d34d6ad15466b18d7a73cd66` |
-| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R6.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2A-BARE-PROP` (`c1ea450a…`), tree `9846c148640d`; lands together with them, never before | `0e19646b464c14696b6da16664472337c0022f2a` | `c9cd7f5ab4e244e1b2df43be7574b1bc28fcef018b41dbf28fd004b62014da6a` |
-| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `7104e69487f9a2165f53e5bc92f52026ad14d023` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
+| 13 | `WORKSHEET-13-WRITING-LINES.ON-16.R7.HELD.patch` | Lines in the work boxes: **by itself, the owner's to decide** | `fb5506d5b59ef157b862ed868d7ac61abcba5d3d` | `d9f6852949f9f695d02212ca3a009c93b5c4a1a93df02566a24c48e8cd14f7aa` |
+| 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-16.R5.HELD.patch` | "[0, ∞)" prints with both ends. On 16 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `0af020a19b58`), never before it | `91ef00eb8cb16080ca60f817eba4a0e4b8ba2cd1` | `830c8361fc848edfda8566d94c7b235e6052f2c2d34d6ad15466b18d7a73cd66` |
+| 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-16.R6.HELD.patch` | The sheet prints in the screen's order. On 16 with `EVEN-CHOICE-SHUFFLE-1` (`070c01df…`) and `-2A-BARE-PROP` (`c1ea450a…`), tree `3e302aeb3d60`; lands together with them, never before | `9dc72081ed38e73019cbf7625df5013a4f953abf` | `c9cd7f5ab4e244e1b2df43be7574b1bc28fcef018b41dbf28fd004b62014da6a` |
+| 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B-16.R6.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `e53309f98a286bd4b03ec61505b7972b6694871a` | `f9a5a9816c13fb62b76358ec1d5812a1ca91fc210ef0f4452403cfee36780a18` |
 
 13, 4D and 4B each stand on 16, not on one another: the second to land has its change-ledger notes cut again. 4B now edits no test of `main`'s; the shuffle pair's own version of `packetToolPolishBoardTableLab` is the stricter one and stays.
 
@@ -58,7 +58,7 @@ They are cut on 4E.
 | --- | --- | --- | --- | --- |
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `ba4c0f880d5e24d489578adac3826e0708939397` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
 | join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `26bed0916134f41a880b87114de9f59ffbe78105` | `b4c6f88ed0f21a12d3385a020cac45f6af75f167d8752e05a187e877e859d3b9` |
-| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `d666e873bae4a4452612d3330f2f64e487a704e4` | `e8bd52c4404ea14b30de5f0309c08d5e48680019c81b034ec0a7ffce2fa8bd9f` |
+| join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `7ae408cd7da49b04d8d300f60f5c6be27221526c` | `e8bd52c4404ea14b30de5f0309c08d5e48680019c81b034ec0a7ffce2fa8bd9f` |
 
 ## Laid out in a browser: all 57 built-in lessons, 171 sheets
 
@@ -75,7 +75,14 @@ They are cut on 4E.
 | *12 as it was before this cut* | *1,162* | *1,597* | *937* | ***257*** | *56, 130* |
 
 - **Two of my own faults, mended where they came in.** Patch 11 had moved the foot up and left the limit for questions where it was. My claim for 11, "none runs over a page foot", used that same limit and was wrong; the same claim for 3 and 10 was true, the foot stood lower then. 3 and 4 had left long questions' graphs behind.
-- **Still open: student pages that go on without their picture, 18, and 17 with 16.** Twelve are a plane, cards or a table the student works on, which must not be printed twice: Algebra 1 DOL 3 Review 4 and 12, its Honors 4, 12 and 14; Thanksgiving Packet 9, Honors 10; Algebra 2 Honors Packet 4; L1 Day 2 Function Attributes 4 (two of that number) and 5; T2 L1 Honors 1. Six are four graphs in two rows, which would fill every page: T2 L5 13 and 14, both versions. On these the page now says how the question begins.
+- **Still open: 22 student questions go on to a page without a picture that stood on an earlier one.** One list, agreed with the audit, on the stack to 15. My 18 pages left out six where the next page only says to build the graph.
+  - Algebra 1 DOL 3 Review: 2, 4, 12; its Honors: 2, 4, 12, 14
+  - T1 L3 Modeling and Solving Linear Inequalities: 12; its Honors: 10
+  - T2 L1 Solving Systems by Graphing, Honors: 1
+  - T2 L5 Systems of Linear Inequalities: 13, 14; its Honors: 13, 14
+  - L1 Day 2 Function Attributes and Relations: 4, 5, 6, 7, and 4 of a later section
+  - Thanksgiving Packet: 9; its Honors: 10; Algebra 2 Honors Packet: 4
+  - On 18 it is a plane, cards or a table the student works on, which must not be printed twice. On the four of T2 L5 it is four graphs in two rows, which would fill every page. A few words, "its graph is on the page before", would help on all 22; they are new words, so they wait for the owner and nothing is built.
 - **Page counts, after 9, after 15, after 16.** Student 1,163, 1,151, **1,083**; teacher 1,601, 1,346, **1,298**; key 839, 860, **752**. The table above is from before the answer lines were mended in 9; with that, 9 no longer brings the 117 key pages it did. Student pages less than half full: 128 after 15, 114 after 16. No box over the foot's line, no notice.
 - **What 16 takes away:** empty planes on the key, which `main` prints there too; answers and work boxes under a graph instead of beside it; and some ten pixels of a card with a plane, which kept two from sharing a page.
 - **The long Honors packet,** after 16: **41** student pages (accepted by the lead as the target), teacher 49, key 28. `main` has 33 student pages, and prints neither the parts nor anywhere to draw for these 65 questions. The graphs lesson: 31 to 30, teacher 37 to 36, key 28 to 16.
@@ -93,6 +100,6 @@ CI's `audit:theme-colors` went red on 4E (found by the lead's gates), and it wou
 
 - **At every cut from 4E on:** lint, switch ledger, `switchLedger.test.mjs` and `audit:theme-colors` exit 0, and no baseline is touched. The joins: ledger 1 without, 0 with.
 - **The sheet's own tests:** 237 at 16, 238 at 13, 239 at 4D, 245 at 4B, 246 at 4C; all pass.
-- **Faults planted, all red:** 4E.R3, 5; 7G, 16; 9's answer lines, 1; 11, 2; 14, 1; 15, 10; 16, 4. Those of 7G, 11, 14, 15 and 16 were planted on the cut before, with the same code.
+- **Faults planted, all red:** 4E.R3, 5; 7G, 16; 9's answer lines, 1; 11, 2; 14, 1; 15, 10; 16, 6, two of them the audit's. Those of 7G, 11, 14 and 15 were planted on the cut before, with the same code.
 - **Running now, on `main` `5e709c6d28ac`:** the platform suite, `tests/tools` and CI's plain checks on 1 to 4E, and CI's browser jobs on 1 to 4E, 63 jobs, one at a time. **Both run on tree `ee8ad9971fdd`, the one with 4E.R2: 4E.R3 changes its test file alone, so the app is the same.** Then the same suite on the stack to 16, and build, first-load budget and first load by content for every patch alone.
 - **Not run:** CI's browser jobs past 4E; the emulator suites; `build:firebase`; any full suite for 13, 4D, 4B and 4C.

@@ -8,7 +8,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Two landing routes.** One pull request for each patch, in order, needs nothing more. Several as one need the records-only join of `slice-patches/README.md`, laid last.
 - **No colour is added,** so no baseline patch is cut.
 - **4E is cut a third time, its test only:** it holds the ink's contrast on white. Every other file is unchanged.
-- **Open:** student pages that go on without their picture, 18, or 17 with patch 16. Listed in `slice-patches/README.md`.
+- **Open:** 22 student questions go on to a page without their picture: one list, agreed with the audit, in `slice-patches/README.md`. Proposed for the owner, not built: the words "its graph is on the page before" beside "Question · continued".
 - **Fewer pages.** 9 no longer adds the 117 key pages it did: its answer lines are as tall as their type. 16, held, on 15, takes the rest. After 16: student 1,083 pages, teacher 1,298, key 752; the long Honors packet 41, accepted as the target. 13, 4D, 4B and 4C stand on 16.
 
 ## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
