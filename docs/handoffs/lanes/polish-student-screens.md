@@ -8,7 +8,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-4/`. Each stands 
 
 | Patch | sha256 | Tree after | Bytes on each Home |
 | --- | --- | --- | --- |
-| HISTORY-NO-ANSWERS-YET (second cut, on `c9734b4b6bbe`; the first, `602bc31db373`, is withdrawn) | `72c1f0e9cbb2595ee66c664462c781e74dd090fcc9c6fc81dc9896bc22924df7` | `5ecaf62c0366` | not yet measured on this cut |
+| HISTORY-NO-ANSWERS-YET (second cut, on `c9734b4b6bbe`; the first, `602bc31db373`, is withdrawn) | `72c1f0e9cbb2595ee66c664462c781e74dd090fcc9c6fc81dc9896bc22924df7` | `5ecaf62c0366` | 0, measured by the audit on this product file |
 | PATH-MENU-AT-THE-LEFT | `8574f87aa588abd4b19bbaa32080f09688e0c860efa0835469868a3be2c0c5ce` | `59f7d87ee793` | 0 |
 | HINT-LINES-AT-THE-LEFT | `af0b8277cd9b0d7954814ea4c60d83007d6ed2e9ccd95434fc213e849ede84dc` | `d95dbddce014` | +3 |
 | REWARDS-WAITING-BUTTON | `ac2ffb1cb4962296aa8fcccbf83926985035a0d5c36b755e192e06186dd3ecba` | `a24ddd3cc148` | +4 |
@@ -211,6 +211,16 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 | 17 | gather (solver design) | "Focus on: w." alone after a miss | `src/platform/student/submitCost.js` |
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
+
+## On the newest main, `5e709c6d28ac` (11:36 UTC, 23 December)
+
+Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record, one note, one tools test). No patch of mine touches any of them.
+
+- **All 26 apply unchanged**, as do LABEL-BY-ITS-BOX alone and GRADES-BOXES-APART-AFTER-CAUGHT-UP on `6882617213ae`. No new cut, no new hash.
+- **All 26 stacked:** tree `69a88669b16e`, ledger exit 0.
+- **Still to run here:** CI's plain checks with `tests/tools`, `switchLedger.test.mjs`, the build and its first-load check, then CI's 82 browser jobs. The browser jobs had not started when main moved, so they run on this base only.
+- **The full platform suite** in progress is on `c9734b4b6bbe` (stack `ba1a359a8459`) and will be labelled so.
+- Main's own CI run on neither commit is green yet, so neither is cited.
 
 ## On the new main, `c9734b4b6bbe` (10:20 UTC, 23 December)
 
