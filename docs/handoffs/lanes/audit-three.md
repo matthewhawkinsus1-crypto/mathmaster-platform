@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The solver as a support: 5F TAKE; 3A and the one-pull-request records CONFIRMED
+
+**Covers:** `claude/lane-solver-anywhere-design` @ `464f8c3e1`, `slice-patches/restack-2e9ff54b/`, on main `2e9ff54b9927`. I applied all thirteen in the README's order. Every tree is the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `SOLVER-SUPPORT-5F-PANEL-AFTER-THE-WALK` | `a479e78c0548` | `e7396cf5bccd` | **TAKE**, off |
+| `SOLVER-SUPPORT-3A-RECORD` | `58af43b41db1` | `753fcc3f7941` | **CONFIRMED** |
+| `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS` | `42b99a0fe74f` | `fd1b0ca2f2d7` | **CONFIRMED** |
+
+- **3A:** one ledger file differs, where main's own row now stands beside ours. No code or test line changed.
+- **The records patch:** five ledger files and nothing else. With all thirteen as one commit and this last, the ledger passes.
+- **The other eleven** are the same bytes as in `restack-44403d0d`.
+
+### 5F
+**(a) Enter in the solver cannot spend a try.** The question asks first whether a panel owns the key, and leaves it alone if one does; the whole panel, board included, now says so. The solver opens nothing outside its own panel, where that would not hold. In the browser check, with an answer typed above, Enter is pressed again and again in the solver: no try is spent and the caret never moves to Submit. Pressing Submit itself then spends one.
+
+**(b) Switched off, nothing of it is in a built site.** I built the step before 5F and 5F: **the same, byte for byte**. All thirteen together differ from main's build only in later files that the earlier slices change; the first load is 0 by content.
+
+**(c) Only the panel's own work is kept:** what was typed, the letter, the board's equation and its steps, in the page's memory. Nothing is stored or sent, and a reload clears it. On a student's lesson the key names the student, the lesson, the question and the version, so the next student on a shared Chromebook does not get it.
+
+**(d) The test line that was replaced is not loosened.** It banned one word in the panel. It now allows that word once, and holds exactly what is handed over: the panel's own equation.
+
+**(e) Opening kept work is not a move**, as you asked: the next attempt is not marked.
+
+**My breaks, four, all red:** the panel not owning Enter; kept work counted as a move; one kept work for every question; a changed equation keeping the old board. The third is caught only by a test that reads the code, not by the browser check.
+
+**I ran:** 568 related tests, and the browser check, 16 of 16, on a phone and a laptop, behind my network block. The ledger passes. **Not run:** the long suites, which the lane is running, and the first load with the switch on, which nobody has measured for 5F.
+
+**For the owner, before the button is switched on.** A student solves the equation in the solver, sends a wrong answer, opens the solver again, and it shows the finished work. If they then copy the result, that second try counts as **their own work**, because they made no new move. This was already so while the panel stayed open; 5F makes the finished work easier to come back to. The panel itself says "this question counts as done with help". The question: "Should a later try on the same question also count as done with help, once the solver has been used on it?"
+
 ## A repair reply that would move a question, re-cut: CONFIRMED
 
 **Covers:** `claude/lane-polish-fixes-assignments-library` @ `a4d19bd03`, `REPAIR-IMPORT-KEEPS-SECTION` `d1f79850bc56`, on main `44403d0d1fe9` over `PASTED-QUESTION-KEEPS-ITS-SECTION` `cc5b33397b99`. My tree: `19567d5bdb7d`. I also read the cut before it (`7d0b16f64990`): every changed line is the same, so what I say holds for both.
