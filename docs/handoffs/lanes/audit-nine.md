@@ -52,6 +52,30 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Polish lane, batches five and six (ten patches): TAKE all ten, with the owner's yes. Two need a new cut after #928
+
+`claude/lane-polish-fixes` at `fcf79b5ce`, `slice-patches/`. The trees on `e9327740c` are the lane's; I also put each on `2e9ff54b9`.
+
+| Patch | sha256 | On `e9327740c` | On `2e9ff54b9` |
+| --- | --- | --- | --- |
+| `UPGRADE-SAYS-IT-ONCE` | `c20f2efde84a` | `c84d53f6edd4` | `c75bffb2170d` |
+| `NOTICES-ABOVE-THE-BUTTONS` | `524258a3a257` | `6f59f3ae8ae3` | `fb12cb374251` |
+| `PUBLISHED-COMES-FIRST` | `5dbab76735c3` | `65aac54ef436` | `dec9b8c8906b` |
+| `MATRIX-TOO-FEW` | `900f03616025` | `a9e01e0d0f75` | `8a04f163593b` |
+| `HOME-BEFORE-FIRST-CLASS` | `8459e0e5ec7f` | `64164bc48c45` | `5bf6e22a9471` |
+| `TOOLS-LIST-STAYS-PUT` | `9021b0ce57ca` | `7b5e2c89e9da` | `fb90fce8bd19` |
+| `DEMO-PATH-NAMED` | `5eef9f58acd0` | `17744838c595` | `10f75295ea26` |
+| `UPGRADE-NAMES-THE-QUESTION` | `d55d617b1e38` | `8626838e9a42` | `b7c133368009` |
+| `ACCOUNTS-TAB-NAMED` | `8683e4d17f6e` | `ad322fab312f` | `a8e186ea38a0` |
+| `NO-DATABASE-TEXT` | `99dbf60ede8b` | `68f80f844c85` | `e6a352e25066` |
+
+- **After #901, #925, #926 and #928:** `PUBLISHED-COMES-FIRST` stops in `TeacherWorkspace.jsx` and `HOME-BEFORE-FIRST-CLASS` in `TeacherHome.jsx`. Both need a new cut there, and I will read it. `UPGRADE-SAYS-IT-ONCE`, `NOTICES-ABOVE-THE-BUTTONS` and `MATRIX-TOO-FEW` stop only at a ledger record. The other five go in clean. Of batch eight, only `NewTeacherHome.jsx` (`LEFT-THE-LESSON`) stops in a product file.
+- **The two changed tests are fair.** The upgrade test still holds that a failed refresh is never told as a failed save. The demo test now holds the sentence that says the demo runs only in this browser.
+- **Nothing graded or saved changes.** `NO-DATABASE-TEXT` is the one a real student meets: a plain sentence in place of the database's own words. `DEMO-PATH-NAMED` touches the student's session screen, but only the demo sends the name it reads.
+- **Ran:** every product line read; ledger exit 0 on each and on all ten joined (`398e861a0396` in my scratch copy), lint exit 0 on the ten joined; 2,057 related tests pass, 0 fail; all ten browser checks pass; the large-text walk on the teacher's Home passes. With batch eight's four as well: `b33e5bcefb33`, ledger exit 0.
+- **Faults of mine:** six, all caught.
+- **Not run by me:** the full suite (the lane's: 22,271 pass, 0 fail, 2 skipped, on a tree that also holds other patches), first load, a screen reader.
+
 ## Polish lane, batch eight (four patches): TAKE all four, with the owner's yes, once the lane's full suite has passed
 
 `claude/lane-polish-fixes` at `ae46d04b6`, `slice-patches/`. Each on main `2e9ff54b9`.
@@ -99,7 +123,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - **After the four pull requests:** the first two go in clean. Report gaps stops at the accessibility workflow and two ledger records; keep both sides.
 - **Not run by me:** the full suite, first load, a screen reader.
 
-## The landing order on main `2e9ff54b9`: #901, #925, #926 TAKE, once CI's full run passes on each. #928 waits for my last runs
+## The landing order on main `2e9ff54b9`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
 I built the whole stack myself, main into each pull request and then landed, in the integrator's order. #929, now on main, brings five files and merges cleanly everywhere.
 
@@ -119,7 +143,7 @@ I built the whole stack myself, main into each pull request and then landed, in 
 - **Browser journeys, on the main before** (#929 changes one server file and nothing on a screen): on #925 after #901, twelve journeys and the accessibility check of seven teacher screens pass; on #926 alone, seven pass, among them the new view against the usual one and the district with every option off.
 - **Why CI's run is a condition:** my own full suites on the third and fourth trees are still running. And `secureExamNavigation` on #925 stops here on two checks, on plain main too, because this browser cannot be resized in full screen. CI can.
 - **#926 goes in only with the roster fix** (`after-901/new-home-roster-fix.diff`), and its new-view changes need the owner's yes, as before.
-- **Browser journeys on the fourth tree:** eight, all exit 0 (parity, plain district, colleague's class, full student record, held Recovery, student name, the main journeys, case review). **Still running for #928:** the full suite.
+- **Browser journeys on the fourth tree:** eight, all exit 0 (parity, plain district, colleague's class, full student record, held Recovery, student name, the main journeys, case review). **#928: TAKE**, last of the four, with its fix `caef2a3e43ea`, the held-Recovery fix `edf04e354ca5`, the plain-district walk `2799cb745783` and the record above, when the merge gives tree `7b0b29e1d829`. My full suite on that code (all of it but the one ledger file): 22,222 pass, 0 fail, 2 skipped.
 
 ## Six polish patches read as unaudited: TAKE all six
 
