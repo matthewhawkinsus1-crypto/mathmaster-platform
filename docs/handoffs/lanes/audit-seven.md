@@ -140,42 +140,47 @@ Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen p
 
 ## Content fixes, second reader (23 December)
 
-Patches from `claude/lane-content-fixes`, unchanged at `20763c802`. I rebuilt the chain on main `4d3a1e29f206`, and every tree matches the lane's list.
+Patches from `claude/lane-content-fixes` at `d98330be2`. I rebuilt the chain on main `4d3a1e29f206`, from 1-LESSON-MARKING to 13-EMPTY-BOXES, and every tree matches the lane's list.
 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
 | 3-WORDING | `e6867112f622` | **TAKE** |
-| 4-EXPLANATIONS | `fe6c079eb7ba` | **TAKE**; five old faults left, below |
-| 2-EXAM | `55da3012f078` | **TAKE WITH CHANGES**: one line |
-| 3-TO-5-EXAM | `cb8cab550dcc` | **TAKE WITH CHANGES**: three lines |
+| 4-EXPLANATIONS | `fe6c079eb7ba` | **TAKE** |
+| 2-EXAM | `55da3012f078` | **TAKE, only together with 3-TO-5-EXAM** |
+| 3-TO-5-EXAM, cut again | `d12a05502937` | **TAKE** once its full suite passes |
 
-All four lines are still there after patch 12. One small patch on top is enough, if it lands with these two.
+The earlier 3-TO-5-EXAM, `cb8cab550dcc`, is void.
 
-**Owed before the two exam patches reach students**
+**Why 2-EXAM cannot land alone.** By itself it leaves two ASVAB questions, 8.5F and 8.6B, with two right answers. The new 3-TO-5-EXAM corrects both. I missed those second answers on my first reading; the lane's page credits the audits for one, and the lane told me of the other.
 
-| Question | What a student reads | What is wrong | From |
-| --- | --- | --- | --- |
-| `mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21`, prompt | "(-5x+ 3)+ 5x+ 8)=kx+ 11" | A closing bracket with no opening one, in every draw | 3-TO-5-EXAM made it |
-| `mm_asvab_mk_A_12A_a_relation_described_in_words`, hint | "Which distance around is the relation being read?" | It was "Which way round"; a word swap for circles reached it | 3-TO-5-EXAM made it |
-| `mm_asvab_mk_A_2D_constant_taken_upside_down`, solution | "Substituting x = 7 into the wrong rule gives 7 back, not 56" | False. The rule is y = (7/56)x, so x = 7 gives 0.875 | Old; 3-TO-5-EXAM rewrote the line and kept it |
-| `mm_asvab_mk_8_6B_thirding_the_radius`, the right choice | "Divide the volume by three, not the radius: this gives 288π instead of 864π." | It reads as if the right method gives 288π. The volume is 864π | Unclear before; 2-EXAM's new words make it worse |
+**What I had found, now fixed**
 
-**Old faults left in, for a follow-up patch**
+| Question | What a student read | Now |
+| --- | --- | --- |
+| `mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21` | "(-5x+ 3)+ 5x+ 8)=kx+ 11", a bracket missing | Both brackets are there |
+| `mm_asvab_mk_A_12A_a_relation_described_in_words` | "Which distance around is the relation being read?" | "Which is the input here, the locker or the student?" |
+| `mm_asvab_mk_A_2D_constant_taken_upside_down` | "x = 7 into the wrong rule gives 7 back", which is false | It says the rule does not give y, true in all 400 draws |
+| `mm_asvab_mk_8_6B_thirding_the_radius` | The right choice read as if the right method gave the wrong volume | "The volume is 864π, not 288π" |
+| `mm_asvab_mk_7_7_what_the_constant_stands_for` | "there whatever 3 is" | "the same for any number of days" |
+| Five Grade 8 questions (8.5A, 8.5B, 8.5C, 8.5G, 8.5H), in 12-NUMBERS `8256130ebdff` | "The first list" and "the second", about shuffled choices | Each names the list, equation or situation itself |
 
-- **Five Grade 8 questions explain "the first" and "the second" choice, but the choices are shuffled.** In about half of 400 draws the explanation names the wrong one: "The first list changes by 2 each step", when the first list on the screen is 4, 6, 10, 16. They are `8_8_5A_compare-representations`, `8_8_5B_contrast-proportional`, `8_8_5C_difference-pattern`, `8_8_5G_ordered-pair-check` and `8_8_5H_context-proportional`. Patch 4 changed the last line of each and left these.
+**Checked on the new cuts**
+
+- Every changed line in the question banks, old cut against new. No key changed.
+- 16 of the changed questions, 400 draws each: no lost bracket, no "1x", no "+ 0", and no explanation that names the wrong choice.
+- The changed platform tests of patches 3 to 13, on the whole chain: 705 pass, 0 fail.
+- The two new checks work: I put the lost bracket and "the first list" back, and each turned its own test red.
+- **What the new checks still cannot see:** I put the second right answer back in 8.6B and every one of them stayed green. The grader only knows the keyed choice, so a true "wrong" choice still needs a reader.
+
+**First reading, on the earlier cuts:** one draw of each of the 1,005 question versions whose words changed, with figure, choices, key, hints and feedback, and every changed line in the lesson files. Also 2,361 identities with letters and 15,083 number equalities.
+
+**Old faults still there, for a later patch; none holds these**
+
 - `mm_A2_7A_v2_conjugate-product-minus-real-pure-real`: in about a third of draws the prompt shows "+8", calls it subtraction, and the solution says "Subtract -8".
-- `mm_asvab_mk_7_7_what_the_constant_stands_for`: "The extra $90 is there whatever 3 is". It should say however many days.
 - `mm_gen_7_7_9C_decomposition-choice`: the solution uses w, h, b and t, which the question never names.
-- `mm_A_12B_v2_evaluate-negative-input`, version 4: "1(-6)+ 10" in 70 of 400 draws, after patch 12 too.
+- `mm_A_12B_v2_evaluate-negative-input`, version 4: "1(-6)+ 10" in 70 of 400 draws.
 
-**What I did**
-
-- Read one draw of each of the 1,005 question versions whose words changed, with its figure, choices, key, hints and feedback, and every changed line in the lesson files. Every figure I read agrees with its question and key.
-- Checked 2,361 identities with letters and 15,083 number equalities. No other false line.
-- Swept every bank for brackets, order words and misplaced swaps.
-- Ran the patches' own changed platform tests: 574 pass, 0 fail, **with all of the faults above in place**. A test for unmatched brackets, and one for "first" or "second" beside shuffled choices, would hold the two kinds a machine can see.
-
-**Not done:** the full suite on this chain (the lane's run), the questions on a real screen, or more than one draw by eye.
+**Not done:** the full suite on this chain (the lane's run, still to come), the questions on a real screen, or a full reading of patches 5 to 13.
 
 ## Teacher view: handed to audit nine
 
