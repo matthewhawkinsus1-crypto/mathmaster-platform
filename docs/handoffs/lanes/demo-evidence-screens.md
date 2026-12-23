@@ -2,17 +2,55 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026: CCMR Readiness (HELD patch), and the class page's missing button (claim)
+## 23 December 2026: the class page's "Check delivered rigor" button (HELD patch)
+
+**Reads:** 0 to open the page. 343 when pressed, for a made-up class of 30 with 10 students' answers kept. At most 300 a student, so **9,000 for a class of 30**.
+
+**For the owner, in one sentence:** the class page gets the "Check delivered rigor" button it was meant to have; nothing extra is read until a teacher presses it.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/CLASS-PAGE-RIGOR-CHECK.patch`. **Held:** `src/ClassesWorkspace.jsx` waits for the integrator's word by file; then the audit and the owner's yes |
+| sha256 | `d657d1c59c05d018622793bf3146cfcb0742b515e36199727526a34f2c5863f1` |
+| Base, tree after | `main` `e9327740ce0d`, tree `5a369bb34ea9a165c4a6f67b34c6a2b5e60695dc` |
+| Files | `src/ClassesWorkspace.jsx` (draws it); new `src/components/teacher/ClassRigorCheck.jsx`; **`src/app/teacher/controls/gradebookNavigation.js`** (one line, below); its test, notes and ledger records |
+| Server functions | None |
+
+**No class list and no student is fetched, filtered or listed another way.** The button takes the ids of the students the page already shows.
+
+**The one line in `gradebookNavigation.js`:** a history that failed to load was kept as an empty one, so a failure would have read as "no answered question". It is now kept as unread. The Gradebook reads the two the same way, and a test holds that.
+
+| What a teacher sees | Words |
+| --- | --- |
+| Before pressing | See whether MathMaster changed the difficulty of any question this class was given. **Check delivered rigor** |
+| While it reads | Reading the delivery history of 30 students… **Reading…** (cannot be pressed twice) |
+| The answer | The Class overview's own sentence, unchanged |
+| Nothing recorded | No answered question is on record for this class yet. |
+| Some could not be read | …The history of 2 students was not read and is not counted. **Try again** |
+| None could be read | The delivery history could not be read just now. Nothing was changed. Try again in a moment. **Try again** |
+
+| Check | Result |
+| --- | --- |
+| New tests | 7 of 7 |
+| Planted faults | 8, all red |
+| On screen, behind the block | [The button](demo-evidence-screens/25-class-page-button.jpg) and [its answer](demo-evidence-screens/26-class-page-answer.jpg) in today's view; the button in the new view and at 390 wide. **The two failure messages were not seen on screen**, only in the test. The one line in the loader was shortened after the walk |
+| Ledger, lint, build, first-load check | Exit 0 each |
+| First load, by content, names held still | Nothing added: sign-in 135,293 and student home 698,445, the same; teacher home 808,997, 14 fewer |
+| Full platform suite | With the other five, below: **still running** |
+
+## 23 December 2026: CCMR Readiness (HELD patch), and why the class page had no button
 
 ### CCMR Readiness counts the exam-style questions a class answered in its lessons
+
+**Best landed with or after EV1.** If it lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence".
 
 **For the owner, in one sentence:** CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there.
 
 | | |
 | --- | --- |
 | Patch | `slice-patches/CCMR-COUNTS-LESSON-EXAM-QUESTIONS.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
-| sha256 | `a69b8c5eb12adbfed9dc77d47540fe0b6ecef48691c96082a4fe7652c0cac00d` |
-| Base, tree after | `main` `e9327740ce0d`, tree `18248299b8ae32c890b0aba234b23b611f6a26cc` |
+| sha256 | `92c27206dd8eae81320d7555332747aac8eb74afeb9468d4abc9014bf7281840` |
+| Base, tree after | `main` `e9327740ce0d`, tree `1c541989993f2042a43f6beb4847218c2c7b6278` |
 | Files | `src/TexasStandardsDashboard.jsx`, `src/platform/teacher/ccmrReadiness.js` (three sentences); new `src/platform/mastery/examStyleTransfer.js`; its test, one moved expectation in `ccmrReadiness.test.mjs`, notes and ledger records |
 | Server functions | None |
 
@@ -36,11 +74,11 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | On screen, behind the block | The made-up school has no exam-style question. In the test browser only, I marked six questions the class had really answered as SAT-style. [Before](demo-evidence-screens/22-ccmr-before.jpg): "30 students have met no exam-style question". [After](demo-evidence-screens/23-ccmr-after.jpg): 25 students with 6 each and their share right, and 5 who had not answered any |
 | Ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,293, 698,445 and 809,011. My first two cuts added 4 to 29, so they were changed |
-| Full platform suite | One run on all five patches together, on `e9327740ce0d`, tree `0a6f955d0894cdaa711a3ab260ba8ce3a9911eb2`: **still running** |
+| Full platform suite | One run on all six patches together, on `e9327740ce0d`, tree `40280851bfdd8a64f1aec669cbf86fdbb3b585bf`: **still running** |
 
-It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`. Whichever lands second: join the two lists. The product files merge.
+It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Whichever lands second: join the two lists, sorted by key. The product files merge.
 
-### The class page's "Check delivered rigor" button never appears (claim, not cut)
+### Why the class page's "Check delivered rigor" button never appeared (now cut, way 2)
 
 **Reproduced.** Classes → Algebra II, Period 3: no button. In its place, "Live class mode… does not keep every student's historical grade record in memory" ([picture](demo-evidence-screens/24-class-page-no-button.jpg)). The same tab holds the class page of the new teacher view.
 
@@ -51,7 +89,7 @@ It adds the same ledger file as `TEKS-COUNTS-SUBMITTED-WORK`. Whichever lands se
 | 1. Name `classesWorkspace` in `src/app/screenScopes.js:43`; `src/app/teacher/useTeacherRosterData.js` then loads the records | Every student of **all** the teacher's classes, kept live, each time a teacher comes in from Home | 102 for 51 students, before anyone presses anything. 2 a student at least, more with more lessons |
 | 2. Draw the button on the class page without the full records | Nothing until pressed | 0 to open. 343 when pressed, for 30 students, 10 of them with kept answers. At most 300 a student, so 9,000 for a class of 30 |
 
-**I stopped here.** Way 1 changes how a teacher's students are fetched, which is the integrator's. **I recommend way 2:** the button needs only the students' ids, which the page already has, and the page stays light during class, as its own words promise. It would change `src/ClassesWorkspace.jsx` only. Way 2 does not bring the rest of the Class overview.
+**Way 1 is not to be cut** (the lanes lead). It changes how a teacher's students are fetched, which is the integrator's. **I recommend way 2:** the button needs only the students' ids, which the page already has, and the page stays light during class, as its own words promise. It would change `src/ClassesWorkspace.jsx` only. Way 2 does not bring the rest of the Class overview.
 
 **Settle first:** the class page's sentence comes from another rule than the Gradebook's (`rigorReach`: how many questions were adapted), so claim 1's false "Rigor varied" is not on this page.
 
@@ -123,6 +161,8 @@ Left out only when **all** are true: the record says "attempted", it holds 0 tri
 | Full platform suite, alone, four shards | On `06dfdc16382a`: 22,160 run, 22,157 pass, 2 skipped and **1 fail**, then fixed. An existing test, `serverMasteryRecord.test.mjs`, pinned one line of the screen's code word for word. What it protects still holds: the server's record never enters the assignment evidence. It now checks that for the new code, and goes red when the record is let in, two ways tried. Its shard was run again on the corrected patch: 5,366 of 5,366. The run on today's `main` is with the other three patches, above |
 
 **Also for the owner, from audit one's TAKE:** the Gradebook still gives saved steps their credit: one right step of three reads 33% there. So a student who never presses Submit keeps that grade, and does not appear for that question on TEKS & Mastery, even after the lesson closes.
+
+**It adds the same ledger file as `CCMR-COUNTS-LESSON-EXAM-QUESTIONS`.** Whichever lands second: join the two lists, sorted by key. Said here and not in the patch, so its hash stays as audited.
 
 **One student's level changes** in the made-up class, from Meets to Insufficient: only two submitted questions are left, which is the rule for too little work.
 
@@ -430,6 +470,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 04:02 UTC, the lanes lead:** the class page's button: way 2, cut held, with progress and a plain sentence on failure; way 1 not to be cut. Audit one's point stays on the page, not in the patch. CCMR goes to an audit when its suite is in.
 - **23 December 2026, 03:52 UTC, the lanes lead:** `TEKS-COUNTS-SUBMITTED-WORK` is audit one's TAKE, on the owner's yes by number. CCMR: write it up and cut it held. The class page's button: take the claim, and stop if the cure is in how students are fetched. Bytes by content on everything.
 - **The owner's answers**, read at `claude/lane-legal-research` @ `c2659d840`: EV1 to EV4 are yes. The teachers' screens are built by the coordinator reports lane, behind a switch, off. The CCMR fix was not one of the questions.
 - **23 December 2026, 03:08 UTC, the lanes lead, with audit two's verdicts:** bench TAKE WITH CHANGES (one line and a test), Submit TAKE, Honors TAKE. Cut all three again on `main` `44403d0d1fe9`.

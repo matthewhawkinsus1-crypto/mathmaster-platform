@@ -1,0 +1,309 @@
+From 3c784cf0cc51d5dad5b2cd510820f7eb316417cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:05:30 +0000
+Subject: [PATCH 1/2] The class page has its Check delivered rigor button
+
+It was inside a panel that needs every student's full record, which that page does not load. Nothing is read until it
+is pressed, and a history that could not be read is said to be unread.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/class-page-rigor-check.md           |  15 +++
+ src/ClassesWorkspace.jsx                      |  11 ++
+ .../teacher/controls/gradebookNavigation.js   |   6 +-
+ src/components/teacher/ClassRigorCheck.jsx    |  44 +++++++
+ tests/platform/classPageRigorCheck.test.mjs   | 114 ++++++++++++++++++
+ 5 files changed, 186 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/class-page-rigor-check.md
+ create mode 100644 src/components/teacher/ClassRigorCheck.jsx
+ create mode 100644 tests/platform/classPageRigorCheck.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/class-page-rigor-check.md b/docs/plans/switch-ledger/notes/class-page-rigor-check.md
+new file mode 100644
+index 000000000..641936506
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-page-rigor-check.md
+@@ -0,0 +1,15 @@
++# The class page has its "Check delivered rigor" button (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**Reads:** 0 to open the page. A press reads each student's delivery history: 343 reads for a made-up class of 30, 10 of them with answers kept. At most 300 a student, so 9,000 for a class of 30.
++
++**For the owner, in one sentence:** the class page gets the "Check delivered rigor" button it was meant to have; nothing extra is read until a teacher presses it.
++
++**What was wrong:** the button was inside the Class overview, which is drawn only with every student's full record. The class page does not load those during class, so the button never showed.
++
++**What changes:** the button is drawn on the class page from the students' ids. A press says it is reading, then gives the Class overview's own sentence. If a history cannot be read it says so, and offers "Try again".
++
++**What does not:** how a class's students are fetched, filtered or listed; what the class page loads; the Gradebook's button and its sentence. A history that failed used to be kept as an empty one; it is now kept as unread, which the Gradebook reads the same way.
++
++Held by `tests/platform/classPageRigorCheck.test.mjs`.
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 4a7d3ecfc..29a87c1b4 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -11,6 +11,7 @@ import { compareStudentsByName, formatStudentName } from './platform/studentName
+ import { studentsInClass } from '../functions/shared/classModel.mjs';
+ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
++import ClassRigorCheck from './components/teacher/ClassRigorCheck.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
+ import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
+ import './components/teacher/teacherWorkspace.css';
+@@ -161,6 +162,16 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+             This screen stays lightweight during class and does not keep every student&apos;s historical grade record in memory.
+             Live presence and class controls are current. Open the full Gradebook for academic-history analysis.
+           </p>
++          {onLoadDeliveredRigor && (
++            <ClassRigorCheck
++              // Its own for each class: what was pressed for one says nothing about the next.
++              key={selectedClassKey}
++              studentIds={periodStudents.map((student) => student.id)}
++              evidenceByStudentId={evidenceByStudentId}
++              loading={rigorLoading}
++              onLoad={onLoadDeliveredRigor}
++            />
++          )}
+         </section>
+       )}
+ 
+diff --git a/src/app/teacher/controls/gradebookNavigation.js b/src/app/teacher/controls/gradebookNavigation.js
+index 0c34e52d7..2f1620aa5 100644
+--- a/src/app/teacher/controls/gradebookNavigation.js
++++ b/src/app/teacher/controls/gradebookNavigation.js
+@@ -103,10 +103,8 @@ export function createGradebookNavigation(
+       // Settled, not all: one student with an unreadable history must not cost
+       // the teacher the answer for the other twenty-nine.
+       const results = await Promise.allSettled(ids.map((id) => fetchStudentEvidenceEvents(id)));
+-      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
+-        ids[index],
+-        result.status === 'fulfilled' ? result.value : [],
+-      ])));
++      // One that could not be read has no value, and is kept so: it is not a student with an empty history.
++      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [ids[index], result.value])));
+     } finally {
+       setClassEvidenceLoading(false);
+     }
+diff --git a/src/components/teacher/ClassRigorCheck.jsx b/src/components/teacher/ClassRigorCheck.jsx
+new file mode 100644
+index 000000000..78169cd6d
+--- /dev/null
++++ b/src/components/teacher/ClassRigorCheck.jsx
+@@ -0,0 +1,44 @@
++import { useState } from 'react';
++import { OVERVIEW_SECTION, buildClassOverview } from '../../platform/teacher/classOverview.js';
++
++/*
++ * "CHECK DELIVERED RIGOR" ON THE CLASS PAGE.
++ *
++ * The button lived in the Class overview, which needs every student's full record. The class page does not load those
++ * during class, so the button never showed there. The check itself needs only the students' ids: it is drawn here
++ * without the records.
++ *
++ * READS: none to draw it. A press reads each student's delivery history, at most 300 records a student.
++ *
++ * A student whose history could not be read is not in the answer, and the screen says how many: an unread history
++ * must never look like an empty one. The sentence for the answer is the Class overview's own.
++ */
++export default function ClassRigorCheck({ studentIds = [], evidenceByStudentId = {}, loading = false, onLoad }) {
++  const [pressed, setPressed] = useState(false);
++  const read = studentIds.filter((id) => evidenceByStudentId[id]);
++  const unread = studentIds.length - read.length;
++  const finding = buildClassOverview({
++    students: read.map((id) => ({ id })),
++    evidenceByStudentId: Object.fromEntries(read.map((id) => [id, evidenceByStudentId[id]])),
++  }).findings.find((entry) => entry.section === OVERVIEW_SECTION.RIGOR);
++
++  let message = 'See whether MathMaster changed the difficulty of any question this class was given.';
++  if (loading) message = `Reading the delivery history of ${studentIds.length} student${studentIds.length === 1 ? '' : 's'}…`;
++  else if (read.length) message = finding ? `${finding.headline}. ${finding.detail}` : 'No answered question is on record for this class yet.';
++  else if (pressed) message = 'The delivery history could not be read just now. Nothing was changed. Try again in a moment.';
++
++  if (!studentIds.length) return null;
++  return (
++    <div data-class-rigor-check style={{ display: 'flex', gap: 11, alignItems: 'center', flexWrap: 'wrap', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--mm-border-soft)' }}>
++      <span role="status" style={{ flex: '1 1 260px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
++        {message}
++        {!loading && read.length > 0 && unread > 0 ? ` The history of ${unread} student${unread === 1 ? '' : 's'} was not read and is not counted.` : ''}
++      </span>
++      {(loading || unread > 0) && (
++        <button type="button" className="tw-btn tw-btn--sm" disabled={loading} onClick={() => { setPressed(true); onLoad(studentIds); }}>
++          {loading ? 'Reading…' : pressed || read.length ? 'Try again' : 'Check delivered rigor'}
++        </button>
++      )}
++    </div>
++  );
++}
+diff --git a/tests/platform/classPageRigorCheck.test.mjs b/tests/platform/classPageRigorCheck.test.mjs
+new file mode 100644
+index 000000000..704b8dce9
+--- /dev/null
++++ b/tests/platform/classPageRigorCheck.test.mjs
+@@ -0,0 +1,114 @@
++// THE CLASS PAGE HAS ITS "CHECK DELIVERED RIGOR" BUTTON, AND STILL LOADS NO STUDENT'S FULL RECORD.
++//
++// The button lived in a panel drawn only with full records, which the class page does not load during class, so it
++// never showed. It is drawn from the students' ids alone; nothing is read until it is pressed; and a history that
++// could not be read is said to be unread, never shown as an empty one.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let server;
++let mount;
++let Check;
++let Classes;
++let createGradebookNavigation;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Check = (await loader.ssrLoadModule('/src/components/teacher/ClassRigorCheck.jsx')).default;
++  Classes = (await loader.ssrLoadModule('/src/ClassesWorkspace.jsx')).default;
++  // The real loader of the histories, over a read this test answers.
++  const { createServer } = await import('vite');
++  const fakes = { 'evidencePersistence.js': 'export const fetchStudentEvidenceEvents = (id) => globalThis.madeUpHistory(id);', 'firebase.js': 'export const db = {};' };
++  server = await createServer({
++    configFile: false, root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
++    plugins: [{
++      name: 'made-up-reads', enforce: 'pre',
++      resolveId: (id) => { const name = Object.keys(fakes).find((file) => id.endsWith(`/${file}`)); return name ? `\0${name}` : null; },
++      load: (id) => (id.startsWith('\0') ? fakes[id.slice(1)] ?? null : null),
++    }],
++  });
++  ({ createGradebookNavigation } = await server.ssrLoadModule('/src/app/teacher/controls/gradebookNavigation.js'));
++});
++after(async () => { delete globalThis.madeUpHistory; await loader?.close(); await server?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const event = (adapted, band = 2) => ({ questionSnapshot: { adapted, assignedDifficultyBand: 2, difficultyBand: band } });
++const check = (props) => {
++  const asked = [];
++  const view = mount(Check, { studentIds: ['a', 'b', 'c'], onLoad: (ids) => asked.push(ids), ...props });
++  const button = () => findElement(view.output, (node) => node.type === 'button');
++  return { asked, button, says: () => words(findElement(view.output, (node) => node.props.role === 'status')) };
++};
++const classPage = (props = {}) => mount(Classes, {
++  classes: [{ classId: 'c1', name: 'Algebra II', period: 'Period 3', status: 'active' }], initialClassId: 'c1', classSchedule: {},
++  allStudents: [{ id: 'a', classId: 'c1' }, { id: 'b', classId: 'c1' }, { id: 'x', classId: 'c2' }], assignments: [], nowValue: Date.parse('2026-12-16T17:00:00Z'),
++  onLoadDeliveredRigor: () => {}, academicDataLoaded: false, ...props,
++}).output;
++const drawnCheck = (output) => findElement(output, (node) => node.type === Check);
++
++test('the class page draws it without full records, for this class\'s students, and asks for nothing by itself', () => {
++  const asked = [];
++  const drawn = drawnCheck(classPage({ onLoadDeliveredRigor: (ids) => asked.push(ids) }));
++  assert.deepEqual(drawn.props.studentIds, ['a', 'b']);
++  const view = mount(Check, drawn.props);
++  assert.deepEqual(asked, []);
++  findElement(view.output, (node) => node.type === 'button').props.onClick();
++  assert.deepEqual(asked, [['a', 'b']]);
++});
++
++test('with the full records loaded, the Class overview\'s own button is the only one', () => {
++  assert.equal(drawnCheck(classPage({ academicDataLoaded: true })), null);
++});
++
++test('a press shows that it is reading, and cannot be pressed twice', () => {
++  const { says, button } = check({ loading: true });
++  assert.match(says(), /Reading the delivery history of 3 students…/);
++  assert.equal(button().props.disabled, true);
++});
++
++test('the answer is the Class overview\'s sentence, and the button goes', () => {
++  const adapted = check({ evidenceByStudentId: { a: [event(true, 3), event(false)], b: [event(true, 1)], c: [event(false)] } });
++  assert.match(adapted.says(), /^50% of delivered questions were adapted\. Raised for 1 student, lowered for 1\./);
++  assert.equal(adapted.button(), null);
++  assert.match(check({ evidenceByStudentId: { a: [event(false)], b: [], c: [] } }).says(), /^No question delivered to this class has been adapted/);
++  assert.match(check({ evidenceByStudentId: { a: [], b: [], c: [] } }).says(), /^No answered question is on record for this class yet\./);
++});
++
++test('another class\'s answer is not this one\'s', () => {
++  const { says, button } = check({ evidenceByStudentId: { z: [event(true)] } });
++  assert.doesNotMatch(says(), /adapted|on record/);
++  assert.equal(words(button()), 'Check delivered rigor');
++});
++
++test('a history that could not be read is said so: some of them, or all of them', () => {
++  const some = check({ evidenceByStudentId: { a: [event(false)], b: [] } });
++  assert.match(some.says(), /The history of 1 student was not read and is not counted\./);
++  assert.equal(words(some.button()), 'Try again');
++  const none = check({});
++  assert.doesNotMatch(none.says(), /could not be read/);
++  none.button().props.onClick();
++  assert.match(none.says(), /could not be read just now/);
++  assert.equal(words(none.button()), 'Try again');
++});
++
++test('the loader keeps a history that failed as unread, and one that is empty as empty', async () => {
++  // The function takes its needs by position; every one it is not asked for here is left out.
++  const names = String(createGradebookNavigation).match(/\(([^)]*)\)/)[1].split(',').map((name) => name.trim()).filter(Boolean);
++  let kept = null;
++  const busy = [];
++  const given = { classEvidenceLoading: false, setClassEvidenceLoading: (value) => busy.push(value), setClassEvidenceByStudentId: (value) => { kept = value; } };
++  const load = createGradebookNavigation(...names.map((name) => given[name])).at(-1);
++  globalThis.madeUpHistory = async (id) => { if (id === 'b') throw new Error('unavailable'); return id === 'a' ? [event(false)] : []; };
++  await load(['a', 'b', 'c']);
++  assert.deepEqual([kept.a, kept.b, kept.c], [[event(false)], undefined, []]);
++  assert.match(check({ evidenceByStudentId: kept }).says(), /The history of 1 student was not read and is not counted\./);
++  // The Gradebook reads an unread one and an empty one the same way, as it did.
++  const { rigorComparability } = await server.ssrLoadModule('/src/platform/teacher/gradeEvidence.js');
++  assert.deepEqual(rigorComparability({ evidenceByStudentId: kept }), rigorComparability({ evidenceByStudentId: { ...kept, b: [] } }));
++  assert.deepEqual(busy, [true, false]);
++});
+-- 
+2.43.0
+
+
+From cc62b15b559ff856c5da5d5bb2fb460f6f568123 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:05:31 +0000
+Subject: [PATCH 2/2] Ledger: the class page has its Check delivered rigor
+ button
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json        | 4 ++++
+ .../src/app/teacher/controls/gradebookNavigation.js.json      | 3 ++-
+ .../src/components/teacher/ClassRigorCheck.jsx.json           | 3 +++
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassRigorCheck.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 000000000..d7874d988
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"47b2b48004287491","at":"+165,10","box":"a","what":"the class page has its Check delivered rigor button, for the owner's yes (notes/class-page-rigor-check.md)"},
++{"key":"58ec5e269e208636","at":"+14","box":"a","what":"the class page has its Check delivered rigor button, for the owner's yes (notes/class-page-rigor-check.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+index 4a83b5375..0aa8f5fc9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"68e73c37380cb3bb","at":"+60,8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+-{"key":"e1dadc1e4b4fd45b","at":"+10","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
++{"key":"e1dadc1e4b4fd45b","at":"+10","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"ff6d265a6fc5a50d","at":"+106,2","box":"a","what":"the class page has its Check delivered rigor button, for the owner's yes (notes/class-page-rigor-check.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassRigorCheck.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassRigorCheck.jsx.json
+new file mode 100644
+index 000000000..ae1737c39
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassRigorCheck.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9121fa10ecb0e6f1","at":"+1,44 (added)","box":"a","what":"the class page has its Check delivered rigor button, for the owner's yes (notes/class-page-rigor-check.md)"}
++]
+-- 
+2.43.0
+

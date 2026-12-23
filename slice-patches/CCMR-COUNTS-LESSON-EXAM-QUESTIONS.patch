@@ -1,6 +1,6 @@
-From 203ec67454107ec2da22ddea98b64b9f902e1e83 Mon Sep 17 00:00:00 2001
+From d7d17ade71d64e15d712ef73cca7f03eb4e631d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:44 +0000
+Date: Wed, 23 Dec 2026 04:04:09 +0000
 Subject: [PATCH 1/2] CCMR Readiness counts the exam-style questions a class
  answered in its lessons
 
@@ -8,24 +8,28 @@ Nothing passed on which exam a question was written for, so the screen said nobo
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../ccmr-counts-lesson-exam-questions.md      |  19 ++++
+ .../ccmr-counts-lesson-exam-questions.md      |  23 ++++
  src/TexasStandardsDashboard.jsx               |   9 +-
  src/platform/mastery/examStyleTransfer.js     |  52 +++++++++
  src/platform/teacher/ccmrReadiness.js         |   6 +-
  .../ccmrCountsLessonExamQuestions.test.mjs    | 102 ++++++++++++++++++
  tests/platform/ccmrReadiness.test.mjs         |   2 +-
- 6 files changed, 185 insertions(+), 5 deletions(-)
+ 6 files changed, 189 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
  create mode 100644 src/platform/mastery/examStyleTransfer.js
  create mode 100644 tests/platform/ccmrCountsLessonExamQuestions.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
 new file mode 100644
-index 000000000..bdbf960de
+index 000000000..6db366a99
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,23 @@
 +# CCMR Readiness counts the exam-style questions a class answered in its lessons (lane: demo evidence screens)
++
++**Best landed with or after EV1** (the teachers' screens count today's lessons). If it lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
++
++**Whichever lands second of this and `TEKS-COUNTS-SUBMITTED-WORK`:** both add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Join the two lists, sorted by key. The product files merge.
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
 +
@@ -285,9 +289,9 @@ index 9780b1d2e..d9d06262b 100644
 2.43.0
 
 
-From 532a5f38f47f6ecab35435f00dc22c3c73d2064a Mon Sep 17 00:00:00 2001
+From 4c751a10368385638c36f22b874e2e78b1c6fe39 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:57:45 +0000
+Date: Wed, 23 Dec 2026 04:04:09 +0000
 Subject: [PATCH 2/2] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
