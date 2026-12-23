@@ -28,6 +28,12 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 
 **Also checked on the ten.** Every line of the tenth was read: four files, all under `tests/`. The made-up school is byte for byte the one already walked. 67 teacher screens read the same as on the walk of the first cut, but for the Honors line on Setup → Schedule, in each view. The video school's 702 records and the ordinary test school's nine forms are unchanged. The nine demo test files: 62 of 62. Three faults of mine in the tenth, all red. Nothing under `src/`, `functions/`, the rules or the workflows changes.
 
+**Asked by the lanes lead, and checked in a browser:** Back inside the app does not bring the reset back; a link copied after starting has no reset in it, and nobody who opens it loses work.
+
+**Which files need the integrator's word.** `DEMO-KEEP-ON-RELOAD` changes nothing a product screen shows. But it changes `tests/browser/teacherWorkflow/fakeFirestore.js`, which the lanes lead has asked the integrator for, and I found no go-ahead recorded. `DEMO-WORK` changes it too, with `demoSchoolAlgebraTwo.js`, on the same ask, and four I found on no list: `demoSchoolSeed.js`, `movingNotesLesson.js`, `schoolClock.mjs` and the harness's `vite.config.mjs`.
+
+**CI's browser checks: running.** No workflow opens the demo school itself, but many load the test school files these patches change. The shared runner is replaying the 22 jobs of `student-teacher-journeys` first. My full suite on the ten follows. Results go here.
+
 **Not run by me on the ten:** the full suite. The lane's run had 22,503 tests and 0 failed; mine was on the first nine's code. Firefox, Safari, phone sizes, the emulator suites and the video-school journeys were not run at all.
 
 ### 23 December 2026, 07:20 UTC: the final eight (two more follow, above)
