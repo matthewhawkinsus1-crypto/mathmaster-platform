@@ -357,9 +357,15 @@ Named by the lead's rule of 09:21 UTC ("EDITING A CHECK"). Every edit, against m
 
 Main's copies ran in 36 files: the edited tests, and every main test that uses an edited helper. In a red test, what comes after the red line did not run in main's copy; it passes in mine.
 
-## Six held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
+## Six held cuts of 23 December, cut on main `2e9ff54b9927` (with audit three since 18:08 UTC)
 
-The full suite must be run again: it found two words that existing checks hold, and both words were changed in the patches, not the checks. CI's browser checks run first, by the lead's order. Nothing here is ready for an audit until this line says so. Rows 1, 3, 4, 5 and 6 of the ranked list on the lane's page, and "Grade Transfer" by the lead's yes of 07:24 UTC. Each is on main alone; none has a switch; all are words a teacher sees, so **each waits for the owner's yes**.
+The first full suite found two words that existing checks hold; both words were changed in the patches, not the checks. **All with the twenty-one joined:**
+
+- `dc8f618d28a3`: tests/platform 22,407 run, 22,405 pass, 0 fail, 2 skipped; tests/tools and the 19 plain checks exit 0; five journey jobs pass, `question-editor` among them.
+- `c31cb695c453`: 13 layout jobs, 11 pass. The two `forced-colours` jobs are red at one self-test case, `math-fixed-colour` light, the rig's known local red (it fails on main alone here and passes in CI). Their second command, `forcedColorsCertification.mjs`, passes in both. **That case cannot be judged here, and EDITOR-SHOWS-THE-QUESTION draws formulas in a new place** (inside words in the ordinary text colour, `--mm-text`; it sets none for the formulas themselves), so CI's own run is the one to read for it.
+- **Not run yet: the other 54 of CI's 72 browser jobs, and four of the journey jobs again on the newest main.** Queued.
+
+The trees on the newest main are in the table near the top; the ones below are on `2e9ff54b9927`. Rows 1, 3, 4, 5 and 6 of the ranked list on the lane's page, and "Grade Transfer" by the lead's yes of 07:24 UTC. Each is on main alone; none has a switch; all are words a teacher sees, so **each waits for the owner's yes**.
 
 | Patch | sha256 | tree |
 | --- | --- | --- |

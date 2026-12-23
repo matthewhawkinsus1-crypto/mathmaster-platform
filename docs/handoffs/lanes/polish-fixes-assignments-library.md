@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-23, 18:08 UTC: the layout jobs are in; the six held cuts go to audit three
+
+- **On `c31cb695c453`, all twenty-one joined, CI's fonts, the rig at `0464cf0ad`: 11 of 13 layout jobs pass.** Large text, contrast (light and dark), keyboard and names, the ratchet, the accessibility sweep, readability.
+- **Two red: `forced-colours/desktop` and `/phone`, each at one self-test case, `math-fixed-colour` light, "found nothing".** Exactly the row in the rig's KNOWN-LOCAL-RESULTS.md, seen on main alone. `forcedColorsCertification.mjs`, the command after it, exits 0 in both. Not run again on the new rig: it is not the kind of red the shared caches gave.
+- EDITOR-SHOWS-THE-QUESTION draws formulas on the editor's cards, inside words in the app's ordinary text colour (`--mm-text`), with no colour of their own set. That one case cannot be judged in this container, so CI's run is the one to read for it. Said to audit three.
+- **Delivered to audit three:** the six held cuts, by the lead's yes of 07:24 UTC, with what has not run named: the other 54 browser jobs.
+- Running now on `6cfea1a5890e`, the rig at `5b720c821`: the four journey jobs, then the rest of the queue.
+
 ## 2026-12-23, 17:26 UTC: main is `6cfea1a5890e`; one held patch re-cut
 
 The lead, 17:18 UTC, in short: main moved at 17:09 UTC (#952, delete sees moved students: `functions/authoringFunctions.js`, its ledger record, three platform tests). A started browser list stays where it is. Say whether the patches apply; tell the lead only if a patch touches that file or its record, or one of the three tests goes red. Only jobs that delete or archive a lesson need this main. `dc8f618d28a3` has a finished green CI run (51364901775: 101 success, 0 failed, 3 skipped); `c31cb695c453` never will. "All of CI's browser jobs" is the list with no filter: compare yours, and say if it was short. First-load bytes are always given with their main.
