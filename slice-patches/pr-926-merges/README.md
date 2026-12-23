@@ -21,7 +21,7 @@ Each `after-NNN` folder has two diffs of the files git stopped at: `against-main
 
 ## How
 
-Inside the stopped merge, `python3 resolve.py` does the above. It then checks that every line either side added is still there, and exits 1 if one is lost. It keeps both sides wherever git stops, so read any stop that is not listed here by hand.
+Inside the stopped merge, `python3 resolve.py` does the above. It then checks that every line either side added is still there, and exits 1 if one is lost. In a file under `src` or `functions` it keeps both sides only when each is nothing but import lines; at any other stop there it leaves git's markers, says so, and exits 1. (An earlier copy kept both sides everywhere and could exit 0 on broken code.) Tests, workflows and documents still get both sides, so read any stop that is not listed here by hand.
 
 ## Checked, and not checked
 
@@ -55,3 +55,5 @@ Main moved on 23 December at 00:43 UTC (#906, #912, #915, #920). All six rehears
 | #923 | `8a4ce08cdaa6` |
 | #925 | `dbd64944eeba` |
 | #901 with #923, either order | `a2bb28ff85d4` |
+
+#925 then moved one commit, to `9daec8848` (three lines of one browser check). Audit nine rebuilt that merge: same stops, same files, tree `53b87f8ed84b`.

@@ -15,6 +15,10 @@ for p in stops:
         print(f'  {p}: {len(a)} + {len(b)} records -> {len(out)}')
     else:
         s=open(p).read(); n=s.count('<<<<<<< ')
+        sides=re.findall(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n',s,re.S)
+        # In product code both sides are kept only when each is nothing but whole import lines. Anything else is left stopped.
+        if p.startswith(('src/','functions/')) and not all(re.fullmatch(r"import [^\n]+;",l) for pair in sides for side in pair for l in side.splitlines() if l.strip()):
+            print('  READ BY HAND, left as git stopped it:',p); bad=1; continue
         s=re.sub(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n',lambda m:(m[2].rstrip('\n')+'\n'+(m[1] if m[1].startswith('\n') else '\n'+m[1])) if p.endswith('.yml') else m[1]+m[2],s,flags=re.S); open(p,'w').write(s); print(f'  {p}: {n} place(s), both kept')
     g('add',p)
 from collections import Counter

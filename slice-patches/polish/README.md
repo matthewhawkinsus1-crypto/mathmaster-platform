@@ -26,7 +26,7 @@ Base: main `3c11bfcef` (tree `ea6e56bc51e6`). Every patch is cut on that base an
 
 **When more than one goes in.** The code merges by itself. Ledger records under `docs/plans/switch-ledger` that two patches both add need both sides kept: 7 with 20 and 33; 33, 46 and 48. The same holds with the new-view stack P1 to P25. The combined patch has this done.
 
-**Other lanes.** The accessibility lane's teacher-navigation patch removes the same cut-off rule in the side menu as row 20. Whichever goes second needs that line, and in row 7's case its lines in `TeacherWorkspace.jsx`, redone by hand.
+**With pull request 928 (accessibility, teachers' screens), row 20 stops in a product file,** `src/TeacherSidebar.jsx`, because both stop cutting off the same menu name. Take row 20's side: the icon ends with `</span>}`, once, and the line with the name stays as it is on both sides. Keeping both sides there gives broken code. One ledger record of that file then has to be cut again: `6ffd5d050c9bdd9f` goes and `6b615abf839430e3` takes its place, with the same box and words. [row-20-with-928](row-20-with-928/against-main-with-928.diff) is the result as a diff against main `5f52032a5` with #928 (`14ba2d47c`); its tree is `1a7ff04a54e5`, ledger exit 0, 161 related tests pass, lint and build exit 0. Rows 7 and 33 stop with #928 only in ledger records; rows 22, 46 and 48 do not stop. Audit nine found this.
 
 **Where the saved bytes come from.** Rows 33, 46 and 48 also remove styles that nothing draws: the sample page this app was started from, an old compact menu, and old algebra effects.
 
