@@ -2,7 +2,9 @@
 
 **FIRST LOAD: SWITCHED ON, THIS ADDS 70 COMPRESSED BYTES TO STUDENT HOME, WHICH HAS VERY LITTLE ROOM.** The integrator counts 989 bytes left on main before the check fails; my own build on `44403d0d` leaves 786. As these files ship, with the button's build switch off, they add 0. The 70 bytes (the same on teacher Home, 0 on sign-in) come only with that switch on, which today is the owner's preview.
 
-**NEWER MAINS:** all twelve, the alternative records patch and both letter-alone patches also apply exactly as cut on `761c10b81bf7` and on `3a13c5140e3c`, every ledger exit 0. Last trees of the twelve: `78e8507a6e1f` and `4e6af1c35201`.
+**NEWER MAINS:** all twelve, the alternative records patch and both letter-alone patches also apply exactly as cut on `761c10b81bf7`, `3a13c5140e3c` and `e9327740ce0d`, every ledger exit 0. Last trees of the twelve: `78e8507a6e1f`, `4e6af1c35201` and `a1117dffb1d2`.
+
+**THE LONG SUITES, on `44403d0d` with all twelve: every one exit 0,** 04:15 to 05:21 UTC on 23 December: platform 22,292 tests, 22,290 pass, 0 fail, 2 skipped; rules 452 of 452; callable boundaries 101 of 101; isolation 5 of 5; challenge finish 707 of 707. Not run on a newer main.
 
 **A CLASH TO EXPECT:** the integrator's fix that opens a question on its work changes one line of `src/app/student/assignmentWorkspaceView.jsx` beside 5D's one line there (`assignmentCalculatorMode=`). Keep both. Whichever lands second is cut again.
 
