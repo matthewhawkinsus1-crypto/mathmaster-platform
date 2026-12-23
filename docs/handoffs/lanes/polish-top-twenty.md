@@ -2,6 +2,38 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the Administration walk, first round
+
+**How:** the in-memory test school on main `44403d0d1fe9`, as its administrator, at 1366x768, with outside hosts blocked and the block seen working first; no outside request was tried. Fifteen screens opened. **Not walked:** what follows a real save, archive, delete, repair run or AI answer, because the test school has no stand-in for those server calls; combining accounts; the pasted roster (switched off); phone size.
+
+| Row | Where | What an administrator sees | Embarrassing | File | State |
+| --- | --- | --- | --- | --- | --- |
+| AD-1 | Administration, Assignment AI health, Run AI connection check | It speaks of credentials, entitlements and egress; a failed check gives a command to type into a terminal | yes | `src/components/admin/AssignmentAiHealth.jsx` | **CUT**, `ai-check-plain-words` |
+| AD-2 | Class & Bell Schedule, "Course & rigor by class" | Period 3 reads Algebra I while the class of Period 3 is Algebra II. Saving a change here changes nothing for a class | yes | `src/components/teacher/ClassCourseSettings.jsx` | **CUT** (words), `course-table-says-what-it-does`. Removing the table is the owner's to say |
+| AD-3 | The same table | No Grade 6, 7 or 8 to choose, though a class can be created for them | no, once AD-2 is in | `src/platform/rigor/courseProfiles.js` | Claim |
+| AD-4 | Administration, Classes & rosters, the four repair boxes | "Backfill record access", "Strip dry run", "deploying the scoped rules": 2,700 pixels written for whoever runs the platform | yes | `src/components/admin/ClassesAdmin.jsx`, `StudentControlsMigrationCard.jsx` | Row 159 puts them below the classes. A page of their own is the owner's form B |
+| AD-5 | Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | `src/components/admin/ClassesAdmin.jsx` | Claim: the district admins lane has patches there |
+| AD-6 | Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | `src/SignInAccess.jsx` | Claim: patches from four lanes there |
+| AD-7 | The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | the same | Claim |
+| AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Claim |
+| AD-9 | The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | the same | Claim |
+| AD-10 | The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | the same | Sent to the lead by message |
+| AD-11 | Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | none | Claim: a missing page, not a polish patch |
+| AD-12 | Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | Claim: rows 152 and 160 cover the table only |
+| AD-13 | Administration, first box | "Days are UTC." | no | `src/components/admin/PlatformHealth.jsx` | Claim: wait for row 159, which changes that file |
+| AD-14 | Administration, Accounts & sign-in, the class lists | Each choice says the period twice: "Algebra I — Period 1 · Period 1" | no | `src/SignInAccess.jsx` | Claim |
+
+**Two patches cut, HELD, NOT DELIVERED YET** (`slice-patches/polish-top-twenty/administration/`, words and pictures in it), on main `44403d0d1fe9`:
+
+| Patch | Row | sha256 | Tree after |
+| --- | --- | --- | --- |
+| `ai-check-plain-words.patch` | AD-1 | `602dee713aababf03802e154d289e04b95d68ae9d132343292ce65dc3e867158` | `9b5abc037ada11035646b7d0889f15a04512430e` |
+| `course-table-says-what-it-does.patch` | AD-2 | `08c86981a1863f02188a122bcc80b579953f6ed8cf006fbd75d04575e58a9a67` | `554fb710716e6d6c231fb9c3ef818a8c424b8b7d` |
+
+Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file; the pair is not tried yet. The full suite on the two is running.
+
+**The full suite on the ten patches of the first two sets**, on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`), alone, four shards, exit 0 each: 22,177 tests, 22,175 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
+
 ## 2026-12-23: second set audited; two patches recut, one note changed; row 162 delivered
 
 **Audit three on the second set:** four TAKE, `classes-before-repairs` TAKE WITH ONE CHANGE, each on the owner's yes. Recut on main `44403d0d1fe9` (new hashes in the second-set table below):
@@ -12,7 +44,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 **Row 162 delivered for audit** (`third-set/`, on top of P18, on main `06dfdc16382a`): full platform suite alone, four shards, exit 0 each: 22,154 tests, 22,152 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
 
-**Running:** the full platform suite on all ten patches of the first two sets on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`). On that tree already: lint, build and first-load budget clean; +1 byte on each first load, all from `no-skip-link-on-paper`.
+**Done since (counts above):** the full platform suite on all ten patches of the first two sets on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`). On that tree already: lint, build and first-load budget clean; +1 byte on each first load, all from `no-skip-link-on-paper`.
 
 ## Outside requests this lane made, 2026-12-23
 
@@ -111,3 +143,17 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| AD-1. Administration, Assignment AI health, Run AI connection check | It speaks of credentials, entitlements and egress; a failed check gives a command to type into a terminal | yes | administrator | `src/components/admin/AssignmentAiHealth.jsx` | the in-memory test school |
+| AD-2. Class & Bell Schedule, "Course & rigor by class" | Period 3 reads Algebra I while the class of Period 3 is Algebra II. Saving a change here changes nothing for a class | yes | administrator | `src/components/teacher/ClassCourseSettings.jsx` | the in-memory test school |
+| AD-3. The same table | No Grade 6, 7 or 8 to choose, though a class can be created for them | no | administrator | `src/platform/rigor/courseProfiles.js` | the in-memory test school |
+| AD-4. Administration, Classes & rosters, the four repair boxes | "Backfill record access", "Strip dry run", "deploying the scoped rules": 2,700 pixels written for whoever runs the platform | yes | administrator | `src/components/admin/ClassesAdmin.jsx`, `StudentControlsMigrationCard.jsx` | the in-memory test school |
+| AD-5. Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | the in-memory test school |
+| AD-6. Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+| AD-7. The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | administrator | the same | the in-memory test school |
+| AD-8. The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | administrator | the same | the in-memory test school |
+| AD-9. The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | administrator | the same | the in-memory test school |
+| AD-10. The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | administrator | the same | the in-memory test school |
+| AD-11. Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | administrator | none | the in-memory test school |
+| AD-12. Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | the in-memory test school |
+| AD-13. Administration, first box | "Days are UTC." | no | administrator | `src/components/admin/PlatformHealth.jsx` | the in-memory test school |
+| AD-14. Administration, Accounts & sign-in, the class lists | Each choice says the period twice: "Algebra I — Period 1 · Period 1" | no | administrator | `src/SignInAccess.jsx` | the in-memory test school |

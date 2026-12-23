@@ -1,0 +1,180 @@
+From 263d63bcc4e3b2a8fb18f0ca4774583bdf91789e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:27:56 +0000
+Subject: [PATCH] The AI check speaks to an administrator
+
+The page spoke of credentials, entitlements and egress, and a failed check answered with a command to type into a terminal.
+Administration walk, AD-1. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../polish-top-twenty-ai-check-plain-words.md | 19 ++++++++++
+ .../admin/AssignmentAiHealth.jsx.json         | 13 +++++++
+ src/components/admin/AssignmentAiHealth.jsx   | 35 +++++++++++--------
+ .../platform/adminAiCheckPlainWords.test.mjs  | 21 +++++++++++
+ 4 files changed, 74 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
+ create mode 100644 tests/platform/adminAiCheckPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
+new file mode 100644
+index 000000000..3a9a6cfd7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
+@@ -0,0 +1,19 @@
++# The AI check speaks to an administrator (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Administration walk, AD-1.
++
++**Where:** Administration, Assignment AI health.
++
++**What was wrong:** The page spoke of credentials, entitlements and egress, and a failed check answered with a command to type into a terminal.
++
++| Today | Proposed |
++| --- | --- |
++| Assignment AI health | AI for building lessons |
++| Makes one very small real request to the AI provider and reports exactly what came back. It proves the server credential, the model entitlement, the billing quota and the network path in a single check, so "the AI is not working" resolves to one specific cause. No assignment content and no student information is sent. | Checks whether the AI that helps teachers build lessons is working. It sends one very small test request and says what came back. No lesson and no student information is sent. |
++| Run AI connection check / Checking the AI provider… | Check the AI now / Checking… |
++| The self-test could not run. | The check could not run. … Try again in a few minutes. If it happens again, tell MathMaster what this box says. |
++| The internal AI is reachable and working. / The internal AI is not usable right now. | The AI is working. / The AI is not working right now. |
++| (nothing) | On a failure: Teachers can still build lessons by hand. Tell MathMaster what this box says. |
++| The commands, the remedy and the Diagnostics table, in view | The same, under "Technical details", closed |
++
++**What does not change:** What the check sends, what it reports, and who can run it. The tab keeps its name, "Assignment AI health": its file has other lanes' patches.
+diff --git a/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
+new file mode 100644
+index 000000000..4c8df54db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"22b8a4a03ff71318","at":"+87","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"4406267919883951","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"656877f0136815c4","at":"+106,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"77afbf64121a2fa5","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"827e175601caee65","at":"+136","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"91e5fc92ee299f6d","at":"+83,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"9377d3e8ca5d07f1","at":"+66,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"da6d99163ba96215","at":"+64","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"f056ef38dac5a231","at":"+112","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"fdaeb773ff1410d8","at":"+27,8","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"feaf2c7d6785c978","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"}
++]
+diff --git a/src/components/admin/AssignmentAiHealth.jsx b/src/components/admin/AssignmentAiHealth.jsx
+index a895385bb..cb398aa3e 100644
+--- a/src/components/admin/AssignmentAiHealth.jsx
++++ b/src/components/admin/AssignmentAiHealth.jsx
+@@ -24,6 +24,14 @@ const REMEDIES = Object.freeze({
+ 
+ const rowStyle = { display: 'flex', gap: 10, padding: '5px 0', borderBottom: '1px solid var(--mm-border-soft)', fontSize: 'calc(13 * var(--mm-px))' };
+ 
++// For whoever runs the platform: closed, so an administrator reads the answer and not the commands.
++const TechnicalDetails = ({ children }) => (
++  <details style={{ marginTop: 10 }}>
++    <summary style={{ cursor: 'pointer', fontWeight: 800, minHeight: 32 }}>Technical details</summary>
++    <div style={{ marginTop: 6 }}>{children}</div>
++  </details>
++);
++
+ export default function AssignmentAiHealth() {
+   const [busy, setBusy] = useState(false);
+   const [result, setResult] = useState(null);
+@@ -53,12 +61,10 @@ export default function AssignmentAiHealth() {
+ 
+   return (
+     <section style={panel}>
+-      <h2 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>Assignment AI health</h2>
++      <h2 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>AI for building lessons</h2>
+       <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-        Makes one very small real request to the AI provider and reports exactly what came back.
+-        It proves the server credential, the model entitlement, the billing quota and the network
+-        path in a single check, so &ldquo;the AI is not working&rdquo; resolves to one specific cause.
+-        No assignment content and no student information is sent.
++        Checks whether the AI that helps teachers build lessons is working. It sends one very small
++        test request and says what came back. No lesson and no student information is sent.
+       </p>
+ 
+       <button
+@@ -67,17 +73,18 @@ export default function AssignmentAiHealth() {
+         disabled={busy}
+         style={{ minHeight: 44, padding: '10px 18px', border: 0, borderRadius: 9, background: busy ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900, fontSize: 'calc(14.5 * var(--mm-px))', cursor: busy ? 'progress' : 'pointer' }}
+       >
+-        {busy ? 'Checking the AI provider…' : 'Run AI connection check'}
++        {busy ? 'Checking…' : 'Check the AI now'}
+       </button>
+ 
+       {error && (
+         <div style={{ marginTop: 14, padding: '12px 14px', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-          <strong>The self-test could not run.</strong>
++          <strong>The check could not run.</strong>
+           <div style={{ marginTop: 5 }}>{error}</div>
+-          <div style={{ marginTop: 7, color: 'var(--mm-error-text)' }}>
++          <div style={{ marginTop: 7 }}>Try again in a few minutes. If it happens again, tell MathMaster what this box says.</div>
++          <TechnicalDetails>
+             If this says the function was not found, deploy it:
+             {' '}<code>firebase deploy --only functions:assignmentAiSelfTest --project mathmaster-aleks</code>
+-          </div>
++          </TechnicalDetails>
+         </div>
+       )}
+ 
+@@ -94,15 +101,15 @@ export default function AssignmentAiHealth() {
+             lineHeight: 1.5,
+           }}
+         >
+-          <strong>{result.ok ? 'The internal AI is reachable and working.' : 'The internal AI is not usable right now.'}</strong>
++          <strong>{result.ok ? 'The AI is working.' : 'The AI is not working right now.'}</strong>
+           <div style={{ marginTop: 5 }}>{result.message}</div>
+-          {remedy && <div style={{ marginTop: 8, fontWeight: 700 }}>{remedy}</div>}
++          {!result.ok && <div style={{ marginTop: 8, fontWeight: 700 }}>Teachers can still build lessons by hand. Tell MathMaster what this box says.</div>}
++          {remedy && <TechnicalDetails>{remedy}</TechnicalDetails>}
+         </div>
+       )}
+ 
+       {(diagnostics || result) && (
+-        <div style={{ marginTop: 14 }}>
+-          <h3 style={{ margin: '0 0 6px', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>Diagnostics</h3>
++        <TechnicalDetails>
+           <div style={{ border: '1px solid var(--mm-border-soft)', borderRadius: 9, padding: '4px 13px' }}>
+             {[
+               ['Configured model', result?.requestedModel],
+@@ -126,7 +133,7 @@ export default function AssignmentAiHealth() {
+             Every teacher-facing AI failure is now recorded the same way, in Cloud Logging under
+             {' '}<code>Integrated assignment AI failed</code> and in the <code>assignmentAiAudit</code> collection.
+           </p>
+-        </div>
++        </TechnicalDetails>
+       )}
+     </section>
+   );
+diff --git a/tests/platform/adminAiCheckPlainWords.test.mjs b/tests/platform/adminAiCheckPlainWords.test.mjs
+new file mode 100644
+index 000000000..3971154c5
+--- /dev/null
++++ b/tests/platform/adminAiCheckPlainWords.test.mjs
+@@ -0,0 +1,21 @@
++// An administrator who checks the AI reads an answer, not a terminal command (Administration walk, AD-1).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const source = executableSource(readFileSync(new URL('../../src/components/admin/AssignmentAiHealth.jsx', import.meta.url), 'utf8'));
++const drawn = source.slice(source.indexOf('return (', source.indexOf('export default function')));
++
++test('every command and provider detail is under "Technical details", which starts closed', () => {
++  const open = drawn.replace(/<TechnicalDetails>[^]*?<\/TechnicalDetails>/g, '');
++  assert.equal(drawn.split('<TechnicalDetails>').length - 1, 3);
++  assert.doesNotMatch(open, /firebase|<code>|\{remedy\}|Cloud Logging|credential|entitlement/);
++  for (const kept of ['firebase deploy --only functions:assignmentAiSelfTest', '{remedy}', 'Provider error code', 'assignmentAiAudit']) assert.ok(drawn.includes(kept), `${kept}: still there for whoever runs the platform`);
++  assert.match(source, /const TechnicalDetails = \(\{ children \}\) => \(\s*<details style=/);
++});
++
++test('a failed check says what still works and whom to tell', () => {
++  assert.match(drawn, /\{!result\.ok && <div[^>]*>Teachers can still build lessons by hand\. Tell MathMaster what this box says\.</);
++  assert.match(drawn, /\{error && \([^]*?Try again in a few minutes\./);
++});
+-- 
+2.43.0
+
