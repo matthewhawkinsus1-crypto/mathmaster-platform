@@ -2,6 +2,21 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two re-cuts: solver 5D, and exit ticket timing
+
+| Patch | sha256 | Tree on `06dfdc16382a` | Verdict |
+|---|---|---|---|
+| Solver 5D | `78cde004d7cf` | `7d14c777ce54` | **CONFIRMED** |
+| `EXIT-TICKET-TIMING-ENDS` | `864c9a38683a` | `1c0f5a8766aa` | **CONFIRMED**; TAKE once the owner says yes |
+
+**Covers:** `claude/lane-solver-anywhere-design` @ `ebe838b98`, `slice-patches/restack-06dfdc16/`, and `claude/lane-polish-fixes-assignments-library` @ `f64802213`. Both on main `06dfdc16382a`. I rebuilt both and the trees are the lanes'. Difference only.
+
+**Solver 5D.** My assertion is in, with a new test that a quiz does not pass the cheap first check. I broke both again: handing Live Challenge the settings turns one red, and letting a quiz through turns the other red. No product file differs from what I read. **The other eleven patch files are byte for byte the ones I had**, and the last tree of the twelve is `64f63879c654`, the lane's. I read only 5C, 5D and 5E of them.
+
+**`EXIT-TICKET-TIMING-ENDS`.** Product code is the same as in `643fa6abfeb8`, which I read (section below). The lane wrote its own tests for the live route: a changed weight, a live repair, and a weight with the exit ticket kept. **They do what my change asked for, so mine is not needed.** When the transaction drops the new field, two of them go red. Every test file that uses the shared helper passes (16 tests), and the ledger passes. The longer note matches what I saw in the browser.
+
+**Not run in a browser by either of us:** the live-repair route. I ran it through the real save code on 47 lessons, where it wrote the same as the weights route.
+
 ## Exit ticket timing ends with the last exit ticket (`EXIT-TICKET-TIMING-ENDS`)
 
 **Verdict: TAKE WITH ONE CHANGE (tests only), then once the owner says yes to the words and the change.**
