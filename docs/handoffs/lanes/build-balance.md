@@ -6,11 +6,11 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 ## Where it stands (23 December 2026)
 
-The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `b2137cc25`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
+The integrator's go-ahead by file has come. The four patches are re-cut on main `06dfdc16382a` (tree after all four: `acddc3db9`). The browser check, the emulator test, the builds and both full suites are running on that cut, one after the other. Until their counts are here, the patches are not for audit.
 
-Already run on this cut: the tool's own tests, 49 pass; every mutation turns a test red; the switch ledger, exit 0 for each patch.
+Already run on this cut: the tool's own tests, 52 pass; 52 mutations, each turns a test red; the switch ledger, exit 0 for each patch.
 
-**The cut before this one was open.** The lanes lead asked for my rule to be checked against three ways the Gate Rider lane had found past its own. All three got past mine, and so did an assignment set up as a quiz, a test or an assessment. I stopped the suites, closed them, and cut patch 3 again. The first two mutation runs on the new test were thrown away because a test was already red before any mutation; the script now refuses to start unless everything is green.
+**The two cuts before this one were open.** The second could be got past by a question marked `isDOL` and by a section titled as an exit ticket; both are closed. The account of the first: The lanes lead asked for my rule to be checked against three ways the Gate Rider lane had found past its own. All three got past mine, and so did an assignment set up as a quiz, a test or an assessment. I stopped the suites, closed them, and cut patch 3 again. The first two mutation runs on the new test were thrown away because a test was already red before any mutation; the script now refuses to start unless everything is green.
 
 New since the last cut: the browser check starts its own server, and refuses and logs every request that is not to this machine. It proves the refusal on a page that is not the question, and fails if the question asks for anything outside. It is run in a network namespace with no way out, as the Safari and Firefox lane's rig does.
 
@@ -128,6 +128,8 @@ The three conditions of A, and what holds each:
 **Lanes lead, 23 December 2026, 01:58 UTC, in full:** "Owner's answer Q257 (decisions page at fd7cd6105754): keep The Balance That Breaks and Gate Rider OUT of Exit Tickets, Quizzes and Tests for now; practice and classwork first. Make your re-cut keep a Balance question out of those three, with a test that fails if one can be added to any of them, and say so at the top of your note. main is now 06dfdc16382a (#908, #919, #927 merged 01:41 UTC): cut and test there. Tell me where your re-cut stands."
 
 **Lanes lead, 23 December 2026, 02:03 UTC, in full:** "Re-cut noted. Before your suites finish, check your Q257 rule against three ways the Gate Rider lane found past its own Pre-Flight (it thinks Balance may share them): (1) a question whose own role is "classwork" placed inside an Exit Ticket, Quiz or Test section; (2) a section role the platform does not know ("exitTicket", "exam") being treated as classwork; (3) a question nested inside another, as a version or a stage, never looked at. Also: an assignment set up as a quiz or test, and whether create, set-up, the question editor and copy all ask Pre-Flight before saving. Its test is gateRiderKeptOutOfTests.test.mjs on claude/lane-build-gate-rider @ c40343e96; match its cases. If any gets through, re-cut now and restart the suites rather than deliver a cut you know is open."
+
+**Lanes lead, 23 December 2026, 02:12 UTC, in full:** "Gate Rider closed your two and found two more; check yours for both: (3) a classwork question marked `isDOL: true`, which assignmentLifecycle.js treats as the Exit Ticket; (4) a classwork section titled Exit Ticket, DOL, Quiz or Test (after import the title is all that is left of a mistyped role). Its test at claude/lane-build-gate-rider @ 28098b9af. Also a correction for your README: "Repair from the library" DOES ask Pre-Flight (buildSafeLibraryContentRepair in src/platform/assignments/libraryAssignmentReuse.js throws on a no). If either case gets through, re-cut and restart as before."
 
 ## Questions for the owner
 

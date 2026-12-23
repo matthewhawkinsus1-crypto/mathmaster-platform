@@ -1,6 +1,6 @@
 # The Balance That Breaks: four patches
 
-**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check. It replaces a patch 3 (sha256 `30b497c2…64c34c`) that could be got past; see "How it is kept out" below.
+**Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check. It replaces two earlier ones (sha256 `30b497c2…64c34c` and `c110648e…ec8f773`) that could be got past; see "How it is kept out" below.
 
 **State: the integrator's go-ahead by file has come (State, 01:10 UTC, 23 December 2026). Not for audit yet: the full suites are running on this cut.**
 
@@ -8,10 +8,10 @@ Base: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Apply in order with `git 
 
 | # | File | sha256 | Tree after |
 | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `6050bd4ee89ea7181ccd11f5b3e76eda5d22f17dcecc8e1e70c7db4d0ae229b1` | `eb2a39f48f26e9894288936b8a3243e27c1dbdd4` |
-| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `f0fc2fc6f241862d6abe44735942c96fe4377a83` |
-| 3 | `BALANCE-3-TOOL.patch` | `c110648e44c18500f4f49ecbef40fd400eb01e8749df60c01223b8c77ec8f773` | `47631c3acc413d79ce00baa0ab0a46ae62452b13` |
-| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `b2137cc2545cdbf4b32f2d14a42d11ddac92430b` |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `220fb8208fd0809381934181873c5ba0742e287333f3b6b10ad639d8708faa9b` | `eae8c61d77f6d17a182512934e654f275e3506df` |
+| 2 | `BALANCE-2-GRADING.patch` | `ff16f03c8b71289de5a3b5b8b59ee76a074556e607496ddaea091ee95fd18dd6` | `45e20c777f0f626dce602391cf2e9be04d52c8f4` |
+| 3 | `BALANCE-3-TOOL.patch` | `25055a7ad0bcd1fe6da01cb9e14d85636774655edf99757b9f5530f31c4e767f` | `aeaf228f502f7e1a703427fcb6dfaff548e512af` |
+| 4 | `BALANCE-4-CI.patch` | `a7bbae3db57ad6bb8d2b488787bf6e88b09f4287cac482ca4f24f731ed66f8b4` | `acddc3db97386775b00b69e16e098c248dd2ed98` |
 
 - **1** is the switch (`BALANCE_THAT_BREAKS`, off), its line in `vite.config.js`, and the arithmetic.
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it. All 280 function definitions are the same as main's.
@@ -22,20 +22,22 @@ Base: main `06dfdc16382ae98600e629f895a98d22be0fb378`. Apply in order with `git 
 
 ## How it is kept out
 
-Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. The patch 3 sent first read only the question's own role, so with the switch on these got through:
+Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. The patch 3 sent first read only the question's own role. These got past it, or past the one after it, and are closed:
 
 1. A question marked "classwork" inside an Exit Ticket, Quiz or Test section.
-2. A section role the platform does not know ("exitTicket", "exam"), which it treats as classwork. This includes one whose question says "classwork": Pre-Flight rewrites the section's role before any check sees it, so the check is now given the sections as handed in too.
+2. A section role the platform does not know ("exitTicket", "exam"), which it treats as classwork. Pre-Flight rewrites such a role before any check sees it, so this check is also given the sections as handed in.
 3. A question inside another, as a version or a stage.
 4. An assignment set up as a quiz, a test or an assessment.
+5. A classwork question marked `isDOL`, which the app treats as the exit ticket.
+6. A section or an assignment titled as an exit ticket, a quiz or a test, such as "DOL — Draining Tank" or "Unit 2 Test". "Quiz review" and "Vertical line test" are allowed. After an import the title is all that is left of a mistyped role.
 
-`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice. It also holds that create, the set-up screen, the question editor and copy each ask Pre-Flight and stop at a no before they save. Seventeen mutations of the rule and of those screens each turned it red.
+`tests/platform/balanceScaleKeptOutOfTests.test.mjs` tries each of these, questions with no id, and ids used twice. It also holds that create, the set-up screen, the question editor, copy and "Repair from the library" each ask Pre-Flight and stop at a no before they save. Twenty-one mutations of the rule and of those screens each turned it red.
 
 **What this does not cover.**
 
+- **Exit ticket timing left on after the exit ticket is removed.** With `dol.enabled` on and no exit ticket in the lesson, the app picks a question to time as one, whatever its tool. The question editor can leave a lesson that way, and Pre-Flight is not told about the setting: `storedAssignmentToV5` drops it. Confirmed by running those two functions, not in a browser. The fix belongs in the question editor's save, for every tool.
 - The check is in the teacher's screens, as every Pre-Flight rule is. The server would mark a Balance answer in an Exit Ticket stored some other way, such as by a script.
-- "Repair from the library" restores a lesson from the repository's own files without asking Pre-Flight. No such file holds a Balance question.
-- A pasted lesson whose section role the platform does not know becomes a real Classwork section, for every tool, and may hold a Balance question as one.
+- A pasted lesson whose section role the platform does not know, and whose title says nothing, becomes a real Classwork section for every tool, and may hold a Balance question as one.
 
 ## Landing after Gate Rider
 

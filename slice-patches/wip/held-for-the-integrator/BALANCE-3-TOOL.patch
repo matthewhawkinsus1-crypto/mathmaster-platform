@@ -70,12 +70,12 @@ index 000000000..2c99b9c0e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
-index 000000000..f453a01cc
+index 000000000..87f887214
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1310e3c1b5560c29","at":"+1,98 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"7e9b95017ed227bd","at":"+1,110 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
@@ -376,10 +376,10 @@ index 66d2342a6..391436f5e 100644
      .filter((group) => group.severity === 'blocking')
 diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
 new file mode 100644
-index 000000000..493ec319c
+index 000000000..37c038bf2
 --- /dev/null
 +++ b/src/platform/preflight/balanceScalePreflight.js
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,110 @@
 +/*
 + * BALANCE ITEMS IN PRE-FLIGHT: BLOCKING
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -394,12 +394,16 @@ index 000000000..493ec319c
 + *   - it is in a Warm-Up, Classwork or Practice section, and nowhere else (the
 + *     owner, Q257: out of Exit Tickets, Quizzes and Tests; practice and
 + *     classwork first). The scale breaks when a step is wrong, which tells the
-+ *     student so. Both the section's role and the question's own must be one of
-+ *     the three. It is a list of where it may go: a role nobody has heard of
-+ *     ("exitTicket", "exam") runs as classwork, so a list of where it may not
-+ *     go would let it through;
-+ *   - the assignment is not set up as a quiz, a test or an assessment, is not
-+ *     on a Test Cycle and carries no assessment context;
++ *     student so. Everything that says how a question is given is held to it:
++ *       - the section's role and the question's own, against a list of where it
++ *         may go: a role nobody has heard of ("exitTicket", "exam") runs as
++ *         classwork, so a list of where it may not go would let it through;
++ *       - the question's `isDOL` mark, which makes it the exit ticket
++ *         (assignmentLifecycle.js, resolveDOLQuestionIndices);
++ *       - a section or an assignment titled as one: after an import the title
++ *         is all that is left of a mistyped role;
++ *   - the assignment is set up for teaching or practice, is not on a Test
++ *     Cycle and carries no assessment context;
 + *   - it is not inside another question (a version of it, a stage) that is in
 + *     one of those places.
 + *
@@ -420,6 +424,13 @@ index 000000000..493ec319c
 +const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
 +const sectionWords = (role) => SECTION_WORDS[role] || (Object.hasOwn(ACTIVITY_POLICIES, role) ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
 +
++const GIVEN_PURPOSES = /* @__PURE__ */ Object.freeze({
++  instructionalPurpose: ['lesson', 'review', 'intervention', 'warmup', 'classwork', 'practice'],
++  gradingPurpose: ['warmup', 'classwork', 'practice', 'homework'],
++});
++/** "Exit Ticket", "DOL: Draining tank", "Quiz", "Unit 2 Test", "Chapter Quiz: Equations"; not "Quiz review" or "Test point". */
++const readsAsTest = (title) => /\bexit[\s-]*(?:ticket|slip)|\bdols?\b|\bdemonstration of learning\b|^(?:(?:unit|chapter|module|topic|lesson|section|week|weekly|pop|final|midterm|\d+)\s+)*(?:quiz|test|exam|assessment)(?:\s+(?:\d+\w?|[a-z]))?\s*(?:$|[:(\u2013\u2014-])/i.test(String(title ?? '').trim());
++
 +/** Is there a Balance item anywhere in this value: the question itself, a version of it, a stage? */
 +const holdsBalance = (value, depth = 0) => {
 +  if (!value || typeof value !== 'object' || depth > 12) return false;
@@ -427,16 +438,13 @@ index 000000000..493ec319c
 +  return Object.values(value).some((inner) => holdsBalance(inner, depth + 1));
 +};
 +
-+/** The purpose that makes the whole assignment one the tool is kept out of, or null. */
-+const refusedPurpose = (assignment) => {
-+  const said = (field) => [assignment?.assignment?.[field], assignment?.[field]].map(word).filter(Boolean);
-+  return said('gradingPurpose').find((purpose) => !BALANCE_ROLES.includes(purpose))
-+    || said('instructionalPurpose').find((purpose) => /quiz|test|exam|assess|exit|dol/.test(purpose))
-+    || null;
-+};
++/** The purpose an assignment is set up for, when The Balance is not given for it, or null. */
++const refusedPurpose = (assignment) => Object.entries(GIVEN_PURPOSES).flatMap(([field, given]) => (
++  [assignment?.assignment?.[field], assignment?.[field]].map(word).filter((purpose) => purpose && !given.includes(purpose))
++))[0] || null;
 +
-+/** What stops one question that holds a Balance item from being given, in words a teacher can act on. `sectionRoles`: every role its section is given. */
-+export const balanceScaleQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1, sectionRoles = [] } = {}) => {
++/** What stops one question that holds a Balance item from being given, in words a teacher can act on. `sectionRoles` and `titles`: every role and title its section is given. */
++export const balanceScaleQuestionErrors = (question = {}, { assignment = {}, questionNumber = 1, sectionRoles = [], titles = [] } = {}) => {
 +  const label = `Question ${questionNumber}`;
 +  const problems = isBalanceScaleItem(question) ? balanceQuestionProblems(question) : [];
 +  if (problems.length) return problems.map((problem) => `${label}: ${problem}`);
@@ -444,8 +452,12 @@ index 000000000..493ec319c
 +    return [`${label} is a Balance item on a secure test. The Balance is never on a secure test.`];
 +  }
 +  const why = 'The scale breaks when a step is wrong, which tells the student so.';
-+  const role = [...sectionRoles, question.activityRole, question.role].map(word).filter(Boolean).find((entry) => !BALANCE_ROLES.includes(entry));
++  const role = [...sectionRoles, question.activityRole, question.role, question.isDOL ? 'dol' : null].map(word).filter(Boolean).find((entry) => !BALANCE_ROLES.includes(entry));
 +  if (role) return [`${label} is a Balance item in ${sectionWords(role)} section. ${why} The Balance is given on ${GIVEN_ON}. Move the question, or ask it another way.`];
++  const title = [...titles, question.sectionTitle].find(readsAsTest);
++  if (title) return [`${label} is a Balance item in a section titled "${title}". ${why} The Balance is given on ${GIVEN_ON}. Move the question, or rename the section if it is not one.`];
++  const named = [assignment?.assignment?.title, assignment?.title].find(readsAsTest);
++  if (named) return [`${label} is a Balance item in an assignment titled "${named}". ${why} The Balance is given in classwork and practice, not in a quiz or a test. Move the question, or rename the assignment if it is not one.`];
 +  const purpose = refusedPurpose(assignment);
 +  if (purpose) return [`${label} is a Balance item in an assignment set up as "${purpose}". ${why} The Balance is given in classwork and practice, not in a quiz or a test.`];
 +  return [];
@@ -461,17 +473,17 @@ index 000000000..493ec319c
 +  const sections = listOf(assignment?.sections).filter(isObject);
 +  // `questions` is the sections' questions one after another (flattenV5Sections), so its place says its section.
 +  const inOrder = [sections, listOf(handedIn).filter(isObject)]
-+    .map((group) => group.flatMap((section) => listOf(section.questions).map(() => section.role)))
-+    .filter((roles) => roles.length === list.length);
-+  const rolesFor = (question, index) => [
-+    ...inOrder.map((roles) => roles[index]),
++    .map((group) => group.flatMap((section) => listOf(section.questions).map(() => section)))
++    .filter((places) => places.length === list.length);
++  const sectionsOf = (question, index) => [
++    ...inOrder.map((places) => places[index]),
 +    ...sections.filter((section) => (question.sectionId && section.id === question.sectionId)
-+      || (question.questionId && listOf(section.questions).some((inner) => inner?.questionId === question.questionId))).map((section) => section.role),
++      || (question.questionId && listOf(section.questions).some((inner) => inner?.questionId === question.questionId))),
 +  ];
 +  const findings = [];
 +  list.forEach((question, index) => {
 +    if (!isObject(question) || !holdsBalance(question) || (deliveredOnly && question.teacherExcluded === true)) return;
-+    const errors = balanceScaleQuestionErrors(question, { assignment, questionNumber: index + 1, sectionRoles: rolesFor(question, index) });
++    const errors = balanceScaleQuestionErrors(question, { assignment, questionNumber: index + 1, sectionRoles: sectionsOf(question, index).map((section) => section.role), titles: sectionsOf(question, index).map((section) => section.title) });
 +    if (errors.length) findings.push({ questionNumber: index + 1, questionId: question.questionId ?? null, errors });
 +  });
 +  return { errors: findings.flatMap((finding) => finding.errors), findings };
@@ -1855,10 +1867,10 @@ index 000000000..bcafe0dd7
 +});
 diff --git a/tests/platform/balanceScaleKeptOutOfTests.test.mjs b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
 new file mode 100644
-index 000000000..3eb7ce644
+index 000000000..138382f11
 --- /dev/null
 +++ b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,177 @@
 +/*
 + * THE BALANCE CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST, WITH THE
 + * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
@@ -1949,6 +1961,26 @@ index 000000000..3eb7ce644
 +  for (const role of ['exitTicket', 'exam', 'unitTest']) assert.equal(stored(role).sections[0].role, 'classwork', role);
 +});
 +
++test('a classwork question marked as the exit ticket is refused', () => {
++  assert.equal(refusals(changed((_, section, question) => { question.isDOL = true; })).length, 1, 'isDOL');
++});
++
++test('a section or an assignment titled as an Exit Ticket, a Quiz or a Test is refused, and an ordinary title is not', () => {
++  const refused = ['Exit Ticket', 'exit-ticket', 'exitTicket', 'Exit slip', 'DOL', 'DOL — Draining Tank', 'Demonstration of Learning', 'Quiz', 'Quiz 3', 'Unit Test', 'Unit 2 Test', 'TEST', 'Chapter Quiz: Equations', 'Final Exam', 'Assessment'];
++  const allowed = ['Classwork', 'Quiz review', 'Test review', 'Practice for the unit test', 'Practice — Divide, Test, Factor', 'Test point', 'Vertical line test', 'Contest', 'Dollars and cents', 'Exit and entry speeds'];
++  for (const title of refused) {
++    assert.equal(refusals(changed((_, section) => { section.title = title; })).length, 1, `section: ${title}`);
++    assert.equal(refusals(changed((assignment) => { assignment.assignment.title = title; })).length, 1, `assignment: ${title}`);
++  }
++  for (const title of allowed) {
++    assert.deepEqual(refusals(changed((assignment, section) => { section.title = title; assignment.assignment.title = title; })), [], title);
++  }
++  // A pasted lesson whose mistyped role became classwork on import still carries its title.
++  const pasted = lesson('exitTicket');
++  pasted.sections[0].title = 'Exit Ticket';
++  assert.equal(refusals(parseAssignmentBlueprintText(JSON.stringify(pasted)).assignmentV5).length, 1);
++});
++
 +test('one inside another question, as a version or a stage, is refused there and not in classwork', () => {
 +  for (const [name, inside] of Object.entries({
 +    version: { variants: [{ type: 'numeric' }, ITEM] },
@@ -1964,14 +1996,21 @@ index 000000000..3eb7ce644
 +  }
 +});
 +
-+test('an assignment set up as a quiz, a test or an assessment is refused, whatever its sections say', () => {
-+  for (const [field, purpose] of [['gradingPurpose', 'quiz'], ['gradingPurpose', 'test'], ['gradingPurpose', ' Test '], ['gradingPurpose', 'exitTicket'], ['instructionalPurpose', 'assessment'], ['instructionalPurpose', 'quiz'], ['instructionalPurpose', 'Unit test']]) {
-+    assert.equal(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })).length, 1, `${field}: ${purpose}`);
++test('every purpose the set-up screen offers: allowed for teaching and practice, refused for an assessment, a quiz or a test', () => {
++  const screen = readFileSync(new URL('../../src/AssignmentIntakeBase.jsx', import.meta.url), 'utf8');
++  const offered = (field) => [...screen.slice(screen.indexOf(`setPlanField('${field}'`)).split('</select>')[0].matchAll(/<option value="(\w+)">/g)].map((match) => match[1]);
++  const kept = ['assessment', 'quiz', 'test'];
++  const seen = new Set();
++  for (const field of ['instructionalPurpose', 'gradingPurpose']) {
++    assert.ok(offered(field).length >= 4, field);
++    for (const purpose of [...offered(field), ' Test ', 'exitTicket', 'benchmark']) {
++      const refused = kept.includes(purpose) || !offered(field).includes(purpose);
++      assert.equal(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })).length, refused ? 1 : 0, `${field}: ${purpose}`);
++      if (refused) seen.add(purpose);
++    }
 +  }
-+  // Every other purpose the set-up screen offers is allowed.
-+  for (const [field, purpose] of [['gradingPurpose', 'practice'], ['gradingPurpose', 'warmup'], ['gradingPurpose', null], ['instructionalPurpose', 'review'], ['instructionalPurpose', 'intervention']]) {
-+    assert.deepEqual(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })), [], `${field}: ${purpose}`);
-+  }
++  kept.forEach((purpose) => assert.ok(seen.has(purpose), `${purpose} is offered, and refused`));
++  assert.deepEqual(refusals(changed((assignment) => { assignment.assignment.gradingPurpose = null; })), []);
 +});
 +
 +test('a question the teacher left out is not judged until it is put back', () => {
@@ -1999,6 +2038,15 @@ index 000000000..3eb7ce644
 +    const writes = body.search(/(?:publishBatch\.set|updateDoc|addDoc|transaction\.update)\(/);
 +    assert.ok(asks > 0 && asks < stops && stops < writes, `${wanted}: asks (${asks}), stops (${stops}), writes (${writes})`);
 +  }
++});
++
++test('"Repair from the library" asks Pre-Flight and stops at a no', () => {
++  const source = executableSource(readFileSync(new URL('../../src/platform/assignments/libraryAssignmentReuse.js', import.meta.url), 'utf8'));
++  const body = source.slice(source.indexOf('export const buildSafeLibraryContentRepair'));
++  const asks = body.search(/= buildAssignmentV5PreflightModel\(candidateV5\)/);
++  const stops = body.search(/if \(!model\.isValid\) \{\s*throw new Error/);
++  const gives = body.search(/sections: model\.assignmentV5\.sections/);
++  assert.ok(asks > 0 && asks < stops && stops < gives, `asks (${asks}), stops (${stops}), gives (${gives})`);
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
