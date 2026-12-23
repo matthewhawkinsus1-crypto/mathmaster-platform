@@ -1,9 +1,9 @@
 diff --git a/scripts/lib/fractionSumKeysReport.mjs b/scripts/lib/fractionSumKeysReport.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d442376aa0414
+index 0000000000000000000000000000000000000000..2e0e00bcff9fd3a7df00414f86edcab800052e14
 --- /dev/null
 +++ b/scripts/lib/fractionSumKeysReport.mjs
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,206 @@
 +/*
 + * WHAT report-fraction-sum-keys COUNTS (scripts/report-fraction-sum-keys.mjs).
 + *
@@ -16,12 +16,15 @@ index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d4423
 + *              Only the author can say which;
 + *   unread     it was not readable at all, so no answer was right.
 + *
-+ * Every version of a lesson's question a student can be given is read. Counts
++ * Every version of a lesson's question a student can be given is read. A Weekly
++ * Path template is read as stored and as given: DRAWS questions are made from
++ * it, and from each of its variants, the way a student's is. Counts
 + * only: no title, no id, no key, no person. Pure but for the reads of the
 + * database it is handed.
 + */
 +import { normalizeAlgebraicText, parsePolynomial } from '../../functions/shared/algebraicForm.mjs';
 +import { answerCandidatesForField } from '../../functions/shared/answerUtils.mjs';
++import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
 +import { sameFractionSum } from '../../functions/shared/fractionSums.mjs';
 +import { studentQuestionVersions } from '../../src/platform/question/studentQuestionVersions.js';
 +
@@ -29,7 +32,7 @@ index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d4423
 +  lessons: Object.freeze({ collection: 'assignments', fields: Object.freeze(['district', 'assignedClassIds', 'archived', 'sections', 'questions']) }),
 +  // A draft keeps its lesson as JSON text (incompleteAssignmentDraft.js).
 +  drafts: Object.freeze({ collection: 'assignmentAuthoringDrafts', fields: Object.freeze(['district', 'authoringDraft.canonicalJson']) }),
-+  bank: Object.freeze({ collection: 'pathQuestionBank', fields: Object.freeze(['responseFields', 'variants']) }),
++  bank: Object.freeze({ collection: 'pathQuestionBank', fields: Object.freeze(['responseFields', 'variants', 'generator']) }),
 +});
 +export const DEFAULT_PAGE_SIZE = 100;
 +export const NO_DISTRICT = '(no district on the record)';
@@ -94,8 +97,28 @@ index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d4423
 +  }
 +};
 +
-+/** One Weekly Path bank record. */
-+export const bankKeys = (record) => ({ unbuilt: false, ...readingsOf(record, true) });
++const DRAWS = 40;
++
++/**
++ * One Weekly Path bank record: its keys as stored, and as a student is given
++ * them. `{{A}}/x{{B|signed}}` is a sum only once it is filled. Unbuilt when the
++ * record, or any one of its variants, never made a question in DRAWS tries.
++ */
++export const bankKeys = (record) => {
++  const found = [readingsOf(record, true)];
++  let unbuilt = false;
++  const variants = list(record.variants);
++  // A variant is given in place of the record's own fields, and at random: take each in turn.
++  for (const template of variants.length ? variants.map((variant) => ({ ...record, variants: [variant] })) : [record]) {
++    let given = [];
++    try {
++      given = samplePathInstances(template, DRAWS).map((made) => made.question).filter(Boolean);
++    } catch { /* A record too damaged to fill: counted below. */ }
++    if (!given.length) unbuilt = true;
++    found.push(readingsOf(given, true));
++  }
++  return { unbuilt, boxes: found.some((read) => read.boxes), readings: new Set(found.flatMap((read) => [...read.readings])) };
++};
 +
 +const emptyTally = () => ({ records: 0, unreadable: 0, questions: 0, unbuilt: 0, boxes: 0, turned: 0, unread: 0, turnedAssigned: 0 });
 +
@@ -175,7 +198,7 @@ index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d4423
 +  ...(kind === 'lessons' ? [line('    of these, in a lesson assigned and not archived', tally.turnedAssigned)] : []),
 +  line('  a key no answer could match before', tally.unread),
 +  ...(kind === 'drafts' ? [line('  drafts whose saved lesson could not be read, so not judged', tally.unreadable)] : []),
-+  ...(kind === 'bank' ? [] : [line('  questions that could not be built, so not judged', tally.unbuilt)]),
++  line(kind === 'bank' ? '  records that could not all be built, so judged only as stored' : '  questions that could not be built, so not judged', tally.unbuilt),
 +];
 +
 +export const countLines = (groups) => {
@@ -189,10 +212,10 @@ index 0000000000000000000000000000000000000000..4d8db99663c1c3215e611011ba1d4423
 +};
 diff --git a/scripts/report-fraction-sum-keys.mjs b/scripts/report-fraction-sum-keys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..510cdd8f72846c405fbceb3be3cf0e4f08d30ba5
+index 0000000000000000000000000000000000000000..ee58fca785153daf50f759357933b173af9b6da6
 --- /dev/null
 +++ b/scripts/report-fraction-sum-keys.mjs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,62 @@
 +#!/usr/bin/env node
 +/*
 + * COUNT THE STORED KEYS WITH A FRACTION IN A SUM OR A PRODUCT. READ ONLY.
@@ -210,6 +233,9 @@ index 0000000000000000000000000000000000000000..510cdd8f72846c405fbceb3be3cf0e4f
 + *       # text, no person. No student record is read.
 + *
 + *   [--page-size <n>]   records read at a time (default 100, at most 500)
++ *
++ * Not read: the copies of questions in a My Math Path or exam session that is
++ * open now. They keep the key they were given.
 + *
 + * It writes nothing, to the database or to a file, in any form of the command:
 + * there is no --execute and no --out.
@@ -254,10 +280,10 @@ index 0000000000000000000000000000000000000000..510cdd8f72846c405fbceb3be3cf0e4f
 +}
 diff --git a/tests/integration/fractionSumKeysReport.test.mjs b/tests/integration/fractionSumKeysReport.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b2a371efe380309e0c65ac5189f55f78e58df33a
+index 0000000000000000000000000000000000000000..91f94c1e425fce7e22b8ddf8bcf9d7fe99462ce9
 --- /dev/null
 +++ b/tests/integration/fractionSumKeysReport.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,78 @@
 +// The count of stored keys with a fraction in a sum or a product
 +// (scripts/report-fraction-sum-keys.mjs), run as the command an operator types
 +// against a seeded Firestore emulator. Never a real project.
@@ -292,6 +318,7 @@ index 0000000000000000000000000000000000000000..b2a371efe380309e0c65ac5189f55f78
 +  'assignmentAuthoringDrafts/e-damaged': { district: 'south', authoringDraft: { canonicalJson: '{' } },
 +  'pathQuestionBank/f-item': { responseFields: [{ id: 'a', expected: '2/x+1', equivalence: 'rationalExpression' }] },
 +  'pathQuestionBank/g-item': { responseFields: [{ id: 'a', expected: '2/(x+1)', equivalence: 'rationalExpression' }] },
++  'pathQuestionBank/h-item': { generator: { parameters: { A: { type: 'int', min: 2, max: 9 }, B: { type: 'int', min: 1, max: 9 } } }, responseFields: [{ id: 'a', expected: '{{A}}/x {{B|signed}}', equivalence: 'rationalExpression' }] },
 +  'grades/SECRET-STUDENT': { displayName: 'SECRET-NAME' },
 +};
 +
@@ -322,8 +349,8 @@ index 0000000000000000000000000000000000000000..b2a371efe380309e0c65ac5189f55f78
 +  assert.deepEqual(numbers('District: north'), [2, 4, 4, 2, 1, 1, 0]);
 +  // ... then drafts read, questions, with such a box, turned, unread, damaged, not built.
 +  assert.deepEqual(numbers('District: south'), [1, 1, 1, 0, 0, 0, 0, 2, 1, 1, 1, 0, 1, 0]);
-+  // Records read, with such a box, turned, unread.
-+  assert.deepEqual(numbers('Weekly Path bank (shared by every district)'), [2, 2, 1, 0]);
++  // Records read, with such a box, turned, unread, not built.
++  assert.deepEqual(numbers('Weekly Path bank (shared by every district)'), [3, 3, 2, 0, 0]);
 +  assert.doesNotMatch(stdout, /SECRET|2\/x|a-assigned|d-draft|f-item/);
 +
 +  assert.deepEqual(await everything(), before, 'every document is exactly as it was');
@@ -337,16 +364,16 @@ index 0000000000000000000000000000000000000000..b2a371efe380309e0c65ac5189f55f78
 +});
 diff --git a/tests/platform/fractionSumKeysCount.test.mjs b/tests/platform/fractionSumKeysCount.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6b16ead920719dd002951e2d3bc96eaf7f3a5b8f
+index 0000000000000000000000000000000000000000..39a0a3dea8899900132f4f639974423c0505100c
 --- /dev/null
 +++ b/tests/platform/fractionSumKeysCount.test.mjs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,89 @@
 +// What scripts/report-fraction-sum-keys.mjs counts. The command itself, on a
 +// Firestore emulator, is tests/integration/fractionSumKeysReport.test.mjs.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { BANK, countLines, gatherFractionSumKeys, keyReading, questionKeys } from '../../scripts/lib/fractionSumKeysReport.mjs';
++import { BANK, bankKeys, countLines, gatherFractionSumKeys, keyReading, questionKeys } from '../../scripts/lib/fractionSumKeysReport.mjs';
 +import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
 +
 +test('a key is counted by how it was read before', () => {
@@ -377,6 +404,25 @@ index 0000000000000000000000000000000000000000..6b16ead920719dd002951e2d3bc96eaf
 +  assert.deepEqual(readings(question(box('2/x+1', { gradingMode: undefined }))), []);
 +  assert.equal(questionKeys(question(box('2/x+1', { gradingMode: undefined }))).boxes, false);
 +  assert.equal(questionKeys(question(box('5'))).boxes, true);
++});
++
++const drawn = { parameters: { A: { type: 'int', min: 2, max: 9 }, B: { type: 'int', min: 1, max: 9 } } };
++const item = (expected, extra = {}) => ({ generator: drawn, responseFields: [{ id: 'a', expected, equivalence: 'rationalExpression' }], ...extra });
++
++test('a Weekly Path key is judged as a student is given it, in every variant', () => {
++  const judged = (record) => { const read = bankKeys(record); return [[...read.readings].sort(), read.boxes, read.unbuilt]; };
++  for (const key of ['{{A}}/x {{B|signed}}', '2/x{{B|term}}', '{{A}}/x+{{B}}']) assert.deepEqual(judged(item(key)), [['turned'], true, false], key);
++  assert.deepEqual(judged(item('\\frac{{{A}}}{x}+{{B}}')), [['unread'], true, false]);
++  assert.deepEqual(judged(item('{{A}}/(x{{B|signed}})')), [[], true, false]);
++  assert.deepEqual(judged(item('{{K}}', { generator: { parameters: { K: { type: 'choice', values: ['2/x+1', '3/x+1'] } } } })), [['turned'], true, false]);
++  // One variant in thirty.
++  const variants = Array.from({ length: 30 }, (unused, index) => ({ responseFields: item(index === 29 ? '{{A}}/x {{B|signed}}' : '{{A}}/(x+{{B}})').responseFields }));
++  assert.deepEqual(judged(item('5', { variants })), [['turned'], true, false]);
++  // Never filled: judged as stored, and said so. One bad variant is enough.
++  const never = { ...drawn, constraints: ['A > 100'] };
++  assert.deepEqual(judged(item('2/x+1', { generator: never })), [['turned'], true, true]);
++  assert.deepEqual(judged(item('5', { variants: [{ generator: never }, {}] })), [[], true, true]);
++  assert.equal(bankKeys(item('{{A}}/x', { generator: { parameters: null }, variants: [null] })).boxes, true);
 +});
 +
 +test('counts by district, assigned lessons apart, reads three collections by field and writes nothing', async () => {
