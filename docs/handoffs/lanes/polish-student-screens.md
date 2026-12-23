@@ -2,6 +2,25 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
+## Ready for audit, 23 December: INTERVAL-KEEPS-BOTH-ENDS, HELD for the owner's yes
+
+A student is shown wrong mathematics on main today. `slice-patches/student-screens/interval/INTERVAL-KEEPS-BOTH-ENDS.patch`, base main `e9327740ce0d`, sha256 `679fe2840da00bd15345293121265e1e4aa370a4c0478d7ac46d760f33e87f67`, tree after `b2c1bd1618cc8ff91036543cbc490e49643ba876`. Found by the worksheet audit.
+
+| Written in the lesson | Drawn on main | With the patch |
+| --- | --- | --- |
+| [0, ∞) | 0, ∞) | [0, ∞) |
+| (−∞, 1] | (−∞, 1]) | (−∞, 1] |
+| [2, ∞) ∪ (−∞, 1] | mangled | as written |
+| [a, b] | an unknown command, in part | [a, b] |
+
+Pictures, the real third Warm-Up question of Inverse Linear Functions: laptop [before](polish-student-screens/interval/interval-laptop-before.jpg), [after](polish-student-screens/interval/interval-laptop-after.jpg); phone [before](polish-student-screens/interval/interval-phone-before.jpg), [after](polish-student-screens/interval/interval-phone-after.jpg). The mended brackets are slightly heavier than the ones beside them.
+
+**The cause and the cure.** MathLive's plain-text reader wants brackets in matching pairs. One new function in `src/mathDisplayFormat.js` writes the broken ends as quoted text; one line in `src/MathDisplay.jsx` calls it last. Every choice, label, card and equation that MathDisplay draws goes through that line. A formula drawn as LaTeX never had the fault. Read aloud and the screen reader's words were already right, and are now tested. No stored answer and no marking changes. The paper side can call the same function; the worksheet lane has been asked.
+
+**What ran.** The unit test reads what MathLive itself makes of 32 intervals in 5 settings each, and of every interval in the built-in lesson files; two mutations turn it red. `mathSpeech.mjs` behind the proved rig, at 1366 and 390: red on main, green with the patch. Six neighbouring test files: 71 of 71. A wider run of 1,050 nearby tests was made on the first cut, where three tests that hold the text of one line failed; the final cut puts the call outside that line's other steps, so those tests pass unchanged. Lint 0, ledger 0. First load by content: 0, 0 and 0. No server function.
+
+**Not run:** the full platform suite on this patch (it goes into batch 2's run), the rules suite, build:firebase.
+
 ## Batch 1, 04:58 UTC on 2026-12-23: five patches, ready for audit, each HELD for the owner's yes
 
 Base main `e9327740ce0d`. Patches in `slice-patches/student-screens/batch-1/`. Each stands alone on main. In the order below they stack to tree `8d5596bf3d965e5cbfd322b6b8a9f5eeafbe9563`, and the ledger exits 0 for each and for the five as one.
