@@ -2,13 +2,34 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
-## 2026-12-23 (UTC): 2, 4 and 5B cut again, tests only; one browser check is red and being traced
+## 2026-12-23 (UTC): patch 14, what a walk over the paper found
+
+- **The stack to 12 was not fit to show on paper, and two of the three reasons were this lane's.** A question's box crossed the line above the page's foot on 245 pages (patch 11), and long questions left their graph on the page before (3 and 4). An empty box under a printed answer is on `main` too.
+- **Patch 14 mends all three,** held for the owner's yes. The graphs lesson goes from 40 pages to 31. A new test reads finished pages.
+- **The red browser check is not this lane's.** `main` `2e9ff54b9927` alone fails the secure exam's start screen here, twice of two, with the same two messages as with the patches, twice of two (`--check=targetsize --only=secure-exam`). CI passed it on that commit; why it fails here is not known. The two earlier comparisons opened no screen and count for nothing.
+- **Next: a graph the question says is there.** T2 L5, classwork 11: "Emma's system is graphed for you in the tool", with a marked point; the paper has an empty plane.
+
+![Before and after patch 14](worksheet-whole/2026-12-23-as-read.png)
+
+**Words for the owner to choose: paper that speaks of the screen.** On `main` too: 20 sentences in 44 questions of the built-in lessons. The lessons' own words would stay as they are; only the sheet would say it otherwise. Nothing is built.
+
+| On paper today | How many | Proposed on paper |
+| --- | --- | --- |
+| Use inequalities, or the All Real Numbers button where it applies. | 7 | Use inequalities, or write "all real numbers" where it applies. |
+| Rewrite it (each inequality) with y alone in the tool first. | 19, in 8 wordings | Rewrite it (each inequality) with y alone first. |
+| Write (enter) the inequality, model, system or both constraints in the tool. | 13, in 7 wordings | Write the inequality, model, system or both constraints. |
+| Emma's system is graphed for you in the tool. | 2 | Emma's system is graphed for you. (Only once the graph is printed.) |
+| Select the cell of each named element (click or tap it, or Tab to it and press Enter). | 1 | Circle each named element. |
+| Click or tap a cell of the product, or Tab to it, to see which row and column it pairs. | 1 | Leave it out. |
+| Use the workspace to do the same thing to both sides, one step at a time. | 1 | Do the same thing to both sides, one step at a time. |
+
+## 2026-12-23 (UTC): 2, 4 and 5B cut again, tests only
 
 - **A mistake of this lane's, found by the audit.** 2 and 4 had pointed five of `main`'s tests at a plain function beside the one the export calls, and 5B let one test read two files as one, so a fault in the export could pass them. The tests are back as `main` has them, with what each patch makes necessary and no more. **Use `2.R2`, `4.R2` and `5B.R5`.** Every planted fault goes red.
 - **Every other patch file is unchanged and applies as it is.** Outside `tests/`, every tree is the same as before.
 - Every test of `main`'s that the stack edits is in one table in `slice-patches/README.md`: old, new, and what `main`'s own copy does on the patched code.
 - **The full suite has not run on the recut stack yet.** The counts below are from before it.
-- **Browser checks, 1 to 4E on `main` `2e9ff54b9927`: 15 passes, 1 red.** `studentShellLargeText.mjs --check=targets,s5,targetsize,workviewheader` could not reach the secure exam's start screen within 180 seconds, on either size; the rest of it is ok. CI passed it on `main`. The same screen is being run here on `main` alone and with the patches. Nothing here changes that screen's code, but **until this is traced, 1 to 4E are not ready.**
+- **Browser checks, 1 to 4E on `main` `2e9ff54b9927`: 15 passes, 1 red.** `studentShellLargeText.mjs --check=targets,s5,targetsize,workviewheader` could not reach the secure exam's start screen within 180 seconds, on either size; the rest of it is ok. CI passed it on `main`. Traced since: see above. **1 to 4E are not ready until the rest of the checks and the full suite on the recut stack are in.**
 
 ## 2026-12-23 (UTC): no patch here is delivered until CI's browser checks have been run
 

@@ -72,9 +72,27 @@ Within the stack: 8 asks for 55 planes without numbers where 5 asked for 58, bec
 | `WORKSHEET-10-ANY-LESSON.R4.HELD.patch` | A teacher's own lesson. | 9 | `afb9ebd939d117880d196b495bbf16d272aa71aa` | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` |
 | `WORKSHEET-11-THE-PAGE.R4.HELD.patch` | The page foot and breaks. | 10 | `ac256164a4891e8c233ced335f8d25eccf5b5cf9` | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` |
 | `WORKSHEET-12-GRAPH-ORDER.R4.HELD.patch` | Graphs to choose from in the screen's order. | 11 | `15d25013ea9f77b8e18c8c921378e09b369b278f` | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` |
+| `WORKSHEET-14-AS-READ.HELD.patch` | **New.** No box over the line above the foot, a graph with its parts on every page, no empty box under a printed answer. Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-as-read.png`. **The stack to 12 is not fit to show on paper without it.** | 12 | `9e4418ad20e50664ab33e29a6db786ddc379bd84` | `f75377c82742bd187ffe792ece5890f5f988b03878359919bcc467856014c2a7` |
+| `WORKSHEET-13-WRITING-LINES.ON-14.R3.HELD.patch` | 13 as below, for when 14 is in: use this one or the next, not both. | 14 | `b919c296c1d4ed5804bf06bf59e779f70e9b9f6c` | `59f3a9207a4d35663712b387343d344ef94a456f6505bf18a86719af61dc73d7` |
 | `WORKSHEET-13-WRITING-LINES.R2.HELD.patch` | **A visible change for the owner to decide by itself:** lines in the work boxes. Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-writing-lines.png`. | 12 | `f4bbf559a5bea6dc2917dd6911196603cf400f8b` | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` |
 | `WORKSHEET-4B-SCREEN-ORDER.ON-12.R4.HELD.patch` | Lands together with the shuffle pair, never before it. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `6bec0f20d770a0a508fdaa7f129fe8ec8cab51d2` | `cfd59d908e39ffbf1e277809313f9dc66188a289` | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` |
 | `WORKSHEET-4C-ONE-VALUE.ON-4B-12.R4.HELD.patch` | Last. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `31f1bf118b64f9ff80144c9eee0bc11100019755` | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` |
+
+**Worksheet 14, what a walk over the paper found.** By the worksheet-real-text lane, with the stack to 12.
+
+| Found | On `main`? | Brought by | Did a test or audit look? | Built-in lessons, 171 sheets: stack to 12, then with 14 |
+| --- | --- | --- | --- | --- |
+| A question's box drawn across the line above the foot | no | **11**: it moved the foot up and left the limit for questions where it was | my count "none runs over a page foot" used that same limit, so it could not see it | 245 pages, then **0** |
+| Parts on a page without the graph they ask about | no: `main` prints no parts | **3 and 4** | no | the graphs lesson: 40 pages, then **31** (`main`: 28, without the parts) |
+| An empty working box under a printed answer | **yes** | none; 11 lets it go only from a full page | no | teacher copies 1,597 pages, then 1,444 |
+| "The slope of the graph is 9.: False" on the key | yes | none | no | then "9: False" |
+| "&gt;=" in a "Given" box | yes | none | no | then "≥", in 20 lines |
+
+- **Pages, all lessons:** student 1,162 to 1,151, teacher 1,597 to 1,444, answer key **937 to 955, more**, because a page now ends above its foot. Student pages less than half full: 118 to 128.
+- **18 student questions still go on to a page without their picture.** In most it is the plane or table the student fills in, which must not be printed twice. In six it is four graphs in two rows (T2 L5, 13 and 14, both versions), which would fill every page; the graphs stay on the page before.
+- **What ran:** 17 faults planted, 17 red. Lint, switch ledger, build and first-load budget 0; first load by content 0 bytes against `main`, no file changed. The full suite on this tree is running. **CI's browser checks: not run yet.** Server functions touched: none.
+- **Two tests of this lane's own are edited,** none of `main`'s: `worksheetPageFlow` held the old number 995, and finished pages are read instead (`worksheetPagesAsRead`, new); `answerLineWords` counts the full stop that gives way to a colon as punctuation.
+- **4B, 4C and 4D were cut without 14** and must be cut again if 14 lands before them.
 
 ### What the build plugin does to the site
 
@@ -122,7 +140,7 @@ Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 - **Full platform suite on 1 to 4 with 6 and 4T** (tree `4dda47fca5d60ac427ce32bc46284825cc08c8a7`): 22,185 tests, 22,182 pass, **1 fail**, 2 skipped (they need the database emulator). Shards 1, 2 and 3 exit 0, shard 4 exit 1. The failure is `deploymentVouches.test.mjs`, which refuses a folder it does not know: a scratch folder of mine stood in the tree. Shown, not assumed: plain `main` passes it 13 of 13, and fails it the same way with that folder added. **Shard 4 run again whole, same tree, folder gone: 5,399 tests, 5,397 pass, 0 fail, 2 skipped, exit 0.**
 - **Full platform suite on the stack to 4E, before the tests of 2 and 4 were cut again** (tree `8790a1da…`), four shards: 22,187 tests, 22,185 pass, 0 fail, 2 skipped (they need the emulator), every shard exit 0. The four shards ran side by side, with this lane's mutation reruns going part of the time.
 - **Full platform suite on the stack to 12, PT included, before 2, 4 and 5B were cut again** (tree `707558ca…`), four shards side by side: 22,243 tests, 22,241 pass, 0 fail, 2 skipped (they need the emulator), every shard exit 0.
-- **CI's browser checks: running, first on 1 to 4E. One is red and being traced:** see the status file. The lead's rule of 2026-12-23, 07:46 UTC: no patch counts as delivered before every browser check CI runs on the files it changes has been run. None had been for any patch here. The list and results go here. The checks above were run before PT was put in front of 5; the patch files are the same, byte for byte, and each tree differs from the one checked by PT's one test file. Never run here: `test:rules`, `build:firebase`. No full suite is queued for 4D, 13, 4B or 4C.
+- **CI's browser checks: running, first on 1 to 4E. One is red here on `main` alone too:** see the status file. The lead's rule of 2026-12-23, 07:46 UTC: no patch counts as delivered before every browser check CI runs on the files it changes has been run. None had been for any patch here. The list and results go here. The checks above were run before PT was put in front of 5; the patch files are the same, byte for byte, and each tree differs from the one checked by PT's one test file. Never run here: `test:rules`, `build:firebase`. No full suite is queued for 4D, 13, 4B or 4C.
 
 ## Patches 1 to 4, and the withdrawn first cuts
 
