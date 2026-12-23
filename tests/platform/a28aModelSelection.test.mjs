@@ -107,7 +107,8 @@ test('A2.8A selects linear quadratic and exponential models from calculated data
 
       if (doc.taskType === 'errorAnalysis') {
         quadratic += 1;
-        assert.equal(fields.diagnosis.expected, 'direction-not-enough');
+        // Version 2's student calls the data exponential, so its diagnosis is its own.
+        assert.equal(fields.diagnosis.expected, /concludes the relationship is exponential/.test(q.prompt) ? 'not-exponential' : 'direction-not-enough');
         assert.equal(Number(p.sd), 2 * Number(p.a));
         assert.ok(Number(p.d1) > 0 && Number(p.d2) > 0 && Number(p.d3) > 0);
         assert.notEqual(Number(p.d1), Number(p.d2));

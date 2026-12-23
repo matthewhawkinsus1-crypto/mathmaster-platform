@@ -699,8 +699,8 @@ CHECKS['dol5-honors-q30'] = (question, values, id) => {
   const keyLine = linearOf(key);
   assert.ok(num(exact.divide(fraction(-keyLine.a), fraction(keyLine.b))) === num(m) && keyLine.a * x1 + keyLine.b * y1 + keyLine.c === 0, `${id}: the key has the slope and passes through the point`);
   assert.equal(gcd(p, q), 1, `${id}: A and B have no common factor`);
-  // Any equivalent equation is accepted: the slope-intercept form of the same line is marked right too.
-  expectRight(id, values, fieldsVerdict(question, { line: lineText('y', { m, b }) }));
+  // The prompt asks for standard form: the slope-intercept form of the same line is not it.
+  expectWrong(id, values, fieldsVerdict(question, { line: lineText('y', { m, b }) }), 'slope-intercept form');
   expectRight(id, values, fieldsVerdict(question, { line: key }));
   expectWrong(id, values, fieldsVerdict(question, { line: `${p}x - ${q}y = ${p * x1 - q * y1}` }), 'the slope’s sign dropped');
   expectWrong(id, values, fieldsVerdict(question, { line: `${p}x + ${q}y = ${p * y1 + q * x1}` }), 'the point’s coordinates switched');

@@ -122,7 +122,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-table-reflection-write",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -204,6 +204,7 @@
         "enabled": true,
         "sourceTaskIds": [
           "row-left",
+          "row-zero",
           "row-right"
         ],
         "requireInverseSketch": true,
@@ -345,6 +346,8 @@
             "enabled": true,
             "sourceTaskIds": [
               "r1",
+              "r2",
+              "r3",
               "r4"
             ],
             "requireInverseSketch": true,
@@ -393,7 +396,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-restricted-quadratic-inverse",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -456,6 +459,7 @@
         "enabled": true,
         "sourceTaskIds": [
           "vertex",
+          "q1",
           "q2"
         ],
         "requireInverseSketch": true,
@@ -563,6 +567,7 @@
             "enabled": true,
             "sourceTaskIds": [
               "v",
+              "q1",
               "q2"
             ],
             "requireInverseSketch": true,
@@ -596,7 +601,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-square-root-to-quadratic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -655,6 +660,7 @@
         "enabled": true,
         "sourceTaskIds": [
           "root0",
+          "root1",
           "root4"
         ],
         "requireInverseSketch": true,
@@ -706,7 +712,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-rational-reflection-write",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -773,8 +779,10 @@
       "inverseReflection": {
         "enabled": true,
         "sourceTaskIds": [
+          "left2",
           "left1",
-          "right1"
+          "right1",
+          "right2"
         ],
         "requireInverseSketch": true,
         "requireInverseEquation": true,

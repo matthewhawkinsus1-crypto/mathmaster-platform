@@ -415,7 +415,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5C:v2-role-error-repair-both-directions",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -495,11 +495,11 @@
           "b": {
             "type": "int",
             "min": 2,
-            "max": 7
+            "max": 10
           },
           "x": {
             "type": "int",
-            "min": 1,
+            "min": 2,
             "max": 4
           }
         },

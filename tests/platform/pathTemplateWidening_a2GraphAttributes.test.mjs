@@ -144,15 +144,15 @@ const PINNED = {
     ],
   },
   'mm_A2_2A_v2_symmetry-family-graph': {
-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', taskType: 'interpretation', difficultyBand: 3, dok: 2,
+    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', familyVersion: 5, taskType: 'interpretation', difficultyBand: 3, dok: 2,
     rows: [
       [undefined, 2, 3, 'interpretation', 'absolute', 'p0,p1,p2,pm1,pm2', [
         A('range', 'Range', 'range', ['[0,∞)']),
-        A('symmetry', 'Line of symmetry', 'value', ['x=0', 'y-axis', 'y axis']),
+        A('symmetry', 'Line of symmetry', 'value', ['x=0', 'y-axis', 'y axis'], { acceptedAnswers: ['x=0', 'y-axis', 'y axis', 'the y-axis', 'the y axis', 'the line x=0'] }),
       ]],
       [undefined, 2, 3, 'interpretation', 'cubic', 'p0,p1,p2,pm1,pm2', [
         A('range', 'Range', 'range', ['(-∞,∞)', 'all real numbers']),
-        A('symmetry', 'Center of rotational symmetry', 'value', ['(0,0)'], { acceptedAnswers: ['(0,0)', '0,0', 'origin'] }),
+        A('symmetry', 'Center of rotational symmetry', 'value', ['(0,0)'], { acceptedAnswers: ['(0,0)', '0,0', 'origin', 'the origin', 'the point (0,0)'] }),
       ]],
     ],
   },

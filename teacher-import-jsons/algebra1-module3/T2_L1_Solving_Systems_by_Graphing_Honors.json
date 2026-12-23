@@ -128,6 +128,10 @@
               "Draw the line through both points."
             ],
             "commonError": "Using the run as the rise — for 2/3, the rise is 2 and the run is 3."
+          },
+          "constructionPolicy": {
+            "strategy": "formAware",
+            "requiredAnchor": "yIntercept"
           }
         },
         {

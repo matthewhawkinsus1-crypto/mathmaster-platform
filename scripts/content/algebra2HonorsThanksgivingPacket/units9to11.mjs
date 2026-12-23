@@ -405,7 +405,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
     tool: {
       responses: [
         number('sum', 'Same base, multiplying, so add the exponents: 1/4 + 5/4 =', '3/2'),
-        simplest('product', 'x^(1/4) · x^(5/4), written as one power of x', 'x^(3/2)', builtOn(['sum'], 'x^({sum})')),
+        simplest('product', 'x^(1/4) · x^(5/4), written as one power of x, with its exponent a reduced fraction', 'x^(3/2)', builtOn(['sum'], 'x^({sum})')),
         number('times', 'A power of a power, so multiply the exponents: 2/3 · 6 =', 4),
         expression('power', '(x^(2/3))^6, written as one power of x', 'x^4', builtOn(['times'], 'x^({times})')),
       ],
@@ -431,7 +431,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
       responses: [
         simplest('first', '√x as a power of x, with a fraction exponent', 'x^(1/2)'),
         simplest('second', '⁶√x as a power of x, with a fraction exponent', 'x^(1/6)'),
-        number('sum', 'Add the exponents and reduce the fraction: 1/2 + 1/6 =', '2/3'),
+        number('sum', 'Add the exponents and reduce the fraction: 1/2 + 1/6 =', '2/3', { gradingMode: 'simplestRadicalForm' }),
         simplest('product', 'The product as one power of x', 'x^(2/3)', builtOn(['sum'], 'x^({sum})')),
         simplest('radical', 'The product in radical form', 'root(3)(x^2)'),
       ],

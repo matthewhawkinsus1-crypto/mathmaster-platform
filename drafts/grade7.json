@@ -300,7 +300,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.2:gen-subset-statement",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -313,7 +313,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Which statement about the nested rational-number sets is always true for the generated integer ${{n}}$?",
+      "prompt": "Which statement is true for the integer ${{n}}$?",
       "choices": [
         {
           "id": "rational",
@@ -355,7 +355,7 @@
           "n": {
             "type": "int",
             "min": -60,
-            "max": 60
+            "max": -1
           }
         }
       }
@@ -4904,7 +4904,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-spinner-favorable",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4917,7 +4917,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair spinner has {{total}} equal sections, {{fav}} of which are blue. What is $P(\\text{blue})$?",
+      "prompt": "A fair spinner has {{total}} equal sections, {{fav}} of which are blue. What is $P(\\text{blue})$? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -4966,7 +4966,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-compound-independent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4979,7 +4979,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "One fair spinner has {{a}} outcomes and another has {{b}} outcomes. What is the probability of one specified ordered pair of results?",
+      "prompt": "One fair spinner has {{a}} outcomes and another has {{b}} outcomes. What is the probability of one specified ordered pair of results? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5028,7 +5028,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6D:gen-die-greater",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5041,7 +5041,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair spinner is numbered 1 through {{s}}. What is the probability of spinning a number greater than {{cut}}?",
+      "prompt": "A fair spinner is numbered 1 through {{s}}. What is the probability of spinning a number greater than {{cut}}? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5241,7 +5241,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-simple-complement",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -5254,7 +5254,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "An event has probability ${{num}}/{{den}}$. What is the probability of its complement?",
+      "prompt": "An event has probability ${{num}}/{{den}}$. What is the probability of its complement? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -5363,7 +5363,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6E:gen-missing-event",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5376,7 +5376,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The complement of event A has probability ${{c}}/{{den}}$. Find $P(A)$.",
+      "prompt": "The complement of event A has probability ${{c}}/{{den}}$. Find $P(A)$. Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -6150,7 +6150,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6G:gen-part-to-part",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6169,7 +6169,13 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "number",
-          "expected": "{{a}}/{{b}}"
+          "expected": "{{a}}/{{b}}",
+          "accepted": [
+            "{{a}}:{{b}}",
+            "{{ra}}:{{rb}}",
+            "{{a}} to {{b}}",
+            "{{ra}} to {{rb}}"
+          ]
         }
       ],
       "solutionReview": {
@@ -6198,6 +6204,11 @@
             "min": 2,
             "max": 20
           }
+        },
+        "derived": {
+          "g": "gcd(a,b)",
+          "ra": "a/g",
+          "rb": "b/g"
         }
       }
     },
@@ -6628,7 +6639,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6I:gen-coin-experimental",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6641,7 +6652,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair coin is tossed {{t}} times and lands heads {{h}} times. What is the experimental probability of heads?",
+      "prompt": "A fair coin is tossed {{t}} times and lands heads {{h}} times. What is the experimental probability of heads? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -6748,7 +6759,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.6I:gen-die-experimental",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6761,7 +6772,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fair die is rolled {{t}} times and a 6 appears {{s}} times. What is the experimental probability of rolling a 6?",
+      "prompt": "A fair die is rolled {{t}} times and a 6 appears {{s}} times. What is the experimental probability of rolling a 6? Write it as a fraction.",
       "responseFields": [
         {
           "id": "answer",
@@ -9665,7 +9676,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-two-step-equation",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -9678,7 +9689,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A gym charges a one-time fee of ${{b}}$ plus ${{m}}$ dollars per visit. A member pays ${{total}}$. Write an equation for visits $x$.",
+      "prompt": "A gym charges a one-time fee of ${{b}}$ plus ${{m}}$ dollars per visit. A member pays ${{total}}$. Let $x$ be the number of visits. Write an equation that adds the fee and the cost of the visits.",
       "responseFields": [
         {
           "id": "answer",
@@ -9732,7 +9743,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10A:gen-at-most-inequality",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9745,7 +9756,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A club has ${{b}}$ dollars already and earns ${{m}}$ dollars per sale. It may collect at most ${{limit}}$ dollars. Write an inequality for sales $x$.",
+      "prompt": "A club has ${{b}}$ dollars already and earns ${{m}}$ dollars per sale. It may collect at most ${{limit}}$ dollars. Let $x$ be the number of sales. Write an inequality that adds the money it has and the money it earns.",
       "responseFields": [
         {
           "id": "answer",
@@ -10017,7 +10028,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-greater-ray",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10037,8 +10048,7 @@
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x>{{v}}",
       "expectedIntervals": [
@@ -10094,7 +10104,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-at-least-ray",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10114,8 +10124,7 @@
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x>={{v}}",
       "expectedIntervals": [
@@ -10171,7 +10180,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-less-ray",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -10191,8 +10200,7 @@
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x<{{v}}",
       "expectedIntervals": [
@@ -10248,7 +10256,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-at-most-ray",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10268,8 +10276,7 @@
       "step": 1,
       "variable": "x",
       "ask": [
-        "graph",
-        "interval"
+        "graph"
       ],
       "inequalityText": "x<={{v}}",
       "expectedIntervals": [

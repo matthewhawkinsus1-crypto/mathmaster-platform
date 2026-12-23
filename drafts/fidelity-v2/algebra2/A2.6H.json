@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-combined-work-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -40,7 +40,13 @@
           "label": "Combined-work rational equation",
           "inputProfile": "equation",
           "equivalence": "modelEquation",
-          "expected": "1/{{a}}+1/{{b}}=1/t"
+          "expected": "1/{{a}}+1/{{b}}=1/t",
+          "accepted": [
+            "t/{{a}}+t/{{b}}=1",
+            "(1/{{a}}+1/{{b}})t=1",
+            "(1/{{a}}+1/{{b}})*t=1",
+            "t(1/{{a}}+1/{{b}})=1"
+          ]
         }
       ],
       "generator": {
@@ -74,7 +80,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-average-speed-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -124,7 +130,12 @@
           "label": "Average-speed rational equation",
           "inputProfile": "equation",
           "equivalence": "modelEquation",
-          "expected": "{{d1}}/{{v1}}+{{d2}}/{{v2}}=({{d1}}+{{d2}})/v"
+          "expected": "{{d1}}/{{v1}}+{{d2}}/{{v2}}=({{d1}}+{{d2}})/v",
+          "accepted": [
+            "{{d1}}/{{v1}}+{{d2}}/{{v2}}={{dist}}/v",
+            "{{n1}}/{{m1}}+{{n2}}/{{m2}}={{dist}}/v",
+            "{{n1}}/{{m1}}+{{n2}}/{{m2}}=({{d1}}+{{d2}})/v"
+          ]
         }
       ],
       "generator": {
@@ -153,6 +164,13 @@
             "max": 60,
             "step": 5
           }
+        },
+        "derived": {
+          "dist": "d1+d2",
+          "n1": "d1/gcd(d1,v1)",
+          "n2": "d2/gcd(d2,v2)",
+          "m1": "v1/gcd(d1,v1)",
+          "m2": "v2/gcd(d2,v2)"
         }
       },
       "variants": [
@@ -219,7 +237,12 @@
               "label": "Average-speed rational equation",
               "inputProfile": "equation",
               "equivalence": "modelEquation",
-              "expected": "{{d1}}/{{v1}}+{{d2}}/{{v2}}+{{d3}}/{{v3}}=({{d1}}+{{d2}}+{{d3}})/v"
+              "expected": "{{d1}}/{{v1}}+{{d2}}/{{v2}}+{{d3}}/{{v3}}=({{d1}}+{{d2}}+{{d3}})/v",
+              "accepted": [
+                "{{d1}}/{{v1}}+{{d2}}/{{v2}}+{{d3}}/{{v3}}={{dist}}/v",
+                "{{n1}}/{{m1}}+{{n2}}/{{m2}}+{{n3}}/{{m3}}={{dist}}/v",
+                "{{n1}}/{{m1}}+{{n2}}/{{m2}}+{{n3}}/{{m3}}=({{d1}}+{{d2}}+{{d3}})/v"
+              ]
             }
           ],
           "solutionReview": {
@@ -275,6 +298,15 @@
                 "max": 65,
                 "step": 5
               }
+            },
+            "derived": {
+              "dist": "d1+d2+d3",
+              "n1": "d1/gcd(d1,v1)",
+              "n2": "d2/gcd(d2,v2)",
+              "n3": "d3/gcd(d3,v3)",
+              "m1": "v1/gcd(d1,v1)",
+              "m2": "v2/gcd(d2,v2)",
+              "m3": "v3/gcd(d3,v3)"
             }
           }
         }
@@ -297,7 +329,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-round-trip-current-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -347,7 +379,10 @@
           "label": "Round-trip rational equation",
           "inputProfile": "equation",
           "equivalence": "modelEquation",
-          "expected": "{{d}}/(v-{{c}})+{{d}}/(v+{{c}})={{T}}"
+          "expected": "{{d}}/(v-{{c}})+{{d}}/(v+{{c}})={{T}}",
+          "accepted": [
+            "{{d}}/(v-{{c}})+{{d}}/({{c}}+v)={{T}}"
+          ]
         },
         {
           "id": "restriction",
@@ -394,7 +429,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-dilution-equation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -416,7 +451,20 @@
           "label": "Dilution rational equation",
           "inputProfile": "equation",
           "equivalence": "modelEquation",
-          "expected": "{{solute}}/({{V}}+x)=0.2"
+          "expected": "{{solute}}/({{V}}+x)=0.2",
+          "accepted": [
+            "{{solute}}/({{V}}+x)=0.20",
+            "{{solute}}/({{V}}+x)=.2",
+            "{{solute}}/({{V}}+x)=1/5",
+            "{{solute}}/({{V}}+x)=20/100",
+            "{{solute}}/({{V}}+x)=20%",
+            "{{solute}}/(x+{{V}})=0.2",
+            "{{solute}}/(x+{{V}})=0.20",
+            "{{solute}}/(x+{{V}})=.2",
+            "{{solute}}/(x+{{V}})=1/5",
+            "{{solute}}/(x+{{V}})=20/100",
+            "{{solute}}/(x+{{V}})=20%"
+          ]
         }
       ],
       "generator": {
@@ -455,7 +503,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6H:v2-opposing-rates-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -491,7 +539,11 @@
           "label": "Correct net-rate equation",
           "inputProfile": "equation",
           "equivalence": "modelEquation",
-          "expected": "1/{{a}}-1/{{b}}=1/t"
+          "expected": "1/{{a}}-1/{{b}}=1/t",
+          "accepted": [
+            "1/{{a}}+(-1/{{b}})=1/t",
+            "t/{{a}}-t/{{b}}=1"
+          ]
         }
       ],
       "generator": {
@@ -550,7 +602,11 @@
               "label": "Correct net-rate equation",
               "inputProfile": "equation",
               "equivalence": "modelEquation",
-              "expected": "1/{{a}}-1/{{b}}=1/t"
+              "expected": "1/{{a}}-1/{{b}}=1/t",
+              "accepted": [
+                "1/{{a}}+(-1/{{b}})=1/t",
+                "t/{{a}}-t/{{b}}=1"
+              ]
             }
           ],
           "solutionReview": {

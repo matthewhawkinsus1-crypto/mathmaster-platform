@@ -2017,6 +2017,7 @@
        "label": "Radicands: 8a² · 18a² =",
        "answer": "144a^4",
        "inputProfile": "expression",
+       "gradingMode": "simplestRadicalForm",
        "answerFormat": "expression",
        "requiredSymbols": [
         "xⁿ",
@@ -2292,7 +2293,7 @@
        "label": "(a) d ≈ (millimeters, nearest thousandth)",
        "answer": "1.237",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2313,7 +2314,7 @@
        "label": "(b) Divide by 0.926: ∛k ≈ (nearest thousandth)",
        "answer": "2.882",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2324,7 +2325,7 @@
        "label": "(b) Cube each side: k ≈ (joules, nearest tenth)",
        "answer": "23.9",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2435,7 +2436,7 @@
        "label": "(b) Divide by 2π: √(L/32) ≈ (nearest thousandth)",
        "answer": "0.796",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -2446,7 +2447,7 @@
        "label": "(b) Square, then multiply by 32: L ≈ (feet, nearest tenth)",
        "answer": "20.3",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3119,6 +3120,7 @@
        "label": "Radicands: {{k}}x · {{v}}x =",
        "answer": "{{w}}x^2",
        "inputProfile": "expression",
+       "gradingMode": "simplestRadicalForm",
        "answerFormat": "expression",
        "requiredSymbols": [
         "xⁿ",
@@ -3521,7 +3523,7 @@
        "label": "3V/(4π) ≈ (nearest tenth)",
        "answer": "{{inside}}",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3532,7 +3534,7 @@
        "label": "r ≈ (centimeters, nearest tenth)",
        "answer": "{{r}}",
        "inputProfile": "number",
-       "numericTolerance": 0.1,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3619,7 +3621,7 @@
        "label": "∛k ≈ (nearest thousandth)",
        "answer": "{{cr}}",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3630,7 +3632,7 @@
        "label": "k ≈ (joules, nearest tenth)",
        "answer": "{{k}}",
        "inputProfile": "number",
-       "numericTolerance": 0.15,
+       "numericTolerance": 0.05,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -3642,14 +3644,17 @@
        "d": {
         "type": "decimal",
         "min": 1,
-        "max": 4.5,
+        "max": 5.5,
         "places": 1
        }
       },
       "derived": {
        "cr": "round((d+0.169)/0.926*1000)/1000",
        "k": "round(pow((d+0.169)/0.926, 3)*10)/10"
-      }
+      },
+      "constraints": [
+       "round(pow(cr, 3)*10)/10 == k"
+      ]
      },
      "scaffold": {
       "prompt": "Let’s back up. The first step to undo is…",
@@ -4680,7 +4685,7 @@
        "label": "√(L/32) ≈ (nearest thousandth)",
        "answer": "{{root}}",
        "inputProfile": "number",
-       "numericTolerance": 0.001,
+       "numericTolerance": 0.0005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -4691,7 +4696,7 @@
        "label": "T ≈ (seconds, nearest hundredth)",
        "answer": "{{T}}",
        "inputProfile": "number",
-       "numericTolerance": 0.015,
+       "numericTolerance": 0.005,
        "answerFormat": "number",
        "inputContract": {
         "format": "number"
@@ -4714,7 +4719,9 @@
        "L != 8",
        "L != 18",
        "L != 32",
-       "L != 50"
+       "L != 50",
+       "round(2*3.141592653589793*root*100)/100 == T",
+       "round(2*3.14*root*100)/100 == T"
       ]
      },
      "prompt": "A pendulum of length $L$ feet swings back and forth in $T = 2\\pi\\sqrt{\\dfrac{L}{32}}$ seconds. Find the period of a pendulum {{L}} feet long. Use a calculator.",

@@ -137,7 +137,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7A:v2-zeros-intercepts-full-attributes",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -199,7 +199,11 @@
           "responseMode": "text",
           "acceptedAnswers": [
             "{{r1}},{{r2}}",
-            "{{r2}},{{r1}}"
+            "{{r2}},{{r1}}",
+            "x={{r1}},x={{r2}}",
+            "x={{r2}},x={{r1}}",
+            "x={{r1}},{{r2}}",
+            "x={{r2}},{{r1}}"
           ]
         },
         {
