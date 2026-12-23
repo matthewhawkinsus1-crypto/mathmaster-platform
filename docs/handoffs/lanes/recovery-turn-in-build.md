@@ -2,6 +2,18 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 13:34 UTC: every check without a browser is green on the two newest mains
+
+Each exit code was read at once.
+
+**Base `474dd9eef5ed`, tree `8a9c1d531262`, all exit 0:** tests/tools 2,031 of 2,031; the platform files near the patches and those #942 changed, 1,856 of 1,856 (`switchLedger` among them); path release, seeds, authority, DOK, quality, coverage, SAT, ACT, TSIA2 (two), CCMR; V5 validator, authoring boundary, legacy source, theme colours, answer acceptance; build, first-load budget, `build:firebase`, lint. The full platform suite was not run on this base.
+
+**First load there, stack against main, by content with file names held still, compressed:** sign-in 7 bytes smaller (39 raw), student Home 312 smaller (77 raw), teacher Home 309 smaller (160 raw). Nothing is added; the baseline is not touched.
+
+**Base `480698680928`, tree `51c8126cccf1`, all exit 0, one emulator suite at a time:** `test:rules`; seven emulator files 53 of 53 (turn-in, platform failure, answer drafts across devices, misconceptions, Test on hold, device report bounds, grade writes); grade authority 14; Test Cycle certification 41; district jobs 15; callable isolation 5; callable boundaries 108. While the first of these ran, the plain checks for the newer main ran beside them; those use no emulator. #942 changes no server function and no rule, so the emulator suites are not run again on `474dd9eef5ed`.
+
+**Browser jobs, base `c9734b4b6bbe`, tree `6b48a610d996`:** taken up again at 13:32 UTC, 17 passed before, 63 to go, two at a time. After them: the emulator-backed jobs nearest Recovery on the newest main, then nightly.
+
 ## 2026-12-23, 13:20 UTC: main is now `474dd9eef5ed`: every patch applies unchanged
 
 Base change by the lead's ruling of 13:16 (#942, `474dd9eef5ed02152dbe2b71477019801cc1e3ea`, read from `git ls-remote`). **No patch of mine touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`**, nor any other file #942 changes. Every apply exit 0, no file re-cut, no sha256 changed:
