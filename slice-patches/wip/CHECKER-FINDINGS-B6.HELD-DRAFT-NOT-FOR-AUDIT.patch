@@ -1,0 +1,134 @@
+From 5bad43aeb992f14ce9ed5e77fe45abf2879402a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:29:43 +0000
+Subject: [PATCH] Do not match an unsolved inequality in a practice question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../notes/checker-findings-b6.md              |  9 +++++
+ .../workedExample/practiceLikeThis.js.json    |  5 +++
+ .../workedExample/practiceLikeThis.js         | 16 +++++++-
+ .../practiceLikeThisSolvedInequality.test.mjs | 40 +++++++++++++++++++
+ 4 files changed, 68 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b6.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/practiceLikeThis.js.json
+ create mode 100644 tests/platform/practiceLikeThisSolvedInequality.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-b6.md b/docs/plans/switch-ledger/notes/checker-findings-b6.md
+new file mode 100644
+index 000000000..339b602e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-b6.md
+@@ -0,0 +1,9 @@
++# CHECKER-FINDINGS-B6: why each box
++
++Row 5 of `docs/plans/2026-12-22-checker-findings-triage.md`, on the ungraded "practice one like this" screen. On top of CHECKER-FINDINGS-B2 and for the same release, at audit one's advice. **It needs the owner's own yes, with B2.**
++
++Box d (a fix). `src/platform/supports/workedExample/practiceLikeThis.js`. The file loads after the first load. It gives no grade and spends no try.
++
++- **The fix.** A part of a practice question that has no box of its own took `2x > 8` as a match for `x > 4`. It now says "compare it with the worked solution", because the solutions are right and a step is left. A wrong inequality is still "does not match yet".
++- **An equation is not covered.** This screen compares equations by their solutions, on purpose, and that stays.
++- **A part with a box of its own** is graded by that box, and follows B2 already.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/practiceLikeThis.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/practiceLikeThis.js.json
+new file mode 100644
+index 000000000..03c07be59
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/practiceLikeThis.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"97925f321cbd37f9","at":"+773,11","box":"d","what":"CHECKER-FINDINGS-B6 (docs/plans/switch-ledger/notes/checker-findings-b6.md): row 5: in an ungraded practice part with no box of its own, an unsolved inequality with the right solutions is sent to the worked solution instead of shown as a match. Tests: tests/platform/practiceLikeThisSolvedInequality.test.mjs."},
++{"key":"c2646635c94373d8","at":"+866,2","box":"d","what":"CHECKER-FINDINGS-B6 (docs/plans/switch-ledger/notes/checker-findings-b6.md): row 5: in an ungraded practice part with no box of its own, an unsolved inequality with the right solutions is sent to the worked solution instead of shown as a match. Tests: tests/platform/practiceLikeThisSolvedInequality.test.mjs."},
++{"key":"ef6e0c2b1fdd935f","at":"+886","box":"d","what":"CHECKER-FINDINGS-B6 (docs/plans/switch-ledger/notes/checker-findings-b6.md): row 5: in an ungraded practice part with no box of its own, an unsolved inequality with the right solutions is sent to the worked solution instead of shown as a match. Tests: tests/platform/practiceLikeThisSolvedInequality.test.mjs."}
++]
+diff --git a/src/platform/supports/workedExample/practiceLikeThis.js b/src/platform/supports/workedExample/practiceLikeThis.js
+index a59f8ea98..f41eb1422 100644
+--- a/src/platform/supports/workedExample/practiceLikeThis.js
++++ b/src/platform/supports/workedExample/practiceLikeThis.js
+@@ -770,6 +770,17 @@ const checkLine = (through, typed) => {
+   return onAll ? PRACTICE_VERDICT.CORRECT : PRACTICE_VERDICT.INCORRECT;
+ };
+ 
++/**
++ * An answer equal to the key, as one of the question's own boxes would take it:
++ * `2x > 8` for `x > 4` is equal and not solved, so it is neither right nor
++ * wrong here, and the student is sent to the worked solution. Null when the two
++ * are not equal.
++ */
++const equalAnswer = (answer, key) => {
++  if (!safely(() => compareMathAnswer(answer, key))) return null;
++  return safely(() => compareMathAnswer(answer, key, undefined, { typed: true })) ? PRACTICE_VERDICT.CORRECT : PRACTICE_VERDICT.COMPARE;
++};
++
+ /** One part: CORRECT / INCORRECT / BLANK / COMPARE. */
+ export const checkPracticePart = (part, response) => {
+   const typed = text(response);
+@@ -852,7 +863,8 @@ export const checkPracticePart = (part, response) => {
+     return compareBySampling(`(${toExpression(typedSides[0])})-(${toExpression(typedSides[1])})`, `(${boxName})-(${toExpression(expected)})`, { proportional: true });
+   }
+   const answer = typedSides ? text(typedSides[1]) : typed;
+-  if (safely(() => compareMathAnswer(answer, expected))) return PRACTICE_VERDICT.CORRECT;
++  const equal = equalAnswer(answer, expected);
++  if (equal) return equal;
+   if (boxName && safely(() => compareMathAnswer(typed, `${part.label} ${expected}`))) return PRACTICE_VERDICT.CORRECT;
+   // 8,050 for 8050, as on every number box (student pass 3, Batch 2).
+   if (NUMBER.test(text(expected).replace(/[−]/g, '-')) && safely(() => sameNumberWithThousandsSeparators(answer, expected))) return PRACTICE_VERDICT.CORRECT;
+@@ -871,7 +883,7 @@ export const checkPracticePart = (part, response) => {
+     || (/^range\b/i.test(text(part.label)) ? 'y' : /^domain\b/i.test(text(part.label)) ? 'x' : null)
+     || typedPlain(answer).match(/^([A-Za-z])\s*(?:\\[lg]eq?|\\[lg]t|<=|>=|[<>≤≥])/)?.[1];
+   const keyRay = variable && rayAsInequality(expected, variable);
+-  if (keyRay) return safely(() => compareMathAnswer(answer, keyRay)) ? PRACTICE_VERDICT.CORRECT : PRACTICE_VERDICT.INCORRECT;
++  if (keyRay) return equalAnswer(answer, keyRay) || PRACTICE_VERDICT.INCORRECT;
+   const typedRay = variable && SOLVED_INEQUALITY.test(text(expected)) && rayAsInequality(typedPlain(answer), variable);
+   if (typedRay) return safely(() => compareMathAnswer(typedRay, expected)) ? PRACTICE_VERDICT.CORRECT : PRACTICE_VERDICT.INCORRECT;
+   // A number, pair, set, interval or inequality: the matcher already reads
+diff --git a/tests/platform/practiceLikeThisSolvedInequality.test.mjs b/tests/platform/practiceLikeThisSolvedInequality.test.mjs
+new file mode 100644
+index 000000000..34cc2da40
+--- /dev/null
++++ b/tests/platform/practiceLikeThisSolvedInequality.test.mjs
+@@ -0,0 +1,40 @@
++/*
++ * "PRACTICE ONE LIKE THIS" AND A SOLVED INEQUALITY (row 5, for the parts of a
++ * practice question that have no box of their own). CHECKER-FINDINGS-B2 makes a
++ * lesson box want the letter alone; here an unsolved inequality with the right
++ * solutions is sent to the worked solution, not shown as a match.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++
++import { PRACTICE_VERDICT, checkPracticePart, readPracticeAnswer } from '../../src/platform/supports/workedExample/practiceLikeThis.js';
++
++const { CORRECT, INCORRECT, COMPARE } = PRACTICE_VERDICT;
++const check = (answer, typed) => {
++  const { parts } = readPracticeAnswer(answer);
++  assert.equal(parts.length, 1, answer);
++  assert.equal(parts[0].checkable, true, answer);
++  return checkPracticePart(parts[0], typed);
++};
++
++test('an unsolved inequality with the right solutions is not a match, and not marked wrong', () => {
++  for (const [answer, typed] of [['x > 4', '2x > 8'], ['x > 4', 'x - 4 > 0'], ['x ≤ -3', '3x \\le -9'], ['Domain: (4, ∞)', '2x > 8']]) {
++    assert.equal(check(answer, typed), COMPARE, `${typed} for ${answer}`);
++  }
++});
++
++test('…a solved one is right however it is written, and a wrong one is wrong', () => {
++  for (const [answer, typed] of [
++    ['x > 4', 'x > 4'], ['x > 4', '4 < x'], ['x > 4', 'x > 8/2'], ['x > 4', '(x) > 4'], ['V < 8', 'V(t) < 8'], ['x ≤ -3', 'x \\le -3'],
++    ['Domain: (4, ∞)', 'x > 4'], ['Domain: (4, ∞)', '(4, \\infty)'], ['x > 4', '(4, ∞)'], ['-1 < x < 3', '(-1, 3)'],
++  ]) assert.equal(check(answer, typed), CORRECT, `${typed} for ${answer}`);
++  for (const [answer, typed] of [['x > 4', '2x > 9'], ['x > 4', 'x < 4'], ['Domain: (4, ∞)', 'x > 5'], ['Domain: (4, ∞)', '2x > 9']]) {
++    assert.equal(check(answer, typed), INCORRECT, `${typed} for ${answer}`);
++  }
++});
++
++test('…and answers of other kinds are read as before', () => {
++  for (const [answer, typed] of [['12', '24/2'], ['3/4', '0.75'], ['8050', '8,050'], ['(2, 3)', '(2,3)'], ['x² + 7x + 6', '6 + 7x + x^2']]) {
++    assert.equal(check(answer, typed), CORRECT, `${typed} for ${answer}`);
++  }
++});
+
+base-commit: acad9bcf83b0bc3a1395dfa8f26de3b49cf80dfe
+-- 
+2.43.0
+

@@ -24,7 +24,7 @@ What they do and what ran: `docs/handoffs/lanes/checker-findings-build.md`.
 
 ## Group B, held
 
-Five more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Each needs the owner's own yes. B2 to B5 make unfinished answers wrong that are right today.** Their files are ones group A already asked for.
+Six more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Each needs the owner's own yes. B2 to B5 make unfinished answers wrong that are right today.** The files of B1 to B5 are ones group A already asked for. **B6's file is new and needs naming.**
 
 | Draft | What it does | Product files |
 |---|---|---|
@@ -33,14 +33,16 @@ Five more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **E
 | **B3:** rows 78, M84 | A box that asks for an equation no longer takes its solution | `answerEquivalence.mjs` |
 | **B4:** row M82 | `49=49` is no longer right for `7^2=49` | `answerEquivalence.mjs` |
 | **B5:** point-slope | `y-2=-4x+24` is no longer right for `y-2=-4(x-6)` | `answerEquivalence.mjs` |
+| **B6:** row 5, practice | "Practice one like this" no longer shows an unsolved inequality as a match. Ungraded | `src/platform/supports/workedExample/practiceLikeThis.js` |
 
 | Draft | Tree it gives | sha256 of the file |
 |---|---|---|
 | B1 | `99136a08e4747a1e6e18736247c000c79feacbf8` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | `8e5b71f720951dfb49009042f7ac214a604b3f84` | `bc8638fa5f33801cbf514297500c86b9be26629f7f0b0bed2bc1b809ef2604c1` |
-| B3 | `a5003dfcdc61ab26379d43c21883b68188454390` | `c5f4d3896fbed2e029335a458ff5c1273b5ed3b131f2f1e8d3916eb0d6434bf8` |
-| B4 | `0dceeed991aa6ad4edc55ddb1069d41da57408d9` | `0779eab0cf6786659cf54696c1ba26ee814ba193c64b87921da01e1a053d50ca` |
-| B5 | `2e08c246d929bd96fb2dccec727445bedce8f222` | `15b95828e01b51b819221ca4f0a9a30306deeac56196ed8cd2df1ae609693dec` |
+| B2 | `f4159c039b59f708d29d5e4d29c9a56225fc593c` | `d83850902fa040af9da4d839cfd49bafe3837f5bd91d4347c01c462cd5cb2948` |
+| B3 | `f440fd31f4d34758f98120072c8c4cb1d0504275` | `2b069f43a9a4d53765745a2d33753096148a12d6ca9f954aa1d45a349fe113ea` |
+| B4 | `74d7ece85a9a7c86b983846e3340fc702114da3b` | `bd40dc02e239a260dc4645c2fb9350b46b99355895f5ef194f5c55ec23dc183e` |
+| B5 | `4ed723ee1ab16c917f8a8e9b2c63eac3449885e7` | `914b91264fee672b6b9be73874e064f968ae40144ec8db1e22bfa75af7f35226` |
+| B6 | `45ea8af8849ffeac4563ddaed0d0713ec7564de2` | `6f313641c368a36fa7339b0df34f89722c153b8385eadf71cc2a6a70f5b284ea` |
 
 - **The switch ledger passes for each patch against the one before it.** Against main with several applied at once it does not: neighbouring edits join into new hunks. If several go into one pull request, run `node scripts/switch-ledger.mjs --write-pending --prune` there and box the joined hunks.
-- **They stack.** B3 uses a helper B2 adds, and B4 and B5 edit the same lines. B1 stands apart: B2 does not need it.
+- **They stack.** B3 uses a helper B2 adds, and B4 and B5 edit the same lines. B6 needs B2. B1 stands apart: B2 does not need it.

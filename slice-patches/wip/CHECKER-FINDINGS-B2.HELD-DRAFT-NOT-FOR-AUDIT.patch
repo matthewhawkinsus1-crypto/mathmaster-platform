@@ -1,60 +1,67 @@
-From b60d3217678c320b864733f0232f8d86731ac17a Mon Sep 17 00:00:00 2001
+From 24ffafa25b43049cca0c687c882fa07b43556de3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:27:56 +0000
 Subject: [PATCH] Want a solved inequality solved
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
 ---
- .../shared/answerEquivalence.mjs.json         |  10 +-
- .../notes/checker-findings-b2.md              |  13 ++
+ .../shared/answerEquivalence.mjs.json         |  16 +-
+ .../notes/checker-findings-b2.md              |  16 ++
  .../interaction/answerShapeGuard.js.json      |   2 +
- functions/shared/answerEquivalence.mjs        |  85 +++++------
- src/platform/interaction/answerShapeGuard.js  |  10 +-
+ functions/shared/answerEquivalence.mjs        | 106 ++++++-------
+ src/platform/interaction/answerShapeGuard.js  |  11 +-
  .../helpers/inequalityAnswersStated.mjs       |   5 +-
- .../platform/solvedInequalityAnswer.test.mjs  | 134 ++++++++++++++++++
+ .../platform/solvedInequalityAnswer.test.mjs  | 150 ++++++++++++++++++
  tests/platform/solverRace.test.mjs            |  10 +-
- 8 files changed, 214 insertions(+), 55 deletions(-)
+ 8 files changed, 253 insertions(+), 63 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b2.md
  create mode 100644 tests/platform/solvedInequalityAnswer.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-index c18cca88e..8242abf77 100644
+index c18cca88e..46bbf5ec1 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -1,11 +1,15 @@
+@@ -1,19 +1,33 @@
  [
  {"key":"02d0d9882808311b","at":"+213,4","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"04db7c9e3e2b2415","at":"+2078","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
-+{"key":"17e77a2432b32231","at":"+811,7","box":"c","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): a comment: row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load."},
-+{"key":"236277e96911b78e","at":"+2192","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"06866e1c4473effb","at":"+2328,13","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"17e77a2432b32231","at":"+811,7","box":"c","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): a comment: row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load."},
++{"key":"1ee917667605f55b","at":"+2221","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"236277e96911b78e","at":"+2196","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
-+{"key":"427b97c86d11d8af","at":"+839","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"427b97c86d11d8af","at":"+839","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"54bfca77cf36c944","at":"+858","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"604716622f8786d5","at":"+1463","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"60ecc99f283aa55e","at":"+2184,2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"741caceb215227cb","at":"+219,2","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"77e91ca102556346","at":"+250","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
-+{"key":"863d1b403f1eda53","at":"+2381,3","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"863d1b403f1eda53","at":"+2386,3","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"86bb1e8c5c74ea38","at":"+2177,6","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"9bb5b3f3eb357105","at":"+2216,2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"a245c8c0aa323b95","at":"+2170","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"a25481e3b9b7ba43","at":"+430","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
-@@ -14,6 +18,10 @@
+ {"key":"a28815fd9640a3c5","at":"+1107,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"a34a394d3522c8fb","at":"+820,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"ab561ba3946d620d","at":"+2206","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"abadcbcec6f95cbf","at":"+851","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"bd1bdd18dea24e41","at":"+1432,16","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
  {"key":"cc2b2132de156ae1","at":"+2073,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
-+{"key":"ce6e220527ad79b4","at":"+2177,2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"cd05b7d250c0ba9a","at":"+2191","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"e1cf5ff7dcd4f768","at":"+2367","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
 -{"key":"eea96cda96936b9e","at":"+228","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."}
-+{"key":"e492b3a5046a3951","at":"+826,5","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"e492b3a5046a3951","at":"+826,5","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
 +{"key":"eea96cda96936b9e","at":"+228","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
-+{"key":"f1ac8b9491a0373a","at":"+819,6","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
-+{"key":"f6a17b42972ce530","at":"+2324,12","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."}
++{"key":"f1ac8b9491a0373a","at":"+819,6","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the readers of one-letter and compound inequalities are written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-b2.md b/docs/plans/switch-ledger/notes/checker-findings-b2.md
 new file mode 100644
-index 000000000..84e9fcb12
+index 000000000..8a1de88ca
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-b2.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,16 @@
 +# CHECKER-FINDINGS-B2: why each box
 +
 +Rows 5, M7, M16 and M46 of `docs/plans/2026-12-22-checker-findings-triage.md`. The owner's page is `docs/plans/2026-12-22-solved-inequality-owner-page.md`. **It needs the owner's own yes: it makes answers wrong that are right today.**
@@ -63,23 +70,26 @@ index 000000000..84e9fcb12
 +
 +- **The fix.** Where the key is a solved inequality, `m>175`, a typed answer must have its letter alone too. `6000-16m<3200` and `2m>350` are no longer right. `175<m`, `m>350/2` and `m>174+1` still are.
 +- **In a lesson it is held, not marked wrong:** "Solve it: get the letter alone on one side, with the number on the other." No try is used. My Math Path has no key on the device, so there it is marked wrong.
++- **Nothing right is held.** A letter in brackets, `(x)>5`, or in function notation, `V(t)<8` for `V<8`, is alone. Audit one found both held in the first cut.
 +- **Only a typed answer.** The comparison the graphing tools, answer choices and Solver Race use is as it was. A key with two letters, a chain, or a name in function notation is read as before.
 +- **What pays for it.** The one-letter inequality reader in the same file is written more tightly. It read 247,438 texts the same as main's, and it has a test of its own.
 +- **One test moved, `solverRace.test.mjs:556`.** Its title and comment said that assignments and My Math Path keep taking an unsolved inequality, and this patch ends that for typed answers. All its old checks still hold, because the shared comparison is unchanged; the words now say what is true, and one check is added.
 +- **A test helper keeps its strictness.** `inequalityAnswersStated.mjs` asks the box's grader whether a hint gives the answer away. It now compares the solutions as well, so a hint may still not state `3 > 2k - 1` for `k < 2`.
-+- **To know:** the ungraded "practice one like this" screen compares without the box's settings, so it still takes an unsolved inequality.
++- **To know:** `x*1>5` and `-(-x)>5` are refused for `x>5`: they are right today, and there is a step left.
++- **To know:** a question with one box of the `literal` kind, and a table cell, compare without the setting, so they still take `2x>8` for `x>4`. No shipped lesson has such a key.
++- **To know:** the ungraded "practice one like this" screen is CHECKER-FINDINGS-B6, a patch of its own for the same release.
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
-index e33e2e709..b2e249983 100644
+index e33e2e709..8925dec68 100644
 --- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 @@ -1,3 +1,5 @@
  [
 +{"key":"1560d75bd0298149","at":"+2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a lesson box keyed by a solved inequality holds an unsolved one with a sentence, and no try is used. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
-+{"key":"937b5d8f0e4f42bb","at":"+88,8","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a lesson box keyed by a solved inequality holds an unsolved one with a sentence, and no try is used. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"eafef8cb734fce19","at":"+88,9","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a lesson box keyed by a solved inequality holds an unsolved one with a sentence, and no try is used. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
  {"key":"eb0dc2be05aaad1d","at":"+62,9","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
  ]
 diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
-index 7eba41806..1df8c0900 100644
+index 7eba41806..70561f9ea 100644
 --- a/functions/shared/answerEquivalence.mjs
 +++ b/functions/shared/answerEquivalence.mjs
 @@ -808,50 +808,26 @@ export const parseFiniteSetNotation = (value) => {
@@ -161,18 +171,39 @@ index 7eba41806..1df8c0900 100644
        && Math.abs(constraint.bound - other.bound) <= tolerance;
    });
  };
-@@ -2199,8 +2174,8 @@ const compoundInequalitySet = (value) => {
+@@ -2192,29 +2167,33 @@ const compoundInequalitySet = (value) => {
+   if (!/\s(?:or|and)\s/i.test(` ${text} `) && !/(?:<|>|≤|≥|\\le|\\ge).*(?:<|>|≤|≥|\\le|\\ge)/.test(text)) return null;
+   let variable = null;
+   const groups = text.split(/\s+or\s+/i).map((group) => {
+-    let interval = { min: -Infinity, max: Infinity, minClosed: false, maxClosed: false };
++    const interval = { min: -Infinity, max: Infinity, minClosed: false, maxClosed: false };
+     for (const clause of group.split(/\s+and\s+/i)) {
+       const parsed = canonicalSimpleInequality(clause);
+       if (!parsed) return null;
        if (variable !== null && parsed.variable !== variable) return null;
        variable = parsed.variable;
        for (const constraint of parsed.constraints) {
 -        const closed = constraint.operator === '<=' || constraint.operator === '>=';
 -        if (constraint.side === 'lower') {
+-          if (constraint.bound > interval.min || (constraint.bound === interval.min && !closed)) interval = { ...interval, min: constraint.bound, minClosed: closed };
 +        const closed = constraint.operator.length > 1;
 +        if (constraint.operator[0] === '>') {
-           if (constraint.bound > interval.min || (constraint.bound === interval.min && !closed)) interval = { ...interval, min: constraint.bound, minClosed: closed };
++          if (constraint.bound > interval.min || (constraint.bound === interval.min && !closed)) {
++            interval.min = constraint.bound;
++            interval.minClosed = closed;
++          }
          } else if (constraint.bound < interval.max || (constraint.bound === interval.max && !closed)) {
-           interval = { ...interval, max: constraint.bound, maxClosed: closed };
-@@ -2214,7 +2189,7 @@ const compoundInequalitySet = (value) => {
+-          interval = { ...interval, max: constraint.bound, maxClosed: closed };
++          interval.max = constraint.bound;
++          interval.maxClosed = closed;
+         }
+       }
+     }
+     return interval;
+   });
+-  if (groups.some((group) => group === null) || variable === null) return null;
++  if (!groups.every(Boolean)) return null;
+   // Drop empty pieces, then merge pieces that overlap or touch, so two
    // spellings of the same set compare equal.
    const pieces = groups
      .filter((piece) => piece.min < piece.max || (piece.min === piece.max && piece.minClosed && piece.maxClosed))
@@ -181,7 +212,32 @@ index 7eba41806..1df8c0900 100644
    const merged = [];
    for (const piece of pieces) {
      const last = merged[merged.length - 1];
-@@ -2346,6 +2321,18 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
+@@ -2224,7 +2203,7 @@ const compoundInequalitySet = (value) => {
+         last.maxClosed = piece.maxClosed;
+       }
+     } else {
+-      merged.push({ ...piece });
++      merged.push(piece);
+     }
+   }
+   return { variable, pieces: merged };
+@@ -2234,12 +2213,12 @@ export const sameCompoundInequality = (left, right, tolerance = 1e-6) => {
+   const a = compoundInequalitySet(left);
+   const b = compoundInequalitySet(right);
+   if (!a || !b || a.variable !== b.variable || a.pieces.length !== b.pieces.length) return false;
+-  const same = (x, y) => x === y || (Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= tolerance);
++  // An end at infinity is the same only as itself, and is never closed.
++  const same = (x, y) => x === y || Math.abs(x - y) <= tolerance;
+   return a.pieces.every((piece, index) => {
+     const other = b.pieces[index];
+     return same(piece.min, other.min) && same(piece.max, other.max)
+-      && (!Number.isFinite(piece.min) || piece.minClosed === other.minClosed)
+-      && (!Number.isFinite(piece.max) || piece.maxClosed === other.maxClosed);
++      && piece.minClosed === other.minClosed && piece.maxClosed === other.maxClosed;
+   });
+ };
+ 
+@@ -2346,6 +2325,19 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
    return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
  };
  
@@ -189,18 +245,19 @@ index 7eba41806..1df8c0900 100644
 + * SOLVED FORM: one letter alone on one side of one relation, and no letter on
 + * the other: `m>175`, `175<m`, `x=2`. False for any other single relation
 + * (`6000-16m<3200`, `2m>350`), and null for what is not one: a chain, or an
-+ * entry still being typed (`5>`). A name in function notation is not a letter.
++ * entry still being typed (`5>`). `(x)>5` and `{x}>5` are solved too; a name in
++ * function notation is not a letter.
 + */
 +export const letterAlone = (value) => {
-+  const [first, , second, ...more] = withoutWholeBrackets(normalizeAnswer(value)).split(/([<>]=?|!?=)/);
-+  const alone = (one, other) => /^1?[a-z]$/i.test(one) && !/[a-z]/i.test(other.replace(/\\[a-z]+/g, ''));
++  const [first, , second, ...more] = normalizeAnswer(value).split(/([<>]=?|!?=)/);
++  const alone = (one, other) => /^1?[({]*[a-z][)}]*$/i.test(one) && !/[a-z]/i.test(other.replace(/\\[a-z]+/g, ''));
 +  return first && second && !more.length ? alone(first, second) || alone(second, first) : null;
 +};
 +
  /*
   * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
   * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
-@@ -2391,7 +2378,9 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
+@@ -2391,7 +2383,9 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
    if (sameNumericPair(left, right, tolerance, { mixedNumbers: orderedPair })) return true;
    if (sameNumberWithVariableName(left, right, tolerance)) return true;
    if (sameSimpleInequality(left, right, tolerance)) return true;
@@ -212,7 +269,7 @@ index 7eba41806..1df8c0900 100644
    if (sameFormPreservingExpression(left, right)) return true;
    // Expanded polynomial answers are mathematical expressions, so harmless
 diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
-index 25bc97e93..5a666c224 100644
+index 25bc97e93..cc77022e2 100644
 --- a/src/platform/interaction/answerShapeGuard.js
 +++ b/src/platform/interaction/answerShapeGuard.js
 @@ -1,5 +1,5 @@
@@ -222,7 +279,7 @@ index 25bc97e93..5a666c224 100644
  import { answerFormHold } from './useAnswerFormRules.js';
  import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
  
-@@ -85,6 +85,14 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
+@@ -85,6 +85,15 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
    // The equals sign, read as above (expression, number and equation boxes).
    const equalsSign = equalsSignProblemForResponse(field, value, { keys });
    if (equalsSign) return equalsSign;
@@ -230,8 +287,9 @@ index 25bc97e93..5a666c224 100644
 +  // the chain 0<=b<=420), and no key is an unsolved one: the grader
 +  // says no (answerEquivalence sameValue), whether or not its solutions are the
 +  // key's, so the sentence gives nothing away and no try is spent.
++  // `V(t)<8` is solved, for the key `V<8` (sameSimpleInequality).
 +  const inequality = (text) => /[<>]/.test(normalizeAnswer(text));
-+  if (inequality(value) && letterAlone(value) === false && keys.some(letterAlone) && keys.every((key) => inequality(key) && letterAlone(key) !== false)) {
++  if (inequality(value) && letterAlone(normalizeAnswer(value).replace(/\b([a-z])\([a-z]\)/, '$1')) === false && keys.some(letterAlone) && keys.every((key) => inequality(key) && letterAlone(key) !== false)) {
 +    return 'Solve it: get the letter alone on one side, with the number on the other.';
 +  }
    // A number box takes the value, never the calculation (GR01). The grader
@@ -257,10 +315,10 @@ index ca980f35b..788942c60 100644
    }
 diff --git a/tests/platform/solvedInequalityAnswer.test.mjs b/tests/platform/solvedInequalityAnswer.test.mjs
 new file mode 100644
-index 000000000..b57e527bc
+index 000000000..c94501df7
 --- /dev/null
 +++ b/tests/platform/solvedInequalityAnswer.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,150 @@
 +/*
 + * A SOLVED INEQUALITY (rows 5, M7, M16 and M46 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): "Solve 6000 - 16m < 3200"
@@ -370,8 +428,22 @@ index 000000000..b57e527bc
 +  assert.equal(formatProblemForResponse(box('x>4'), '2x>9'), HOLD);
 +});
 +
++test('a letter in brackets, or in function notation, is alone: right, and never held (audit one)', () => {
++  const box = (answer) => ({ answer, inputProfile: 'inequality' });
++  for (const [key, values] of [['V<8', ['V(t)<8', '8>V(t)']], ['x>5', ['(x)>5', '\\left(x\\right)>5', 'x(t)>5', '5<(x)', '{x}>5', '5<{x}']]]) {
++    for (const value of values) {
++      assert.equal(matchesFieldAnswer(value, box(key)), true, `${value} for ${key}`);
++      assert.equal(formatProblemForResponse(box(key), value), '', `${value} for ${key} is not held`);
++    }
++  }
++  for (const value of ['x*1>5', '-(-x)>5', '(2x)>10', '(x+1)>6']) {
++    assert.equal(matchesFieldAnswer(value, box('x>5')), false, value);
++    assert.equal(formatProblemForResponse(box('x>5'), value), HOLD, value);
++  }
++});
++
 +test('what counts as solved', () => {
-+  for (const value of ['m>175', '175<m', 'M≥3', '1x>4', '(x<2)', 'x=2', 'x>\\frac{1}{2}', 'x>2-5']) assert.equal(letterAlone(value), true, value);
++  for (const value of ['m>175', '175<m', 'M≥3', '1x>4', '(x<2)', 'x=2', 'x>\\frac{1}{2}', 'x>2-5', '(x)>5', '5<{x}']) assert.equal(letterAlone(value), true, value);
 +  for (const value of ['2m>350', '6000-16m<3200', 'x>4x-12', 'x+y<3', '-x<4', '3>2', 'f(x)>2', '2x=4']) assert.equal(letterAlone(value), false, value);
 +  for (const value of ['', null, 'x', '5>', '>5', '1<x<3']) assert.equal(letterAlone(value), null, String(value));
 +});
@@ -391,7 +463,9 @@ index 000000000..b57e527bc
 +  for (const [left, right] of [['x<-1 or x>2', 'x>2 or x<-1'], ['-1<x<2', 'x>-1 and x<2'], ['x<=1 or x>=1', 'x>=1 or x<=1'], ['x>=1 or x>1 or x<0', 'x<0 or x>=1'], ['x>1 or x>=1', 'x>=1 or x>1']]) {
 +    assert.equal(sameCompoundInequality(left, right), true, `${left} and ${right}`);
 +  }
-+  for (const [left, right] of [['x<-1 or x>2', 'x<=-1 or x>2'], ['-1<x<2', 'x>-1 or x<2'], ['x>1 or x>=1', 'x>1 or x>1']]) {
++  for (const [left, right] of [['x<-1 or x>2', 'x<=-1 or x>2'], ['-1<x<2', 'x>-1 or x<2'], ['x>1 or x>=1', 'x>1 or x>1'],
++    // A clause that is not read, or a second letter, is never a guess.
++    ['x<1 or 2x>4', 'x<1 or 2x>4'], ['x<1 or y>2', 'x<1 or y>2'], ['y>2 or x', 'y>2 or x']]) {
 +    assert.equal(sameCompoundInequality(left, right), false, `${left} and ${right}`);
 +  }
 +});

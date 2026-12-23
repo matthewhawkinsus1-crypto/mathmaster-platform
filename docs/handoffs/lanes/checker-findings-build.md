@@ -35,6 +35,13 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 ## Audit verdicts
 
+- **2026-12-23, 07:16 UTC, audit one on group B, direct and through the lanes lead.** It graded 931,993 answers on 18,518 shipped boxes before and after; no key's own spelling changed verdict. **B1 TAKE, B3 TAKE, B2 TAKE WITH CHANGES, B4 and B5 TAKE WITH A CHANGE.** All wait for the owner's yes. "None of the five may be described as 'no right answer is newly marked wrong' until all three are in."
+  - **B2, two musts.** The lesson hold stopped answers that are right: `V(t)<8` and `8>V(t)` for `V<8`; `(x)>5`, `\left(x\right)>5` and `x(t)>5` for `x>5`. And `5<(x)` and `{x}>5` went right to wrong. `x*1>5` and `-(-x)>5` may stay refused; say so in the note.
+  - **B4, a must.** A number written another way went right to wrong: `10^-2=.01`, `.01=10^-2` and `10^-2=1/100`; `.5^2=.25`, `0.5^2=.25` and `(1/2)^2=1/4`; `.5*4=2`, `1/2*4=2`, `4*0.5=2` and `0.5(4)=2`. Also `8=8` for `5+3=8` went wrong while `4=4` for `8/2=4` stayed right: "make it one rule and say which."
+  - **B5, a must.** The bracket inside a fraction went right to wrong: `y-2=3(x-6)/4`, `y-2=\frac{3(x-6)}{4}`, `y-2=\frac{x-6}{4}*3`, `y-2=-8(x-6)/2`.
+  - Each needs a test with exactly those spellings. The hint helper is as strict as before: 27,145 planted sentences, the same result.
+  - **"Practice one like this":** a small patch of its own, same release, not holding B2.
+  - **To be written as a finding:** a single-answer question of type `literal`, and a table cell, still take `2x>8` for `x>4`.
 - **2026-12-23, 04:07 UTC, audit one, as the lanes lead relayed it:** TAKE on A1, A2 and A3 as recut.
 
 - **2026-12-23, 02:10 UTC, audit one on the drafts, as the lanes lead relayed it.** "A1 TAKE WITH ONE SMALL CHANGE, A2 TAKE WITH ONE CHANGE, A3 TAKE. [...] Build both changes on main 06dfdc16382a and send new sha256s; the audit checks only the difference."
@@ -46,6 +53,20 @@ Newest first. Raised only, unless the row is in this lane's own files.
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+- **2026-12-23, about 08:00 UTC: audit one's changes to group B are in, and B6 is new.** Trees and sha256: `slice-patches/wip/README.md`. Still held drafts. **This replaces the figures of the entry below where they differ.**
+  - **B2.** A letter in brackets, on either side, is alone. The hold no longer stops `(x)>5` or `V(t)<8`. `x*1>5` and `-(-x)>5` are refused, and the note says so.
+  - **B4 is one rule now:** where the key is an equation of numbers with a power in it, the answer must have that power. The numbers may be written any way. A key with no power is compared by value, as today, so `8=8` for `5+3=8` stays right. `7^2=49.0` is right again; `7*7=49` is still refused.
+  - **B5.** An x inside any bracket or fraction counts as not multiplied out. So `y-2=(3x-18)/4` for `y-2=(3/4)(x-6)` stays right, as today.
+  - **Every spelling the audit named is a test.** `aud2.mjs` prints them all for one checkout.
+  - **B3's rule is the same;** its file moves only because it sits on B2.
+  - **B6** is the practice screen: a part with no box of its own sends an unsolved inequality with the right solutions to the worked solution. Its file, `practiceLikeThis.js`, is new to this lane and **needs the integrator's go-ahead by name.**
+  - **The sweep gives the same boxes as before,** and the same 436 answers stop being right (439 with B5's three). No key is refused. Solver Race is the same.
+  - **Mutations:** B1 6, B2 25, B3 4, B4 6, B5 8, B6 4, all caught. Mutations that no test caught at first showed code that did nothing; it is gone.
+  - **First load against main, group A included:** B2 -721 bytes, B3 -632, B4 -528, B5 and B6 -381; compressed with names held still -147, -98, -79, -22. Ledger exit 0 patch by patch; lint, build and budget exit 0. All nine patches apply on main `2e9ff54b9`.
+  - **Running now:** the full platform suite on all nine patches, then twelve emulator suites. **Not run:** a browser check on a screen.
+
+- **Finding, raised by audit one, not fixed: two kinds of box do not follow B2, B4 or B5.** A single-answer question of type `literal`, and a table cell, are compared without the setting that says an answer was typed. They would still take `2x>8` for `x>4`, `49=49` for `7^2=49`, and a point-slope line multiplied out. No shipped lesson has such a key; a teacher's own question could.
 
 - **2026-12-23, about 05:00 UTC: group B is built as five held drafts, B1 to B5,** on main `e9327740c` with group A applied. Trees and sha256: `slice-patches/wip/README.md`. Nothing is applied anywhere.
 
