@@ -22,6 +22,7 @@ import { functionNamesAsLetters } from './functionNameForms.mjs';
 import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
 import { sameMonomialQuotient } from './monomialQuotientEquivalence.mjs';
 import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
+import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
 import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
 import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
 import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
@@ -923,9 +924,11 @@ export const sameInverseFunctionEquation = (left, right, tolerance = 1e-6) => {
 
   const one = parsePolynomial(a.right);
   const two = parsePolynomial(b.right);
-  if (!one || !two) return false;
-  if (polynomialDegree(one) > 1 || polynomialDegree(two) > 1) return false;
-  return samePolynomial(one, two, tolerance);
+  if (one && two && polynomialDegree(one) <= 1 && polynomialDegree(two) <= 1) return samePolynomial(one, two, tolerance);
+  // Any other inverse, however it is written (INVERSE-SAME-ALGEBRA): 1+2/x is
+  // 2/x+1 and x^2-6x+6 is (x-3)^2-3. No side holds the letter solved for: a
+  // capital Omega is in neither text once both are in small letters.
+  return sameLiteralFormula(a.right.toLowerCase(), b.right.toLowerCase(), '\\Omega');
 };
 
 
