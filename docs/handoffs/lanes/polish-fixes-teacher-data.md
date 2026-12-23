@@ -2,6 +2,62 @@
 
 Newest first.
 
+## 2026-12-23, 23:10 UTC: the first 47 of 80 browser jobs on the newest main
+
+- **Main `5083a3cd6aac`, all patches joined, tree `c322cfcc440f`, rig `5b720c821`, CI's fonts, the real host blocked.** 45 jobs exit 0. Two exit 1: `forced-colours-lab/desktop` and `/phone`.
+- **The two reds are the rig's known local row and nothing else:** in each, `forcedColorsSelfTest.mjs` exits 1 on `math-fixed-colour`, light, alone (red on main alone too, per the rig's `KNOWN-LOCAL-RESULTS.md`; not run again here on main), and the job's next command, `forcedColorsCertification.mjs`, exits 0 with 170 readings of 85 scenes.
+- **Still to come on this main:** the other 33 jobs (started 23:07), first-load bytes, the plain checks, the full platform suite, the 38 emulator suites. Main alone is not in this table yet.
+
+| Job | Exit code with the stack | Seconds |
+| --- | --- | --- |
+| `accessibility-certification/browser-keyboard-sweep/chromebook-1` | 0 | 833 |
+| `accessibility-certification/browser-keyboard-sweep/chromebook-2` | 0 | 839 |
+| `accessibility-certification/browser-keyboard-sweep/chromebook-3` | 0 | 725 |
+| `accessibility-certification/browser-keyboard-sweep/phone-1` | 0 | 666 |
+| `accessibility-certification/browser-keyboard-sweep/phone-2` | 0 | 772 |
+| `accessibility-certification/browser-keyboard-sweep/phone-3` | 0 | 627 |
+| `accessibility-certification/browser-large-text/1` | 0 | 401 |
+| `accessibility-certification/browser-large-text/2` | 0 | 316 |
+| `accessibility-certification/browser-large-text/3` | 0 | 712 |
+| `interactive-capability-certification/certify/capabilities` | 0 | 1042 |
+| `live-challenge-option-b/browser` | 0 | 334 |
+| `student-pass3-emulator-journeys/pass3-graph-feature-rush` | 0 | 415 |
+| `student-pass3-emulator-journeys/pass3-graph-the-line` | 0 | 306 |
+| `student-pass3-emulator-journeys/pass3-live-challenge-shell` | 0 | 630 |
+| `student-pass3-emulator-journeys/pass3-systems-rush-screens` | 0 | 49 |
+| `student-runtime-browser-gates/pass3-student-screens` | 0 | 536 |
+| `student-runtime-browser-gates/radical-step-algebra/misses` | 0 | 317 |
+| `student-runtime-browser-gates/radical-step-algebra/solves` | 0 | 330 |
+| `student-runtime-browser-gates/radical-step-algebra/versions` | 0 | 328 |
+| `student-runtime-browser-gates/radical-workshop` | 0 | 105 |
+| `student-runtime-browser-gates/response-formats` | 0 | 235 |
+| `student-runtime-browser-gates/student-runtime` | 0 | 965 |
+| `student-runtime-browser-gates/student-runtime-2` | 0 | 1362 |
+| `student-runtime-browser-gates/student-runtime-3` | 0 | 687 |
+| `student-runtime-browser-gates/student-runtime-4` | 0 | 789 |
+| `student-teacher-journeys/accommodation-review` | 0 | 18 |
+| `student-teacher-journeys/every-question-renders` | 0 | 307 |
+| `student-teacher-journeys/radical-server-grading` | 0 | 98 |
+| `student-teacher-journeys/restored-draft-focus` | 0 | 241 |
+| `student-teacher-journeys/step-algebra-operand` | 0 | 193 |
+| `student-teacher-journeys/student` | 0 | 798 |
+| `student-teacher-journeys/student-replays` | 0 | 702 |
+| `student-teacher-journeys/student-representations` | 0 | 623 |
+| `student-teacher-journeys/student-teaching` | 0 | 1116 |
+| `student-teacher-journeys/submit-and-finish` | 0 | 108 |
+| `student-teacher-journeys/teacher-drafts` | 0 | 797 |
+| `theme-certification/forced-colours-lab/desktop` | 1, known local row only | 395 |
+| `theme-certification/forced-colours-lab/phone` | 1, known local row only | 413 |
+| `work-view-browser-matrix/work-view-matrix` | 0 | 582 |
+| `work-view-stage-4-certification/certify/android-landscape` | 0 | 89 |
+| `work-view-stage-4-certification/certify/android-narrow` | 0 | 23 |
+| `work-view-stage-4-certification/certify/chromebook` | 0 | 131 |
+| `work-view-stage-4-certification/certify/iphone-landscape` | 0 | 90 |
+| `work-view-stage-4-certification/certify/iphone-portrait` | 0 | 24 |
+| `work-view-stage-4-certification/certify/laptop` | 0 | 83 |
+| `work-view-stage-4-certification/certify/tablet-landscape` | 0 | 97 |
+| `work-view-stage-4-certification/certify/tablet-portrait` | 0 | 94 |
+
 ## 2026-12-23, 20:27 UTC: every patch of this lane has now been read; all accepted
 
 - **Verdict, audit three, 20:25 UTC, in full:** "Audit three: all seven word patches and both second cuts (a393a3daf399, 1f5662145623): TAKE once the owner says yes. Each new sentence is true of what stands beside it. The seven joined on 5083a3cd6aac: ecc4ef2d5cd2, ledger 0, 3,075 related tests pass; first load sign-in 0, Student Home +5, Teacher Home +8, all from NOT-ENOUGH-WORK-YET-WORDS, so your page should ask the owner for those bytes. Raise only: (1) no test holds "1 student has": I made it "1 students have" and all stayed green. (2) "Not enough work yet" also shows for a student with 40 pieces of one kind of work, since a level needs 3 standards and 2 kinds. (3) In the weekly Path table it can stand twice, "Not enough work yet · Not enough work yet", as the old label did. (4) Home's class summary still says "still establishing a baseline" (classOverview.js:211). Clashes, second to land cut again: GRADE-EXPORT-REASON-WORDS with GRADE-EXPORT-OPEN-GRADES-NAMES; PRACTICE-TEST-MESSAGE-WORDS with SECURE-EXAMS-BUTTONS; NOT-ENOUGH-WORK-YET-WORDS with EV-1."
