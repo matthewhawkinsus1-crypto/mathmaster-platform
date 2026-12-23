@@ -48,6 +48,29 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - Planted faults, 4 of 5 red: the order rule dropped, the issued question without the setting, the tick leaving its value behind, the setting put on other question types. The fifth is the test I ask for.
 - Not run by me: the full suite. The lane's: 22,220 pass, 0 fail, 2 skipped.
 
+### Shapes on the Plane has its own switch (`SHAPES_TOOL`, off)
+
+`GEOMETRY-A6-SHAPES-SWITCH` (`5fc176f828f8`), on GEOMETRY-B2 (tree `fc8101acbe5c`), gives tree `328b87835be3`. **TAKE** for the screens and the switch. The marking (the typed-rule guard, what the server holds) is audit ten's. It sits on GEOMETRY-B2, so it waits for that.
+
+- With both switches off the build is the same as its base, all 783 files. Ledger 0 measured from main, lint 0.
+- With the tool alone, in the real import and Pre-Flight: ten 8.10C questions open as a grade 8 lesson at 1366 light, and as another course's at 390 dark, with nothing to fix and no side scroll. A lesson of proofs is still refused ("4 to fix"), and the proof tick is not shown.
+- The lane's keyboard journey passes with the tool alone, 1366 and 390, authored and issued. An unfinished rule is not sent, the box says why, and no try is used.
+- Planted faults, 4 of 5 red in the platform tests: proof wording told to the teacher's AI, "Geometry" in the catalog, an exact-answer box let through, the switch shipped on. The fifth, an unfinished rule that is sent, is checked only by the browser journey; I read that check and did not run the fault through it.
+- **For whichever of this and BLANK-SUBMIT-SPENDS-NO-TRY lands second (small):** both set "unavailable" on the same Submit. Put together, an answer pasted into the empty box as `x+` leaves Submit faded and doing nothing, but not announced as unavailable. The blank rule's clean-up removes the mark the tool has just set. Typing it one key at a time is fine. No try is used either way.
+- Raised: the faded Submit still reads "uses 1 of 3 tries" beside a notice that says no try is used.
+- Not run by me: the full suite. The lane's: 22,234 pass, 0 fail, 2 skipped.
+
+### Today's student view: a greyed Submit can be reached
+
+`GREYED-SUBMIT-IS-REACHABLE` (`6547ac985199`), on BLANK-SUBMIT-SPENDS-NO-TRY (`c4c01f4a84a8`, tree `8be7a00bddab`), gives tree `cdbef033ce78`. **TAKE**, marked as needing the owner's yes; it cannot go without the patch under it, which I did not audit.
+
+- Thirteen tools greyed their own Submit while nothing was entered, so Tab skipped it. Now Tab reaches it and a press is answered aloud, once. Once work is begun but not complete, Submit is greyed as it is today.
+- **I ran the views the lane had not:** all thirteen in the new student view and in the teacher's preview at 1366 (221 checks), and in today's and the new view at 390 (221 checks). The lane's own run, 201 checks. All pass: nothing is recorded, no verdict is given, no page errors. One tool in dark: the words are readable.
+- Five planted faults, all caught: three by the platform tests (one tool put back, incomplete work let through, a label left out), two only by the browser check (the press not stopped, the words faded).
+- Ledger 0, lint 0, the build passes. The two older source checks it edits look for the same marks as before.
+- As the lane says, the copy of Submit in Work View's side list stays disabled in some tools. I read that and did not drive it.
+- Not run by me: the full suite. The lane's: 22,134 pass, 0 fail, 2 skipped.
+
 ### Recut and follow-up patches, read 23 December (no switch)
 
 | Patch | Verdict | What is owed |
