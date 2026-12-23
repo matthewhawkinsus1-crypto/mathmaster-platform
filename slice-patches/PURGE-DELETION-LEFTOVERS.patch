@@ -67,7 +67,7 @@ index b4b44809a..2b7d6124d 100644
  
  **Asked for by** the lead, for the audit's P3: the purge's "the receipt equals the dry run" could not be literal. A dry run counted by collection (`wouldDelete`, `wouldRewrite`), and a real run by the deletion's own labels (`gradesWithSubcollections`, the `…Scrubbed` and `…Anonymised` counts).
 diff --git a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
-index 02f2dfe31..dba3c5842 100644
+index 02f2dfe31..a86cfb8b0 100644
 --- a/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
 +++ b/docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md
 @@ -14,6 +14,12 @@
@@ -122,11 +122,11 @@ index 02f2dfe31..dba3c5842 100644
  1. every planned student is finished in the journal, or has no roster record;
  2. the plan's scope holds no student now, and the rule's own dry run over the planned students would delete and rewrite nothing;
 -3. no document names a planned student (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted);
-+3. no document names a planned student by id, sign-in address, district number or game player key, as the plan wrote them down in `student-purge-search-values.json` (private, beside the plan). It is the deletion's own search; it reads every document once, and searches the kept records too when they were deleted. One somebody still here also has is not searched, and the check says how many. (The plan has a line for it: *Planned students whose district number or id a student who stays has too*. If it is not 0, look before going on: two students may have been given one number.) Under it, as information: how many players in old Live Challenge games could not be tied to a student, now and at the plan. No record says whose those rows are, so the deletion leaves them as they are; the two counts must be the same;
++3. no document names a planned student by id, sign-in address, district number or game player key, as the plan wrote them down in `student-purge-search-values.json` (private, beside the plan). It is the deletion's own search; it reads every document once, and searches the kept records too when they were deleted. One somebody still here also has is not searched, and the check says how many. (The plan has a line for it: *Planned students whose district number or id a student who stays has too*. If it is not 0, look before going on: two students may have been given one number. A number is the same however many zeros it starts with.) Under it, as information: how many players in old Live Challenge games could not be tied to a student, now and at the plan. No record says whose those rows are, so the deletion leaves them as they are; the two counts must be the same;
  4. no collection the plan deletes nothing from has fewer documents than when the plan was made. Under it, as information (never a FAIL): for each collection the plan only rewrites (an assignment's per-student entries, for example), that the entries naming the planned students were removed and the documents remain; and for each collection the plan never writes (from the rule's own dry run, not a list kept by hand), whether it is unchanged or changed since the plan, by a fingerprint taken at the plan (each document's id and last update time). Changed is normal while teachers work;
  5. no sign-in account the deletion does not reach is left. The plan prints how many there are and lists their uids in `student-purge-leftover-accounts.json` (private, beside the plan): accounts tied to a planned student (the retired half of a combined record; a Google account under a row's Google address that never linked or was unlinked), and accounts with no owner on record (no teacher, roster row or directory record names them, so whose they are is not proven). For a whole-district plan both fail the line; for a class or a list only the tied ones do. The tool deletes none of them. Deal with them in the console, or add `--acknowledge-leftover-accounts <n>` with the exact number to pass over them; the last line then says so.
  
-+6. (only when there are any) documents that hold a planned student's first and last name and nothing else of theirs, and entries of the administrators' log about something else that hold an id in what somebody wrote (the deletion takes an id only from where ids are kept: in a sentence, `maria` or `2026` may be a name or a year). The line says REVIEW, which is not a PASS: a name can also be somebody else's, or a word in a lesson, so a person has to look. Their paths are in `student-purge-names-to-review.json` (those of the log again under `idInAText`; private, in the same `--out`; never copy it into the repository). Look at each; correct or delete by hand what is a planned student's; then run the check again with `--reviewed-name-matches <n>`, the exact number it asked for. A different number, or other documents than those listed, is not passed. The number and the time go in the receipt. A name somebody still here has too, a first name alone, or a first name and an initial, cannot be searched for.
++6. (only when there are any) documents that hold a planned student's first and last name and nothing else of theirs, and entries of the administrators' log about something else that hold an id in what somebody wrote (the deletion takes an id only from where ids are kept: in a sentence, `maria` or `2026` may be a name or a year). The line says REVIEW, which is not a PASS: a name can also be somebody else's, or a word in a lesson, so a person has to look. Their paths are in `student-purge-names-to-review.json` (those of the log again under `idInAText`, and under `idThatIsAnothersNumber` the records where a planned student's id is the own district number of a student who stays: keep those. A TEAMS row with only a number a planned student had before it was corrected is listed too, because it may be another child's; private, in the same `--out`; never copy it into the repository). Look at each; correct or delete by hand what is a planned student's; then run the check again with `--reviewed-name-matches <n>`, the exact number it asked for. A different number, or other documents than those listed, is not passed. The number and the time go in the receipt. A name somebody still here has too, a first name alone, or a first name and an initial, cannot be searched for.
 +
  A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
  
@@ -168,15 +168,16 @@ index 3bc707d0c..73588f6b9 100644
  - **Stopped part-way.** The suite stops a run just before each of the 15 stages, runs it again, and checks the result in full. One receipt per student, one audit entry.
  - **The receipt.** It is random, so a student id cannot be turned back into the receipt.
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 580dcf819..dc3c746ac 100644
+index 580dcf819..2f52d2a73 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -1,17 +1,36 @@
+@@ -1,17 +1,40 @@
  [
 +{"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
++{"key":"1578a600a66ddd2d","at":"+3099,13","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
-+{"key":"1cbba0e44afefca9","at":"+2856","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
 +{"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 +{"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
@@ -185,20 +186,22 @@ index 580dcf819..dc3c746ac 100644
  {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
  {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 +{"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
++{"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
++{"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
  {"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
 +{"key":"9baa4c9b44f199f8","at":"+3092","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
-+{"key":"9cac8871fd5ba51c","at":"+3016,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
 +{"key":"a794427ec248b476","at":"+3127","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
 +{"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 +{"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 +{"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
 +{"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
-+{"key":"cb73e0575c7e95ca","at":"+3108,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
 +{"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 +{"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
 +{"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
@@ -207,7 +210,8 @@ index 580dcf819..dc3c746ac 100644
 -{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
 +{"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
 +{"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
-+{"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."}
++{"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
 new file mode 100644
@@ -241,19 +245,20 @@ index 000000000..5038250cc
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 new file mode 100644
-index 000000000..da353620e
+index 000000000..36c53e81a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +[
++{"key":"12ce4e15c641e35b","at":"+19,12","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"4713f2dc2b8f0752","at":"+67,137","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"5d3dacdf4d8d26db","at":"+205,91","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"6d3e001d01d9844d","at":"+298,5","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"80cd60ee8a6f0ca8","at":"+74,281","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"9a7af8447ea07912","at":"+326","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"a934f429fe155e39","at":"+19,9","box":"d","what":"Header: an audit entry is always kept without the student."},
++{"key":"9e62e7896a28cfc3","at":"+386","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"b32b26839712fe5c","at":"+70","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 +{"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
-+{"key":"da40888fb145b96e","at":"+217,2","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."},
 +{"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
 +{"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
 +]
@@ -287,82 +292,86 @@ index 000000000..4795914d5
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
 new file mode 100644
-index 000000000..07b4be675
+index 000000000..d1a54843d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,50 @@
 +[
++{"key":"053b82a4b66a0b65","at":"+307","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"0a89f0bcc10a01ff","at":"+74","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"0bd33fed5e8faab5","at":"+401","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
 +{"key":"1383e7c4afd90002","at":"+168,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"1f71e524678b2baa","at":"+77,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"239b32ebcba3c639","at":"+171","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"28c98a824e022c6f","at":"+29,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 +{"key":"2f8bc3631b3c2a22","at":"+403","box":"d","what":"Fix: the one game the invite names is no longer the only one cleaned."},
 +{"key":"311dcda6f0172ed6","at":"+125,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"32c7a7b85057e5db","at":"+409,2","box":"d","what":"Fix: the reconcile counts and combined accounts no longer lead to a deleted student."},
 +{"key":"342f39cffe98f6d5","at":"+375,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"38a777f78906b652","at":"+303,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"393c5c7cf23706c2","at":"+49,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 +{"key":"427249e1c379c87a","at":"+385,3","box":"d","what":"Header: what the caller hands in and is told."},
 +{"key":"429e33150b48985f","at":"+228","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"4302f77026291aba","at":"+44,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"45974b4a6eb74276","at":"+229,11","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 +{"key":"500b2ddccf2943b6","at":"+396","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"5deccdc7725dad57","at":"+139","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"5eeb43125f2c8878","at":"+172","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"664d7bfcb232661b","at":"+121,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"6f31bd5ad1f1a831","at":"+65,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"71f37ea37ac1161d","at":"+422,3","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"77e1185d5a7ec4e0","at":"+68,5","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"780b4acaa7c4342d","at":"+53,5","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"79f1747abcac2351","at":"+254","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"7df2c7ca8c818e6e","at":"+165","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"81be089357d71e47","at":"+169","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"8253e708851ebec9","at":"+177,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"827e3ea4de869c1a","at":"+131,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"8285ad9be6c808bd","at":"+136,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"8a62d87730e8c8d1","at":"+401","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"8e1ee91efd89b4c8","at":"+44,3","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"920649bb03158a6c","at":"+216","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"93654426ba48685e","at":"+225","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"971bc40374467d51","at":"+262,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"a7a94c557f873478","at":"+389","box":"d","what":"The function takes the product's own rules and tells the batch of each shared record it changed."},
++{"key":"b1eb53aab331486f","at":"+144,2","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"b57d16fa0e895990","at":"+272","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"b8bd5aa6f6f6b6b2","at":"+13,3","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
-+{"key":"b97c3bcc953db52e","at":"+283","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"b99821acefd2f390","at":"+183,24","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"bc8dc1c1d6a2df4d","at":"+309,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"c0e7bbb92f123e25","at":"+134","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"c832aa3df35a5e71","at":"+329,36","box":"d","what":"Fix: a reconcile run's hash of a deleted student, and an account combined into them, no longer lead to them."},
-+{"key":"c9fd10e3448f5194","at":"+286","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"d19bdc625a33ef84","at":"+441","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"d49cc7a48fa45d1c","at":"+399","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
-+{"key":"e07adfdfed9206de","at":"+84,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
++{"key":"dcc6d253f5539adb","at":"+280,6","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"de977f44edd52c19","at":"+89,9","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
++{"key":"e0c01ae6ffe8cfdd","at":"+196,29","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"e263c4c54e375fb4","at":"+256","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"e5c3ce59a7f2a76e","at":"+267,4","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"f55c5bbedab9fa12","at":"+379","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."},
 +{"key":"f66475d0b1e3c312","at":"+46,0","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
 +{"key":"f94bb62c1ef3ce00","at":"+211","box":"d","what":"The shared stage: every game through the new module, the rest of the TEAMS class record, the reconcile counts' key and an account combined into the student."},
-+{"key":"fe1a5bae1d1a088e","at":"+405","box":"d","what":"What is done to a copy of TEAMS's page moved out unchanged as a pure function, so the dry run asks the same one; the caller may be told of each copy changed."},
 +{"key":"ff7122381b10ee9e","at":"+143","box":"d","what":"Fix: a row that says whose it is is that student's; a number alone only when nobody who stays has it."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
 new file mode 100644
-index 000000000..de38677c7
+index 000000000..c9f0b6a5e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"03e35eede671d37b","at":"+98","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
-+{"key":"1da0cbdc60c9c857","at":"+85,12","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
 +{"key":"21d82c11d38b1a79","at":"+8","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
-+{"key":"5724276948ee019b","at":"+43,37","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"45c59788a6128b5b","at":"+148,2","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"5eb686c739d45812","at":"+134,13","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
 +{"key":"86c27849456a037d","at":"+17","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
-+{"key":"9481f5332884a82b","at":"+109,13","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
 +{"key":"c68d1a413f396c7c","at":"+25","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"c7b433c52747c925","at":"+185","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
 +{"key":"dcb8c2453838e1c8","at":"+27,5","box":"d","what":"Fix: the search for students still named covers the audit log too, whose entries now name none."},
 +{"key":"dd23d80b7f67fed4","at":"+87,2","box":"d","what":"The search --verify uses: whole ids only, and, when asked, whole names, counted apart."},
-+{"key":"f533c4157242f954","at":"+132","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."}
++{"key":"e7df8506215bd68c","at":"+160,15","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."},
++{"key":"eecf4d4f3519ff62","at":"+43,86","box":"d","what":"The check after a purge matches whole ids only, never inside the longer id of a student who is here, and counts names apart."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentWho.js.json b/docs/plans/switch-ledger/functions/lib/studentWho.js.json
 new file mode 100644
-index 000000000..cd67a0d40
+index 000000000..e5abb74f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/studentWho.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"deed3425fee9c02c","at":"+1,68 (added)","box":"d","what":"New: whose a row is when two students hold one district number; what a student who stays has is never taken."}
++{"key":"c213392a50b7b677","at":"+1,109 (added)","box":"d","what":"New: whose a row is when two students hold one district number; what a student who stays has is never taken."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassPoints.mjs.json
 new file mode 100644
@@ -379,10 +388,10 @@ index 000000000..89a906f22
 +]
 diff --git a/docs/plans/switch-ledger/notes/student-deletion-leftovers.md b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
 new file mode 100644
-index 000000000..ed71aec5b
+index 000000000..60c589a1d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-deletion-leftovers.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,41 @@
 +# What the student deletion left behind: why each box
 +
 +Cut on `main` `dc8f618d2`, on top of `student-purge-shared-records`. Every hunk is (d), a fix: no switch is involved, and each changes only a permanent deletion, which only the root administrator (`permanentlyDeleteStudent`) or the operator's `scripts/purge-students.mjs` runs. Both run the same stages, so each fix is made once.
@@ -391,9 +400,9 @@ index 000000000..ed71aec5b
 +
 +- **`functions/lib/studentLiveChallengeErasure.js` (new)**: goes through every game once for all the students being deleted. Its header says how a row is tied to a student and the order that lets a stopped run be run again. A row no record ties to a student is left as it is, whatever name it shows, and the purge counts such rows in its plan and in `--verify` (the lead's ruling, 2026-12-23).
 +- **`functions/lib/studentSharedRecordScrub.js`**: calls it in place of the single game it cleaned before; the sync class record's remaining maps and its last issued step; the reconcile counts (kept, under a key that says nothing); an older account combined into the student (a placeholder, so it stays a combined account).
-+- **`functions/lib/studentWho.js` (new)**, used by `studentOwnWorkErasure.js` and `studentSharedRecordScrub.js`: whose a row is when two students hold one district number, or one's id is the other's number. A row that says whose it is (`studentId`) is that student's, whatever number is on it. A number alone is the deleted student's only when nobody who stays has it; otherwise the row or the entry stays, the plan says how many planned students that touches, and `--verify` does not search for that number and says so. On `main` the student who stays loses their row. In a class's free text (the reason of a notice) a word a student who stays also has is no longer taken for the deleted student.
++- **`functions/lib/studentWho.js` (new)**, used by `studentOwnWorkErasure.js` and `studentSharedRecordScrub.js`: whose a row is when two students hold one district number, or one's id is the other's number. A row that says whose it is (`studentId`) is that student's, whatever number is on it. A number alone is the deleted student's only when nobody who stays has it; otherwise the row or the entry stays, the plan says how many planned students that touches, and `--verify` does not search for that number and says so. On `main` the student who stays loses their row. In a class's free text (the reason of a notice) a word a student who stays also has is no longer taken for the deleted student, nor an id inside the longer id of somebody here, nor a part of a word. **One number however many zeros it starts with**: 0990077 is 990077, as the TEAMS sync has it; ids stay exact. **A sign-in two students share stays with the one who stays**: two ids that differ only in capitals (old data), or one address on two rows with no directory entry to say whose it is.
 +- **`functions/shared/liveChallengeClassPoints.mjs`**: a rewards job that names the student only in its awards, or only in its list, loses them too. No other student's award is touched.
-+- **`functions/lib/studentKeptRecords.js`**: an audit entry is kept, always without the student (the lead's ruling, 2026-12-23), whether or not the kept records are deleted too, in the app and in the purge alike. An entry that lists several students loses only the ones deleted; one about the student alone also loses their name, address and district number. Who did it, and what, is never touched. **An id is taken only from where ids are kept**: a field of student ids, a list or map under one, the target of an entry about a student, a sign-in name, the path of a record kept by student. A text cannot say whether a word is an id (`maria` is another student's first name, `2026` a year), so in an entry about something else it is left, counted (`auditTexts`, in the deletion's result and its own entry) and listed by `--verify` for a person to look at (the lead's ruling, 2026-12-23). A class may have a student's id, so the actions whose target is no student are named, and a test holds every action the code writes against that list. An id that is part of a longer one (`…-2`, `x-…`, or `…__b` when that is a whole id on the roster) is another student's, in the kept records' own query too. It is still counted as kept.
++- **`functions/lib/studentKeptRecords.js`**: an audit entry is kept, always without the student (the lead's ruling, 2026-12-23), whether or not the kept records are deleted too, in the app and in the purge alike. An entry that lists several students loses only the ones deleted; one about the student alone also loses their name, address and district number. Who did it, and what, is never touched. **An id is taken only from where ids are kept**: a field of student ids, a list or map under one, the target of an entry about a student, a sign-in name, the path of a record kept by student. A text cannot say whether a word is an id (`maria` is another student's first name, `2026` a year), so in an entry about something else it is left, counted (`auditTexts`, in the deletion's result and its own entry) and listed by `--verify` for a person to look at (the lead's ruling, 2026-12-23). A class may have a student's id, so the actions whose target is no student are named, and a test holds every action the code writes against that list. An id that is part of a longer one (`…-2`, `x-…`, or `…__b` when that is a whole id on the roster) is another student's, in the kept records' own query too. It is still counted as kept. **Two accounts combined** (the lead's rulings, 2026-12-23): when only one of the two is deleted, the log entry and, with the kept records deleted too, the merge record and its snapshot stay without that one. When it is the account that was kept, its number, its name and its work as it was go from them too: they are the deleted student's, and nobody else's. An earlier district number goes from the log with the present one.
 +- **`functions/lib/studentTraces.js`**: an id is matched whole: not inside a longer number, a time, a decimal or a hash, and as a number only under a field that holds ids. It also looks for names when given them. An id inside the longer id of a student who is on the roster is not a trace. In the log, an id that stands only in a text is given apart. An older account combined into a planned student is the same person: what they share is still looked for, but not counted in the older account's own records.
 +- **`src/SignInAccess.jsx`, `src/platform/admin/deletionWords.js` (new)**: after a deletion, the administrator is told how many log entries still have the id in a text. Nothing new is said when there is none.
 +- **`functions/accountsFunctions.js`**: passes the product's own rules for a game's report, rewards job and standings digest. **One function definition changes**: `permanentlyDeleteStudent` had the default minute and the default memory, and now goes through every game, so it has 540 seconds and 1 GiB; `src/auth/authService.js` waits as long (a page gives up after 70 seconds otherwise).
@@ -403,12 +412,25 @@ index 000000000..ed71aec5b
 +Limits, on purpose:
 +
 +- A copy of TEAMS's page (`gradebook`, `reportCard`, `mirror`) that still holds the id as a value of its own after the student's rows are out is deleted whole, as on `main`: for an id such as `90` that may be somebody's mark. It is a copy; the extension's next read writes it again.
-+- When a planned student's ID is a word or a number that other records use (a first name, a mark, another student's district number), `--verify` fails on those records and nothing is changed in them. That is the safe side; the lead decides such a case.
++- When a planned student's ID is a word or a number that other records use (a first name, a mark), `--verify` fails on those records and nothing is changed in them. That is the safe side; the lead decides such a case. The one exception (the lead's ruling, 2026-12-23): the ID is the own district number of a student who stays, and stands in a field of district numbers that names that student or nobody. Those records are listed for review, and the plan says beforehand how many planned students that touches. In a sentence it is still a FAIL.
++- A TEAMS row that holds only a number the student had before it was corrected stays: it may be another child's. The plan says how many students had one, and `--verify` lists such records for review.
++- Who stays is judged over all districts, but for a district's own status list. So the same number in another district keeps a number-only row too; the plan's line counts it.
++- An older account combined into the deleted student is the same person: a row that names it and has the deleted student's number is taken as theirs.
++- `--verify` cannot tell two ids apart that differ only in capitals. The plan counts such pairs.
 +
 +Not changed, on purpose:
 +
 +- `outsideIds`: nothing writes one yet, and the lead's decision O8 is that the deletion learns them in the change that writes the first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`). The deletion must not be said to cover them before that.
 +- A database purged by an earlier version is not cleaned by running this one: its students are no longer on the roster.
++
++**Tests on `main` whose expectation changes, by name** (the ruling on two accounts combined changes none):
++
++- `tests/integration/studentDeletion`, "a permanent deletion of a student who used everything" and every test that uses its list of what is kept (`KEPT`): before, the audit log might still name the student; now it may not, and each entry must equal the old one without them. More is asserted.
++- the same suite, "a dry run writes nothing and says what a deletion would do": the audit log is no longer left out of the comparison. More is asserted.
++- the same suite, "a student is reported done only once fully done" and "the actor is recorded in each audit entry as given": they look for the deletion's own entry by its action too, because the student's other entries now carry the receipt as well. The same is asserted.
++- `tests/platform/liveChallengeRewards.test.mjs`, "removing a student from award jobs commits in batches below the write limit" is now "… stays below the write limit however many there are: one job, one transaction". Before: 460 jobs in 2 batches. After: 460 jobs, each written in the transaction that read it, none wider than one write. It is a different way to stay below the same limit, and a second test holds what it is for: an award added meanwhile is kept.
++- `tests/platform/studentPurge.test.mjs`, "--verify reads only": one more line of information is expected.
++- `tests/integration/studentPurge`: the helper that reads the lines of `--verify` knows the word REVIEW. No expectation changes.
 +
 +Held by `tests/integration/studentDeletion` (from "every Live Challenge a student was ever in" on) and `tests/integration/studentPurge` (40, 43, 44, and `studentPurgeEveryTrace.test.mjs`, audit four's own acceptance test, which searches everything stored and knows nothing of how the deletion finds a record), each red on `main`. Two more hold the change before this one, as its audits asked: a student whose preview failed is not settled with the others, and the tool's stop when a deleted rewards job held somebody else's award (42, through the real tool).
 diff --git a/docs/plans/switch-ledger/notes/student-purge-shared-records.md b/docs/plans/switch-ledger/notes/student-purge-shared-records.md
@@ -467,7 +489,7 @@ index 000000000..fd8dc1c9c
 +{"key":"dc914cbc93064952","at":"+1,14 (added)","box":"d","what":"New: the sentence that says it; empty when there is none."}
 +]
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index bbca8c969..a113d57f0 100644
+index bbca8c969..0907f42ad 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -2703,8 +2703,9 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
@@ -487,7 +509,7 @@ index bbca8c969..a113d57f0 100644
  
  /** One student's steps before the shared records: everything they name, up to their assignments. */
 -async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
-+async function beginPermanentDeletion({ db, auth, studentId, studentKey, found, shared = null }) {
++async function beginPermanentDeletion({ db, auth, studentId, studentKey, found, who, shared = null }) {
    const { rosterRef, rosterSnapshot, directorySnapshot } = found;
    const stage = studentDeletionStages().deletionStage;
    // The FIRST write marks the roster row (SI07): a Live Challenge finishing
@@ -500,7 +522,27 @@ index bbca8c969..a113d57f0 100644
    if (Number(challengeCleanup?.jobsUpdated) > 0) {
      deleted.liveChallengeAchievementJobsUpdated = Number(challengeCleanup.jobsUpdated);
    }
-@@ -2988,8 +2989,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+@@ -2972,6 +2973,8 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+     const emailDirectory = await db.collection(authLib.DIRECTORY_COLLECTION).doc(email).get();
+     const emailStudentId = emailDirectory.exists ? String(emailDirectory.data()?.studentId || "").trim() : "";
+     if (emailStudentId && emailStudentId !== String(studentId)) continue;
++    // No entry says whose it is, and a student who stays has the address on their row too: their sign-in stays.
++    if (!emailStudentId && who.somebodysEmail(email)) continue;
+     try {
+       // eslint-disable-next-line no-await-in-loop
+       const authUser = await auth.getUserByEmail(email);
+@@ -2981,6 +2984,10 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+     }
+   }
+ 
++  // A student who stays has this id but for its capitals (only old data can hold such a pair): one sign-in account and
++  // one password record serve both, and stay with them.
++  if (who.sharesSignIn) authUids.delete(`student:${studentKey}`);
++
+   let deletedAuthUsers = 0;
+   for (const uid of authUids) {
+     try {
+@@ -2988,8 +2995,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
        // valid refresh token for an account that is being erased.
        // eslint-disable-next-line no-await-in-loop
        if (dryRunWrites().isDryRun()) {
@@ -513,18 +555,27 @@ index bbca8c969..a113d57f0 100644
        } else {
          // eslint-disable-next-line no-await-in-loop
          await auth.revokeRefreshTokens(uid).catch(() => {});
-@@ -3037,8 +3042,8 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+@@ -3011,7 +3022,7 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+   await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted);
+ 
+ 
+-  return { studentId, studentKey, rosterRef, rosterSnapshot, receipt, deleted, liveChallengeRooms, deletedAuthUsers };
++  return { studentId, studentKey, rosterRef, rosterSnapshot, receipt, deleted, who, liveChallengeRooms, deletedAuthUsers };
+ }
+ 
+ /** One student's steps after the shared records: their own records, kept records, audit entry, identity records. */
+@@ -3037,8 +3048,8 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
    // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
    stage("keptRecords");
    let keptRecords = {};
 -  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
 -  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
-+  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted, others: state.others });
++  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted, others: state.others, who: state.who, personal: state.personal });
 +  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId, { auditMentions: state.auditMentions, others: state.others });
  
    // One audit entry per deletion: a second run after the entry was written finds it by its receipt.
    stage("audit");
-@@ -3049,6 +3054,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+@@ -3049,6 +3060,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
        deletedAuthUsers,
        deletedRecords: deleted,
        keptRecords,
@@ -532,7 +583,16 @@ index bbca8c969..a113d57f0 100644
      });
    }
  
-@@ -3083,6 +3089,8 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+@@ -3057,7 +3069,7 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+   // stops anywhere before this point is finished by running it again. Parent deletion
+   // is recursive: scratchpads and immutable evidence events disappear with the row.
+   stage("identityRecords");
+-  await Promise.all([
++  if (!state.who.sharesSignIn) await Promise.all([
+     recursiveDeleteDocument(db, db.collection(authLib.CREDENTIALS_COLLECTION).doc(studentKey), deleted, "studentCredentials"),
+     recursiveDeleteDocument(db, db.collection(authLib.ALIAS_COLLECTION).doc(studentKey), deleted, "studentAliases"),
+     recursiveDeleteDocument(db, db.collection(authLib.THROTTLE_COLLECTION).doc(`student_${studentKey}`), deleted, "authThrottle"),
+@@ -3083,6 +3095,8 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
      deletedAuthUsers,
      deletedRecords: deleted,
      keptRecords,
@@ -541,7 +601,7 @@ index bbca8c969..a113d57f0 100644
      receipt,
    };
  }
-@@ -3096,9 +3104,11 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+@@ -3096,9 +3110,11 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
   * the shared phase (the class's shared records, read once for all) stops the batch:
   * every student not yet finished is failed with it. Every stage is safe to run again.
   * `onStudentDone(studentId, { receipt, counts })` is called once a student is fully
@@ -555,7 +615,23 @@ index bbca8c969..a113d57f0 100644
    const found = [];
    const notFound = [];
    const failed = [];
-@@ -3112,7 +3122,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+@@ -3109,10 +3125,23 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+     else notFound.push(student.studentId);
+   }
+   let states = [];
++  if (found.length) {
++    // Whose a record is, when two students hold one district number, address or sign-in: what a student who stays has is never taken.
++    try {
++      const { readRoster, whoIs } = require("./lib/studentWho");
++      const roster = await readRoster(db);
++      const planned = shared?.planned ?? students.map((student) => student.studentId);
++      found.forEach((student) => {
++        student.who = whoIs({ studentId: student.studentId, districtNumber: student.found.rosterSnapshot.data()?.sisStudentId || "", planned, roster });
++      });
++    } catch (error) {
++      return { results: [], notFound, failed: found.map(({ studentId }) => ({ studentId, error })) };
++    }
++  }
    for (const student of found) {
      try {
        // eslint-disable-next-line no-await-in-loop
@@ -564,17 +640,8 @@ index bbca8c969..a113d57f0 100644
      } catch (error) {
        failed.push({ studentId: student.studentId, error });
      }
-@@ -3124,20 +3134,36 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
-       // (the owner's deletion rule, group 1): the district number from the roster row and
-       // the test records, read before either is deleted below.
+@@ -3126,18 +3155,27 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
        stage("ownWork");
-+      // Whose a row is, when two students hold one district number: what a student who stays has is never taken.
-+      const { readRoster, whoIs } = require("./lib/studentWho");
-+      const roster = await readRoster(db);
-+      const planned = shared?.planned ?? students.map((student) => student.studentId);
-+      states.forEach((state) => {
-+        state.who = whoIs({ studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", planned, roster });
-+      });
        await studentOwnWorkErasure().eraseStudentsOwnWork({
          db, FieldPath, FieldValue,
 -        students: states.map((state) => ({ studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", deleted: state.deleted })),
@@ -604,7 +671,7 @@ index bbca8c969..a113d57f0 100644
      } catch (error) {
        states.forEach((state) => failed.push({ studentId: state.studentId, error }));
        states = [];
-@@ -3177,7 +3203,9 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
+@@ -3177,7 +3215,9 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
  // The batch (functions/lib/studentDeletionBatch.js) runs this same deletion: it is
  // carried by the callable itself, under a shared symbol, so nothing new is loaded at
  // the top of this file (every function would otherwise be deployed with it).
@@ -615,7 +682,7 @@ index bbca8c969..a113d57f0 100644
    const actor = await requireRootAdmin(request);
    const db = getFirestore();
  
-@@ -3235,6 +3263,7 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
+@@ -3235,6 +3275,7 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
      byCollection: dry.byCollection(writes),
      signInAccounts: result.deletedAuthUsers,
      keptRecords: result.keptRecords,
@@ -852,7 +919,7 @@ index 000000000..1c63332d6
 +
 +module.exports = { newSharedRecords };
 diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
-index 5559a2453..dc0d255ee 100644
+index 5559a2453..5e4acf508 100644
 --- a/functions/lib/studentKeptRecords.js
 +++ b/functions/lib/studentKeptRecords.js
 @@ -5,8 +5,10 @@
@@ -868,7 +935,7 @@ index 5559a2453..dc0d255ee 100644
   *   - when the district asks, for one student: permanentlyDeleteStudent with
   *     `deleteKeptRecords: true` and its own typed confirmation; or
   *   - when the district's contract ends: the district purge takes every district
-@@ -14,12 +16,20 @@
+@@ -14,12 +16,23 @@
   * A deletion that keeps them says so, with a count per collection, in its result
   * and its audit entry, so its receipt never reads as "everything".
   *
@@ -879,6 +946,9 @@ index 5559a2453..dc0d255ee 100644
 + * The audit entries are not deleted when asked either: each event stays, so the log
 + * of what administrators did is whole. An entry about the student alone then has its
 + * details replaced by the receipt; by default only what names the student is taken out.
++ * An entry about two accounts combined is about both: it is never emptied, and loses
++ * only the one that is deleted (the lead's ruling, 2026-12-23). So does the record of the
++ * merge itself, while the other account is here (mergeWithout).
 + *
 + * An entry about MANY students (a migration's report of who had no class, the link
 + * of an outside id) names them inside a list. It is found by reading the log once
@@ -893,7 +963,7 @@ index 5559a2453..dc0d255ee 100644
  const KEPT = Object.freeze({
    parentContactLogs: "parentContactLogs",
    familyMessages: "familyMessages",
-@@ -32,7 +42,7 @@ const KEPT = Object.freeze({
+@@ -32,7 +45,7 @@ const KEPT = Object.freeze({
  const keptRecordsConfirmation = (studentId) => `DELETE THE KEPT RECORDS OF ${String(studentId || "").trim()}`;
  
  /** Each kept record of the student, as query snapshots by collection (audit entries by every way they name the student). */
@@ -902,7 +972,7 @@ index 5559a2453..dc0d255ee 100644
    const id = String(studentId);
    const byStudentId = (name) => db.collection(name).where("studentId", "==", id).get();
    const [contacts, messages, incidents, mergesKept, mergesRetired, auditByTarget, auditByAssignment, auditByMerge] = await Promise.all([
-@@ -46,28 +56,258 @@ async function findKeptRecords(db, studentId) {
+@@ -46,28 +59,318 @@ async function findKeptRecords(db, studentId) {
      db.collection(KEPT.adminAuditLog).where("target", ">=", `${id}__`).where("target", "<", `${id}__`).get(),
      db.collection(KEPT.adminAuditLog).where("details.retireStudentId", "==", id).get(),
    ]);
@@ -916,9 +986,13 @@ index 5559a2453..dc0d255ee 100644
      [KEPT.studentAccountMerges]: unique(mergesKept, mergesRetired),
 -    [KEPT.adminAuditLog]: unique(auditByTarget, auditByAssignment, auditByMerge),
 +    [KEPT.adminAuditLog]: unique(theirs, auditByMerge),
-+  };
-+}
-+
+   };
+ }
+ 
+-/** { collection: count } of what a deletion keeps. */
+-async function countKeptRecords(db, studentId) {
+-  const found = await findKeptRecords(db, studentId);
+-  return Object.fromEntries(Object.entries(found).filter(([, documents]) => documents.length).map(([name, documents]) => [name, documents.length]));
 +/**
 + * Entries whose target is a class, a school, a teacher, a setting or a bank, never a student: a class may have the very id
 + * a student has. A test holds every action the code writes against this (tests/platform/studentAuditTargets.test.mjs).
@@ -932,6 +1006,8 @@ index 5559a2453..dc0d255ee 100644
 +};
 +/** The entries findKeptRecords already finds for this student: their target, or the account they were combined from. */
 +const foundByTarget = (data, id, others = []) => targetIs(data, id, others) || data.details?.retireStudentId === id;
++/** Whether an entry is about this student and nobody else, so that it is emptied when the kept records go too. */
++const isEmptied = (data, id, others = []) => targetIs(data, id, others) && !data.details?.retireStudentId;
 +
 +const isMap = (value) => Boolean(value) && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 +const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -956,11 +1032,13 @@ index 5559a2453..dc0d255ee 100644
 +/**
 + * Whether `text` (lower case) holds `trace` as a whole word: not part of a longer word or number, nor of a decimal, nor
 + * of `others`. `notAnAddress`: nor the start of an address (in the administrators' log an address can begin with the
-+ * same word as an id).
++ * same word as an id). `numbers`: a Set of the traces that are district numbers, found with any zeros before them.
 + */
-+function holdsWhole(text, trace, { notAnAddress = false, others = [] } = {}) {
-+  for (let at = text.indexOf(trace); at !== -1; at = text.indexOf(trace, at + 1)) {
-+    const end = at + trace.length;
++function holdsWhole(text, trace, { notAnAddress = false, others = [], numbers = null } = {}) {
++  for (let from = text.indexOf(trace); from !== -1; from = text.indexOf(trace, from + 1)) {
++    let at = from;
++    if (numbers?.has(trace)) while (text[at - 1] === "0") at -= 1;
++    const end = from + trace.length;
 +    if (!startsAt(text, at) || isWordPart(text[end])) continue;
 +    if (notAnAddress && text[end] === "@") continue;
 +    if (others.length && insideAnother(text, trace, at, others)) continue;
@@ -986,13 +1064,13 @@ index 5559a2453..dc0d255ee 100644
 + * nor in "x-zz-7731": those are other students. Our own joined keys put two underscores, a colon, a bar or a slash
 + * beside an id; where that makes the whole id of a student on the roster ("zz-7731__b"), it is theirs. "zz-7731@..." is somebody's address. Capitals do not matter: a sign-in name is the id in capitals.
 + */
-+const standing = (id) => new RegExp(`(?:(?<=__|%[0-9a-f]{2})|(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}._-][._-]))${escaped(id)}(?![\\p{L}\\p{N}@])(?:(?=__)|(?![._-]+[\\p{L}\\p{N}@]))`, "giu");
++const standing = (id, exactly = false) => new RegExp(`(?:(?<=__|%[0-9a-f]{2})|(?<![\\p{L}\\p{N}])(?<![\\p{L}\\p{N}._-][._-]))${escaped(id)}(?![\\p{L}\\p{N}@])(?:(?=__)|(?![._-]+[\\p{L}\\p{N}@]))`, exactly ? "gu" : "giu");
 +/** Shorter than this an id is also a period, a seat or a count, so it is taken only from where ids are kept. */
 +const SHORTEST_ALONE = 4;
 +
 +/** A text with one student's id taken out, wherever it stands for itself: for an entry about that student alone. */
-+const textWithout = (text, { id, placeholder, others }) => (lowered(text).includes(lowered(id))
-+  ? text.replace(standing(id), (found, at) => (insideAnother(lowered(text), lowered(id), at, others) ? found : placeholder)) : text);
++const textWithout = (text, { id, placeholder, others, sharesSignIn }) => (lowered(text).includes(lowered(id))
++  ? text.replace(standing(id, sharesSignIn), (found, at) => (insideAnother(lowered(text), lowered(id), at, others) ? found : placeholder)) : text);
 +
 +/** The fields that hold a student's id, or a list or map of them: `studentId`, `students`, `studentsWithNoTeacher`. Not `studentName` or `sisStudentId`. */
 +const holdsStudentIds = (field) => /student/i.test(field) && !/(sis|district|name|mail|number)/i.test(field);
@@ -1004,8 +1082,8 @@ index 5559a2453..dc0d255ee 100644
 + * A value without a student's id, where what holds it says that it is one: a field of student ids (`field`), a sign-in
 + * name ("student:<id>", the id in capitals), or the path of a record kept by student.
 + */
-+function idWithout(text, { id, placeholder, others }, field) {
-+  if (lowered(text) === `student:${lowered(id)}`) return `${text.slice(0, "student:".length)}${placeholder}`;
++function idWithout(text, { id, placeholder, others, sharesSignIn }, field) {
++  if (!sharesSignIn && lowered(text) === `student:${lowered(id)}`) return `${text.slice(0, "student:".length)}${placeholder}`;
 +  if (holdsStudentIds(field)) {
 +    if (text === id) return placeholder;
 +    if (text.startsWith(`${id}__`) && !insideAnother(lowered(text), lowered(id), 0, others)) return `${placeholder}${text.slice(id.length)}`;
@@ -1045,21 +1123,21 @@ index 5559a2453..dc0d255ee 100644
 +}
 +
 +/** An audit entry's fields to rewrite so that it no longer names this student; null when it does not name them. */
-+function entryWithout(data, { id, placeholder, others = [], personal = [], everyText = true }) {
++function entryWithout(data, { id, placeholder, others = [], personal = [], everyText = true, sharesSignIn = false }) {
 +  const theirs = targetIs(data, id, others);
 +  const theirsAlone = everyText && theirs && data.details?.retireStudentId !== id;
 +  const without = (field, value) => {
 +    if (field === "target") return theirs ? `${placeholder}${String(value).slice(id.length)}` : value;
-+    const next = withoutTheStudent(value, { id, placeholder, others, everyText: theirsAlone && field === "details" });
++    const next = withoutTheStudent(value, { id, placeholder, others, sharesSignIn, everyText: theirsAlone && field === "details" });
 +    return theirsAlone && field === "details" ? withoutTheirPerson(next, personal, placeholder) : next;
-   };
++  };
 +  const patch = Object.fromEntries(Object.entries(data).filter(([field]) => !WHO_DID_WHAT.includes(field))
 +    .map(([field, value]) => [field, without(field, value)]).filter(([field, value]) => value !== data[field]));
 +  return Object.keys(patch).length ? patch : null;
 +}
 +
 +/** The fields of an entry about one student that hold who they are: an earlier name too, which no roster row still says. */
-+const PERSONAL_FIELDS = Object.freeze(["firstName", "lastName", "displayName", "studentName", "googleName", "linkedEmail", "googleEmail", "sisStudentId"]);
++const PERSONAL_FIELDS = Object.freeze(["firstName", "lastName", "displayName", "studentName", "googleName", "linkedEmail", "googleEmail", "sisStudentId", "previousSisStudentId", "previousKeepSisStudentId", "exportId"]);
 +/** What a roster row says of who the student is, longest first (a whole name before its first word). */
 +const personalValues = (row = {}) => [...new Set([
 +  [row.firstName, row.lastName].filter(Boolean).join(" "), ...PERSONAL_FIELDS.map((field) => row[field]),
@@ -1127,14 +1205,14 @@ index 5559a2453..dc0d255ee 100644
 +async function auditMentions({ db, students, deleteKept }) {
 +  for (const student of students) Object.assign(student, { auditMentions: 0, auditTexts: 0 });
 +  await eachDocument(db, KEPT.adminAuditLog, async (document) => {
-+    const patchFor = (data, { studentId, receipt, personal = [], others = [] }) => (deleteKept && foundByTarget(data, String(studentId), others)
-+      ? null : entryWithout(data, { id: String(studentId), placeholder: `deleted-student:${receipt}`, others, personal }));
++    const patchFor = (data, { studentId, receipt, personal = [], others = [], who = null }) => (deleteKept && isEmptied(data, String(studentId), others)
++      ? null : entryWithout(data, { id: String(studentId), placeholder: `deleted-student:${receipt}`, others, personal, sharesSignIn: Boolean(who?.sharesSignIn) }));
 +    const data = document.data() || {};
 +    const text = data.action === OWN_ENTRY ? "" : JSON.stringify(data);
 +    for (const student of students) {
 +      const patch = patchFor(data, student);
 +      const theirs = patch !== null;
-+      if (!(deleteKept && foundByTarget(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
++      if (!(deleteKept && isEmptied(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
 +      if (!deleteKept && (theirs || text.includes(`deleted-student:${student.receipt}`))) student.auditMentions += 1;
 +      if (!theirs) continue;
 +      // eslint-disable-next-line no-await-in-loop
@@ -1144,12 +1222,53 @@ index 5559a2453..dc0d255ee 100644
 +      }
 +    }
 +  });
- }
- 
--/** { collection: count } of what a deletion keeps. */
--async function countKeptRecords(db, studentId) {
--  const found = await findKeptRecords(db, studentId);
--  return Object.fromEntries(Object.entries(found).filter(([, documents]) => documents.length).map(([name, documents]) => [name, documents.length]));
++}
++
++/** What a merge record says of the kept account's district number (`districtId` is a number here, not a district). */
++const MERGE_NUMBERS = Object.freeze(["districtId", "previousKeepSisStudentId"]);
++/** What the snapshot holds of the kept account as it was: its work, its number and its name. */
++const KEPT_ACCOUNT_BEFORE = Object.freeze({ keepRootBefore: [], keepDocsBefore: [], keepFieldsBefore: {} });
++/**
++ * A merge record, or its snapshot, without one of its two accounts. The retired one: only its id, wherever the record
++ * means the account; the number is the other's, though it is often written the same. The kept one: its number, its name
++ * and its work as it was too, which are nobody else's.
++ */
++function mergeWithout(data, student) {
++  const kept = [data.keepStudentId, data.keepId].includes(student.id);
++  return Object.fromEntries(Object.entries(data).map(([field, value]) => {
++    if (["keepId", "retireId"].includes(field)) return [field, value === student.id ? student.placeholder : value];
++    if (kept && MERGE_NUMBERS.includes(field)) return [field, value ? student.placeholder : value];
++    if (kept && Object.hasOwn(KEPT_ACCOUNT_BEFORE, field)) return [field, KEPT_ACCOUNT_BEFORE[field]];
++    const without = withoutTheStudent(value, { ...student, everyText: kept }, field);
++    return [field, kept ? withoutTheirPerson(without, student.personal, student.placeholder) : without];
++  }));
++}
++/** One merge record and its snapshot, whose text is cut into parts anywhere: joined, changed, and cut again, in one transaction. */
++async function rewriteMerge(db, ref, student) {
++  const { chunkText } = await import("../shared/studentAccountMerge.mjs");
++  await db.runTransaction(async (transaction) => {
++    const [record, stored] = await Promise.all([transaction.get(ref), transaction.get(ref.collection("parts"))]);
++    if (!record.exists) return;
++    const parts = [...stored.docs].sort((a, b) => Number(a.id) - Number(b.id));
++    const text = parts.map((part) => String(part.data().text ?? "")).join("");
++    let next = [];
++    try {
++      next = parts.length ? chunkText(JSON.stringify(mergeWithout(JSON.parse(text), student))) : [];
++    } catch {
++      // It cannot be read, so it cannot be said to be without them, and nothing could be put back from it: it goes.
++    }
++    // A receipt may be longer or shorter than the id, so there may be a part more or less.
++    parts.forEach((part, index) => {
++      if (index >= next.length) transaction.delete(part.ref);
++      else transaction.update(part.ref, { text: next[index] });
++    });
++    for (let index = parts.length; index < next.length; index += 1) transaction.set(ref.collection("parts").doc(String(index)), { ...parts[0].data(), index, text: next[index] });
++    const data = record.data();
++    const changed = mergeWithout(data, student);
++    transaction.update(ref, { ...Object.fromEntries(Object.entries(changed).filter(([field, value]) => value !== data[field])), ...(next.length === parts.length ? {} : { partCount: next.length }) });
++  });
++}
++
 +/** { collection: count } of what a deletion keeps. `auditMentions`: the audit entries that were theirs, kept without them. */
 +async function countKeptRecords(db, studentId, { auditMentions: mentions = 0, others = [] } = {}) {
 +  const found = await findKeptRecords(db, studentId, others);
@@ -1163,12 +1282,34 @@ index 5559a2453..dc0d255ee 100644
   */
 -async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
 -  const found = await findKeptRecords(db, studentId);
-+async function deleteKeptRecords({ db, studentId, receipt, deleted = {}, others = [] }) {
++async function deleteKeptRecords({ db, studentId, receipt, deleted = {}, others = [], who = null, personal = [] }) {
 +  const found = await findKeptRecords(db, studentId, others);
++  const merges = found[KEPT.studentAccountMerges];
++  const id = String(studentId);
++  // The other account of the merge is here and stays: its record stays, without this one.
++  const otherStays = (document) => [document.data().keepStudentId, document.data().retireStudentId].some((other) => other !== id && who?.accountStays(String(other ?? "")));
++  const shared = merges.filter(otherStays);
++  found[KEPT.studentAccountMerges] = merges.filter((document) => !shared.includes(document));
++  for (const document of shared) {
++    // eslint-disable-next-line no-await-in-loop
++    await rewriteMerge(db, document.ref, { id, placeholder: `deleted-student:${receipt}`, others, personal, sharesSignIn: Boolean(who?.sharesSignIn) });
++  }
++  if (shared.length) deleted[`kept.${KEPT.studentAccountMerges}.redacted`] = shared.length;
    for (const name of [KEPT.parentContactLogs, KEPT.familyMessages, KEPT.disciplineIncidents, KEPT.studentAccountMerges]) {
      for (const document of found[name]) {
        // eslint-disable-next-line no-await-in-loop
-@@ -83,4 +323,4 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
+@@ -75,12 +378,13 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {} }) {
+     }
+     if (found[name].length) deleted[`kept.${name}`] = found[name].length;
+   }
+-  for (const document of found[KEPT.adminAuditLog]) {
++  const emptied = found[KEPT.adminAuditLog].filter((document) => isEmptied(document.data(), String(studentId), others));
++  for (const document of emptied) {
+     // eslint-disable-next-line no-await-in-loop
+     await document.ref.update({ target: `deleted-student:${receipt}`, details: { redactedForDeletion: receipt } });
+   }
+-  if (found[KEPT.adminAuditLog].length) deleted[`kept.${KEPT.adminAuditLog}.redacted`] = found[KEPT.adminAuditLog].length;
++  if (emptied.length) deleted[`kept.${KEPT.adminAuditLog}.redacted`] = emptied.length;
    return deleted;
  }
  
@@ -1557,7 +1698,7 @@ index ed7f4b259..6eae878bd 100644
 -module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, namesStudent };
 +module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite };
 diff --git a/functions/lib/studentSharedRecordScrub.js b/functions/lib/studentSharedRecordScrub.js
-index 38964c90e..e6727d943 100644
+index 38964c90e..324d38240 100644
 --- a/functions/lib/studentSharedRecordScrub.js
 +++ b/functions/lib/studentSharedRecordScrub.js
 @@ -10,7 +10,9 @@
@@ -1583,13 +1724,14 @@ index 38964c90e..e6727d943 100644
   *       (TEAMS's page as the extension last read it), rewritten without their row.
   *   districts/{id}/status/*  testDistrictIds, in the student's own district only; and the shared
   *                            disciplineStatus/* copies, for the default district's students.
-@@ -38,22 +41,20 @@
+@@ -38,22 +41,21 @@
   */
  
  const crypto = require("crypto");
 -const { eachDocument, rewrite, namesStudent } = require("./studentOwnWorkErasure");
 +const { eachDocument } = require("./studentOwnWorkErasure");
-+const { isTheirId, isTheirNumber, namesStudent, whoIs } = require("./studentWho");
++const { holdsWhole } = require("./studentKeptRecords");
++const { canonicalNumber, isTheirId, isTheirNumber, namesStudent, whoIs } = require("./studentWho");
 +const { eraseStudentsFromLiveChallenges, anonymousLiveChallengeRow, DELETED_STUDENT_LABEL } = require("./studentLiveChallengeErasure");
  
 -const DELETED_STUDENT_LABEL = "A deleted student";
@@ -1614,7 +1756,7 @@ index 38964c90e..e6727d943 100644
  const TEAMS_COPIES = Object.freeze({ gradebook: "copy", reportCard: "copy", mirror: "mirror" });
  
  const count = (deleted, label, by = 1) => {
-@@ -63,16 +64,6 @@ const count = (deleted, label, by = 1) => {
+@@ -63,27 +65,19 @@ const count = (deleted, label, by = 1) => {
  /** The placeholder: the deletion's receipt when the caller has one (one value for the whole deletion), else random. */
  const placeholderIdFor = (receipt) => `deleted-student:${/^[0-9a-f]{16}$/.test(String(receipt || "")) ? receipt : crypto.randomBytes(8).toString("hex")}`;
  
@@ -1628,10 +1770,19 @@ index 38964c90e..e6727d943 100644
 -  return { ...kept, playerKey: placeholderId, alias: DELETED_STUDENT_LABEL };
 -};
 -
- const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
- 
- /** Whether free text (a reason, a note) names the student by id, district number or name, as a whole word. */
-@@ -83,7 +74,8 @@ const textNames = (value, traces) => {
+-const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+-
+-/** Whether free text (a reason, a note) names the student by id, district number or name, as a whole word. */
+-const textNames = (value, traces) => {
++/**
++ * Whether free text (a reason, a note) names the student by id, district number (with any zeros before it) or name, as a
++ * whole word, and not as part of the id of a student who stays ("zz-7731" in "zz-7731-2").
++ */
++const textNames = (value, { traces, numberTraces, idsOfOthers }) => {
+   const lower = String(value ?? "").toLowerCase();
+-  return lower !== "" && traces.some((trace) => new RegExp(`(^|[^a-z0-9])${escapeRegExp(trace)}($|[^a-z0-9])`).test(lower));
++  return lower !== "" && traces.some((trace) => holdsWhole(lower, trace, { others: idsOfOthers, numbers: numberTraces }));
+ };
  
  /**
   * The words that identify the student in free text: id, district number, and the
@@ -1641,7 +1792,7 @@ index 38964c90e..e6727d943 100644
   */
  function studentTraces({ studentId, districtNumber, roster = {} }) {
    const names = [roster.displayName, roster.name, [roster.firstName, roster.lastName].filter(Boolean).join(" "), roster.firstName, roster.lastName];
-@@ -92,32 +84,6 @@ function studentTraces({ studentId, districtNumber, roster = {} }) {
+@@ -92,30 +86,15 @@ function studentTraces({ studentId, districtNumber, roster = {} }) {
      .filter((value) => value.length >= 3))];
  }
  
@@ -1669,12 +1820,19 @@ index 38964c90e..e6727d943 100644
 -      }
 -    }
 -  }
--}
--
++/** What textNames looks for: the student's words, less those a student who stays has too, and what they must not be part of. */
++function wordsFor(student, id, who) {
++  const number = canonicalNumber(student.districtNumber || id);
++  const traces = [...new Set([...studentTraces({ studentId: id, districtNumber: number, roster: student.roster || {} })])].filter((trace) => !who.somebodysWord(trace));
++  return {
++    traces,
++    numberTraces: new Set([number].filter((value) => /^\d+$/.test(value))),
++    idsOfOthers: [...who.roster].filter((other) => !who.own.has(other)).map((other) => other.toLowerCase()).filter((other) => traces.some((trace) => other.includes(trace))),
++  };
+ }
+ 
  /**
-  * One transaction that applies each listed student's change to a document in turn
-  * (each change replaces whole top-level fields, so they compose) and gives the
-@@ -152,29 +118,29 @@ async function scrubCollection(db, collectionName, students, { names, change, la
+@@ -152,29 +131,29 @@ async function scrubCollection(db, collectionName, students, { names, change, la
    });
  }
  
@@ -1695,7 +1853,7 @@ index 38964c90e..e6727d943 100644
 -const noticeNames = (data, { ids }) => Array.isArray(data.students) && data.students.some((student) => namesStudent(student, ids));
 -function noticeChange(stored, { ids, traces, placeholderId, nowMs }) {
 +const noticeNames = (data, { who }) => Array.isArray(data.students) && data.students.some((student) => namesStudent(student, who));
-+function noticeChange(stored, { who, traces, placeholderId, nowMs }) {
++function noticeChange(stored, { who, words, placeholderId, nowMs }) {
    const students = Array.isArray(stored.students) ? stored.students : [];
 -  if (!students.some((student) => namesStudent(student, ids))) return null;
 +  if (!students.some((student) => namesStudent(student, who))) return null;
@@ -1715,7 +1873,24 @@ index 38964c90e..e6727d943 100644
    }
    if (Array.isArray(stored.unexpectedDistrictIds)) patch.unexpectedDistrictIds = listsWithout(stored.unexpectedDistrictIds);
    if (!patch.students.some((student) => !student.deletedStudent)) patch.body = "";
-@@ -199,32 +165,55 @@ function noticeChange(stored, { ids, traces, placeholderId, nowMs }) {
+@@ -183,13 +162,13 @@ function noticeChange(stored, { ids, traces, placeholderId, nowMs }) {
+       ...stored.confirmation,
+       selectedAtSend: listsWithout(stored.confirmation.selectedAtSend),
+       sentTo: listsWithout(stored.confirmation.sentTo),
+-      ...(textNames(stored.confirmation.note, traces) ? { note: REMOVED_REASON } : {}),
++      ...(textNames(stored.confirmation.note, words) ? { note: REMOVED_REASON } : {}),
+     };
+   }
+   const history = Array.isArray(stored.history)
+-    ? stored.history.map((entry) => (textNames(entry?.reason, traces) ? { ...entry, reason: REMOVED_REASON } : entry))
++    ? stored.history.map((entry) => (textNames(entry?.reason, words) ? { ...entry, reason: REMOVED_REASON } : entry))
+     : [];
+-  if (textNames(stored.reason, traces)) patch.reason = REMOVED_REASON;
++  if (textNames(stored.reason, words)) patch.reason = REMOVED_REASON;
+   if (NOTICE_UNSENT_STATES.includes(stored.state)) {
+     // As a teacher's cancel, or the claim's "a student is no longer in this class".
+     Object.assign(patch, { state: "cancelled", attempt: null, reason: NOTICE_REASON });
+@@ -199,32 +178,60 @@ function noticeChange(stored, { ids, traces, placeholderId, nowMs }) {
    return patch;
  }
  
@@ -1740,6 +1915,10 @@ index 38964c90e..e6727d943 100644
  }
  
 -async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue }) {
++/** Whether a copy's text still holds one of a student's numbers as a value: in quotes, or as a number long enough to be nobody's mark. */
++const stillHolds = (text, who) => [...who.numbers].some((key) => text.includes(JSON.stringify(key))
++  || (/^[1-9]\d{3,}$/.test(key) && new RegExp(`[:,[]${key}[,\\]}]`).test(text)));
++
 +/**
 + * A copy of TEAMS's page (its stored text) without the rows of `whos` (studentWho.js): { deleted: true } when it cannot be
 + * read or still names one of them (it is a cache: the next read writes it again), else { next }, the text.
@@ -1754,13 +1933,14 @@ index 38964c90e..e6727d943 100644
 +    return { deleted: true, rows: null };
 +  }
 +  const theirs = (row) => whos.some((who) => (Array.isArray(row) ? row.slice(0, 2).some((value) => isTheirNumber(value, who)) : namesStudent(row, who)));
++  const asRead = JSON.stringify(parsed);
 +  const before = Array.isArray(parsed?.students) ? parsed.students.length : null;
 +  if (Array.isArray(parsed?.students)) parsed.students = parsed.students.filter((row) => !theirs(row));
 +  if (Array.isArray(parsed?.lessons)) parsed.lessons = parsed.lessons.map((lesson) => (Array.isArray(lesson?.cells) ? { ...lesson, cells: lesson.cells.filter((row) => !theirs(row)) } : lesson));
 +  const rows = before === null ? null : { before, left: parsed.students.length };
 +  const next = JSON.stringify(parsed);
-+  if (whos.some((who) => [...who.numbers].some((key) => next.includes(JSON.stringify(key))))) return { deleted: true, rows };
-+  return { deleted: false, next, rows };
++  if (whos.some((who) => stillHolds(next, who))) return { deleted: true, rows };
++  return { deleted: false, unchanged: next === asRead, next, rows };
 +}
 +
 +async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue, onCopy = null }) {
@@ -1779,7 +1959,7 @@ index 38964c90e..e6727d943 100644
                if (entries && typeof entries === "object" && Object.hasOwn(entries, key)) {
                  fields.push(new FieldPath(field, targetKey, key), FieldValue.delete());
                  named.add(student);
-@@ -233,12 +222,23 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
+@@ -233,12 +240,23 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
            }
          }
        }
@@ -1805,12 +1985,12 @@ index 38964c90e..e6727d943 100644
        if (!fields.length) return [];
        transaction.update(document.ref, ...fields);
        return [...named];
-@@ -251,35 +251,23 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
+@@ -251,35 +269,25 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue
        for (const copy of copies.docs) {
          const text = copy.data()?.[field];
          if (typeof text !== "string") continue;
 -        const named = students.filter((student) => [...student.ids].some((key) => text.includes(key)));
-+        const named = students.filter((student) => [student.id, ...student.who.numbers].some((key) => text.includes(key)));
++        const named = students.filter((student) => student.looksFor.some((key) => text.includes(key)));
          if (!named.length) continue;
 -        const ids = new Set(named.flatMap((student) => [...student.ids]));
 +        const whos = named.map((student) => student.who);
@@ -1838,6 +2018,8 @@ index 38964c90e..e6727d943 100644
 -          transaction.update(copy.ref, { [field]: next });
 -          return "rewritten";
 +          const change = teamsCopyWithout(stored, whos);
++          // The id was in it only as part of something else (90 in 1990).
++          if (change.unchanged) return null;
 +          if (change.deleted) transaction.delete(copy.ref);
 +          else transaction.update(copy.ref, { [field]: change.next });
 +          return { stored, deleted: change.deleted, rows: change.rows };
@@ -1851,20 +2033,21 @@ index 38964c90e..e6727d943 100644
        }
      }
    });
-@@ -292,10 +280,10 @@ async function scrubStatusCopies({ statuses, students, FieldValue, label }) {
+@@ -292,10 +300,11 @@ async function scrubStatusCopies({ statuses, students, FieldValue, label }) {
    for (const status of statuses.docs) {
      const listed = status.data()?.testDistrictIds;
      if (!Array.isArray(listed)) continue;
 -    const named = students.filter((student) => listed.some((value) => student.ids.has(String(value))));
-+    const named = students.filter((student) => listed.some((value) => student.listedNumbers.has(String(value))));
++    const theirs = (student) => listed.filter((value) => student.listedNumbers.has(String(value)));
++    const named = students.filter((student) => theirs(student).length);
      if (!named.length) continue;
      // eslint-disable-next-line no-await-in-loop
 -    await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.ids])) });
-+    await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.listedNumbers])) });
++    await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...new Set(named.flatMap(theirs))) });
      named.forEach((student) => count(student.deleted, label));
    }
  }
-@@ -318,8 +306,10 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
+@@ -318,8 +327,10 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
    const byDistrict = new Map();
    for (const student of students) {
      const named = typeof student.rosterDistrict === "string" ? student.rosterDistrict.trim() : "";
@@ -1877,7 +2060,7 @@ index 38964c90e..e6727d943 100644
    }
    for (const district of [...byDistrict.keys()].sort()) {
      // eslint-disable-next-line no-await-in-loop
-@@ -340,17 +330,53 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
+@@ -340,17 +351,53 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
    }
  }
  
@@ -1934,7 +2117,7 @@ index 38964c90e..e6727d943 100644
    });
    return deleted;
  }
-@@ -360,34 +386,33 @@ async function scrubStudentFromSharedRecords({
+@@ -360,34 +407,35 @@ async function scrubStudentFromSharedRecords({
   * Challenge rooms by their own targets; every collection that can only be read whole
   * is read ONCE, and each document is rewritten once for every listed student in it.
   * Each student's counts go to their own `deleted`, and each has their own placeholder
@@ -1954,7 +2137,9 @@ index 38964c90e..e6727d943 100644
 +      who,
        rosterDistrict: student.roster?.district ?? null,
 -      traces: studentTraces({ studentId: id, districtNumber: student.districtNumber, roster: student.roster || {} }),
-+      traces: studentTraces({ studentId: id, districtNumber: student.districtNumber, roster: student.roster || {} }).filter((trace) => !who.somebodysWord(trace)),
++      // Every spelling of a number holds the shortest one.
++      looksFor: [...new Set([id, ...[...who.numbers].map(canonicalNumber)])],
++      words: wordsFor(student, id, who),
        placeholderId: placeholderIdFor(student.receipt),
        rooms: student.rooms || { roomIds: [], playerKeys: [] },
        deleted: student.deleted || (student.deleted = {}),
@@ -1980,9 +2165,9 @@ index 38964c90e..e6727d943 100644
  }
  
 -module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces };
-+module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces, teamsCopyWithout };
++module.exports = { scrubStudentFromSharedRecords, scrubStudentsFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces, textNames, wordsFor, teamsCopyWithout };
 diff --git a/functions/lib/studentTraces.js b/functions/lib/studentTraces.js
-index e046aa378..506d89abb 100644
+index e046aa378..208d6e51c 100644
 --- a/functions/lib/studentTraces.js
 +++ b/functions/lib/studentTraces.js
 @@ -5,7 +5,7 @@
@@ -2020,7 +2205,7 @@ index e046aa378..506d89abb 100644
  const MIN_TRACE_LENGTH = 4;
  
  function tracesFrom(traces) {
-@@ -37,15 +40,65 @@ function tracesFrom(traces) {
+@@ -37,15 +40,116 @@ function tracesFrom(traces) {
    return checked;
  }
  
@@ -2047,6 +2232,52 @@ index e046aa378..506d89abb 100644
 +  return inText(path) || walk(data, "");
 +}
 +
++/** The fields that hold a district number, or a list of them; `cells` of a TEAMS record is keyed by it. */
++const DISTRICT_NUMBER_FIELD = /^(sis|sisStudentIds?|districtId|previousKeepSisStudentId|previousSisStudentId|exportId|selectedAtSend|sentTo|unexpectedDistrictIds|testDistrictIds)$/;
++const isMap = (value) => Boolean(value) && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
++/**
++ * A document's data without the district numbers that are a staying student's own, though a planned student's id is the
++ * same (`numbersOfOthers`: { [id]: the ids of the students whose number it is }): only in a field of district numbers, and
++ * only where what holds it names that student, or nobody. The very same data when there is none.
++ */
++function withoutNumbersOfOthers(path, data, numbersOfOthers) {
++  const parts = path.split("/");
++  const owns = (value, owner) => {
++    const holders = Object.hasOwn(numbersOfOthers, String(value)) ? numbersOfOthers[String(value)] : null;
++    return Boolean(holders) && (!owner || holders.includes(owner));
++  };
++  const ownerOf = (value, otherwise) => String(value.studentId ?? value.keepStudentId ?? value.keepId ?? "") || otherwise;
++  const walk = (value, field, owner) => {
++    if (typeof value === "string" || typeof value === "number") {
++      if (DISTRICT_NUMBER_FIELD.test(field) && owns(value, owner)) return "";
++      // A copy of TEAMS's page, or a merge's snapshot: a record kept as JSON text.
++      if (typeof value === "string" && /^[[{]/.test(value)) {
++        try {
++          const read = JSON.parse(value);
++          const next = walk(read, field, owner);
++          return next === read ? value : JSON.stringify(next);
++        } catch {
++          return value;
++        }
++      }
++      return value;
++    }
++    if (Array.isArray(value)) {
++      // The compact row of a copy: [number, our id or the number, ...].
++      const row = field === "cells" && value.length > 2 && !value.some((entry) => typeof entry === "object" && entry !== null);
++      const next = value.map((entry, index) => (row && index < 2 && owns(entry, "") ? "" : walk(entry, field, owner)));
++      return next.some((entry, index) => entry !== value[index]) ? next : value;
++    }
++    if (!isMap(value)) return value;
++    const whose = ownerOf(value, owner);
++    // A snapshot keeps a field as { value }.
++    const entries = Object.entries(value).map(([key, entry]) => [field === "cells" && owns(key, whose) ? "" : key, walk(entry, key === "value" ? field : key, whose), key, entry]);
++    return entries.some(([key, entry, was, had]) => key !== was || entry !== had) ? Object.fromEntries(entries.map(([key, entry]) => [key, entry])) : value;
++  };
++  const top = parts[0] === "grades" ? parts[1] : (parts[0] === "adminAuditLog" ? String(data.target ?? "") : "");
++  return walk(data, "", top);
++}
++
 +// Who made an entry in the administrators' log is never the student: the deletion leaves those fields as they are.
 +const inTheLog = (ref) => ref.path.startsWith("adminAuditLog/");
 +const searched = (ref, data) => (inTheLog(ref) ? Object.fromEntries(Object.entries(data).filter(([field]) => !WHO_DID_WHAT.includes(field))) : data);
@@ -2058,16 +2289,20 @@ index e046aa378..506d89abb 100644
 + * `traces`: what only a planned student has (ids, addresses, numbers, player keys). `names`: whole names, counted apart.
 + * `combined`: { accounts, details }: older accounts combined into a planned student stay, and hold the same person's
 + * details; in those accounts' own records `details` (some of `traces`) and names are not counted. An id of theirs is.
++ * `numbers`: which of `traces` and `names` are district numbers without the zeros they start with: found with any zeros.
++ * `numbersOfOthers`: { [id]: ids of staying students whose own district number is the same }. A document that holds the id
++ * only there is counted apart (`numberPlaces`).
 + * `ids`: which of `traces` are students' ids, as they are written. In the administrators' log one that stands only in what
 + * somebody wrote is counted apart (`textPlaces`), as a deletion leaves it: it may be a word, or somebody's name.
 + */
-+async function findStudentTraces({ db, traces, names: wholeNames = [], includeKept = false, collections = null, combined = {}, ids = [] } = {}) {
++async function findStudentTraces({ db, traces, names: wholeNames = [], includeKept = false, collections = null, combined = {}, ids = [], numbers = [], numbersOfOthers = {} } = {}) {
    if (!db || typeof db.collection !== "function") throw new Error("findStudentTraces needs a Firestore instance (db).");
    const lookFor = tracesFrom(traces);
    if (collections !== null && (!Array.isArray(collections) || collections.some((name) => typeof name !== "string" || !name || name.includes("/")))) {
      throw new Error("collections must be a list of top-level collection names, or null for all of them.");
    }
 -  const names = (text) => lookFor.some((trace) => text.toLowerCase().includes(trace));
++  const zeros = new Set(numbers.map(String));
 +  const lookForNames = wholeNames.length ? tracesFrom(wholeNames) : [];
 +  const accounts = new Set((combined.accounts || []).map(String));
 +  const details = new Set((combined.details || []).map((value) => String(value).trim().toLowerCase()));
@@ -2078,17 +2313,18 @@ index e046aa378..506d89abb 100644
 +  const notIds = lookFor.filter((trace) => !idTraces.has(trace));
 +  // Whether an entry of the log names an id only in what somebody wrote.
 +  const onlyInText = (ref, data, whole) => inTheLog(ref) && idTraces.size > 0
-+    && !documentNames(ref.path, {}, lookFor, { others }) && !(notIds.length && documentNames(ref.path, data, notIds, { notAnAddress: true }))
++    && !documentNames(ref.path, {}, lookFor, { others, numbers: zeros }) && !(notIds.length && documentNames(ref.path, data, notIds, { notAnAddress: true, numbers: zeros }))
 +    && !ids.some((id) => idIsKeptIn(whole, String(id), others));
    const byCollection = {};
 +  const textPlaces = [];
++  const numberPlaces = [];
    const places = [];
 +  const byName = {};
 +  const namePlaces = [];
    let read = 0;
    const walk = async (collection) => {
      // listDocuments also gives a document that does not exist but has subcollections under it.
-@@ -53,11 +106,19 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
+@@ -53,11 +157,21 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
        // eslint-disable-next-line no-await-in-loop
        const snapshot = await ref.get();
        read += 1;
@@ -2100,34 +2336,36 @@ index e046aa378..506d89abb 100644
 +      const name = collectionOf(ref.path);
 +      const data = snapshot.exists ? searched(ref, snapshot.data()) : null;
 +      const theirs = data !== null && accounts.size > 0 && isTheirs(ref.path, data, accounts);
-+      if (data && documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref) })) {
-+        if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
++      if (data && documentNames(ref.path, data, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) {
++        const rest = Object.keys(numbersOfOthers).length ? withoutNumbersOfOthers(ref.path, data, numbersOfOthers) : data;
++        if (rest !== data && !documentNames(ref.path, rest, theirs ? inTheirs : lookFor, { others, notAnAddress: inTheLog(ref), numbers: zeros })) numberPlaces.push(ref.path);
++        else if (onlyInText(ref, data, snapshot.data())) textPlaces.push(ref.path);
 +        else {
 +          byCollection[name] = (byCollection[name] || 0) + 1;
 +          places.push(ref.path);
 +        }
-+      } else if (data && !theirs && lookForNames.length && documentNames(ref.path, data, lookForNames)) {
++      } else if (data && !theirs && lookForNames.length && documentNames(ref.path, data, lookForNames, { numbers: zeros })) {
 +        byName[name] = (byName[name] || 0) + 1;
 +        namePlaces.push(ref.path);
 +      } else if (data && inTheLog(ref) && ids.some((id) => pathReadsBothWays(data, String(id), others))) textPlaces.push(ref.path);
        // eslint-disable-next-line no-await-in-loop
        for (const sub of await ref.listCollections()) await walk(sub);
      }
-@@ -68,7 +129,7 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
+@@ -68,7 +182,7 @@ async function findStudentTraces({ db, traces, includeKept = false, collections
      // eslint-disable-next-line no-await-in-loop
      await walk(top);
    }
 -  return { byCollection, places: places.sort(), read };
-+  return { byCollection, places: places.sort(), read, byName, namePlaces: namePlaces.sort(), textPlaces: textPlaces.sort() };
++  return { byCollection, places: places.sort(), read, byName, namePlaces: namePlaces.sort(), textPlaces: textPlaces.sort(), numberPlaces: numberPlaces.sort() };
  }
  
  module.exports = { KEPT_COLLECTIONS, MIN_TRACE_LENGTH, findStudentTraces };
 diff --git a/functions/lib/studentWho.js b/functions/lib/studentWho.js
 new file mode 100644
-index 000000000..86a7d497a
+index 000000000..3bab4af92
 --- /dev/null
 +++ b/functions/lib/studentWho.js
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,109 @@
 +"use strict";
 +
 +/*
@@ -2142,42 +2380,83 @@ index 000000000..86a7d497a
 + *
 + * "Who stays" is everybody on the roster but the students planned with this one, and but an older account combined into
 + * a planned student (the same person) or into one already deleted (nobody). Pure, but for readRoster.
++ *
++ * ONE DISTRICT NUMBER, HOWEVER MANY ZEROS IT STARTS WITH: a district file often drops them, so 0990077 is 990077, as in
++ * canonicalDistrictStudentId (../shared/studentDistrictId.mjs; a test holds the two to one answer). Our ids are exact.
 + */
 +
-+const ROSTER_FIELDS = Object.freeze(["sisStudentId", "mergedInto", "district", "firstName", "lastName", "displayName", "name", "googleName", "studentName"]);
++const ROSTER_FIELDS = Object.freeze(["sisStudentId", "mergedInto", "district", "firstName", "lastName", "displayName", "name", "googleName", "studentName", "linkedEmail", "googleEmail"]);
 +const text = (value) => String(value ?? "").trim();
 +const DELETED = "deleted-student:";
 +
-+/** The roster as this needs it: [{ id, number, into, district, names }]. One read. */
++const LONGEST_NUMBER = 20;
++/** A district number without the zeros it starts with; anything else (a letter in it, too long) as it is written. */
++const canonicalNumber = (value) => {
++  const clean = text(value);
++  return /^\d{1,20}$/.test(clean) ? clean.replace(/^0+/, "") || "0" : clean;
++};
++/** Every way one district number can be written. */
++const spellingsOf = (value) => {
++  const canonical = canonicalNumber(value);
++  if (!canonical) return [];
++  if (!/^\d{1,20}$/.test(canonical)) return [canonical];
++  return Array.from({ length: LONGEST_NUMBER - canonical.length + 1 }, (_, zeros) => `${"0".repeat(zeros)}${canonical}`);
++};
++
++/** One roster row as this needs it: { id, number, into, district, names, emails }. */
++const rosterRow = (id, data = {}) => {
++  const names = [data.firstName, data.lastName, data.displayName, data.googleName, data.studentName, ...(data.name && typeof data.name === "object" ? [data.name.first, data.name.last] : [data.name])];
++  return { id: String(id), number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district ?? null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean), emails: [data.linkedEmail, data.googleEmail].map((email) => text(email).toLowerCase()).filter(Boolean) };
++};
++/** The roster. One read. */
 +async function readRoster(db) {
-+  return (await db.collection("grades").select(...ROSTER_FIELDS).get()).docs.map((row) => {
-+    const data = row.data() || {};
-+    const names = [data.firstName, data.lastName, data.displayName, data.googleName, data.studentName, ...(data.name && typeof data.name === "object" ? [data.name.first, data.name.last] : [data.name])];
-+    return { id: row.id, number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district ?? null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean) };
-+  });
++  return (await db.collection("grades").select(...ROSTER_FIELDS).get()).docs.map((row) => rosterRow(row.id, row.data() || {}));
 +}
 +
++/** The rows of the roster that stay when `planned` go. */
++const whoStays = (roster, planned) => {
++  const going = new Set([...planned].map(String));
++  return roster.filter((row) => !going.has(row.id) && !going.has(row.into) && !row.into.startsWith(DELETED));
++};
++/** (value) whether one of `rows` has it as their district number or as their id. */
++const hasNumber = (rows) => {
++  const taken = new Set(rows.flatMap((row) => [row.id, row.number]).filter(Boolean).map(canonicalNumber));
++  return (value) => taken.has(canonicalNumber(value));
++};
++
 +/**
-+ * { id, numbers, numbersIn, own, roster, somebodysWord } for one deleted student.
-+ *   numbers     their id and district number, as far as nobody who stays has the same
++ * { id, numbers, shared, numbersIn, own, roster, accountStays, sharesSignIn, somebodysEmail, somebodysWord } for one deleted student.
++ *   numbers     their id, and their district number in every spelling, as far as nobody who stays has the same
++ *   shared      whether somebody who stays has one of those: what holds it alone is left
 + *   numbersIn   (sameDistrict) the same, judged only by who stays in their own district: for that district's lists
 + *   own         their id, and the ids of older accounts combined into theirs
++ *   accountStays  (id) whether that account is on the roster and is not planned, whoever it was combined into
++ *   sharesSignIn  whether a student who stays has the same id but for its capitals: one password and sign-in for both
++ *   somebodysEmail  (email) whether a student who stays has that address on their row
 + *   somebodysWord  (word) whether a student who stays has it in their name, or as their id or number (lower case)
 + */
 +function whoIs({ studentId, districtNumber = "", planned = [], roster = [] }) {
 +  const id = String(studentId);
-+  const going = new Set([id, ...[...planned].map(String)]);
-+  const stay = roster.filter((row) => !going.has(row.id) && !going.has(row.into) && !row.into.startsWith(DELETED));
-+  const mine = [...new Set([id, text(districtNumber)].filter(Boolean))];
-+  const free = (rows) => new Set(mine.filter((value) => !rows.some((row) => row.id === value || row.number === value)));
-+  const words = new Set(stay.flatMap((row) => [row.id.toLowerCase(), row.number, ...row.names, ...row.names.flatMap((name) => name.split(/[^\p{L}\p{N}]+/u))]).filter(Boolean));
++  const stay = whoStays(roster, [id, ...planned]);
++  // With no number stored, an id of digits is the number too (effectiveDistrictStudentId).
++  const number = text(districtNumber) || (/^\d{1,20}$/.test(id) ? id : "");
++  const free = (rows) => {
++    const taken = hasNumber(rows);
++    return new Set([...(taken(id) ? [] : [id]), ...(number && !taken(number) ? spellingsOf(number) : [])]);
++  };
++  const somebodys = hasNumber(stay);
++  const words = new Set(stay.flatMap((row) => [row.id.toLowerCase(), ...row.names, ...row.names.flatMap((name) => name.split(/[^\p{L}\p{N}]+/u))]).filter(Boolean));
 +  return {
 +    id,
 +    numbers: free(stay),
++    shared: somebodys(id) || Boolean(number && somebodys(number)),
 +    numbersIn: (sameDistrict) => free(stay.filter((row) => sameDistrict(row.district))),
 +    own: new Set([id, ...roster.filter((row) => row.into === id).map((row) => row.id)]),
 +    roster: new Set(roster.map((row) => row.id)),
-+    somebodysWord: (word) => words.has(word),
++    accountStays: (other) => roster.some((row) => row.id === other) && ![id, ...[...planned].map(String)].includes(other),
++    sharesSignIn: stay.some((row) => row.id.toUpperCase() === id.toUpperCase()),
++    somebodysEmail: (email) => stay.some((row) => row.emails.includes(text(email).toLowerCase())),
++    somebodysWord: (word) => words.has(word) || somebodys(word),
 +  };
 +}
 +
@@ -2195,7 +2474,7 @@ index 000000000..86a7d497a
 +  return [entry.studentId, entry.sisStudentId, entry.sis].some((value) => value !== undefined && value !== null && isTheirNumber(value, who));
 +};
 +
-+module.exports = { readRoster, whoIs, isTheirId, isTheirNumber, namesStudent };
++module.exports = { canonicalNumber, spellingsOf, rosterRow, whoStays, hasNumber, readRoster, whoIs, isTheirId, isTheirNumber, namesStudent };
 diff --git a/functions/shared/liveChallengeClassPoints.mjs b/functions/shared/liveChallengeClassPoints.mjs
 index 2ffbf6846..a5d620211 100644
 --- a/functions/shared/liveChallengeClassPoints.mjs
@@ -2330,18 +2609,23 @@ index a419e9cdb..accb4fa96 100644
      confirmed: true,
    },
 diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
-index a9a397cf4..14830fc24 100644
+index a9a397cf4..07cd78d7d 100644
 --- a/scripts/lib/studentPurge.mjs
 +++ b/scripts/lib/studentPurge.mjs
-@@ -48,6 +48,7 @@ import path from 'node:path';
+@@ -48,8 +48,12 @@ import path from 'node:path';
  import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
  import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
  import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
-+import { NAMES_TO_REVIEW_FILE, SEARCH_VALUES_FILE, combinedElsewhere, isCombinedAway, nameReviewOf, numbersAlsoElsewhere, planSearchValues, untiedRowsLine, valuesToSearch } from './studentPurgeSearch.mjs';
++import { NAMES_TO_REVIEW_FILE, SEARCH_VALUES_FILE, capitalPairs, combinedElsewhere, formerNumbersLine, idsThatAreNumbers, isCombinedAway, nameReviewOf, numbersAlsoElsewhere, planSearchValues, untiedRowsLine, valuesToSearch } from './studentPurgeSearch.mjs';
++import studentWho from '../../functions/lib/studentWho.js';
  import { LEFTOVER_ACCOUNTS_FILE, findLeftoverAccounts, leftoverAccountsLine } from './studentPurgeLeftovers.mjs';
  
++const { rosterRow, whoStays } = studentWho;
++
  export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
-@@ -284,6 +285,38 @@ const addCounts = (into, counts) => {
+ export const STUDENT_PURGE_DRY_RUN_FILE = 'student-purge-dry-run.json';
+ export const STUDENT_PURGE_JOURNAL_FILE = 'student-purge-journal.json';
+@@ -284,6 +288,38 @@ const addCounts = (into, counts) => {
    }
    return into;
  };
@@ -2380,7 +2664,7 @@ index a9a397cf4..14830fc24 100644
  /** How many top-level documents each top-level collection holds now (count queries: one read per 1000 counted). */
  export const topLevelCounts = async (db) => {
    const counts = {};
-@@ -422,7 +455,7 @@ export const runStudentPurge = async ({
+@@ -422,7 +458,7 @@ export const runStudentPurge = async ({
    db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
    outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
    keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
@@ -2389,7 +2673,7 @@ index a9a397cf4..14830fc24 100644
  }) => {
    if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
    if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
-@@ -520,12 +553,33 @@ export const runStudentPurge = async ({
+@@ -520,12 +556,40 @@ export const runStudentPurge = async ({
        unwritePlan();
        throw error;
      }
@@ -2399,15 +2683,22 @@ index a9a397cf4..14830fc24 100644
 +    let searchText;
 +    let combinedAccounts;
 +    let sharedNumbers;
++    let formerNumbers;
++    let idsAsNumbers;
++    let pairsInCapitals;
 +    let untiedRows;
 +    try {
 +      achievementJobs = await achievementJobCounts(db);
 +      untiedRows = typeof rowsTiedToNobody === 'function' ? await rowsTiedToNobody({ db }) : null;
 +      const plannedIds = current.students.map((row) => row.studentId);
-+      searchText = `${JSON.stringify({ planSha256: sha, ...(await planSearchValues({ db, plannedIds })) }, null, 2)}\n`;
++      const searchValues = await planSearchValues({ db, plannedIds });
++      formerNumbers = formerNumbersLine(searchValues);
++      searchText = `${JSON.stringify({ planSha256: sha, ...searchValues }, null, 2)}\n`;
 +      const rosterRows = (await db.collection(ROSTER_COLLECTION).get()).docs.map((doc) => ({ id: doc.id, data: doc.data() }));
 +      combinedAccounts = combinedElsewhere(rosterRows, plannedIds);
 +      sharedNumbers = numbersAlsoElsewhere(rosterRows, plannedIds);
++      idsAsNumbers = Object.keys(idsThatAreNumbers(rosterRows, plannedIds)).length;
++      pairsInCapitals = capitalPairs(rosterRows, plannedIds);
 +    } catch (error) {
 +      unwritePlan();
 +      throw error;
@@ -2421,11 +2712,11 @@ index a9a397cf4..14830fc24 100644
 +    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, leftoverAccountsSha256, searchValuesSha256, combinedAccounts, sharedNumbers, untiedRows, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, achievementJobs, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
      // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
 -    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
-+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, byCollection: dryRun.byCollection, achievementJobs, combinedAccounts, sharedNumbers, untiedRows, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
++    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, byCollection: dryRun.byCollection, achievementJobs, combinedAccounts, sharedNumbers, formerNumbers, idsAsNumbers, pairsInCapitals, untiedRows, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
    }
  
    // ---- THE EXECUTION: everything checked before the first deletion. ----
-@@ -695,7 +749,7 @@ export const runStudentPurge = async ({
+@@ -695,7 +759,7 @@ export const runStudentPurge = async ({
    // Who failed in this run, so a later run that finishes them knows their accounts may have gone uncounted (private journal).
    journal.failedOnce = { ...(journal.failedOnce ?? {}) };
    for (const result of results.filter((entry) => entry?.status === 'failed')) journal.failedOnce[result.studentId] = true;
@@ -2434,7 +2725,7 @@ index a9a397cf4..14830fc24 100644
    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
    // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
    // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
-@@ -759,10 +813,21 @@ export const runStudentPurge = async ({
+@@ -759,10 +823,21 @@ export const runStudentPurge = async ({
    // Every student finished, but what the batch says it deleted is not the plan's dry run: not "done" (the lead's I2).
    const mismatched = Object.entries(actualEqualsPlanned ?? {}).filter(([, equal]) => !equal).map(([what]) => what);
    if (mismatched.length) outcome = 'done-with-mismatch';
@@ -2456,7 +2747,7 @@ index a9a397cf4..14830fc24 100644
      ...(reached.some((run) => run.finishedAt && !byCollectionShaped(run.byCollection)) ? ['a run\'s answer gave no byCollection: actual leaves out what that run deleted'] : []),
      ...(unplannedFinished ? [`${unplannedFinished} finished student(s) have no planned entry in the plan's dry-run file: asPlanned is not given`] : []),
    ];
-@@ -774,6 +839,11 @@ export const runStudentPurge = async ({
+@@ -774,6 +849,11 @@ export const runStudentPurge = async ({
      // What the batch says it actually deleted and rewrote, by collection, added up over every run (see notes).
      actual,
      actualEqualsPlanned,
@@ -2468,7 +2759,7 @@ index a9a397cf4..14830fc24 100644
      // What the rule counted, in its own labels, added up over every run.
      totals,
      // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
-@@ -793,10 +863,10 @@ export const runStudentPurge = async ({
+@@ -793,10 +873,10 @@ export const runStudentPurge = async ({
    // Every student finished (as planned or not): nothing is left to resume, and the journal goes.
    if (finishedAll) fs.rmSync(journalFile, { force: true });
    const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
@@ -2481,7 +2772,7 @@ index a9a397cf4..14830fc24 100644
  /** --verify's information line on the sign-in accounts: the receipt's total beside the plan's dry run's. */
  export const verifySignInAccountsInfo = (receipt, planned) => {
    const deleted = accountCount(receipt?.signInAccountsDeleted);
-@@ -842,23 +912,36 @@ export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming })
+@@ -842,23 +922,36 @@ export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming })
      ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
      : 'None names a deleted player.');
  
@@ -2521,13 +2812,15 @@ index a9a397cf4..14830fc24 100644
  }) => {
    if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
    if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
-@@ -941,11 +1024,33 @@ export const verifyStudentPurge = async ({
+@@ -941,11 +1034,37 @@ export const verifyStudentPurge = async ({
    ].join('; '));
  
    // 3. Nothing names a planned student.
 +  let nameInfo = null;
 +  let namePlaces = null;
 +  let textPlaces = [];
++  let numberPlaces = [];
++  let formerNumbers = false;
    try {
 -    const found = await findStudentTraces({ db, traces: plannedIds, includeKept: Boolean(reviewed.deleteKeptRecords) });
 +    const values = recordedSearchValues(outDir, dry);
@@ -2539,24 +2832,26 @@ index a9a397cf4..14830fc24 100644
 +      // A plan an older tool made holds only each student's name.
 +      students: values ?? reviewed.students.map((row) => ({ studentId: row.studentId, names: [row.name] })),
 +      stillHere: [...others.filter((doc) => !combined.includes(doc)), ...teachers.docs].map((doc) => doc.data() ?? {}),
-+      stillHereIds: others.filter((doc) => !combined.includes(doc)).map((doc) => doc.id),
++      roster: whoStays(roster.docs.map((doc) => rosterRow(doc.id, doc.data() ?? {})), plannedIds),
 +      teacherEmails: teachers.docs.map((doc) => doc.id),
 +    });
++    formerNumbers = search.formerNumbers;
 +    nameInfo = `${search.info}${values ? '' : ` The plan's ${SEARCH_VALUES_FILE} is missing, changed or was never written (an older tool), so their addresses, district numbers and player keys are not searched.`}`;
 +    if (combined.length) nameInfo += ` ${combined.length} older account(s) combined into a deleted student stay, as the plan says; their own records hold that person's details and are not counted.`;
 +    const found = await findStudentTraces({
-+      db, ids: plannedIds, traces: [...plannedIds, ...search.theirsAlone], names: search.names, includeKept: Boolean(reviewed.deleteKeptRecords),
++      db, ids: plannedIds, traces: [...plannedIds, ...search.theirsAlone], names: search.names, numbers: search.numbers, numbersOfOthers: idsThatAreNumbers(roster.docs.map((doc) => ({ id: doc.id, data: doc.data() })), plannedIds), includeKept: Boolean(reviewed.deleteKeptRecords),
 +      combined: { accounts: combined.map((doc) => doc.id), details: search.theirsAlone },
 +    });
      if (!found || typeof found.byCollection !== 'object' || found.byCollection === null) throw new Error('the search gave no counts (byCollection)');
      const named = Object.entries(found.byCollection).filter(([, count]) => count);
      const total = named.reduce((sum, [, count]) => sum + count, 0);
 +    textPlaces = found.textPlaces ?? [];
-+    namePlaces = [...new Set([...(found.namePlaces ?? []), ...textPlaces])];
++    numberPlaces = found.numberPlaces ?? [];
++    namePlaces = [...new Set([...(found.namePlaces ?? []), ...textPlaces, ...numberPlaces])];
      say(3, 'no record names a planned student', total === 0, total === 0
        ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
        : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
-@@ -955,7 +1060,7 @@ export const verifyStudentPurge = async ({
+@@ -955,7 +1074,7 @@ export const verifyStudentPurge = async ({
    // Information under line 3: the finished Live Challenge records, which the deletion keeps. The search above is for
    // ids; a name shown in a match carries none.
    try {
@@ -2565,7 +2860,7 @@ index a9a397cf4..14830fc24 100644
    } catch (error) {
      lines.at(-1).info = [`finished Live Challenge records are kept; they could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
    }
-@@ -980,6 +1085,10 @@ export const verifyStudentPurge = async ({
+@@ -980,6 +1099,10 @@ export const verifyStudentPurge = async ({
      const othersDelete = (collection) => others.reduce((sum, other) => sum + Number(other.deleted?.[collection] ?? 0), 0);
      const deletesHere = (collection) => ownDeletes(collection) + othersDelete(collection);
      const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
@@ -2576,7 +2871,7 @@ index a9a397cf4..14830fc24 100644
      const compared = Object.keys(atPlan).length;
      const allowance = (collection) => [
        ownDeletes(collection) ? `the plan deletes ${ownDeletes(collection)}` : '',
-@@ -988,8 +1097,9 @@ export const verifyStudentPurge = async ({
+@@ -988,8 +1111,9 @@ export const verifyStudentPurge = async ({
      say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
        ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
        : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}. `
@@ -2587,7 +2882,7 @@ index a9a397cf4..14830fc24 100644
      const info = [];
      info.push(others.length
        ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status}: ${other.counted === 'planned' ? 'its planned deletions' : 'only what it actually deleted'})`).join(', ')}`
-@@ -1012,6 +1122,12 @@ export const verifyStudentPurge = async ({
+@@ -1012,6 +1136,12 @@ export const verifyStudentPurge = async ({
      }
      lines.at(-1).info = info;
    }
@@ -2600,7 +2895,7 @@ index a9a397cf4..14830fc24 100644
    // 5. Sign-in accounts the deletion does not reach (read only: studentPurgeLeftovers.mjs). Those tied to a planned
    // student fail; for a whole-district plan, so do those with no owner on record. Only --acknowledge-leftover-accounts
    // with the exact count passes over them. A narrower plan reports the unowned ones as information.
-@@ -1048,5 +1164,22 @@ export const verifyStudentPurge = async ({
+@@ -1048,5 +1178,22 @@ export const verifyStudentPurge = async ({
      }
      lines.at(-1).info = [leftoverAccountsLine(leftovers)];
    }
@@ -2613,8 +2908,8 @@ index a9a397cf4..14830fc24 100644
 +    const places = [...(namePlaces ?? [])].sort();
 +    const review = namePlaces === null
 +      ? { status: VERIFY.FAIL, accepted: false, why: 'the search could not be run (line 3)' }
-+      : nameReviewOf({ places, inText: textPlaces.length, reviewed: reviewedNameMatches, listed: listed?.planSha256 === plan ? listed.places : null, canRecord: receipt?.planSha256 === plan && receipt.status !== 'pending', file: NAMES_TO_REVIEW_FILE });
-+    const text = `${JSON.stringify({ planSha256: plan, places, ...(textPlaces.length ? { idInAText: textPlaces } : {}) }, null, 2)}\n`;
++      : nameReviewOf({ formerNumbers, places, inText: textPlaces.length, asNumber: numberPlaces.length, reviewed: reviewedNameMatches, listed: listed?.planSha256 === plan ? listed.places : null, canRecord: receipt?.planSha256 === plan && receipt.status !== 'pending', file: NAMES_TO_REVIEW_FILE });
++    const text = `${JSON.stringify({ planSha256: plan, places, ...(textPlaces.length ? { idInAText: textPlaces } : {}), ...(numberPlaces.length ? { idThatIsAnothersNumber: numberPlaces } : {}) }, null, 2)}\n`;
 +    if (places.length && !review.accepted) replace(file, text);
 +    if (review.accepted) {
 +      replace(receiptFile, `${JSON.stringify({ ...receipt, nameReview: { reviewedNameMatches: places.length, listSha256: createHash('sha256').update(text).digest('hex'), acceptedAt: clock().toISOString(), note: 'The operator looked at each of these documents and kept them.' } }, null, 2)}\n`);
@@ -2659,10 +2954,10 @@ index 5e7b0812e..7aab1b995 100644
      else if (plannedKey) tied.push({ uid: user.uid, kind: 'rosterAddress', studentId: planned.get(plannedKey) });
 diff --git a/scripts/lib/studentPurgeSearch.mjs b/scripts/lib/studentPurgeSearch.mjs
 new file mode 100644
-index 000000000..5a31474f8
+index 000000000..0c3de5b74
 --- /dev/null
 +++ b/scripts/lib/studentPurgeSearch.mjs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,191 @@
 +// WHAT --verify LOOKS FOR BESIDES THE STUDENTS' IDS: the names, sign-in addresses, district numbers and game player keys
 +// a planned student is known by. A record can lose the id and still hold one of these (the scratch rehearsal of
 +// 2026-12-23: a finished game's board showed real names, tied to nobody).
@@ -2674,6 +2969,10 @@ index 000000000..5a31474f8
 +//   valuesToSearch     pure: which of them can be looked for, and what to say of the others
 +//   nameReviewOf       pure: what the documents holding only a name come to, against the operator's reviewed count
 +//   combinedElsewhere  pure: accounts outside the plan that were combined into a planned student
++
++import studentWho from '../../functions/lib/studentWho.js';
++
++const { canonicalNumber, hasNumber, rosterRow, whoIs, whoStays } = studentWho;
 +
 +export const SEARCH_VALUES_FILE = 'student-purge-search-values.json';
 +/** The documents that hold a planned student's name and nothing else of theirs, for the operator to look at. Private. */
@@ -2696,16 +2995,24 @@ index 000000000..5a31474f8
 +
 +/** { students: [{ studentId, names, emails, numbers, playerKeys }] } */
 +export const planSearchValues = async ({ db, plannedIds, atOnce = 10 }) => {
-+  const known = new Map(plannedIds.map((id) => [id, { names: new Set(), emails: new Set(), numbers: new Set(), playerKeys: new Set() }]));
++  const known = new Map(plannedIds.map((id) => [id, { names: new Set(), emails: new Set(), numbers: new Set(), formerNumbers: new Set(), playerKeys: new Set() }]));
 +  const add = (id, kind, values) => values.map((value) => String(value ?? '').trim()).filter(Boolean).forEach((value) => known.get(String(id ?? ''))?.[kind].add(value));
-+  const [roster, directory, results, invites] = await Promise.all(
-+    ['grades', 'studentDirectory', 'liveChallengeMatchResults', 'liveChallengeInvites'].map((name) => db.collection(name).get()),
++  const [roster, directory, results, invites, log] = await Promise.all(
++    ['grades', 'studentDirectory', 'liveChallengeMatchResults', 'liveChallengeInvites', 'adminAuditLog'].map((name) => db.collection(name).get()),
 +  );
 +  roster.docs.forEach((doc) => {
 +    const data = doc.data() ?? {};
 +    add(doc.id, 'names', namesOf(data));
 +    add(doc.id, 'emails', valuesOf(data, EMAIL_FIELDS));
-+    add(doc.id, 'numbers', valuesOf(data, NUMBER_FIELDS));
++    const numbers = valuesOf(data, NUMBER_FIELDS);
++    // With no number stored, an id of digits is the number (effectiveDistrictStudentId).
++    add(doc.id, 'numbers', numbers.length ? numbers : [doc.id].filter((id) => /^\d{1,20}$/.test(id)));
++  });
++  // A number they had before it was corrected: only the administrators' log says so, and the deletion takes it out of there.
++  log.docs.forEach((doc) => {
++    const { target, details } = doc.data() ?? {};
++    const former = [details?.previous?.sisStudentId, details?.previous?.exportId, details?.previousSisStudentId].map((value) => String(value ?? '').trim());
++    add(target, 'formerNumbers', former.filter((value) => value && !known.get(String(target ?? ''))?.numbers.has(value)));
 +  });
 +  // The directory is keyed by the address a student signs in with.
 +  directory.docs.forEach((doc) => add(doc.data()?.studentId, 'emails', [doc.id.toLowerCase()]));
@@ -2726,32 +3033,42 @@ index 000000000..5a31474f8
 + * What can be looked for: { names, theirsAlone, info }. An address, a district number or a player key is one person's:
 + * found, it is a trace as an id is. A name may be somebody else's: found, a person has to look. Left out, and counted: a name of one word (it would match half the
 + * database), a value too short to search, and one somebody still here has too (`stillHere`: roster and teacher
-+ * records as { data }), whose own records would be found.
++ * records as { data }; `roster`: their rosterRow, for who has a district number), whose own records would be found.
 + */
-+export const valuesToSearch = ({ students, stillHere, stillHereIds = [], teacherEmails = [] }) => {
++export const valuesToSearch = ({ students, stillHere, roster, teacherEmails = [] }) => {
 +  const theirs = {
 +    names: new Set(stillHere.flatMap((data) => namesOf(data))),
 +    emails: new Set([...stillHere.flatMap((data) => valuesOf(data, EMAIL_FIELDS)), ...teacherEmails.map(plain)]),
-+    numbers: new Set([...stillHere.flatMap((data) => valuesOf(data, NUMBER_FIELDS)), ...stillHereIds.map(plain)]),
++    numbers: { has: hasNumber(roster) },
 +    playerKeys: new Set(),
 +  };
 +  const names = [];
 +  const theirsAlone = [];
++  const numbers = [];
 +  const counts = { names: 0, emails: 0, numbers: 0, playerKeys: 0 };
 +  let sharedWithSomebody = 0;
 +  for (const kind of Object.keys(counts)) {
-+    for (const value of new Set(students.flatMap((row) => listOf(row[kind]).map(plain)))) {
++    // A district number is one number however many zeros it starts with (too short without them, it is looked for as it is written).
++    const written = (value) => (kind === 'numbers' && canonicalNumber(value).length >= SHORTEST ? canonicalNumber(value) : value);
++    for (const value of new Set(students.flatMap((row) => listOf(row[kind]).map(plain).map(written)))) {
 +      if (value.length < SHORTEST || (kind === 'names' && !value.includes(' '))) continue;
 +      if (theirs[kind].has(value)) { sharedWithSomebody += 1; continue; }
 +      (kind === 'names' ? names : theirsAlone).push(value);
++      if (kind === 'numbers') numbers.push(value);
 +      counts[kind] += 1;
 +    }
 +  }
++  // An earlier number may since be another child's, or belong to one who has no account: a person has to look.
++  const former = [...new Set(students.flatMap((row) => listOf(row.formerNumbers).map(plain).map(canonicalNumber)))]
++    .filter((value) => value.length >= SHORTEST && !theirs.numbers.has(value) && !numbers.includes(value) && !students.some((row) => row.studentId === value));
 +  const nameless = students.filter((row) => !listOf(row.names).some((name) => plain(name).includes(' '))).length;
 +  return {
-+    names,
++    names: [...names, ...former],
++    formerNumbers: former.length > 0,
++    numbers: [...numbers, ...former],
 +    theirsAlone,
 +    info: `searched for the planned students' ids, and for ${counts.names} way(s) their first and last names are written, ${counts.emails} address(es), ${counts.numbers} district number(s) and ${counts.playerKeys} game player key(s) of theirs`
++      + `${former.length ? `, and for ${former.length} district number(s) they had before (a match is for review)` : ''}`
 +      + `${sharedWithSomebody ? `; ${sharedWithSomebody} not searched, because somebody still here has the same` : ''}${nameless ? `; ${nameless} student(s) had no first-and-last name` : ''}. `
 +      + 'A first name alone, or a first name and an initial, as a game may have shown it, cannot be searched for.',
 +  };
@@ -2779,19 +3096,42 @@ index 000000000..5a31474f8
 + */
 +export const numbersAlsoElsewhere = (rows, plannedIds) => {
 +  const planned = new Set(plannedIds);
-+  const theirs = new Set(rows.filter(({ id, data }) => !planned.has(id) && !isCombinedAway(data, planned)).flatMap(({ id, data }) => [id, String(data?.sisStudentId ?? '').trim()]).filter(Boolean));
-+  return rows.filter(({ id, data }) => planned.has(id) && [id, String(data?.sisStudentId ?? '').trim()].some((value) => theirs.has(value))).length;
++  const roster = rows.map(({ id, data }) => rosterRow(id, data ?? {}));
++  // The deletion's own answer.
++  return roster.filter((row) => planned.has(row.id) && whoIs({ studentId: row.id, districtNumber: row.number, planned: plannedIds, roster }).shared).length;
 +};
 +export const numbersAlsoElsewhereLine = (count) => `Planned students whose district number or id a student who stays has too: ${count}.${count ? ' A TEAMS row or list that holds only that number stays as it is, because it cannot say whose it is.' : ''}`;
++
++/** { [planned id]: the ids of students who stay and whose own district number it is }, in any spelling. */
++export const idsThatAreNumbers = (rows, plannedIds) => {
++  const planned = new Set(plannedIds);
++  const stay = whoStays(rows.map(({ id, data }) => rosterRow(id, data ?? {})), planned);
++  const numberOf = (row) => row.number || (/^\d{1,20}$/.test(row.id) ? row.id : '');
++  return Object.fromEntries(plannedIds.map((id) => [id, stay.filter((row) => numberOf(row) && canonicalNumber(numberOf(row)) === canonicalNumber(id)).map((row) => row.id)]).filter(([, holders]) => holders.length));
++};
++export const idsThatAreNumbersLine = (count) => `Planned students whose id is the district number of a student who stays: ${count}.${count ? ' That student\'s records keep it: --verify lists them for you to look at.' : ''}`;
++
++/** How many planned students have an id that a student who stays has too but for its capitals (`rows`: { id, data }). */
++export const capitalPairs = (rows, plannedIds) => {
++  const roster = rows.map(({ id, data }) => rosterRow(id, data ?? {}));
++  return plannedIds.filter((id) => whoIs({ studentId: id, planned: plannedIds, roster }).sharesSignIn).length;
++};
++export const capitalPairsLine = (count) => `Planned students whose id differs only in its capitals from that of a student who stays: ${count}.${count ? ' The password and the sign-in they share stay with the student who stays. --verify cannot tell the two ids apart and will FAIL: look at such a pair before going on.' : ''}`;
++
++/** How many planned students had another district number before (`values`: planSearchValues): what TEAMS records hold it alone is left. */
++export const formerNumbersLine = (values) => {
++  const count = values.students.filter((row) => row.formerNumbers.some((value) => value !== row.studentId)).length;
++  return `Planned students who had another district number before: ${count}.${count ? ' It is taken out of the administrators\' log. A TEAMS row or list that holds only the earlier number stays, because it may be another child\'s: --verify lists those for you to look at.' : ''}`;
++};
 +
 +/**
 + * Documents that hold only a planned student's name: { status, why, accepted }. PASS only when the operator typed the
 + * exact number of them (with the `inText` entries of the administrators' log that hold an id in what somebody wrote), of the very list the last check wrote (`listed`, its places; null when there is none) and
 + * there is a receipt of this plan to record that choice in.
 + */
-+export const nameReviewOf = ({ places, inText = 0, reviewed = null, listed = null, canRecord, file }) => {
++export const nameReviewOf = ({ places, inText = 0, asNumber = 0, formerNumbers = false, reviewed = null, listed = null, canRecord, file }) => {
 +  const count = places.length;
-+  const what = `${count} document(s) hold a planned student's name and nothing else of theirs${inText ? `, or (${inText} of them) an id in a text of the administrators' log` : ''}`;
++  const what = `${count} document(s) hold a planned student's name${formerNumbers ? ', or a district number they had before,' : ''} and nothing else of theirs${inText ? `, or (${inText} of them) an id in a text of the administrators' log` : ''}${asNumber ? `, or (${asNumber} of them) an id that is the district number of a student who stays, in that student's place` : ''}`;
 +  if (!count) return { status: 'REVIEW', accepted: false, why: `--reviewed-name-matches ${reviewed} was typed and there is none now: leave it out` };
 +  const look = `They are listed in ${file} (private). A name can also be somebody else's, or a word in a lesson: look at each, then check again with --reviewed-name-matches ${count}`;
 +  if (reviewed === null) return { status: 'REVIEW', accepted: false, why: `${what}. ${look}` };
@@ -2810,7 +3150,7 @@ index 000000000..5a31474f8
 +  return `Live Challenge players that could not be tied to a student: ${said(now)}${planned ? ` (at the plan: ${said(planned)})` : ''}. No record says whose they are, so the deletion leaves them as they are.`;
 +};
 diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
-index daf55788c..3c29a9e7c 100644
+index daf55788c..6cece230b 100644
 --- a/scripts/purge-students.mjs
 +++ b/scripts/purge-students.mjs
 @@ -26,13 +26,17 @@
@@ -2841,7 +3181,7 @@ index daf55788c..3c29a9e7c 100644
 -  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
 +  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, achievementJobsLine, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
  } from './lib/studentPurge.mjs';
-+import { combinedElsewhereLine, numbersAlsoElsewhereLine, untiedRowsLine } from './lib/studentPurgeSearch.mjs';
++import { capitalPairsLine, combinedElsewhereLine, idsThatAreNumbersLine, numbersAlsoElsewhereLine, untiedRowsLine } from './lib/studentPurgeSearch.mjs';
  import { LEFTOVER_ACCOUNTS_FILE, leftoverAccountsLine } from './lib/studentPurgeLeftovers.mjs';
  
  /** Who the audit entries name as having deleted: this tool, with the operator's email. */
@@ -2897,7 +3237,7 @@ index daf55788c..3c29a9e7c 100644
      actor: { uid: ACTOR_UID, email: args.values['--operator-email'] ?? 'not given (planning only)' },
      district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
      classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], execute,
-@@ -189,6 +201,12 @@ try {
+@@ -189,6 +201,15 @@ try {
      console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
      console.log('\nThe rule\'s dry run (nothing was written):');
      console.log(JSON.stringify(result.dryRun, null, 2));
@@ -2906,11 +3246,14 @@ index daf55788c..3c29a9e7c 100644
 +    console.log(achievementJobsLine(result.achievementJobs));
 +    console.log(combinedElsewhereLine(result.combinedAccounts));
 +    console.log(numbersAlsoElsewhereLine(result.sharedNumbers));
++    console.log(result.formerNumbers);
++    console.log(idsThatAreNumbersLine(result.idsAsNumbers));
++    console.log(capitalPairsLine(result.pairsInCapitals));
 +    console.log(untiedRowsLine(result.untiedRows));
      console.log(planSignInAccountsLine(result.signInAccounts));
      console.log(leftoverAccountsLine(result.leftovers));
      console.log(`Their uids are in ${args.values['--out']}/${LEFTOVER_ACCOUNTS_FILE} (private).`);
-@@ -204,6 +222,8 @@ try {
+@@ -204,6 +225,8 @@ try {
    console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
    // The sign-in accounts deleted, added up over every student finished across the runs, beside the plan's (DEACT item 3).
    console.log(runSignInAccountsLine(result.signInAccounts, { finishedAll: result.finishedAll }));
@@ -2919,7 +3262,7 @@ index daf55788c..3c29a9e7c 100644
    result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
    let notAsPlanned = false;
    if (result.actualEqualsPlanned) {
-@@ -223,6 +243,10 @@ try {
+@@ -223,6 +246,10 @@ try {
      process.exit(1);
    }
    console.log(`Then check it, reading only: the same command as the plan, with --verify --plan ${args.values['--plan']} (and without --delete-kept-records).`);
@@ -2995,7 +3338,7 @@ index 000000000..1bc67dfb6
 +    : ` ${count} entries in the administrators' log are about something else and still have "${studentId}" in them. They were left alone, because it may be an ordinary word there.`;
 +};
 diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
-index bc6e9d35d..bcb782514 100644
+index bc6e9d35d..8161aec09 100644
 --- a/tests/integration/studentDeletion/studentDeletion.test.mjs
 +++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
 @@ -29,6 +29,8 @@ import { createRequire } from 'node:module';
@@ -3086,7 +3429,7 @@ index bc6e9d35d..bcb782514 100644
    // Every kind of kept record is there for each student before: one of each per world, two audit entries.
    for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
      assert.equal(keptPlaces.filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`)).length, WORLDS, `${name}: one per student seeded`);
-@@ -1105,3 +1115,617 @@ test('the batch contract: with claimRequired on, a run started for no district i
+@@ -1105,3 +1115,766 @@ test('the batch contract: with claimRequired on, a run started for no district i
      notRequired();
    }
  });
@@ -3113,11 +3456,11 @@ index bc6e9d35d..bcb782514 100644
 +const batchOf = (options) => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, ...options });
 +const collectionsOf = (byCollection, name) => [byCollection.deleted[name] ?? 0, byCollection.rewritten[name] ?? 0];
 +/** Plan, then run, the same students on the same database: the two byCollections, and the run's is what happened. */
-+const planThenRun = async (studentIds) => {
++const planThenRun = async (studentIds, options = {}) => {
 +  const before = await everything();
-+  const dry = await batchOf({ studentIds, dryRun: true });
++  const dry = await batchOf({ studentIds, ...options, dryRun: true });
 +  assert.deepEqual(await everything(), before, 'the plan wrote nothing');
-+  const real = await batchOf({ studentIds });
++  const real = await batchOf({ studentIds, ...options });
 +  assert.deepEqual(real.results.map((result) => result.status), studentIds.map(() => 'done'));
 +  assert.deepEqual(real.byCollection, measuredByCollection(before, await everything()), 'the run says what happened to the database');
 +  return { dry, real };
@@ -3619,6 +3962,7 @@ index bc6e9d35d..bcb782514 100644
 +test('a district number that a student who stays has too: their rows, and every row or list that holds only the number, stay as they are', async () => {
 +  const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
 +  const number = '990077319';
++  const spelled = `00${number}`;
 +  const lesson = 'period-3__zz-lesson__practice';
 +  const page = (rows) => JSON.stringify({ students: rows, lessons: [{ key: lesson, cells: rows.map((row) => ({ ...row, value: '85' })) }] });
 +  // `ids`: whose rows are there, each with the number.
@@ -3647,10 +3991,13 @@ index bc6e9d35d..bcb782514 100644
 +  const cases = [
 +    { name: 'a double account, combined into the one that stays', planned: 'zz-old-9', roster: { ...numbered('zz-old-9', { mergedInto: 'zz-stays-1' }), ...numbered('zz-stays-1') } },
 +    { name: 'two accounts with one number', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1') } },
++    { name: 'one number in two spellings', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1', { sisStudentId: spelled }) } },
++    { name: 'the same the other way round', planned: 'zz-old-9', roster: { ...numbered('zz-old-9', { sisStudentId: spelled }), ...numbered('zz-stays-1', { sisStudentId: Number(number) }) } },
++    { name: 'the number is another spelling of an id that stays', planned: 'zz-old-9', roster: { ...numbered('zz-old-9'), ...numbered('zz-stays-1', { sisStudentId: '' }), [spelled]: { sisStudentId: '', district: 'zz-made-up' } } },
 +    { name: 'a student whose id is the other\'s number', planned: number, roster: { [number]: { sisStudentId: '', district: 'zz-made-up' }, ...numbered('zz-stays-1') } },
 +  ];
 +  for (const { name, planned, roster } of cases) {
-+    await seedStudents([planned, 'zz-stays-1', B], roster);
++    await seedStudents([...new Set([planned, 'zz-stays-1', B, ...Object.keys(roster)])], roster);
 +    const theirs = world(['zz-stays-1']);
 +    // The planned student's own rows beside them (in the third case the rows carry their id, and the other's number is not theirs).
 +    const both = world([planned, 'zz-stays-1']);
@@ -3673,7 +4020,18 @@ index bc6e9d35d..bcb782514 100644
 +      assert.deepEqual(await now(place), theirs[place], `${name}: ${place}`);
 +    }
 +    assert.deepEqual(await now('grades/zz-stays-1'), before, name);
-+    if (planned !== number) assert.deepEqual((await findStudentTraces({ db, traces: [planned] })).places, [], name);
++    // An id that is the other's number: only in that student's own places, or where nobody is named, and listed apart.
++    const search = { db, traces: [planned], ids: [planned], ...(planned === number ? { numbersOfOthers: { [number]: ['zz-stays-1'] } } : {}) };
++    const found = await findStudentTraces(search);
++    assert.deepEqual(found.places, planned === number ? ['teamsNoticeJobs/zz-job'] : [], `${name}: the notice's free text is a hard trace`);
++    if (planned === number) {
++      assert.deepEqual(found.numberPlaces, ['districts/zz-made-up/status/form', 'gradeTransferSnapshots/zz-transfer', 'grades/zz-stays-1', 'disciplineSettings/zz-settings', 'teamsSyncClasses/zz-class-shared', 'teamsSyncClasses/zz-class-shared/gradebook/zz-copy', 'teamsSyncLedger/zz-ledger', 'teamsSyncTargets/zz-target'].sort());
++      // Whose number it is not, and a field of ids: hard.
++      await db.doc('teamsSyncTargets/zz-target').set({ target: { rows: [{ studentId: B, sis: number }] } });
++      await db.doc('gradeTransferSnapshots/zz-transfer').set({ rows: [{ studentId: number, sis: '' }] });
++      const hard = (await findStudentTraces(search)).places;
++      assert.deepEqual(hard, ['gradeTransferSnapshots/zz-transfer', 'teamsNoticeJobs/zz-job', 'teamsSyncTargets/zz-target']);
++    }
 +  }
 +  // Both planned, with one number: nobody who stays has it, so it goes, and the plan says what the run does.
 +  await seedStudents(['zz-old-9', 'zz-stays-1', B], { ...numbered('zz-old-9'), ...numbered('zz-stays-1') });
@@ -3681,6 +4039,140 @@ index bc6e9d35d..bcb782514 100644
 +  const { dry, real } = await planThenRun(['zz-old-9', 'zz-stays-1']);
 +  assert.deepEqual(dry.byCollection, real.byCollection);
 +  assert.deepEqual((await findStudentTraces({ db, traces: ['zz-old-9', 'zz-stays-1', number] })).places, []);
++  // The same with the number written in two ways, and the TEAMS records in a third; then one student, whose stored number has zeros the records dropped.
++  for (const [ids, more] of [
++    [['zz-old-9', 'zz-stays-1'], { ...numbered('zz-old-9', { sisStudentId: `0${number}` }), ...numbered('zz-stays-1', { sisStudentId: spelled }) }],
++    [['zz-old-9'], numbered('zz-old-9', { sisStudentId: spelled })],
++  ]) {
++    await seedStudents([...ids, B], more);
++    const seeded = world(ids);
++    const copy = seeded['teamsSyncClasses/zz-class-shared/gradebook/zz-copy'];
++    // A copy may hold the number as a number.
++    seeded['teamsSyncClasses/zz-class-shared/gradebook/zz-digits'] = { copy: copy.copy.replaceAll(`"sis":"${number}"`, `"sis":${number}`) };
++    for (const [place, data] of Object.entries(seeded)) await db.doc(place).set(data);
++    assert.ok((await findStudentTraces({ db, traces: [number], numbers: [number] })).places.length >= 9);
++    const both = await planThenRun(ids);
++    assert.deepEqual(both.dry.byCollection, both.real.byCollection);
++    assert.deepEqual((await findStudentTraces({ db, traces: [...ids, number], numbers: [number] })).places, [], ids.join());
++    assert.deepEqual((await db.doc('districts/zz-made-up/status/form').get()).data(), { testDistrictIds: ['551102'] });
++    assert.deepEqual((await db.doc('teamsSyncLedger/zz-ledger').get()).data().entry.cells, { 551102: { value: 80 } });
++  }
++});
++
++test('an audit entry about two accounts combined loses only the one that is deleted, the kept records deleted or not; a corrected district number goes from the log', async () => {
++  const combined = {
++    action: 'student_accounts_combined', actorEmail: 'zz.admin@example.test', target: 'zz-stays-1',
++    details: { retireStudentId: 'zz-old-9', mergeId: 'zz-merge', sisStudentId: '990077319', previousSisStudentId: '880011', nameCarried: false, copiedAssignments: ['zz-lesson'] },
++  };
++  const corrected = {
++    action: 'sis_student_id_set', actorEmail: 'zz.admin@example.test', target: 'zz-old-9',
++    details: { previous: { sisStudentId: '770022', exportId: '770022' }, next: { sisStudentId: '990077319' }, classId: 'zz-class-shared' },
++  };
++  // The retired account's id is the staying one's number, as ids often are, and the snapshot's text is cut in the middle of it.
++  const snapshot = {
++    format: 1, keepId: 'zz-stays-1', retireId: 'zz-old-9', districtId: 'zz-old-9', keepRootBefore: [{ path: ['grades', 'zz-lesson'], value: 70 }], keepDocsBefore: [{ id: 'zz-stays-1__zz-lesson', data: { studentId: 'zz-stays-1', at: { $type: 'timestamp', seconds: 1, nanoseconds: 0 } } }],
++    keepFieldsBefore: { sisStudentId: { value: 'zz-old-9' }, firstName: { absent: true } }, retireFieldsBefore: { classId: { value: 'zz-class-shared' }, status: { value: 'active' } },
++  };
++  const whole = JSON.stringify(snapshot);
++  const cut = whole.indexOf('zz-old-9') + 4;
++  const mergeRecord = {
++    'studentAccountMerges/zz-merge': { keepStudentId: 'zz-stays-1', retireStudentId: 'zz-old-9', districtId: 'zz-old-9', previousKeepSisStudentId: 'zz-old-9', nameCarried: { fromStudentId: 'zz-old-9', firstName: 'Made', lastName: 'Up' }, assignments: [{ assignmentId: 'zz-lesson', winner: 'retire' }], partCount: 2 },
++    'studentAccountMerges/zz-merge/parts/0': { index: 0, text: whole.slice(0, cut) },
++    'studentAccountMerges/zz-merge/parts/1': { index: 1, text: whole.slice(cut) },
++  };
++  const { snapshotFromParts } = await import('../../../functions/shared/studentAccountMerge.mjs');
++  const snapshotNow = async () => {
++    const parts = (await db.collection('studentAccountMerges/zz-merge/parts').get()).docs.map((part) => part.data()).sort((a, b) => a.index - b.index);
++    const count = (await db.doc('studentAccountMerges/zz-merge').get()).data()?.partCount;
++    if (count !== undefined) assert.equal(parts.length, count);
++    if (parts.length) snapshotFromParts(parts.map((part) => part.text));
++    return parts.length ? JSON.parse(parts.map((part) => part.text).join('')) : null;
++  };
++  const deletion = async (studentId, deleteKeptRecords) => {
++    await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1', sisStudentId: '' }, 'zz-stays-1': { sisStudentId: '990077319' } });
++    await db.doc('adminAuditLog/zz-combined').set(combined);
++    await db.doc('adminAuditLog/zz-corrected').set(corrected);
++    for (const [place, data] of Object.entries(mergeRecord)) await db.doc(place).set(data);
++    const { dry, real } = await planThenRun([studentId], deleteKeptRecords ? { deleteKeptRecords } : {});
++    assert.deepEqual(dry.byCollection, real.byCollection);
++    const read = async (place) => (await db.doc(place).get()).data();
++    return { gone: `deleted-student:${real.results[0].receipt}`, both: await read('adminAuditLog/zz-combined'), one: await read('adminAuditLog/zz-corrected'), record: await read('studentAccountMerges/zz-merge'), snapshot: await snapshotNow() };
++  };
++  for (const kept of [false, true]) {
++    // The retired account: the staying one keeps the entry, its own id and its own numbers.
++    const retired = await deletion('zz-old-9', kept);
++    assert.deepEqual(retired.both, { ...combined, details: { ...combined.details, retireStudentId: retired.gone } });
++    assert.deepEqual(retired.one, {
++      ...corrected, target: retired.gone,
++      details: kept ? { redactedForDeletion: retired.gone.slice('deleted-student:'.length) }
++        : { ...corrected.details, previous: { sisStudentId: retired.gone, exportId: retired.gone }, next: { sisStudentId: retired.gone } },
++    });
++    const was = mergeRecord['studentAccountMerges/zz-merge'];
++    const { partCount, ...record } = retired.record;
++    if (kept) {
++      const { partCount: before, ...rest } = was;
++      assert.deepEqual(record, { ...rest, retireStudentId: retired.gone, nameCarried: { ...was.nameCarried, fromStudentId: retired.gone } });
++      assert.deepEqual(retired.snapshot, { ...snapshot, retireId: retired.gone });
++      assert.ok(partCount >= 1 && before === 2);
++    } else assert.deepEqual([retired.record, retired.snapshot], [was, snapshot], 'a kept record is kept as it is');
++    // The kept account: the retired one's id stays.
++    const stayed = await deletion('zz-stays-1', kept);
++    assert.deepEqual(stayed.both, { ...combined, target: stayed.gone, details: { ...combined.details, sisStudentId: stayed.gone, previousSisStudentId: stayed.gone } });
++    assert.deepEqual(stayed.one, corrected);
++    if (kept) {
++      const { partCount: now, ...left } = stayed.record;
++      const { partCount: before, ...rest } = was;
++      assert.deepEqual(left, { ...rest, keepStudentId: stayed.gone, districtId: stayed.gone, previousKeepSisStudentId: stayed.gone, nameCarried: { fromStudentId: 'zz-old-9', firstName: stayed.gone, lastName: stayed.gone } });
++      assert.deepEqual(stayed.snapshot, { ...snapshot, keepId: stayed.gone, districtId: stayed.gone, keepRootBefore: [], keepDocsBefore: [], keepFieldsBefore: {} });
++      assert.ok(now >= 1 && before === 2);
++    } else assert.deepEqual([stayed.record, stayed.snapshot], [was, snapshot]);
++  }
++  // Both: nobody is left whose record it is.
++  await seedStudents(['zz-old-9', 'zz-stays-1'], { 'zz-old-9': { mergedInto: 'zz-stays-1' } });
++  for (const [place, data] of Object.entries(mergeRecord)) await db.doc(place).set(data);
++  const { dry, real } = await planThenRun(['zz-old-9', 'zz-stays-1'], { deleteKeptRecords: true });
++  assert.deepEqual(dry.byCollection, real.byCollection);
++  assert.deepEqual([(await db.collectionGroup('parts').get()).size, (await db.collection('studentAccountMerges').get()).size], [0, 0]);
++});
++
++test('two ids that differ only in capitals: the student who stays keeps the password, the alias and the sign-in they share', async () => {
++  await seedStudents(['ZZ-PAIR-7739'], {});
++  await db.doc('grades/zz-pair-7739').set({ studentId: 'zz-pair-7739', firstName: 'Other', lastName: 'One', sisStudentId: '551109' });
++  const shared = { 'studentCredentials/ZZ-PAIR-7739': { hash: 'zz' }, 'studentAliases/ZZ-PAIR-7739': { key: 'ZZ-PAIR-7739', studentId: 'zz-pair-7739' }, 'authThrottle/student_ZZ-PAIR-7739': { failures: 1 } };
++  for (const [place, data] of Object.entries(shared)) await db.doc(place).set(data);
++  await db.doc('adminAuditLog/zz-seat').set({ action: 'student_name_set', target: 'ZZ-PAIR-7739', details: { note: 'ZZ-PAIR-7739, not zz-pair-7739', uid: 'student:ZZ-PAIR-7739' } });
++  const { dry, real } = await planThenRun(['ZZ-PAIR-7739']);
++  assert.deepEqual([dry.byCollection, dry.results[0].deletedAuthUsers], [real.byCollection, 0]);
++  for (const [place, data] of Object.entries(shared)) assert.deepEqual((await db.doc(place).get()).data(), data, place);
++  await auth.getUser('student:ZZ-PAIR-7739');
++  assert.equal((await db.doc('grades/zz-pair-7739').get()).data().firstName, 'Other');
++  assert.equal((await db.doc('grades/ZZ-PAIR-7739').get()).exists, false);
++  const { note } = (await db.doc('adminAuditLog/zz-seat').get()).data().details;
++  assert.equal(note, `deleted-student:${real.results[0].receipt}, not zz-pair-7739`);
++});
++
++test('an address on the rows of a planned student and of one who stays: the sign-in goes only when the directory says it is the planned student\'s', async () => {
++  const email = 'zz.both@students.example.test';
++  for (const [names, field, goes] of [[B, 'linkedEmail', false], [B, 'googleEmail', false], [null, 'linkedEmail', false], [A, 'linkedEmail', true]]) {
++    await seedStudents([A, B], { [A]: { linkedEmail: email }, [B]: { [field]: field === 'googleEmail' ? email.toUpperCase() : email } });
++    await auth.createUser({ uid: 'zz-google', email });
++    if (names) await db.doc(`studentDirectory/${email}`).set({ studentId: names, uid: 'zz-google' });
++    const { dry, real } = await planThenRun([A]);
++    const said = `${names} ${field}`;
++    assert.deepEqual([dry.byCollection, dry.results[0].deletedAuthUsers], [real.byCollection, goes ? 2 : 1], said);
++    assert.equal(await auth.getUser('zz-google').then(() => false, () => true), goes, said);
++    assert.equal((await db.doc(`studentDirectory/${email}`).get()).exists, names === B, said);
++  }
++});
++
++test('a copy of TEAMS\'s page that holds a short id only as part of something else is not written', async () => {
++  await seedStudents(['zz-90', B]);
++  const place = 'teamsSyncClasses/zz-class-shared/gradebook/zz-copy';
++  await db.doc('teamsSyncClasses/zz-class-shared').set({ classId: 'zz-class-shared' });
++  await db.doc(place).set({ copy: JSON.stringify({ students: [{ sis: '551102', name: 'Of zz-9000' }] }) });
++  const { dry, real } = await planThenRun(['zz-90']);
++  assert.deepEqual(dry.byCollection, real.byCollection);
++  assert.deepEqual(collectionsOf(real.byCollection, 'teamsSyncClasses/gradebook'), [0, 0]);
 +});
 +
 +test('findStudentTraces matches a whole id: not one inside a longer number, a time, a decimal or a hash', async () => {
@@ -3725,7 +4217,7 @@ index 000000000..f1de0b26b
 +  return options.dryRun ? answer : { ...answer, sharedDeleted: [...answer.sharedDeleted, { collection: 'liveChallengeAchievementJobs', holders: 3, holdersOutsideThePlan: 1 }] };
 +};
 diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
-index 2b9f708b4..8a604c8a5 100644
+index 2b9f708b4..0622c0812 100644
 --- a/tests/integration/studentPurge/studentPurge.test.mjs
 +++ b/tests/integration/studentPurge/studentPurge.test.mjs
 @@ -480,7 +480,7 @@ const seedWorldWithoutTheKnownLeftover = async () => {
@@ -3737,7 +4229,7 @@ index 2b9f708b4..8a604c8a5 100644
  
  test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'s known leftover (a document naming a student); on a world without it, it passes; a planted document fails it', async () => {
    // The seed's own world: the outside-ids lookup the deletion does not yet know names a student. Line 3 says so.
-@@ -1119,3 +1119,319 @@ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while
+@@ -1119,3 +1119,367 @@ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while
    const again = plan(path.join(scratch(), 'again'));
    assert.equal(again.sha, cleanPlan.sha, 'the plan is the one made before the other district appeared');
  });
@@ -4026,7 +4518,8 @@ index 2b9f708b4..8a604c8a5 100644
 +test('46b. a district number that a student who stays has too: said in the plan, their row stays, and --verify passes', async () => {
 +  await seedWorldWithoutTheKnownLeftover();
 +  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students whose district number or id a student who stays has too: 0\.$/m);
-+  await db.doc(`grades/${FIRST}`).update({ sisStudentId: '990077319' });
++  // The same number, written with the zeros a district file drops.
++  await db.doc(`grades/${FIRST}`).update({ sisStudentId: '00990077319' });
 +  await db.doc('grades/zz-other-9001').set({ sisStudentId: '990077319', district: 'another-district' });
 +  const target = { classId: CLASS, target: { rows: [{ studentId: 'zz-other-9001', sis: '990077319' }, { sis: '990077319' }] } };
 +  await db.doc('teamsSyncTargets/zz-shared-number').set(target);
@@ -4038,6 +4531,53 @@ index 2b9f708b4..8a604c8a5 100644
 +  const checked = run([...VERIFY(planned.sha), '--out', out]);
 +  assert.equal(checked.status, 0, checked.stdout);
 +  assert.match(checked.stdout, /; 1 not searched, because somebody still here has the same/);
++});
++
++test('46c. a number the student had before it was corrected: said in the plan, taken out of the log, and what else holds it is for review', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students who had another district number before: 0\.$/m);
++  await db.doc('adminAuditLog/zz-corrected').set({ action: 'sis_student_id_set', target: FIRST, details: { previous: { sisStudentId: '0880011', exportId: '0880011' }, next: { sisStudentId: '990077319' }, classId: CLASS } });
++  const row = { classId: CLASS, target: { rows: [{ sis: '880011' }] } };
++  await db.doc('teamsSyncTargets/zz-earlier-number').set(row);
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out);
++  assert.match(planned.stdout, /^Planned students who had another district number before: 1\. It is taken out of the administrators' log\. A TEAMS row or list that holds only the earlier number stays, because it may be another child's: --verify lists those for you to look at\.$/m);
++  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
++  assert.ok(!JSON.stringify((await db.doc('adminAuditLog/zz-corrected').get()).data()).includes('880011'));
++  assert.deepEqual((await db.doc('teamsSyncTargets/zz-earlier-number').get()).data(), row);
++  const checked = run([...VERIFY(planned.sha), '--out', out]);
++  const lines = verifyLines(checked.stdout);
++  assert.equal(lines[3].status, 'PASS', checked.stdout);
++  assert.equal(lines[6].status, 'REVIEW', checked.stdout);
++  assert.match(checked.stdout, /1 document\(s\) hold a planned student's name, or a district number they had before, and nothing else of theirs/);
++  assert.match(checked.stdout, /and for 1 district number\(s\) they had before \(a match is for review\)/);
++});
++
++test('46d. a planned student whose id is the district number of a student who stays: counted in the plan, and that student\'s records are for review, not a FAIL', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  assert.match(plan(path.join(scratch(), 'plan')).stdout, /^Planned students whose id is the district number of a student who stays: 0\.$/m);
++  await db.doc('grades/zz-other-9001').set({ sisStudentId: FIRST, district: 'another-district' });
++  await db.doc('grades/zz-other-9002').set({ sisStudentId: 'zz-number-2', district: 'another-district' });
++  const out = path.join(scratch(), 'plan');
++  const planned = plan(out);
++  assert.match(planned.stdout, /^Planned students whose id is the district number of a student who stays: 1\. That student's records keep it: --verify lists them for you to look at\.$/m);
++  assert.match(planned.stdout, /^Planned students whose id differs only in its capitals from that of a student who stays: 0\.$/m);
++  assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
++  const check = (...extra) => run([...VERIFY(planned.sha), '--out', out, ...extra]);
++  const found = check();
++  assert.deepEqual([found.status, verifyLines(found.stdout)[3].status, verifyLines(found.stdout)[6].status], [1, 'PASS', 'REVIEW'], found.stdout);
++  // Their own row, and the TEAMS lists and cells that held the number alone, which the deletion therefore left.
++  const { places, idThatIsAnothersNumber: listed } = JSON.parse(fs.readFileSync(path.join(out, 'student-purge-names-to-review.json'), 'utf8'));
++  assert.ok(listed.includes('grades/zz-other-9001'));
++  assert.ok(listed.every((place) => place === 'grades/zz-other-9001' || /^(teamsSync|districts\/|disciplineStatus\/)/.test(place)), listed.join());
++  assert.deepEqual(places, listed);
++  assert.match(verifyLines(found.stdout)[6].why, new RegExp(`\\(${listed.length} of them\\) an id that is the district number of a student who stays, in that student's place`));
++  assert.equal(check('--reviewed-name-matches', String(listed.length)).status, 0);
++  // Under a student whose number it is not, or in a field of ids, it is a FAIL.
++  await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: 'zz-other-9002', sis: FIRST }] } });
++  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
++  await db.doc('teamsSyncTargets/zz-later').set({ target: { rows: [{ studentId: FIRST }] } });
++  assert.equal(verifyLines(check().stdout)[3].status, 'FAIL');
 +});
 +
 +test('47. old games whose rows no record ties to a student: counted in the plan and in --verify, the same, and left as they are', async () => {
@@ -4219,3 +4759,55 @@ index 01a2f7fad..510f70686 100644
    ]);
    w.versions.delete('classes/classes-2');
  
+diff --git a/tests/platform/studentSharedRecordScrub.test.mjs b/tests/platform/studentSharedRecordScrub.test.mjs
+index 61e1e59d4..26c0e55bb 100644
+--- a/tests/platform/studentSharedRecordScrub.test.mjs
++++ b/tests/platform/studentSharedRecordScrub.test.mjs
+@@ -2,12 +2,13 @@
+ // TABLE SHOWS (functions/lib/studentSharedRecordScrub.js, group 2 of the owner's
+ // deletion rule). Today's writers put nothing else in these rows, so the emulator
+ // suite cannot see the allow-list work; this pins it for any field added later.
++import { canonicalDistrictStudentId, districtStudentIdVariants } from '../../functions/shared/studentDistrictId.mjs';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import test from 'node:test';
+ 
+ const require = createRequire(import.meta.url);
+-const { anonymousLiveChallengeRow, studentTraces, DELETED_STUDENT_LABEL } = require('../../functions/lib/studentSharedRecordScrub.js');
++const { anonymousLiveChallengeRow, studentTraces, textNames, wordsFor, DELETED_STUDENT_LABEL } = require('../../functions/lib/studentSharedRecordScrub.js');
+ 
+ test('a deleted player keeps their numbers under a placeholder, and nothing they did', () => {
+   const row = {
+@@ -27,3 +28,32 @@ test('the words that name a student in free text: id, district number, whole nam
+     ['stu-1', '990077311', 'al bo lovelace', 'al lovelace', 'lovelace'],
+   );
+ });
++
++test('one district number however many zeros it starts with, the same answer as the product\'s own rule; what is not digits only as it is written', () => {
++  const { canonicalNumber, spellingsOf, hasNumber, rosterRow, whoIs, namesStudent } = require('../../functions/lib/studentWho.js');
++  for (const value of ['0990077', '990077', '000', '0', '', 'A-12', 'B-9', '12 34', '1'.repeat(20), '1'.repeat(21), 990077, null]) {
++    assert.equal(canonicalNumber(value), canonicalDistrictStudentId(value) || String(value ?? '').trim(), String(value));
++  }
++  assert.deepEqual(spellingsOf('0990077'), districtStudentIdVariants('990077'));
++  assert.deepEqual(spellingsOf('A-12'), ['A-12']);
++  const roster = [rosterRow('stays', { sisStudentId: 'A-12' }), rosterRow('0880011', {})];
++  assert.equal(hasNumber(roster)('B-9'), false);
++  assert.equal(hasNumber(roster)('A-12'), true);
++  assert.equal(whoIs({ studentId: 'goes', districtNumber: '880011', roster }).shared, true, 'an id that stays is the number');
++  // No number stored: an id of digits is the number, in any spelling. With one stored it is only an id.
++  assert.equal(namesStudent({ sis: '990077' }, whoIs({ studentId: '0990077', roster })), true);
++  assert.equal(namesStudent({ sis: '990077' }, whoIs({ studentId: '0990077', districtNumber: '551101', roster })), false);
++});
++
++test('a reason names a student by a whole id or name only: not the longer id of a student who stays, nor a part of a word', () => {
++  const { rosterRow, whoIs } = require('../../functions/lib/studentWho.js');
++  const scrubReason = (reason, student, others) => textNames(reason, wordsFor(student, student.studentId, whoIs({ ...student, roster: others.map(({ id, data }) => rosterRow(id, data)) })));
++  const roster = { displayName: 'Ana Zurita', firstName: 'Ana', lastName: 'Zurita' };
++  const student = { studentId: 'zz-7731', districtNumber: '0990077', roster };
++  const others = [{ id: 'zz-7731-2', data: { firstName: 'Bo' } }, { id: 'zz-7731__b', data: { firstName: 'Cy' } }];
++  for (const [reason, named] of [
++    ['Not sent to zz-7731.', true], ['Not sent to zz-7731-2', false], ['Not sent to zz-7731__b', false], ['Try again ma\u00f1ana', false],
++    ['Ana was absent', true], ['No row for 990077', true], ['No row for 00990077', true], ['No row for 1990077', false], ['', false],
++  ]) assert.equal(scrubReason(reason, student, others), named, reason);
++  assert.equal(scrubReason('Ana was absent', student, [{ id: 'stays', data: { firstName: 'Ana' } }]), false, 'a student who stays has that first name');
++});
