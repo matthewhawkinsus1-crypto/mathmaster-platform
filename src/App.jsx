@@ -171,7 +171,6 @@ import {
 
 import { teksCodeFromSkillId } from './platform/path/skillGraph.js';
 import { buildStudentPathOptions } from './platform/path/studentPathOptions.js';
-import { resolveAssignmentPathLaunch } from './platform/path/assignmentPathLaunch.js';
 import { LEVEL as NAV_LEVEL, resolveBack } from './platform/student/navigationModel.js';
 import { splitGrade } from './platform/teacher/gradeEvidence.js';
 import { projectTeacherOverridesForDisplay } from './platform/grading/canonicalGradeProjection.js';
@@ -4567,10 +4566,13 @@ function App() {
         <>
           {renderStudentWarmupBanner()}
           {/* Tests & Exams teaches the same navigation as every other
-              student destination (it had none of its own). */}
-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
-          </div>
+              student destination (it had none of its own), but not over a
+              practice test in progress or paused: a press left it, unasked. */}
+          {!secureExamActive && (
+            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+            </div>
+          )}
           <StudentSecureExamDashboard
           studentProfile={user.profile}
           // The test this list's entry says was open goes first, focused (NV14).
@@ -4690,14 +4692,13 @@ function App() {
     const resultSectionLabel = assignmentResultRoute.sectionKey && assignmentResultRoute.sectionKey !== 'whole'
       ? assignmentResultRoute.sectionLabel || assignmentResultRoute.sectionKey
       : null;
-    // The skill this assignment teaches, for "Practice this skill" (NAV-8).
-    // A split Classroom post's section, a Test Cycle and an assignment with no
-    // Path skill have none.
-    const resultPathLaunch = resolveAssignmentPathLaunch({
+    // What "Practice this skill" (NAV-8) is worked out from. The result page
+    // works it out (assignmentPathLaunch.js), so its code comes with the page.
+    const resultPracticeSkillFor = {
       assignment: recoveryAssignment,
       questionIndex: assignmentResultRoute.questionIndex,
       sectionKey: resultSectionLabel ? assignmentResultRoute.sectionKey : null,
-    });
+    };
     const openRecoveryEntry = recoverySession?.assignmentId === assignmentResultRoute.assignmentId
       ? studentRecoverySummary.find((entry) => entry.section === recoverySession.section) || null
       : null;
@@ -4756,10 +4757,11 @@ function App() {
             returnToResult: true,
             origin: assignmentResultRoute.origin,
           })}
-          onPracticeSkill={resultPathLaunch ? () => {
-            setPathLaunchTeks(resultPathLaunch.teksCode);
+          practiceSkillFor={resultPracticeSkillFor}
+          onPracticeSkill={(teksCode) => {
+            setPathLaunchTeks(teksCode);
             openStudentDashboardMode('mathPath');
-          } : null}
+          }}
           notice={assignmentResultRoute.notice || null}
           changes={whatChangedItems.filter((item) => item.assignmentId === assignmentResultRoute.assignmentId)}
           extensionWords={extensionWords[assignmentResultRoute.assignmentId] || null}

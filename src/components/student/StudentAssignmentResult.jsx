@@ -7,6 +7,7 @@ import { describeClassroomReceipt } from '../../platform/classroom/classroomRece
 import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
 import { LEVEL, resolveBack } from '../../platform/student/navigationModel.js';
 import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../platform/student/studentResultNextStep.js';
+import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathLaunch.js';
 import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import ExtensionNote from './ExtensionNote.jsx';
@@ -71,8 +72,12 @@ export default function StudentAssignmentResult({
   onReviewWork = null,
   // "Try these questions again — no credit": reopens this assignment.
   onPractice = null,
-  // "Practice this skill": My Math Path on the skill it teaches, or null when
-  // it teaches none (NAV-8).
+  // "Practice this skill" (NAV-8): opens My Math Path on the skill the
+  // assignment teaches, given its TEKS code. Offered only when there is one:
+  // a split Classroom post's section, a Test Cycle and an assignment with no
+  // Path skill have none (assignmentPathLaunch.js reads practiceSkillFor:
+  // { assignment, questionIndex, sectionKey }).
+  practiceSkillFor = null,
   onPracticeSkill = null,
   // Why a start landed here instead of opening (studentOpenGate.js:
   // { kind, title, text }), shown where the page says what opens when.
@@ -119,6 +124,7 @@ export default function StudentAssignmentResult({
   nowValue = undefined,
 }) {
   const cameFromGrades = origin === LEVEL.GRADES;
+  const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
   // The label comes from the navigation model, which owns the rule that a Back
   // control names its destination rather than its direction.
   const back = resolveBack(LEVEL.ASSIGNMENT_RESULT, { origin });
@@ -398,8 +404,8 @@ export default function StudentAssignmentResult({
               {resultTryAgainLabel(sectionLabel)}
             </button>
           )}
-          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && onPracticeSkill && (
-            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill()}>
+          {entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && practiceSkill && (
+            <button type="button" data-result-practice-skill style={actionStyle(false)} onClick={() => onPracticeSkill(practiceSkill.teksCode)}>
               {PRACTICE_SKILL_LABEL}
             </button>
           )}

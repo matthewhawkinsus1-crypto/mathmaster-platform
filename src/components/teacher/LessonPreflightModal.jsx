@@ -100,6 +100,7 @@ import {
 import { scrollMotion } from '../../motionPreference.js';
 import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
 import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
 // The full student preview of a Test Cycle mounts the secure question player
 // and every Rich Tool, so it loads only when a teacher opens it.
@@ -1809,6 +1810,18 @@ export const LessonPreflightModal = ({
           Student IEP/504/EB access supports remain automatic and server-resolved. Changing an output does not change the assessed standard.
         </div>
       </fieldset>
+
+      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? (
+        <ClassworkNotesSetup
+          value={draft.classworkNotes}
+          onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+          questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+          legendStyle={legendStyle}
+          fieldsetStyle={fieldsetStyle}
+          inputStyle={inputStyle}
+          buttonStyle={{ minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}
+        />
+      ) : null}
 
       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
         <fieldset style={fieldsetStyle}>

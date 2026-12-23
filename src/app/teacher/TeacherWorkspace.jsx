@@ -455,6 +455,7 @@ export default function TeacherWorkspace({
           classwork: assignment.guidedNotesBySection?.classwork || 'automatic',
           practice: assignment.guidedNotesBySection?.practice || 'off',
         },
+        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),
         allowPracticePasses: practicePassesAllowed(assignment),
         latePassChoice: latePassChoiceOf(assignment),
         assignedClassIds: [...(assignment.assignedClassIds || [])],

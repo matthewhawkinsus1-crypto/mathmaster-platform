@@ -361,6 +361,36 @@ const journeys = {
     expect('K', /Assignment: Linear Functions — Review/.test(await text(page.locator('[aria-label="Export scope"]'))), 'the scope names the assignment');
   },
 
+  // Library -> "Assign to class" while a class is selected: the class and date
+  // boxes are on screen, and Cancel ends it. A teacher
+  // with one class has no "All classes" to switch to.
+  async L(page) {
+    await sidebar(page, 'Classes');
+    await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click();
+    await page.getByText("Today's lessons").first().waitFor();
+    const card = page.locator('[data-assignment-card="a-library"]');
+    const begin = async () => {
+      await sidebar(page, 'Library');
+      await page.getByPlaceholder('Search title or folder').fill('Quadratics — Lesson 1');
+      await page.getByRole('button', { name: 'Assign to class' }).first().click();
+      await settle(async () => await card.getByRole('button', { name: 'Save Dates' }).isVisible().catch(() => false));
+    };
+    await begin();
+    const classBox = card.getByRole('checkbox', { name: /Algebra II — Period 3/ });
+    const shown = await classBox.isVisible().catch(() => false);
+    if (!expect('L', shown, 'the class and date boxes of the Library lesson are on screen with a class selected')) return;
+    expect('L', await card.locator('input[type="datetime-local"]').count() === 2, 'the due dates can be set');
+    const libraryGroup = page.locator('details', { hasText: 'Library copies' });
+    expect('L', await libraryGroup.count() === 1, 'the lesson is under Library copies while it is assigned');
+    await card.getByRole('button', { name: 'Cancel' }).click();
+    // The group, not the card: a folded group does not draw its cards.
+    await settle(async () => await libraryGroup.count() === 0);
+    expect('L', await libraryGroup.count() === 0 && await card.count() === 0, 'after Cancel the class view leaves the unassigned lesson out again');
+    await begin();
+    await classBox.check();
+    expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+  },
+
   async retry(page) {
     await sidebar(page, 'Grade Export');
     let downloads = 0;

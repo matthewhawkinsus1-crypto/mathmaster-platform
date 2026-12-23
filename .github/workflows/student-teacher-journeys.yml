@@ -967,6 +967,18 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/stepAlgebraReplay.mjs
+      # The same examples with MOVING_EXPLANATIONS on, in a server of their own:
+      # nothing moves before Next, Play stops at the end and at Back, and with
+      # reduced motion every step is there at once. Off as shipped.
+      - name: Moving examples (Step Algebra and the plane, the switch on here only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5198"
+        run: |
+          npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/moving-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5198/tests/browser/feedbackTeaches.html >/dev/null && break; sleep 1; done
+          node tests/browser/stepAlgebraReplayMoving.mjs && node tests/browser/planeReplayMoving.mjs
       # WE-D: a radical equation example plays on the relation workspace's own
       # engine, with the factoring slides (in the sequence on Classwork, behind
       # "Show how" on Practice); an extraneous root is rejected on its own slide.
