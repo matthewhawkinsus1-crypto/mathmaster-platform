@@ -2857,6 +2857,12 @@ which does not hold #954. So the first full run of this set together with #954 w
 it): 22,704 tests, 22,702 pass, 0 fail, 2 skipped, exit 0. The lane's run, not mine. A second full run on
 `b619429f7089`, the end tree of this cut, is to follow its browser checks on `baf57f2eb80b`.
 
+**On the recut join `5484d6cba793`** (lane branch at `8c8bd7259`): the 27 patches and `950-join.diff` are byte for
+byte the files of `7de7b0152`. Rebuilt by me: 27 of 27 trees as the README now gives them; group ends
+`ff260aa9c623`, `e30d965a67fe`, `4a85239c9670`, `643a1794ecbe`, `527e3f6a191b`, `e07de29714c8`; ledger exit 0 per
+group; the #950 join gives `c2b511de5c6b`, the tree after patch 23. The lane's full suite with #954 now runs on
+`e07de29714c8`.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
