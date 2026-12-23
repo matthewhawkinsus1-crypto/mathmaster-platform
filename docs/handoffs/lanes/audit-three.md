@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The five demo evidence patches: the suite that was owed has come
+
+The lane reports its full suite on main `2e9ff54b9927` with its twelve standing patches together (tree `8c38a1de3e33`): 22,213 run, 22,211 pass, 0 failed, 2 skipped because they need an emulator. It is the lane's run, not mine, and it is of the twelve together, not of each alone. The five are in it at the hashes I took or confirmed: `f260c7b2afe4`, `e0e46bc785b5`, `8b58c8910835`, `44bcbaf63bb8`, `6e6012fd32a1`.
+
+**So all five verdicts now wait only for the owner's yes.** For Grade Export, the owner still chooses between `GRADE-EXPORT-ALREADY-EXPORTED` and `GRADE-EXPORT-SELECT-WORDS`; the second was not in this run.
+
 ## "Reset PIN" looks off when it is: TAKE; the AI check: nothing moved
 
 **Covers:** `claude/lane-polish-top-twenty` @ `2d9e9f1f1`, on main `e9327740c`.
