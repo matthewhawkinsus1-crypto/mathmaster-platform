@@ -27,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932 | **TAKE**, final, landing after #937: the lane's run of the five together is clean, 22,200 tests, 0 fail, emulator 701 of 701. Without #937 a student's Home is over its limit. Replaces `14c0f230cc67…` |
-| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3 | **TAKE** after 9, final, on the same run, and also after #937. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
+| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932 | **DO NOT TAKE**; the lane has withdrawn it. My TAKE was wrong: it marks right answers wrong where the key is an inverse function's equation. A new cut is coming |
+| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3 | **DO NOT TAKE**; withdrawn with 9, which it stands on. I found no fault in 4b itself |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1108,7 +1108,16 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
 
-## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): TAKE, after #937
+## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): DO NOT TAKE (first marked TAKE)
+
+**Correction.** The lane found this fault after my TAKE, and withdrew both. I have reproduced it.
+
+- **The fault:** the key is f⁻¹(x) = (x − 3)/2. Typed as f⁻¹(x) = x/2 − 3/2, or with the raised ⁻¹ sign, it is right on #932 and wrong once 9 is added, in all four settings I tried.
+- **How far it goes:** 2,038 pairs of equations, with 25 kinds of left side. 108 right answers turn wrong, all where the left side is a plain inverse, such as f⁻¹(x), g⁻¹(x) or h⁻¹(t). The other kinds lose none, and no wrong answer turns right.
+- **What I missed:** I had tried f⁻¹(x) inside expressions, and equations such as f(x) = …, but never an inverse as the left side of an equation.
+- **#937 with #932, and 7 on them,** lose none of the same pairs. Their verdicts stand.
+
+What follows is the audit as first written.
 
 **Changed after the lane's full run:** both fail the first-load check, which I had not run on them. I measured it since: #932 alone is 692.9 KB for a student's Home, with 9 it is 693.5, and with 1, 3 and 4b as well 695.7. The limit is 693.0. Main `e9327740c` itself is at 692.1, so all the waiting patches share 0.9 KB, and one that passes alone can fail behind another. #937 makes the room, and the two files are unchanged. I put main `2e9ff54b9`, #937 (`ffc255cdf`), #932 and then 7, 9, 1, 3 and 4b together: all five apply, tree `db2a833c39ba`. Home is 686.1 KB before them, 686.8 with 7 and 9, 689.0 with all five. The marking is the same there as on the tree I audited: 1,350 pairs with function values lose and gain nothing, and my other probes give the same lines. Ledger 0 from main, lint 0. **#937 is still open, and I have not audited it.** The lane reports no failed test for 9 (22,165 platform, 699 emulator).
 
