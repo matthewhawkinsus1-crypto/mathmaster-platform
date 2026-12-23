@@ -63,6 +63,7 @@ reviewLateAnswers, sweepStudentResponseCheckpoints`.
 - Signed-in callable suite, with this lane's patches together: 142 of 142. Other emulator files that go through submission 136 of 136.
 - Two emulator files changed what they expect, as this rule means them to: late work with no saved draft is held, and
   counts once the teacher says so. No test was removed.
+- Full platform suite on this patch's own tree, run by an auditor: 22,312 tests, 22,310 pass, 2 skipped, none failed.
 - Full platform suite with this lane's patches together: 22,343 tests on main `0d0883f23`, 22,340 pass,
   2 skipped. One failed: the combined test tree had one ledger file's rows out of order. No patch has that fault, and
   the test passes on each patch and on the combined tree once sorted.
