@@ -18,7 +18,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 | Patch | sha256 | Tree it gives on `2e9ff54b9927` |
 | --- | --- | --- |
 | `SESSIONS-PER-WEEK-NAMED` | `17cf9bfd0aa007ddf99ce6e198a29b34dd1575be35c7c12c49793d6d820fa01f` | `2ce361d360b3` |
-| `BELL-TIMES-FOLLOW-THE-DAY` | `4d94343c80f1f9db11895780a2a8bd25d282fdb815fb41c85762439faa02c347` | `d6152d927cfc` |
+| `BELL-TIMES-FOLLOW-THE-DAY` | `08e235ba3fb2d9d7decec9c66d9f1035942e1af4133efb44c8c26ed9bf629812` | `f43560115dd3` |
 | `AWARD-BUTTON-SAYS-AWARD` | `a6dbbea1e9be2bc2ae03ffef60f69769207d227e370cd8dac47e84dba410d667` | `d585db24a0e2` |
 | `CONVERSATION-NAMES-THE-STUDENT` | `d2e0e45f45be087f3e07f1ea494467f4bce4abdf636052a7cb3a199d2fa4b2d3` | `31e9a3fa2fad` |
 | `STATUS-UNDER-ITS-HEADING` | `5fb38ff024f3ef19b977845e323c9ccb8e6421bba1185a06cd4751e890395276` | `a5de6b31830a` |
@@ -30,7 +30,9 @@ The full run and the joined checks are in the table of batch ten: that tree hold
 
 **Tested in today's teacher view only.** The "after" pictures were taken with batches seven to eleven together, so they also show "Ctrl K" from batch ten.
 
-**`BELL-TIMES-FOLLOW-THE-DAY`:** the row says the page opens on A Day on a B Day. That did not happen here. What did: after "Use B Day Today" the times stayed on A Day.
+**`BELL-TIMES-FOLLOW-THE-DAY` is a second cut:** in the first, now void, "Clear Today Override" left the times on the other day. They now go back to the day the week's pattern gives. On a day with no pattern, a Friday, they stay where they are.
+
+**The row for it:** the row says the page opens on A Day on a B Day. That did not happen here. What did: after "Use B Day Today" the times stayed on A Day.
 
 **`AWARD-BUTTON-SAYS-AWARD`:** the test school has no server for awards, so the check sees the award sent again after a failure, not the points arriving.
 
@@ -90,14 +92,14 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 | `FIND-KEY-FOR-THIS-COMPUTER` | `2063f3c0522a317c0fd676e072f2604c6a379c53cbc31851068d4476c1f14c0e` | `4042fe345f5e` |
 | `PERIOD-ONCE-IN-CHOICES` | `5de0397ab53249c490251b2b7f01765258f59ec67b988a651865f8ea33048511` | `8a46c31e2c99` |
 
-| Check, on batches seven to eleven together, on main `2e9ff54b9927` (tree `e20c43d0f704`) | Result |
+| Check, on batches seven to eleven together, on main `2e9ff54b9927` (tree `43d47ba90ebd`) | Result |
 | --- | --- |
 | Platform tests | Running |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
 | Shared walks (forced colors, large text, teacher screens, accessibility) | Running on batches seven to ten, before the second cut below. Forced colors: exit 0. Batch eleven's are owed |
 
-This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY` and `ATTENDANCE-KEEPS-PLACE`.
+This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY`, `ATTENDANCE-KEEPS-PLACE` and `BELL-TIMES-FOLLOW-THE-DAY`.
 
 | First load, bytes as written | Student home | Teacher home |
 | --- | --- | --- |

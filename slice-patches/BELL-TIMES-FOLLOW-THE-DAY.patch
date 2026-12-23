@@ -1,6 +1,6 @@
-From a82b3f57411daca5094e2cbf2d908be6da699fbb Mon Sep 17 00:00:00 2001
+From 523959191eaa20dc75aeb7dfb9970b44f16aa54c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:27:22 +0000
+Date: Wed, 23 Dec 2026 08:44:25 +0000
 Subject: [PATCH 1/2] The bell times follow the day just chosen
 
 The tab below kept the day it opened on.
@@ -9,10 +9,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  5 ++
  .../notes/bell-times-follow-the-day.md        | 11 ++++
- .../teacher/ClassScheduleSettings.jsx         |  6 +-
- .../bellTimesFollowTheDayJourneys.mjs         | 59 +++++++++++++++++++
+ .../teacher/ClassScheduleSettings.jsx         |  9 ++-
+ .../bellTimesFollowTheDayJourneys.mjs         | 65 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- 5 files changed, 82 insertions(+), 1 deletion(-)
+ 5 files changed, 91 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
  create mode 100644 tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 
@@ -34,7 +34,7 @@ index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..31e7777efdc498e6432e476099683609
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a31d0727cbdc73068673ded9e890e0d0445e46e1
+index 0000000000000000000000000000000000000000..a89a213b398b0b0e132b96eb916974b6b37ad560
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
 @@ -0,0 +1,11 @@
@@ -44,34 +44,37 @@ index 0000000000000000000000000000000000000000..a31d0727cbdc73068673ded9e890e0d0
 +
 +**What was wrong:** on Class & Bell Schedule, after "Use B Day Today" the times below stayed on A Day, so B Day times could be typed into A Day.
 +
-+**What changes, for a teacher setting bell times:** the times below move to the day just chosen.
++**What changes, for a teacher setting bell times:** the times below move to the day just chosen. After "Clear Today Override" they go back to the day the week's pattern gives.
 +
 +**What does not:** the teacher can still press either tab. What is saved is the same.
 +
 +Held by `tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs`.
 diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
-index 085ed30eddb227f9dd8a1f50c6cd57d61d7ec801..612ecdf7cccba4458bfd5a12fce11e4a3af366e8 100644
+index 085ed30eddb227f9dd8a1f50c6cd57d61d7ec801..399ad44a75391641c6c28e8e5e5d389fbd1219b5 100644
 --- a/src/components/teacher/ClassScheduleSettings.jsx
 +++ b/src/components/teacher/ClassScheduleSettings.jsx
-@@ -88,7 +88,11 @@ export default function ClassScheduleSettings({
+@@ -88,7 +88,14 @@ export default function ClassScheduleSettings({
  
    const push = (next) => onChange?.(normalizeSchedule(next));
  
 -  const setTodayDayType = (dayType) => push(setScheduleDayTypeOverride(schedule, today, dayType));
-+  // The times below follow the day just chosen, so they are not typed into the other day.
++  // The times below follow the day today now is, so they are not typed into the other day. Clear goes back to the
++  // week's pattern; a day with none (a Friday) leaves them where they are.
 +  const setTodayDayType = (dayType) => {
-+    push(setScheduleDayTypeOverride(schedule, today, dayType));
-+    if (dayType) setEditingDayType(dayType);
++    const next = setScheduleDayTypeOverride(schedule, today, dayType);
++    push(next);
++    const now = getScheduleDayType(next, today).dayType;
++    if (now) setEditingDayType(now);
 +  };
  
    const updateDayPeriod = (period, field, value) => {
      push({
 diff --git a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8c8cc8436c39d73261291e75aa0252ee426a88e2
+index 0000000000000000000000000000000000000000..7bb394cfab64832ff09b5cf1601c2d4784db985b
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,65 @@
 +// THE BELL TIMES FOLLOW THE DAY JUST CHOSEN.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -81,7 +84,8 @@ index 0000000000000000000000000000000000000000..8c8cc8436c39d73261291e75aa0252ee
 +//   SHOTS=<dir> keeps the pictures.)
 +//
 +// Class & Bell Schedule: after "Use B Day Today" the times below stayed on A Day, so
-+// they could be typed into the wrong day. Here: they follow the day just chosen, and
++// they could be typed into the wrong day. Here: they follow the day just chosen,
++// go back to the week's pattern after "Clear Today Override", and
 +// a teacher can still pick either tab.
 +//
 +// Exit code 1 on any finding.
@@ -126,6 +130,11 @@ index 0000000000000000000000000000000000000000..8c8cc8436c39d73261291e75aa0252ee
 +    check(await shown() === `${today} Day`, `${label}: after "Use ${today} Day Today" the times are for ${today} Day`, await shown());
 +    if (today === 'B') { await day('B').evaluate((node) => node.scrollIntoView({ block: 'center' })); await shot(page, `bell-${label}`); }
 +  }
++  // The harness's today is a Wednesday: the week's pattern says A Day.
++  await page.getByRole('button', { name: 'Use B Day Today' }).click();
++  await page.getByRole('button', { name: 'Clear Today Override' }).click();
++  await page.waitForTimeout(400);
++  check(await page.getByText(/Wednesday.*: A Day/).count() > 0 && await shown() === 'A Day', `${label}: after "Clear Today Override" the times are for A Day again`, await shown());
 +  await context.close();
 +}
 +await browser.close();
@@ -148,9 +157,9 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..bd60f56aa83c861f5383f016b93d1cd4
 2.43.0
 
 
-From c50b7fdf69ee350ff921a9e684ea2b1e2465d2ea Mon Sep 17 00:00:00 2001
+From e4dc8365c6d2072204d669dbf8b8985baeeefeea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:27:24 +0000
+Date: Wed, 23 Dec 2026 08:44:26 +0000
 Subject: [PATCH 2/2] Ledger: After Use B Day Today the times shown are for B
  Day, box a
 
@@ -162,12 +171,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..be933e23995a259a2d292c537ade61c085d05cdb
+index 0000000000000000000000000000000000000000..5c1a257a2dbfeef7feda87dac5e3d6798f048c3b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5f573f6decf9a9b9","at":"+91,5","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
++{"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
 +]
 -- 
 2.43.0

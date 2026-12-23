@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23, 08:35 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine passed their full run and wait for the shared walks. Batch ten: audit nine takes five, and has a second cut of the sixth. Batch eleven, six patches, is with audit eight.
+- **State (2026-12-23, 08:45 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine passed their full run and wait for the shared walks. Batch ten is audited. Batch eleven: audit eight takes five, and has a second cut of the sixth.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -78,18 +78,18 @@
 | 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: audited, TAKE; full run clean; walks going |
 | N59 | NO-SEARCH-NO-MATCH | Batch nine: audited, TAKE; full run clean; walks going |
 | N75 | FIND-WITH-AND | Batch nine: audited, TAKE; full run clean; walks going |
-| 179 | ATTENDANCE-KEEPS-PLACE | Batch ten, second cut: back with audit nine |
+| 179 | ATTENDANCE-KEEPS-PLACE | Batch ten, second cut: audited, TAKE; full run going |
 | 220 | ATTENDANCE-BY-LAST-NAME | Batch ten: audited, TAKE; full run going |
 | 200 | CLASSES-SAID-ONCE | Batch ten: audited, TAKE; full run going |
 | 190 | CLASS-MEMBERSHIP-IS-TEXT | Batch ten: audited, TAKE; full run going |
 | 96 | FIND-KEY-FOR-THIS-COMPUTER | Batch ten: audited, TAKE; full run going |
 | 92 | PERIOD-ONCE-IN-CHOICES | Batch ten: audited, TAKE; full run going |
-| 457 | SESSIONS-PER-WEEK-NAMED | Batch eleven: with audit eight |
-| 429 | BELL-TIMES-FOLLOW-THE-DAY | Batch eleven: with audit eight |
-| N66 | AWARD-BUTTON-SAYS-AWARD | Batch eleven: with audit eight |
-| 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: with audit eight |
-| 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: with audit eight |
-| 310 | PREVIEW-SECTION-NAMED | Batch eleven: with audit eight |
+| 457 | SESSIONS-PER-WEEK-NAMED | Batch eleven: audited, TAKE; full run going |
+| 429 | BELL-TIMES-FOLLOW-THE-DAY | Batch eleven, second cut: back with audit eight |
+| N66 | AWARD-BUTTON-SAYS-AWARD | Batch eleven: audited, TAKE; full run going |
+| 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: audited, TAKE; full run going |
+| 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: audited, TAKE; full run going |
+| 310 | PREVIEW-SECTION-NAMED | Batch eleven: audited, TAKE; full run going |
 | 469, N78 | | Left: the accessibility review lane has patches |
 | 460, 462 | | Left: other lanes have patches on those files |
 | 439 | | Left: it chooses which lesson opens, so it is not only polish |
@@ -111,6 +111,7 @@ From the audits of batches five to ten:
 - `LEFT-THE-LESSON`: the note says "answered nothing". The count holds only finished questions, so a student who tried and left without finishing one still reads "Not started". Correct the note.
 - `RECOVERY-SAYS-THE-CAP`: where a reduced workload leaves the original without a score, it would write "(original null%)".
 - After #928, `ATTENDANCE-BY-LAST-NAME` needs a new cut. Its Attendance History check should start from a class that is not already in last-name order.
+- `AWARD-BUTTON-SAYS-AWARD`: add a check that "Retry" goes away when the reason is taken out after a failed send.
 - `FIND-WITH-AND`: add a test with a mark inside a word, such as "warm-up".
 - The patches of one batch meet at the same line of the workflow file and its test. If they land together, cut the join.
 
