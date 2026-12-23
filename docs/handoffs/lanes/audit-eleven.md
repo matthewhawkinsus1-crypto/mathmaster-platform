@@ -27,6 +27,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-2g full screen refused (frame lane; the owner's yes to Q239) | `46c7829e636c14fcc33a84ea9b3884bcaf81c8f21aebe43d6d11bcdf55a5b9f4` | `372df11de5ba` (the frame lane's whole landing list through T-3, without 05-H, on main `3c11bfcef`) | `7b0bf3998979` (matches) | **TAKE** when the full suite queued here ends; nothing owed |
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
+| Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
@@ -839,6 +840,44 @@ second stays as the lane lists it: a finished stamped line game says "graphs com
 **Polish, none new.** Not checked: a live round in a browser with the pace on (no drive of mine: the switches are off and I
 read the screens' tests only); the other emulator suites; a screen reader; the full suite (queued on `a2fb415cde72`).
 
+## Twelfth round, 23 December: Plane Space 3, Turn the planes (the screen half)
+
+`slice-patches/PLANE-SPACE-3-TURN.patch` on `claude/lane-build-plane-space` at `fe089b281`. Checksum matches; on my Plane
+Space 2 tree the result is `28279800e92f`, the lane's. Mine is the screen: `PlaneSpace.jsx`, `PlaneSpacePicture.jsx` and
+`planeSpaceControls.jsx` (both read whole), the stylesheet, the persistence file, the browser check. The grading file and its
+tests are another auditor's; I ran them and did not judge them.
+
+| Check | Result |
+| --- | --- |
+| Switch ledger against Plane Space 2 | exit 0 (against plain main it exits 1, as in round eight; the integrator has that) |
+| Lint | exit 0 |
+| Switch-off build against main `32a5b9bb4`, fixed stamp | identical, 783 files. **0 bytes on any first load** |
+| The two node test files | 19 of 19 |
+| The lane's `planeSpaceTurn.mjs`, switch on, 1366x768, keyboard alone then mouse alone | exit 0 |
+
+**My drive, keyboard only, switch on, 1366x768 and 390 wide.** Every action is a button and is reached by Tab in a sensible
+order; no sideways scroll at either width; no button under 24 px; each move is said in the status line. Faults:
+- **Focus is lost twice.** Press "1 more" on the multiple up to 12: the button turns itself off under the student. Press "Do
+  this move": the multiple goes back to 0, the button turns off, and at 1366 focus fell back to the task card. The lane knows
+  both and mends them in patch 4; this patch alone has them.
+- At 390 wide the picture is above the controls and scrolls off (its top was 187 px above the screen), so a student cannot
+  watch a plane turn while pressing the buttons. For the polish lane.
+
+**Planted faults: 8, 4 red** (the multiple not put back after a move; a multiple being tried not turning the picture; Start
+over keeping the moves; the status not saying the move). **Green, four:** the rows sent with the moves; no limit on the
+number of moves; choosing another plane keeping the multiple; a plane offered as its own partner.
+
+**Changes, three:**
+1. The two focus losses. Met if patch 4 lands with this one; then say so in the order of landing, and do not turn the switch
+   on between them.
+2. A check that the 41st move is refused on the screen with its words.
+3. A check that what is sent is the list of moves and nothing else, red when anything is added (the header of the browser
+   check says it checks this; with the rows added it stayed green). The other two greens (choosing a plane, the partner) I
+   leave to the lane's judgement; the grader refuses a bad move.
+
+Not checked: the grading half; a secure Test (the lane says Pre-Flight refuses the tool in one-try sections until the words
+are reworked); a screen reader's speech; dragging in the picture (Turn has none); the full suite.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -860,3 +899,4 @@ Raised only; none holds a patch.
 | Live Challenge round on a phone (today's view too) | A "2 Recovery opportunities" notice covers the game's title, score and Sound button while the clock runs | A notice about other work over a timed game |
 | Larger text, new view (A11Y-M with 05-G) | The rail and top bar grow about 1.45 times, the question 1.2 times | One setting, two sizes |
 | Full screen refused, laptop (SV-2g) | After a mouse click the words "Full screen is not available here" stay over the corner of the first card on Home until the student clicks elsewhere; Escape does not take them away | A message with no way to dismiss it but moving on |
+| Plane Space, Turn the planes, 390 wide (Plane Space 3, switch on) | The picture scrolls off above the buttons that turn it | A student cannot watch the plane turn while pressing the buttons |
