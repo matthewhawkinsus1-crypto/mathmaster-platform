@@ -43,3 +43,15 @@ Diffs in [901-with-923](901-with-923): `against-main-with-901.diff` and `against
 Checked on that tree: the platform tests either side changes plus those that read these two files, 851 pass, 0 fail; lint and build exit 0; #901's browser journey (`colleagueClassJourneys`, C1 to C12) passes. Not run: the whole platform suite, first-load sizes, and #923's own browser checks.
 
 `resolve.py` keeps both sides here but leaves the three import lines in the order git gives them; put them in the order above by hand.
+
+## Again on main `5f52032a5c5c`
+
+Main moved on 23 December at 00:43 UTC (#906, #912, #915, #920). All six rehearsals were made again. Git stops at the same files and those files read exactly the same, so the diffs here still hold. Ledger exit 0 for each, and the platform tests either side changes pass. The trees are new because main is:
+
+| After | Tree on `5f52032a5c5c` |
+|---|---|
+| #901 | `30df46165577` |
+| #918 | `a10d3dc73db5` |
+| #923 | `8a4ce08cdaa6` |
+| #925 | `dbd64944eeba` |
+| #901 with #923, either order | `a2bb28ff85d4` |
