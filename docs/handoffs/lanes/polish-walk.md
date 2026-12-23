@@ -2,8 +2,8 @@
 
 - **Found:** 629 things (483 of them raised first by other lanes): 544 in list 1, 85 in list 2.
 - **Embarrassing in a demo:** 274: 253 in list 1 and 21 in list 2 (8 of those are fixed but not merged).
-- **Not walked yet:** a real post to Google Classroom; Live Challenge sound by ear; a teacher opening a student's drawn scratchpad when it cannot be read; a number box with its unit; two students sharing one computer in a Live Challenge; a Warm-Up opened again after it closed.
-- **Walked at 17:50 UTC on 23 December**, in the font GitHub's checks use, on the newest `main`: the new question before a teacher submits a student's test, the new question before a class is unlinked from TEAMS, and the refusal when a started lesson's setup is changed. The first two look finished, on a laptop and a phone. The third has one fault, row 545.
+- **Not walked yet:** a real post to Google Classroom; Live Challenge sound by ear; a teacher opening a student's drawn scratchpad when it cannot be read; a number box with its unit; a Warm-Up opened again after it closed.
+- **Walked at 17:50 UTC on 23 December**, in the font GitHub's checks use, on the newest `main`: the new question before a teacher submits a student's test, the new question before a class is unlinked from TEAMS, and the refusal when a started lesson's setup is changed. The first two look finished, on a laptop and a phone. The third has one fault, row 545. **At 18:55 UTC:** two students sharing one computer in a Live Challenge. In five kinds of round, nothing of the first student's was shown or sent as the second's.
 
 ## Are the findings being worked on?
 
