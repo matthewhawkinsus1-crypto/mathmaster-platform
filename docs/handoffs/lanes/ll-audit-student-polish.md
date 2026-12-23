@@ -4,6 +4,60 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Two new patches, the stack of 26 confirmed, and every tree on the newest main `5e709c6d28ac`, 2026-12-23
+
+Main moved again at 11:21 UTC. Four files changed, all about dividing functions; none of the patches here touches them.
+
+**1. ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE `1192af6ae3af099bd2281666fbe010d62c2f572b4fd8a6cbae12e5d76ba9c5d3`: TAKE WITH CHANGE, once the owner says yes and its suite and CI list are in.**
+
+- Tree on the new main and the three sheet patches `72071fbd54d1`, as stated. Ledger 0 on its own base, lint 0, first load 0 / 0 / 0.
+- **The change.** In the strip the top of a fraction touches the name above it: "Slope", "Quadratic formula", "Axis of symmetry", "Quotient of powers", "Negative exponent"; "Rational exponent" is close too. [The sheet left, the strip right](ll-audit-student-polish-pictures/reference-strip-names-touch.jpg). The sheet has 4 pixels there and the strip has none, while about half its height is empty. In `STRIP_CSS`, in the rule for the stops, after `justify-items: start;` add `row-gap: 4px;`. Tried: the gap is 4 on all six I measured, the lane's browser check passes 33 of 33, 200% text included, and the platform test 11 of 11. No check holds the gap today; one should.
+- **"A short phone" is nearly every iPhone.** The strip acts under 750 pixels of window height. In Playwright's device list, with Safari's own bars showing, iPhones 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Larger Android phones are mostly over 750. The note and the owner's question should say so.
+- **What it gains** at 390 by 664, text at its usual size: 241 pixels of the work in sight, where the taller sheet leaves 66. [The sheet, the strip, and the strip while typing](ll-audit-student-polish-pictures/reference-strip.jpg). While typing, the answer box and Submit are both whole.
+- **What I tried beyond its check:** 320 by 568, 390 by 664, 430 by 740; dark; 150% text; five fast taps on the arrow; four arrow keys; the height crossing 750 and back in mid-list. The place in the list was kept every time. If the height crosses 750 while the list itself has the keyboard's focus, the focus is lost. I do not hold it for that.
+- **What it costs:** one formula at a time and no group headings. "Standard form" appears twice, 9 and 13, and only the formula tells them apart.
+- **Faults:** ten in the platform test, six red. I ran the four it missed in the browser check: all four red. That check is run by hand and is in no workflow.
+- **Checks edited:** none of main's; its own copy passes 7 of 7. The five lines reworded are the lane's own, from the two sheet patches before it, and they hold as much as before: one name still draws the sheet and makes its room.
+- **Not run:** Safari, a real phone, a real screen reader, the full suite.
+
+*Question for the owner:* on most iPhones, and on smaller Android phones, the open reference sheet leaves only two or three lines of the question in sight. May it be a strip instead, one formula at a time with arrows, so that the question stays in sight? The cost is that a student cannot see two formulas together. I would say yes.
+
+**2. Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE `56cf69a7389b15eca805a6318950efe2a1d77ffe9d3c339f1f86cab237cc4bc7` (after A: `7d769231…0412`): read right, checks owed. TAKE once the owner chooses it and the lane's suite is in. It is instead of C, never with it.**
+
+- Trees: alone `5a1f616f0a9f`; with A and B, both orders, `635d2d53d568`; both as stated. With A alone `2f07d2796c37`. Ledger 0, lint 0, first load 0 / 0 / 0.
+- **What a student sees:** on the last miss the page stops where it stops today, and the line there now begins "Incorrect." or "Almost." [Main left, L right](ll-audit-student-polish-pictures/verdict-in-the-last-try-line.jpg).
+- **Its real-app check, run by me:** 140 of 140 at the four sizes, with the reduced-clutter support too; 26 of 35 red on main at 1366 by 768. With A, B and L, phones at 390 and 360 pass 8 of 8. With L alone a phone still ends with no verdict in sight, so L does not replace B.
+- **Where the word could be wrong, read in the code:** it needs the graded answer that closed the question, so none is shown on a right answer, on a try still left, on a refused answer, when a closed question is opened again, or where results are held. "Almost" is the same value the row above the work uses. My Math Path and Recovery practice send their own sentence and keep it.
+- **Faults:** ten in the platform test, six red. The four it misses: the word never drawn, the space after it lost, the word hidden from a screen reader, and the 50% line moved to 40% (main's own rule). The first two would fail the real-app check, by its wording; I did not run them there. The third would pass both. A platform test that draws a question just closed would hold them. I do not hold the patch for this.
+- **My view:** the best of the three laptop choices. It keeps today's place, names the verdict, and still shows where the solution is. This replaces my earlier advice to leave the laptop as it is.
+
+*Question for the owner:* on a laptop, when a student misses the last try, may the red line begin with "Incorrect." or "Almost."? After a short question the word is then on the screen twice. I would say yes, and that twice is fine.
+
+**3. `ALL-26-STACKED.patch` `e388b4fbfbe05c51c6ef8f280ab71fca6d89a8663128a6a185c7f4ab79f5026f`: CONFIRMED as a join.** On the new main it gives `69a88669b16e`. Checked my own way: all 26 files match by sha256 the ones I read; applied in order they give the same product, test and note files; and all 48 ledger records hold exactly the patches' rows, in key order. The only row taken out is `800ae670c6fbdf69`, by LABEL-BY-ITS-BOX-AFTER-ROW-24 itself. The lane reports its suite on `c9734b4b6bbe`: 22,236 run, 22,234 passed, 0 failed, 2 skipped. This changes no single verdict.
+
+**4. A landing trap: the sheet patches as one pull request fail the ledger.** Each exits 0 on the one before it. The first two together, the first three, or all four, compared with main in one go, exit 1. The lead's rule is that they land together, so if that means one pull request, the record `AssignmentReferenceSheet.jsx.json` has to be redone first. One after another they pass as they are. My earlier verdicts gave only the first half of this.
+
+**5. Every standing verdict carries over to `5e709c6d28ac`** with the same files and conditions, except FILL-THE-WINDOW and POLISH-33, which still need a new cut. Trees, each alone unless said:
+
+| Patch | Tree | Patch | Tree | Patch | Tree |
+| --- | --- | --- | --- | --- | --- |
+| ROW-24 | `dc8f0ec793c6` | ROW-23 | `5a5b867f19be` | ROW-168 | `5e49800087e1` |
+| ROW-55 | `59167fe16259` | ROW-246 | `c95ad7adfc2f` | INTERVAL | `f35b73084d75` |
+| ROW-368 | `07923d02ee54` | ROW-180 | `882b7afc248c` | ROW-109 | `9e8039605916` |
+| ROW-235 | `4f539501d413` | TIED-MEDAL | `e6c93913a384` | FOCUS-ON-ONE-BOX | `39f74c2119b0` |
+| SHARES | `c211d0fd1b28` | ROW-210 | `600e8cd91b57` | ROW-266 | `7ed2b3888447` |
+| ROW-212 | `c61cb4868e10` | PHONE-TASK-FRACTION | `3cd8212e0801` | GRADES-BOXES-APART | `07ff70a5dd08` |
+| WORDS-START-AT-THE-LEFT | `5473ad41168f` | F57 | `c36257f988f8` | BLANK-POWER | `8a55c393e42d` |
+| GRADES-CAUGHT-UP | `36c1cbbe4e26` | BOXES, after CAUGHT-UP | `d1197694e735` | HISTORY, second cut | `93205ffd5f41` |
+| PATH-MENU | `268195b65029` | HINT-LINES | `6c010dcafc24` | REWARDS-WAITING-BUTTON | `be0c8a0cc793` |
+| LABEL-BY-ITS-BOX | `73ea8de8bb15` | LABEL, after ROW-24 | `ba0393a147b2` | Sheet 1 | `4322717e09a2` |
+| Sheets 1, 2 | `c4dd679d6aa4` | Sheets 1, 2, 3 | `64307424b1cc` | 167 A | `f59c2096c34e` |
+| 167 B | `95117ebe1eb2` | 167 A, B | `d0543318e150` | 167 B2 | `dfc087355307` |
+| 167 A, B2 | `e9ef709a9d6c` | 167 C | `f6a2ff598918` | 167 A, B, C | `9800276c1a3b` |
+| 167 A, B2, C | `49beb249ca97` | | | | |
+
+**Checks on the newest main:** with the 26, A, B, L and the four sheet patches together (ledger records left out), `tests/tools`, the sixteen plain checks, and the platform tests that scan the source tree or name the two changed files are running; the counts follow here. Not run: the full suite, CI, the emulator and rules suites, Firefox, Safari.
+
 ### Batch 4 of the student screens, read 2026-12-23 on the new main `c9734b4b6bbe`: all five read right, checks owed
 
 Each patch was applied alone to the new main. All five trees are as stated, the switch ledger and lint exit 0, and nothing outside each patch's row changed. The files are the ones at `76f48bd1a`, still the same at the lane's push `3b8645d9a`.
@@ -106,7 +160,7 @@ Buttons that can be pressed do not change. While a teacher's red "remove" button
 | Row 167 B2, after A | `8bbdaec448a9…8703` | `4b09bb4d8360` |
 | Row 167 C, after A and B2 | `b373bc9cbab9…7951` | `198951d864cd` |
 
-**Row 167 A and B on the new main, as the lane reports (tree `87cb8acb10c4`, the one I rebuilt):** `tests/platform` 22,224 run, 22,222 passed, 0 failed, 2 skipped; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's audits-and-builds and switch-ledger jobs each exit 0. The browser jobs are still owed. The lane is also cutting a third choice for laptops, VERDICT-IN-THE-LAST-TRY-LINE, an alternative to C. It is held, and I have not read it.
+**Row 167 A and B on the new main, as the lane reports (tree `87cb8acb10c4`, the one I rebuilt):** `tests/platform` 22,224 run, 22,222 passed, 0 failed, 2 skipped; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's audits-and-builds and switch-ledger jobs each exit 0. The browser jobs are still owed. The lane is also cutting a third choice for laptops, VERDICT-IN-THE-LAST-TRY-LINE, an alternative to C. It is read in the entry above.
 
 **FILL-THE-WINDOW `b259d26e…a365` does not go on, and its verdict does not carry over.** Its base, POLISH-33 `7611b7ad…`, adds a ledger record for `TeacherWorkspace.jsx` that the new main already has. Its code and tests still go on clean. Both need cutting again; I have received neither.
 
