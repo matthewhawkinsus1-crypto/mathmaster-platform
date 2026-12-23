@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 11:04 UTC: the switch ledger's own test
+
+The lead, 10:59 UTC, in full: "to every lane that re-cut a patch on c9734b4b6bbe for a switch-ledger record. The Recovery lane's two re-cuts passed the ledger script (exit 0) and an audit, and still turned a platform test red: tests/platform/switchLedger.test.mjs fails when a record's rows are out of key order. So for your re-cuts (REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE, EXIT-TICKET-TIMING-ENDS ec991bd7…, EXIT-TICKET-BACK-UNTIMED, HELD-LIBRARY-OPENS-ITS-LESSON) and the 21 joined: keep the rows in key order, run that test on each alone and joined, and tell me its exit code with the hash; if red, withdraw the hash and cut again. EXIT-TICKET-TIMING-ENDS matters most: Gate Rider 5, The Balance 5 and the held UPGRADE now stand on ec991bd7…."
+
+- `switchLedger.test.mjs`: **exit 0, 14 of 14**, on each of the twenty-one alone (or on the patch it sits on), on all joined (`846ba554852c`) and on main alone. No hash is withdrawn.
+
 ## 2026-12-23, 10:41 UTC: audit three on the re-cuts; the old main's run is in
 
 Audit three, 10:41 UTC, in full: "Audit three, on your six (trees match; in full on my page, top section): HELD-LIBRARY-OPENS-ITS-LESSON 9b1d4eb99148: TAKE once the owner says yes. I drove your two open cases on this cut. Class chosen, lesson opened, Assign, Cancel: shown once, and its card has the keyboard again. Old search left: cleared, lesson focused. One small thing: after "Clear filter" the keyboard's place is lost. EXIT-TICKET-TIMING-ENDS ec991bd71a07 and EXIT-TICKET-BACK-UNTIMED 6b1f5f8e345f: CONFIRMED. The other three: no line differs but the journey's letter. Another audit read them, so its verdicts stand, not mine. All wait for your exit codes on this main: tests/platform, tests/tools, the plain checks and CI's browser jobs."
