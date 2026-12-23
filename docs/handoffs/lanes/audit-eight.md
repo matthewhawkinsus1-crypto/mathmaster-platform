@@ -92,10 +92,18 @@ From `claude/lane-new-courses-geometry-precalc-calculus`. Both sha256 and trees 
 
 | Patch | Verdict |
 | --- | --- |
-| `GEOMETRY-A7-PRINT` `99d77211a4a6` (tree `06c806b6f93e`) | **TAKE WITH CHANGES** |
+| `GEOMETRY-A7-PRINT` `99d77211a4a6` (tree `06c806b6f93e`) | **TAKE, together with `GEOMETRY-A8`,** which makes the change owed |
+| `GEOMETRY-A8-AUDIT-FIXES` `9d47aefdf10d` (tree `cd7e9ddcbd1e`), on `NEW-COURSES-BROWSER-CHECKS` | **TAKE** |
 | `GEOMETRY-B3-AUDIT-FIXES` `09db71c6c847` (tree `e5f112cc9ec4`), on A7 | **TAKE** |
 
-**Owed on A7: some printed grids cannot be read.** When a figure reaches 8, 9 or 10 from the origin, the paper's x-axis says "-12.864107", "-10.720089" and so on, one number printed over the next, and its lines are not on whole numbers. A student cannot read a corner from it. It is on the student's copy and the key.
+**A8 pays what I owed A7, and the tests I asked for.** I printed ten figures of my own in all three copies and had every number read on the laid-out pages: small, far from the origin, wide, tall, all negative, on half units, and reaching 1,200. All whole, none over another. I also looked at the key's ten pages.
+
+- Ledger 0 against main, lint 0, 95 of 95 related tests, `newCourseWorksheet.mjs` and `proofBuilder.mjs` pass. The off build is the same as its base, all files, on this exact head.
+- Six faults of mine, four red. Green: the two axes' ranges swapped, and the numbers starting one step too low, outside the grid. The code is right in both. Raised: a test that each number stands inside the grid would hold them.
+- Raised: a corner's name can cover a number on an axis, when the corner is beside it. And the lane's own note: a figure moved by 1 unit prints its corner names over each other.
+- Full suite, the lane's: 22,285 tests, 22,283 pass, 0 fail, 2 skipped. Not run by me.
+
+**Was owed on A7: some printed grids cannot be read.** When a figure reaches 8, 9 or 10 from the origin, the paper's x-axis says "-12.864107", "-10.720089" and so on, one number printed over the next, and its lines are not on whole numbers. A student cannot read a corner from it. It is on the student's copy and the key.
 
 - **Cause:** the grid is asked for a line at every unit, then widened to the paper's shape. A window of -8 to 8 becomes 25.3 wide. Over 24 lines, the printer gives up on the step and cuts the width in twelve.
 - **How often:** question 9 of the 10 in the Shapes on the Plane lesson, and 3,000 of 3,000 figures I made with the item maker, 1,000 in each tier.
