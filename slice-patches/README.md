@@ -7,6 +7,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
+| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: the full platform suite is running on it.** | patch 3 (tree `3cdc347f5bad266198b8c31b5be15aee5acfa215`) | `f53f81f58beecbbacc0832fc9d2a17be18415fa4` | `78db1e11bc64a79c0ecb1444dcf553a02596fd4e305530de6979907c28dd7cb0` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -92,3 +93,15 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - **Full platform suite, on exactly this tree:** 22,142 tests, 22,140 pass, 0 fail, 2 skipped (they need the database emulator); all four shards exit 0. (Shard 1: 5,618 and the 2 skipped. Shard 2: 5,494. Shard 3: 5,464. Shard 4: 5,564.)
 - **Not run:** `npm run test:rules`, `npm run build:firebase` and the browser workflows.
 - Also run: its own 4 tests, and the 2 gaps audit two named in patch 1's test, closed here; eight mutations, all red (one passed at first, and the test was made stronger); 99 related tests; lint, build, budget and ledger exit 0.
+
+**Worksheet 4.** A question answered in parts prints each part's label, and its choices.
+
+- **The count.** 965 built-in questions are answered in parts; 780 lost some of it on paper, and now none does. Questions whose words are all on the sheet go from 754 to **1,534 of 1,729**. Counting what a graph still loses as well, truly whole goes from 566 to **1,318**.
+- **How the count reads after patch 1.** The parent access lane's script, taught the new parts, says 1,526, not 1,534. The other 8 are number line questions it now marks as missing their inequality. In 5 that inequality is the answer patch 1 took off on purpose; 3 say it in LaTeX, which the script does not match.
+- **Order.** Choices print in the order the student's screen shows them, by the screen's own function, never as stored: authors often write the right one first. A test holds that the right one is not first more than chance would have it, and that the order does not change when the key is taken out.
+- **Letters.** Parts are lettered a, b, c, except in the 48 questions whose author already lettered or numbered them.
+- Never printed: an answer, a hint, a rationale or an example of an answer.
+- **Longer sheets.** The 57 student sheets go from 760 to 1,002 pages in all. None stops, no page runs over its foot; 35 cards go on over a second page.
+- Server functions touched: none. First load by content: 0 bytes. Site on disk: 3,998 bytes more than patch 3.
+- Run so far: its own 5 tests; seven mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
+- Existing tests: four files call the sheet's builder by its new name, `assignmentWorksheetModel`; no assertion changed.
