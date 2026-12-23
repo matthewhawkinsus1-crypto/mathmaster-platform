@@ -17,8 +17,8 @@ Newest first.
 
 Every button is 34 px tall in both, and the page does not scroll sideways. Reached by the plain test school, TEKS & Mastery. No re-cut; audit one's verdict on the bytes is not touched.
 
-- **The browser list had 7 of 33 done, under a quarter, so it moved to the new main** and began again at 15:24, on tree `c6f5fa9022df`, with the rig at `0464cf0ad`. The seven passes on `c9734b4b6bbe` in CI's fonts: `teacher-case-review`, the ratchet, contrast and targets, contrast in the dark, keyboard and names, teacher large text 1 and 2.
-- **Not a verdict:** `teacher-a11y-sweep/2` shows red after 41 seconds in the old list. This lane stopped that list; it had not finished stopping, and the job was cut off. It runs again in the new one.
+- **The browser list had 8 of 33 done, under a quarter (the lanes lead was told 7; the eighth ended as the list was being stopped), so it moved to the new main** and began again at 15:24, on tree `c6f5fa9022df`, with the rig at `0464cf0ad`. The eight passes on `c9734b4b6bbe` in CI's fonts: `teacher-case-review`, the ratchet, contrast and targets, contrast in the dark, keyboard and names, teacher large text 1 to 3.
+- **Not a verdict:** `teacher-a11y-sweep/1` and `/2` show red in the old list. This lane stopped that list at 15:22 and both were cut off in the middle of a scene; neither log has a finding. They run again in the new one.
 - **Main alone on `dc8f618d28a3`:** CI's run 51364901775 was queued. Nothing is cited from it yet.
 - **All other queued checks now run on this main too:** the first-load comparison, the rules and emulator suites, `tests/tools`, the plain checks, the full platform suite, and the rest of the 80 browser jobs. `--still-window` is not needed from `474dd9eef5ed` on (the runner's README).
 
