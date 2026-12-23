@@ -2,6 +2,32 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `6cfea1a5890e`: nothing recut, the browser list stays on `c31cb695c453`
+
+**The patch files and their sha256 are unchanged.** Main changed six files, none of them touched here. Each patch alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `84a4e66b616b81a3f2b7f125f73dbf2732ecf1d7`, ledger exit 0 above the P18 commit. The three platform test files main changed pass on it, 29 of 29. Not run on this main: the full platform suite, the browser jobs.
+
+| Patch, alone on `6cfea1a5890e` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `de13fee20b150032adf1202514a4b9ae5d0c9c03` |
+| `administration/course-table-says-what-it-does` | `7ad713150964cfc46d9838768f5db01bb5f3c9e3` |
+| `administration/reset-pin-looks-off` | `030aaf7dbf8a7c5858367a0776a695dc9a23d113` |
+| `integrity-box-aligned` | `9224232fc72decaaf94f549d951ee0b658208b6f` |
+| `no-skip-link-on-paper` | `1d73a323ee1387655a241ee1bc18b5c33830802f` |
+| `projector-whole-letters` | `479048f83f63ab048028fbe1a7d1f6d9e8e2e3cb` |
+| `second-set/classes-before-repairs` | `3d70b10f6528c4117463b4ea26c401c94680ae94` |
+| `second-set/demo-plain-words` | `15b18bc4fc343a7fa705054e0070b7f9b184d036` |
+| `second-set/graded-means-finished` | `928701c913f29a6b76d129d931ebf7463c31b9c8` |
+| `second-set/path-coverage-words` | `3c5d2a748bc8e8a952d4ad5ea226cdda4c19c6df` |
+| `second-set/this-week-for-a-teacher` | `cd506fa119d2be95d2dc1cd0d3611a40bb50671d` |
+| `section-shares-add-up` | `418144e8f89d52bb45f0a405fa5b714925ab817d` |
+| `sign-in/google-sign-in-blocked` | `14c9e83d8c46c9760d6bd270659d99d1dfeccc93` |
+| `tied-medal` | `e06928000474c0578e626a5a7e6ee31e9249c54e` |
+
+- **The browser list is not short:** the rig, with no filter, gives 80 jobs for the whole stack, and all 80 are in the list (section below).
+- **Main's side, now citable:** CI run 51364901775 on `dc8f618d28a3`, read here: 101 success, 0 failed, 3 skipped.
+- **Emulator suites: none run.** No file under `tests/integration` or `tests/rules` imports or names a file these patches change (each import followed to its end), and no patch touches functions or rules.
+- First load, 47 compressed bytes more: measured on `c31cb695c453`.
+
 ## 2026-12-23: main is now `c31cb695c453`: nothing recut. The full suite on `dc8f618d28a3` is green
 
 **The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `11466370c86391e16675d2b6e6bd2f4566b4eaac`, ledger exit 0 above the P18 commit. No patch touches the server files, the Path bank, a lesson file or `fakeServer.js`.
