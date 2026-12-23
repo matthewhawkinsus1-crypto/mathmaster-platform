@@ -2,6 +2,38 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## STAAR colours and the step solver's keyboard: both TAKE once the owner says yes; suite totals (23 December 2026, 21:42 UTC)
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `66cdfae74`, on main `5083a3cd6aac`. Every tree from scratch is the lane's; whole-stack ledger 0.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `STAAR-EVERY-WORD-COLOURS`, after `STAAR-ANSWER-BOX-COLOURS` `3c7a8f2ddc20` | `119ec289ae50` (was `7b02d4aa3a05`) | `57e6f1b12ced` | **TAKE once the owner says yes** |
+| `STAAR-COLOURS-AS-ONE-LEDGER-RECORDS`, after both | `3c47664f87c1` (was `782fa35d987d`) | `87e2a47bee2a` | with it |
+| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | `eb84fdc7f1a2` | `aeb10d93650a` | **TAKE once the owner says yes** |
+
+All in CI's fonts, behind the block.
+
+- **STAAR colours.** My one change is in, word for word, with a unit test for it, and the browser check now opens the scratchpad. Nothing else moved but the note and one ledger row. The whole check here: 266 pass, 0 fail, 18 of them on the scratchpad. The lane found more than I had: in a dark browser the six light choices had the same blank buttons, and the line mends those too.
+- **Step solver.** After a move that leaves terms to cancel, main drops the keyboard's place to the top of the page. Now it goes to the equation, and the next Tab is on a term. It never goes straight to a term, which would show the pair when hints are off. A student who has pressed somewhere else keeps their place. Marking, tries and what is saved do not change.
+  - The lane's own journey passes 18 of 18; the whole of `stepAlgebraFirstOperand` 115 of 115, exit 0; `workflowStepEnter` 39 of 39; 794 related tests pass, none skipped.
+  - **My breaks:** the cursor not moved, 12 fail; the equation left as a stop of its own, 6 fail; the cursor taken even from a student who is elsewhere, which only the unit test catches.
+  - It applies beside the solver set and beside step-keeps-the-cursor.
+- **First load** of these with `SOLID-TASK-BAND`, all joined, tree `e10fdee988f1`: 1 byte less on sign-in and both Homes, which is the band's.
+
+**For the owner:** (1) in a STAAR colour choice, right and wrong are told by a tick or a cross and words, not green and red: yes? (2) in the step solver, the keyboard's place goes to the equation after such a move, with only a focus ring to see: yes?
+
+**CI's:** the colour of formulas in the STAAR choices. **The lane's:** the platform suite on these cuts and CI's browser jobs.
+
+**Totals from other lanes, their account, not run by me**
+
+| Lane | Main and tree | Full suite | CI's 38 emulator suites |
+| --- | --- | --- | --- |
+| Student Chromebook, all its patches | `5083a3cd6aac`, `229e6f8fd76b` | exit 0; 22,522 pass, 0 fail, 2 skipped | exit 0; 1,700 of 1,700 |
+| Assignments and Library, all twenty-one | `716113f5d045`, `8ef3225b8f4e` | 22,545 pass, 0 fail, 2 skipped; exit code not kept | exit 0 each |
+
+Both still run their browser lists.
+
 ## Seven word patches of teacher data, and two second cuts: TAKE once the owner says yes (23 December 2026, 20:24 UTC)
 
 **Covers:** `claude/lane-polish-fixes-teacher-data`, on main `5083a3cd6aac`, each alone, trees rebuilt from scratch, ledger 0 each. For the seven the lane gave me no trees on this main; for the last two they are the lane's.
