@@ -116,6 +116,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
+## Workflow files, a standing check from 23 December
+
+For every patch that changes `.github/workflows`: read each changed file with a YAML parser, and check that no job is gone against the file it started from. A step name with a colon and a space in it stops the whole file from loading.
+
+Done for every patch I hold: ten changed files, all read, no job lost. The same over my 110 trees against `main`.
+
 ## Polish notes
 
 - **On main, marking:** a key with bars over a number, such as `|x-3|/2` or `y=|x|/2`, does not take the fraction the answer box makes, so a right answer is marked wrong. `(x-3)/2` is fine, and so is the key `(|x-3|)/2`. `|x|*|y|` does not take |x||y|. No key in the question files has either shape; a teacher's own can.
