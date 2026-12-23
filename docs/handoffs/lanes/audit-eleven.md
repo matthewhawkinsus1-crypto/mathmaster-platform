@@ -28,6 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE** |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
+| question-clock-counts-in-full (CI repair lane) | `82ea56b114c211099a5025a8e98093988d086fe4f1ee59cfd3f862c7326fcd03` | main `5f52032a5` | `3e29497fd3c3` (matches) | **TAKE WITH CHANGES** (one: a run on the real student screen, tenth round). No switch; it changes what a stored field means, and adds 133 gzip bytes to a student's first load: both the owner's. Full suite queued here |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE** when the full suite running here on `c737dd82c185` ends (the same tree less 15 lines of one browser driver); the check owed is made. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -726,6 +727,44 @@ green in the browser check, which never pauses).
 
 Not checked: my own drive (the lane's check drives the real screen; I ran it, clean and with each fault); a screen reader's
 speech; the secure navigation walk (the lane reports 562 pass, 2 fail, the same 2 on main); the full suite.
+
+## Tenth round, 23 December: the student's clock on a question (CI repair lane)
+
+`slice-patches/question-clock-counts-in-full.patch` on `claude/lane-ci-repair` at `634f6aa08`. Checksum matches; on main
+`5f52032a5` the tree is `3e29497fd3c3`, the lane's. **No switch, and it touches stored data**: the seconds saved with a
+student's answer.
+
+The fault as the lane states it: with nothing saved yet, App hands the clock a new empty record on every draw and the clock
+went back to the stored time, 0, each time; 16 seconds on a question could be saved as 2. I did not reproduce it on main
+myself; the patch's first test fails with the old rule put back (below).
+
+| Check | Result |
+| --- | --- |
+| Switch ledger | exit 0 |
+| Lint | exit 0 |
+| `studentQuestionClockKeepsCounting.test.mjs` | 7 of 7 |
+| First load, exact gzip bytes, main then the patch | sign-in 136,886 then 136,878; **student 707,582 then 707,715 (+133)**; teacher 821,357 then 821,485 (+128). Within baseline. For the owner's yes by number |
+
+**Read, both files.** The rule: another question or lesson takes its stored time; a stored time that went down is followed (a
+reset); otherwise the larger of the clock and the stored time. The interval that counts, and its idle and hidden-tab checks,
+are not touched. Log Out clears the open lesson (`App.jsx`), so the key changes between two students on one device.
+
+**What changes in stored data, for the owner.** `timeSpent` for a question (and its copies) is larger or equal from now on.
+Nothing already stored is repaired, so old answers keep the short times. The lane lists the readers: the gradebook's "Time:",
+the rapid-correct count behind "unusually fast", case review's "viewed". With truer times, fewer answers will count as
+unusually fast than before; I did not read those readers.
+
+**Planted faults: 7, 7 red:** the stored time always taken (the old fault); a reset not followed; the clock kept across
+questions; the lesson left out of the key; the smaller of the two; the last draw never remembered; the clock added to the
+stored time.
+
+**Change, one.** Nobody has run it on the real student screen: the lane says so, and I did not either. Because it changes
+what is stored, a browser run is owed that answers a first question after a known wait and reads the seconds saved.
+
+Smaller: the key is lesson and question, not student. I found no way for one student's seconds to reach another (Log Out
+clears the lesson), but did not check a sign-in that changes student without Log Out.
+
+Not checked: the readers of `timeSpent`; the emulator suites; the full suite (queued here; the lane's is running).
 
 ## Polish notes
 
