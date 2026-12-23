@@ -1,8 +1,8 @@
-NOT TO BE USED BEFORE THE OWNER'S YES to the student's words: the same version 7 with its two word rows filled in. Nothing else differs. It makes the two-device fault rarer; only the server can close it. Base: main e9327740c.
+NOT TO BE USED BEFORE THE OWNER'S YES to the student's words: the same version 8 with its two word rows filled in. Nothing else differs. It makes the two-device fault rarer; only the server can close it. Base: LATE-TEST-ANSWERS 1 to 4 on main e9327740c.
 
 diff --git a/docs/plans/switch-ledger/notes/retry-a-failed-save.md b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 new file mode 100644
-index 000000000..a95d5f5fd
+index 000000000..0f26f5d11
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/retry-a-failed-save.md
 @@ -0,0 +1,13 @@
@@ -18,47 +18,63 @@ index 000000000..a95d5f5fd
 +
 +No switch: it changes nothing until a save has failed or hung. A save cannot count twice: the server keeps one draft a question and refuses a revision that is not newer (`staleDraftWrite`), and a late reply counts only for the answer it was sent with. The sandbox hook in `secureExamService.js` is reached only in the mock school. Nothing joins the first load.
 +
-+Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`.
++Tests: `tests/platform/saveAttempt.test.mjs`, `tests/browser/secureSaveRetry.mjs`. One line of `tests/platform/serialDraftSaves.test.mjs` follows the code: a save tried again also carries what the page last saw. Checked by mutation: the test still goes red when the stamp is dropped, and when the stamp and the flag change places.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70..bbfeb6b27 100644
+index 47bd4872f..f0aebba8f 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,5 +1,35 @@
+@@ -1,21 +1,51 @@
  [
-+{"key":"0527121f39c23771","at":"+721","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"2d11ae4d974131f5","at":"+1130","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"39efdebd683dd652","at":"+567","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"3f243bdc21664467","at":"+801","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"43b3300ba94caebe","at":"+879,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"46323e313d1779da","at":"+520,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"491812a6a804441b","at":"+935","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"4a4186996d974ecb","at":"+211,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"551879fb7c429714","at":"+188,5","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
-+{"key":"5bd79c48aef2379f","at":"+718,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"668246ec5f1c8edb","at":"+684","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"764f35143205c317","at":"+961","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"7c74f2d191177015","at":"+17,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"8a4cad30aeb2bdd3","at":"+1067","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"9791640bee9b6b5e","at":"+693,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"991e61ed3ba7c5bf","at":"+552","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"9dbbea71a2245a62","at":"+154","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"9eb5512b83a31ef7","at":"+678","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"04c957bc48ed5a1b","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"0527121f39c23771","at":"+733","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"3928efaa64b154db","at":"+1081","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"39efdebd683dd652","at":"+577","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"3f243bdc21664467","at":"+813","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"407e4eaf6d894850","at":"+1172","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"43b3300ba94caebe","at":"+892,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"46323e313d1779da","at":"+524,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"491812a6a804441b","at":"+948","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"4a4186996d974ecb","at":"+213,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"551879fb7c429714","at":"+194,5","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
++{"key":"5bd79c48aef2379f","at":"+730,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"5da53e8a93c4c3e6","at":"+1152,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"668246ec5f1c8edb","at":"+700","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"6c6053c8f03d7278","at":"+1072,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"71ec20478edfc5ae","at":"+1060","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"74fc4c0ac7b15449","at":"+551,33","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"764f35143205c317","at":"+974","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"778833426087df58","at":"+523","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"7c74f2d191177015","at":"+19,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"8a4cad30aeb2bdd3","at":"+1089","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"961a0b1df715f26b","at":"+1036","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"9791640bee9b6b5e","at":"+705,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"991e61ed3ba7c5bf","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"9dbbea71a2245a62","at":"+156","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"9eb5512b83a31ef7","at":"+690","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"a3168ed7286dd98f","at":"+924","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"ac77defbb837f45a","at":"+606,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"ae37dffbac18186e","at":"+207,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"b7579a88d2f3b3e8","at":"+547,32","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"c6802df01d20a9c1","at":"+574","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"cb06c8e4ccf5f73a","at":"+783","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"a3168ed7286dd98f","at":"+941","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"abc02d00b3257fb4","at":"+1140","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"ac77defbb837f45a","at":"+612,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"add8efdcef2d28c3","at":"+1040,3","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"ae37dffbac18186e","at":"+209,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"bec13e2cc6627fda","at":"+527","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"c2790f5fbc95c230","at":"+1091","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"c6802df01d20a9c1","at":"+585","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"c7417db71773e9cc","at":"+561","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"c7417db71773e9cc#2","at":"+739","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"cb06c8e4ccf5f73a","at":"+795","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"d2d01735661975d5","at":"+202,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"da3a14093b416df1","at":"+1025,6","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"e1bde6c0f96f496a","at":"+691","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"e2b31cb6014db897","at":"+121,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"e8f98ed32985c5b9","at":"+166,10","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"ee5ccbc781a79a75","at":"+1056","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
 -{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
-+{"key":"e1bde6c0f96f496a","at":"+675","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"e8f98ed32985c5b9","at":"+164,10","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 +{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"f6351aa42c9590a3","at":"+522,11","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
++{"key":"f6351aa42c9590a3","at":"+526,11","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/useSaveRetry.js.json b/docs/plans/switch-ledger/src/components/assessment/useSaveRetry.js.json
 new file mode 100644
@@ -79,46 +95,54 @@ index 000000000..3cb537326
 +{"key":"4c08babe38864619","at":"+1,97 (added)","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-new file mode 100644
-index 000000000..691eba5a1
---- /dev/null
+index 9024b3eb9..508313da2 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"10a2eae3691dba46","at":"+590","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"1b4cda962170be95","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"5798da567570f947","at":"+578,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes (retry-a-failed-save)"}
-+]
+@@ -1,5 +1,8 @@
+ [
+ {"key":"02feae410c982be6","at":"+578,5","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"3b5909edea7468f5","at":"+558","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
++{"key":"3e3a4f6e1314c706","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"43d151347c0508c3","at":"+595","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"5798da567570f947","at":"+583,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes (retry-a-failed-save)"},
+ {"key":"d6ca858c4acc945d","at":"+591","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
-new file mode 100644
-index 000000000..a447d7b00
---- /dev/null
+index bf8a89a05..b7b686be2 100644
+--- a/docs/plans/switch-ledger/src/services/secureExamService.js.json
 +++ b/docs/plans/switch-ledger/src/services/secureExamService.js.json
-@@ -0,0 +1,10 @@
-+[
-+{"key":"1069e654f91a3a1d","at":"+552","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"43e825f7b97886f4","at":"+462,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"44bb902cf5aad274","at":"+482","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"7496a3a7ae3bd9b2","at":"+456","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"94c7ab73a08993f1","at":"+472","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"964516ecdf6d6b03","at":"+466,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"edfd924e6cd48711","at":"+426","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
-+{"key":"f831c74df2fbc146","at":"+402","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
-+]
+@@ -1,8 +1,16 @@
+ [
++{"key":"1069e654f91a3a1d","at":"+559","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"1c23bc5c8a2e5170","at":"+414,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"43e825f7b97886f4","at":"+469,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"44bb902cf5aad274","at":"+489","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"5dfda52f7e1f3001","at":"+214,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"7496a3a7ae3bd9b2","at":"+463","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"94c7ab73a08993f1","at":"+479","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"964516ecdf6d6b03","at":"+473,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"9979431dae230520","at":"+218","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"aa871afae2bd9d46","at":"+406","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"bb95621b0825e343","at":"+565,17","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+-{"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
++{"key":"edfd924e6cd48711","at":"+433","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"f831c74df2fbc146","at":"+407","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
+ ]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c70938..7e0f5555b 100644
+index 03be6f23e..f9bad0760 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
-@@ -14,6 +14,8 @@ import { SECURE_ITEM_DRAFT_PREFIX, secureItemDraftKey } from '../../platform/ass
- import { resolveSecureExamTools } from '../../platform/assessment/secureExamTools.js';
- import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+@@ -16,6 +16,8 @@ import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
  import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
+ import { LOCAL_DRAFT_PREFIX, dropLateAnswer, dropLateAnswers, keepUnsentAnswers, lateAnswersOf, sweepOldCopies } from '../../platform/assessment/lateTestAnswer.js';
+ import { useLateTestAnswers } from './useLateTestAnswers.js';
 +import { answeredElsewhere, attemptSave, draftStamp, heldDraftKey, isFinalRefusal, saveWaitMs } from '../../platform/assessment/saveAttempt.js';
 +import { useSaveRetry } from './useSaveRetry.js';
  import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
  import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
  import {
-@@ -149,7 +151,7 @@ const readLocalDraft = (examSessionId, questionInstanceId) => {
+@@ -151,7 +153,7 @@ const readLocalDraft = (examSessionId, questionInstanceId) => {
      const parsed = JSON.parse(window.localStorage.getItem(localDraftKey(examSessionId, questionInstanceId)) || 'null');
      if (!parsed || typeof parsed !== 'object' || Date.now() - Number(parsed.at || 0) > LOCAL_DRAFT_TTL_MS) return null;
      if (!parsed.responsePayload || typeof parsed.responsePayload !== 'object') return null;
@@ -127,7 +151,7 @@ index b29c70938..7e0f5555b 100644
    } catch { return null; }
  };
  const writeLocalDraft = (examSessionId, questionInstanceId, responsePayload) => {
-@@ -159,6 +161,16 @@ const writeLocalDraft = (examSessionId, questionInstanceId, responsePayload) =>
+@@ -161,6 +163,16 @@ const writeLocalDraft = (examSessionId, questionInstanceId, responsePayload) =>
    try { window.localStorage.setItem(localDraftKey(examSessionId, questionInstanceId), JSON.stringify({ at, responsePayload: deviceMirrorOf(responsePayload) })); } catch { /* storage full or blocked: the server copy still applies */ }
    return at;
  };
@@ -144,7 +168,7 @@ index b29c70938..7e0f5555b 100644
  const markLocalDraftSynced = (examSessionId, questionInstanceId, at) => {
    try {
      const key = localDraftKey(examSessionId, questionInstanceId);
-@@ -183,16 +195,21 @@ const SAVE_LABEL = {
+@@ -185,16 +197,21 @@ const SAVE_LABEL = {
    saving: 'Saving…',
    saved: 'Answer saved',
    offline: 'Offline — your answer is kept on this device and will save when you reconnect.',
@@ -171,7 +195,7 @@ index b29c70938..7e0f5555b 100644
  // The answer WAS saved; it is the next question that did not arrive.
  const OPEN_FAILED = 'That question couldn\'t open. Your answers are saved — check your connection, then try again.';
  // Time ran out and the test could not be turned in: the server was not reached.
-@@ -502,6 +519,17 @@ export const SecureExamContainer = ({
+@@ -506,6 +523,17 @@ export const SecureExamContainer = ({
      } : current));
    }, []);
  
@@ -189,7 +213,7 @@ index b29c70938..7e0f5555b 100644
    /*
     * SAVE THE PENDING DRAFT NOW. Returns { ok } or { ok: false, problem }.
     *
-@@ -511,17 +539,50 @@ export const SecureExamContainer = ({
+@@ -515,11 +543,44 @@ export const SecureExamContainer = ({
     */
    const sendPendingDraft = useCallback(async () => {
      const pending = pendingDraftRef.current;
@@ -229,13 +253,15 @@ index b29c70938..7e0f5555b 100644
 +          if (pendingDraftRef.current !== pending) return;
 +          pendingDraftRef.current = null;
 +          markLocalDraftSynced(pending.request.examSessionId, pending.request.questionInstanceId, pending.localAt);
++          dropLateAnswer(pending.request.examSessionId, pending.request.questionInstanceId);
 +          mergeSaveResult(late);
 +          setSaveState('saved');
 +        },
 +      });
        if (pendingDraftRef.current === pending) pendingDraftRef.current = null;
        markLocalDraftSynced(pending.request.examSessionId, pending.request.questionInstanceId, pending.localAt);
-       mergeSaveResult(result);
+       dropLateAnswer(pending.request.examSessionId, pending.request.questionInstanceId);
+@@ -527,6 +588,7 @@ export const SecureExamContainer = ({
        setSaveState('saved');
        return { ok: true };
      } catch (saveError) {
@@ -243,7 +269,7 @@ index b29c70938..7e0f5555b 100644
        const problem = classifySecureExamError(saveError, { expiresAt: sessionRef.current?.expiresAt });
        if (problem.kind === 'itemClosed') {
          // The question no longer takes answers (its module closed, or it was
-@@ -530,7 +591,7 @@ export const SecureExamContainer = ({
+@@ -535,7 +597,7 @@ export const SecureExamContainer = ({
          setSaveState('idle');
          return { ok: true };
        }
@@ -252,7 +278,7 @@ index b29c70938..7e0f5555b 100644
        return { ok: false, problem };
      }
    }, [mergeSaveResult]);
-@@ -542,12 +603,20 @@ export const SecureExamContainer = ({
+@@ -547,6 +609,14 @@ export const SecureExamContainer = ({
    const serialSaveRef = useRef(null);
    if (!serialSaveRef.current) serialSaveRef.current = createSerialSaver(() => sendPendingDraftRef.current());
    const saveDraftNow = useCallback(() => serialSaveRef.current(), []);
@@ -267,14 +293,16 @@ index b29c70938..7e0f5555b 100644
  
    // The session as the server has it now (a teacher's pause, resume, added
    // time or submit). Start returns a paused or finished session unchanged.
+@@ -557,7 +627,7 @@ export const SecureExamContainer = ({
+   };
    const refreshSession = useCallback(async () => {
      const active = sessionRef.current;
 -    if (!active?.examSessionId) return null;
 +    if (!active?.examSessionId || goneRef.current) return null;
      try {
        const result = await startSecureExamSession({ examSessionId: active.examSessionId, examType: active.examType });
-       if (result?.session) setSession(result.session);
-@@ -621,6 +690,7 @@ export const SecureExamContainer = ({
+       noteLateAnswers(result);
+@@ -632,6 +702,7 @@ export const SecureExamContainer = ({
      });
      const instance = issued.recorded === true ? null : (issued.questionInstance || null);
      let resend = null;
@@ -282,7 +310,7 @@ index b29c70938..7e0f5555b 100644
      if (instance) {
        const local = readLocalDraft(activeSessionId, instance.questionInstanceId);
        const serverDraft = issued.draftResponse?.responsePayload || null;
-@@ -628,19 +698,27 @@ export const SecureExamContainer = ({
+@@ -639,19 +710,27 @@ export const SecureExamContainer = ({
        const restored = deviceWins
          ? { ...local.responsePayload, ...(Array.isArray(serverDraft?.workspaceDrafts) ? { workspaceDrafts: serverDraft.workspaceDrafts } : {}) }
          : serverDraft;
@@ -311,7 +339,7 @@ index b29c70938..7e0f5555b 100644
        setQuestion(null);
        setSaveState('idle');
      }
-@@ -702,6 +780,7 @@ export const SecureExamContainer = ({
+@@ -713,6 +792,7 @@ export const SecureExamContainer = ({
      setBusyState(true); setError(''); setNotice('');
      try {
        const saved = await saveDraftNow();
@@ -319,7 +347,7 @@ index b29c70938..7e0f5555b 100644
        if (!saved.ok) {
          if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
          return;
-@@ -719,7 +798,7 @@ export const SecureExamContainer = ({
+@@ -730,7 +810,7 @@ export const SecureExamContainer = ({
      } finally {
        setBusyState(false);
      }
@@ -328,7 +356,7 @@ index b29c70938..7e0f5555b 100644
  
    const start = async () => {
      let started = null;
-@@ -857,18 +936,29 @@ export const SecureExamContainer = ({
+@@ -869,18 +949,29 @@ export const SecureExamContainer = ({
      return () => { window.removeEventListener('online', retry); window.removeEventListener('offline', markOffline); };
    }, [runAutosave]);
  
@@ -358,16 +386,16 @@ index b29c70938..7e0f5555b 100644
      setSaveState('saving');
      if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
      draftTimerRef.current = window.setTimeout(() => { draftTimerRef.current = null; runAutosave(); }, 500);
-@@ -1020,6 +1110,8 @@ export const SecureExamContainer = ({
-     if (session?.examSessionId && terminal.has(session.status)) clearLocalDrafts(session.examSessionId);
-   }, [session?.examSessionId, session?.status]);
+@@ -1041,6 +1132,8 @@ export const SecureExamContainer = ({
+   // After the effect above, which keeps what there is to send.
+   const lateAnswer = useLateTestAnswers(session?.status === EXAM_RUNTIME_STATES.TIME_EXPIRED ? session.examSessionId : null);
  
 +  // The answer on screen when the time ran out was not known to be saved.
 +  const [unsavedAtEnd, setUnsavedAtEnd] = useState(false);
    const finish = useCallback(async (reason = 'studentSubmit') => {
      const active = sessionRef.current;
      if (!active?.examSessionId || terminal.has(active.status) || finishingRef.current) return;
-@@ -1030,10 +1122,12 @@ export const SecureExamContainer = ({
+@@ -1051,11 +1144,15 @@ export const SecureExamContainer = ({
        // server finalizes from the last SAVED draft, so save it first. At the
        // deadline the test ends either way.
        const saved = await saveDraftNow();
@@ -376,16 +404,20 @@ index b29c70938..7e0f5555b 100644
          if (!handleProblem(saved.problem)) setError(unsavedMessage(saved.problem));
          return;
        }
-+      setUnsavedAtEnd(!saved.ok || Boolean(elsewhereRef.current));
+-      if (!saved.ok && lateAnswersRef.current) keepUnsentAnswers(active.examSessionId);
++      const unsaved = !saved.ok || Boolean(elsewhereRef.current);
++      if (unsaved && lateAnswersRef.current) keepUnsentAnswers(active.examSessionId);
++      // A copy that was kept is sent, and the screen then says where it stands (late-answer switch on).
++      setUnsavedAtEnd(unsaved && !lateAnswersOf(active.examSessionId).length);
        const result = await finalizeSecureExam({ examSessionId: active.examSessionId, reason });
        pendingDraftRef.current = null;
        latestDraftsRef.current.clear();
-@@ -1113,7 +1207,7 @@ export const SecureExamContainer = ({
+@@ -1137,7 +1234,7 @@ export const SecureExamContainer = ({
    }
  
    if (terminal.has(session.status)) {
--    const summary = finishedSummary(session, { courseTest });
-+    const summary = finishedSummary(session, { courseTest, unsavedAtEnd });
+-    const summary = finishedSummary(session, { courseTest, lateAnswer });
++    const summary = finishedSummary(session, { courseTest, lateAnswer, unsavedAtEnd });
      const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
      return (
        <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
@@ -526,22 +558,22 @@ index 000000000..0abf5bd24
 +  draft?.draftWriter !== writer && heldDraftKey(draft) !== openedWith
 +);
 diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
-index 2eff227b9..20e7393b1 100644
+index f298b2c96..7d820092f 100644
 --- a/src/platform/assessment/secureExamNavigationModel.js
 +++ b/src/platform/assessment/secureExamNavigationModel.js
 @@ -555,7 +555,7 @@ export function resultsTimingText(session) {
  }
  
  /** The finished screen: what happened, and whether the results can be opened now. */
--export function finishedSummary(session, { courseTest = false } = {}) {
-+export function finishedSummary(session, { courseTest = false, unsavedAtEnd = false } = {}) {
+-export function finishedSummary(session, { courseTest = false, lateAnswer = 'none' } = {}) {
++export function finishedSummary(session, { courseTest = false, lateAnswer = 'none', unsavedAtEnd = false } = {}) {
    const status = String(session?.status || '');
    const released = session?.feedbackReleased === true;
    const navigation = readNavigation(session);
-@@ -575,6 +575,10 @@ export function finishedSummary(session, { courseTest = false } = {}) {
-     : status === SESSION_STATUS.FORCE_SUBMITTED
-       ? 'Your saved answers were turned in.'
-       : 'Your answers are turned in.';
+@@ -580,6 +580,10 @@ export function finishedSummary(session, { courseTest = false, lateAnswer = 'non
+     arrived: ' Your last answer arrived late, so it is not part of your score. Your teacher can see it.',
+     waiting: ' Your last answer has not reached MathMaster. Tell your teacher.',
+   }[lateAnswer] || '');
 +  // The page never heard that the last answer was saved. It says "may": the server could have it and the reply be lost.
 +  const unsaved = unsavedAtEnd && status === SESSION_STATUS.TIME_EXPIRED
 +    ? ' Your last answer may not have reached MathMaster in time. Tell your teacher.'
@@ -549,28 +581,28 @@ index 2eff227b9..20e7393b1 100644
    const counts = total ? ` You answered ${answered} of ${plural(total, 'question')}.` : '';
    const results = released
      ? ' Your results are ready.'
-@@ -583,7 +587,7 @@ export function finishedSummary(session, { courseTest = false } = {}) {
+@@ -588,7 +592,7 @@ export function finishedSummary(session, { courseTest = false, lateAnswer = 'non
        : courseTest
          ? ' Your score appears after your teacher releases results.'
          : ' Your teacher will release your results.';
--  return { title, message: `${lead}${counts}${results}`, canSeeResults: released };
-+  return { title, message: `${lead}${unsaved}${counts}${results}`, canSeeResults: released };
+-  return { title, message: `${lead}${late}${counts}${results}`, canSeeResults: released };
++  return { title, message: `${lead}${late || unsaved}${counts}${results}`, canSeeResults: released };
  }
  
  /**
 diff --git a/src/services/secureExamService.js b/src/services/secureExamService.js
-index c617d2719..eaee525dd 100644
+index afd62b179..3a83ab336 100644
 --- a/src/services/secureExamService.js
 +++ b/src/services/secureExamService.js
-@@ -399,6 +399,7 @@ export const getStudentSecureExamReview = async ({ examSessionId }) => {
- 
+@@ -404,6 +404,7 @@ export const getStudentSecureExamReview = async ({ examSessionId }) => {
  export const startSecureExamSession = async ({ examSessionId = null, examType = 'digitalSAT' } = {}) => {
    if (isMock()) {
+     assertMockReachable();
 +    globalThis.__secureSandboxStarted?.();
      let session = examSessionId ? mockSessions.get(examSessionId) : null;
      if (!session) {
        // The sandbox has no teacher to create the session first.
-@@ -422,6 +423,7 @@ export const startSecureExamSession = async ({ examSessionId = null, examType =
+@@ -429,6 +430,7 @@ export const startSecureExamSession = async ({ examSessionId = null, examType =
  export const issueSecureExamQuestion = async ({ examSessionId, position = undefined, closeModule = false } = {}) => {
    const target = Number.isInteger(position) ? { position } : {};
    if (isMock()) {
@@ -578,7 +610,7 @@ index c617d2719..eaee525dd 100644
      const session = mockSessionFor(examSessionId);
      assertMockInProgress(session);
      const resolved = mockTarget(session, target.position, closeModule === true);
-@@ -452,13 +454,18 @@ export const issueSecureExamQuestion = async ({ examSessionId, position = undefi
+@@ -459,13 +461,18 @@ export const issueSecureExamQuestion = async ({ examSessionId, position = undefi
   * flag. `flagged` alone leaves the saved answer untouched. Nothing is graded.
   *   → { success, recorded, navigation, answeredQuestions }
   */
@@ -598,7 +630,7 @@ index c617d2719..eaee525dd 100644
      const session = mockSessionFor(examSessionId);
      assertMockInProgress(session);
      if (!hasPayload && !('flagged' in flag)) throw mockError('invalid-argument', 'Send an answer draft or a review flag.');
-@@ -467,13 +474,13 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
+@@ -474,13 +481,13 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
        throw mockError('failed-precondition', 'That question is no longer active.');
      }
      if (hasPayload) {
@@ -614,7 +646,7 @@ index c617d2719..eaee525dd 100644
  };
  
  /*
-@@ -543,6 +550,7 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
+@@ -550,6 +557,7 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
  /** Submit (or, at the verified deadline, time out) the test. Grades every open draft. */
  export const finalizeSecureExam = async ({ examSessionId, reason = 'studentSubmit' }) => {
    if (isMock()) {
@@ -644,6 +676,57 @@ index 86c1fa588..3467d39f2 100644
    if (scenario === 'course') {
      const { session } = await createSecureExamSession({
        studentId: 'harness-student', examType: 'courseTest', title: 'Unit 4 Test: Linear Equations',
+diff --git a/tests/browser/secureLateAnswer.mjs b/tests/browser/secureLateAnswer.mjs
+index 9ee798072..edb338267 100644
+--- a/tests/browser/secureLateAnswer.mjs
++++ b/tests/browser/secureLateAnswer.mjs
+@@ -35,7 +35,7 @@ const copies = (page) => page.evaluate(() => Object.keys(localStorage).filter((k
+ const type = async (page, text) => { await page.locator('main math-field').first().click(); await page.keyboard.press('End'); await page.keyboard.type(text); };
+ 
+ /** Opens the Test, types while the server is out of reach, and lets the time run out. */
+-const runOut = async ({ switchOn, before = null }) => {
++const runOut = async ({ switchOn, before = null, elsewhere = false }) => {
+   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
+   await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
+@@ -47,6 +47,13 @@ const runOut = async ({ switchOn, before = null }) => {
+   await page.locator('main math-field').first().waitFor({ timeout: 5000 });
+   await offline(page, true);
+   await type(page, '47');
++  if (elsewhere) {
++    // Another device saves the question, and this one's line is back before the end (saveAttempt.js, two devices).
++    await wait(900);
++    await page.evaluate(async () => { globalThis.__secureSandboxOffline = false; await window.__secureHarness.saveDraft(0, { answer: '55' }); window.dispatchEvent(new Event('online')); });
++    check(await page.waitForSelector('[data-secure-save-state="elsewhere"]', { timeout: 3000 }).then(() => true).catch(() => false), 'another device saved the question: the page says so');
++    return { page, context };
++  }
+   await page.getByText(/^Time is up\./).waitFor({ timeout: 15000 });
+   if (!switchOn) check(await page.getByText('Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept.').isVisible(), 'switch off: offline at the end, the words are as before');
+   return { page, context };
+@@ -97,7 +104,7 @@ const runOut = async ({ switchOn, before = null }) => {
+   await offline(page, false);
+   await page.waitForSelector(FINISHED, { timeout: 20000 });
+   await wait(500);
+-  check(!/last answer/i.test(await page.locator(FINISHED).innerText()), 'switch off: the finished screen reads as before');
++  check(/turned in when time ran out\. Your last answer may not have reached MathMaster in time\. Tell your teacher\. You answered/.test(await page.locator(FINISHED).innerText()), 'switch off: the student is told the last answer may be missing');
+   check((await copies(page)).length === 0, 'switch off: the device keeps nothing once the Test is turned in');
+   check((await page.evaluate(() => globalThis.__received)) === null, 'switch off: nothing is sent');
+   await context.close();
+@@ -114,6 +121,14 @@ const runOut = async ({ switchOn, before = null }) => {
+   check(await page.getByText(/Your last answer arrived late/).waitFor({ timeout: 5000 }).then(() => true).catch(() => false), 'back online, it is sent and the words change');
+   await context.close();
+ }
++{
++  const { page, context } = await runOut({ switchOn: true, elsewhere: true });
++  await page.waitForSelector(FINISHED, { timeout: 20000 });
++  await page.waitForFunction(() => globalThis.__received !== null, null, { timeout: 10000 }).catch(() => {});
++  const received = JSON.stringify(await page.evaluate(() => globalThis.__received));
++  check(received.includes('47') && /arrived late, so it is not part of your score\. Your teacher can see it/.test(await page.locator(FINISHED).innerText()), 'and the answer typed here is not lost when the time runs out: the teacher is shown it', received);
++  await context.close();
++}
+ await browser.close();
+ console.log(`${failures ? `${failures} finding(s)` : 'No findings'}`);
+ process.exit(failures ? 1 : 0);
 diff --git a/tests/browser/secureSaveRetry.mjs b/tests/browser/secureSaveRetry.mjs
 new file mode 100644
 index 000000000..c0e096c25
@@ -1014,13 +1097,14 @@ index 000000000..c0e096c25
 +process.exit(failures ? 1 : 0);
 diff --git a/tests/platform/saveAttempt.test.mjs b/tests/platform/saveAttempt.test.mjs
 new file mode 100644
-index 000000000..97e2381a7
+index 000000000..fa94167be
 --- /dev/null
 +++ b/tests/platform/saveAttempt.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,102 @@
 +// A Test answer's save: given up when no answer comes, and tried again (src/platform/assessment/saveAttempt.js).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +import { LAST_TRY_MS, SAVE_WAIT_MS, answeredElsewhere, attemptSave, heldDraftKey, isFinalRefusal, retryDelayMs, saveWaitMs } from '../../src/platform/assessment/saveAttempt.js';
 +import { classifySecureExamError, finishedSummary } from '../../src/platform/assessment/secureExamNavigationModel.js';
 +
@@ -1107,3 +1191,27 @@ index 000000000..97e2381a7
 +  assert.equal(elsewhere(plain, plain), false);
 +  assert.equal(elsewhere(plain, { responsePayload: { responses: { a: '6' } } }), true);
 +});
++
++test('what a harness can do to the sandbox, no real call can meet: every hook is inside `if (isMock())`', () => {
++  const service = readFileSync(new URL('../../src/services/secureExamService.js', import.meta.url), 'utf8');
++  assert.match(service, /^const isMock = \(\) => getExecutionMode\(\) === EXECUTION_MODES\.MOCK_LOCAL;$/m);
++  for (const hook of ['__secureSandboxBeforeSave', '__secureSandboxStarted', '__secureSandboxBeforeFinalize', '__secureSandboxBeforeIssue']) {
++    const at = service.indexOf(`globalThis.${hook}`);
++    assert.ok(at > 0 && service.indexOf(`globalThis.${hook}`, at + 1) === -1, `${hook} is called in one place`);
++    // The nearest `if (isMock()) {` before it is still open: no line back at that `if`'s own indent has closed it.
++    const opened = service.lastIndexOf('\n  if (isMock()) {\n', at);
++    assert.ok(opened > 0 && !/\n {0,2}\S/.test(service.slice(opened + '\n  if (isMock()) {'.length, at)), `${hook} runs in the sandbox only`);
++  }
++});
+diff --git a/tests/platform/serialDraftSaves.test.mjs b/tests/platform/serialDraftSaves.test.mjs
+index 3fb11352e..5280fa43a 100644
+--- a/tests/platform/serialDraftSaves.test.mjs
++++ b/tests/platform/serialDraftSaves.test.mjs
+@@ -84,5 +84,6 @@ test('the secure test saves through the serial saver, and stamps every answer dr
+   const service = componentSource('src/services/secureExamService.js');
+   const save = region(service, 'export const saveSecureExamDraft = async (', '\n};', 'service save');
+   assert.match(save, /const stamp = hasPayload && typeof draftWriter === 'string' && Number\.isSafeInteger\(draftRevision\) \? \{ draftWriter, draftRevision \} : \{\};/);
+-  assert.match(save, /call\('saveSecureExamDraft', \{ examSessionId, questionInstanceId, \.\.\.\(hasPayload \? \{ responsePayload, supportUsage \} : \{\}\), \.\.\.stamp, \.\.\.flag \}\)/);
++  // `seen` is there only on a save tried again (saveAttempt.js); the stamp goes with every answer draft, as before.
++  assert.match(save, /call\('saveSecureExamDraft', \{ examSessionId, questionInstanceId, \.\.\.\(hasPayload \? \{ responsePayload, supportUsage \} : \{\}\), \.\.\.stamp, \.\.\.seen, \.\.\.flag \}\)/);
+ });
