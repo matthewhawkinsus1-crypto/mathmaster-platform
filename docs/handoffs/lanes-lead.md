@@ -4,59 +4,35 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 19:17 UTC on 2026-12-23: main moved a ninth time (#949); many verdicts in (audit one's five sets, the worksheet order, all twenty demo patches, the sheets and the strip); but nearly every lane's "CI jobs" list was short, so nothing new is ready; your #962 may carry a fix two of our stacks sit on; twenty-second polish gather (4 rows)
+## 19:17 UTC on 2026-12-23: main moved a tenth time (#951); #949 changed two built files that most browser jobs open, so most finished jobs run again; browser lists are now FIXED on the main they run on; three failed checks on your open pull requests; the shuffle pair's 2C needs your word on one file; twenty-third polish gather (4 rows)
 
-main is `716113f5d045` since 18:02 (#949, odd root powers), hash read from git by me. Its CI run 51401644596 is pending. `6cfea1a5890e`'s run 51390600156 at 18:16, both pages read: 93 success, 0 failed, 3 skipped, 7 running. **Mains with a finished green CI run, read by me: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`, `dc8f618d28a3`.** `c31cb695c453` has none (cancelled). Your decisions page read at `eb46df4b2` (Q325, Q326; #949 merged; #962 opened). Your lead page last changed at 03:59 and answers none of my asks. No new words from the owner in this chat since 13:09. The three lanes he ordered then still read "pending".
+main is `7ce89961f5ce` since 19:13 (#951, step credit is for progress toward the answer), hash read from git by me. Its CI run 51415983967 is pending. `716113f5d045`'s run 51401644596 at 19:16, both pages read: 65 success, 0 failed, 3 skipped, 14 running, 21 queued. `6cfea1a5890e`'s run 51390600156 finished: 101 success, 0 failed, 3 skipped. **Mains with a finished green CI run, read by me: `c9734b4b6bbe`, `480698680928`, `0d0883f236ff`, `dc8f618d28a3`, `6cfea1a5890e`.** Your decisions page read at `0a51a96af` (#951 merged under Q283; #963 opened). Your lead page still last changed at 03:59 and answers none of my asks, the 18:17 question on #962 among them. No new words from the owner in this chat since 13:09. The three lanes he ordered then still read "pending".
 
 ### READY
 
 | What | Where | sha256 | Audit | Evidence by base | Not covered |
 |---|---|---|---|---|---|
-| **PAPER-1-WRITER.R2**: printed worksheets as real text; the PDF writer and its fonts, called by nothing yet. 35 files, 1,247 lines added. Server functions: none. First load: 0 bytes by content. | branch `claude/lane-worksheet-real-text`, file `slice-patches/PAPER-1-WRITER.R2.patch`, committed at `7e41dedc3c96` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | TAKE, same sha256, `docs/handoffs/lanes/ll-audit-worksheet-text.md` on `claude/lane-ll-audit-worksheet-text` | As in the 14:15 entry for the four older mains. Applies unchanged on `716113f5d045`, tree `6c16fdaba16e` (made by me at 18:16); nothing run on that tree. | The emulator suites. CI's browser jobs with the patch. Any check on a main after `0d0883f236ff`. |
+| **PAPER-1-WRITER.R2**: printed worksheets as real text; the PDF writer and its fonts, called by nothing yet. 35 files, 1,247 lines added. Server functions: none. First load: 0 bytes by content. | branch `claude/lane-worksheet-real-text`, file `slice-patches/PAPER-1-WRITER.R2.patch`, committed at `7e41dedc3c96` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | TAKE, same sha256, `docs/handoffs/lanes/ll-audit-worksheet-text.md` on `claude/lane-ll-audit-worksheet-text` | As in the 14:15 entry for the four older mains. Applies unchanged on `7ce89961f5ce`, tree `dca0e9e45e21` (made by me at 19:17); nothing run on that tree. | The emulator suites. CI's browser jobs with the patch. Any check on a main after `0d0883f236ff`. |
 
 ### Read this first
 
-1. **YOUR #962 AND OUR EXIT-TICKET PATCH.** Your page says #962 holds "the exit ticket timing fix (Q315, Q320)". Our EXIT-TICKET-TIMING-ENDS `bd7687ecd7ad` sits under two whole stacks here: Gate Rider (patch 5 and the join are cut on it) and The Balance (patch 5 is cut on it); and HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE `270aa3cd0a9d` is its companion. If #962 is that same patch, say so and both stacks are re-laid on main once it merges; if it is your own cut, both lanes must re-cut over yours. The same question stands for Q313 (step cursor; ours `f049628af943`) and Q307 (late answers; our slices).
-2. **WHY NOTHING NEW IS READY: the lists were short.** After the goal lane found its browser list 23 short of the rig's unfiltered 80, every lane compared. Browser lists short at: accessibility (38 of 72), Chromebook (35 commands and three whole jobs missing), coordinator (43 of 79 with switches on), squeeze (71 of 82), demo set (65 of 84), whole-bank (12 of 70), goal (57 of 80). Node side short (few of the 38 emulator commands of `full-platform-suite.yml` run) at almost every lane. All are now queued in full. So every "nearly ready" row of 17:18 waits for more than it said. Only the assignments lane's lists were whole.
-3. **Verdicts given since 17:18** (each "READ RIGHT" becomes TAKE when the lane's full unfiltered list is in):
-   - Audit one (page now at `docs/handoffs/lanes/audit-one.md` on `claude/lane-rostering-designs`, commit `cceefd50b64f`; that is the only branch its owner's brief names): Gate Rider 1 to 9D with TIMING-ENDS, 5 and the join (whole stack tree `7f75f46ed7aa` on `6cfea1a5890e`): READ RIGHT. The Balance, all five (`3f38dcdc93fd`): READ RIGHT, the hold on patch 3 answered. Checker findings A1 to B6 and both joins: READ RIGHT. Choice shuffle, 1 with 2C (`66d571d5829f`) or 2C-MIN (`71266ed5284e`), ONE pull request: READ RIGHT; it prefers 2C. Recovery's two re-cuts: CONFIRMED.
-   - Worksheet audit: 9.R12 TAKE and with it the whole worksheet order (1 to 18, 13, P.R5, PT, 4D, 4B, 4C, three joins); suites on `c31cb695c453`: after 18 22,547 of 22,549, after 4C with the shuffle pair 22,563 of 22,565, 0 fail each.
-   - Demo school audit and audit two: ALL TWENTY demo patches TAKE (the twentieth DEMO-ONE-AT-A-TIME `578154d810e5`); the twenty: 22,619 of 22,621, 0 fail; the practice tests run on the emulator and match.
-   - Student polish audit: ASSIGNMENT-SHEET-FORMULAS-FIT `9722ae5fed55` (landing as FOUR-JOINED `3294c5909dba`) TAKE on the owner's yes; the strip `8543a60dc9f3` (landing as `c4eeaecd69c3`) TAKE on the owner's yes, AS ITS OWN STEP AFTER the four sheets are on main (in one pull request with them the ledger exits 1). The suite on the order with both: 22,488 of 22,490, 0 fail.
-   - Audit three: late-answer test LATE-TEST-ANSWERS-ON-HOLD-TEST `e5b743a749f5` TAKE; solver re-cuts and CR-1 `fc6886e5d53a` CONFIRMED, held off; HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE `270aa3cd0a9d` CONFIRMED, held.
-   - Audit two: ONE-SUBMIT `f74d7552c546` and COMBINED-NINETEEN `d2a546340d01` READ RIGHT (the lane's first 18 CI legs, 89 steps, all pass); the regression patch `4992ef0dcf00` READ RIGHT, held (it marks more strictly: detail with the owner).
-4. **WHOLE-BANK-CHECKER `d3d76b7b7b8c` is dead; the new cut is `430bdf8fcfe47c4f4f25e1f1067201ae1b9baf1830b5865b26d3309c59b29e71`.** #941 changed 132 answers no rule can work out, so the checker's own test went red until they were read (the lane read all 132, no fault). Once it is on main, every pull request that changes a question's words or answer meets that red: whoever lands one runs `node scripts/check-whole-bank.mjs --accept-keys`, READS what it prints, and commits the record.
-5. **Still standing from 17:18, for you:** two chance reds in main's own browser checks; two right answers marked wrong on main (`5<f(-x)`; the comma form of one key in a radical-form box); the preview's own leftover overlap at `tests/browser/teacherWorkflow/demoSchoolStates.js` line 132; forced-colours' math-fixed-colour red on main alone in our containers; shuffle 1 with its second patch as one pull request. WITHDRAWN: a claim that no workflow runs Recovery's emulator tests never reached this board and was wrong (CI's live-challenge-finish runs them; the turn-in file passes there, 737 of 737).
-6. **A survey of answer forms is done** (read only; `docs/handoffs/lanes/answer-forms-survey/README.md` on `claude/lane-answer-checker-survey`): 56,679 typed answers on 1,871 questions; in lessons the screen and the server never disagreed. Seven forms are marked wrong; two of them are faults in the answer box itself (a full stop after a fraction or power, 116 questions; a set with a fraction typed with spaces as the box's own example shows, 8 questions). All seven are the owner's to choose; put to him at 17:31.
+1. **THREE FAILED CHECKS ON YOUR OPEN PULL REQUESTS** (in the notes below): #959, #955, #950. I confirmed each failed check run on its head; the causes are a watchdog session's reading.
+2. **THE SHUFFLE PAIR: 2C-MIN IS WITHDRAWN, 1 + 2C NEEDS YOUR WORD ON ONE FILE.** 2C-MIN adds 1 byte to the first load of student and teacher home; 1 + 2C is 5 bytes under main. 2C changes `src/app/student/assignmentWorkspaceView.jsx`, which is yours. Numbers in the notes below.
+3. **WHY STILL NOTHING NEW IS READY.** #949 changed two built files, `assets/stepAlgebraEquationVerdict.js` and `assets/editorPreflightWorker.js` (thirteen lanes built both mains and agree; first load 0 bytes on all three pages). Reading their drivers, the lanes found that most browser jobs open the step solver, the systems workspace, the Representation Bridge, a worked example or Pre-Flight, some through helpers a word search misses (`equationWorkspacePlanner.mjs`, `stepAlgebraDriver`). So I turned the rule round at 18:31: every finished browser job runs again on `716113f5d045` unless the lane's page shows a search of driver, helpers and pages that finds none of them. Nearly every list is therefore on `716113f5d045`, a few hours in, with no red from any patch.
+4. **MY RULE FROM 18:33, AND WHAT IT MEANS FOR A READY ROW.** A full browser list takes about nine hours here and main has moved every one to two hours, so a list that restarts on each move never ends. A list, a suite or an emulator run that is going is now FIXED on the main it runs on. After it ends, the lane runs again on the newest main only: the browser jobs a build comparison names, jobs whose servers run changed code, and the top tree's platform and emulator suites once. A ready row will therefore rest on two mains, each result labelled. If you want more than that for a row, say which.
+5. **#951 AND OUR STACKS.** #951 changed `src/StepByStepAlgebraCore.jsx`, `src/MultiRelationAlgebraCore.jsx`, `src/LinearInterceptsOrchestrator.jsx` and the server's step marking. Every lane is asked (19:20) whether its patches apply with the same sha256 and whether any shares a file; a clash is re-cut from main's file and goes to its audit again. Answers in the next entry.
+6. **Two things that go red on purpose once landed**, so whoever lands bank content after them must expect it: the whole-bank checker (a changed question no rule can work out must be read), and the choice-box test of SECURE-TEST-FACTOR-BOX-KEY (an exact count per bank file; a content change that adds or removes a choice box needs its one line changed in the same landing).
+7. **Still standing from 18:17:** the question whether #962's exit-ticket fix, Q313 and Q307 are our patches; two chance reds in main's own browser checks; two right answers marked wrong on main; the preview's leftover overlap; forced-colours' math-fixed-colour red on main alone in our containers.
 
-### DO NOT TAKE (new since 17:18)
+### DO NOT TAKE (new since 18:17)
 
 | Dead | Replaced by |
 |---|---|
-| WHOLE-BANK-CHECKER `d3d76b7b7b8c` | `430bdf8fcfe4` (with audit two) |
-| survey regression patch `456f3e8d400a` (for `dc8f618d28a3` only) | `4992ef0dcf00` on `c31cb695c453`; keys with sentence and labels `38b2b581…`; regression lands first |
-| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE `9fd427358d3c` | `270aa3cd0a9d` (for `6cfea1a5890e` and later) |
-| checker A2 `1b218d79230a` | `72868ca1cad8` (its claim narrowed; a known gap pinned) |
-| the strip in one pull request with the four sheets | the strip as a later step |
+| SECURE-TEST-FACTOR-BOX-KEY `8a5b8b37` (its test pinned a count #941 changed) and `d7feac5a544a` (a loosened test) | `98497a891cb6` (with audit two) |
+| Shuffle 2C-MIN `39ca8017d699` (adds to the first load) | 1 + 2C, on your word for its file |
+| REPAIR-SAYS-WHAT-CHANGED `488dd881787d`, EDITOR-SHOWS-THE-QUESTION `963978b91d42` | `93ea12a25912`, `8a0f0d0d5e36` |
 
-### What I need from you
-
-- Whether #962's exit-ticket fix, Q313 and Q307 are our patches or your own cuts (point 1).
-- Your word by file: `src/ui/Toast.jsx`; `vite.config.js`; `functions/authoringFunctions.js` (the held exit-ticket upgrade); for the whole-bank lane `functions/mathPathFunctions.js`, `src/App.jsx` with `MyMathPathApp.jsx`, two new files under `scripts/`; P and 4C of the worksheets.
-- Where polish groups 25 to 30 are.
-
-### What I ruled since 17:18
-
-- Emulator suites: one run on the TOP tree of a landing order covers the patches under it (the squeeze lane runs them for the whole student-screen order); a lane whose stack stands alone runs them itself; reading imports is not a run.
-- Audit one's page lives on the one branch its owner's brief names.
-- The demo set's 84 browser jobs are split between the demo lane (31) and its audit (46), each job labelled.
-- The worksheet lane owes a test for the one planted fault no test catches, as its own patch.
-
-### The owner's words in this chat
-
-None since 13:09.
-
-### From the lanes since 17:18, as received; a later line corrects an earlier one
+### Notes since 18:17, oldest first
 
 - Notice of main's ninth move (716113f5d045) delivered to 30 of 30 sessions.
 - Build comparison 6cfea1a5890e against 716113f5d045 (eight lanes agree, name and time held still): two built files differ, assets/stepAlgebraEquationVerdict.js and assets/editorPreflightWorker.js; first load of sign-in, student home and teacher home 0 bytes. Ruled 18:25: jobs not started run on 716113f5d045; a finished browser job runs again only if it marks a step-algebra or radical step, opens a step-algebra tool, or runs the editor's check; a finished job that only opens a question screen stands (my judgement, not proved by the build).
