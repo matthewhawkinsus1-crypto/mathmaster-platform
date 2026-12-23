@@ -924,7 +924,7 @@ A few minutes after the class period ends the backend sends it to the district's
 
 | Patch in `slice-patches/` | Fixes | Box | sha256 of the file | Tree on main |
 | --- | --- | --- | --- | --- |
-| `DISCIPLINE-PRESS-SAID.patch` | F59 | a | `14b3dc5bad071edb71eec679b3b609ddf1323c4c6be055aed28e5b820566c5ad` | `791d5cf0fa2740072a3b5f2df3b497744e8617c8` |
+| `DISCIPLINE-PRESS-SAID.patch` (**replaced, see the fifteenth part**) | F59 | a | `14b3dc5bad071edb71eec679b3b609ddf1323c4c6be055aed28e5b820566c5ad` | `791d5cf0fa2740072a3b5f2df3b497744e8617c8` |
 | `ATTENDANCE-FIRST-MARK-WORDS.patch` | P58 | a | `bf6d36f7ae73d79f42522013ed94b3b42c9d21054b028e5c96ef3519d597b6ec` | `ca82f9ac7d39e51fca8d42a7ed4ca5152524f618` |
 | `ADD-A-REWARD-NOT-IN-ERROR.patch` | P57, and F61 for "Add a reward" | d | `2aa3e0ded34df20b2bcb7ec5e0de0d2be9a5278cad630ef08a9cd0461c878208` | `4c88669c2ea6d6fdafe61513df2ac6c55b2e0a8e` |
 
@@ -959,6 +959,46 @@ First load by content (built with and without): the same 740 files, sign-in 133.
 **Is a confirm step needed?** Not in my view: Undo is one Tab away and works until the form is sent. The held key is the case a confirm would have caught, and counting it once is smaller.
 
 **Still open:** the suggestions' own "Add" loses the keyboard's place (rest of F61); so does the Undo in the list below the buttons; F60 is the integrator's.
+
+# Fifteenth part: the conduct patch re-cut, a held key, and two places kept (23 December 2026, 08:49 UTC)
+
+**Base: main `2e9ff54b9927`.** Nothing is applied to main.
+
+**`DISCIPLINE-PRESS-SAID` is cut again** after audit three (it replaces the hash in the fourteenth part):
+
+1. *A mouse press lost.* With the keyboard on the new Undo, a mouse press on "Tardy" recorded nothing: Undo hid as the mouse went down, and "Tardy" moved from under it. The audit's `order: -1` cures it on a wide screen; at 390 wide the buttons still move and the press is still lost (seen in the same check). So Undo now takes no room: it lies beside the buttons, above them on a phone, and nothing moves at any width.
+2. *The count one short* when two saves are answered together: cured with the audit's line.
+3. *The test* now has a second student and a second class.
+4. *A browser check* for all of it, in a file CI already runs (`tests/browser/teacherScreensA11ySweep.mjs`, screen `discipline`): the press is said, Tab reaches Undo, the mouse press counts, two answered together are both counted. At both sizes and in all three colour modes: exit 0. It goes red without the count line, with the first cut's style, and with `order: -1` (on the phone).
+
+| Patch in `slice-patches/` | Fixes | Goes on | Box | sha256 of the file | Tree |
+| --- | --- | --- | --- | --- | --- |
+| `DISCIPLINE-PRESS-SAID.patch`, cut again | F59 | main | a | `69048cd170555de254d41289da1bc4a9c26fe9658a69cffea213b8262f339e51` | `c5a0e7e55b31cd060543e90dbb391a27a59adb62` |
+| `DISCIPLINE-HELD-KEY-ONCE-AFTER-PRESS-SAID.patch` | F62 | `DISCIPLINE-PRESS-SAID` | a, **the owner's question** | `119397925e5807c1089a911ad7bf2c80a2fe783affb5638cef2e5034bae16ce5` | `17ae434cf148115a738fe16126959a67838b18ab` |
+| `DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID.patch` | the Undo in the list of violations | `DISCIPLINE-PRESS-SAID` | d | `8695885e8083de2fa49ce1a134a0f591156728782421095590d5670c6b877032` | `e1677f217fe0d8c54b6ac4d13759af95f9649c3c` |
+| `REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD.patch` | the rest of F61 | `ADD-A-REWARD-NOT-IN-ERROR` | d | `9101dacf00980f3678c66f48fa29d87ab5cbf4709eac1cf19cd123b9d34b34ea` | `1587f59f0f74087247bbf250122f1f9da53cbdf9` |
+
+No new words but the ones already listed. These, the two other patches of the fourteenth part and the three TEKS patches go together, the ledger records of shared files apart.
+
+**A key held down, before and after** (records written; Conduct on the real build and emulators, attendance on the repository's plain test school)
+
+| Where | Enter held, today | Space held, today | With the patch |
+| --- | --- | --- | --- |
+| A violation button (one press, four repeats) | **5** | 1 | 1 |
+| Undo in the list (one press, eight repeats) | 1 record undone, 9 calls to the server | 1 record undone, 1 call | 1 record undone, 1 call |
+| Attendance History, a mark (six repeats) | 1 | 1 | not needed: the buttons switch off while the mark saves |
+| Live Classroom, a mark (six repeats) | 1 | 1 | not needed, the same |
+
+Two separate presses still record two, by Enter, by Space and by mouse. The new view's Attendance (`ClassAttendance.jsx`, the integrator's) switches its buttons off the same way; read, not pressed.
+
+**F60 is wider than its row says:** Attendance History and Live Classroom's attendance lose the keyboard's place after each mark too (focus on `body`), for the same reason: `AttendanceHistoryPanel.jsx:310`, `LiveAttendancePanel.jsx:56`.
+
+**The keyboard's place.** Undo in the list goes to that student's group of buttons, never a violation button. "Add" on a suggestion goes to the next suggestion, in view each time, and to the heading after the last; held down, it adds one. Nothing says "added": that would need new words.
+
+**Checked.** Each patch's test is red without it (3 of 4, 2 of 2, 4 of 4). Every deliberate break of the code was caught. Ledger, colours and lint 0. Full platform suite on the six before the conduct patch was cut again: exit 0, 22,189 tests, 22,187 pass, 0 fail, 2 skipped. **On the re-cut set: owed. CI's browser checks: running, owed.**
+First load by content, measured before the re-cut: the same 740 files, budgets met; only `DisciplineTracker` (js, css), `ClassRewardCatalogEditor` and `teacherKit` differ. `ATTENDANCE-FIRST-MARK-WORDS` adds 7 compressed bytes to the teacher's Home by the audit's measure, 0 to sign-in and the student's Home. Not seen on the preview's build. No screen reader was used.
+
+**Landing.** `HELD-KEY-ONCE` and `UNDO-KEEPS-PLACE` each go on `PRESS-SAID`. The code of both goes together in either order, but both write to the same ledger record, so the second needs its record written again (`--write-pending --prune`).
 
 # Comparison, all parts
 

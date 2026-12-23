@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/discipline-press-said.md b/docs/plans/switch-ledger/notes/discipline-press-said.md
 new file mode 100644
-index 000000000..95ec8da42
+index 000000000..145f183ee
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/discipline-press-said.md
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,26 @@
 +# A violation press on the Discipline Tracker is announced (lane: accessibility review, F59)
 +
 +Box **a (waits for the owner's yes)**: a few new words, most of them heard and not seen. A mouse user sees no difference.
@@ -27,36 +27,38 @@ index 000000000..95ec8da42
 +
 +**Not built, a question for the owner:** holding Enter down on a violation button records one violation for every key repeat (seen on the emulators: one press held for four repeats wrote five records). Should a held key count once?
 +
-+Held by `tests/platform/disciplinePressSaid.test.mjs` (red without the change).
++While that Undo shows, no violation button moves, so a mouse press on one still counts.
++
++Held by `tests/platform/disciplinePressSaid.test.mjs` and the `discipline` screen of `tests/browser/teacherScreensA11ySweep.mjs`, which CI runs (both red without the change).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 new file mode 100644
-index 000000000..b155ed0b9
+index 000000000..274044093
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"02eca79653558616","at":"+476,3","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"02eca79653558616","at":"+478,3","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"0d673c9453630674","at":"+126,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"28cd38fb90d21ff3","at":"+215","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"3ac6dfb52f3cd023","at":"+212,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"712d3d79454740df","at":"+480,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"74f6007a5027f4c7","at":"+454,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"79b69b1fd125c1d3","at":"+223","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"9e250b2b9ffddc72","at":"+513","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"28cd38fb90d21ff3","at":"+217","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"556ac267fce7dfe8","at":"+212,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"712d3d79454740df","at":"+482,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"74f6007a5027f4c7","at":"+456,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"79b69b1fd125c1d3","at":"+225","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"9e250b2b9ffddc72","at":"+515","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
 +{"key":"ba28d2b31db6da62","at":"+91,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
-+{"key":"e5a2de8ab20c79b8","at":"+473","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
++{"key":"e5a2de8ab20c79b8","at":"+475","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json b/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json
 new file mode 100644
-index 000000000..7a4f40cdf
+index 000000000..2fc3e35c3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/disciplineTracker.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6ba17c9c129bbc3f","at":"+19,6","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
++{"key":"9d044b269a6dd33a","at":"+19,12","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
 +]
 diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
-index e44f472c4..1511cb01f 100644
+index e44f472c4..feaa38a17 100644
 --- a/src/components/teacher/DisciplineTracker.jsx
 +++ b/src/components/teacher/DisciplineTracker.jsx
 @@ -88,6 +88,8 @@ const QUEUE_WORDS = {
@@ -79,18 +81,20 @@ index e44f472c4..1511cb01f 100644
    const [busy, setBusy] = useState(false);
    const [settings, setSettings] = useState({ principalEmail: '', principalName: '', teacherName: '' });
    const [settingsDraft, setSettingsDraft] = useState(null);
-@@ -203,7 +209,10 @@ export default function DisciplineTracker({
+@@ -203,7 +209,12 @@ export default function DisciplineTracker({
      setIncidents((current) => [...current, placeholder]);
      try {
        const saved = await recordDisciplineIncident({ classId, studentId: student.id, type, tapId });
 +      const count = 1 + incidentsRef.current.filter((entry) => !entry.saving && !entry.voidedAtMs && entry.id !== saved.id
 +        && entry.classId === classId && entry.studentId === student.id && entry.type === type && entry.dateKey === saved.dateKey).length;
++      // Another save answered before the next drawing must count this one.
++      incidentsRef.current = [...incidentsRef.current.filter((entry) => entry.id !== placeholder.id && entry.id !== saved.id), saved];
        replace(placeholder.id, saved);
 +      setJustSaved({ id: saved.id, text: `${violationLabel(saved)} recorded for ${formatStudentName(student, { lastFirst: false })} at ${disciplineTime(saved.occurredAtMs)}. ${count} today.` });
      } catch (error) {
        setIncidents((current) => current.filter((entry) => entry.id !== placeholder.id));
        setMessage({ tone: 'danger', text: `${violationType(type)?.label} for ${formatStudentName(student, { lastFirst: false })} was not saved: ${error.message}` });
-@@ -211,6 +220,7 @@ export default function DisciplineTracker({
+@@ -211,6 +222,7 @@ export default function DisciplineTracker({
    };
  
    const undo = async (incident) => {
@@ -98,7 +102,7 @@ index e44f472c4..1511cb01f 100644
      try {
        const result = await voidDisciplineIncident({ incidentId: incident.id });
        replace(incident.id, result);
-@@ -441,6 +451,8 @@ export default function DisciplineTracker({
+@@ -441,6 +453,8 @@ export default function DisciplineTracker({
      {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
          text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
      <div role="status" className={message || !loaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded ? 'Loading…' : ''}</div>
@@ -107,7 +111,7 @@ index e44f472c4..1511cb01f 100644
  
      <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
        {visibleRoster.map((student) => {
-@@ -458,14 +470,22 @@ export default function DisciplineTracker({
+@@ -458,14 +472,22 @@ export default function DisciplineTracker({
                </span>
              </div>
              {isToday && (
@@ -135,7 +139,7 @@ index e44f472c4..1511cb01f 100644
                  })}
                </div>
              )}
-@@ -490,7 +510,7 @@ export default function DisciplineTracker({
+@@ -490,7 +512,7 @@ export default function DisciplineTracker({
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'resubmit')}>Send again</button>
                          <button type="button" className="tw-link" onClick={() => resolve(incident, 'markSubmitted')}>It was recorded</button>
                        </>}
@@ -145,28 +149,83 @@ index e44f472c4..1511cb01f 100644
                    );
                  })}
 diff --git a/src/components/teacher/disciplineTracker.css b/src/components/teacher/disciplineTracker.css
-index 0fd545a21..40d5272fd 100644
+index 0fd545a21..76344f18d 100644
 --- a/src/components/teacher/disciplineTracker.css
 +++ b/src/components/teacher/disciplineTracker.css
-@@ -16,6 +16,12 @@
+@@ -16,6 +16,18 @@
  .tw-discipline-row__buttons { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
  .tw-discipline-tap { min-height: 40px; min-width: 64px; }
  .tw-discipline-tap[data-count] { border-color: var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
-+/* The Undo of the violation just recorded, next in the Tab order: seen only while it has the keyboard. */
-+.tw-discipline-undo-next { min-height: 40px; }
++/* The Undo of the violation just recorded, next in the Tab order: seen only while it has the keyboard. It lies beside
++   the buttons (above them on a phone) and takes no room, so nothing moves when it goes: it goes as the mouse is pressed
++   on another button, and a button that moved from under the mouse would lose that press. */
++.tw-discipline-row__buttons { position: relative; }
++.tw-discipline-undo-next { position: absolute; top: 0; right: calc(100% + 6px); min-height: 40px; }
++@media (max-width: 640px) {
++  .tw-discipline-undo-next { top: auto; right: 0; bottom: calc(100% + 6px); }
++}
 +.tw-discipline-undo-next:not(:focus) {
-+  position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px;
++  width: 1px; height: 1px; min-height: 0; padding: 0;
 +  overflow: hidden; clip: rect(0 0 0 0); border: 0;
 +}
  .tw-discipline-row__taps {
    grid-column: 1 / -1;
    display: grid;
+diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
+index f5deddb6b..d257e4943 100644
+--- a/tests/browser/teacherScreensA11ySweep.mjs
++++ b/tests/browser/teacherScreensA11ySweep.mjs
+@@ -181,6 +181,36 @@ const disciplineCopyReport = {
+   },
+   text: /^(Report copied\.|Copy was blocked)/,
+ };
++// A press on a violation button is said, and one made with the mouse counts even while that student's Undo, seen only
++// with the keyboard on it, is showing: it goes as the mouse goes down, and must not move the button from under it.
++const TARDY = '[data-discipline-student]:last-child .tw-discipline-tap';
++const disciplinePress = {
++  label: 'Discipline Tracker: a violation press',
++  act: async (page) => { await page.locator(TARDY).first().focus(); await page.keyboard.press('Enter'); },
++  text: /^Tardy recorded for .+ at .+\. \d+ today\.$/,
++};
++const disciplineMousePressCounts = async (page, record) => {
++  const button = page.locator(TARDY).first();
++  const rows = page.locator('[data-discipline-student]:last-child [data-discipline-incident]');
++  await button.focus();
++  await page.keyboard.press('Enter');
++  await page.locator('.tw-discipline-undo-next').waitFor({ state: 'attached', timeout: 10_000 });
++  await page.keyboard.press('Tab');
++  const undo = await page.evaluate(() => ({ is: document.activeElement.classList.contains('tw-discipline-undo-next'), height: document.activeElement.getBoundingClientRect().height }));
++  record('keys', 'undo-next', 'Discipline Tracker', undo.is && undo.height >= 24, 'the next Tab stop after a violation press is not its Undo, in view');
++  const before = await rows.count();
++  const box = await button.boundingBox();
++  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
++  await page.mouse.down();
++  await page.mouse.up();
++  await page.waitForTimeout(700);
++  record('keys', 'mouse-press-counts', 'Discipline Tracker', (await rows.count()) === before + 1, 'a mouse press on a violation button, made while Undo had the keyboard, recorded nothing');
++  // Two saves answered together: the count said is the button's own.
++  await button.evaluate((element) => { element.click(); element.click(); });
++  await page.waitForTimeout(700);
++  const [said, name] = await Promise.all([page.locator('[data-discipline-said]').textContent(), button.getAttribute('aria-label')]);
++  record('keys', 'count-said', 'Discipline Tracker', Boolean(said) && said.match(/(\d+) today/)?.[1] === name.match(/(\d+) today/)?.[1], `it said "${said}" and the button says "${name}"`);
++};
+ const caseReviewExport = {
+   label: 'Case Review: an export',
+   act: async (page) => page.locator(CASE_REVIEW).getByRole('button', { name: 'Assignments CSV' }).click(),
+@@ -273,6 +303,7 @@ export const SWEEP_SCREENS = [
+       }
+       await page.waitForTimeout(700);
+     }, live: disciplineCopyReport },
++    { id: 'press', run: async (page) => { await page.locator(TARDY).first().scrollIntoViewIfNeeded(); }, include: '[data-discipline-tracker]', assert: disciplineMousePressCounts, live: disciplinePress },
+   ] },
+   { id: 'library', scenes: [
+     ...reused('teacher-library', [null]),
 diff --git a/tests/platform/disciplinePressSaid.test.mjs b/tests/platform/disciplinePressSaid.test.mjs
 new file mode 100644
-index 000000000..62eb5d8e8
+index 000000000..90f0b2bbb
 --- /dev/null
 +++ b/tests/platform/disciplinePressSaid.test.mjs
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,182 @@
 +// A VIOLATION PRESS ON THE DISCIPLINE TRACKER IS SAID (accessibility review, F59; WCAG 4.1.3, 2.4.6).
 +//
 +// One press records a violation at once, and nothing told a screen reader so. Once it is saved the student and the time
@@ -240,7 +299,7 @@ index 000000000..62eb5d8e8
 +const open = async () => {
 +  const view = mount(Tracker, {
 +    classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1', teacherOfRecord: 'pat@school.example' }],
-+    students: [{ id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' }],
++    students: [{ id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' }, { id: 'u-ben', classId: 'c1', firstName: 'Ben', lastName: 'Sato' }],
 +    teacherEmail: 'pat@school.example',
 +  });
 +  opened.push(view);
@@ -323,6 +382,15 @@ index 000000000..62eb5d8e8
 +  answer();
 +  await settle();
 +  assert.match(page.said().children, /^Tardy recorded .*\. 1 today\.$/);
++});
++
++test('another student\'s violation, and this student\'s in another class, are not counted', async () => {
++  const at = Date.now();
++  const there = (id, more) => ({ id, classId: 'c1', studentId: 'u-ada', type: 'tardy', detail: '', occurredAtMs: at, dateKey: disciplineDateKey(at), form: { state: 'pending' }, ...more });
++  onServer = [there('ben', { studentId: 'u-ben' }), there('elsewhere', { classId: 'c2' })];
++  const page = await open();
++  await page.press();
++  assert.match(page.said().children, /^Tardy recorded for Ada Rivera .*\. 1 today\.$/);
 +});
 +
 +test('a press that was not saved is never said to be recorded', async () => {

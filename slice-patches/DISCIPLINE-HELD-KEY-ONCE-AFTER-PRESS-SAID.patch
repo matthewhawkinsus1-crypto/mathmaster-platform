@@ -1,0 +1,178 @@
+diff --git a/docs/plans/switch-ledger/notes/discipline-held-key-once.md b/docs/plans/switch-ledger/notes/discipline-held-key-once.md
+new file mode 100644
+index 000000000..ab1fb6154
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/discipline-held-key-once.md
+@@ -0,0 +1,13 @@
++# A key held down on a violation button records once (lane: accessibility review, F62)
++
++Box **a (waits for the owner's yes)**. No new words.
++
++**Why it waits for the owner:** it decides how many violations go on a student's record. Today, holding Enter on "Tardy" records one tardy for every repeat of the key. On the emulators one press held for four repeats wrote five records for one student. Two of a kind in five school days puts a student on the principal's report.
++
++**What changes:** Enter held down on a button in a student's row counts once, until it is let go. The same goes for that row's "Undo", which asked the server again on every repeat (nine calls for one held key; the record was marked undone once, so no harm was done).
++
++**What does not change:** what one deliberate press records, when it is sent, what counts as a repeat offence. Two presses still record two. Mouse and touch are as they were. Space already counted once.
++
++**Not here:** the attendance marks do not have this fault: their buttons switch off while the mark saves, so a held key records one mark.
++
++Held by `tests/platform/disciplineHeldKeyOnce.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+index 274044093..3a3c90dd9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -3,10 +3,12 @@
+ {"key":"0d673c9453630674","at":"+126,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"28cd38fb90d21ff3","at":"+217","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"556ac267fce7dfe8","at":"+212,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"6d9e761778afa053","at":"+82,6","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+ {"key":"712d3d79454740df","at":"+482,9","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"74f6007a5027f4c7","at":"+456,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"79b69b1fd125c1d3","at":"+225","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"9e250b2b9ffddc72","at":"+515","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"a49208c005287218","at":"+472","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+ {"key":"ba28d2b31db6da62","at":"+91,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"e5a2de8ab20c79b8","at":"+475","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
+ ]
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index feaa38a17..864714d47 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -79,6 +79,12 @@ const SEND_METHODS = [
+   { id: 'phone', label: 'Phone call', notes: 'Phone call' },
+ ];
+ 
++// A key held down repeats itself, and Enter presses a button on every repeat: one held key recorded a violation each
++// time. Only the first counts; Space already works so.
++const pressHeldKeyOnce = (event) => {
++  if (event.repeat && event.key === 'Enter' && event.target?.closest?.('button')) event.preventDefault();
++};
++
+ const QUEUE_WORDS = {
+   testModeSkipped: 'not a test student',
+   noDistrictId: 'no district ID',
+@@ -463,7 +469,7 @@ export default function DisciplineTracker({
+         const name = formatStudentName(student);
+         const sis = authoritativeSisStudentId(student);
+         return (
+-          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id}>
++          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id} onKeyDown={pressHeldKeyOnce}>
+             <div className="tw-discipline-row__who">
+               <span className="tw-strong">{name}</span>
+               <span className="tw-small tw-muted">
+diff --git a/tests/platform/disciplineHeldKeyOnce.test.mjs b/tests/platform/disciplineHeldKeyOnce.test.mjs
+new file mode 100644
+index 000000000..27ebf10e0
+--- /dev/null
++++ b/tests/platform/disciplineHeldKeyOnce.test.mjs
+@@ -0,0 +1,110 @@
++// A KEY HELD DOWN ON A VIOLATION BUTTON RECORDS ONCE (accessibility review, F62).
++//
++// A browser presses a button on every repeat of a held Enter, so one held key put several violations on a student's
++// record. The keyboard is stood in for here as a browser does it: each Enter keydown presses the button that has it,
++// unless the page prevents it; Space presses once, when let go.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++import { disciplineDateKey } from '../../functions/shared/disciplineTracker.mjs';
++
++const calls = [];
++const saved = (sent, more = {}) => ({ id: sent.incidentId || `c1_${sent.tapId}`, classId: 'c1', studentId: 'u-ada', type: 'tardy', detail: '', occurredAtMs: Date.now(), dateKey: disciplineDateKey(Date.now()), form: { state: 'pending' }, ...more });
++globalThis.__heldKeyStore = {
++  listDisciplineIncidents: async () => ({ incidents: [], hasDistrictForm: true }),
++  getDisciplineSettings: async () => ({}),
++  recordDisciplineIncident: async (sent) => { calls.push('record'); return saved(sent); },
++  voidDisciplineIncident: async (sent) => { calls.push('undo'); return saved(sent, { voidedAtMs: Date.now() }); },
++};
++
++let loader;
++let Tracker;
++let mount;
++let screen;
++before(async () => {
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The browser's calls to the server, and nothing else, are stood in for.
++    plugins: [{
++      name: 'discipline-store', enforce: 'pre',
++      load: (id) => (id.endsWith('/platform/teacher/disciplineStore.js')
++        ? [...readFileSync(id, 'utf8').matchAll(/export const (\w+)/g)].map(([, name]) => `export const ${name} = (...args) => globalThis.__heldKeyStore.${name}(...args);`).join('\n')
++        : null),
++    }],
++  });
++  Tracker = (await loader.ssrLoadModule('/src/components/teacher/DisciplineTracker.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__heldKeyStore; });
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++beforeEach(async () => {
++  calls.length = 0;
++  screen = mount(Tracker, {
++    classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1', teacherOfRecord: 'pat@school.example' }],
++    students: [{ id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' }],
++    teacherEmail: 'pat@school.example',
++  });
++  await settle();
++});
++// The screen looks again every minute while a violation waits: closed, or a failed test would never end.
++afterEach(() => screen.unmount());
++
++/** The way down from the screen to the first button whose text begins so, the button last. */
++const wayTo = (node, words, above = []) => {
++  if (Array.isArray(node)) {
++    for (const child of node) {
++      const found = wayTo(child, words, above);
++      if (found) return found;
++    }
++    return null;
++  }
++  if (!node || typeof node !== 'object') return null;
++  const way = [...above, node];
++  if (node.type === 'button' && [].concat(node.props.children)[0] === words) return way;
++  return wayTo(node.props?.children, words, way);
++};
++/** One keydown on that button, as a browser gives it. `on`: what kind of control has the keyboard. */
++const press = (way, key, repeat, on = 'button') => {
++  let prevented = false;
++  const event = { key, repeat, preventDefault: () => { prevented = true; }, target: { closest: (what) => (what === on ? {} : null) } };
++  [...way].reverse().forEach((node) => node.props.onKeyDown?.(event)); // it bubbles
++  if (key === 'Enter' && on === 'button' && !prevented) way.at(-1).props.onClick({ currentTarget: { parentElement: null, closest: () => null } });
++  return prevented;
++};
++const hold = async (words, repeats) => {
++  press(wayTo(screen.output, words), 'Enter', false);
++  for (let times = 0; times < repeats; times += 1) press(wayTo(screen.output, words), 'Enter', true);
++  await settle();
++};
++
++test('one press held for several repeats records one violation', async () => {
++  await hold('Tardy', 4);
++  assert.deepEqual(calls, ['record']);
++});
++
++test('two presses record two, and one held after them one more', async () => {
++  await hold('Tardy', 0);
++  await hold('Tardy', 0);
++  assert.deepEqual(calls, ['record', 'record']);
++  await hold('Tardy', 3);
++  assert.equal(calls.length, 3);
++});
++
++test('a key held on Undo asks the server once', async () => {
++  await hold('Tardy', 0);
++  calls.length = 0;
++  await hold('Undo', 4);
++  assert.deepEqual(calls, ['undo']);
++});
++
++test('no other key, and nothing but a button, is held back', () => {
++  const way = wayTo(screen.output, 'Tardy');
++  assert.equal(press(way, ' ', true), false, 'Space presses when it is let go, so once already');
++  assert.equal(press(way, 'Tab', true), false);
++  assert.equal(press(way, 'Enter', true, 'select'), false, 'the detail list');
++});
