@@ -25,7 +25,10 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
-| Grab the Graph 01 handles, 02 CI, 03 follow-ups | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976` (all match) | Screen half of 01 and 03: **TAKE WITH CHANGES** (one test), full suite still to run here |
+| Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE** when the full suite running here on `be671976e976` ends; the change asked is made |
+| final-repair-count, second cut (CI repair lane) | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` | main `3c11bfcef` | `13287d9736d1` (matches) | **TAKE** when the full suite queued here ends; +5 gzip bytes on sign-in |
+| LC-19 step 1, the careful clock, second cut | `ac7c837594e655a1de7a6f46ade40ba1cc79a3b14971ff874ef9b777068e2372` | main `3c11bfcef` | `f1a40d190159` (matches) | **TAKE**, switch off; both changes owed are made. Full suite queued here |
+| LC-19 step 2, guessing does not pay | `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02` | step 1 | `7294df6ea23b` (matches) | **TAKE WITH CHANGES**, switch off: two changes before the switch may go on (fourth round). Full suite queued here |
 | Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: **TAKE**, switch off. One-try routes: see third round (they bear on patch 5, not this one) |
 | LC-19 step 1, the careful clock | `5df6767481e006675767b5c7c8d8f5bb617773a0c9c92b05f866f2459877e753` | main `32a5b9bb4` | `253bf8adaeb2` (matches) | **TAKE WITH CHANGES** (two, below), switch off |
 
@@ -396,6 +399,89 @@ sets the switch true without the alias (the lane names a test for it), and what 
   `studentPlaces.css` only. Not built: their base (main `870b3d781` with the landing order, tree `1585efa89563`) is not yet on
   a branch. The verdicts above on SV-6-1, 6-2, 6-4 and 6-5 are for the earlier cuts until these are rebuilt here.
   To test first: the new rule that forces the top bar to show on a place's question must never match a secure Test.
+
+## Fourth round, 22 to 23 December: Grab the Graph 04, the repair count, LC-19 steps 1 and 2
+
+### Grab the Graph 04, the test asked for
+
+`c47b180284d1` on the lane's branch at `f6e78256a`; 01 to 03 unchanged. One file, `tests/browser/grabTheGraph.mjs`. Applies on
+`be671976e976`, tree `f928e799aaca` matches. Browser check 70 of 70; with `preventDefault` out of the arrow-key handler it is red
+for the vertex and for the arm. Ledger 0, lint 0. The change asked in the third round is closed.
+
+### final-repair-count (CI repair lane, `claude/lane-ci-repair`)
+
+One log line for each step of a student screen's repair of a lost final standing in Live Challenge. No switch: the lane cites the
+owner's yes to Q229. Nothing visible is claimed to change, and I did not drive the screen.
+
+- First cut `01591f3b2e02` (tree `15c22da0faff`): the ledger exited 1, 12 hunks without a box. That was my one change.
+- Second cut `54b8d9e0e03d` (tree `13287d9736d1`, matches): code and tests differ from the first cut by 0 lines; ledger exit 0, 12
+  hunks in box (a); `switchLedger` tests 14 of 14; lint 0; the patch's two test files 22 of 22.
+- Read: the screen's report returns early only after the teacher's ownership check or the student's sign-in and invite check,
+  and before the room is read. The log line is built from a fixed list of words; `applied` is true only for a literal true; the
+  room id is cut at 128 characters. The final is handed to the screen before the report is made; a failed report is dropped.
+- Planted faults, 7 of 7 red (run on the first cut, whose code is the same). One of mine, the early return moved above the
+  checks, did not parse as planted; the lane's source test was red on it all the same.
+- Build with the stamp held fixed, against main `3c11bfcef`: 783 files both. One file changes in content, the Live Challenge
+  student chunk (115,112 to 115,315 bytes; gzip 35,306 to 35,375, +69). **First load, gzip bytes: sign-in 136,884 to 136,889
+  (+5); student 707,594 to 707,573; teacher 821,323 to 821,285.** The +5 comes from renamed files compressing differently.
+
+Not checked: the emulator certifications; a deployed function; how many log lines a client calling the report in a loop could
+write (the same call could be made in a loop before this patch).
+
+### LC-19 step 1, the careful clock, second cut
+
+Lane branch at `d2a1c194e`. Applies on main `3c11bfcef`; tree matches. Switch-off build is that main's (783 files, `diff -r` 0);
+ledger 0; lint 0; the seven test files it adds or edits 72 of 72.
+
+- **Change 1, the ceiling, is made.** `MAX_CAREFUL_CLOCK_SECONDS = 300`. With the switch on a 3,000-word question opens a round
+  of 300 seconds at every setting I tried, where the first cut gave 2,030. The import check refuses such a question ("tooLong").
+- **Change 2, the screens, is made.** Drawing the teacher's help line without the switch and dropping the dry run's fold are both
+  red now (`liveChallengeSwitchedOffScreens.test.mjs`).
+- Planted faults, 6 of 6 red: no ceiling; no refusal at import; the ceiling raised to 600; the two screen faults; the refusal
+  made with the switch off too.
+
+Not run again on this cut: my 91,227-output comparison with main, the emulator suite, the browser round with the switch on. The
+three points for the owner in the first round (the words "45 seconds", the class memory line, the length of a game) still stand;
+the lane says the switch should wait for the words.
+
+### LC-19 step 2, guessing does not pay
+
+Switch `LIVE_CHALLENGE_FAIR_GUESSING`, off as shipped. On step 1; tree matches. Switch-off build is main's (783 files, `diff -r`
+0); ledger 0; lint 0; its four node test files 35 of 35.
+
+**How off stays off.** The browser's lines test the build's constant and fold away. The server's shared lines do not read the
+switch; they read a stamp (`guessRule`) on the room, the item and the receipt, and only `withGuessRule` writes it, only while the
+switch is on. So with the switch off no room is stamped and every stamped branch is dead.
+- Run by me, switch off: a forged stamp sent through the settings normaliser of the five modes I could build a request for came
+  out with no stamp. The three rush normalisers build a new object field by field (read).
+- A search reports, and I did not check line by line, that an attempt from a device cannot carry `guessRule`, `revealed`,
+  `waitMs` or `questionWeight` into a receipt, and that nothing re-scores a finished room.
+
+**Planted faults, 13 of 13 red:** new rooms stamped with the switch off; the second try paid in full (in the attempt, on the
+board, on a line); a press given two tries; no wait after a wrong press; misses still costing; an unstamped room scored by the
+new rule; the answer buttons not limited; the switch shipped on; a wait over ten seconds; a screen line unfolded; an unstamped
+line room stamped on its receipts.
+
+**The lane's guesser table,** run here: the best simulated guesser earns 32% of a careful student (Systems Rush, Level 6, always
+pressing "infinitely many"). I wrote no guesser of my own.
+
+**Changes, both before the switch may go on; neither stops it landing off**
+
+1. **Graph the Line's live race is ordered by lines right, the result by points.** The rush path writes the round's points for
+   the race (`rushRoundPoints`, `functions/liveChallengeFunctions.js` near line 4612); the line path (near 4947) does not, so
+   `rushStandingsModel.js` falls back to the count. Three second-try lines (3 points) sit above two first-try lines (4 points)
+   during the round and swap when it ends. Read by me, not run.
+2. **A stamped room on a page built with the switch off is mislabelled.** The three `scorePresentation` callers need both the
+   build's constant and the stamp. A Graph the Line room made while the switch was on, shown after it is turned off or on a tab
+   still holding the older page, calls its points "graphs completed". The label should follow the stamp alone, or the order of
+   turning on (page first, server second, and never back while a stamped room is open) should be written down. Reported by a
+   search; I read the three lines.
+
+Smaller, from the same search, not checked by me: the teacher's "Live race · graphs this round" heading over rows in points;
+a line student's round card shows lines and place but not the points that ranked them.
+
+Not checked: the emulator test the patch adds (`tests/integration/liveChallengeFairGuessing.test.mjs`); any browser round with
+the switch on; Graph the Line or inequalities on a screen (the lane ran none either); rewards and grades after a stamped game.
 
 ## Polish notes
 
