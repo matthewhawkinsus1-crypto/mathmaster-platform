@@ -54,6 +54,8 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## Polish lane, batch ten (six patches): TAKE all six, with the owner's yes
 
+**The lane's full suite has passed** on batches seven to eleven together, with the second cut of `ATTENDANCE-KEEPS-PLACE` (tree `43d47ba90ebd`, on main `2e9ff54b9`): 22,204 pass, 0 fail, 2 skipped. The student large-text walk passed on batches seven to ten. The other shared walks are still running.
+
 `claude/lane-polish-fixes` at `68f5a163b`, and `0218925d5` for the second cut of `ATTENDANCE-KEEPS-PLACE`; `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
 
 | Patch | sha256 | Tree | Verdict |
@@ -78,7 +80,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - **Ran:** every product line read; ledger exit 0 on each and on the six joined (`aff31699f8ae` in my scratch copy); lint exit 0; 1,413 related tests pass, 0 fail; the six browser checks pass. These joined runs used the first cut. With batches five, six and eight as well: `453f4d90a47f`, ledger exit 0.
 - **Faults of mine:** five. Two were caught, both on the period. Two were the missing test above. The last left Attendance History unsorted, and the check passed, because the sample class already comes in last-name order. It does catch the old first-name order, so nothing is owed.
 - **After #928:** `ATTENDANCE-BY-LAST-NAME` stops in both attendance files and needs a new cut there. `CLASSES-SAID-ONCE` goes in clean. The other four stop only at ledger records.
-- **Not run by me:** the full suite and the shared walks (the lane is running both), first load, the new view, a screen reader, any browser but Chromium.
+- **Not run by me:** the full suite and the shared walks (the lane's, above), first load, the new view, a screen reader, any browser but Chromium.
 
 ## Polish lane, batches five and six (ten patches): TAKE all ten, with the owner's yes. Two need a new cut after #928
 
