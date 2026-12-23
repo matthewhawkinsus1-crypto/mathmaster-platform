@@ -1,6 +1,6 @@
 # Audit: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** verdicts on both forms and on the assignment sheet patch are below. My full suite run on form 2 is still going.
+- **State (2026-12-23):** verdicts on both forms and on the assignment sheet patch are below. My work here is finished.
 - **Read:** `claude/lane-secure-test-squeeze` @ `a75eb3af5667`, on main `e9327740ce0d`.
 
 ## Verdicts
@@ -69,6 +69,7 @@ It needs a lane of its own.
 - **Scratchpad drawing:** lost on main and with both forms, by the fault above, so nothing can be said about it here.
 - **Security:** no security file is touched. Using the tools flags nothing, and leaving the tab is recorded as on main.
 - **Tests that can fail:** I broke form 2 eight ways and each was caught.
+- **Full platform suite, form 2 as cut, on `e9327740ce0d`:** 22,160 run, 22,158 passed, 0 failed, 2 skipped; all four shards exit 0. The two are the "real callable" grade tests, which skip themselves here. I did not run the full suite on form 1.
 - **First load, by content:** 0 bytes on all three pages, both forms. The budget check passes.
 - **Ledger:** exit 0 for each form over patch 1.
 
