@@ -1,0 +1,1025 @@
+# Audit one: verdicts of 23 December 2026
+
+Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
+
+## 2026-12-23 17:43 UTC: THE FOUR IN YOUR ORDER, AND RECOVERY'S TWO RE-CUTS. My queue is empty after this. From audit one, 23 Dec.
+
+VERDICT: THE FOUR IN YOUR ORDER, AND RECOVERY'S TWO RE-CUTS. My queue is empty after this. From audit one, 23 Dec.
+
+All rebuilt by me on the newest main, 6cfea1a5890e. For every patch below: applies, ledger 0 on the patch before it (exceptions named), switchLedger.test.mjs passes. No fault found in any of them. "READ RIGHT" means it becomes TAKE when the lane's full unfiltered CI browser list is in; I have not seen a finished list from any of the five.
+
+1. GATE RIDER, 1 to 9D, TIMING-ENDS, 5, join: READ RIGHT
+- Files: 1 6db5f0b0…, 2 bbee6394bf6cb267… (new), 3 e10029f6080b5611… (new), 4 46e85519…, 6 934e1f15…, 7 4206e51c…, 8 18f31659…, 9A 632d0c58…, 9B e1fb0494…, 9C e5147cd046ef6e7d…, 9D 9716ac8a…, EXIT-TICKET-TIMING-ENDS bd7687ec…, 5 0c9ffe5c…, join d467b0cfb4e8048b….
+- Trees: 9C e18d2cfb3fe6, 9D 5541f3853807, whole stack with the join 7f75f46ed7aa. Whole stack against main: 0. The join measured on the patch before it: 1, as expected.
+- New 2 and new 3 differ from the old cuts in ledger records only.
+- Real app, CI's fonts, math fonts loading, tree c9cdf3c3cf82 (on dc8f618d2): the lane's gateRiderApp.mjs, 329 checks, 0 failed, exit 0. My own repeat (three sizes, motion on and reduced, online and offline, misses 1 to 3): 0 bad of 144.
+- One red on the way: "a last miss, by finger: scrolled while the cart was rolling". It checks the test's own timing, and I was running the platform suite beside it. Alone: OWN passed 3 of 3, then the full 329.
+- My 9C fault is real in CI's fonts. With the noFocus line taken out: 12 of 144 bad, all reduced motion on a phone and online, and the lane's own check goes red (3 failed). That run was on the older tree, with math fonts refused.
+- Switched off, 1 to 9D with the join (on dc8f618d2): every built asset is main's byte for byte. Only the build's manifest file differs, by the path of my packages folder.
+
+2. THE BALANCE, all five: READ RIGHT. The hold on patch 3 is answered
+- 1 67aea7fe478d2850… tree 83f2906e8fa0; 2 d5e144a2021ef2bd… 76ff9c35bc24; 3 ae0d6b03a2a2c763… baf6da826b4b; 4 74d15ff464a92d36… d3a212e7551d; TIMING-ENDS 10b8d3d75d8a; 5 e1f45f589b2acf40… 3f38dcdc93fd. Whole stack 0. New 2 differs in ledger records only.
+- Your breaks, switch on, CI's fonts, math fonts loading, on 3f38dcdc93fd. I narrowed the Lab's list to this one tool; the checks were not touched.
+| | contrast, light | contrast, dark | Work View stage 4, android-landscape |
+|---|---|---|---|
+| as cut | 0 | 0 | 0 |
+| old balloon sizes | 1 (7 fail) | 1 (9 fail) | 0 |
+| sideways-phone rule out | 0 | 0 | 1 |
+  The lane's new unit test is also red with the old sizes.
+- Real app, on abd84307a969: light and dark at 1366x768, 390x844, 844x390 and 768x1024. Nothing cut, no sideways scroll. Work View opens, solves, undoes and carries the work back (no opener at 390x844). A right answer says "Correct!". No request left the machine. The lane's balanceScale.mjs: exit 0.
+- YOUR CONTRAST QUESTION. contrastReview takes the worse of two readings: the CSS background behind the text, which does not see SVG shapes, and the painted pixels in the text's box. So the 1.0 to 1 came from the check's rule, not from what a student saw. Changing the colours and leaving the check alone was right.
+- Switched off, 1 to 4 (on dc8f618d2): built assets are main's byte for byte.
+- Existing tests: patches 1 to 4 only add lines (one row each in toolDraftScenes, forcedColorsStylesheet and toolDraftRender, one CI step, one ciAreas line). No expectation is changed.
+
+3. CHECKER FINDINGS, A1 to B6 and both joins: READ RIGHT, A4 included (my first audit of it)
+- Files: A1 bcf1c87c…, A2 72868ca1cad8acfd…, A3 b426ca80…, A4 6a3ab12f0ef9f167…, B1 33e8f188…, B2 8e4ed6da…, B3 7097dfb9…, B4 7bb3c659…, B5 a182e541…, B6 ae999711…, join A1-to-B6 132f2c2b…, join B1-to-B6 ac6cf3b2….
+- Trees: A2 df3d8983d458, A4 dbfd64be67f9, B6 6cb0bc723a17, first join 633a8a3d44c8, second 633139fc1f0c.
+- Ledger: no join, 1 against main. First join against main, 0. Second join on landed A, 0. So use the first if all ten go together, the second if A has already landed.
+- Code against the cuts I confirmed: one renamed function in B3, a changed context line in A2; the rest is tests and records.
+- My sweep, about 932,000 answers. On dc8f618d2 the re-cut stack gives the same verdict as the old stack on c9734b4b6 for every one. On 6cfea1a58 the patches change the same kinds of answer as before.
+- A4 (\sqrt3 read as \sqrt{3}, one digit only): right. \sqrt32 is 2√3, never √32.
+- A2: its new example is red without it. The known-gap test is red once the radical reader learns the comma.
+- Platform suite, all ten with the first join, on dc8f618d2 (before the new A2): 22,352 pass, 16 fail. All 16 are the two lesson-PDF files; pdfjs-dist is not installed here, and plain main fails the same 16. With the new A2, on 6cfea1a58: the platform files that touch these readers, 1,093 pass, 0 fail.
+- The owner's yes is still needed. Note for the owner: with B4, 9+16=25 is wrong for the key 3^2+4^2=5^2.
+
+4. The choice shuffle is made even: READ RIGHT. 1 070c01df… tree e94eebadf638; with 2C 3a71548a… tree 66d571d5829f; with 2C-MIN 39ca8017… tree 71266ed5284e.
+
+5. RECOVERY'S TWO RE-CUTS: CONFIRMED, ledger records only, as the lane says
+- cut 1 b33881b1dab2b7f7… tree 29e65beac41f; then 1C, 1D and the test, 2f8ab03de9d0.
+- one pull request 9949676948b2604d… tree b111fec26bfd; with the test 9bafb622e4c6, whole stack 0.
+- Cut 1, 1C, 1D and the test one at a time: 0 at each step, 1 as a whole. If they land together, use the one-pull-request form.
+
+Also run on the four top trees (Gate Rider and The Balance whole, checker with the first join, shuffle both ways, all on dc8f618d2): the 17 plain checks, tests/tools and switchLedger, all exit 0.
+
+FONTS: WHICH OF MY RESULTS CHANGE STANDING
+- I did use a linked packages folder, for every browser run before today's reruns. My server log shows the math fonts refused.
+- Rerun with both kinds of font right, now counted: Gate Rider in the real app (6, 9A to 9C), The Balance in the real app.
+- Not counted, and replaced by those: every earlier layout look of mine at the two tools.
+- They stand as behaviour only, drawn in Inter: recoveryHoldJourneys, typedEntryRefusal, fractionTemplateGrading, dolCloseCopy, the presence hook run.
+- The 403 "no page errors" failures I saw in recoveryHoldJourneys, on plain main too, fit your link fault. I have not rerun it to prove that.
+- The TEKS 24px work rested on source and style sheets, not a browser. It is unchanged.
+
+POLISH ROWS (switch on only; nobody sees them today)
+| where | what a visitor sees | embarrassing in a demo | who sees it | file | made-up data |
+|---|---|---|---|---|---|
+| The Balance, Work View | Two Submit buttons and two "start over" buttons at once: in the tool, and in the side bar. I did not check whether other tools do the same | no | student | src/tools/balanceScale/BalanceScale.jsx | 5x - 3 = 2x + 9 |
+| The Balance, phone upright | The picture's box is much taller than the scale, so the move buttons start below the first screen | no | student | src/tools/balanceScale/balanceScale.css | the same |
+
+NOT DONE BY ME: any lane's full CI browser list; the emulator suites on these cuts; the full platform suite on any stack but the checker's; browser runs on 6cfea1a58 other than the Balance breaks.
+
+Nothing pushed. The owner has not given me push permission in this chat, so my page is still only here.
+
+## 2026-12-23 12:13 UTC: GATE RIDER 9A to 9D and the joined records: 9A, 9B and 9D read right. 9C: TAKE WITH ONE CHANGE. On a phone with reduced motion, the words after a miss end up off screen, and the lane's own check fails here because of it. My two missed cases in patch 6 are fixed.
+
+GATE RIDER 9A to 9D and the joined records: 9A, 9B and 9D read right. 9C: TAKE WITH ONE CHANGE. On a phone with reduced motion, the words after a miss end up off screen, and the lane's own check fails here because of it. My two missed cases in patch 6 are fixed.
+
+Lane at 0165ee477. On c9734b4b6bbe every tree matches the lane's, through 9D a3ad18fdafa3 and 5 52df5a639673. Hashes read: 9A 632d0c58…, 9B e1fb0494…, 9C 2bc0e322…, 9D 9716ac8a…; 1 f3e914ca… and 2 faf3d360…, which differ from the old cuts in record files and in main's lines around the switch table; EXIT-TICKET-TIMING-ENDS ec991bd7….
+
+**The fault, in the real app, sealed.** gateRiderApp.mjs: 299 checks, 3 failed, exit 1. The lane reports 0 failed.
+- I repeated those cases, two misses, four times each: 390x844 with reduced motion, 4 of 8 bad (after miss 2, 83% in view). 844x390 with reduced motion, 8 of 8 bad: after a miss nothing the platform says is in view. The same at a slower processor (4 and 6 of 8), and on old main 2e9ff54b9. With motion on, and on a laptop, 0 bad.
+- **Why:** the phone layout scrolls back to Submit one frame after it takes the focus. 9C puts the page back only while a cart is riding, and with reduced motion no cart rides.
+- **The change I tried:** listen with the same `afterFocus` while the page settles on the words. Then 0 of 48 bad. The lane has it.
+- I do not know why the lane's machine passes. CI's step runs this file, so as it stands CI may go red.
+
+**Patch 6's two cases, now right:** three misses with reduced motion end on the closed card at all five sizes, and "Correct!" is in view at 1366x768.
+**My own walk, laptop and phone:** a student who goes on working during the ride is left alone, and Tab after the last miss is never fought. No request left the machine.
+
+**Edited checks.** On main: forcedColorsStylesheet and the tool draft lists gain a line each (patch 3). The lane's own: section INVIEW of gateRider.mjs is retired, and the real-app file covers it. By reading, one expectation is looser and named: at 844x390 "all in view" became "from its first line, as much as fits", because the lesson's bars leave about 150 pixels.
+
+**GATE-RIDER-JOIN-RECORDS (2df2c602…): CONFIRMED** on main 5e709c6d28ac, only for ONE pull request. The ledger against main exits 1 without it (6 hunks with no box, 70 gone) and 0 with it, on 1 to 9D (7afd2fdad355) and on everything (36f0e946519a). switchLedger 14 of 14. Six files, records only. **It must be cut again after 9C changes.**
+
+**Ran:** 263 tests of this tool, exit ticket timing and #939's rule; tests/tools; 17 plain checks. Off build with 1 to 9D: the same as main's, 784 of 784 files. All pass. **Not run:** the full suite, the emulator, CI's other browser jobs. Switch off, 9A, 9B and 9D are a TAKE once those are in.
+
+**A CORRECTION OF MY OWN.** Today my script printed the exit code of the wrong command, so the "ledger exit 0" in my verdicts since 07:31 was not measured in most cases. I have measured it again, properly, for every patch that still stands: Recovery's stack, checker A1 to B6, the shuffle pair, the nine separate patches and Gate Rider, on both new mains. All are exit 0, and every tree is as I reported. The Balance I have not measured again, since it needs a new cut.
+
+**Main 5e709c6d28ac:** all of those apply unchanged. Last trees: Recovery with the test-only patch fa89f4c5ba23, checker B6 72f459644391, shuffle 2A bd7f258c5d8d, Gate Rider with the join 36f0e946519a. tests/tools and switchLedger pass on each of the four.
+
+| where | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Gate Rider on a phone, switch on, after Submit | A large empty space under the picture for the second or two the cart rides, where the result will appear | no | student | src/tools/gateRider/gateRider.css, .gr-result[data-waiting] | the lane's made-up lesson |
+| Gate Rider, switch on, Submit pressed twice with nothing changed | The same answer uses a second try, with no warning. By reading, answer boxes do warn ("This is the same answer as your last try") | no | student | src/tools/shared/useToolSubmission.js:8 | the same |
+
+## 2026-12-23 11:09 UTC: RECOVERY on c9734b4b6bbe, rows in order: my CONFIRMED of 2c137b77 and 57f5af9f is withdrawn, and the new cuts are CONFIRMED. No other re-cut I confirmed today has rows out of order.
+
+RECOVERY on c9734b4b6bbe, rows in order: my CONFIRMED of 2c137b77 and 57f5af9f is withdrawn, and the new cuts are CONFIRMED. No other re-cut I confirmed today has rows out of order.
+
+**My miss.** I ran the ledger script and picked tests by the word Recovery. switchLedger.test.mjs was not among them. On the withdrawn joined patch it is red here too, 1 of 14. I now run it on every cut.
+
+**Confirmed.** Each differs from the audited form only in the ledger file gradingFunctions.js.json:
+- Joined 1 + 1C + 1D: 3ffed0d301d215000704653f4f9a5c618e090616a8475210d3f3bf2578aed7d3, tree ca254ef9c32e
+- Cut 1: c63388a59ecdae7cf0f1cb3f5a7a005cc268207e4903d0eeac01369a1e33e159, tree 9c144d45f828. Never without 1D.
+- 1C after cut 1: efcb5b03ee59bd347ce0e5e5133e93b29e85d675fbc32c58396a9d994e6bb2d6, tree 07cc4ee544a0
+- Cuts 2 to 11 unchanged on the joined patch, tree after 11: 6ecdfbae75f1. Ledger script exit 0 and switchLedger 14 of 14 after every one.
+
+**The test-only patch: TAKE, in its newer form.** The lane replaced 62d74abc with 15a51eaa2a0036ddeea2f5a8d92153a424e9929bade3e2ca20d29898cb5c3563 while I was reading. Last in the stack, final tree 6b48a610d996f863b427f0759ad3c6f169edf7ee.
+- It holds my #939 finding: a saved tool answer cut short or too long is held for the teacher, and a whole one is marked.
+- **Edited checks:** recoveryToolFamilyServerGrading.test.mjs gains one test. sectionRecoveryTurnIn.test.mjs (emulator) gains three; its helpers take an optional question list, and no old expectation changes.
+- **Broken by itself:** with toolResponseContract.mjs from before #939, both files go red in the cut-short and too-long cases only. Clean: 4 of 4, and 27 of 27 on the emulator.
+
+**The others you asked about,** switchLedger 14 of 14 after each patch on the new main: the shuffle pair, the TEKS two, checker A1 to B6, PASTED-QUESTION, RESPONSE-HISTORY-TIMES, SECURE-EXAMS-BUTTONS, STUDENTS-LIST, TEKS-ITEM-ANALYSIS, TEKS-OPENS-ON-CLASS-COURSE, ACTION-CENTER-TABLE.
+
+My other runs on the new main, sent at 10:55, were on the same code and tests; only that ledger file differed. Still waiting: the lane's browser list, the full suite, the owner's yes.
+
+Next: Gate Rider 9A to 9D. No polish rows.
+
+## 2026-12-23 10:55 UTC: NEW MAIN c9734b4b6bbe: the choice shuffle re-cut CONFIRMED; the checker patches and nine others carry over; four stacks need a new cut.
+
+NEW MAIN c9734b4b6bbe: the choice shuffle re-cut CONFIRMED; the checker patches and nine others carry over; four stacks need a new cut.
+
+**The choice shuffle is made even** (lane at 50bbc2e2): patch 1 070c01df9e9f6675fd5d19496991b4148e0b59caa614f66ec903d20b4f09dfe1, 2A c1ea450af31088cbd61922f94f55fe40d5ff8d199fa0b46dcec6067dcc13231f: CONFIRMED.
+
+**Unchanged files that apply clean, so my reading carries over** (tree after, ledger exit 0 each)
+- Checker, in order: A1 d48e66d4acc6, A2 691fd384191d, A3 d87f250e6153, B1 7fde34aa54a1, B2 bc259c5250cb, B3 b8b12bcc0bb8, B4 21838a513511, B5 f7b1c12af254, B6 337ca8faa8f5. #932 changed graders beside them, so I graded the 931,993 answers again with A and B on the new main: 14 differ from the old main, all from #932 itself (bracketed unfinished sums, now refused). 1,460 tests on answers and practice, tests/tools and 17 plain checks pass.
+- Each alone on main: PASTED-QUESTION-KEEPS-ITS-SECTION d43a42271b51, RESPONSE-HISTORY-TIMES 3c7931385623, SECURE-EXAMS-BUTTONS 722cd7526e0b, STUDENTS-LIST-READS-CLEAR 34c35d5e27c5, TEKS-ITEM-ANALYSIS 0cc4451ec8c1, TEKS-OPENS-ON-CLASS-COURSE 080d77b4a3ec, TEKS-SCREEN-BUTTONS 70b3e9f5259e, TEKS-ROW-4-BOTH 6db7808d33d9, ACTION-CENTER-TABLE 67f69ca02052.
+
+**No longer apply, a new cut is needed**
+- EXIT-TICKET-TIMING-ENDS (864c9a38): main now has the ledger file it creates, workspaceAssignmentActions.js.json. Gate Rider 5, The Balance 5 and the held UPGRADE wait on it.
+- Gate Rider 1 (the switch table) and 2 (a ledger file). The later patches need these two first.
+- The Balance 1 (the switch table and vite.config.js) and 2 (a ledger file). I have not read patch 3, as you asked.
+
+**Which standing verdicts have had tests/tools (2,029):**
+- On the new main, run by me: Recovery's twelve, checker A1 to B6, the shuffle 1 and 2A, and all nine patches above except TEKS-ROW-4-BOTH, those eight applied together.
+- On an older main: The Balance, switch off and on. For Gate Rider I ran only its own tool tests; the lane reports all 2,058.
+- Every other verdict of mine has not had it.
+- Plain checks (17 of them, lint included; not the two builds): Recovery's twelve, the checker and the shuffle only.
+
+I did not check my older verdicts whose patches may have landed or been replaced since.
+
+No polish rows.
+
+## 2026-12-23 10:55 UTC: RECOVERY on new main c9734b4b6bbe: both re-cuts CONFIRMED, the twelve give the lane's final tree. But the lane's reading of #939 is not quite right: it does reach Recovery, in one rare case, and for the better.
+
+RECOVERY on new main c9734b4b6bbe: both re-cuts CONFIRMED, the twelve give the lane's final tree. But the lane's reading of #939 is not quite right: it does reach Recovery, in one rare case, and for the better.
+
+**The two re-cuts** (lane at 6759f5c63). Each differs from the form I read only in the ledger file gradingFunctions.js.json.
+- Joined 1 + 1C + 1D: 2c137b77865d2b60f887377b2d5d268291951fc735688482e8202d275c517f9a, tree 9adc550526f3
+- Cut 1: 57f5af9fbc049fde7c4aeb31d2aa7ae7701ec332925f09630e5a888826f5c303, tree debbc4490ee8. Never without 1D.
+
+**The twelve, one at a time, ledger exit 0 each:** joined 9adc550526f3, 2 c80a1aa276c6, 3 f4b8791ae933, 4 5f837a466185, 5 43233b4a2840, 6 c44a882e4dbe, 7 ebd11bf645e5, 8 c098613efd34, 8B 254d1098746c, 9 39ebc8acc472, 10 d0454b57ce7c, 11 31594f6cf892. Final: 31594f6cf89298809166b7f8eccea6060244e7b2, as the lane says.
+
+**Does #939 reach Recovery's marking?**
+- Its main change, in submissionIngestion.mjs, does not. Recovery never calls it.
+- **It also changes two shared files that Recovery does use:**
+  1. toolResponseContract.mjs, through Recovery's saved answers (recoveryAnswerDraft.mjs). A saved tool answer that arrived cut short or too long was read as blank and scored 0. Now it is read as damaged, so the Recovery is held for the teacher. I ran both cases on the old main and the new one: "unanswered, 0" before, "held" now. A blank answer still scores 0, and a whole one is marked as before.
+  2. questionGraders/literalWorkspace.mjs: a typed answer with no key was held for the teacher before and still is. Only the reason stored with it differs. By reading.
+- So no whole answer is marked differently. A student with a damaged saved answer gets a teacher instead of a 0. The lane's page should say this, and nothing needs to change in the patches.
+- Of the other merges, #930 (units) and #932 (fraction sums) also reach Recovery, because it uses the same graders as lessons. Of 931,993 answers on shipped boxes, main's move changes 14, all odd spellings where a bracket makes a rational expression into an unfinished sum. They are now refused, as #932 intends.
+
+**Ran on the final tree:** 3,723 platform tests that mention Recovery, tests/tools 2,029, 34 Recovery tests on the emulator, and 17 of CI's plain checks, lint included. All pass.
+**Not run:** the full platform suite, the web and functions builds, CI's browser jobs (the lane's 80 are queued), first load on the new main.
+**Edited checks of main:** recoveryHoldJourneys.mjs:438 (cut 11), recoveryV2Visibility:68 (cut 8), livePresence:31 (cut 3). Read and broken in my look-back; those patches are unchanged.
+
+Each stays a TAKE once the browser list is green and the owner says yes to the words.
+
+No polish rows.
+
+## 2026-12-23 09:56 UTC: TEKS-SCREEN-BUTTONS and TEKS-ROW-4-BOTH, cut again for the 24px check: CONFIRMED, my point is closed. They still need the owner's yes, and the lane's list of CI browser checks, which I have not seen for these two.
+
+TEKS-SCREEN-BUTTONS and TEKS-ROW-4-BOTH, cut again for the 24px check: CONFIRMED, my point is closed. They still need the owner's yes, and the lane's list of CI browser checks, which I have not seen for these two.
+
+claude/lane-polish-fixes-teacher-data at 7f77177b0, rebuilt by me on main 2e9ff54b9, ledger exit 0 each:
+- TEKS-SCREEN-BUTTONS: e715a97276bc35f0813baf665c0b9dd0446d801355cb3d8ab0402d6477cfc186, tree b0352a5cf8e5 (was 7488b327)
+- TEKS-ROW-4-BOTH: 58928eeaad0dccf531237f8e5d5f1aacc2dc1ee2b5345943ff31c735a7e4c9b4, tree b0eb5faacad2 (was 3b735268)
+
+**The difference** outside the ledger and notes is one test file, 11 lines added. Nothing under src/ changed.
+
+**The edited check:** tests/platform/accessibilityNamedControls.test.mjs, from line 426.
+- Old: each control carries its own inline 24px height. New: no rule for the shared class, in any state, width or style sheet, may set a height under 24px.
+- Main's own copy on the patched code: 26 pass, 1 fail, in this test only, as it should be.
+- Broken by itself, in both patches: red for a pressed chip by min-height and by height, a phone-width rule, a height in em, and the class losing its height. Green for a taller chip.
+
+**What it still cannot see:** a rule that reaches the buttons without naming the class plainly, such as `.tw-row button`, `:is(.tw-chip, .y)` or `[class~='tw-chip']`. Main's inline height would beat such a rule. I searched every style sheet and found none that makes these controls smaller. I would accept it as it is.
+
+**Ran:** that file, 27 of 27 on both. **Not run by me:** the full suite, a browser.
+
+No polish rows.
+
+## 2026-12-23 09:50 UTC: LOOK-BACK at edited checks (two messages)
+
+LOOK-BACK at edited checks: two are weaker than main's, one only in a corner. Neither lets a fault through today.
+
+- The choice shuffle is made even, patch 1 (740599b1): one edited test line is weaker; the patch's own new test covers it. One line to change.
+- TEKS-SCREEN-BUTTONS (7488b327) and TEKS-ROW-4-BOTH (3b735268), accessibilityNamedControls.test.mjs:426: reads the shared chip height, and would miss a smaller height set for a pressed chip only. No such rule exists.
+- The rest that I ran are as strict as main's or stricter: Recovery 3, 8 and 11, checker A1, B1 and B2, PASTED-QUESTION, TEKS-COUNTS, LIVE-CHALLENGE-LEVEL, PATH-KEEPS-TYPED-ANSWER, SECURE-TEST-FACTOR-BOX-KEY, BELL-OFFLINE, PATH-COURSE-REFRESH-LOCKED, E1.
+- Patches already on main: read, nothing looser.
+- Not run: NEW-VIEW-NO-CLASS, solver support slice 0, LATE-TEST-ANSWERS 1.
+
+
+## 2026-12-23 08:50 UTC: RECOVERY, your three questions. All good; my 08:48 message crossed with yours and has the detail.
+
+RECOVERY, your three questions. All good; my 08:48 message crossed with yours and has the detail.
+
+1. **Cut 6, second form (7e9aa97c…): CONFIRMED.** Against the form I passed, only the ledger file studentRecoveryModel.js.json differs. Code, tests and words are the same.
+2. **The real stack: same tree.** I applied the twelve one at a time on main 2e9ff54b9927 and any failure would have been printed. None failed, and the last tree is 4e073354fe94a80804ee2481e208a16b0c2f84fe.
+3. **Earlier trees I rebuilt myself. All of these stand:**
+   - 1ab7277a6697: ten patches, up to cut 8, on 2e9ff54b9
+   - 4a56aac14482: the eleven with 8B
+   - bf6ea3f2c5b9: the joined patch
+   - Also 9438f4065afb (cut 1 + 1D), 4fa0fe2b68d5 (cut 10), 03f1c27a38e8 (cut 11 on the eleven). On main e9327740c: ba4eda619f96 (the four), 303cf52c21d8 (cut 8), a989ab09d43c (8B), 7ab62a873e87 (the ten of that time)
+
+The one tree I could not rebuild is 47fffd398dac. Treat anything the lane ran on it as run without cuts 6 and 11. I cannot vouch for which tree the lane's own test and browser runs used, only for the trees and for the runs in my verdicts.
+
+No polish rows.
+
+## 2026-12-23 08:48 UTC: RECOVERY, cut 6 cut again on the joined patch: CONFIRMED. All twelve now apply in turn on main 2e9ff54b9927, and the clash I reported is gone.
+
+RECOVERY, cut 6 cut again on the joined patch: CONFIRMED. All twelve now apply in turn on main 2e9ff54b9927, and the clash I reported is gone.
+
+claude/lane-recovery-turn-in-build at e49d5cb4a. New cut 6: 7e9aa97ce94ef9e0039dbcd35ee8a18672c2fbf77d95d699b0ce09a23e901de5. It differs from the one I passed only in the ledger file studentRecoveryModel.js.json.
+
+Applied by me in the lane's order, ledger exit 0 for each patch against the one before it: joined 1 + 1C + 1D bf6ea3f2c5b9, 2 d3340c5990f5, 3 813118ce35b4, 4 ab7b2913a09b, 5 8e52018bc1cd, new 6 a3e4bd2435d3, 7 f03ac955f066, 8 7277e44a7c14, 8B 0939397eac80, 9 ddf5828d61a9, 10 cde5672fee1b, 11 4e073354fe94 (full: 4e073354fe94a80804ee2481e208a16b0c2f84fe).
+
+- **My earlier runs still count.** The code and tests of this tree are identical to the stack I ran recoveryHoldJourneys.mjs on; only ledger files and one note differ. 37 tests on the changed files pass here too.
+- **For the integrator:** if all twelve go in ONE pull request, the ledger check against main exits 1: 4 hunks have no box and 8 recorded ones are gone, because later cuts rewrite lines of earlier ones. It then needs `--write-pending --prune` and boxes for the 4 joined hunks. One pull request per cut, in this order, has no such problem.
+
+What the Recovery patches still wait for is unchanged: the lane's list of CI browser checks, now running on this tree, and the owner's yes to the words.
+
+No polish rows.
+
+## 2026-12-23 08:46 UTC: RECOVERY LANE, four patches: cut 1D, the joined patch of 1 + 1C + 1D, cut 10 re-cut and cut 11 all read right. One thing to fix before landing: cut 6 does not apply once 1D is in. Each is a TAKE on the owner's yes to its words, once the lane's list of browser journeys is in.
+
+RECOVERY LANE, four patches: cut 1D, the joined patch of 1 + 1C + 1D, cut 10 re-cut and cut 11 all read right. One thing to fix before landing: cut 6 does not apply once 1D is in. Each is a TAKE on the owner's yes to its words, once the lane's list of browser journeys is in.
+
+claude/lane-recovery-turn-in-build at e3795a9bb, rebuilt by me on main 2e9ff54b9927, ledger exit 0 for each on its own base:
+- 1D, on cut 1: dcded94f47a32f539ca7a6162a3d0bdf8f835112ac4346a26614a277cab14d3a, tree 9438f4065afb
+- Joined: e3d5b00fc529fd3ec3cf20933055072bc9aebaaf90e0893f177eefb324d8b8b1, tree bf6ea3f2c5b9
+- 10: 53a4ef52828f8326200a3f9ddb30b236d30281cd658f0eb48a967a6330be4131, on the eleven, tree 4fa0fe2b68d5
+- 11: 9de272bc202e53c3c8441e150237c26957b283cdc64df767de99ceba9a083e6b, on 10, tree 03f1c27a38e8
+
+**To fix: the lane says all fourteen apply in turn (tree 47fffd398dac). For me they do not.**
+- I tried 1D in all 13 places after cut 1. Before cut 6, cut 6 fails; after cut 6, 1D fails. On the joined patch, cut 6 fails as well.
+- The clash is only in the ledger file studentRecoveryModel.js.json, where both add a row at the same place. The code and tests apply cleanly.
+- So the lane should cut 6 again on top of the joined patch, and 11 after it. Or it should say the order and command it used.
+
+**1D and the joined patch.** I ran CI's recoveryHoldJourneys.mjs myself, the real app, at all three screen sizes:
+
+| Tree | Checks passed | "The student never reads incorrect" |
+|---|---|---|
+| main 2e9ff54b9 | 441 | holds |
+| cut 1 alone | 435 | fails 6 times (S1 and T2) |
+| joined patch | 441 | holds |
+| cuts 1 to 11 with 1D's code | 441 | holds |
+
+All four runs exit 1 here, because 9 "no page errors" checks fail on main as well. The page is refused some files (403); I take that to be my linked packages folder, but did not trace it. The lane reports exit 0 on its rig.
+- The joined patch has exactly the code and tests of the three. Only three of the lane's own ledger files differ.
+- The new sentence is true: "A question you leave blank earns no credit."
+- **Cut 1 must never land without 1D.** I would use only the joined patch.
+
+I passed cut 1 without running this journey. That was my miss too.
+
+**10, the difference:** my change is in. In my own browser and emulator run, a teacher who was on Home earlier now sees "Checking", then "6 working now" at 0.2 seconds. Offline it stays on "Checking". The false zero never showed.
+
+**11:** four sentences say "Grade Export". The one browser check it edits asks for the new name and refuses the old one, so nothing is loosened. "Grade Transfer" is still on other screens, not this lane's (row below).
+
+**Ran:** 3,750 platform tests on the joined patch and 3,768 on cuts 1 to 11, all pass. First load is under main's: student Home 289 compressed bytes less with the joined patch, 298 less with the whole stack.
+**Not run by me:** the other journeys, the full suite, cut 10 in the whole app (the lane did that).
+
+| where | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Action Center, a grade upload item | The button says "Open Grade Transfer" and the text says "ready in Grade Transfer", while the menu says Grade Export. Read in the code, not seen on screen | no | teacher | src/components/teacher/TeacherActionCenter.jsx:20, src/platform/teacher/teacherActionCenter.js:188 | none |
+
+## 2026-12-23 08:46 UTC: CHECKER GROUP B, cut again so each patch pays its own first load: DIFFERENCE CONFIRMED. My reading stands: B1 to B6 are TAKE on the owner's yes, once the lane's list of CI browser checks is in.
+
+CHECKER GROUP B, cut again so each patch pays its own first load: DIFFERENCE CONFIRMED. My reading stands: B1 to B6 are TAKE on the owner's yes, once the lane's list of CI browser checks is in.
+
+claude/lane-checker-findings-build at 3ff4ee430, same base. All trees rebuilt by me, ledger exit 0 at each step:
+- B1 33e8f1882b43… (unchanged), tree 99136a08e474
+- B2 6019d02bccae0b4cdce752dcf4021648bb8a854f58ab8d158ed603da86cbed8d, tree 2c81d5c29a6b
+- B3 2e22414692905d3f4300d8be9b83d9346748079e5892a71d296e6f357b604356, tree 2ab7794cea31
+- B4 d4268e25c1a861385ec5dfc82edc019763ac2c4430736fb275816eee975184ba, tree 45961fccb0e4
+- B5 418273519705765f47b3d63b40088c07bcd32af053e69a960fee0536e4b275a6, tree c31f782cb4a4
+- B6 ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5, tree a2bc86053184
+
+- **Same answers.** After all six, the 931,993 graded answers are identical, line for line, to the cut I read before. So are 1,400,000 random comparisons of inequalities. Patch by patch, my list of named spellings changes at the same patch as before.
+- **By reading,** the shorter code does the same thing. One difference is possible in principle: brackets that do not match, such as `(a]+b)`, are split differently. That is not an answer anyone could be right with.
+- **First load** against group A, compressed, student and teacher Home: after B1 −24, B2 −50, B3 −62, B4 −64, B5 −67, B6 −67. Each patch is smaller than or equal to the one before.
+- **Ran:** 1,120 tests on answers, grading and inequalities, all pass.
+- **Browser:** my two runs were on the earlier cut. The lane's list should be run on this one.
+
+No polish rows.
+
+## 2026-12-23 08:15 UTC: CHECKER GROUP B, re-cut, and the new B6: my three changes are in and every one of the six reads right. Under your new rule none is a TAKE yet: the lane has not sent its list of CI browser checks. When that list is green, B1 to B6 are TAKE, on the owner's yes.
+
+CHECKER GROUP B, re-cut, and the new B6: my three changes are in and every one of the six reads right. Under your new rule none is a TAKE yet: the lane has not sent its list of CI browser checks. When that list is green, B1 to B6 are TAKE, on the owner's yes.
+
+claude/lane-checker-findings-build at 6d76eee5d, on main e9327740c with A1 to A3, all rebuilt by me, ledger exit 0 at each step:
+- B1 33e8f1882b43… (unchanged), tree 99136a08e474
+- B2 d83850902fa040af9da4d839cfd49bafe3837f5bd91d4347c01c462cd5cb2948, tree f4159c039b59
+- B3 2b069f43a9a4d53765745a2d33753096148a12d6ca9f954aa1d45a349fe113ea, tree f440fd31f4d3
+- B4 bd40dc02e239a260dc4645c2fb9350b46b99355895f5ef194f5c55ec23dc183e, tree 74d7ece85a9a
+- B5 914b91264fee672b6b9be73874e064f968ae40144ec8db1e22bfa75af7f35226, tree 4ed723ee1ab1
+- B6 6f313641c368a36fa7339b0df34f89722c153b8385eadf71cc2a6a70f5b284ea, tree 45ea8af8849f
+
+**I graded the same 931,993 answers again, before and after B1 to B5.** On shipped boxes no key's own spelling changes, and no answer a student would naturally write goes from right to wrong.
+
+**What changes, for the owner:**
+- **B1:** one term in brackets, `(5x)`, goes from wrong to right.
+- **B2:** an unsolved inequality, `2x>8` for `x>4`, goes from right to wrong in My Math Path. In a lesson it is held with a sentence and no try is spent. `V(t)<8`, `(x)>5`, `5<(x)` and `{x}>5` are right again and are not held.
+- **B3:** the solution, `x=2`, is wrong where the box asks for the equation.
+- **B4:** `49=49` is wrong for `7^2=49`. `10^-2=.01`, `.5^2=1/4` and the `0.5*4=2` group are right again.
+- **B5:** the multiplied-out line is wrong where point-slope form is asked for. `y-2=3(x-6)/4` and the like are right again.
+- **B6:** in "Practice one like this", an unsolved inequality now says to compare with the worked solution. In 23,684 comparisons only unsolved inequalities and unnatural spellings such as `x*1>5` changed. Nothing else did.
+
+**Small things left, none a reason to wait:**
+1. The hold still stops four odd spellings the grader takes: `1*x>5`, `x+0>5`, `x^1>5`, `x>5+0x`. No try is spent, and the sentence is good advice.
+2. B4 on a teacher's own question: every power in the key must be in the answer. For the key `3^2+4^2=5^2`, the line `9+16=25` is now wrong. That is the rule as written, but the owner should know it. No shipped box is like this.
+3. B4 does not reach a negative or fractional power: `4=4` is still right for `16^(1/2)=4`, as on main.
+4. B5 lets two multiplied-out lines through, as on main: `y-2=(-4x+24)` and `y-2=-\frac{x}{2}+3`.
+
+**The rewritten reader of compound inequalities** ("x<2 or x>5") is the same as main's: 1,400,000 random comparisons of my own, about 38,800 of them equal pairs, 0 differences.
+
+**Ran:** 1,523 tests on answers, grading, inequalities and practice, all pass. Both builds pass. First load with A1 to B6, against main e9327740c: sign-in 0, student and teacher Home 23 compressed bytes smaller. The B patches alone add 33 to group A, so B without A would add bytes.
+**Browser, behind my block, on the last tree:** typedEntryRefusal exit 0 (248 checks), fractionTemplateGrading exit 0 (104 checks). I did not run them on main; you say main's own CI is green. They are the two I judged nearest, not the whole list.
+**The repository's planner names these workflows for the lane:** full-platform-suite, accessibility-certification, answer-acceptance-audit, interactive-capability-certification, live-challenge-option-b, student-pass3-emulator-journeys, student-runtime-browser-gates, student-teacher-journeys, theme-certification.
+**Not run by me:** the full suite, the emulator. The new hold sentence was not looked at in the real app.
+
+B6's file, practiceLikeThis.js, still needs naming by the integrator.
+
+No polish rows.
+
+## 2026-12-23 08:05 UTC: GATE RIDER 8 (method lines, called by nothing): TAKE. Your condition (a) holds. Condition (b) does not hold for one kind of question, so it needs your ruling before any screen calls the lines.
+
+GATE RIDER 8 (method lines, called by nothing): TAKE. Your condition (a) holds. Condition (b) does not hold for one kind of question, so it needs your ruling before any screen calls the lines.
+
+Lane branch at 87ac856e4, on main 2e9ff54b9 with 1, 2 (re-cut), 3, 4-CI, 6 and 7:
+- 8: 18f31659f8a1517748c2f82fbc827932089358a2f568025004798110619f319c, tree c7fcb55205fc, ledger exit 0
+- 9 (not to be taken): 111c0eacb811…, tree 9d30d183bee0, ledger exit 0. 5 pass, 2 fail, as the lane says.
+
+**(a) Only on a question closed for that student: holds.** I added the one missing line in a scratch copy and ran the lane's test on the real question screen: 7 of 7. No line shows with no try, one miss, two misses, after a teacher reopens it, or while the result is held back. By reading, the other screen that could draw it is Review My Work, which shows only what the server releases.
+
+**(b) No finished track: not always.** Each line is written from its own fact, as the lane argues. But the lines can still add up to an answer.
+- Example that the teacher's side accepts: "x is a factor", "(x − 1) is a factor", "dividing by (x − 2) leaves remainder 0". The lines say put a peg at 0, at 1 and at 2. Those are all three pegs, and with no height to meet, any stretch works. That is a finished track.
+- The same three pegs with one height fact leave only the stretch to find.
+- In 645 made-up solvable questions, 22 had all three pegs named, and 15 of those had no height fact.
+- The lane's test does not see it, because it looks for a track written as p(x) = …, not as pegs.
+
+**My advice:** accept it. The student's question is closed, and the facts on the screen already say the same thing to anyone who can read a factor. But the design page and the file's own note say the lines never name a finished track, and that must be corrected, with a test for this case. If you want (b) kept to the letter, the lines must stop saying "Put a peg at 2" whenever the facts name three pegs.
+
+**True in every case I tried:** no peg the lines ask for was missing from any right track.
+
+**Ran:** 76 Gate Rider tests pass with patch 8.
+**Browser:** none needed for 8, because no build holds it. The screen that will call it needs one, in the real app.
+
+**On patch 6:** I have the two faults, and I withdraw my TAKE of 6 on its own until 9A is in. My run was on the test page only, and began at the third try.
+
+No polish rows.
+
+## 2026-12-23 08:04 UTC: THE BALANCE, re-cut on main 2e9ff54b9927: DIFFERENCE CONFIRMED for patches 2 and 4, all five trees match. My TAKE stands with the switch off. Switch on: not proven.
+
+THE BALANCE, re-cut on main 2e9ff54b9927: DIFFERENCE CONFIRMED for patches 2 and 4, all five trees match. My TAKE stands with the switch off. Switch on: not proven.
+
+claude/lane-build-balance at 1c1ca1e72, applied by me in order, ledger exit 0 at each step:
+- 1 e53fc8c695bf…, tree c390b2d5668a. Same bytes as I passed.
+- 2 774b7013cfece8f88aa88c5e4a2f9b57be2e45ccda75dc841290a874cbf59367, tree dfde8a3c517f. Only submissionIngestion.mjs.json, a ledger file, differs.
+- 3 9d6193c91d6b…, tree eecaa88b51ba. Same bytes.
+- 4 78f2e6ccafeef94711ff9f256a3ee1374a4082a408befeec3976525e1fe6b4c0, tree a543e634c1d0. The added lines are the same; only main's lines around them differ.
+- 5 e1f45f589b2a…, tree 1ab343b2be39, on EXIT-TICKET-TIMING-ENDS 864c9a38 (tree 76f301ad31c3). Same bytes.
+
+95 of the patches' own tests pass on the last tree.
+
+**Your two questions**
+1. **The lane's network block:** this does not change what I can vouch for. Every browser look my TAKE rests on was my own run, or the lane's check run again by me, behind my own block. That block is a network with no way out, plus a log of every refused request.
+2. **CI's browser checks:** this does. I did not run them on The Balance.
+   - Switch off: the app I built with patches 1 to 4 on main 44403d0d1fe9 was the same as main's, all 784 files, so a student or teacher gets the same app. I did not build it again on 2e9ff54b9. Patch 4 changes CI itself, and the checks that serve the source rather than the built app still need the lane's list.
+   - Switch on: hold it as not proven until the lane's list is in. The three things I listed before the switch goes on still stand.
+
+No polish rows.
+
+## 2026-12-23 07:20 UTC: RECOVERY LANE CUT 10 (the assignment page's live numbers): TAKE WITH ONE CHANGE, then the owner's yes to its two sentences. The false "nobody is signed in" can still show for about a second, and stays if the teacher is offline.
+
+RECOVERY LANE CUT 10 (the assignment page's live numbers): TAKE WITH ONE CHANGE, then the owner's yes to its two sentences. The false "nobody is signed in" can still show for about a second, and stays if the teacher is offline.
+
+claude/lane-recovery-turn-in-build at 975e28f57: 7c241d67822fc8485124860200ff2f5875d3157d2fe5396ff38c409146397cde. Rebuilt by me on main 2e9ff54b9927 and the eleven (4a56aac14482): tree 688a79665db9, ledger exit 0.
+
+**The fault it fixes is real,** and the design is right: the page listens to its own class while a lesson that is not closed is open, and stops when it closes.
+
+**The change.** The app keeps a copy of what it has read on the teacher's device, and a listener's first answer can be that old copy. The patch takes it as the student's answer. I ran the lane's own hook in a real browser against a local emulator, with six students all working:
+
+| Case | As sent | With the change |
+|---|---|---|
+| The teacher was on Home ten minutes ago, then opens the lesson from Assignments | "0 working now, 6 not signed in" for 1.0 second, then "6 working now" | "Checking…", then "6 working now" after 0.14 second |
+| First visit, nothing kept | right | right |
+| Offline, nothing kept | "0 working now, 6 not signed in", and it stayed (watched for 15 seconds) | "Checking who is working now…" |
+
+The first case is the usual one: a teacher starts on Home. On a slow school network the false count would last longer than here.
+
+The change: do not count an answer that came from the device's copy, and ask the listener for metadata changes too. Without the second half the page can wait for ever when the copy is already right. The lane has the exact lines.
+
+**The lane's four points**
+1. Numbers from the screen behind: I would accept it. It needs a Home that has only just loaded, and lasts about a second.
+2. Offline: closed by the change above. Home has the same weakness, and that is separate work.
+3. A student who cannot be read: said truthfully. A teacher who is not the students' assigned teacher would read "Could not check 30 students" beside zeros, which is better than today's "30 not signed in".
+4. The real rules: it reads the same documents in the same way as Home. By reading only.
+
+**Ran:** 1,113 tests on the page, presence and listeners, all pass. Build passes; first load 0 bytes on all three pages.
+**Not run by me:** the full suite (the lane's is still running), lint, the real rules, the whole page in a browser.
+
+| where | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Assignments, open a lesson in session, with cut 10 as sent | "0 working now, 6 not signed in" for a second, then the true numbers. Seen with the hook on a bare page, not in the whole app | yes | teacher | src/platform/teacher/useClassPresence.js, the onSnapshot call | six made-up students, s1 to s6 |
+
+## 2026-12-23 07:16 UTC: RECOVERY CUT 8B (no "ready" under "Ended"): TAKE, on the owner's yes to the words, together with cut 7.
+
+RECOVERY CUT 8B (no "ready" under "Ended"): TAKE, on the owner's yes to the words, together with cut 7.
+
+claude/lane-recovery-turn-in-build at 33b194e82: b56a37cad0c1a44ae48499842a983ede7e6e85355767c86621671878d6c07490. Rebuilt by me on main e9327740c, the four, 7 and 8 (303cf52c21d8): tree a989ab09d43c, ledger exit 0. All eleven on main 2e9ff54b9927: tree 4a56aac14482, as the lane says.
+
+- It changes words only, in two lines of one panel: "ready — " goes from "MathMaster makes fresh versions of this question" and from "prepared Recovery versions".
+- It uses the section's own status, the same one its chip reads, so the words cannot disagree with the chip. An open lesson, Pre-Flight, a section that is not ready and a question that is not ready keep their words.
+- Nothing else in the app calls this function.
+- The ledger exits 1 if 8 and 8B go in one pull request, as the lane says, because 8B rewrites lines of 8. The integrator should make one joined patch of the two, or send 8B after 8.
+
+**Ran:** 3,697 tests, every platform test file that mentions Recovery, all pass.
+**Not run by me:** the full suite, first load, a browser.
+
+No polish rows.
+
+## 2026-12-23 07:16 UTC: CHECKER GROUP B, five held drafts: B1 TAKE, B3 TAKE, B2 TAKE WITH CHANGES, B4 and B5 TAKE WITH A CHANGE. All need the owner's yes. Not one of the five should be shown to the owner as "no right answer is newly marked wrong" until the three changes are in.
+
+CHECKER GROUP B, five held drafts: B1 TAKE, B3 TAKE, B2 TAKE WITH CHANGES, B4 and B5 TAKE WITH A CHANGE. All need the owner's yes. Not one of the five should be shown to the owner as "no right answer is newly marked wrong" until the three changes are in.
+
+claude/lane-checker-findings-build at 2e1456ca4, rebuilt by me on main e9327740c with A1, A2 and A3. Each ledger exits 0 against the patch before it:
+- B1 33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e, tree 99136a08e474
+- B2 bc8638fa5f33801cbf514297500c86b9be26629f7f0b0bed2bc1b809ef2604c1, tree 8e5b71f72095
+- B3 c5f4d3896fbed2e029335a458ff5c1273b5ed3b131f2f1e8d3916eb0d6434bf8, tree a5003dfcdc61
+- B4 0779eab0cf6786659cf54696c1ba26ee814ba193c64b87921da01e1a053d50ca, tree 0dceeed991aa
+- B5 15b95828e01b51b819221ca4f0a9a30306deeac56196ed8cd2df1ae609693dec, tree 2e08c246d929
+
+I graded 931,993 typed answers on 18,518 shipped boxes (lessons and My Math Path) before and after. No key's own spelling changed verdict, and the screen and the server agree as often as before. Every change is in the lists below.
+
+**B1, one term in brackets: TAKE.** Wrong to right only: `(5x)`, `(-12x^7)`. Still refused: `((…))`, `-(…)`, `-12(x^7)`, `(-6*2x^7)`.
+
+**B2, an inequality not solved: TAKE WITH CHANGES.**
+- As intended: unsolved lines go right to wrong in My Math Path, and are held with the sentence in lessons. `5<x`, `x>10/2`, `x>-(5)`, `x>√2` and `X>5` stay right.
+- **Must change: the lesson hold stops answers the grader still marks RIGHT.** For key `V<8`: `V(t)<8` and `8>V(t)`. Also `(x)>5` and `\left(x\right)>5`. The student is told to get the letter alone when it is alone, and cannot submit a right answer. The hold must fire only when the grader refuses the answer.
+- **Must change: `5<(x)` and `{x}>5` go right to wrong.** Both are solved. `(x)>5` stays right, so the side matters when it should not.
+- `x*1>5` and `-(-x)>5` also go right to wrong. I would leave those.
+- Good side effect: `$x>5$` and `{x|x>5}` were marked wrong, and are now held with no try spent.
+- Not covered: a single-answer question of type `literal`, and a table cell, still take `2x>8` for `x>4`, and likewise `49=49` and the multiplied-out line. No shipped lesson has such a key; a teacher's own question could.
+
+**B3, the solution given for the equation: TAKE.** Right to wrong only for `x=2`, `2=x`, `x=2.0` in a box that asks for the polynomial equation. A key such as `y-5=0` would no longer take `y=5`. None is shipped.
+
+**B4, `49=49`: TAKE WITH A CHANGE.**
+- On shipped boxes, only `49=49`, `49^1=49` and `7^2=49.0` go wrong, on 6 versions.
+- **Must change: on a teacher's own question, right answers go wrong because a number is written another way.** Key `10^{-2}=0.01`: `10^-2=.01`, `.01=10^-2`, `10^-2=1/100`. Key `0.5^2=0.25`: `.5^2=.25`. Key `0.5*4=2`: `.5*4=2`, `1/2*4=2`, `4*0.5=2`, `0.5(4)=2`. At the least, `.01` and `0.01` must count as the same number, and so must a decimal and its fraction. Limiting the rule to keys with a power, as in the finding, would also clear the `0.5*4=2` group.
+- Not even: `8=8` for `5+3=8` goes wrong, `4=4` for `8/2=4` stays right.
+
+**B5, point-slope multiplied out: TAKE WITH A CHANGE.**
+- As intended: the multiplied-out line goes wrong where point-slope form is asked for. A box that takes any form still does.
+- **Must change: a point-slope line with the bracket inside a fraction goes right to wrong.** For slope 3/4: `y-2=3(x-6)/4` and `y-2=\frac{3(x-6)}{4}`. The bracket is still there; the pattern does not find it inside a fraction. Shipped boxes have whole-number slopes only, so this reaches a teacher's own question.
+
+**Your two questions**
+- **The test helper is as strict as before: yes.** I planted 27,145 wrong sentences; it gives the same result on every one before and after B2. Without the helper's fix, 189 would slip through. After B3 to B5 three lines differ, all still flagged.
+- **"Practice one like this":** a part asked in one of the item's own boxes uses that box's grader, so it already refuses an unsolved inequality. Only a part with no box of its own still takes one (practiceLikeThis.js, from line 839). It is ungraded. I would fix it in a small patch of its own in the same release, and not hold B2 for it.
+
+**Ran:** 1,153 tests on B5 (the lane's five new files and every test on answers, grading and inequalities), all pass. So no test catches the faults above: each change needs a test with these spellings.
+**Not run by me:** the full suite, the emulator, a browser. The lane reports 22,187 / 22,185 / 0 / 2 and 959 emulator tests passing.
+
+When the re-cut comes I will grade the same answers again and confirm the difference only.
+
+No polish rows.
+
+## 2026-12-23 07:15 UTC: GATE RIDER, re-cut 2, re-cut 6 and patch 7: TAKE all three.
+
+GATE RIDER, re-cut 2, re-cut 6 and patch 7: TAKE all three.
+
+Gate Rider branch at 7538b461d, all rebuilt by me on main 2e9ff54b9927, ledger exit 0 at each step:
+- 2 on 2e9ff54b9: dbcdf439b4c8a78476e566ed68138565c58af2ce0a52588ccc51c834b0b018bc, tree 4adfc8d291c9
+- 6: 934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56, tree 955b301190c2
+- 7, on 1 to 4 and 6: 4206e51cd3eb5aac89aa30fc54167524caa5db0f502418ea6c29573111ac9b4b, tree 1efefbe8801b
+The other trees match the lane's too: 1 99d874921298, 3 83c3f7e56c35, 4 e38eff232b7b, TIMING 3ac934c0d7e3, 5 f63932457d18.
+
+**Re-cut 2:** only the ledger file differs from the one I passed (two entries joined to #929's one).
+
+**6** replaces 1aa5d169…, which I had passed with one change and which the lane withdrew for a fault I missed: under reduced motion the closed card grew under the bottom bar. In my own browser run, with full and with reduced motion:
+- Left alone, the page ends with the whole card clear of the bar (card ends at 685, bar starts at 703).
+- After a wheel or a finger scroll, the student stays where they went.
+- No page errors.
+
+**7:** the label reads "The track", a closed question has no "Skip the ride", and the focus goes to the first peg when the ride ends.
+
+**Ran:** 72 tests pass. The lane's browser check behind my network block: 947 checks, 0 failed, nothing got out. With the switch off, the build with 1 to 4, 6 and 7 is the same as main 2e9ff54b9, file for file, so first load changes by 0 bytes.
+**Not run by me:** the full suite, the emulator.
+
+No polish rows.
+
+## 2026-12-23 06:29 UTC: THREE PATCHES: Recovery cut 7 (a closed lesson does not say "Ready") TAKE and cut 8 ("its own Question Family" in plain words) TAKE; PASTED-QUESTION-KEEPS-ITS-SECTION, my change made, TAKE. All three on the owner's yes
+
+THREE PATCHES: Recovery cut 7 (a closed lesson does not say "Ready") TAKE and cut 8 ("its own Question Family" in plain words) TAKE; PASTED-QUESTION-KEEPS-ITS-SECTION, my change made, TAKE. All three on the owner's yes
+
+**RECOVERY 7 AND 8,** claude/lane-recovery-turn-in-build at a35463e0c, rebuilt by me on main e9327740c and the four approved patches (ba4eda619f96), ledger exit 0 for each:
+- 7: 0ce5f14f13b0b754a5d2d17abc020d2733edf0ddffaa8cea60bdf5237c305d98, tree 9d614b890f04
+- 8, on 7: 25ec7799eb4aafd8ca64df66675834b0c77a8f8251d42a86e95c0ea97119bb21, tree 303cf52c21d8
+
+**7 is true and changes only words and a colour.** It uses the same rule for the final date as the grading does, in school time, to the last moment. An open lesson, Pre-Flight, a lesson with no final date, and a section that is not ready all read as before. "A student you give more time can still use it" matches what the server does.
+**One thing to decide before the owner sees the pictures:** under the grey "Ended", each question still says "ready — MathMaster makes fresh versions of this question". It is true, for a student given more time, and the text saying the lesson closed is right above. But the patch's own note and test say nothing there says "Ready", and a visitor may trip on it as they did before. Dropping "ready — " once a lesson has ended would settle it. I would do it; it does not hold the patch.
+**8 changes one string,** in the assignment page and Pre-Flight, and it is true for the questions that show it.
+
+**Ran:** 700 tests on Recovery, the assignment page and content upgrades, all pass. Build passes; first load 0 bytes on all three pages by my measure. I looked at the lane's laptop picture of a closed lesson. Not run: the full suite (the lane's is still going), a browser.
+
+**PASTED-QUESTION-KEEPS-ITS-SECTION,** difference from a22b23cd… only: cc5b33397b99454985fcfc9721139dc4b1d4c9df6dd9a29626bc22a9f11cbe85, tree 68c65220cbd7 on main 44403d0d1fe9, ledger exit 0. It is the guard I asked for and one test, nothing else. 8 of 8 pass; taking the guard out turns the new test red. The full suite and first load on this cut come to you from the lane.
+
+No polish rows.
+
+## 2026-12-23 06:18 UTC: RECOVERY LANE, cut 1C (a turned-in Recovery records which questions ran out of tries) TAKE; cut 9 (the teacher is told the limit) TAKE on the owner's yes. Cuts 7 and 8 wait for your answer to the lane
+
+RECOVERY LANE, cut 1C (a turned-in Recovery records which questions ran out of tries) TAKE; cut 9 (the teacher is told the limit) TAKE on the owner's yes. Cuts 7 and 8 wait for your answer to the lane
+
+claude/lane-recovery-turn-in-build at 122921970, rebuilt by me on main e9327740c and the four approved patches (ba4eda619f96), ledger against the four exit 0 for each:
+- 1C: 2181f5dcd881a8b5db44fe78e8cd78bf4d2d8b043a0b0b3aa70f62d6705ad2c9, tree 21f2ff541a17
+- 9: d32e422ae6e9f63536cdf71b85fe4e5745303803a91c53f85fea835276b9312e, tree 155c2aaf104a
+- All ten patches together: 7ab62a873e87, as the lane says.
+
+**1C changes no score and nothing on a screen.** It adds one fact to a question that has no answer.
+- It is written only when the server turns answers in, never on the student's own Submit.
+- The fact comes from the student's browser, so it could be false. It can only sit on an unanswered question, and all it can do later is keep that question closed. It cannot raise a score.
+- **Emulator, run by me:** the turn-in 24 of 24, with one question out of tries beside one never opened; the two other Recovery suites 8 of 8. Letting the fact sit on an answered question turns its test red.
+- **Landing rule:** on main before the release that first carries cut 1. Do not let that release go without it: a Recovery turned in before it can never say which questions were used up.
+- It has no visible part, so I see nothing in it for the owner to approve beyond the Recovery rule they already said yes to. Your call.
+
+**9 is true whenever it shows.** It uses the limit that Recovery was taken under, and says nothing when the score is within it, when the limit is 100, or when a teacher kept the original. With cut 6, the student and the teacher now read the same sentence, so they belong in one yes.
+
+**The design:** my four corrections are in, as I meant them.
+
+**Ran besides:** 795 Recovery and gradebook tests with all ten on, all pass. Not run: the full suite, a browser. No polish rows.
+
+## 2026-12-23 06:07 UTC: PASTED-QUESTION-KEEPS-ITS-SECTION, the new cut: TAKE WITH ONE SMALL CHANGE, on the owner's yes
+
+PASTED-QUESTION-KEEPS-ITS-SECTION, the new cut: TAKE WITH ONE SMALL CHANGE, on the owner's yes
+
+Assignments and Library lane, 35970b283. sha256 a22b23cdd3370c2e4a31ea80d5f8f3bfb702b66eb8cc81d119a7e354613c919f, tree b7dbcdbdab2179544fbd289e2821a801d85c1d4b, rebuilt by me on main 44403d0d1fe9, ledger exit 0. Difference against eea34531… read only, as asked. This replaces my TAKE on that cut.
+
+**The new case is right.** A Quiz question wrongly marked "practice" is put right by a reply that says "quiz", in any letter case. A third role is still refused, and so is its own role with another section's id. A reply that names no role leaves the mark alone.
+
+**The change: a lesson whose sections have no ids.** The new helper finds the section by `section.id === existing.sectionId`. With neither there, `undefined === undefined` picks the first section. I ran it: two Quiz sections, then an exit ticket, no ids. The exit ticket question, with a reply that says "quiz", is accepted and saved in the Quiz. The cut before refused it.
+It is unlikely in practice: saving a lesson in the app writes ids, and all 57 checked-in lessons have them. But it is the very fault this patch exists to stop, and the fix is a few characters: `section.id && section.id === existing.sectionId`. I tried it: refused again, and the patch's own tests still pass. Please add the case to the test. (The live-protection phrase must stay inside the 900 characters its test reads; this line is above that function, so it should not move.)
+
+**A lesson students already have:** still safe. The live check refuses any reply that changes a question's role, the mending one included, so no saved answer moves. A wrong mark there cannot be mended this way, as before.
+
+**Ran:** 118 tests around the question editor, all pass. Dropping either half of the new rule turns the new test red. Not run: the full suite, a browser; the lane's counts stand for those.
+
+REPAIR-IMPORT-KEEPS-SECTION sits on top of this one, so it moves again with the change. No polish rows.
+
+## 2026-12-23 05:54 UTC: GATE-RIDER-6 at 1aa5d169… is WITHDRAWN by its lane, so my TAKE WITH ONE CHANGE from 05:41 UTC no longer stands: do not take that cut. The lane found that under reduced motion the closed card grows after the page moves to it, and its last line slides under the bottom bar. I did not catch that: I ran their check, which passed, and did not look at the card once its mathematics had set. A new cut (edd40bc4…) and a small seventh patch are coming; I have asked that the touch fix be in it. 4-CI on e9327740c (c3f3843a…) still stands: TAKE.
+
+GATE-RIDER-6 at 1aa5d169… is WITHDRAWN by its lane, so my TAKE WITH ONE CHANGE from 05:41 UTC no longer stands: do not take that cut. The lane found that under reduced motion the closed card grows after the page moves to it, and its last line slides under the bottom bar. I did not catch that: I ran their check, which passed, and did not look at the card once its mathematics had set. A new cut (edd40bc4…) and a small seventh patch are coming; I have asked that the touch fix be in it. 4-CI on e9327740c (c3f3843a…) still stands: TAKE.
+
+## 2026-12-23 05:46 UTC: RECOVERY "OPENS AGAIN", third version (2f439e1d9): CONFIRMED. The rule is ready to build from
+
+RECOVERY "OPENS AGAIN", third version (2f439e1d9): CONFIRMED. The rule is ready to build from
+
+All eight gaps are taken in. Where the lane differs from me on the Late Pass date, it is right on both points, so latePassStore.mjs needs no change and leaves the integrator's list. Read against main e9327740c with the four cuts and cut 1C; the test there is 4 green and 24 red, each red where the rule is missing.
+
+Four small corrections went to the lane, and none needs another read: a second place that writes the student's record must carry the new date; one case in the design cannot happen, because both teacher functions already refuse it with a clear message; the student's page needs the new date as well as the mark; and one rule for how it is read.
+
+Cut 1C (2181f5dc…) is not audited yet: the lane asked me to wait for its emulator run. By reading it looks right. The rule it needs: on main before the release that first carries cut 1.
+
+Still for the owner: the two questions (I agree with no to both), and the new sentences, with pictures. No polish rows.
+
+## 2026-12-23 05:45 UTC: THE BALANCE, five patches: TAKE all five, switch off. Patch 5 goes last, after EXIT-TICKET-TIMING-ENDS. Three things to settle before the switch ever goes on
+
+THE BALANCE, five patches: TAKE all five, switch off. Patch 5 goes last, after EXIT-TICKET-TIMING-ENDS. Three things to settle before the switch ever goes on
+
+claude/lane-build-balance at f0c9fe336, base main 44403d0d1fe9. Every hash is as you sent it, every tree rebuilt by me: aa7f21d2557e, f5c3233fa015, dd260ea05d4d, a1b2f1cb55a9, and 7754328f9382 for patch 5 on top of 864c9a38…. Ledger exit 0 for each. Patch 4 needs the re-cut you expect on newer main.
+
+**(a) Grading: nothing changes for any other question, switch off or on.**
+- All 57 checked-in lessons, 1,729 questions, compiled, checked, answered and read three ways: main, off, on. Identical every time. 826 of those answers got a real mark, 340 of them right, across 11 kinds of question.
+- **The server decides.** On the emulator, 6 of 6: a forged verdict and an equation sent by the browser are ignored, a move that is not legal is refused, and a right answer is held for the teacher while off.
+- **The arithmetic,** against my own: 13,113 equations, 52,452 answers, 0 disagreements, and every answer marked right ended on the true value of x. Odd input is marked wrong or not marked; nothing breaks.
+
+**(b) Off means off.** The built app is the same as main's, all 784 files. First load off: 0 everywhere. On: sign-in +14, student +231, teacher +242 by my measure.
+
+**(c) The line in the Full Assignment Audit.** I pressed both buttons in a browser, behind both blocks. On, a Balance question for the Exit Ticket: both refuse with the full sentence, and nothing is sent. For Classwork: both send. Off: both send as today.
+**With Gate Rider's 1 to 4, both orders:** 190 of 190 tests each way. Two files need a hand, as the lane says (responseInspectorView.mjs, toolSchemas.js). Sixteen ledger files need more than keeping both sides: joined that way they are not valid JSON.
+
+**(d) Patch 5** fails its third test without EXIT-TICKET-TIMING-ENDS and passes 3 of 3 with it.
+
+**(e) The teacher's screens, switch on.** View Student Work reads well: the start, each move with its equation, where it ended, and where the scale broke. The question editor refuses to save a Balance question in the Exit Ticket, in the same words. No page errors.
+
+**Ran:** the full suite and the tools tests twice, 24,242 tests each.
+- Off: 24,224 pass, 2 skipped, 16 fail. The same 16 fail on plain main in my container, which cannot read PDF files.
+- On: the same 16, five tests that exist to say "it is off", and nine more, below.
+- The lane's browser check, 9 of 9, nothing got out. Eight faults of my own, all red.
+
+**Before the switch goes on (none of this holds the patches):**
+1. **EXIT-TICKET-TIMING-ENDS on main,** as the lane says.
+2. **Nine tests of main go red with it on.** Eight are lists and surveys that must learn a new tool: the accessibility scenes, the answer-key examples, the Enter survey, the draft survey, the grading coverage page, and three that read the registry's text. The calculator tool, also off, trips the same eight, so whichever goes on first pays for them. The browser surveys must be run again, not just edited.
+3. **The ninth is its own: Work View.** The Balance declares itself exempt because "a second, enlarged copy has not been certified". On main only a read-only tool may be exempt, and the reason is not true on the screen: a student sees "Open Work View", and it opens the enlarged tool. I pressed it, and it works and looks good. Declare it as a real Work View and certify it, or take the button away.
+
+**For the owner, small:** the changed pan always drops for "add" and "multiply" and lifts for "subtract" and "divide", even when the pan holds only balloons or the number is negative. That is on purpose, so the tip never hints at x.
+
+Not run: a touch screen, a screen reader, the signed-in app, patch 4's step on GitHub. No polish rows beyond the lane's own.
+
+## 2026-12-23 05:41 UTC: GATE RIDER, two patches: 4-CI re-cut TAKE; 6 RIDE-IN-VIEW TAKE WITH ONE CHANGE (a finger's scroll is not noticed, and the page takes the student away from where they went)
+
+GATE RIDER, two patches: 4-CI re-cut TAKE; 6 RIDE-IN-VIEW TAKE WITH ONE CHANGE (a finger's scroll is not noticed, and the page takes the student away from where they went)
+
+claude/lane-build-gate-rider at 14714f626, rebuilt by me on main e9327740c, ledger exit 0 at each step:
+- 4: c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0, tree dc3496781ce2. Against the patch 4 I took, only the lines around it moved. It replaces that one.
+- 6: 1aa5d169e1feaa7d0701497e65c9b67bb29df16bc5d1f45406f071406f5f628c, tree 3cd11b92000b
+Patches 1, 2, 3 and 5 are the same bytes I took before.
+
+**The change for 6.** The tool notices a student's own scroll by the mouse wheel and keys, and the lane says it does not notice the scroll bar. It does not notice touch either, and that matters more: a tablet, a phone or a Chromebook with a touch screen. I ran it on the last miss at 1366 by 768:
+- wheel: the student scrolls to 203 and is left at 203;
+- finger: the student scrolls to 253 while the cart rides, and when it stops the page jumps to 803. Twice, the same both times.
+One more listener, `touchmove`, beside the wheel's fixes it: I tried it and the jump was gone. Add a touch case to INVIEW. The scroll bar can stay as it is.
+With the switch off nobody is affected, so this must be in before the switch goes on. Since 6 has not landed, I would put it in now.
+
+**The points the lane asked me to look at**
+- **The mark and two variables on the page:** cleared when the page moves on and when the tool closes. After a right answer or a first miss they stay until the student changes the track, submits again or leaves the question. All they do is keep the picture in view with the verdict, so that is harmless.
+- **The scroll margin rules** reach the platform's result box only while that mark is there. I saw the mark gone after the ride.
+- **One scroll a ride,** none after the wheel, one plain step under reduced motion, and the focus does not move. The lane's check holds each, and I ran it.
+
+**Ran:** the lane's browser check behind both blocks: 900 checks, 0 failed, nothing got off the machine. 135 tests around it pass. The build with the switch off is the same as main's, 784 files. Not run: the full suite, the emulator, the signed-in app.
+
+**One polish row, from patch 3, not new:**
+
+| where | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Gate Rider, a wrong answer on the last try, while the cart rides | "Skip the ride" is on screen but greyed out, so the ride cannot be skipped the one time the student most wants the solution | no | student | src/tools/gateRider/GateRider.jsx, the button sits inside the closed question's locked area | the browser check's cubic track |
+
+The Balance: the run with the switch on is nearly done; verdict next.
+
+## 2026-12-23 05:23 UTC: RECOVERY "OPENS AGAIN", second version (e44fe4a69): CONFIRMED WITH THREE GAPS. The full verdict went to the Recovery lane; this is what you need
+
+RECOVERY "OPENS AGAIN", second version (e44fe4a69): CONFIRMED WITH THREE GAPS. The full verdict went to the Recovery lane; this is what you need
+
+My first five gaps are taken in correctly, and the lane's five new decisions are right. Read against main 761c10b81bf7 with cut 1 wording B; no emulator, no browser. Three things to fix in the design:
+
+1. **G7: a question whose tries were used up looks like a blank.** The page saves "tries used up", but the turn-in does not store it. So that question would open again, and the server would mark a fresh answer on it. **This touches cut 1.** I recommend cut 1 stores that one fact at the turn-in before it lands. It changes no score, and without it every Recovery turned in before the second cut lacks it. Your call, since cut 1 is approved and any change means a new hash.
+2. **G8: the Late Pass mark does not record the student's own date before the pass.** With two passes on one assignment (a class may allow two), or a pass finished early (that switch is off), the pass reads as a teacher's time and could open a Recovery. Fix: the pass stores that one date. It may add latePassStore.mjs to the integrator's file list.
+3. **G6: the page would still not see the mark.** Putting it in the student's view is not enough, because the page's own reader drops it. I ran it.
+
+One of the lane's tests, "the final date removed", really tests a date moved earlier.
+
+**For the owner's questions:** I agree with the lane's no to both. A corrected support plan alone, and a removed final date, should not open a Recovery. Two things to tell them with it:
+- Taking away only the late date leaves the due date as the end.
+- If a teacher gave a replacement question and time ran out on it, giving more time later will not open that Recovery.
+
+I found no reader the lane missed that would say something untrue. No polish rows.
+
+## 2026-12-23 05:16 UTC: RECOVERY LANE, two small cuts: 5 (a heading for each part of the lesson) TAKE; 6 (the student is told the limit) TAKE. Both on the owner's yes to the words
+
+RECOVERY LANE, two small cuts: 5 (a heading for each part of the lesson) TAKE; 6 (the student is told the limit) TAKE. Both on the owner's yes to the words
+
+claude/lane-recovery-turn-in-build at 5101173c0, slice-patches/held/. The Recovery lane asked me for this on your word. Rebuilt by me on main e9327740c with the four delivered patches (tree ba4eda619f96):
+- 5: 429aa9247e3555bdc0e778955b54e78c55ed4c73a6dcefdacc6cf7f752d86c66, tree alone 96996f09d88a
+- 6: 85d523712414f28f157dbc067c1505fd0ef2789f750c7f760e4506c7ededc62a, tree alone 931348f34664
+- Both: tree 89036b8e774f, in either order. Ledger against the four: exit 0 for 5, 6 and both.
+
+**5. No grade, card or stored value changes; only where the sentence stands.**
+- The Recovery sentence cannot get lost in the move. I drew headings for lessons whose questions name their part, whose sections alone name it, whose question disagrees with its section, and with a Classwork question marked as an exit ticket. Wherever there is a sentence, its part has a heading.
+- Every part the app knows (all eight) has a name here. An unknown one gets no heading, so its cards would sit under the part before; I know of no lesson with one.
+- A question kept at the end names its part again without repeating the sentence. A question with no card does not take the heading with it.
+
+**6. The sentence is true whenever it shows.** It appears only when the Recovery scored above the limit it was taken under, and names that limit (80 if it was 80), as the final score does. An excused make-up, which counts up to 100, never shows it. If the original were later corrected to above the limit, the final would be the original, and the sentence would still be true.
+
+**Ran:** 790 tests on Recovery and the gradebook with both on, all pass. Four faults of my own, each red. I looked at two of the lane's pictures (laptop: exit ticket heading, result card) and both read well. Not run by me: the full suite, first load, a browser; the lane's counts stand for those.
+
+**For the integrator, as the lane says:** cut 5 rewrites cut 2's ledger rows, so land it after cut 2, not in the same pull request.
+
+**For the owner:** cut 6 leaves the teacher's list on the assignment page saying "The higher of the original and the Recovery is recorded", with no word of the limit (teacherRecoveryRoster.js). Worth fixing in the same yes.
+
+**One polish row, on main today, not from these cuts:**
+
+| where | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Grades, Details on one student, the question cards | Card titles use the program's own names: "Question 28 · polynomialWorkshop", "Question 29 · multiAnswer" | yes | teacher | src/app/teacher/gradebookTabView.jsx, the cards' title | demo school student Quinn Adler |
+
+The Balance: with the switch off, 24,242 tests: 24,224 pass, 2 skipped, 16 fail, and those 16 fail the same way on plain main here (PDF reading). The run with it on is a third done.
+
+## 2026-12-23 04:49 UTC: ASSIGNMENTS LANE, two re-cuts: PASTED-QUESTION-KEEPS-ITS-SECTION TAKE on the owner's yes; HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE DIFFERENCE CONFIRMED, still a held draft
+
+ASSIGNMENTS LANE, two re-cuts: PASTED-QUESTION-KEEPS-ITS-SECTION TAKE on the owner's yes; HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE DIFFERENCE CONFIRMED, still a held draft
+
+Branch claude/lane-polish-fixes-assignments-library at 0374a0993. Each rebuilt alone on main 44403d0d1fe9, ledger exit 0:
+- PASTED: eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51, tree 42fe62f5031f
+- HELD: 5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf, tree 8fc68202acd4
+Pasted, then EXIT-TICKET-TIMING-ENDS (864c9a38…), then HELD, apply in that order with no conflict (tree 6a19385e36ee).
+
+**(1) PASTED: both my changes are in.**
+- The two tests that were red pass, and the patch does not touch them.
+- `isDOL` now follows the question being replaced. A reply that adds the mark has it dropped, and a reply that leaves it out does not lose it. The new test holds both, and checks that only the real exit ticket is timed. Taking `isDOL` out of the list turns it red.
+- The section is now put back after the question's id and link are settled, not before. The result is the same.
+- The rest of the difference is the note.
+
+**(2) HELD: it writes `dol.enabled` and `dol.questionIndex` and leaves the rest of `dol` alone.** Dropping either half of the rule turns a test red.
+
+**The mended stand-in database changes no other test's meaning.** I logged every dotted name in an update while running all 43 test files that use it, directly or through a helper. One call only: this patch's own new test. An update with no dotted name does exactly what it did, one write included. The mend is also right: that is how Firestore reads a dotted name in update().
+401 tests in those files: 391 pass, 10 fail. The 10 are in lessonDraftFunction.test.mjs and fail the same way on plain main in my container, where PDF files cannot be read. They are not the patch's.
+
+**Ran besides:** 205 tests around the question editor, upgrades and exit ticket timing, all three patches on: 205 pass. Not run: the full suite, the emulator, a browser for these re-cuts.
+
+**For the owner, before a yes to PASTED:** the note now says it plainly, and it is true by my reading: no control moves a question between sections, and this paste was the only way, by accident.
+
+The Balance: the full suite with the switch off is about three quarters through, then the one with it on. No polish rows.
+
+## 2026-12-23 04:44 UTC: the choice shuffle is made even, the re-cut: DIFFERENCE CONFIRMED (1 TAKE, 2A TAKE, 2B sound)
+
+- EVEN-CHOICE-SHUFFLE-1, sha256 740599b1b03dd25c02467863555e6aa781334d208f3ae7d815886e7b9caf2f66, tree a2a9745f56e3 on e9327740ce0d.
+- EVEN-CHOICE-SHUFFLE-2A-BARE-PROP, sha256 f2f1994ab937d35f198c190492d310ffd5bed1e922843a77ed7df37807a1157c, tree 0c2346cf0852.
+- EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR, sha256 f1c0197eafac4c92a9df43a8b8445acde5a5d6aa2ce64437a366d9074683e5d6, tree 4d1cc4c4de35.
+- Details with the lanes lead.
+
+## 2026-12-23 04:44 UTC: RECOVERY "OPENS AGAIN", the design: CONFIRMED WITH GAPS. The rule is sound; five things to settle in the design before code
+
+RECOVERY "OPENS AGAIN", the design: CONFIRMED WITH GAPS. The rule is sound; five things to settle in the design before code
+
+Covers docs/plans/2026-12-23-recovery-opens-again-design.md and sectionRecoveryOpensAgain.test.mjs on claude/lane-recovery-turn-in-build at 6a981e2fb. Read against main 761c10b81bf7 with cut 1 wording B (84a13778…, tree 861627a905a7). The test there: 2 green, 6 red, as the lane says. The numbers below come from running today's applyRecoveryCompletion on made-up records, not from new code. The same message goes to the lane.
+
+**1. CAN THE SCORE STILL GO DOWN? The guard is needed, but it compares the wrong number.**
+
+G1. **Compare the raw score, not "what it recorded".** The gradebook and Classroom never read `recordedScoreAtCompletion`. They work the grade out live from `rawScore`, the cap frozen on the record, and today's original (sectionRecoveryProjection.mjs). A guard on the recorded number fails both ways:
+- **It throws a gain away.** The cap is lowered to 30 and the student gets a second question right: raw goes 40 to 70. The completion writes "30 recorded", so the guard keeps 40, while the gradebook would have read 70. A lowered cap cannot lower a grade already earned.
+- **It lets a loss through.** Original 60, raw 40, and a blank question's weight was raised from 3 to 20. A wrong answer makes raw 15. Recorded is 60 both times, so it passes. If the teacher later corrects the original down to 20, the grade is 20 instead of 40.
+Also use the weights the first turn-in stored for the blanks. Then a wrong answer cannot move raw at all.
+
+G2. **When the guard fires, the Recovery must still close.** "Keeps the record it had" keeps the old `turnedInAtClose`, so by the design's own rule it is open again at once, and the student can submit the same questions over and over. Keep the score, but write that the new time was used, and tell the student and teacher something true. The test checks 40 and "completed", not that it is closed.
+
+G3. **Do not drop a right answer because another question could not be graded.** In the test's fixture, Q2 right and Q3 not gradable would hold the Recovery, so the guard keeps 40 and Q2's three points vanish without a word. A question that was blank and cannot be graded now can stay what it was, a blank worth 0: then Q2 counts, 70, and nothing is held.
+
+G4. **Say what happens to a question left out of the first score** because MathMaster could not grade it. It is neither answered-and-marked nor simply blank. Today's code marks it again; with no answer sent, it becomes a 0 that counts. Example: first turn-in 4 of 7 = 57. The last question is then answered right: 70, where leaving it out gives 100. I would keep it left out.
+
+Watch in the code: today a blank is "graded" (worth 0), so `isGradedItemStatus` carries it as finished. submitRecoveryAnswers and `submittedItemIds` in studentRecoveryModel.js both use that test. Change it for this case only: after a teacher's replacement question, blanks must stay closed as today.
+
+**2. IS "OPEN AGAIN" SAFE AS WORKED OUT FROM DATES? Yes for the grade.** The gradebook and Classroom read a completed score that stands, and Classroom is not woken until the raw score changes. The cost is that every reader of `status` alone keeps saying finished. Beyond the design's file list:
+- **`awaitsRecoveryTurnIn` (sectionRecoveryTurnIn.mjs)** sees only the record. In turnInOneSectionRecovery it chooses "look again" or "retire", so a reopened Recovery whose student is out of the class for a moment is given up on until some date moves. Pass it the dates too.
+- **Case Review** (completionAnalysis.js, studentCaseReview.js) lists it as completed, with that date. True of the score, silent about the open questions.
+- **The gradebook's R mark** (gradebookRecoveryMarks.js) stays true: the grade does include a Recovery.
+- **In files the design does list, sentences that would be untrue:** "Your Recovery is finished" and the roster's "Finished. The higher of the original and the Recovery is recorded."
+One helper that takes the record and the dates, used by all of them, is safer than each working it out.
+
+**3. IS WAKING THE ROW WHERE EXTRA TIME IS GIVEN ENOUGH? For the two functions that give one student time, yes.** Class dates come through expediteRecoveryTurnIns once turned-in rows can be woken. Three cases remain:
+
+G5. **A Late Pass can hide a teacher's class date.** Turned in at the close; the student spends a Late Pass (24 hours); the teacher then moves the class date 6 hours later. `cutoffWithoutLatePass` still answers the old close, because the pass's end is the later date and its marker holds the cutoff from before. I ran it: 0 hours, not 6. The student who used a pass gets nothing and classmates do. Work out the date without the pass (the class date, the teacher's or absence date), and use that same date as the new end; today's end date would be the pass's.
+- **A support plan's extra days** also move the final date, worked out from the student's profile and never written on the lesson. If a plan is corrected later, the dates could open the Recovery and nothing would wake the row, so saved answers would not be turned in. Decide whether that counts as "a teacher gives more time". If yes, wake there too; if no, leave it out of the date compared.
+- **The final date removed altogether:** say whether that opens it. There is then no close to turn anything in at. I would say it does not.
+
+**Add to the tests:** closed after a second Submit, and after the guard; the raw score with the original above it; a lowered cap with a gain; a raised weight with a wrong answer; one right and one not gradable; a question left out of the first score; a class date inside a Late Pass; the date removed; a student briefly out of the class.
+
+**The two points you confirmed** (marked answers cannot be changed; a Late Pass does not open one) hold against the code. The order is right too: it cannot come before cut 1.
+
+Not done: no emulator, no browser, and I did not trace every path that edits a support plan. No polish rows.
+
+## 2026-12-23 04:04 UTC: the choice shuffle is made even: patch 1 TAKE WITH ONE CHANGE, 2A TAKE, 2B sound
+
+- EVEN-CHOICE-SHUFFLE-1, sha256 6011f9d749f05a569fed119f5e5b9995f8fa4de61b7796f7fab650b5f920a53d, tree 9988ed84b1ce on 44403d0d1fe9.
+- EVEN-CHOICE-SHUFFLE-2A-BARE-PROP, sha256 7836e0334e5aabcbfed6b19e65d61573c96eaced6b3a6503a75eac5ca8f0f19a.
+- EVEN-CHOICE-SHUFFLE-2B-PROP-PAID-FOR, sha256 985852c0379b3e1abd344c97c937e1c955c4c88f1b8f03ddc3d6fbb4c1fcad14, tree ae963ddc4964.
+- Details with the lanes lead.
+
+## 2026-12-23 03:48 UTC: PASTED-QUESTION-KEEPS-ITS-SECTION: TAKE WITH TWO CHANGES (it turns two existing tests red, and one mark still moves a question). HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE: reads right, one simpler form suggested
+
+PASTED-QUESTION-KEEPS-ITS-SECTION: TAKE WITH TWO CHANGES (it turns two existing tests red, and one mark still moves a question). HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE: reads right, one simpler form suggested
+
+Both rebuilt on 06dfdc16382a, ledger exit 0 for each.
+
+**1. PASTED-QUESTION-KEEPS-ITS-SECTION**, sha256 98383e847c3891ac001759c58726889f80e9663cb6c0655b62adaceb704f70d8, tree d0dc01086cbf
+
+**Change 1: two existing tests go red.** Both pass on main, and the lane's 115 did not include them.
+- assignmentAiStudentDataBoundary.test.mjs, "both repair routes stay behind the live-student protections": it reads the first 900 characters of `acceptRepairReplacement`, and two added lines push "MathMaster blocked this live rewrite" past the end.
+- questionValueAllocation.test.mjs, "wiring: … the editor says who set each value": it pins `carryQuestionValue(existing, replacement)` word for word.
+- The protections themselves are still there and in the same order. Update both tests with the reason beside each, and keep what they hold.
+
+**Change 2: `isDOL` in a reply still moves a question.** A reply for a Classwork question that says `isDOL: true` is accepted, Pre-Flight says valid, and the timer then times that question as an Exit Ticket beside the real one. Take that mark from the existing question too.
+
+**What holds**
+- Section, role and place: 13,754 made-up replies through the editor's own steps, with the role or section left out, made up, misspelled or naming another. 5,272 refused; of those accepted, none changed section, role or order.
+- Id: always the existing question's own.
+- Students' stored work: half of those lessons were already given to a class with a copy made first. The stored questions never changed place.
+- Existing refusals: not weakened. A live repair is still checked against the stored question. The one loosening is a reply that only left out the role, and the role now comes from the question, so nothing moves.
+- A teacher who WANTS to move a question: no control does that today. Move up and down only reorders inside a section, because Save sorts by section. On main the paste was the only way, by accident. The owner should hear that with the yes.
+
+**The same fault through a second door, on main today:** in the Repair Center, a reply that names "practice" for a Quiz question can be applied, and the server stores it so, in a lesson with student history as well. It stays in the Quiz section but follows Practice's rules. I ran the staging and the server's own plan, not a screen. The lane found this too and left it for you. I would close it, as its own patch, because this one is what sends teachers looking for another way to paste.
+
+**Ran:** 446 tests in the files naming this code: 444 pass, the two above fail. Not run: a browser, the full suite.
+
+**2. HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE**, sha256 f56ed8e324a800fed5fde563a490a25ac049e0a49fa378841e87294b03872736, tree f01a1cc0132a, read as a draft
+- **Can a stale copy overwrite anything?** Not that I can see. The record is read inside the same transaction that writes it, so if anyone else changes the lesson in between, the transaction starts again with the new one. Early unlocks, extra-time grants and dates are carried over whole.
+- **I would still write the two fields alone** (`"dol.enabled": false, "dol.questionIndex": null`), as the question editor's save does. The result is the same, and it cannot go wrong if someone later moves the read.
+- **Who can call it:** unchanged. The teacher of record for every class it is given to, or the root administrator, checked before and again inside the transaction.
+- **What else changes:** one new part in the answer, and the notice on the upgrade screen. Nothing in grades or student work.
+- **Does the server agree with the timer on what an exit ticket is?** 60,000 made-up lessons before and after: 0 differences.
+- **Release size:** one function changes behaviour, but the release tool names five, because the shared file changed: commitAssignmentContentUpgrade, commitTeacherQuestionRepair, createAssignmentContentVersion, previewAssignmentContentUpgrade, previewTeacherQuestionRepair. The lane's page says one.
+- **Ran:** 185 of 185. Not run: the emulator, a screen.
+
+No polish rows. My queue is empty.
+
+## 2026-12-23 03:41 UTC: TEKS-COUNTS-SUBMITTED-WORK TAKE; solver ledger records CONFIRMED
+
+- TEKS-COUNTS-SUBMITTED-WORK, sha256 f3043914ffda8dda43f41a5ee2fe0af3fdd9e4d4d4aaaef5d6c853544b344d26, tree 64d1f15e0d00 on 44403d0d1fe9: TAKE, on the owner's yes. No submitted or finished work dropped in 173,766 records. For the owner: the gradebook still credits saved steps, so a never-submitted question keeps its grade but is not on TEKS.
+- Solver ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS, sha256 918dadc56041aea7b65afbcaad1709eec56bcff06fb896251a17e648a8524904, tree 17d37b2b0f50: CONFIRMED. Three ledger records only; no row of main lost or changed.
+
+## 2026-12-23 03:34 UTC: PATH-COURSE-REFRESH-LOCKED: TAKE. SIGN-IN-STORAGE-REFUSED re-cut: TAKE, on the owner's yes to its sentence. And my page
+
+PATH-COURSE-REFRESH-LOCKED: TAKE. SIGN-IN-STORAGE-REFUSED re-cut: TAKE, on the owner's yes to its sentence. And my page
+
+**1. PATH-COURSE-REFRESH-LOCKED: TAKE**
+Covers: sha256 f23939e1f11bf69a32d09d9252e23c74de53807945122f7c8bea5915d4c4c49c, tree 725393c7207d on 44403d0d1fe9, rebuilt, ledger exit 0.
+- **Who can still call it, and what it writes:** only the root administrator gets past the first check, and is then always refused with the new sentence. A teacher and a student are refused as before. It writes nothing: the lane's emulator test compares the whole made-up database before and after.
+- **The removed export:** nothing else imported it. The loader itself stays and is still used inside functionsCommon.js. The removed browser call and the delete helper have no other user.
+- **Release size:** one function changes behaviour, but the release tool names 32, because functionsCommon.js changed. If the integrator prefers a smaller release, leave the unused export in.
+- **The open question, my view: yes, the import control should refuse a built-in course question.** It replaces a stored question whole, by id, so it can still overwrite a released one without the release record knowing. That is the same reason it already refuses SAT, ACT and TSIA2. A separate patch.
+- **Small:** MATHMASTER_CURRENT_ROADMAP_2026-08-30.md line 168 still says "Refresh course Path bank".
+- **Ran:** callable-boundaries emulator 103 of 103; 562 tests in the files naming this code. First load: sign-in 0, student and teacher homes −17 each. Not run: the full suite, the callable-isolation emulator suite, the page in a browser.
+
+**2. The sign-in patches.** Details with the lanes lead.
+
+**3. MY PAGE, and your offer to commit its text for me: I'd rather not send it.** The repository is public. Committing the file on your branch would publish it before the owner has said yes, by another route than the one I'm waiting on. Every verdict in it has already come to you by message. I'm asking the owner again now; one sentence from them in this chat settles it.
+
+My queue is empty.
+
+## 2026-12-23 03:28 UTC: GATE RIDER RE-CUT, five patches: TAKE all five. Both my paths are closed. Condition: EXIT-TICKET-TIMING-ENDS lands before patch 5, and before the switch is ever turned on
+
+GATE RIDER RE-CUT, five patches: TAKE all five. Both my paths are closed. Condition: EXIT-TICKET-TIMING-ENDS lands before patch 5, and before the switch is ever turned on
+
+Covers: claude/lane-build-gate-rider at 4dbf20c93, on main 44403d0d1fe9, rebuilt; ledger exit 0 for each against its parent.
+- 1-SWITCH 94d9794500be0846fb877feb0816ee77ae1385fd7d662d38f22aa00618684407: only its place in the switch table moved. 2-GRADING: same bytes.
+- 3-TOOL b228a338dfc1cf09279ec83c3c9d148555d693cb57d93cb3b38e326e6e3ba1a5, tree adb5edd9a6f9
+- 4-CI 1f15029647a85e57b9df092d4693ac60f018313eb449c25fa5f5a42291cb3a4e, tree 39522f28102d: its two lines moved
+- 5-TIMING-TEST 0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb: after 4 and the timing patch (864c9a38…), tree 347c8f39b41c
+
+**Full Assignment Audit, opened in a browser** (teacher harness, root administrator, made-up lesson, behind both blocks, no outside request asked). I imported an audit reply that puts a Gate Rider question in place of one:
+
+| switch | where | "corrected release" button | "Apply Selected Repairs" |
+|---|---|---|---|
+| on | Exit Ticket question | nothing sent, says why | nothing sent, says why |
+| on | Classwork question | sent | sent |
+| off | either | sent, as on main | sent, as on main |
+
+The harness has no stand-in for those two server calls, so I saw them asked for, not finished.
+
+**Exit ticket timing:** patch 5 is red without the timing patch and green with it. I ran it both ways, with that patch's own test: 12 of 12.
+
+**Remainder, as before:** the server itself would still mark one stored by a direct write. I know of no screen left that does that.
+
+**Off:** byte for byte main's. **On, my measure:** +12 sign-in, +197 student, +205 teacher, against the lane's 11, 199, 208. **Why ours differ:** I can't tell for sure. The likeliest reason is the method: I replace the hash in each file name before compressing, at level 9. A few bytes either way is that kind of noise.
+
+**Ran:** the Gate Rider tests, 69 of 70 before the timing patch; the one red is patch 5's, as intended. Not run on this cut: the full suite, the emulator tests, the 828-check browser run (patches 1 and 2 are unchanged in code since I ran those). No polish rows. Next: PATH-COURSE-REFRESH-LOCKED.
+
+## 2026-12-23 03:18 UTC: CHECKER GROUP A RE-CUT, SIGN-IN PAIR, TWO RECOVERY WORDINGS: all TAKE, but the second sign-in patch needs one change
+
+CHECKER GROUP A RE-CUT, SIGN-IN PAIR, TWO RECOVERY WORDINGS: all TAKE, but the second sign-in patch needs one change
+
+**1. CHECKER GROUP A, re-cut on main 06dfdc16382a: TAKE all three on my side.** Still waiting: the owner's yes on each row and the go-ahead for the files not yet named.
+- A1 3d7b4b42f5af2781cc6b029e55225b21cb4b6c6876d0a7d7edc04c67e06a58aa, tree de98cb348a11
+- A2 cd1257abc16a85760f141d7581af1d7abb4fc11ae175f5b1627584902f1660e8, tree e2473db75351
+- A3 b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9, tree 784bb30ae5af
+- My changes are in: a product over 1 is refused, `(2/1)√3/5` stays right, and a key with its own comma leaves the typed commas alone. All my earlier cases rerun.
+- My sweep again, 838,344 answers against today's main: 0 right to wrong, 0 keys newly refused, nothing over 1 newly right.
+- A3 now takes −, – and —. The helper copy it drops reads the same as the shared one, by reading and by the sweep.
+- Real-item audit: 0 screen/server disagreements, 19 listed. 4,384 tests in 396 files, 0 fail. First load with all three, against main: sign-in 0, student and teacher homes −56 each. Ledger exit 0, parent and main. The emulator suites were not rerun on this cut.
+
+**2. The sign-in patches.** Details with the lanes lead.
+
+**3. RECOVERY WORDINGS: both TAKE as alternates, whichever the owner picks**
+- cut-1-WORDING-B 84a13778fdac25fa0d05614a5fbe28988b45c875dc13e54c127a87cfd05f7512, tree 3d314b44d7f0: only the sentence, its name, its test and its note differ from ce90c58a…. The sentence is true in every case I know of, except the known one: "your original score stands" for a student with no original.
+- cut-3-WORDING-B 13c096d7cce2bdd38091227d73e29ea8011a01a9f1fcf9f451168a593eca6037, tree 91f38c34c0f9: the three dropped conversions are SAFE. `classwideQuiet`, `established` and `proceduresSecure` are each private to one function, read only in an `if` or a `!`, and never returned or shown. (liveSeeNext.js has its own `classwideQuiet`, untouched.) It can stay in.
+- Ledger exit 0 on both. 364 and 500 tests pass.
+
+**4. MY PAGE: I can't push it, on your ruling alone.** The exact reason: the owner's brief to this session says "push only to your branch claude/lane-rostering-designs", and only the owner, in this chat, can widen that. No push was attempted. I ask them at the end of every turn. If you reach them first, ask them to say in this chat: "you may push docs/handoffs/lanes/audit-one.md to claude/lane-audit-one". The file is ready and private items hold no detail.
+
+Browser work ran behind both blocks. Next: Gate Rider's difference check, then PATH-COURSE-REFRESH-LOCKED. No polish rows.
+
+## 2026-12-23 02:58 UTC: GATE RIDER, FOUR PATCHES: 1, 2 and 4 TAKE. 3 TAKE switched off, with two ways into an Exit Ticket still open. Close both before the switch is ever turned on
+
+GATE RIDER, FOUR PATCHES: 1, 2 and 4 TAKE. 3 TAKE switched off, with two ways into an Exit Ticket still open. Close both before the switch is ever turned on
+
+Covers: claude/lane-build-gate-rider at ed75f6a2d, on main 06dfdc16382a. All trees rebuilt; ledger exit 0 for each patch against its parent.
+- 1-SWITCH 35e56f60a93c4b0f7cfce192dbdc8182d5bbaf169affae517cbfb53756f3f59e, tree f44bf58c53cb
+- 2-GRADING 40f9e57d9a864fb1269fb9f687f6a73ee803d3a337e7df4de9bfa8e9176a6e2c, tree 87cf516337cd
+- 3-TOOL 60ca5d23db2f6bb5a1ce085c2ebaaceb41a8e6fed0246189a85e2320161c1420, tree b6bea459a143
+- 4-CI 6932c8e7295a29d53bd3ac351ff665d112bb4fd80902497f0950910f0773feb4, tree 0e179c3f40dd
+
+**Patch 3: two app paths still get one into an Exit Ticket (switch on)**
+1. **Any teacher, in the question editor.** Take a lesson with a Gate Rider question in Classwork and a timed Exit Ticket, and leave the Exit Ticket question out. Pre-Flight says yes, because it is not told that exit ticket timing is still on. The app then picks another question as the Exit Ticket, and in my two-question lesson it picked the Gate Rider one.
+   - I ran this through Pre-Flight and the app's own functions, not on a screen.
+   - It keeps its classwork role, but it is timed as the Exit Ticket, and the reduced-workload plan counts it as one.
+   - This is the case the lane's README lists as unchecked. It is true for every tool today, not only this one.
+   - Fix: when a save leaves no Exit Ticket question, turn the timing off in the same save.
+2. **An administrator or designated repairer, in Full Assignment Audit.** That screen sends a pasted replacement to the server with no Pre-Flight on either side. The server function that prepares the write put a Gate Rider question into an Exit Ticket section. "Create corrected release" uses the same function, and I found no Pre-Flight in the teacher's upgrade screen after it. I read the screens and ran only that function.
+   - Fix: run the same check there before sending. Better, have the server refuse to mark one outside Warm-Up, Classwork or Practice, which would cover every path.
+
+**What I tried that is refused:** Exit Ticket, Quiz and Test sections whatever the question says; an unknown section role with a classwork question; `isDOL`; the purposes; Test Cycle; and the teacher's paste-a-repair route in three forms.
+
+**Your question on the unknown role with an innocent title: an acceptable remainder.** It becomes real Classwork and the app runs it as Classwork, so nothing is an Exit Ticket. The same goes for titles the rule misses: "Quiz #3", "Algebra 2 Quiz", "Polynomials Test", "DOL3", "Retest". A title is only a sign. Tell the owner it is not a guarantee.
+
+**Patch 2, grading: no wrong mark found**
+- 262,454 tracks on 4,020 made-up questions, against my own separate division: 0 disagreements. Malformed work is never right.
+- No other question's mark changes. The real-item audit gives the same results on main, switch off and switch on, timing aside.
+- Switched off, the server holds the item for the teacher. The lane's emulator tests pass, 6 of 6.
+- Small: moving the pegs into a different order counts as an answer, though the track is the same. It is never fully right.
+
+**Patch 4, CI: fine by reading.** Not run on GitHub. In ciAreas.mjs the new lines sit between the student view's comment and the files it describes; move them down two lines.
+
+**Off:** the build is byte for byte main's, 784 files. **On:** first load +11 sign-in, +189 student, +198 teacher by my measure (the lane says 11, 193, 202).
+
+**Ran on all four:** 5,612 tests from 446 files, 0 fail. The browser check, 828 of 828, behind two blocks: the only outside requests were its own three trial calls, all refused. Not run: the full platform suite. Patch 3 also leaves a blank line at the end of one file. No polish rows.
+
+## 2026-12-23 02:24 UTC: RECOVERY TURN-IN, CUT 1, third reading: TAKE
+
+RECOVERY TURN-IN, CUT 1, third reading: TAKE
+
+Covers: claude/lane-recovery-turn-in-build at ceea1cff6, sha256 ce90c58a57f5c016989052998ce3db525fe8623eecc3ea31dfb2b7b8e00ede65. Rebuilt: tree bc3a40b586e8 on 5f52032a5c5c. It also applies on today's main 06dfdc16382a: tree 96c9ddf2f18a, ledger exit 0 on both. I ran everything below on today's main.
+
+- **What changed, by diff against 16d8884d…: STANDS.** Same 23 files. The only code changes are the wake of given-up rows, the end for a lesson with no final date, and an unused `now` argument gone. The rest is tests, the note and ledger lines.
+- **Given up, then the class gets more time: STANDS.** The row opens again and is turned in at the new close.
+- **Given up while out of the class: STANDS**, by the lane's test, which I read and ran.
+- **Can thirty days chain for ever? Not by itself: STANDS.** The job never opens a row; I ran extend and give up three times over. Only a teacher moving the class's date, or that student's own date on the lesson, opens it. A title change, or another student's date, does not.
+  - There is no ceiling on how many times a teacher may do it.
+  - Each opening costs at most 77 looks, about 700 reads per unfinished Recovery. For a class of 30 with none finished, that is about 20,000 reads over 30 days per date change. I think that is acceptable.
+- **A finished Recovery is never opened again: STANDS.** Also tried: finished after the give-up and then extended (retired, grade record byte for byte the same); the lesson deleted after the give-up (nothing opens, no error); the date moved to another past date (an answer saved after it does not count).
+- **The planted fault that survived last time: now RED.** Two new ones are red too: the thirty days not restarted, and the given-up row not opened.
+- **#906's rules change: does not meet it.** It changes who may read a student's evidence records; cut 1 changes no rule and the job writes as the server. The row-rule tests and the evidence and checkpoint rule files pass on today's rules, 30 of 30.
+
+**Ran:** Recovery and grade emulator files 69 of 69, district jobs 15 of 15, platform files that name this code 1,307 of 1,307. Not run: the full platform suite, a browser, first load again (no page file changed since the cut I measured).
+
+**Still for the owner, as before:** whether an extension should reopen a Recovery already turned in, and the two wordings in the note.
+
+Correction to my checker message: the 4,376 tests came from 395 files, not "423 or so". Gate Rider is next, then the two sign-in patches. No polish rows.
+
+## 2026-12-23 02:10 UTC: CHECKER GROUP A, ON READING: A1 TAKE WITH ONE SMALL CHANGE, A2 TAKE WITH ONE CHANGE, A3 TAKE
+
+CHECKER GROUP A, ON READING: A1 TAKE WITH ONE SMALL CHANGE, A2 TAKE WITH ONE CHANGE, A3 TAKE
+
+Each also needs the owner's yes on its rows and the integrator's go-ahead by file name.
+
+Covers: claude/lane-checker-findings-build at 5fab65fd8, slice-patches/wip/, on main 5f52032a5c5c. All three trees rebuilt.
+- A1 5b081543f4ad06eb613a719eb7b81ddad22d027ff055efb4375ea1dc41d33ec4, tree c92a1693cc1f
+- A2 bc4b17d3cb0ab298a312c14d7598b29c1e7d3c2a575d3222a498e6fcd60f6c66, tree 000c3fe32889
+- A3 92b300c1fd7aa9e74b2f6607d18a5eb3ef05e80a07d87d990b97105aff06b827, tree 258d72e8238c
+
+**A2: a right answer becomes wrong**
+- Key `x=-5, 100` (two solutions). `x=-5,100` typed without the space is right on main and WRONG with A2, because it is now read as x = -5100. The same happens with `x=2,500` for `x=2, 500`, and `a=1,b=2,100` for `a=1, b=2, 100`.
+- The reverse too: with key `x=2,500` (meaning 2 and 500), `x=2500` was wrong and becomes right.
+- It needs a letter outside brackets and a later value of exactly three digits. No lesson, Path or secure key I swept has this shape, which is why the lane's 0 is true of the library. A teacher's own question can have it, and I can't see those.
+- Change: when the key itself has a comma outside brackets, leave the typed commas alone. Pin the cases above as tests.
+
+**A1: a factored answer passes when it is written over 1**
+- `3(2+√5)/1`, and `3/1(2+√5)`, are now right for `6+3√5`. On the secure Test, `8(1+√2)/1` is right for `8+8√2`, including in "Multiply and simplify" and "Expand and simplify" (multiply_radicals, square_radical_binomial). Few students would write it, but it goes round Q153 and Q161.
+- Change: count a denominator only when it is not 1, and pin it.
+- `(2/1)√3/5` goes from right to wrong. It is trivial, but the note's "every other verdict is as before" is not quite true. Fix it or say so.
+- Wording only: `(1,250)` in a number box keyed 1250 now gets "not a point in brackets", though the student meant a number. It was marked wrong before, so this is still better.
+
+**A3: no change required**
+- Optional: `(3x−5)` with a typographic minus is still refused, though `3x−5` with the same minus is right. That is 16 of the 39 boxes. Adding − and – to the pattern should close it.
+
+**Your questions**
+- (a) My own sweep: 838,344 answers on main and again on the stack, over 18,518 typed boxes as drawn (lessons, Path, secure tests). Right to wrong: only the 28 "over 1" answers above. No key is newly refused. The repository's own real-item audit gives 0 screen/server disagreements on both trees.
+- (b) Wrong to right: beyond the "over 1" forms, the only leftovers I saw were a trailing `*1` after a fraction and `2(x+x√5)/7`, where the x is still inside. The question typed back never becomes right. `10(5+√11)/28`, `2(10+2√3)/7` and `4(1+√3)/2` stay wrong. Every point that is now held was wrong before.
+- (c) The bracket helpers: 3,000,000 random texts of my own, 0 differences. The inequality helper has the same four entries.
+- (d) CONFIRMED: 58 on main, 19 on the stack. The guard test is unchanged. It matches by kind of answer, not by count, so it would not notice the 39 breaking again. A3's own new test does.
+- (e) Q152 holds, and so do Q153 and Q161 except over 1. The function is shared, so A1 would also apply to an already issued test if one were graded again. Q152 said issued tests keep their old grading, so tell the owner.
+- (f) Q247, Q248 and Q249: no conflict. Nothing here touches capitals or literal formulas.
+- (g) First load by content, against main:
+
+| | sign-in | student home | teacher home |
+|---|---|---|---|
+| A1 | 0 | 0 | 0 |
+| A1+A2 | 0 | -47 | -47 |
+| A1+A2+A3 | 0 | 0 | 0 |
+
+- Server functions: 97, 99 and 101. All three name lists match the lane's file exactly.
+
+**Ran on the full stack:** 4,376 tests from the 395 platform and function test files that touch these readers, 0 fail. Emulators: grade-authority 14, canonical-persistence 35, test-cycle-certification 41, my-path-journey 12, callable-boundaries 101, all pass. Ledger exit 0 for each patch, against its parent and against main.
+
+**Not run:** the full platform suite, the lane's mutations, the other emulator suites, any browser. I did not build the two changes. When they are cut, send me the new sha256 and I will check only the difference. No polish rows.
+
+## 2026-12-23 01:25 UTC: STAAR 1 TO 3 AFTER THE REFERENCES WINDOW: all three stand
+
+STAAR 1 TO 3 AFTER THE REFERENCES WINDOW: all three stand
+
+Covers: claude/lane-review-accessibility at 4ced96e18, on main 5f52032a5c5c after STAAR-REFERENCES-WINDOW-FITS-ALONE (8fc692281bf8…, tree 8f372881b24a, rebuilt; its own ledger exit 0).
+
+1. INPUT-CONTRAST-AFTER-REFERENCES 4f10b0706e7f04a04ea77396fdf2067a809215d210577f2d298ee25cc106880e, tree b94a7cd54eb5: STANDS, against 075318ae…. Ledger exit 0.
+2. LABELS-AND-DIALOGS-AFTER-REFERENCES bfa406e26754c533452e43226bbb183cbf4f2b50432b51b417c4ad61aeaaf0ac, tree 9ad23cde22c5: STANDS, against ccd2459f…. Ledger exit 0.
+3. COMPLETE-AFTER-CALCULATOR-AFTER-REFERENCES 98977331eca1cf3a30a9505ec1d081e98aa93fe041a7ccd19c0e777a4b999b8a, tree a09ffb5744b8: STANDS, against 8470733a…. Ledger exit 0.
+
+- The lane's claim holds. In each file, only StaarShell.css.json's hunk and git's index lines differ. The record's added lines keep the same words; only commas and neighbouring lines change. In patch 1 the record file is now edited, not created. No product, test or note line differs.
+- The calculator fix that patch 3 needs is already in this main (#900).
+- The four patches' own test files pass on the final tree: 11 of 11. No browser run this time; this was a delta look.
+- Still open from before: patches 1 to 3 wait for the owner's yes on how they look.
+
+My safety answer went to you at 01:25 UTC. Please read its first item first. No polish rows.
+
+## 2026-12-23 00:05 UTC: RECOVERY TURN-IN, CUT 1, second reading: TAKE WITH ONE CHANGE. My first fault is fixed. A smaller form of it remains, and the note states that limit too narrowly.
+
+VERDICT: RECOVERY TURN-IN, CUT 1, second reading: TAKE WITH ONE CHANGE. My first fault is fixed. A smaller form of it remains, and the note states that limit too narrowly.
+COVERS: claude/lane-recovery-turn-in-build @ a684453f0, sha256 16d8884d9849ab7cdbb9167fdff0fce747769ffb385963a803b7f5b14ff51270, tree 4783d6c89798 on main 870b3d78159b, rebuilt by me. Real functions on the emulator, my own cases beside the lane's.
+
+THE CHANGE: AFTER 30 DAYS, A CLASS EXTENSION IS MISSED TOO
+The note says only an extension kept in the student's own document is missed. I let a row give up at 30 days, moved the CLASS's date later through the real trigger, saved a right answer and let it close: nothing was turned in, and the page had opened again with the promise. The trigger looks only at rows still open, and this one was settled.
+Fix: let the trigger also wake rows settled as "recovery-nothing-saved" or "recovery-invalid-context" (set them open again, unsettledSince cleared). The turn-in still decides everything itself. Then the note's sentence is true as written. One test: give up, extend the class, save, close.
+
+(a) THE SCENARIO AND ITS NEIGHBOURS: right. Nothing saved, extended, saved, closed: turned in (the lane's tests, which I read and ran: the class, one student with a copy on the lesson, one without; out of the class and back; made secure and back; 1 ms after the close refused by a late job). Mine: an extension taken back to the same close: nothing turned in, right. Extended a day, saved, then shortened: turned in at the new close. Three runs at once: one completion.
+(b) COST: true. I counted 8 documents in one look; 77 looks at most is held by a test. A class of 30 unfinished: about 6,500 reads a day for two days, then under 300. Waits are spread by name. No unbounded loop inside a run: 200 rows and 20 seconds still hold.
+ ONE ROW NEVER ENDS: a lesson with no final date, looked at daily for good. The note says so. It is about 8 reads a day each, but they add up over the years. A date set on the lesson wakes the row anyway, so the daily look only serves one student's own date; giving it the same 30-day end would close it. Not a condition.
+(c) THE 30-DAY LIMIT: with the change above it is stated truly, and fair to put to the owner. It is rare, no score is lost, and the student can still press Submit. The cleaner cure is for the function that grants one student's extension to wake the row itself. That would end both the hourly looking and the limit, at the cost of more functions in the release. A later slice.
+(d) THE TIME-LIMIT TEST: not loosened. It really waits 20 seconds and still asks that one Recovery is settled, one not started, and the exit ticket decided. Only the count of clock reads went, which existed for the fake clock.
+(e) THE NEW SENTENCE: true when the answer came after the close, when the student is out of the class, and when the job is behind. False in two rare cases, by reading: a page offline since the close, whose answers WERE turned in; and a device clock more than five minutes fast, where the close has not come yet. "We have not been able to turn in your saved answers yet, so your original score stands for now." has the same trouble. A wording true in all of them: "Time is up. No result has reached this page yet. Your original score stands for now." The owner's words; not a condition. Also, with no original at all, "your original score stands" speaks of a score that is not there, as main's sentence already does.
+(f) PLANTED FAULTS: ten, nine red, among them both that lived last time. Alive: dropping the trigger's early return. It changes no result, only adds a query to every lesson save; one line could hold it.
+(g) FIRST LOAD by content: sign-in −39 raw, −4 compressed; student home −68 and −295; teacher home −99 and −295. The lane's −7 / −305 / −302 is the same picture by its own tool.
+
+STILL FOR THE OWNER: the question in the note's Limits, whether an extension should reopen a Recovery that was turned in. It is stated fairly there. And the words, with pictures.
+GATES: ledger exit 0; the unused names are gone; all Recovery emulator files 30 of 30; district jobs 15 of 15; platform files naming Recovery 1,206 of 1,216, the ten being the lesson-draft tests that fail on this machine without any patch. Not run: the full suite, a browser. No polish rows. Nothing was pushed.
+
