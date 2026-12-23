@@ -28,7 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
-| Plane Space 4, Fit: focus, withheld words, sound, fit (Plane Space lane) | `e6d92a531952e3f4cbc4d397522cb4da12823f744a0c1a81de7a3ee44f69df84` | Plane Space 3 | `ebe9a111e914` (matches) | **TAKE WITH CHANGES**, switch off (two, fifteenth round). It closes the focus changes on patches 2 and 3 and the checks owed on 3. Switch off: 0 bytes, the build is main's. No full suite yet, the lane's or mine |
+| Plane Space 4, Fit, second cut: focus, withheld words, sound, fit (Plane Space lane) | `1a335c55f882267a0fb6f4098ecda0dc733fcb469915eea42b4872cd64f2a8c7` (first read `e6d92a531952`) | Plane Space 3 | `8c4224aa3c08` (matches) | **TAKE** when a full suite ends (the lane's is running; none of mine yet); both changes are made (fifteenth round). Switch off. It closes the focus changes on patches 2 and 3 and the checks owed on 3, so 2, 3 and 4 land together. Switch off: 0 bytes, the build is main's |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
 | LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
@@ -1008,6 +1008,19 @@ lane's account; I ran those checks clean and did not plant those four again.
 
 Not checked: the lane's fourteen planted faults (I planted my own six); the sound itself by ear; themes and forced colours
 beyond the lane's check passing; a screen reader; a real Chromebook; patches 5 to 7; the full suite.
+
+### The second cut, `1a335c55f882`: both changes made
+
+Lane branch at `d8cfb2882`. Tree `8c4224aa3c08` matches. Against the cut above: one line of `PlaneSpace.jsx` (where verdicts
+are withheld, Turn opens with "Choose a plane and make a move." in place of the sentence about one point) and 34 lines of
+`planeSpaceScreen.mjs`. Ledger 0, lint 0, switch-off build identical to main `32a5b9bb4`. The screen check: exit 0 clean;
+with the count said after a move where withheld, exit 1 ("dol, after a move: no count of letters alone"); with the count
+shown before a move, exit 1. My drive again, exit ticket and Test, both widths: no word in the tool or the label tells how
+the planes meet, before or after a move; focus held. **6 planted faults, 5 red;** the sixth (a fixed 430 px picture)
+overflows nothing at the sizes the lane measured by hand, and the lane records the gap: the fit check runs at 1366x768 only.
+
+The opening line was changed ahead of the integrator's answer; if the answer is that the premise may stay, that one line
+goes back and needs no new audit beyond its own check.
 
 ## Polish notes
 
