@@ -74,9 +74,9 @@ Every one is cut on main `c9734b4b6bbe` and applies to main `5e709c6d28ac` as it
 | `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `e593269c9b8cca31a109c113c6fbf42352514b0aa0be56ad77102b488c174e89` | `784ea907e424482e5357c1f2223c0eef994636bb` |
 | `LOADING-THE-TOOL` | 356 | A tool that is loading says "Loading the tool…". | `c0638cee0dafd4adbc1fb8b084a95af4676d4ae6f3b43f47e3c294e0a90ff654` | `cef5a95d5277a382e134011e6442d6c30f941ed5` |
 | `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `718bcb41569e8d543d6534ced5586440bf9f29b94b7b6495afc19f6e742243a1` | `963707ab9413b84b5209e044eb0f166fc12f1e58` |
-| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `1437731fcc4746cd74898747be4b82cdf3efae3c9f98bce17b90417f68585b60` | `008c6303e7c1d6d19d8a5a3cd12bc3fe34e115e4` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | **HOLD, do not apply: CI's Stage 4 certification is red on it; a new cut follows.** Work View has one Submit, in the side list, and it always says what it costs. | `1437731fcc4746cd74898747be4b82cdf3efae3c9f98bce17b90417f68585b60` | `008c6303e7c1d6d19d8a5a3cd12bc3fe34e115e4` |
 | `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `597c6c91ad44df4a359d69ad8ed07a895d56171647f3044c133dedad33fd961b` | `ccac43db817d40f28286600fccdd45d3fd2268f8` |
-| **`COMBINED-NINETEEN`** | | All of the above | `3a0e226db4b7b83f81976d686db31fbc4695dbe55fd9aaf4d0cd9ed63afbab59` | `4f392b7ffe3166d7994603def893719998677da4` |
+| **`COMBINED-NINETEEN`** | | **HOLD, do not apply: CI's Stage 4 certification is red on it; a new cut follows.** All of the above | `3a0e226db4b7b83f81976d686db31fbc4695dbe55fd9aaf4d0cd9ed63afbab59` | `4f392b7ffe3166d7994603def893719998677da4` |
 
 ### What changed since audit two read them
 
