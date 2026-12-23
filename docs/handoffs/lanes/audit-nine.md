@@ -28,6 +28,33 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Last three switches lane, "Check delivered rigor" can be pressed: TAKE WITH CHANGES
+
+`claude/lane-last-three-switches` at `dd6247c2083f`; `slice-patches/check-delivered-rigor/`. There is no switch: every teacher sees it, in both views.
+
+| Patch | sha256 | Tree on `716113f5d045` | On main `5083a3cd6aac` | After #964, #925, #926, #958 | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `CHECK-DELIVERED-RIGOR` | `ff9f7345fb6b` | `b3a123688eb1` | `8e56e12a225a` | `0bb80266510b` | TAKE WITH CHANGES |
+
+**Owed:**
+
+1. **A failed read is told as "nothing on record".** With every read failing, a class that has a history shows "No delivered question is on record for this class yet, so there is nothing to compare." No other message appears, and the button to try again is gone. It reads the same when only the one student who has a history fails. The handler puts an empty list in place of a failed read. That was harmless while an empty answer said nothing; the new sentence makes it untrue. If any read failed, say so and keep the button. The database can also answer an offline query from an empty cache without an error, so that case needs a look (from its documented behaviour; I did not run it).
+2. **A test for that.** My planted fault in how the handler treats a failed read went through the patch's unit test unseen.
+
+**For the owner:** the line and button now stand on Classes for everyone, and one sentence is new.
+
+**What the lane asked me to try:**
+
+- **Read before the press:** nothing. The lane's own check passes here too.
+- **A press while reading:** the button is off; two quick presses made 8 reads for 8 students.
+- **A class changed during a read:** the first class's answer is never shown under the second. The second class's button reads "Reading delivery history…" and is off until the first class's read ends, and that answer is then thrown away.
+- **A class with no student:** nothing is offered (by its unit test, which catches the fault when planted).
+- **A student in two classes:** a student record names one class, so I could not make one.
+
+**Raised only:** after a press by keyboard the place on the page is lost, because the button is switched off and then removed. The button is 30 px high on a phone.
+
+**Ran on main plus the patch:** ledger, lint and build exit 0; 147 related tests pass, 0 fail; no first-load file changes size; no sideways scrolling at 1366, 834, 768 (with dark asked for) and 390 wide, or in the new view at 1366. **Not run by me:** the full suite (the lane's: 24,494 pass, 0 fail, 4 skipped), the emulator suites.
+
 ## Last three switches lane, a pacing calendar for each district: TAKE
 
 `claude/lane-last-three-switches` at `a9615987ab77`; `slice-patches/pacing-calendar-by-district/`. The switch it answers to (`BROWSER_CARRIES_DISTRICT`) stays off.
