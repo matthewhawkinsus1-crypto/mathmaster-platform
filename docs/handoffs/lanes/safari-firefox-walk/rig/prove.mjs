@@ -19,6 +19,9 @@ const blank = 'http://127.0.0.1:5410/mathmaster-icon.svg'; const before = lines(
 const browser = await chromium.launch({ env: bare, args: ['--no-sandbox'] }); const context = await browser.newContext({ timezoneId: 'America/Chicago' }); const page = await context.newPage(); await page.goto(blank);
 const a = await tryAll(page); const caught = lines('browser.jsonl').slice(before);
 check(a.n === 0 && !a.socket && caught.length === OUT.length + 1 && caught.some((l) => /wss:/.test(l)), `page block: ${OUT.length} requests and a web socket refused, ${caught.length} logged`);
+const logged = lines('browser.jsonl').length; await page.evaluate(() => { window.open('https://control.example/window'); }); await page.waitForTimeout(700);
+const sw = await browser.newContext({ serviceWorkers: 'allow' }); const swp = await sw.newPage(); await swp.goto('http://127.0.0.1:5410/'); await swp.evaluate(() => fetch('https://control.example/allowed').catch(() => {})); await sw.close(); const late = lines('browser.jsonl').slice(logged).join(' ');
+check(/control\.example\/window/.test(late) && /control\.example\/allowed/.test(late), 'a new window to an outside page, and a context that allows service workers: refused, logged, and nothing died');
 check(await knock(page) === 0, 'page block alone: a server that could be reached heard nothing');
 check(await page.evaluate(() => navigator.onLine), 'the browser says it is online');
 // 2. The sealed network alone: a browser with no block and no proxy, and one opened as a persistent context.

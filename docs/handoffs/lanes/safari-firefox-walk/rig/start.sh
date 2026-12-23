@@ -8,7 +8,9 @@
 set -u
 RIG=$(cd "$(dirname "$0")" && pwd); export RIG_TREE=${RIG_TREE:-$(cd "$RIG/../../../../.." && pwd)} RIG_WORK=${RIG_WORK:-/tmp/mathmaster-rig}
 PIDS=$RIG_WORK/pids; CONFIG=$RIG_TREE/firebase.local-rig.json; mkdir -p "$RIG_WORK/logs"
-stop() { [ -s "$PIDS" ] || return 0; while read -r p; do kill -INT "$p" 2>/dev/null; done < "$PIDS"; for _ in $(seq 20); do kill -0 "$(head -1 "$PIDS")" 2>/dev/null || break; sleep 0.5; done; : > "$PIDS"; rm -f "$CONFIG" "$RIG_WORK/proved"; }
+# Only programs inside a sealed network are ever signalled: a saved number may be another program's after a restart.
+ours() { kill -0 "$1" 2>/dev/null && nsenter -t "$1" -n bash "$RIG/sealed.sh" 2>/dev/null; }
+stop() { [ -s "$PIDS" ] || return 0; local first; first=$(head -1 "$PIDS"); for p in $(tac "$PIDS"); do ours "$p" && kill -INT "$p" 2>/dev/null; done; for _ in $(seq 20); do ours "$first" || break; sleep 0.5; done; : > "$PIDS"; rm -f "$CONFIG" "$RIG_WORK/proved"; }
 stop; [ "${1:-}" = stop ] && exit 0
 cd "$RIG_TREE" || exit 1; V=node_modules/.bin/vite
 VITE_MATHMASTER_EXECUTION_MODE=firebaseProduction $V build --config "$RIG/app.vite.config.mjs" > "$RIG_WORK/logs/build-app.log" 2>&1 & B1=$!
@@ -27,4 +29,8 @@ for l in browser node proxy; do f=$RIG_WORK/logs/$l.jsonl; [ -s "$f" ] && mv "$f
 setsid nohup unshare -n python3 "$RIG/network.py" bash "$RIG/inside.sh" > "$RIG_WORK/logs/emulators.log" 2>&1 < /dev/null &
 for _ in $(seq 90); do grep -q "All emulators ready" "$RIG_WORK/logs/emulators.log" && break; grep -qE "network.py:|shutting down|Could not start" "$RIG_WORK/logs/emulators.log" && break; sleep 1; done
 grep -q "All emulators ready" "$RIG_WORK/logs/emulators.log" || { echo "the emulators did not start: $RIG_WORK/logs/emulators.log"; tail -5 "$RIG_WORK/logs/emulators.log"; exit 1; }
+# in.sh, shown to refuse: a saved number that is a live program on the REAL network (this shell). The command must not run.
+FAKE=$(mktemp -d "$RIG_WORK/fake-XXXX"); echo $$ > "$FAKE/pids"; mkdir "$FAKE/logs"
+if RIG_WORK=$FAKE bash "$RIG/in.sh" touch "$FAKE/it-ran" 2>/dev/null || [ -e "$FAKE/it-ran" ]; then echo "FAIL in.sh ran a command on the real network. Do not use the rig."; exit 1; fi
+echo "ok   in.sh refuses a saved number that is not in the sealed network"
 "$RIG/in.sh" node "$RIG/seed.mjs" && "$RIG/in.sh" node "$RIG/prove.mjs"

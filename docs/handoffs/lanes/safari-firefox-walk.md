@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 04:45 UTC: corrections after the audit
+
+Audit: `ll-audit-browser-walk.md` on `claude/lane-ll-audit-browser-walk`. Nothing got out. What changes here:
+
+- **The rig:** `in.sh` trusted a saved process number and after a restart could have run a command on the real network. It now asks the network itself every time. The page block no longer dies on a new window, or where a driver allows service workers. The README no longer says a clean log proves anything by itself.
+- **The honest count is 70 steps that work, 1 that fails and 1 not tested, of 72, at each size.** I had counted Google sign-in as working while the screen showed an error. Wherever this page says 71 of 72, read it so.
+- **Which checkout the 64 school steps ran on:** `main` `5f52032`'s own `src` and `functions`, with the demo school's test files from `claude/district-platform-phase2` (fetched at `6f0e93e0d`) laid over `tests/browser/teacherWorkflow/`, and one file those need, `src/platform/algebra/committedWorkSteps.js`, which nothing in the app imports. So they show `main`'s screens at that commit. The auditor used another checkout, `f5ce6a633`, whose screens differ. **Neither tests the server:** Firebase is a stand-in there, so "marked Correct", "turned in" and "kept after a reload" say nothing about grading, saving or rules.
+- **The iPad messages over "Create & Assign" go away by themselves in about 9 seconds**, unless a mouse rests on them. I had said "until they are closed".
+- **Finding 1 reaches teachers too**, and `src/auth/authErrorText.js:36` is why it is silent. Two patches of the first-hour lane already cover it: `sign-in-numeric-error-code` (a message) and `sign-in-storage-refused` (sign-in works; waits for the owner). I cut none.
+
 ## 2026-12-23, 04:35 UTC: what will differ in Safari and Firefox, read from the code
 
 **Still nothing seen in Safari or Firefox.** Neither engine is here.
@@ -115,5 +125,5 @@ None recorded: not looked for yet.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
-| Library, Assign to class, Save Dates, at 1024x768 | Two pop-up messages sit over the blue "Create & Assign" button on the last step. It cannot be seen or pressed until they are closed; still covered after 9 seconds. Picture: `pictures/ipad-assign-button-covered.png` | yes | teacher | the message stack; `LessonPreflightModal.jsx` for the button | demo school, Two-Step Equations — Practice |
+| Library, Assign to class, Save Dates, at 1024x768 | Two pop-up messages sit over the blue "Create & Assign" button on the last step. It cannot be seen or pressed until they go, about 9 seconds, or for as long as a mouse rests on them. Picture: `pictures/ipad-assign-button-covered.png` | yes | teacher | the message stack; `LessonPreflightModal.jsx` for the button | demo school, Two-Step Equations — Practice |
 | Math Tools Lab, Graphing, at 1024x768 | The tool is drawn over the list of tools, so the names under it cannot be pressed. Picture: `pictures/ipad-tool-over-list.png` | yes | teacher | not looked up | demo school |

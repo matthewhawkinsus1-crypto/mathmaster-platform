@@ -66,4 +66,6 @@ export const chromium = engine;
 export const { devices, errors, selectors, request } = real;
 export const baseEngine = name;
 export const engineName = `${name}${standin ? '-standin' : ''}${pretend.length ? `-pretend-${pretend.join('-')}` : ''}`;
-export default { ...real, chromium: engine };
+// The engine is chosen by ENGINE only; Playwright's own two would have no page block.
+const none = (key) => new Proxy({}, { get: (_, what) => { if (typeof what !== 'string' || what === 'then') return undefined; return refused(`${key}.${what}`); } });
+export default { ...real, chromium: engine, firefox: none('firefox'), webkit: none('webkit') };

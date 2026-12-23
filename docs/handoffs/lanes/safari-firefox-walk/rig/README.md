@@ -20,22 +20,27 @@ In your script, instead of Playwright: `import { chromium } from '<this folder>/
 
 ## What stops what
 
+**The sealed network is the lock. The page block is a log for ordinary page traffic, and it has gaps. A clean browser log is NOT proof that the app, or your driver, tried nothing.**
+
 | Trying to leave | Stopped by | Logged in `$RIG_WORK/logs/` |
 |---|---|---|
-| A page's request | page block, then the sealed network | `browser.jsonl` |
-| A page's web socket | page block (it has a handler of its own: a request block does not see web sockets), then the sealed network | `browser.jsonl` |
-| A page in a persistent context opened through `engine.mjs` | the same two; `connect`, `connectOverCDP` and `launchServer` are refused | `browser.jsonl` |
-| A browser started some other way | the sealed network only | **not logged** |
+| A page's request: fetch, image, frame, navigation, a new window, a worker's fetch | page block, then the sealed network | `browser.jsonl` |
+| A web socket opened by the page itself | page block, then the sealed network | `browser.jsonl` |
 | A Node program, such as the functions emulator | `nodeGuard.cjs`, then the sealed network | `node.jsonl` |
 | Java (the Firestore emulator) | the refusing proxy if it uses it; the sealed network if it goes direct | `proxy.jsonl`, by proxy only |
+| **A shared worker's fetch, a worker's web socket, WebRTC, a tab opened over a CDP session** | **the sealed network only** | **no** |
+| **Whatever your driver's own `page.route` or `routeWebSocket` lets on, or everything after `unrouteAll()`** | **the sealed network only.** A driver's own route runs before the rig's; 52 files under `tests/browser` set one | **no** |
+| **A browser started some other way** | **the sealed network only** | **no** |
 
-What the sealed network adds is that it does not matter which program it is: there is no route out. What it lacks is a log, so the others stand in front of it.
+The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). The app itself uses no shared worker, WebRTC or service worker.
+
+**`in.sh` asks the network itself, every time** (`sealed.sh`): only loopback and the dead-end card, no gateway, and a call to an outside address fails. If not, nothing is run. A saved process number is not trusted, because after a container restart it can be another program's. `start.sh` shows this refusal on every start, and `stop` signals only programs inside a sealed network.
 
 `start.sh` also refuses to start if the live project's key is anywhere in the built app, and `engine.mjs` refuses to start a browser outside the sealed network.
 
 ## How the proof was itself checked
 
-`prove.mjs` was run with each lock broken, in a scratch copy: page block letting requests on, web sockets not watched, Node guard off, a browser that says it is offline, the live key left in. Each was caught. The first version missed the first of these, because the sealed network hid it, so the proof now also uses a server that can be reached and is not "this machine". The sealed network itself was not broken on purpose.
+`prove.mjs` was run with each lock broken, in a scratch copy: page block letting requests on, web sockets not watched, a block that dies on a new window, Node guard off, a browser that says it is offline, the live key left in. Each was caught. The first version missed the first of these, because the sealed network hid it, so the proof now also uses a server that can be reached and is not "this machine". The sealed network itself was not broken on purpose.
 
 ## Limits
 
@@ -43,6 +48,7 @@ What the sealed network adds is that it does not matter which program it is: the
 - Expect refused tries at `metadata.google.internal` and `169.254.169.254`: the Admin library asks whether it runs in the cloud.
 - Google sign-in cannot be walked: Firebase's pop-up needs a script from `apis.google.com`, which is refused.
 - The Storage emulator is not started: `src/` has no Storage client that I found.
+- The live-key check covers the two built apps, not the dev servers `DRIVERS=1` starts: there the unswapped file can be read at `/src/firebaseApp.js?raw`. No page imports it.
 - It writes `firebase.local-rig.json` in the checkout and removes it on `stop`.
 
 ## The walk on it
