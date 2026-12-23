@@ -602,7 +602,23 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 Asked for on 23 December. "journeys" in this lane's gates has always meant one file, `tests/browser/teacherWorkflow/journeys.mjs`; `student-teacher-journeys.yml` runs about 75 steps. So every earlier "journeys 0" on this page covers that one file only.
 
-Now every CI browser step whose page reaches a file my patches change is run with CI's own command, sealed from the network, on main `2e9ff54b9927` and on main with nine patches (three for sign-in, one for Grades, five for the live room and bell times; tree `a8d86385a37c`). **Running; the results go here when it ends.** Runs before 08:21 UTC are thrown away: the rig did not serve the maths fonts, which made one check red that is not.
+### On main `2e9ff54b9927` (finished as far as it goes: main moved)
+
+Three CI jobs, 23 commands, each with CI's own command, sealed from the network, on main alone and on main with nine patches (three for sign-in, one for Grades, five for the live room and bell times; tree `a8d86385a37c`). Runs before 08:21 UTC are thrown away: the rig did not serve the maths fonts.
+
+| Job | Commands | Main alone | With the nine |
+|---|---|---|---|
+| `student-teacher-journeys` / `teacher` (`teacherSignalsJourneys.mjs`, `journeys.mjs` and six more) | 8 | all 0 | all 0 |
+| `student-runtime-browser-gates` / `pass3-student-screens-2`, five of its commands | 5 | all 0 | four 0; `newStudentViewSecureTest.mjs` 1, see below |
+| `student-teacher-journeys` / `pass3-student-journeys` | 10 | all 0 | all 0 |
+
+`studentGradesRaise.mjs` is 0 with the patch's edited check, and 1 with main's own copy, as the lead's ruling covers.
+
+**`newStudentViewSecureTest.mjs` is unstable in this container, on main alone too.** Run again four times on each tree, on a busy machine: main 1, 0, 0, 0; patched 0, 0, 0, 0. In all, main red 1 of 5, patched red 1 of 6. Both reds share one line, "a practice test at 390: trying every way out is as many integrity events as today", off by one, in opposite directions. Cause not known; not looked at on CI.
+
+### On main `c9734b4b6bbe`
+
+All nine patches apply unchanged (together, tree `2dcf1c27469b`). `node --test tests/tools/*.test.mjs` and all 21 plain checks of `full-platform-suite.yml` (`audits-and-builds` and `switch-ledger`) exit 0. **Running:** the four unit shards, and the 77 browser jobs CI would run for these files, through the shared runner.
 
 ## Patches asked for by the lead
 
