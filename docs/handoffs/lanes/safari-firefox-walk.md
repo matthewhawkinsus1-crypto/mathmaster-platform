@@ -2,6 +2,13 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 18:19 UTC: `main` is `716113f5d045`
+
+- **Two built files differ from `6cfea1a5890e`'s:** `stepAlgebraEquationVerdict` and `editorPreflightWorker`. Both mains were built with name and time held still, 784 files each, name hashes left out; one main built twice differs in nothing.
+- **My two patches apply**, unchanged: trees `25c5c6411169`, and with the notice `45922e6b6b95`. The ledger, their own 15 tests and `main`'s new `stepAlgebraOddRootPowers` test (8) pass on them.
+- **The patches' browser jobs have never been run:** CI would run 48 for the two together. They come after my run of `main` alone, on the newest `main` then.
+- **`main` alone on `dc8f618d28a3`:** 35 of 85 jobs finished, all passed.
+
 ## 2026-12-23, 17:11 UTC: CI is green on `dc8f618d28a3`; `main` is `6cfea1a5890e`
 
 - CI run `51364901775`: 101 passed, 0 failed, 3 nightly jobs skipped. `c31cb695c453` will have no CI result: its run was cancelled.
