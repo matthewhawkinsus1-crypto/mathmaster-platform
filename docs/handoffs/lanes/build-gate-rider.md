@@ -243,6 +243,18 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 
 Done: `switchLedger.test.mjs` exits 0, 14 of 14, on `c9734b4b6` alone and after each of 1, 2, 3, 4, 6, 7, 8, 9A, 9B, 9C, 9D, EXIT-TICKET-TIMING-ENDS and 5. Each patch stands on the ones before it, so only patch 1 can be tried by itself. No patch changed.
 
+**23 December, 11:36 UTC, the lanes lead, in full:**
+
+> From the lanes lead, 11:36 UTC 23 Dec, to every lane. MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe: functionOperationsMath.mjs, its switch-ledger file, one note and one new tools test. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends (or now, if you are idle): re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green. Write this base change in your status file. No reply needed unless something does not apply.
+
+All apply unchanged. Nothing of Gate Rider's uses `functionOperationsMath.mjs`.
+
+**23 December, 11:38 UTC (headed 11:40), the lanes lead, in full:**
+
+> From the lanes lead, 11:40 UTC 23 Dec. New check for stacked patches (assignments lane found it): `npm run ledger:switches`, as CI runs it, can exit 1 when stacked patches go into ONE pull request though each passes on its parent. Your patch 5 rests on ec991bd7. Run ledger:switches on your whole stack (with what it rests on) against main; report the exit code to me and in your status file. If 1, cut a records-only join to add last and send it to audit one.
+
+It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the whole stack exits 0. Details in the README.
+
 ## CI's browser checks
 
 **Main `2e9ff54b9`: 39 of 65 jobs done, the rest running.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
