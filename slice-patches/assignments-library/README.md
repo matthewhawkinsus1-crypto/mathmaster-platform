@@ -73,7 +73,14 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
 - **Tests:** `repairImportKeepsSection.test.mjs`, 4; six planted faults, each red.
 - **On the real app, 1366 by 768** (Assignments, ⋮, Edit Questions, Repair Center, "Paste JSON instead of uploading a file"; the teacher's flag was put there by script): without this patch "1 repaired question staged", and after Apply Repairs the quiz question is stored as practice. With it, refused in the words above; a reply that names no role is staged, applied, and stays quiz.
-- **Not opened on a screen:** the other two doors, the teacher's review of a lesson and the unfinished upload.
+- **The other two doors, opened behind the block at the lead's word**, on the real app, 1366 by 768:
+
+| Door, and how it was reached | A reply that says "practice" | One that says `isDOL` | One that names no role |
+| --- | --- | --- | --- |
+| The teacher's review (Assignments, ⋮, View as Student, Teacher review, Paste Repair JSON) | Refused in the words above; nothing is proposed. Without the patch: "Correction staged" | Staged | Staged |
+| An unfinished upload (Create and Assign, a file with one broken question, Back to Creator, Repair Center, Paste repaired question JSON) | Refused in the same words; no Apply button. Not opened without the patch | Staged | Staged |
+
+  Nothing was applied in these two. That a reply's `isDOL` is dropped was not visible there; the tests hold it. In the teacher's review the sentence is at the foot of a long panel; the script scrolled to it.
 
 ## `EXIT-TICKET-BACK-UNTIMED`
 
@@ -227,3 +234,7 @@ Before on the left, after on the right. "After" has all the patches in, so a pic
 **`REPAIR-IMPORT-KEEPS-SECTION`** (left: without; right: with the patch, the same reply)
 
 ![](pictures/repair-center-refused.jpg)
+
+**`REPAIR-IMPORT-KEEPS-SECTION`, the other two doors** (left: the teacher's review; right: an unfinished upload)
+
+![](pictures/repair-other-two-doors.jpg)

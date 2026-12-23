@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 05:10 UTC: the closing time with timing off, and the other two doors
+
+The lead, 04:45 UTC, in full: "six cuts read. Routed: EXIT-TICKET-BACK-UNTIMED (difference) and REPAIR-IMPORT-KEEPS-SECTION (new) to audit three; PASTED (difference) and the held upgrade draft to audit one. Open the other two doors that share the import on a screen behind the block and tell audit three what you saw. REVIEW-ASKS-FIRST and REVIEW-TITLE-ONCE stand as audited. On the closing time with timing off: send what teacher and student see from the emulator; functions/shared/sectionDeadline.mjs is the integrator's, so write the finding and the smallest change as a note, no patch. Hashes and verdicts in your status file."
+
+- **The closing time: true, and it costs a grade.** With timing off, an answer the student had only chosen was handed in at the usual close, marked wrong and closed, and the exit ticket was finalized at 0 with its second question unanswered. Answering that one right did not change the 0. The teacher's Home says no DOL is scheduled today. [The finding and the smallest change](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md). No patch.
+- **The other two doors** refuse the reply in the same words. **For audit three:** what was seen is in the README under `REPAIR-IMPORT-KEEPS-SECTION`.
+
 ## 2026-12-23, 04:45 UTC: six cuts on main `44403d0d1` delivered, after the full run
 
 Full run with all thirteen, alone: 22,207 run, **22,205 pass, 0 fail, 2 skipped** (main's own), exit 0. First load by content: 0 for all six cuts on this main. The screens were done again on the final cuts. Hashes and details: `slice-patches/assignments-library/README.md`. The closing time row is being run on the emulators now.
@@ -196,6 +203,8 @@ Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on ma
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| A student in an exit ticket whose timing is off, at the usual close, main `44403d0d1`, 2026-12-23 | An answer only chosen is handed in, marked wrong and closed, and the exit ticket's grade is 0. No word why. [The note](polish-fixes-assignments-library/exit-ticket-closed-with-timing-off.md) | yes | student, teacher | `functions/shared/sectionDeadline.mjs:532`, the integrator's | made-up class and lesson |
+| Teacher review (View as Student, Teacher review), after Stage Pasted Repair | What it answers is small grey text at the foot of a long panel, far from the button | no | teacher | `src/components/teacher/TeacherQuestionReviewPanel.jsx` | made-up lesson |
 | The content update screen (Assignments, ⋮, Upgrade to Content V2), after the save, 1366 by 768, 2026-12-23, main `06dfdc163` | The pop-up "Upgraded to Content V2" covers the lower Done button and the end of the green box, still so six seconds later. The box says "Upgrade complete." twice | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx`; `src/app/teacher/TeacherWorkspace.jsx:783` | Solving Linear Equations, a made-up class |
 | The same screen | "Fundamental correction", "Solve {{equation}}." and "m3l1-dol-1" are shown to the teacher as they are | yes | teacher | `src/components/teacher/AssignmentContentUpgradeModal.jsx` | the same |
 | Repair Center import, a reply that names another role | Taken with no word in plain language: the question stays in the Quiz and follows Practice's rules. Shown by running the code, not on a screen. Now REPAIR-IMPORT-KEEPS-SECTION | no | teacher, student | `src/platform/preflight/questionRepairImport.js:206` | made-up lesson |
