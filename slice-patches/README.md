@@ -160,6 +160,8 @@ Each alone; the ledger script exits 0 on each.
 | `COMBINED-SEVEN` | `698841911bc6` | `6ca00dd5e8ad` | `d819399163ea` | `a7ee81489d57` | `bc2e3b205906` |
 | `STAAR-PAIR-JOIN` (the pair and its join) | `a7c42ff04088` | `1ee6d93126ca` | `5a1ef5e318f7` | `cb87079ea087` | `fa4c0e73bcc3` |
 
+On `7ce89961f5ce` all of these apply too, ledger exit 0 on each: `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` `ff086e13d544`, `CORRECT-KEEPS-THE-WORK` `5785601c7ed7`, `STAAR-TASK-CARD-PINNED` `d0b524ee5129`, `MAPPING-CIRCLES-IN-THE-OVAL` `98c0fa773959`, `REGRESSION-TABLE-DRAWN` `0957cfe5f0e7`, `CALCULATOR-POINT-HINT` `b96e52d806fe`, `POINT-CARD-SAYS-X-ONCE` `0a8a73f6a61b`, `LOADING-THE-TOOL` `581d12535516`, `BUILDER-OPENS-EMPTY` `54dc11b7beee`, `ONE-SUBMIT-IN-WORK-VIEW` `5f6a6ef861b5`, `MATH-SAMPLE-PALE-IN-DARK` `77553641463f`, `COMBINED-NINETEEN` `4ff55475a62a`, `COMBINED-SEVEN` `8fe4b4cf9a1e`, `SOLID-TASK-BAND` `6fa52ce7ab0c`, `STAAR-PAIR-JOIN` `347fa24a8844`.
+
 ### Each patch's own check
 
 The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN-WORK-VIEW` also alone; the other ten were run alone only in Inter, on earlier cuts. All at 1366 by 768 and, where height matters, 633. The "on main" results are this driver run on main `0d0883f236ff`, in CI's fonts, without the patch. The case is in `assignmentChromeJourneys.mjs`.
@@ -253,7 +255,7 @@ Both are cut on main `716113f5d045`.
 
 | Patch | What changes for a student | sha256 | Tree |
 | --- | --- | --- | --- |
-| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | After a move that leaves terms to cancel, the cursor goes to the equation, and the next Tab is on a term. On main it falls to the page. Nothing is drawn differently but the focus ring | `c87a643fd2f5d488e96b7ffbc454b8a19cc6ca29fe1d954813ff07772faedde6` | `7515e95e2279321415cab3d21d1855e2a3c0c4f3` |
+| `STEP-SOLVER-KEEPS-THE-KEYBOARD` | **Does not apply on main `7ce89961f5ce`; a new cut is being tested.** After a move that leaves terms to cancel, the cursor goes to the equation, and the next Tab is on a term. On main it falls to the page. Nothing is drawn differently but the focus ring | `c87a643fd2f5d488e96b7ffbc454b8a19cc6ca29fe1d954813ff07772faedde6` | `7515e95e2279321415cab3d21d1855e2a3c0c4f3` |
 | `SOLID-TASK-BAND` | In a lesson on a laptop, scrolled, no words show faintly through the grey band beside the fixed task. From the polish student screens lane | `d33bcc32881d181c70370bb38bc0500e74d8e4a0d023251ef31928ce6e19dc2c` | `cde21c9370765061111a266798a59d5b8f215638` |
 
 | Check | With the patch | On main |
