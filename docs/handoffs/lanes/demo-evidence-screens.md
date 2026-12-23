@@ -2,6 +2,36 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 19:45 UTC: `main` moved an eleventh time, to `5083a3cd6aac`
+
+Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's class off a teacher's screens. **All twelve apply unchanged, alone and together; every hash stays.** 40 files moved, none of them one these patches touch, ledger records included. All twelve together: tree `bf12fe29927eaaf6cba040777e92743966a0c231`. Ledger: 0 on `main` alone, 0 on the whole stack. The platform tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 92 run, 92 pass, exit 0.
+
+| Patch | Tree after, alone on `5083a3cd6aac` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `6c4eee3cae07` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `8be6fd28f272` |
+| `HONORS-MIX-READS-SECTIONS` | `d6455fcc2105` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `e9b0121677ee` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `17ffe31bb07d` |
+| `RECEIVED-COUNTS-QUESTIONS` | `21ecf5b3cf55` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `060d72432c62` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `cbd5d095f622` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `9ce89ba5a768` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `ff99869a74b1` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `d5e11cd65b65` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `64adb6dc236c` |
+
+**This move changes the teacher's screens and the teacher harness's school, so the teacher jobs that were to finish on `716113f5d045` run here instead**, each once. On this one tree, in this order:
+
+1. Tool tests, CI's plain checks and builds, first-load bytes.
+2. The full platform suite, alone.
+3. 81 of the 85 browser jobs, teacher side first (24), then the rest (41), then the push-only ones (16).
+4. CI's 38 emulator suites, one at a time.
+
+**No result yet.** Four browser jobs stay on `716113f5d045`: graph feature rush, graph the line and systems rush screens (passed), and `response-formats` (running).
+
+**The list on `716113f5d045`, as it ended** (tree `640c047b20f6`): 17 finished, 17 pass. The 12 named in the next section, and `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `accommodation-review`. `teacher` and `response-formats` were still running at 19:40 UTC and end there.
+
 ## 23 December 2026, 19:25 UTC: `main` moved a tenth time, to `7ce89961f5ce`
 
 Full hash `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0`. **All twelve apply unchanged, alone and together; every hash stays.** 18 files moved (step credit), none of them one these patches touch, ledger records included. All twelve together: tree `c72eb3dd5a9e460666c812da492cebd5220c2d51`. Ledger: 0 on `main` alone, 0 on the whole stack. The tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 203 run, 203 pass, exit 0.
