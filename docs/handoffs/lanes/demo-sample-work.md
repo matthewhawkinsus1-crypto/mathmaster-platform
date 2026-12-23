@@ -2,6 +2,16 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 13:40 UTC: base change. `main` is at `0d0883f236ff`
+
+The lanes lead's rulings of 12:55, 12:59 and 13:16 UTC: finish a run in progress and label it by its base; then look again on the new `main`. (`480698680928` is the third move, `474dd9eef5ed` the fourth. I found a fifth, `0d0883f236ff09ea0276b275b392b8e7cb9c8619`.)
+
+- **These patches sit on the preview, not on `main`,** and the preview holds `5e709c6d28ac`. None of the eighteen touches `src/App.jsx`, `src/app/lazyScreens.js`, the root `vite.config.js`, `functions/` or the rules. None adds to the first load.
+- **For the integrator, tried in scratch only:** `main`'s changes from `5e709c6d28ac` to `0d0883f236ff`, laid on the preview's head `2c206ff76`, clash in **32 files, the same 32 with my eighteen and without them.** Two of the 32 are files my patches also edit: `scripts/lib/ciAreas.mjs` (`HELD-DEMO-CI-LIST`) and `tests/browser/teacherWorkflow/fakeFunctions.js` (`DEMO-TRUE-SCREENS-2`). Nothing resolved.
+- **`main`'s new `testCycleFunctions.js` and `functionsCommon.js` matter to the practice tests,** which run them in the page. With `main`'s four changed `functions/` files on all eighteen: `demoSchoolPracticeTests` 5 of 5, Path 8, Work 13, Goals 5, Results 1, all pass. Not opened in a browser with them.
+- **For the next slice, a Test Cycle:** since the owner's hold of 23 December, a Test whose questions are the ones stored in this repository cannot be given (`functions/shared/heldSecureQuestions.mjs`). The demo's Test needs questions of its own.
+- Emulator suites, rules suite: not run. No patch here changes a file they read.
+
 ## 23 December 2026, 13:35 UTC: the sixteen pass the full suite; the preview's head is now `2c206ff76`
 
 | Ran | On | Result |
