@@ -1,0 +1,1823 @@
+From ecc6b8bd3f221aaa03db5001c372a80c3fec9d6c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:31:37 +0000
+Subject: [PATCH 1/3] Live Challenge: what a round keeps on the device is one
+ student's
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/auth/AuthProvider.jsx                     |   4 +-
+ src/auth/authService.js                       |   3 +-
+ src/auth/deviceProgressStorage.js             |  32 +-
+ .../liveChallenge/GraphFeatureRushRound.jsx   |  13 +-
+ .../liveChallenge/LineGraphRound.jsx          |  13 +-
+ .../liveChallenge/LiveChallengeStudent.jsx    |  39 +-
+ .../liveChallenge/challengeDeviceKeys.js      |  30 ++
+ tests/browser/liveChallengeSharedDeviceQa.mjs | 364 ++++++++++++++++++
+ ...hallengeLaunchCertificationMirror.test.mjs |   2 +-
+ .../liveChallengeRepeatedMatch.test.mjs       |   4 +-
+ .../liveChallengeSharedDevice.test.mjs        | 107 +++++
+ .../liveChallengeStudentScreen.test.mjs       |   2 +-
+ 12 files changed, 580 insertions(+), 33 deletions(-)
+ create mode 100644 src/platform/liveChallenge/challengeDeviceKeys.js
+ create mode 100644 tests/browser/liveChallengeSharedDeviceQa.mjs
+ create mode 100644 tests/platform/liveChallengeSharedDevice.test.mjs
+
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index c8a26ef46..0b8cb8a53 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -19,7 +19,7 @@ import {
+ } from './authService';
+ import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
+ import { clearAccountTabStorage } from './accountTabStorage.js';
+-import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
++import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+ import { markStartupStage } from '../platform/runtime/startupStages.js';
+ // From the shared resolver itself, which src/platform/studentName.js
+ // re-exports to every screen: the same function, without the name formatting,
+@@ -84,6 +84,7 @@ export function AuthProvider({ children }) {
+       // student's TEAMS card remembered on this device.
+       clearAccountTabStorage();
+       clearTeamsProgressRecords();
++      clearLiveChallengeWork();
+       setState({ status: 'signedOut', session: null, linkRequest: null });
+       return;
+     }
+@@ -98,6 +99,7 @@ export function AuthProvider({ children }) {
+       resolvingRef.current = null;
+       clearAccountTabStorage();
+       clearTeamsProgressRecords();
++      clearLiveChallengeWork();
+       setState({ status: 'loading', session: null, linkRequest: null });
+     }
+ 
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index a35ae4453..5f91396d7 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -25,7 +25,7 @@ import {
+   nextClassroomSessionExpiry,
+ } from './classroomSession.js';
+ import { clearAccountTabStorage } from './accountTabStorage.js';
+-import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
++import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
+ 
+ const REMEMBER_DEVICE_KEY = 'mathmaster.rememberDevice';
+ const LAST_ROLE_KEY = 'mathmaster.lastRole';
+@@ -381,6 +381,7 @@ export async function signOutSession() {
+   clearAccountTabStorage();
+   // So does what a student's TEAMS card remembered on this device.
+   clearTeamsProgressRecords();
++  clearLiveChallengeWork();
+   await signOut(auth);
+ }
+ 
+diff --git a/src/auth/deviceProgressStorage.js b/src/auth/deviceProgressStorage.js
+index a3d55c7d9..0a6beb3c3 100644
+--- a/src/auth/deviceProgressStorage.js
++++ b/src/auth/deviceProgressStorage.js
+@@ -8,6 +8,13 @@
+  * authService.signOutSession, and AuthProvider when the account goes or
+  * another replaces it.
+  *
++ * WHAT A LIVE CHALLENGE KEPT HERE goes with it: unsent answers, a round's
++ * result, unfinished work, and the rounds this tab saw. Their keys name the
++ * student too (platform/liveChallenge/challengeDeviceKeys.js); a key from
++ * before they did names nobody, and goes here as well. The recap's own answers
++ * stay: they are kept per student for a month on purpose
++ * (challengeOwnAnswers.js).
++ *
+  * Framework-free and Firebase-free, and tiny: it is on the sign-in path.
+  */
+ 
+@@ -22,14 +29,22 @@ const deviceStorage = () => {
+   }
+ };
+ 
+-/** Remove every student's TEAMS progress record from this device. Returns how many; never throws. */
+-export const clearTeamsProgressRecords = ({ storage = deviceStorage() } = {}) => {
++/** This tab's sessionStorage, or null where the browser blocks it. */
++const tabStorage = () => {
++  try {
++    return typeof window !== 'undefined' && window.sessionStorage ? window.sessionStorage : null;
++  } catch {
++    return null;
++  }
++};
++
++const removeKeysStarting = (storage, prefixes) => {
+   if (!storage) return 0;
+   try {
+     const doomed = [];
+     for (let index = 0; index < storage.length; index += 1) {
+       const key = storage.key(index);
+-      if (typeof key === 'string' && key.startsWith(TEAMS_PROGRESS_STORAGE_PREFIX)) doomed.push(key);
++      if (typeof key === 'string' && prefixes.some((prefix) => key.startsWith(prefix))) doomed.push(key);
+     }
+     doomed.forEach((key) => storage.removeItem(key));
+     return doomed.length;
+@@ -37,3 +52,14 @@ export const clearTeamsProgressRecords = ({ storage = deviceStorage() } = {}) =>
+     return 0;
+   }
+ };
++
++/** Remove every student's TEAMS progress record from this device. Returns how many; never throws. */
++export const clearTeamsProgressRecords = ({ storage = deviceStorage() } = {}) => removeKeysStarting(storage, [TEAMS_PROGRESS_STORAGE_PREFIX]);
++
++export const LIVE_CHALLENGE_DEVICE_PREFIXES = Object.freeze(['live-challenge-', 'graph-feature-rush-queue-', 'graph-the-line-queue-']);
++export const LIVE_CHALLENGE_TAB_PREFIXES = Object.freeze(['mm-live-challenge-seen-', 'mm-live-challenge-launch-']);
++
++/** Remove what Live Challenge rounds kept on this device, every student's. Returns how many; never throws. */
++export const clearLiveChallengeWork = ({ storage = deviceStorage(), tab = tabStorage() } = {}) => (
++  removeKeysStarting(storage, LIVE_CHALLENGE_DEVICE_PREFIXES) + removeKeysStarting(tab, LIVE_CHALLENGE_TAB_PREFIXES)
++);
+diff --git a/src/components/liveChallenge/GraphFeatureRushRound.jsx b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+index c9ec6e1e7..036475017 100644
+--- a/src/components/liveChallenge/GraphFeatureRushRound.jsx
++++ b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+@@ -6,6 +6,7 @@ import { ARENA_RUSH_VARS, GP_RACE_CSS, arenaLayerCss } from './grandPrixTheme.js
+ import { INEQUALITY_RUSH_MODE_ID, RUSH_ATTEMPT_KIND, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
+ import { systemAnswerButtons } from '../../../functions/shared/systemsRush.mjs';
+ import { monotonicRoundOrigin } from '../../../functions/shared/liveChallengeParity.mjs';
++import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
+ import { rushRefusalIsTimeUp } from '../../platform/liveChallenge/challengeAnswerRefusal.js';
+ import { rushGameWords } from '../../platform/liveChallenge/challengeShellModel.js';
+ import { axisSetDrawing, graphDrawing, setTapAt } from '../../platform/liveChallenge/rushGraphModel.js';
+@@ -104,12 +105,12 @@ const writeQueue = (key, queue) => {
+   } catch { /* the server still has everything it acknowledged */ }
+ };
+ 
+-/** Forget every other round's queue: the server would refuse it anyway. */
+-export const clearStaleRushQueues = (keepKey) => {
++/** Forget this student's other rounds' queues, and any that names nobody: the server would refuse them. */
++export const clearStaleRushQueues = (keepKey, studentId = null) => {
+   try {
+     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+       const key = window.localStorage.key(index);
+-      if (key?.startsWith(RUSH_QUEUE_KEY_PREFIX) && key !== keepKey) window.localStorage.removeItem(key);
++      if (key?.startsWith(RUSH_QUEUE_KEY_PREFIX) && key !== keepKey && !isAnotherStudentsKey(key, studentId)) window.localStorage.removeItem(key);
+     }
+   } catch { /* storage unavailable: nothing to clear */ }
+ };
+@@ -493,6 +494,8 @@ ${GP_RACE_CSS}
+  */
+ export default function GraphFeatureRushRound({
+   room,
++  // Whose unsent answers this device keeps. A practice keeps none.
++  studentId = null,
+   alias = '',
+   onExit,
+   exitLabel = 'Exit',
+@@ -511,7 +514,7 @@ export default function GraphFeatureRushRound({
+   const roundCount = Math.max(1, Number(room.roundCount) || 1);
+   const roundClosed = room.roundState === 'closed';
+   const identity = useMemo(() => ({ roomId, roundIndex, roundVersion, roundToken }), [roomId, roundIndex, roundVersion, roundToken]);
+-  const queueKey = persist ? rushQueueKey(roomId, roundIndex, roundVersion) : null;
++  const queueKey = persist ? rushQueueKey(deviceRoomKey(roomId, studentId), roundIndex, roundVersion) : null;
+ 
+   // Anchored once per mount; the parent mounts one of these per round.
+   const [timing] = useState(() => {
+@@ -629,7 +632,7 @@ export default function GraphFeatureRushRound({
+   useEffect(() => {
+     mountedRef.current = true;
+     let cancelled = false;
+-    if (persist) clearStaleRushQueues(queueKey);
++    if (persist) clearStaleRushQueues(queueKey, studentId);
+     const start = async () => {
+       let pending = readQueue(queueKey);
+       let delay = RETRY_MIN_MS;
+diff --git a/src/components/liveChallenge/LineGraphRound.jsx b/src/components/liveChallenge/LineGraphRound.jsx
+index 85702557f..fbdb48775 100644
+--- a/src/components/liveChallenge/LineGraphRound.jsx
++++ b/src/components/liveChallenge/LineGraphRound.jsx
+@@ -15,6 +15,7 @@ import {
+   lineFormatGivesExtraTime,
+   lineGraphFormatOfMode,
+ } from '../../../functions/shared/lineGraphRules.mjs';
++import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
+ import { rushRefusalIsTimeUp } from '../../platform/liveChallenge/challengeAnswerRefusal.js';
+ import { personalRoundClock } from '../../platform/liveChallenge/challengeShellModel.js';
+ import { pointsKey } from '../../platform/liveChallenge/lineGraphModel.js';
+@@ -107,12 +108,12 @@ const writeQueue = (key, queue) => {
+   } catch { /* the server still has everything it acknowledged */ }
+ };
+ 
+-/** Forget every other round's queue: the server would refuse it anyway. */
+-export const clearStaleLineQueues = (keepKey) => {
++/** Forget this student's other rounds' queues, and any that names nobody: the server would refuse them. */
++export const clearStaleLineQueues = (keepKey, studentId = null) => {
+   try {
+     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+       const key = window.localStorage.key(index);
+-      if (key?.startsWith(LINE_QUEUE_KEY_PREFIX) && key !== keepKey) window.localStorage.removeItem(key);
++      if (key?.startsWith(LINE_QUEUE_KEY_PREFIX) && key !== keepKey && !isAnotherStudentsKey(key, studentId)) window.localStorage.removeItem(key);
+     }
+   } catch { /* storage unavailable: nothing to clear */ }
+ };
+@@ -572,6 +573,8 @@ const VERDICT_STYLE = Object.freeze({
+  */
+ export default function LineGraphRound({
+   room,
++  // Whose unsent answers this device keeps. A practice keeps none.
++  studentId = null,
+   alias = '',
+   onExit,
+   exitLabel = 'Exit',
+@@ -594,7 +597,7 @@ export default function LineGraphRound({
+   const config = room.lineGraph?.config || {};
+   const rules = useMemo(() => ({ triesPerItem: config.triesPerItem, showMethod: config.showMethod === true }), [config.triesPerItem, config.showMethod]);
+   const identity = useMemo(() => ({ roomId, roundIndex, roundVersion, roundToken }), [roomId, roundIndex, roundVersion, roundToken]);
+-  const queueKey = persist ? lineQueueKey(roomId, roundIndex, roundVersion) : null;
++  const queueKey = persist ? lineQueueKey(deviceRoomKey(roomId, studentId), roundIndex, roundVersion) : null;
+ 
+   // Anchored once per mount; the parent mounts one of these per round.
+   // `buzzerMono` is the class's deadline; `endMono` this student's — later
+@@ -729,7 +732,7 @@ export default function LineGraphRound({
+   useEffect(() => {
+     mountedRef.current = true;
+     let cancelled = false;
+-    if (persist) clearStaleLineQueues(queueKey);
++    if (persist) clearStaleLineQueues(queueKey, studentId);
+     const start = async () => {
+       let pending = readQueue(queueKey);
+       let delay = RETRY_MIN_MS;
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3..099fb1fbb 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -13,6 +13,7 @@ import { CHALLENGE_STAGE, GO_FLASH_MS, LOCKED_WAIT_NOTICE_MS, QUESTION_SET_GAME,
+ import { countdownCue, createPlayerSound, cueForFeedback, cueForGrading } from '../../platform/liveChallenge/liveChallengePlayerSound.js';
+ import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/language/speechText.js';
+ import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
++import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
+ import { readLastSeenRound, roundsClosedWhileAway, seenRoundOf, missedRoundsNotice, writeLastSeenRound } from '../../platform/liveChallenge/challengeMissedRounds.js';
+ import { normalizeMatchRecap, recapHighlights, withOwnAnswers } from '../../platform/liveChallenge/challengeRecapModel.js';
+ import { keepOwnAnswer, recallOwnAnswers } from '../../platform/liveChallenge/challengeOwnAnswers.js';
+@@ -240,6 +241,8 @@ export function ChallengeRound({
+   // A live room keeps the server's answer across a refresh. A rehearsal does
+   // not: a teacher revisiting a dry-run round should be able to answer again.
+   persistResult = false,
++  // Whose round this is, for what it keeps on the device. A rehearsal has none.
++  studentId = null,
+   // What a live round says comes next (its results); a rehearsal keeps its own words.
+   liveShell = false,
+   // Told, once the server has confirmed an answer THIS device sent, what was
+@@ -282,9 +285,10 @@ export function ChallengeRound({
+   // the server's sweep is closing it (LC20, challengeShellModel.js).
+   const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
+   const urgent = !expired && remainingMs <= 10000;
+-  const resultKey = persistResult ? challengeResultKey(room.roomId, roundIndex, room.roundVersion) : null;
++  const deviceRoom = deviceRoomKey(room.roomId, studentId);
++  const resultKey = persistResult ? challengeResultKey(deviceRoom, roundIndex, room.roundVersion) : null;
+   const [result, setResult] = useState(() => readStoredResult(resultKey));
+-  const pendingKey = `live-challenge-pending-${room.roomId}-${roundIndex}-${room.roundVersion || 0}`;
++  const pendingKey = `live-challenge-pending-${deviceRoom}-${roundIndex}-${room.roundVersion || 0}`;
+   const [pending, setPending] = useState(() => readStoredPending(pendingKey, { roomId: room.roomId, roundIndex, roundVersion: room.roundVersion }));
+   // The student's own public row says whether the server already holds their
+   // answer for this round — true after a refresh on this device or a switch to
+@@ -720,7 +724,7 @@ export function ChallengeRound({
+             activityRole="practice"
+             assignmentLocked={locked || expired || !roundStarted}
+             assignmentLockedMessage={!roundStarted ? 'The synchronized round is about to start.' : expired && !answerRecorded ? 'Time is up for this Live Challenge round.' : 'Your answer is locked in for this round.'}
+-            draftKey={`live-challenge-${room.roomId}-${roundIndex}`}
++            draftKey={`live-challenge-${deviceRoom}-${roundIndex}`}
+             serverGrading={{
+               pathToolId: question.pathToolId,
+               submit: async (rawWork) => submit({ raw: rawWork }),
+@@ -967,7 +971,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+   const collectLaunchEvent = (launchEvent, observedRoom = room) => {
+     if (!roomId) return;
+     if (launchDiagnosticsRef.current.roomId !== roomId) {
+-      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
++      launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
+     }
+     // One bounded entry per event. First observation is the useful one.
+     if (launchDiagnosticsRef.current.milestones[launchEvent] || launchDiagnosticsRef.current.reported[launchEvent]) return;
+@@ -976,13 +980,13 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+       roomStatus: observedRoom?.status || null,
+       roundIndex: Number.isInteger(Number(observedRoom?.currentRound)) ? Number(observedRoom.currentRound) : null,
+     };
+-    writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
++    writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
+   };
+   const sendLaunchDiagnostics = async (extra = {}) => {
+     if (!roomId || launchDiagnosticInFlightRef.current) return null;
+     const pending = launchDiagnosticsRef.current.roomId === roomId
+       ? launchDiagnosticsRef.current.milestones
+-      : readLaunchDiagnostics(roomId).milestones;
++      : readLaunchDiagnostics(deviceRoomKey(roomId, studentId)).milestones;
+     if (!Object.keys(pending).length) {
+       return extra.quality ? calibrateLiveChallengeClock({ roomId, sessionId, ...extra }) : null;
+     }
+@@ -996,7 +1000,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+           delete launchDiagnosticsRef.current.milestones[event];
+         }
+       }
+-      writeLaunchDiagnostics(roomId, launchDiagnosticsRef.current);
++      writeLaunchDiagnostics(deviceRoomKey(roomId, studentId), launchDiagnosticsRef.current);
+       return reply;
+     } finally {
+       launchDiagnosticInFlightRef.current = false;
+@@ -1016,7 +1020,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+     setMissedNotice('');
+     setRecap(null);
+     if (!roomId) return undefined;
+-    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(roomId) };
++    launchDiagnosticsRef.current = { roomId, ...readLaunchDiagnostics(deviceRoomKey(roomId, studentId)) };
+     collectLaunchEvent('listener_attached', null);
+     return watchLiveChallengeRoom(roomId, (next, { fromCache = false } = {}) => {
+       const phase = challengePhaseAt({
+@@ -1253,11 +1257,14 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+ 
+   useEffect(() => {
+     if (!roomId || activeRound == null) return;
+-    const currentPrefix = `live-challenge-pending-${roomId}-${activeRound}-${room?.roundVersion || 0}`;
+-    const currentResult = challengeResultKey(roomId, activeRound, room?.roundVersion);
++    const deviceRoom = deviceRoomKey(roomId, studentId);
++    const currentPrefix = `live-challenge-pending-${deviceRoom}-${activeRound}-${room?.roundVersion || 0}`;
++    const currentResult = challengeResultKey(deviceRoom, activeRound, room?.roundVersion);
+     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+       const key = window.localStorage.key(index);
+-      if (key?.startsWith(`live-challenge-pending-${roomId}-`) && key !== currentPrefix) {
++      // Another student's answer may still be waiting to be sent: theirs to send, not this one's to drop.
++      if (isAnotherStudentsKey(key, studentId)) continue;
++      if ([`live-challenge-pending-${roomId}-`, `live-challenge-pending-${deviceRoom}-`].some((prefix) => key?.startsWith(prefix)) && key !== currentPrefix) {
+         window.localStorage.removeItem(key);
+       }
+       // A kept result only matters for the round on screen, in any room.
+@@ -1265,7 +1272,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+         window.localStorage.removeItem(key);
+       }
+     }
+-  }, [roomId, activeRound, room?.roundVersion]);
++  }, [roomId, activeRound, room?.roundVersion, studentId]);
+ 
+   useEffect(() => {
+     if (!roomId || joining || !room || room.roomId !== roomId || !['lobby', 'running'].includes(room.status)) return;
+@@ -1345,8 +1352,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+     const present = watchingRef.current === roomId;
+     watchingRef.current = typeof document !== 'undefined' && document.visibilityState === 'hidden' ? null : roomId;
+     const storage = tabStorage();
+-    const lastSeen = readLastSeenRound(storage, roomId);
+-    writeLastSeenRound(storage, roomId, now);
++    const seenKey = deviceRoomKey(roomId, studentId);
++    const lastSeen = readLastSeenRound(storage, seenKey);
++    writeLastSeenRound(storage, seenKey, now);
+     const rounds = roundsClosedWhileAway({ lastSeen, now, joinedAtRound, finished: room.status === 'finished', present });
+     if (!rounds.length) return;
+     const scheduledRoundCount = Number(room.scheduledRoundCount || room.roundCount) || 0;
+@@ -1529,6 +1537,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+             <GraphFeatureRushRound
+               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
+               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
++              studentId={studentId}
+               alias={invite.alias}
+               onExit={onExit}
+               exitLabel="Exit"
+@@ -1542,6 +1551,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+             <LineGraphRound
+               key={`${room.roomId}-${room.currentRound}-${room.roundVersion}`}
+               room={{ ...room, connectionQuality: clock.quality, serverNowAtRender: Date.now() + clock.offsetMs }}
++              studentId={studentId}
+               alias={invite.alias}
+               onExit={onExit}
+               exitLabel="Exit"
+@@ -1558,6 +1568,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+             alias={invite.alias}
+             selfEntry={selfEntry}
+             studentProfile={studentProfile}
++            studentId={studentId}
+             persistResult
+             liveShell
+             onOwnAnswer={keepAnswerHere}
+diff --git a/src/platform/liveChallenge/challengeDeviceKeys.js b/src/platform/liveChallenge/challengeDeviceKeys.js
+new file mode 100644
+index 000000000..d8325216d
+--- /dev/null
++++ b/src/platform/liveChallenge/challengeDeviceKeys.js
+@@ -0,0 +1,30 @@
++/*
++ * WHOSE WORK A LIVE CHALLENGE KEEPS ON THIS DEVICE.
++ *
++ * A round keeps its unsent answers, its result and its unfinished work in this
++ * browser, so that a refresh or a dropped connection loses nothing, and sends
++ * what is unsent by itself when the round opens. The keys named only the room
++ * and the round. On a shared Chromebook the next student in the same game had
++ * the same key: the first student's locked answer was sent, and scored, as the
++ * second's.
++ *
++ * So the room's part of every such key also names the student. Pure: no
++ * storage, no React.
++ */
++
++// No '-' or '~' is left in a student's mark, so it ends where the key goes on
++// and one student's mark is never the start of another's.
++const markOf = (studentId) => encodeURIComponent(String(studentId ?? '').trim())
++  .replace(/[-~.!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
++
++/** The room's part of a storage key, for this student. With no student (a teacher's rehearsal), the room's own. */
++export const deviceRoomKey = (roomId, studentId) => {
++  const mark = markOf(studentId);
++  return mark ? `${roomId}~${mark}` : String(roomId ?? '');
++};
++
++/** Whether a kept key names a student who is not this one. A key that names nobody is nobody's. */
++export const isAnotherStudentsKey = (key, studentId) => {
++  const text = String(key ?? '');
++  return text.includes('~') && !text.includes(`~${markOf(studentId)}-`);
++};
+diff --git a/tests/browser/liveChallengeSharedDeviceQa.mjs b/tests/browser/liveChallengeSharedDeviceQa.mjs
+new file mode 100644
+index 000000000..4b1e2bd1c
+--- /dev/null
++++ b/tests/browser/liveChallengeSharedDeviceQa.mjs
+@@ -0,0 +1,364 @@
++// TWO STUDENTS, ONE BROWSER: a shared Chromebook, played in a real browser
++// against the REAL server code. What one student left on the device must never
++// be sent, shown or scored as the next student's.
++//
++//   node tests/browser/liveChallengeSharedDeviceQa.mjs
++//   SHARED_DEVICE_SHOTS=/some/dir …      # where screenshots go
++//
++// It starts the emulator, the bridge and Vite, on the ports the other emulator
++// suites use, so run one at a time. For each kind of round, Ana plays with her
++// connection down and leaves; then Ben opens the same game in the same browser
++// profile. The bridge records every call and who made it.
++//
++// NOTHING TOUCHES PRODUCTION: firebase.js is swapped for an emulator module,
++// the browser refuses every address but this machine and counts what it asked
++// for, and the project id is throwaway. A QA tool, not part of the CI gate: it
++// exits 1 when a check fails.
++
++import { spawn } from 'node:child_process';
++import { createRequire } from 'node:module';
++import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
++import http from 'node:http';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { balancedMove } from './stepAlgebraDriver.mjs';
++
++const require = createRequire(import.meta.url);
++// PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
++// the global install of a development container.
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
++  .catch(() => import('/opt/node22/lib/node_modules/playwright/index.mjs'));
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../..');
++const PROJECT = 'mathmaster-game-harness';
++const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
++const VITE_PORT = Number(process.env.SHARED_DEVICE_VITE_PORT || 5198);
++const BRIDGE_PORT = Number(process.env.SHARED_DEVICE_BRIDGE_PORT || 5299);
++const ORIGIN = `http://localhost:${VITE_PORT}`;
++const BRIDGE = `http://localhost:${BRIDGE_PORT}`;
++const SHOTS = process.env.SHARED_DEVICE_SHOTS || path.join(repo, 'tests/browser/artifacts/live-challenge-shared-device');
++mkdirSync(SHOTS, { recursive: true });
++
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const log = (...parts) => console.log(`[${new Date().toISOString().slice(11, 19)}]`, ...parts);
++const waitForHttp = async (url, attempts = 80) => {
++  for (let index = 0; index < attempts; index += 1) {
++    try {
++      const response = await fetch(url);
++      if (response.status < 500) return true;
++    } catch { /* not up yet */ }
++    await wait(500);
++  }
++  return false;
++};
++
++const started = [];
++const killAll = () => {
++  for (const child of started) {
++    try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ }
++  }
++};
++const stopAll = async () => {
++  const exited = started.map((child) => new Promise((resolve) => {
++    if (child.exitCode !== null) resolve();
++    else child.once('exit', resolve);
++  }));
++  for (const child of started) {
++    try { process.kill(-child.pid, 'SIGINT'); } catch { /* gone */ }
++  }
++  await Promise.race([Promise.all(exited), wait(10_000)]);
++  killAll();
++};
++process.on('exit', killAll);
++
++/* ------------------------------ the emulator ------------------------------ */
++
++process.env.FIRESTORE_EMULATOR_HOST = EMULATOR;
++process.env.GCLOUD_PROJECT = PROJECT;
++process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
++process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
++if (!await waitForHttp(`http://${EMULATOR}/`, 2)) {
++  const emulator = spawn(
++    'npx',
++    ['firebase', 'emulators:start', '--only', 'firestore', '--project', PROJECT, '--config', path.join(here, 'emulator/firebase.json')],
++    { cwd: path.join(here, 'emulator'), stdio: 'ignore', detached: true },
++  );
++  started.push(emulator);
++  if (!await waitForHttp(`http://${EMULATOR}/`)) {
++    console.error('Firestore emulator did not start.');
++    process.exit(2);
++  }
++}
++await fetch(`http://${EMULATOR}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++
++/* -------------------- the real server, behind a bridge -------------------- */
++
++// Transactions are re-run as production re-runs them: the emulator closes a
++// contended one that production would re-run, and the command fails instead
++// (liveChallengeShellQa.mjs; the integration suites load the same re-run).
++await import(path.join(repo, 'tests/integration/support/emulatorTransactions.mjs'));
++const functionsIndex = require(path.join(repo, 'functions/platformEntry.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const db = admin.firestore();
++const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
++
++const authFor = (identity = {}) => (identity.as === 'teacher'
++  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++
++// Every callable the browser made, as whom, and what came back.
++const calls = [];
++const cutOff = new Set();
++
++const bridge = http.createServer(async (request, response) => {
++  response.setHeader('access-control-allow-origin', '*');
++  response.setHeader('access-control-allow-headers', 'content-type');
++  response.setHeader('access-control-allow-methods', 'POST, OPTIONS');
++  if (request.method === 'OPTIONS') { response.writeHead(204); response.end(); return; }
++  const name = decodeURIComponent((request.url || '').replace(/^\/call\//, ''));
++  let raw = '';
++  for await (const chunk of request) raw += chunk;
++  const { identity, data } = JSON.parse(raw || '{}');
++  // A student whose connection is down: the answer leaves the screen and never arrives.
++  if (name.startsWith('submit') && cutOff.has(identity?.studentId)) { request.socket.destroy(); return; }
++  const call = { name, as: identity?.studentId || 'teacher', data, ok: null };
++  calls.push(call);
++  const handler = functionsIndex[name];
++  if (!handler?.run) {
++    response.writeHead(404, { 'content-type': 'application/json' });
++    response.end(JSON.stringify({ code: 'not-found', message: `No callable ${name}` }));
++    return;
++  }
++  try {
++    const result = await handler.run({ auth: authFor(identity), data, rawRequest: { headers: {} } });
++    call.ok = true;
++    call.result = result;
++    response.writeHead(200, { 'content-type': 'application/json' });
++    response.end(JSON.stringify({ data: result ?? null }));
++  } catch (error) {
++    call.ok = false;
++    call.error = error?.message;
++    response.writeHead(400, { 'content-type': 'application/json' });
++    response.end(JSON.stringify({ code: error?.code || 'internal', message: error?.message || String(error), details: error?.details ?? null }));
++  }
++});
++await new Promise((resolve) => bridge.listen(BRIDGE_PORT, resolve));
++
++const vite = spawn(
++  'npx',
++  ['vite', '--config', path.join(here, 'liveChallengeTeachingQa.vite.config.mjs'), '--port', String(VITE_PORT), '--strictPort'],
++  { cwd: repo, stdio: 'ignore', detached: true },
++);
++started.push(vite);
++if (!await waitForHttp(`${ORIGIN}/`)) {
++  console.error('Vite did not start.');
++  process.exit(2);
++}
++
++/* ------------------------------ class and bank ------------------------------ */
++
++const TEACHER = 'shared-device-teacher@example.com';
++const CLASS_ID = 'shared-device-p2';
++const ANA = `${CLASS_ID}-ana`;
++const BEN = `${CLASS_ID}-ben`;
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P2', name: 'Period 2 Algebra I' });
++for (const [id, firstName] of [[ANA, 'Ana'], [BEN, 'Ben']]) {
++  await db.collection('grades').doc(id).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P2', firstName, lastName: 'Student' });
++}
++
++// Gradable choice questions, so a browser answers by clicking and a bot by
++// sending the server's own expected value.
++const bank = [];
++for (const file of readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank')).filter((name) => name.endsWith('.json'))) {
++  const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
++  for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
++    if (String(item.courseId || 'algebra1') !== 'algebra1') continue;
++    const instantiated = await mathPath.instantiateQuestion(item, `shared-device|${item.id}`);
++    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
++    if (!mathPath.isChoiceOnlyPathQuestion(instantiated.question)) continue;
++    if (!Array.isArray(item.alignmentKeys) || !item.alignmentKeys.length) continue;
++    if ((await mathPath.buildIssuePlan(instantiated.question)).issuable) bank.push(item);
++    if (bank.length >= 30) break;
++  }
++  if (bank.length >= 30) break;
++}
++await Promise.all(bank.map((item) => db.collection('pathQuestionBank').doc(item.id).set({ ...item, courseId: 'algebra1', active: true })));
++log(`seeded ${bank.length} questions`);
++
++/* -------------------------------- the game -------------------------------- */
++
++const roomOf = async (roomId) => (await db.collection('liveChallengeRooms').doc(roomId).get()).data() || {};
++const receiptsOf = async (roomId, studentId) => Object.values((await db.collection('liveChallengePrivate').doc(roomId).collection('players').doc(studentId).get()).data()?.submissionReceipts || {});
++const teacherCall = (name, data) => functionsIndex[name].run({ auth: authFor({ as: 'teacher', email: TEACHER }), data, rawRequest: { headers: {} } });
++const studentCall = (name, studentId, data) => functionsIndex[name].run({ auth: authFor({ as: 'student', studentId }), data, rawRequest: { headers: {} } });
++
++const LOCAL = /^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|^(data|blob|about):/;
++const asked = { local: 0, refused: [] };
++const browser = await chromium.launch({ args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] });
++const checks = [];
++const check = (ok, what) => { checks.push({ ok: Boolean(ok), what }); log(`  ${ok ? '✓' : '✗'} ${what}`); return Boolean(ok); };
++
++const newDevice = async () => {
++  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
++  await context.route('**/*', (route) => {
++    const url = route.request().url();
++    if (LOCAL.test(url)) { asked.local += 1; return route.continue(); }
++    asked.refused.push(url);
++    return route.abort();
++  });
++  return context;
++};
++const openAs = async (context, studentId) => {
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/tests/browser/liveChallengeTeachingQaStudent.html?studentId=${studentId}&emulator=${EMULATOR}&bridge=${BRIDGE}`, { waitUntil: 'domcontentloaded' });
++  return page;
++};
++const textOf = async (page) => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
++const kept = (page) => page.evaluate(() => Object.fromEntries(Object.entries(window.localStorage)));
++const begin = async (settings) => {
++  const { roomId } = await teacherCall('createLiveChallenge', { classId: CLASS_ID, courseId: 'algebra1', roundCount: 2, roundSeconds: 90, ...settings });
++  for (const id of [ANA, BEN]) await studentCall('joinLiveChallenge', id, { roomId });
++  await teacherCall('startLiveChallenge', { roomId });
++  const room = await roomOf(roomId);
++  await wait(Math.max(0, room.startsAt.toMillis() - Date.now()) + 1_200);
++  return roomId;
++};
++const end = (roomId) => teacherCall('cancelLiveChallenge', { roomId }).catch(() => {});
++const sentAs = (from, studentId, name) => calls.slice(from).filter((call) => call.as === studentId && call.name === name);
++const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`), animations: 'disabled' }).catch(() => {});
++const only = (process.env.SHARED_DEVICE_ONLY || '').split(',').filter(Boolean);
++const scenario = async (name, run) => {
++  if (only.length && !only.includes(name)) return;
++  log(name);
++  cutOff.clear();
++  const context = await newDevice();
++  try { await run(context); } catch (error) { check(false, `${name} threw: ${error?.stack || error}`); }
++  await context.close().catch(() => {});
++};
++
++const lockInAChoice = async (page) => {
++  await page.locator('[data-mm-game] [role="radio"]').first().click({ timeout: 20_000 });
++  await page.getByRole('button', { name: 'Lock In Answer' }).click({ timeout: 5_000 });
++};
++
++/* ---- a locked answer that never arrived ---- */
++await scenario('locked', async (context) => {
++  const roomId = await begin({ standardCode: 'mixed', questionStyle: 'noTools' });
++  const ana = await openAs(context, ANA);
++  cutOff.add(ANA);
++  await lockInAChoice(ana);
++  await wait(1_500);
++  await ana.close();
++  const from = calls.length;
++  const ben = await openAs(context, BEN);
++  await ben.locator('[data-mm-game] [role="radio"]').first().waitFor({ timeout: 20_000 }).catch(() => {});
++  await wait(3_000);
++  await shot(ben, 'locked-ben');
++  const sent = sentAs(from, BEN, 'submitLiveChallengeResponse');
++  check(sent.length === 0, `Ben pressed nothing, and nothing was sent as Ben (${sent.map((call) => `sent, ${call.ok ? 'accepted' : `refused: ${call.error}`}`).join('; ') || 'none'})`);
++  check((await receiptsOf(roomId, BEN)).length === 0, 'the server holds no answer of Ben\'s');
++  check(!/locked in|Round complete/i.test(await textOf(ben)), 'Ben\'s round is open to answer');
++  const own = calls.length;
++  await lockInAChoice(ben).catch(() => {});
++  await wait(1_500);
++  check(sentAs(own, BEN, 'submitLiveChallengeResponse').some((call) => call.ok) && (await receiptsOf(roomId, BEN)).length === 1, 'Ben can answer for himself');
++  await ben.close();
++  // Ana signs in again: her own locked answer still goes, once, as hers.
++  cutOff.clear();
++  const back = await openAs(context, ANA);
++  await wait(4_000);
++  check((await receiptsOf(roomId, ANA)).length === 1, 'Ana comes back, and her own locked answer is sent as hers');
++  await back.close();
++  await end(roomId);
++});
++
++/* ---- a result the server gave the first student ---- */
++await scenario('result', async (context) => {
++  const roomId = await begin({ standardCode: 'mixed', questionStyle: 'noTools' });
++  const ana = await openAs(context, ANA);
++  await lockInAChoice(ana);
++  await wait(2_000);
++  await ana.close();
++  const ben = await openAs(context, BEN);
++  await ben.locator('[data-mm-game] [role="radio"]').first().waitFor({ timeout: 20_000 }).catch(() => {});
++  await wait(1_500);
++  await shot(ben, 'result-ben');
++  check(!/Round complete/i.test(await textOf(ben)), 'Ben does not see Ana\'s result');
++  // Before Ben answers: the round closes once everyone has.
++  const again = await openAs(context, ANA);
++  await wait(3_000);
++  check(/Round complete/i.test(await textOf(again)), 'Ana comes back to her own result');
++  await again.close();
++  await lockInAChoice(ben).catch(() => {});
++  await wait(1_500);
++  check((await receiptsOf(roomId, BEN)).length === 1, 'Ben can answer');
++  await end(roomId);
++});
++
++/* ---- unsent presses in a rush, and unsent answers in Graph the Line ---- */
++for (const [name, settings, answer, submit] of [
++  ['rush', { challengeMode: 'systemsRush', systemsRush: { questions: ['solution'], kinds: ['slanted', 'parallel'], difficulty: 'easy' } }, async (page) => page.locator('button.mm-rush-dne:visible').first().click({ timeout: 25_000 }), 'submitGraphFeatureRushAttempts'],
++  ['line', { challengeMode: 'lineGraphClassic', lineGraph: { itemTypes: ['name'], forms: ['slopeIntercept'], nameStyle: 'choice', triesPerItem: 1, difficulty: 'easy' } }, async (page) => page.locator('[data-mm-game] [role="radio"], [data-mm-line-choice], .mm-line-choice').first().click({ timeout: 25_000 }), 'submitLineGraphAttempts'],
++]) {
++  await scenario(name, async (context) => {
++    const roomId = await begin(settings);
++    const ana = await openAs(context, ANA);
++    cutOff.add(ANA);
++    await answer(ana).catch(async (error) => { await shot(ana, `${name}-ana`); log(await ana.locator('button').evaluateAll((all) => all.map((one) => `${one.className}|${one.innerText}`).join(' ; '))); throw error; });
++    const check_ = ana.getByRole('button', { name: /^(Check|✓ Check|Submit)/ }).first();
++    if (name === 'line' && await check_.isVisible().catch(() => false)) await check_.click();
++    await wait(2_000);
++    check(Object.keys(await kept(ana)).some((key) => /queue/.test(key)), 'Ana\'s unsent work is kept on the device');
++    await ana.close();
++    const from = calls.length;
++    const ben = await openAs(context, BEN);
++    await wait(6_000);
++    await shot(ben, `${name}-ben`);
++    const sent = sentAs(from, BEN, submit);
++    check(sent.length === 0, `Ben pressed nothing, and nothing was sent as Ben (${sent.map((call) => `${call.data.attempts.length} sent, ${call.ok ? `accepted: ${JSON.stringify(call.result?.verdicts?.map((one) => one.verdict))}` : `refused: ${call.error}`}`).join('; ') || 'none'})`);
++    check((await receiptsOf(roomId, BEN)).length === 0, 'the server holds nothing of Ben\'s');
++    await ben.close();
++    cutOff.clear();
++    const back = await openAs(context, ANA);
++    await wait(5_000);
++    check((await receiptsOf(roomId, ANA)).length > 0, 'Ana comes back, and her own work is sent as hers');
++    await back.close();
++    await end(roomId);
++  });
++}
++
++/* ---- work begun and not sent, in a tool ---- */
++await scenario('draft', async (context) => {
++  const roomId = await begin({ challengeMode: 'solverRace', solverRaceFocus: 'mixed', solverRaceDifficulty: 'foundation', roundSeconds: 45 });
++  const ana = await openAs(context, ANA);
++  const host = ana.locator('[data-mm-game]');
++  await host.locator('button[aria-label="Choose Subtract operation"]').first().waitFor({ timeout: 20_000 });
++  await balancedMove(ana, host, 'Subtract', '777');
++  await ana.getByRole('button', { name: 'Keep as written' }).click({ timeout: 10_000 });
++  await wait(1_200);
++  await shot(ana, 'draft-ana');
++  check(Object.entries(await kept(ana)).some(([key, raw]) => key.includes(roomId) && /777/.test(JSON.stringify(JSON.parse(raw).value?.equation))), 'Ana\'s step is kept on the device');
++  await ana.close();
++  const from = calls.length;
++  const ben = await openAs(context, BEN);
++  await wait(3_000);
++  await shot(ben, 'draft-ben');
++  check(!/777/.test(await textOf(ben)), 'Ben\'s round opens with none of Ana\'s work');
++  const room = await roomOf(roomId);
++  await wait(Math.max(0, room.roundEndsAt.toMillis() - Date.now()) + 3_000);
++  // The tool sends its equation at the buzzer, untouched or not; it must be the untouched one.
++  const sent = sentAs(from, BEN, 'submitLiveChallengeResponse').map((call) => JSON.stringify(call.data.responsePayload));
++  check(!sent.some((payload) => /777/.test(payload)), `at the buzzer none of Ana's work is sent as Ben's (${sent.join('; ') || 'nothing sent'})`);
++  await end(roomId);
++});
++
++check(asked.refused.length === 0, `the browser asked only this machine (${asked.local} requests, ${asked.refused.length} elsewhere)`);
++await browser.close();
++const failed = checks.filter((entry) => !entry.ok);
++writeFileSync(path.join(SHOTS, 'findings.json'), JSON.stringify({ checks }, null, 2));
++log(failed.length ? `${failed.length} of ${checks.length} checks failed; screenshots in ${SHOTS}` : `all ${checks.length} checks passed; screenshots in ${SHOTS}`);
++bridge.close();
++await stopAll();
++process.exit(failed.length ? 1 : 0);
+diff --git a/tests/platform/liveChallengeLaunchCertificationMirror.test.mjs b/tests/platform/liveChallengeLaunchCertificationMirror.test.mjs
+index be259cd1c..8a655da59 100644
+--- a/tests/platform/liveChallengeLaunchCertificationMirror.test.mjs
++++ b/tests/platform/liveChallengeLaunchCertificationMirror.test.mjs
+@@ -205,7 +205,7 @@ test('both send gathered, one request at a time, and take the server\'s word on
+   assert.match(lineMirror, /const startMono = monotonicRoundOrigin\(\{\s*monotonicNow: performance\.now\(\),\s*serverNowMs: serverNow\(\),\s*startsAtMs,\s*\}\);/);
+   assert.match(lineMirror, /const over = \(\) => performance\.now\(\) >= endMono \|\| roundClosed\(\);/);
+   // Every change to the queue is stored, under the screen's key.
+-  assert.match(lineScreen, /const queueKey = persist \? lineQueueKey\(roomId, roundIndex, roundVersion\) : null;/);
++  assert.match(lineScreen, /const queueKey = persist \? lineQueueKey\(deviceRoomKey\(roomId, studentId\), roundIndex, roundVersion\) : null;/);
+   assert.match(lineMirror, /const queueKey = lineQueueKey\(roomId, roundIndex, roundVersion\);/);
+   assert.match(region(lineMirror, 'const commit = (next) => {', '\n  };'), /if \(previous\?\.queue !== next\.queue\) writeQueue\(next\.queue\);/);
+   // Items ahead; a finished set at once; at the buzzer, what is left.
+diff --git a/tests/platform/liveChallengeRepeatedMatch.test.mjs b/tests/platform/liveChallengeRepeatedMatch.test.mjs
+index 2f1353c82..58c21a73f 100644
+--- a/tests/platform/liveChallengeRepeatedMatch.test.mjs
++++ b/tests/platform/liveChallengeRepeatedMatch.test.mjs
+@@ -128,7 +128,7 @@ test('a refresh after answering keeps the round locked', () => {
+ 
+ test('the server\'s answer survives a refresh in a live room, never in a rehearsal', () => {
+   const round = region(student, 'export function ChallengeRound(', 'export default function LiveChallengeStudent', 'ChallengeRound');
+-  assert.match(round, /const resultKey = persistResult \? challengeResultKey\(room\.roomId, roundIndex, room\.roundVersion\) : null;/);
++  assert.match(round, /const resultKey = persistResult \? challengeResultKey\(deviceRoom, roundIndex, room\.roundVersion\) : null;/);
+   // Read back on mount through its check (challengeRoundStore.js), which keeps
+   // every result the server returns (liveChallengeSavedStores.test.mjs).
+   assert.match(round, /const \[result, setResult\] = useState\(\(\) => readStoredResult\(resultKey\)\);/);
+@@ -141,7 +141,7 @@ test('the server\'s answer survives a refresh in a live room, never in a rehears
+   const rehearsal = region(dryRun, '<ChallengeRound', '/>', 'dry-run round');
+   assert.doesNotMatch(rehearsal, /persistResult/);
+   // Kept results are cleared once their round is no longer on screen.
+-  const cleanup = region(student, 'const currentResult = challengeResultKey(', '}, [roomId, activeRound, room?.roundVersion]);', 'result cleanup');
++  const cleanup = region(student, 'const currentResult = challengeResultKey(', '}, [roomId, activeRound, room?.roundVersion, studentId]);', 'result cleanup');
+   assert.match(cleanup, /key\?\.startsWith\('live-challenge-result-'\) && key !== currentResult/);
+ });
+ 
+diff --git a/tests/platform/liveChallengeSharedDevice.test.mjs b/tests/platform/liveChallengeSharedDevice.test.mjs
+new file mode 100644
+index 000000000..bb4b7d919
+--- /dev/null
++++ b/tests/platform/liveChallengeSharedDevice.test.mjs
+@@ -0,0 +1,107 @@
++// A SHARED CHROMEBOOK: what a Live Challenge keeps in the browser is one
++// student's, and goes when they sign out. On main before this, no key named the
++// student: the next student in the same round sent the first one's locked
++// answer as their own. The whole journey, in a browser against the real server
++// code, is tests/browser/liveChallengeSharedDeviceQa.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { deviceRoomKey, isAnotherStudentsKey } from '../../src/platform/liveChallenge/challengeDeviceKeys.js';
++import { LINE_QUEUE_KEY_PREFIX, lineQueueKey } from '../../src/platform/liveChallenge/lineGraphSession.js';
++import { RUSH_QUEUE_KEY_PREFIX, rushQueueKey } from '../../src/platform/liveChallenge/rushSession.js';
++import { missedRoundsStorageKey } from '../../src/platform/liveChallenge/challengeMissedRounds.js';
++import { clearLiveChallengeWork } from '../../src/auth/deviceProgressStorage.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++const memoryStorage = (keys = []) => {
++  const store = new Map(keys.map((key) => [key, '{}']));
++  return {
++    get length() { return store.size; },
++    key: (index) => [...store.keys()][index] ?? null,
++    getItem: (key) => store.get(key) ?? null,
++    removeItem: (key) => store.delete(key),
++    keys: () => [...store.keys()],
++  };
++};
++
++const pendingKeyOf = (roomId, studentId) => `live-challenge-pending-${deviceRoomKey(roomId, studentId)}-0-1`;
++
++test('two students in the same round never share a key, whatever their ids look like', () => {
++  const ids = ['ana', 'Ana', 'ana-1', 'ana~1', 'ana-1-0', 'an', 'a b', 'ana%2D1', "o'neil", 'é', '1', '12'];
++  assert.equal(new Set(ids.map((id) => deviceRoomKey('room', id))).size, ids.length);
++  for (const mine of ids) {
++    for (const other of ids) {
++      assert.equal(isAnotherStudentsKey(pendingKeyOf('room', other), mine), other !== mine, `${other} read by ${mine}`);
++    }
++  }
++  assert.equal(deviceRoomKey('room', 'ana'), deviceRoomKey('room', ' ana '), 'one student, one key');
++});
++
++test('with no student the key is the room\'s own, and a key that names nobody is nobody\'s', () => {
++  for (const nobody of [null, undefined, '', '  ']) assert.equal(deviceRoomKey('dry-1', nobody), 'dry-1');
++  assert.equal(isAnotherStudentsKey('live-challenge-pending-room-0-1', 'ana'), false, 'left from before keys named the student');
++  assert.equal(isAnotherStudentsKey(pendingKeyOf('room', 'ana'), null), true, 'a screen with no student leaves a student\'s work alone');
++  assert.equal(isAnotherStudentsKey(null, 'ana'), false);
++});
++
++test('opening a round forgets this student\'s other queues and any that name nobody, never another student\'s', () => {
++  for (const [file, clearName, keyOf, prefix, prefixName] of [
++    ['src/components/liveChallenge/GraphFeatureRushRound.jsx', 'clearStaleRushQueues', rushQueueKey, RUSH_QUEUE_KEY_PREFIX, 'RUSH_QUEUE_KEY_PREFIX'],
++    ['src/components/liveChallenge/LineGraphRound.jsx', 'clearStaleLineQueues', lineQueueKey, LINE_QUEUE_KEY_PREFIX, 'LINE_QUEUE_KEY_PREFIX'],
++  ]) {
++    // The screen's own function, run as written.
++    const source = region(read(file), `export const ${clearName} = `, '\n};', clearName).replace('export const', 'const');
++    const clearStaleOn = new Function('window', prefixName, 'isAnotherStudentsKey', `${source}\n};\nreturn ${clearName};`);
++    const now = keyOf(deviceRoomKey('room', 'ana'), 1, 1);
++    const anasOld = keyOf(deviceRoomKey('room', 'ana'), 0, 1);
++    const bens = keyOf(deviceRoomKey('room', 'ben'), 1, 1);
++    const nobodys = keyOf('room', 1, 1);
++    const storage = memoryStorage([now, anasOld, bens, nobodys, 'theme']);
++    clearStaleOn({ localStorage: storage }, prefix, isAnotherStudentsKey)(now, 'ana');
++    assert.deepEqual(storage.keys(), [now, bens, 'theme'], clearName);
++  }
++});
++
++test('every key a live round keeps names the student, and each screen is told who that is', () => {
++  const student = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
++  assert.match(student, /const deviceRoom = deviceRoomKey\(room\.roomId, studentId\);/);
++  assert.match(student, /const pendingKey = `live-challenge-pending-\$\{deviceRoom\}-/);
++  assert.match(student, /challengeResultKey\(deviceRoom, roundIndex, room\.roundVersion\)/);
++  assert.match(student, /draftKey=\{`live-challenge-\$\{deviceRoom\}-\$\{roundIndex\}`\}/);
++  // The one place that walks the store: another student's key is passed over first.
++  assert.match(student, /const key = window\.localStorage\.key\(index\);\s*if \(isAnotherStudentsKey\(key, studentId\)\) continue;/);
++  assert.doesNotMatch(student, /(?:read|write)LaunchDiagnostics\(roomId\b(?!\) => |, report\) => )/);
++  for (const screen of ['GraphFeatureRushRound', 'LineGraphRound', 'ChallengeRound']) {
++    const at = student.indexOf(`<${screen}\n`);
++    assert.ok(at > 0, screen);
++    assert.match(student.slice(at, student.indexOf('/>', at)), /\n\s*studentId=\{studentId\}\n/, screen);
++  }
++  assert.match(read('src/components/liveChallenge/GraphFeatureRushRound.jsx'), /persist \? rushQueueKey\(deviceRoomKey\(roomId, studentId\), /);
++  assert.match(read('src/components/liveChallenge/LineGraphRound.jsx'), /persist \? lineQueueKey\(deviceRoomKey\(roomId, studentId\), /);
++});
++
++test('signing out, or another account taking over, clears every student\'s Live Challenge work and nothing else', () => {
++  const kept = ['mathmaster.theme', 'mathmaster.liveChallenge.ownAnswers.v1', 'mathmaster:draft:v2:a1'];
++  const storage = memoryStorage([
++    ...kept,
++    pendingKeyOf('room', 'ana'),
++    pendingKeyOf('room', 'ben'),
++    'live-challenge-pending-room-0-1',
++    `live-challenge-result-${deviceRoomKey('room', 'ana')}-0-1`,
++    `live-challenge-${deviceRoomKey('room', 'ana')}-0:step-algebra`,
++    rushQueueKey(deviceRoomKey('room', 'ana'), 0, 1),
++    lineQueueKey(deviceRoomKey('room', 'ana'), 0, 1),
++  ]);
++  const tab = memoryStorage([missedRoundsStorageKey(deviceRoomKey('room', 'ana')), `mm-live-challenge-launch-${deviceRoomKey('room', 'ana')}`, 'mm-live-challenge-session']);
++  assert.equal(clearLiveChallengeWork({ storage, tab }), 9);
++  assert.deepEqual(storage.keys(), kept);
++  assert.deepEqual(tab.keys(), ['mm-live-challenge-session'], 'the tab\'s own id is not a student\'s work');
++  assert.equal(clearLiveChallengeWork({ storage: null, tab: null }), 0);
++  assert.equal(clearLiveChallengeWork({ storage: { get length() { throw new Error('blocked'); } }, tab: null }), 0, 'never throws');
++
++  assert.match(read('src/auth/authService.js'), /export async function signOutSession\(\) \{[^}]*clearLiveChallengeWork\(\);[^}]*await signOut\(auth\);/);
++  const provider = read('src/auth/AuthProvider.jsx');
++  assert.match(provider, /if \(!firebaseUser\) \{[^}]*clearLiveChallengeWork\(\);[^}]*status: 'signedOut'/);
++  assert.match(provider, /sessionUidRef\.current !== firebaseUser\.uid\) \{[^}]*clearLiveChallengeWork\(\);/);
++});
+diff --git a/tests/platform/liveChallengeStudentScreen.test.mjs b/tests/platform/liveChallengeStudentScreen.test.mjs
+index 7b5fbb894..eb4f63272 100644
+--- a/tests/platform/liveChallengeStudentScreen.test.mjs
++++ b/tests/platform/liveChallengeStudentScreen.test.mjs
+@@ -145,7 +145,7 @@ test('a device that comes back is told which rounds closed without its answer',
+   const effect = region(main, '  useEffect(() => {\n    if (roomFromCache) watchingRef.current = null;', '}, [roomId, playerKey,', 'missed rounds effect');
+   // Only the server's copy of the room counts; a cached one is not a return.
+   assert.match(effect, /roomFromCache \|\| !everInSync\) return;/);
+-  assert.match(effect, /const lastSeen = readLastSeenRound\(storage, roomId\);\s*writeLastSeenRound\(storage, roomId, now\);/);
++  assert.match(effect, /const seenKey = deviceRoomKey\(roomId, studentId\);\s*const lastSeen = readLastSeenRound\(storage, seenKey\);\s*writeLastSeenRound\(storage, seenKey, now\);/);
+   assert.match(effect, /roundsClosedWhileAway\(\{ lastSeen, now, joinedAtRound, finished: room\.status === 'finished', present \}\)/);
+   // From the student's OWN summary: the class's copy of a round lists only
+   // its top rows, so it cannot say whether this student answered.
+
+base-commit: 06dfdc16382ae98600e629f895a98d22be0fb378
+-- 
+2.43.0
+
+
+From 9d5f7b9d2a27de5b600b9da0b718fe4bdadb249e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:32:24 +0000
+Subject: [PATCH 2/3] Switch ledger: the Live Challenge shared-device fix
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/live-challenge-shared-device.md     |  15 ++
+ .../src/auth/AuthProvider.jsx.json            |  20 ++
+ .../src/auth/authService.js.json              |  14 ++
+ .../src/auth/deviceProgressStorage.js.json    |  26 +++
+ .../GraphFeatureRushRound.jsx.json            |  50 ++++-
+ .../liveChallenge/LineGraphRound.jsx.json     |  50 ++++-
+ .../LiveChallengeStudent.jsx.json             | 172 +++++++++++++++++-
+ .../liveChallenge/challengeDeviceKeys.js.json |   8 +
+ 8 files changed, 341 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-shared-device.md
+ create mode 100644 docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/auth/authService.js.json
+ create mode 100644 docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-shared-device.md b/docs/plans/switch-ledger/notes/live-challenge-shared-device.md
+new file mode 100644
+index 000000000..c64446b4e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-shared-device.md
+@@ -0,0 +1,15 @@
++# Live Challenge on a shared device (lane `claude/lane-live-challenge-game-design`)
++
++Every hunk is **(d), a fix**, with no switch. On `main` at `06dfdc163` nothing a round kept in the
++browser named the student. The next student in the same browser and the same open round sent the
++first one's unsent answer as their own, and the server took it. They also saw the first one's
++result and unfinished work.
++
++- The keys now name the student (`src/platform/liveChallenge/challengeDeviceKeys.js`).
++- Signing out, or another account taking over, clears what the rounds kept.
++- What `main` left under the old keys is never read again, and is removed.
++
++One student alone sees no change, except this: an answer still unsent when they sign out is gone.
++
++Held by `tests/platform/liveChallengeSharedDevice.test.mjs`, and in a browser against the real
++server code by `tests/browser/liveChallengeSharedDeviceQa.mjs`.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+new file mode 100644
+index 000000000..834deafde
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -0,0 +1,20 @@
++[
++  {
++    "key": "2b3a450d1948c179",
++    "at": "+22",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "a17b0828aa46cb4f",
++    "at": "+87",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "a17b0828aa46cb4f#2",
++    "at": "+102",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
++]
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+new file mode 100644
+index 000000000..25f0f2222
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -0,0 +1,14 @@
++[
++  {
++    "key": "a21f8e30bff256fe",
++    "at": "+384",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "e04b00da6f8b56cd",
++    "at": "+28",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
++]
+diff --git a/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json b/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
+new file mode 100644
+index 000000000..cee5a8381
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
+@@ -0,0 +1,26 @@
++[
++  {
++    "key": "182d571ecd317d48",
++    "at": "+11,7",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "4e8d3259ee320837",
++    "at": "+47",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "84e2ab985ac39252",
++    "at": "+32,10",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "cbe2378381c21824",
++    "at": "+55,11",
++    "box": "d",
++    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+index eecf7d209..751e06463 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+@@ -1,4 +1,50 @@
+ [
+-{"key":"c1de73e5c71a22d2","at":"+827,5","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"d97b40daef9d7686","at":"+503,3","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"}
++  {
++    "key": "1d92ab29544c5b36",
++    "at": "+113",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "a86cf427ad2e7554",
++    "at": "+9",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "be6dd2789203b151",
++    "at": "+517",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "c1de73e5c71a22d2",
++    "at": "+827,5",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "d97b40daef9d7686",
++    "at": "+503,3",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "dfa4150a342387bf",
++    "at": "+497,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "e0ab685a93fb2a82",
++    "at": "+635",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "f851f073d3612ace",
++    "at": "+108,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+index cedaa0d2d..698e4303d 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+@@ -1,4 +1,50 @@
+ [
+-{"key":"174a82642179841f","at":"+582,3","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"7ac77cff93cba264","at":"+905,5","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"}
++  {
++    "key": "153866f960db5561",
++    "at": "+111,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "174a82642179841f",
++    "at": "+582,3",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "2c617a1bfee3dac9",
++    "at": "+600",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "6b7a0dd802b3f884",
++    "at": "+576,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "7ac77cff93cba264",
++    "at": "+905,5",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "a9a4ff385688b072",
++    "at": "+735",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "a9b5aaee3df68337",
++    "at": "+116",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "ee6febc8c4ece5c0",
++    "at": "+18",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea63..0f8149daa 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,12 +1,164 @@
+ [
+-{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+-{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+-{"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"}
++  {
++    "key": "04100f1c8c6c18bc",
++    "at": "+288,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "04b31b019fad7f0a",
++    "at": "+1172,20",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "226409f87d5f4e79",
++    "at": "+989",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "286b7c9f3dadfca1",
++    "at": "+1571",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "3d9df46404763478",
++    "at": "+1260,3",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "4f6e8589b37c6199",
++    "at": "+80,9",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "66fd0fc3fdcc34f4",
++    "at": "+291",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "6bacd043dd0291f1",
++    "at": "+1265,3",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "713c54fe0eebe422",
++    "at": "+727",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "8ca78a531d0d743b",
++    "at": "+1275",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "8cdcea0a2d1ef0b0",
++    "at": "+1565",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "a21d40b28d75aa7a",
++    "at": "+30,3",
++    "box": "d",
++    "what": "a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"
++  },
++  {
++    "key": "a2ad42ce341f7d19",
++    "at": "+1208,14",
++    "box": "d",
++    "what": "a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"
++  },
++  {
++    "key": "a42aa1fd4aa62ec1",
++    "at": "+974",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "b2ab4ecf99e3fa87",
++    "at": "+1537",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "b2ab4ecf99e3fa87#2",
++    "at": "+1551",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "b9d4d0a5921a36f8",
++    "at": "+12,2",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "c4ff19ce73b37e5c",
++    "at": "+1492,9",
++    "box": "a",
++    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
++  },
++  {
++    "key": "d170d85815871065",
++    "at": "+16",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "d8c03d71dc271bef",
++    "at": "+1003",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "dcafd7943cb538a1",
++    "at": "+1199,6",
++    "box": "d",
++    "what": "a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"
++  },
++  {
++    "key": "e49e5e694cb2ee1c",
++    "at": "+244,2",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "e4f1f37cc095642d",
++    "at": "+1023",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "ec698e60e67fc5ad",
++    "at": "+1355,3",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "f704b2887d358e1c",
++    "at": "+983",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "fc8a1f610e6e1411",
++    "at": "+1540",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  },
++  {
++    "key": "fc8a1f610e6e1411#2",
++    "at": "+1554",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
+new file mode 100644
+index 000000000..49a57a761
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "key": "3bebbfb0bcbbde79",
++    "at": "+1,30 (added)",
++    "box": "d",
++    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
++  }
++]
+-- 
+2.43.0
+
+
+From 28c3b787a8aa7ae9d751aacdf9d45469b997cb44 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:32:36 +0000
+Subject: [PATCH 3/3] Switch ledger: records main has already taken are pruned
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/auth/AuthProvider.jsx.json            |  21 +-
+ .../src/auth/authService.js.json              |  14 +-
+ .../src/auth/deviceProgressStorage.js.json    |  28 +--
+ .../GraphFeatureRushRound.jsx.json            |  54 +-----
+ .../liveChallenge/LineGraphRound.jsx.json     |  54 +-----
+ .../LiveChallengeStudent.jsx.json             | 179 ++----------------
+ .../liveChallenge/challengeDeviceKeys.js.json |   7 +-
+ 7 files changed, 39 insertions(+), 318 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 834deafde..1fb20c44c 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -1,20 +1,5 @@
+ [
+-  {
+-    "key": "2b3a450d1948c179",
+-    "at": "+22",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "a17b0828aa46cb4f",
+-    "at": "+87",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "a17b0828aa46cb4f#2",
+-    "at": "+102",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index 25f0f2222..0be12b595 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -1,14 +1,4 @@
+ [
+-  {
+-    "key": "a21f8e30bff256fe",
+-    "at": "+384",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "e04b00da6f8b56cd",
+-    "at": "+28",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json b/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
+index cee5a8381..25327b595 100644
+--- a/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
++++ b/docs/plans/switch-ledger/src/auth/deviceProgressStorage.js.json
+@@ -1,26 +1,6 @@
+ [
+-  {
+-    "key": "182d571ecd317d48",
+-    "at": "+11,7",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "4e8d3259ee320837",
+-    "at": "+47",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "84e2ab985ac39252",
+-    "at": "+32,10",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "cbe2378381c21824",
+-    "at": "+55,11",
+-    "box": "d",
+-    "what": "Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"182d571ecd317d48","at":"+11,7","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"4e8d3259ee320837","at":"+47","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"84e2ab985ac39252","at":"+32,10","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"cbe2378381c21824","at":"+55,11","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+index 751e06463..279394cea 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+@@ -1,50 +1,8 @@
+ [
+-  {
+-    "key": "1d92ab29544c5b36",
+-    "at": "+113",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "a86cf427ad2e7554",
+-    "at": "+9",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "be6dd2789203b151",
+-    "at": "+517",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "c1de73e5c71a22d2",
+-    "at": "+827,5",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "d97b40daef9d7686",
+-    "at": "+503,3",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "dfa4150a342387bf",
+-    "at": "+497,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "e0ab685a93fb2a82",
+-    "at": "+635",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "f851f073d3612ace",
+-    "at": "+108,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"1d92ab29544c5b36","at":"+113","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a86cf427ad2e7554","at":"+9","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"be6dd2789203b151","at":"+517","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"dfa4150a342387bf","at":"+497,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"e0ab685a93fb2a82","at":"+635","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"f851f073d3612ace","at":"+108,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+index 698e4303d..07222ab3f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+@@ -1,50 +1,8 @@
+ [
+-  {
+-    "key": "153866f960db5561",
+-    "at": "+111,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "174a82642179841f",
+-    "at": "+582,3",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "2c617a1bfee3dac9",
+-    "at": "+600",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "6b7a0dd802b3f884",
+-    "at": "+576,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "7ac77cff93cba264",
+-    "at": "+905,5",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "a9a4ff385688b072",
+-    "at": "+735",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "a9b5aaee3df68337",
+-    "at": "+116",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "ee6febc8c4ece5c0",
+-    "at": "+18",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"153866f960db5561","at":"+111,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"2c617a1bfee3dac9","at":"+600","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"6b7a0dd802b3f884","at":"+576,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a9a4ff385688b072","at":"+735","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a9b5aaee3df68337","at":"+116","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"ee6febc8c4ece5c0","at":"+18","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 0f8149daa..9689090cf 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,164 +1,19 @@
+ [
+-  {
+-    "key": "04100f1c8c6c18bc",
+-    "at": "+288,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "04b31b019fad7f0a",
+-    "at": "+1172,20",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "226409f87d5f4e79",
+-    "at": "+989",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "286b7c9f3dadfca1",
+-    "at": "+1571",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "3d9df46404763478",
+-    "at": "+1260,3",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "4f6e8589b37c6199",
+-    "at": "+80,9",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "66fd0fc3fdcc34f4",
+-    "at": "+291",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "6bacd043dd0291f1",
+-    "at": "+1265,3",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "713c54fe0eebe422",
+-    "at": "+727",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "8ca78a531d0d743b",
+-    "at": "+1275",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "8cdcea0a2d1ef0b0",
+-    "at": "+1565",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "a21d40b28d75aa7a",
+-    "at": "+30,3",
+-    "box": "d",
+-    "what": "a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"
+-  },
+-  {
+-    "key": "a2ad42ce341f7d19",
+-    "at": "+1208,14",
+-    "box": "d",
+-    "what": "a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"
+-  },
+-  {
+-    "key": "a42aa1fd4aa62ec1",
+-    "at": "+974",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "b2ab4ecf99e3fa87",
+-    "at": "+1537",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "b2ab4ecf99e3fa87#2",
+-    "at": "+1551",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "b9d4d0a5921a36f8",
+-    "at": "+12,2",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "c4ff19ce73b37e5c",
+-    "at": "+1492,9",
+-    "box": "a",
+-    "what": "owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"
+-  },
+-  {
+-    "key": "d170d85815871065",
+-    "at": "+16",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "d8c03d71dc271bef",
+-    "at": "+1003",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "dcafd7943cb538a1",
+-    "at": "+1199,6",
+-    "box": "d",
+-    "what": "a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"
+-  },
+-  {
+-    "key": "e49e5e694cb2ee1c",
+-    "at": "+244,2",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "e4f1f37cc095642d",
+-    "at": "+1023",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "ec698e60e67fc5ad",
+-    "at": "+1355,3",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "f704b2887d358e1c",
+-    "at": "+983",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "fc8a1f610e6e1411",
+-    "at": "+1540",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  },
+-  {
+-    "key": "fc8a1f610e6e1411#2",
+-    "at": "+1554",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"f704b2887d358e1c","at":"+983","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"fc8a1f610e6e1411","at":"+1540","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"fc8a1f610e6e1411#2","at":"+1554","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
+index 49a57a761..9f4f57cc0 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeDeviceKeys.js.json
+@@ -1,8 +1,3 @@
+ [
+-  {
+-    "key": "3bebbfb0bcbbde79",
+-    "at": "+1,30 (added)",
+-    "box": "d",
+-    "what": "What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."
+-  }
++{"key":"3bebbfb0bcbbde79","at":"+1,30 (added)","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+-- 
+2.43.0
+

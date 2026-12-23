@@ -1,6 +1,6 @@
 # Live Challenge patches (LC-19)
 
-Each patch is one step, behind its own switch, off as shipped. Nothing here is merged or deployed. Read the delivery note beside each patch.
+Patches 1 to 5 are one step each, behind a switch, off as shipped. `LC-SHARED-DEVICE.patch` is a fix with no switch, on its own base. Nothing here is merged or deployed. Read the delivery note beside each patch.
 
 | Order | Patch | Switch | Base | Head commit | Tree | sha256 | State |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ Each patch is one step, behind its own switch, off as shipped. Nothing here is m
 | 3 | `LC-19-STEP-3-PACE.patch` | `LIVE_CHALLENGE_PACE` (needs step 1's on) | step 2 | `9ecdd68e7cb9` | `23a385d473e9` | `e9d4e33dfaa4…` | ready for audit |
 | 4 | `LC-23-GAME-LENGTH.patch` | `LIVE_CHALLENGE_PACE` | step 3 | `17a1359e4d60` | `0ce3159028a3` | `a1e514141891…` | ready for audit |
 | 5 | `LC-19-STEP-2-FOLLOW-UP.patch` | `LIVE_CHALLENGE_FAIR_GUESSING` | LC-23 | `898eda746da9` | `a2fb415cde72` | `b914c3bf6f3d…` | audit eleven's two changes; back to audit |
+| alone | `LC-SHARED-DEVICE.patch` | none: a fix | main `06dfdc163` | `28c3b787a8aa` | `ae2f4d02481d` | `324706421b5d…` | with audit eleven; full suite still running |
 
 Full hashes are in the notes.
 
