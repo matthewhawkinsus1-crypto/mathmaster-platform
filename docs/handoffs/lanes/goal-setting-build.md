@@ -40,6 +40,30 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 16:42 UTC: main moved a seventh time, to `c31cb695c453` (#948, #941); every held patch applies, no file in common; the shorter checks are all green on `dc8f618d28a3`
+
+**The patches on `c31cb695c453`.** Same six files, same sha256. None touches a file main changed (157 files), so nothing clashes. The given-week patch changes `fakeFunctions.js`, which imports the changed `fakeServer.js`; it does not change `fakeServer.js` itself.
+
+| patch | tree on `c31cb695c453` |
+| --- | --- |
+| given week | `6c5e777aaf17f9f83d4382494238d2c3ef3cb669` |
+| teacher heading, on top of given week | `d66888841e9da15f0df888b0f936874b81db3f3a` |
+| planned list | `799fa054d92fb23956fac407b4c8ece9b50c3c05` |
+| settings stay with their class | `bb351316a0a3b97a1e22e766c4b9fa7a8d5d0970` |
+| no empty choice | `40fcfd77484891dcd1a1ef7102f6d5eb4531ce47` |
+| practice exists (Q253) | `34c234027f5751eaaeab0877fbbb893563523d2e` |
+| all six joined, ledger exit 0 | `7b82cbfcd955cafd0578782845a18818bea0886a` |
+
+**Which built files the move changes.** Both mains were built with the build name and time held still and compared file by file, hashes in names left out: 740 files each, and one script differs, `assets/PathCoverageAudit.js` (Administration, Path coverage). It holds the generated Path manifest. It is NOT in the first load of sign-in, student home or teacher home. `functions/shared/sectionDeadline.mjs` and `studentSubmissionDisposition.mjs` are imported by the app, but their change does not reach the built files.
+
+**The running list** (lanes lead, 15:25: it runs to its end on `dc8f618d28a3`, and is not restarted). Six joined, tree `bbf8f844731059472736b5746b403a04fa4aaedb`:
+
+- Exit 0, every one: tests/tools (2,031 pass), the 16 plain checks, build, first-load budget, build:firebase, lint, ledger, the 99 nearby tests/platform files (1,016 pass, 0 skipped), test:rules, and the emulator suites my-path-journey, path-release, path-choice-report, district-jobs, callable-boundaries, callable-isolation. The whole of tests/platform was not run on this main; it was on `c9734b4b6bbe` (22,246 pass, 0 fail, 2 skipped).
+- First load, six joined against main, names held still, gzip: sign-in 0, student home +53 bytes, teacher home +88 bytes. (On `c9734b4b6bbe`: +45 and +80.)
+- Browser jobs, CI's fonts: 8 of 57 pass, none red, at 16:41.
+
+**When it ends,** run again on the newest main: the jobs that open Path coverage, and those whose harness or made-up data main changed (`fakeServer.js`, the Path seeds, lesson files). They will be named here then. Those node and emulator checks were on `dc8f618d28a3`, not on this main.
+
 ## 2026-12-23 15:21 UTC: main moved a sixth time, to `dc8f618d28a3` (#936, #946); every held patch applies, no file in common
 
 61 files differ from `0d0883f236ff`. These patches touch none of them: not the answer checking, not Live Challenge, not sign-in or device storage, not authoring. Same six patch files, same sha256.
