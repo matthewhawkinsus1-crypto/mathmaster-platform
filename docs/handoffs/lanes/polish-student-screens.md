@@ -227,7 +227,10 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 - **All 26 stacked:** tree `a9f7a54f7263`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
 - **`ALL-26-STACKED.patch` is cut again:** sha256 `65a9933c70c3262115e5cdcb3ca8c2efca5e75a02c1663b84e247060a29194a6`, exactly that tree. **Join CONFIRMED by the audit** (15:31 UTC), and its TAKE carries over to both re-cuts. (`a44690d43dc5`, which it had confirmed, held the red scene.)
 - **CI's browser jobs:** the run on `0d0883f236ff` in CI's fonts was stopped at 12 of 82, all 12 pass. By the lanes lead's rule for lists under a quarter done it starts again here.
-- **Running here, one after another:** the plain checks with `tests/tools`, the full platform suite, first-load bytes, all 82 browser jobs.
+- **Ran on the stack, tree `a9f7a54f7263`, alone (16:09 UTC): the full platform suite, 22,343 run, 22,341 pass, 0 fail, 2 skipped;** CI's 19 plain checks, all exit 0, `tests/tools` 2,031 of 2,031 among them.
+- **First load by content, all 26 together:** sign-in 0, student Home −74, teacher Home −74 bytes compressed.
+- **Not run on this base:** the rules and emulator suites (last clean on `480698680928`).
+- **Running:** all 82 browser jobs, started 16:09 UTC on the rig at `0464cf0ad`, Live Challenge first.
 
 ## NOT COUNTED: every browser result and picture drawn in Inter (14:15 UTC, 23 December)
 
