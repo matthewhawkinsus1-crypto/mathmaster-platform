@@ -73,23 +73,24 @@ export const wholeShares = (shares) => {
 | `liveChallengeChoiceKeyboard` (rows 109 and 180) | 4 red | passes |
 | `pathSessionEnd` (row 235) | cannot load on main, as the lane says | passes |
 | `submitAndFinishJourneys` (focus) | not run on main | all pass (53) |
-| `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss` (row 212) | not run on main | pass; the last was still going, with 275 checks passed and none red, when I stopped it |
+| `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss` (row 212) | not run on main | all pass. The last (328 checks) was run on row 212 alone: its first run ended early because I had shut the test server |
 
 **Automatic tests on the ten together:** the 401 platform test files that the patches change or that name a changed file, 4,417 tests: 4,416 passed, 1 failed. The failure is `testsAffected`, which fails the same way on plain main here because this container's copy has a short history.
 
-**Not run or not seen:** the whole platform suite (the lane's second full run covers it); the rules suite; build:firebase; Firefox and Safari; the other browser workflows. I did not open row 266, row 210 or the shares on a screen: I read and ran their code. I ran the ten together, not each alone, in the browser.
+**Not run or not seen:** the whole platform suite (the lane's second full run covers it); the rules suite; build:firebase; Firefox and Safari; the other browser workflows. I did not open row 266, row 210 or the shares on a screen: I read and ran their code. In the browser I ran the ten together, not each alone, except as said for row 212.
 
-### INTERVAL-KEEPS-BOTH-ENDS, third cut, read 2026-12-23: TAKE, once the owner says yes
+### INTERVAL-KEEPS-BOTH-ENDS, fourth cut, read 2026-12-23: TAKE, once the owner says yes
 
 This replaces the verdict below, which was on a cut that is now withdrawn.
 
-- sha256 read: `d7e5a7de81ba7170b4646bba420eac9979ab1d8eb082f46d911faac1cbc267aa`, at `claude/lane-polish-student-screens` @ `267501f5`. Tree on main `2e9ff54b9`: `6b99333df4d759f88df6c51e9cc8390565456b2a`, as stated.
+- sha256 read: `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4`, at `claude/lane-polish-student-screens` @ `e12c013e`. Tree on main `2e9ff54b9`: `a423dbafa830ff260cab42742139526a7b6d96f1`, as I rebuilt it.
+- It is the third cut (`d7e5a7de81ba7170b4646bba420eac9979ab1d8eb082f46d911faac1cbc267aa`) with test lines added and nothing else: I compared the two line by line. What I say below about the screen, the first load and the ledger was run on the third cut.
 - First load by content 0 on all three. Ledger 0, lint 0.
 - **The fault I found is cured**, in a better way than the change I wrote: "(domain: [0, ∞))" and "([0, 3) ∪ (5, 8])" are drawn as written.
 - **No choice stands out.** I had said the heavier brackets were only a matter of looks. The worksheet lane saw what I missed: they could point at the right answer. I set closed, open and half-open choices side by side, with whole numbers, letters and fractions, and their brackets look the same in weight and height. [Picture](ll-audit-student-polish-pictures/interval-third-cut.png)
 - **Read aloud** says the right ends for every mixed and closed form I tried: whole numbers, negatives, fractions, letters, roots, unions and "x ∈". The patch does not touch it. An open interval is read as a point; that is on main today and is in my polish notes.
 - Of the 1,498 stored strings with a square bracket, 233 go from wrong to right and none from right to wrong. In 150,000 made-up strings, none that main drew rightly came out wrong.
-- Its 6 tests pass, and its browser check passes at both sizes. Faults planted: 6, of which 4 went red. The two others show the same gap: no test holds an interval inside round brackets, or a pair with no comma such as (a + b]. Worth two lines; not a reason to hold.
+- Its 7 tests pass, and its browser check passes at both sizes. Faults planted: 6, and 5 go red on this cut. The added lines hold the intervals inside round brackets and the pair with no comma, which I had asked for. The one that stays green leaves the closing bracket as typed, and the tests find it is still drawn.
 - Not run: the whole suite on it, the rules suite, build:firebase, Firefox, Safari, dark mode.
 
 **The question to put to the owner:** when a question shows an interval such as [0, ∞), may it be drawn with both its brackets, as it is written?
