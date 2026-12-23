@@ -1391,6 +1391,8 @@ sha256 `6fa67f91f0073ca18e9585aadf4b7bd9653a660f4a44422fe1748de13b4945f5` (secon
 | All fourteen | +210 | +215 | +218 |
 | **All fifteen** | **+230** | **+235** | **+251** |
 
+**Audit three: TAKE once the owner says yes** (`6fa67f91f007`, tree `c054fe843d82`). It measures the five that land together at +230, +235 and +251, the same as all fifteen, so the other ten add nothing to the first load. It runs the whole private-controls job on the five in CI's fonts.
+
 After the 38 browser jobs on the fourteen, the jobs that load `Toast.jsx` or the attendance controls are run again with this one.
 
 # Part 26: the Test patch's own check corrected (23 December)
