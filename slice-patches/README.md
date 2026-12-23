@@ -2,6 +2,8 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+**On main `dc8f618d28a3`** (after #936 and #946), 23 December: every patch and landing file applies cleanly, except two that clash in one ledger record file each: `COUNTDOWN-IN-ITS-BOX` (`LiveChallengeStudent.jsx.json`) and `GRADES-OPENS-ON-WORK` (`TeacherWorkspace.jsx.json`). Keep both sides' records, sorted by key; the ledger check then exits 0. The program files do not clash. Batches five to twelve were tried in order, each other patch alone. No tests were run on this main.
+
 ## Batches five to twelve, as landing files
 
 `landing-five-to-twelve/` holds one file for each batch, on main `0d0883f236ff`. They wait for the owner's yes.
@@ -207,7 +209,7 @@ On main `c9734b4b6bbe`. No new words.
 
 **`SUBMIT-STAYS-READY` is withdrawn (row 499).** Where a class has more students than a question has versions, Submit still went gray. Audit ten found it. The Chromebook day lane's `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (sha256 `8e74bf19423f`) covers that case too and is the one to land, if the integrator agrees.
 
-`SUBMIT-STAYS-READY-TESTS` is this lane's browser check alone, with its workflow line. It goes on top of that patch and does not stand alone: on main it is red. All 44 checks pass on that patch, on main `0d0883f236ff`. sha256 `7dbafcfd0c7838ed478e0303f33cf7df8837df9ce1a14b73c843ef2150fa156c`, tree `141f4b69b572aea3def4b1a8cfb7365dad64d554`. Ledger exit 0, lint clean. No one sees a change.
+`SUBMIT-STAYS-READY-TESTS` is this lane's browser check alone, with its workflow line. It goes on top of that patch and does not stand alone: on main it is red. All 44 checks pass on that patch, on main `dc8f618d28a3`. sha256 `7dbafcfd0c7838ed478e0303f33cf7df8837df9ce1a14b73c843ef2150fa156c`, tree `141f4b69b572aea3def4b1a8cfb7365dad64d554` (on `0d0883f236ff` it is `481de0ada3df`). Audit ten: TAKE on that patch. Ledger exit 0, lint clean. No one sees a change.
 
 **Seen on the way, not changed:** if one engine is handed a new version in place, the old answer is dropped and Submit goes off, but the old text stays in its box. Main does the same. In an assignment the app starts a new engine for a new version, so a student does not meet this there.
 
