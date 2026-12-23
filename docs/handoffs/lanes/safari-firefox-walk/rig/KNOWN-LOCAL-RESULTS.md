@@ -4,9 +4,11 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`5e709c6d28ac` (23 December, 11:21 UTC, the base now): no result.** Four files differ from `c9734b4b6bbe`, one of them app code (`functionOperationsMath.mjs`). CI's own run is `51319766208`. **Do not cite it until this line says it finished.**
+**`48069868092b` (the base now, 23 December, 12:49 UTC): no result yet.** CI's run is `51336252151`. Do not cite it until this line says its CI run finished.
 
-**`c9734b4b6bbe` (10:08 UTC): not finished.** CI's own run is `51305968648`: at 11:42 UTC 42 jobs had passed, 3 were skipped, none had failed, and 58 were running or waiting. Do not cite it as green. Here, with `ci.mjs` on UTC, all 21 journeys jobs have run: 20 pass, and `teams-family-emails` is red only by its row below. `pass3-secure-screens` is red only by its row. Accessibility and theme are running, then the rest. What the rows below say was seen on `2e9ff54b9927` or older, as each row says, and not yet on this commit.
+**`5e709c6d28ac` (11:21 UTC): no result, and there will be none.** Its CI run `51319766208` was cancelled before it started, when `main` moved on.
+
+**`c9734b4b6bbe` (10:08 UTC): green.** CI run `51305968648`, finished 12:51 UTC: 101 jobs passed, 0 failed, 3 skipped, the same three nightly jobs as below. That is the main-alone leg for a patch cut on that commit. Here, with `ci.mjs` on UTC, all 21 journeys jobs have run: 20 pass, and `teams-family-emails` is red only by its row below. `pass3-secure-screens` is red only by its row. Accessibility and theme are running, then the rest. What the rows below say was seen on `2e9ff54b9927` or older, as each row says, and not yet on this commit.
 
 `main` at `2e9ff54b9927`: CI run `51261092933`, 101 jobs passed, 0 failed, 3 skipped. The three are nightly jobs of `student-teacher-journeys.yml` (`teacher-nightly-warmup`, `teacher-nightly-held-recovery`, `teacher-nightly-endurance`), which no pull request or push runs. That is the main-alone leg for a patch cut on that commit.
 
