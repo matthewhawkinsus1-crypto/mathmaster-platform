@@ -4,6 +4,15 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 23 December 2026, 06:35 UTC: which build, and what is still to come
+
+**Every walk and every Polish notes row here was seen on the preview's own build:** `node scripts/demo-school.mjs --new-student-view`, the script behind `npm run demo:school -- --new-student-view`, served from the folder it makes. The rig gave the sealed network only, and its `SCHOOL=1` school was never used. So no row needs opening again, and none changes.
+
+**The demo lane has announced a fifth patch, `DEMO-FULL-CLASS`** (sha256 `dc85d1bca27a…`), on top of `DEMO-CLASSROOM`, and a new cut of `HELD-DEMO-WORDS` (`2df7d09d6b40…`). Neither was pushed when this was written. Until they are read:
+- the verdicts on `DEMO-TRUE-SCREENS-2`, `DEMO-WORK` and `DEMO-GOALS` stand, and so does change 1 to `DEMO-CLASSROOM`;
+- what is said below of class times, tardies and today's work is true without the fifth patch only;
+- the verdict on `HELD-DEMO-WORDS` is for the old cut, `fea772f5cd4d…`. The two other held patches keep their hashes and will be rebuilt in the new order.
+
 ### 23 December 2026: slices 1 (cut again) to 4, and three held patches
 
 Branch `claude/lane-demo-sample-work` at `985a346c1`. Base: the preview at `19a69d6ac337a8436b14f5acb0e360b5da55474e`, tree `2218ea57057229eabe2fd875af909754431afdaa`. Every hash and every tree below was rebuilt here and is as the lane stated.
