@@ -27,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, fifth cut `1a978ffef477…`, on #932 | **TAKE WITH CHANGES**: the inverse equations are right again. It lets 2f(2) through for f(2)² once more, and still loses f(½) = …. Replaces `0cabcab01abc…` and `a3bcf17f8c62…` |
-| Tool-sample 4b, fourth cut `19589dc367de…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Not audited. Replaces `354e0e14e8a9…` and `c2d530cdaaaa…` |
+| Tool-sample 9, sixth cut `82bc8254202c…`, on #932 | **TAKE WITH CHANGES**: both things owed are paid. Two kinds of box still lose some right answers, a key typed back as itself among them. No key in this repository is touched. Replaces every earlier cut |
+| Tool-sample 4b, fifth cut `826ab4b8956b…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Nothing wrong found in it. Replaces every earlier cut |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1143,6 +1143,25 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Tool-sample 9, sixth cut (`82bc8254202c…`, on #932, tree `815e562c277b`): TAKE WITH CHANGES
+
+- **Both things owed on the fifth cut are paid:** 2f(2) is wrong again for f(2)², and f(½) = x/2 − 3/2 is right again. All my earlier sets: 0 right answers lost, 0 wrong ones gained.
+- **What it is worth:** 1,650 random pairs that #932 calls the same. 1,601 are not, and with 9 all but 402 of those are refused. No right one is lost.
+- **A new set of mine:** 24 kinds of function value beside 18 other parts in 16 shapes, in every gradingMode, 539,136 checks. No wrong answer is gained. 549 right ones are lost:
+
+| gradingMode | Key | Typed, right today, wrong with 9 |
+|---|---|---|
+| equivalentExpression | f(x/2) + eˣ | the same, letter for letter |
+| equivalentExpression | the absolute value of f(x/2) − 3 | the same, letter for letter |
+| simplestRadicalForm | √(f(2) + 3) | √(3 + f(2)) |
+| simplestRadicalForm | (f(2) − 3)/h | (−3 + f(2))/h |
+
+- **The rest of the 549** is one kind, f(|x|) > x typed x < f(|x|). It is not owed: today the same turn of f(x) > x is refused already.
+- **How far it reaches:** I found 208 keys with a function's value in this repository, and none loses an answer in 2,607 checks. The risk is in keys that teachers or the AI write.
+- **A change that keeps the rows above** is with the lane. In a scratch copy it leaves 435 wrong pairs right instead of 402, and all 500 tests of answer reading pass.
+- **With #937, 7, 1, 3 and 4b** (tree `99e6e94ff6e0`): my earlier sets and the 208 keys lose nothing, and the ledger is 0 against main.
+- 500 of 500 tests of answer reading pass, lint 0. **Not run by me:** the full suite, which the lane is running, and the build.
 
 ## Tool-sample 9, fourth cut (`0cabcab01abc…`) and fifth cut (`1a978ffef477…`, on #932, tree `c33feb20c84b`): TAKE WITH CHANGES
 
