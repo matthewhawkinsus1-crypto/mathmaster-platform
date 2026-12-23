@@ -239,7 +239,7 @@ The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN
 
 ## Four held patches, for audit: STAAR colours, the step solver's keyboard, the task band
 
-**Held, each for the owner's own yes.** What ran, on main `716113f5d045`, in CI's fonts, with every outside request blocked and none attempted:
+**Audit three: TAKE for all four, each once the owner says yes.** What ran, on main `716113f5d045`, in CI's fonts, with every outside request blocked and none attempted:
 
 | Check | Result |
 | --- | --- |
