@@ -1,3 +1,5 @@
+**Superseded** by `../restack-2e9ff54b/`: main moved, and 3A no longer applies.
+
 # The solver as a support, on main `44403d0d1fe9`: all twelve
 
 **FIRST LOAD: SWITCHED ON, THIS ADDS 70 COMPRESSED BYTES TO STUDENT HOME, WHICH HAS VERY LITTLE ROOM.** The integrator counts 989 bytes left on main before the check fails; my own build on `44403d0d` leaves 786. As these files ship, with the button's build switch off, they add 0. The 70 bytes (the same on teacher Home, 0 on sign-in) come only with that switch on, which today is the owner's preview.

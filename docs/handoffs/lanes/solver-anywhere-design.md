@@ -11,7 +11,32 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN ON MAIN `44403d0d1fe9` (23 Dec 2026): the chain to use, all twelve
+## THE CHAIN ON MAIN `2e9ff54b9927` (23 Dec 2026): the chain to use, the twelve and 5F
+
+`slice-patches/restack-2e9ff54b/`; its README has how they can land and what 5F does. 3A is cut again for a ledger record main started; 5F is the fix the lead ordered after the walk; the other eleven are the same bytes.
+
+| Patch | Tree after it | Ledger | File | sha256 |
+| --- | --- | --- | --- | --- |
+| `0-DISTRICT-SWITCH` | `907036dedc02b8d7c88b99253ece7da5aa1e85ee` | exit 0 | same file as restack-44403d0d | `2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb` |
+| `1-RESOLVER` | `f71be80f4755cba83668c20bc322b91548da00b5` | exit 0 | same file as restack-44403d0d | `7f24314db795a1f2861785b06ea831ad04cf2ad2bb91ad65b8c97f7805932254` |
+| `2-SETUP-CHECK` | `23b9c5f07e2de623b9308fbf964eeee34a0ed462` | exit 0 | same file as restack-44403d0d | `848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db` |
+| `3A-RECORD` | `753fcc3f7941c4420cb81cd2552756120bfea414` | exit 0 | NEW | `58af43b41db1d157b64a679a8442d1bde921327be51b69846a078fc836b532ae` |
+| `3B-CALLER` | `7db45593b047a3e1d2393d931d09da0cc2603d5a` | exit 0 | same file as restack-44403d0d | `529557d61f5c0f1e4f377e79a504230c4a1b4c81e839d8504256f67f8fe5a0d7` |
+| `4-PREFLIGHT-SETTING` | `0000df754f3a221230388614e2b4cd7c11525f35` | exit 0 | same file as restack-44403d0d | `9991bc218d521638e473d8e8996f0473d7536bc0e631af8725fc1ea30318a008` |
+| `1B-V5-QUESTIONS` | `631a47bf80f6d9623f9d06edb27f52eee287595e` | exit 0 | same file as restack-44403d0d | `4aaea46212584a8ae9e35c7243964120323a7d82f18c4504a3cbf40f622c39c6` |
+| `5A-THE-16-QUESTIONS` | `6b45c291b885ee30c5db93d50b54a9a5df99b0ac` | exit 0 | same file as restack-44403d0d | `c9730ea632623b2cc211c5fe65bde3be4ff20f28e49b96926e2b1ce0a21bf167` |
+| `5B-PANEL` | `d3f609645f7f62acb08ddcecaed070867969055a` | exit 0 | same file as restack-44403d0d | `9299ae39dcb73ab4802cbe3378bb7f74c0807145a91ac81fadc1daf94ebffd6a` |
+| `5C-BUTTON` | `83815d9a29c9bdda498ee33d1dd4a2ededaa8268` | exit 0 | same file as restack-44403d0d | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` |
+| `5D-STUDENT-LESSON` | `c543ce52f7396d581d2b870ddd9f8ccbd0c3e977` | exit 0 | same file as restack-44403d0d | `78cde004d7cf43212dd051a7255a1dc0fb53ff64a4c9120b307b9a24a6f8b144` |
+| `5E-PREVIEW` | `c3c36d57f979f0b4bd5ed5f757722054d0a1c335` | exit 0 | same file as restack-44403d0d | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` |
+| `5F-PANEL-AFTER-THE-WALK` | `e7396cf5bccdc47ed84c312ab4eed970f019f780` | exit 0 | NEW | `a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed` |
+| `ALTERNATIVE (against main)` | `fd1b0ca2f2d70dab8cfb2bcd22720e81c21fd5b2` | exit 0 | NEW | `42b99a0fe74f6b9386a0d62d709c8a6871a3001362840aeb85ae0cb0c37b8c4b` |
+
+**To audit three:** 5F; the difference in 3A (ledger rows only); the alternative records patch. **Running:** the long suites on all thirteen, since 06:07 UTC; no result yet.
+
+**For cut 4's note, a proposal, not cut** (the lead's order): a teacher can tick the setting on a lesson where no question will show the button, and View as Student never shows it. The smallest true sentence, for the owner to word: "Only some solving questions show the button, and View as Student does not show it."
+
+## THE CHAIN ON MAIN `44403d0d1fe9` (23 Dec 2026): superseded by the chain on `2e9ff54b`
 
 `slice-patches/restack-44403d0d/`. Main's Honors change added rows to two ledger records that 4 and 5B also write, so those two are cut again; no line of their code or tests differs.
 
@@ -294,20 +319,20 @@ Raise only; seen on made-up data in the local harness. Newest at the top.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| **switch on only.** The solver's "Your equation" box: type an answer above, open the solver, type an equation, press Enter twice | The first Enter jumps to Submit; the second submits the question. A try is spent on a student who meant Start | yes | student | `src/QuestionEngine.jsx:3941` takes Enter from any one-line box in the question; the panel's box is one | the demo lesson, 3(w + 3) = 2(w − 8), answer 99 |
+| **switch on only; mended in 5F.** The solver's "Your equation" box: type an answer above, open the solver, type an equation, press Enter twice | The first Enter jumps to Submit; the second submits the question. A try is spent on a student who meant Start | yes | student | `src/QuestionEngine.jsx:3941` takes Enter from any one-line box in the question; the panel's box is one | the demo lesson, 3(w + 3) = 2(w − 8), answer 99 |
 | **switch on only.** Assignment review, step 3 Delivery: tick "Solve it step by step" on Solving Linear Equations (M3 T1 L1) | It can be ticked, but none of that lesson's 37 questions will show the button, and nothing says so. Only 16 built-in questions take it | yes | teacher | `src/components/teacher/SolverSupportSetting.jsx` | that built-in lesson, imported |
 | **switch on only.** Tick it, save, open View as Student | The button never appears in a teacher's preview, so a teacher cannot see what they turned on | yes | teacher | `solverSupportCandidate.js` (`executionScope`) | the same lesson; on a question that takes the solver this is read from the code, not walked |
 | **on main today.** Any number box in dark mode, empty | The example "-7" is as bright as a typed answer, so an empty box looks answered. The solver's "Simplified expression" box too. In light mode it is grey | yes | student | `src/index.css:208` to `219`; not traced | an empty box beside one with −7 typed: `walk-dark-example-looks-typed.png` |
-| **switch on only.** Open the solver at 200% text, 1366x768 | The equation box opens under the pinned "Your task" card; what the student types is hidden | yes | student | `SolverSupportPanel.jsx` (it scrolls to Start, not to the box) | the demo lesson, 3(w + 3) = 2(w − 8): `walk-large-text-equation-box-hidden.png` |
+| **switch on only; mended in 5F.** Open the solver at 200% text, 1366x768 | The equation box opens under the pinned "Your task" card; what the student types is hidden | yes | student | `SolverSupportPanel.jsx` (it scrolls to Start, not to the box) | the demo lesson, 3(w + 3) = 2(w − 8): `walk-large-text-equation-box-hidden.png` |
 | **on main today.** Any question at 200% text, 1366x768 | The pinned bars at the top and the bottom leave about a third of the screen for the work. The step solver's equation slides under "Your task" | yes | student | not traced | the step solver, 3w + 9 = 2w − 16 |
 | **on main today.** Any question at 200% text on a phone (390x844), scrolled down | The tool bar at the bottom is cut in half by the menu, which wraps to two rows; the end of the question is cut off under the top bar | yes | student | not traced | the same |
 | **switch on only.** Submit a second try with the solved board still open | The screen no longer says "done with help", and the try is recorded as the student's own work, with the solved answer still showing | no | student, teacher | built this way until the owner answers the second-try question | the demo lesson, 3(w + 3) = 2(w − 8) |
 | **switch on only.** A teacher looks for who used the solver | Nothing on a teacher screen says a question was done with help, though the student is told it counts that way (audit three found it; not walked again) | yes | teacher | a later slice | none |
 | **switch on only.** Solve 3w + 9 = 2w − 16, keeping each step as written | The board says "solved" over 3w − 2w = −9 − 16, but the panel shows no result and does not say "done with help". The letter-alone patch settles it | yes | student | `SolverSupportPanel.jsx` (`solverSupportResult`) | the demo lesson, 3(w + 3) = 2(w − 8) |
-| **switch on only.** Press Start on a phone (390x844) | The page does not move: only the + − × ÷ buttons show, and the equation is below the screen | yes | student | `SolverSupportPanel.jsx` | the demo lesson, 3(w + 3) = 2(w − 8) |
-| **switch on only.** Press Start with the keyboard | The keyboard's place is lost: a screen reader is back at the page, not on the board. The next Tab does reach the board | no | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
+| **switch on only; mended in 5F.** Press Start on a phone (390x844) | The page does not move: only the + − × ÷ buttons show, and the equation is below the screen | yes | student | `SolverSupportPanel.jsx` | the demo lesson, 3(w + 3) = 2(w − 8) |
+| **switch on only; mended in 5F.** Press Start with the keyboard | The keyboard's place is lost: a screen reader is back at the page, not on the board. The next Tab does reach the board | no | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
 | **on main today.** The step solver by keyboard, after placing a move on both sides | The same loss. The message says to Tab to a term, but from there Tab went to other parts of the page and did not reach one in 20 presses | no | student | `src/StepByStepAlgebraCore.jsx`; the 20 presses were in the solver panel, the lost place on both | w + 9 = −16 |
-| **switch on only.** Close the solver, then open it again | The equation and every move are gone, with no warning; the question still counts as done with help | yes | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
+| **switch on only; mended in 5F.** Close the solver, then open it again | The equation and every move are gone, with no warning; the question still counts as done with help | yes | student | `SolverSupportPanel.jsx` | w + 9 = −16 |
 | **switch on only.** Make a move, then look for Undo | Undo in the tool bar stays grey for solver moves. The panel's only way back is Start over. In a lesson's own step solver, Undo works | yes | student | not traced | the demo lesson, 3(w + 3) = 2(w − 8) |
 | **switch on only.** Submit a wrong answer with the solver open | "Not quite" is drawn under the solver, a whole board away from the answer box it speaks of | no | student | `src/QuestionEngine.jsx` | 99 |
 | **switch on only.** The board's messages in the solver | "cancel them directly — hints are off", while a Hint button sits right below | no | student | `src/StepByStepAlgebraCore.jsx:1686` | the demo lesson, 3(w + 3) = 2(w − 8) |
@@ -1373,6 +1398,6 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## How to resume
 
-Fetch this branch and read the section on `44403d0d1fe9` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-44403d0d/`, in the table's order, to `44403d0d`.
+Fetch this branch and read the section on `2e9ff54b9927` first. The working tree is rebuilt by applying the thirteen patches of `slice-patches/restack-2e9ff54b/`, in the table's order, to `2e9ff54b`.
 
-**Next:** no run is owed. An audit of the difference in 4 and 5B; the integrator's word on `algebraAstEngine.mjs`; the owner's word on fix B's wider rule; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the long suites on the thirteen; audit three on 5F; the integrator's word on `algebraAstEngine.mjs`; the owner's word on fix B's wider rule; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
