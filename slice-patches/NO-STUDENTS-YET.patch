@@ -1,0 +1,186 @@
+From 248d1ac596a07ebeb9d450a5e6d2f1df81c823ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:27:56 +0000
+Subject: [PATCH 1/2] Students says why it is empty
+
+With no students at all, the page spoke of a search nobody had made. It now says
+there are none yet and how they come, the owner's words (Q294).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/no-students-yet.md    | 11 +++
+ src/components/teacher/StudentsRoster.jsx     |  2 +-
+ .../teacherWorkflow/noStudentsYetJourneys.mjs | 75 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 94 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/no-students-yet.md
+ create mode 100644 tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..97a0bfa65d67bfcf542351128f15f498916f04cb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Students says why it is empty
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/no-students-yet.md b/docs/plans/switch-ledger/notes/no-students-yet.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdaa5840325f2b690f12cc613c7db412d54497f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-students-yet.md
+@@ -0,0 +1,11 @@
++# Students says why it is empty (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher with no students read "No students match that search.", though nothing had been searched.
++
++**What changes, for a teacher who opens Students before any student has been added, or with an empty class chosen at the top:** "No students yet. Students appear here once they are added to one of your classes." The words are the owner's choice (Q294).
++
++**What does not:** a search that finds no one still says "No students match that search."
++
++Held by `tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs`.
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b2437cab3b27d6d272f626b3adc2bffb83..6923ed72dbce7f2934eef1371ff4a1b12f65f31e 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -350,7 +350,7 @@ export default function StudentsRoster({
+         </label>
+       </div></div>
+       <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+-      {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
++      {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>{students.length ? 'No students match that search.' : 'No students yet. Students appear here once they are added to one of your classes.'}</p>}
+     </div>
+   );
+ }
+diff --git a/tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs b/tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..92463107139bf7642a439d6ffaf82771774acd42
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs
+@@ -0,0 +1,75 @@
++// STUDENTS SAYS WHY IT IS EMPTY (seen with N59; owner, Q294).
++// In the real App (in-memory Firebase, synthetic school), as its teacher.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noStudentsYetJourneys.mjs
++//
++//   no students   the page says there are none yet and how they come; it does
++//                 not speak of a search
++//   a search      that finds no one still says so, and only that
++// Laptop and phone. Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const open = async (page, tab) => {
++  const button = page.getByRole('button', { name: new RegExp(`${tab}$`) }).filter({ visible: true });
++  // A phone keeps the sidebar behind its menu button.
++  const menu = page.locator('button[aria-expanded="false"]').filter({ hasText: /☰|Menu/i, visible: true });
++  await button.or(menu).first().waitFor({ timeout: 30_000 });
++  if (!await button.count()) await menu.first().click();
++  await button.first().click();
++};
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 768 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const context = await newSchoolContext(browser, device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const NONE = 'No students yet. Students appear here once they are added to one of your classes.';
++  const MISS = 'No students match that search.';
++  const shown = (text) => page.getByText(text, { exact: true }).filter({ visible: true }).count();
++  await open(page, 'Students');
++  await page.getByPlaceholder('Search student or class').fill('zzzz');
++  await page.getByText(MISS, { exact: true }).waitFor({ timeout: 30000 }).catch(() => {});
++  check(await shown(MISS) === 1 && await shown(NONE) === 0, `${name}: a search that finds no one says so`);
++  await page.getByPlaceholder('Search student or class').fill('');
++  check(await shown(MISS) === 0 && await shown(NONE) === 0, `${name}: with students listed, neither sentence`);
++
++  await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    store.paths('grades/').forEach((path) => store.remove(path));
++  });
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await open(page, 'Students');
++  const search = page.getByPlaceholder('Search student or class');
++  await search.waitFor({ timeout: 60000 });
++  await page.getByText(/^No students/).first().waitFor({ timeout: 30000 });
++  check(await shown(NONE) === 1 && await shown(MISS) === 0, `${name}: with no students, it says why`, await page.getByText(/^No students/).first().innerText());
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `no-students-${name}.png`) });
++  await search.fill('zzzz');
++  check(await shown(NONE) === 1 && await shown(MISS) === 0, `${name}: with no students, a search does not change that`);
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }
++console.log('\nThe empty Students page: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..399b47babfa70163ef054e420ba9caaaa7eb5787 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The Students page with no students says so, and a search that finds no one still says that.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noStudentsYetJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From f69ef2e074cca855345e7003712b0cc32f184274 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:27:57 +0000
+Subject: [PATCH 2/2] Ledger: Students says why it is empty, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/StudentsRoster.jsx.json             | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2db64606474f9b0a17b8c0883d1e09ed3037218
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a736c82697c3f90c","at":"+353","box":"a","what":"Students says why it is empty, for the owner's yes (notes/no-students-yet.md)"}
++]
+-- 
+2.43.0
+

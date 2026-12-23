@@ -1,0 +1,251 @@
+From fefb03a35af3baef21c30161dfc6606ddaca1a9c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:19:22 +0000
+Subject: [PATCH 1/2] The offline notice covers no word of the header
+
+On a phone the notice took two lines and lay over "Sound on" and "Back to Home".
+It is now one line, lower, and covers no word. Polish walk, row 244. Waits for
+the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/offline-words-clear-of-buttons.md   | 11 +++
+ .../liveChallenge/challengeShellCss.js        |  8 +-
+ .../offlineWordsClearOfButtonsJourneys.mjs    | 78 +++++++++++++++++++
+ .../browser/teacherWorkflow/raceOffline.html  |  3 +
+ .../teacherWorkflow/raceOfflineMain.jsx       | 31 ++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 7 files changed, 135 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/offline-words-clear-of-buttons.md
+ create mode 100644 tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/raceOffline.html
+ create mode 100644 tests/browser/teacherWorkflow/raceOfflineMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..49c66ef6059bb80b023b36f6065cfb854c871474 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The offline notice covers no word
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/offline-words-clear-of-buttons.md b/docs/plans/switch-ledger/notes/offline-words-clear-of-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f960c98f3a83f5a4d8ccc1d25890b1b40a5fb1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/offline-words-clear-of-buttons.md
+@@ -0,0 +1,11 @@
++# "Offline — reconnecting…" covers no word of the header (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a phone, a Live Challenge player who lost the connection saw "Offline — reconnecting…" on two lines, over "Sound on" and "Back to Home" (polish walk, row 244).
++
++**What changes, for a student in a Live Challenge on a phone or a tablet while the connection is lost:** the notice is on one line and sits lower, on the edge between the header and the round, so "Sound on", "Back to Home" and the score can be read. It still crosses the bottom outline of the buttons.
++
++**What does not:** the notice's words and color, when it shows, and that nothing moves when it comes and goes. On a laptop it stays beside the score.
++
++Held by `tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs`.
+diff --git a/src/components/liveChallenge/challengeShellCss.js b/src/components/liveChallenge/challengeShellCss.js
+index f703b86ec8922727a437ffbcbe945d76dc3740fe..3988dfb9b6e727bfb5ad0d19607ce87e76a90bbc 100644
+--- a/src/components/liveChallenge/challengeShellCss.js
++++ b/src/components/liveChallenge/challengeShellCss.js
+@@ -23,12 +23,14 @@ export const SHELL_CSS = `
+    text, 93 on a Chromebook at 200%) and the question below moved down under
+    the student's finger, and back as the connection returned. On the edge it
+    sits on the gap below the header (the header's 16 px margin), catches no
+-   pointer, and where it needs more room grows up over the header's last row. */
++   pointer, and where it needs more room grows up over the header's last row.
++   max-content: from left: 50% it had half the header, and two lines on a phone.
++   The 4 px, onto the round's empty edge: clear of the score's "pts". */
+ .mm-shell-pill-edge { margin-left: auto; }
+ @media (max-width: 60em) {
+   .mm-shell-pill-edge {
+-    position: absolute; left: 50%; bottom: -16px; z-index: 2; transform: translateX(-50%);
+-    margin: 0; max-width: calc(100% - 16px); box-sizing: border-box; line-height: 1.25;
++    position: absolute; left: 50%; bottom: -16px; z-index: 2; transform: translate(-50%, 4px);
++    margin: 0; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; line-height: 1.25;
+     white-space: normal; text-wrap: balance; text-align: center; pointer-events: none;
+   }
+ }
+diff --git a/tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs b/tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a78d3ca8667145d9233d2fc4c30cebc1c2324629
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs
+@@ -0,0 +1,78 @@
++// "OFFLINE — RECONNECTING…" COVERS NO WORD OF THE HEADER (polish walk, row
++// 244): the real LiveChallengeStudent on a page of its own (raceOffline.html).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/offlineWordsClearOfButtonsJourneys.mjs
++//
++// At each size, the connection is cut and the notice shows: its words are
++// whole and inside the screen, it lies on no word of the header, and the
++// header and the round under it have not moved.
++// Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/raceOffline.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++
++const SIZES = [['laptop', { width: 1366, height: 768 }], ['tablet', { width: 820, height: 1180 }], ['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 568 }]];
++const LARGE = ':root { --mm-text-scale: 2; --mm-px: 2px; }';
++const slug = (name) => name.replace(/[^a-z0-9]+/g, '-');
++
++for (const [name, viewport, large] of SIZES) {
++  const context = await browser.newContext({ viewport });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?in=600`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  if (large) await page.addStyleTag({ content: LARGE });
++  await page.locator('[data-mm-round-countdown="counting"]').waitFor({ timeout: 90000 });
++  const places = () => page.evaluate(() => ['header', '[data-mm-round-countdown]'].map((selector) => {
++    const rect = document.querySelector(selector).getBoundingClientRect();
++    return [rect.top, rect.bottom].map(Math.round);
++  }));
++  const before = await places();
++  await context.setOffline(true);
++  const notice = page.locator('header .mm-shell-pill-edge');
++  await notice.waitFor({ timeout: 10000 });
++  const seen = await notice.evaluate((element) => {
++    const box = element.getBoundingClientRect();
++    const words = [];
++    const walker = document.createTreeWalker(element.closest('header'), NodeFilter.SHOW_TEXT);
++    while (walker.nextNode()) {
++      const node = walker.currentNode;
++      if (element.contains(node) || !node.textContent.trim()) continue;
++      const range = document.createRange();
++      range.selectNodeContents(node);
++      for (const rect of range.getClientRects()) {
++        // The letters, not the space a line keeps above and below them.
++        const spare = rect.height * 0.2;
++        if (rect.left < box.right - 1 && rect.right > box.left + 1 && rect.top + spare < box.bottom && rect.bottom - spare > box.top) words.push(node.textContent.trim());
++      }
++    }
++    return { text: element.innerText.trim(), covered: [...new Set(words)], whole: element.scrollWidth <= element.clientWidth + 1 && box.left >= 0 && box.right <= window.innerWidth, box: [box.left, box.top, box.right, box.bottom].map(Math.round) };
++  });
++  check(/^Offline — reconnecting…$/.test(seen.text) && seen.whole, `${name}: the notice is whole and inside the screen`, JSON.stringify(seen));
++  check(seen.covered.length === 0, `${name}: it lies on no word of the header`, JSON.stringify(seen));
++  check(JSON.stringify(await places()) === JSON.stringify(before), `${name}: nothing moved for it`, JSON.stringify([before, await places()]));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `offline-${slug(name)}.png`) });
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nThe offline words cover no word of the header: all checks pass.');
+diff --git a/tests/browser/teacherWorkflow/raceOffline.html b/tests/browser/teacherWorkflow/raceOffline.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5c6e0797ebb6421fe3e79c1d4512f159fcf0c2e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceOffline.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>A Live Challenge round, the connection cut</title></head>
++<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/raceOfflineMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/raceOfflineMain.jsx b/tests/browser/teacherWorkflow/raceOfflineMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..4536acf3892c2e1d0d7581dff3b861ad6bc3ab96
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceOfflineMain.jsx
+@@ -0,0 +1,31 @@
++/*
++ * A STUDENT'S LIVE CHALLENGE SCREEN, FOR A LOST CONNECTION.
++ *
++ * The real LiveChallengeStudent over the in-memory Firestore: one room, its
++ * first round `?in=<seconds>` away (default 8), one player. No server: the
++ * clock falls back to this device's own. Driven by the Journeys beside it.
++ */
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import LiveChallengeStudent from '../../../src/components/liveChallenge/LiveChallengeStudent.jsx';
++import { harnessStore, Timestamp } from './fakeFirestore.js';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++
++const STUDENT = 'harness-student';
++const ROOM = 'race-offline';
++const wait = Number(new URLSearchParams(window.location.search).get('in') || 8);
++const startsAtMs = Date.now() + wait * 1000;
++const at = (seconds) => Timestamp.fromMillis(startsAtMs + seconds * 1000);
++const invite = { studentId: STUDENT, roomId: ROOM, playerKey: 'p1', alias: 'Silver Panther 21', status: 'running' };
++harnessStore.set(`liveChallengeInvites/${STUDENT}`, invite);
++harnessStore.set(`liveChallengeRooms/${ROOM}`, {
++  title: 'Unit rates', status: 'running', currentRound: 0, roundCount: 5, roundSeconds: 60, activeRoundSeconds: 60,
++  startsAt: at(0), roundStartedAt: at(0), endsAt: at(60), roundEndsAt: at(60), timingMode: 'timed',
++  currentQuestion: { questionInstanceId: 'q1', prompt: 'A car goes 120 miles in 2 hours. How many miles does it go in 1 hour?', standard: '6.2A', responseFields: [{ id: 'a', label: 'Miles', inputProfile: 'number' }] },
++});
++harnessStore.set(`liveChallengeRooms/${ROOM}/players/p1`, { alias: invite.alias, joined: true, score: 1250, correctCount: 2 });
++
++createRoot(document.getElementById('root')).render(<LiveChallengeStudent invite={invite} studentProfile={{ studentId: STUDENT }} onExit={() => {}} />);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..99879cf5f071adb921cd40cc2f7947d4bc5e01e6 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 244: a student's offline notice in a Live Challenge covers no word of the header, at every width.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/offlineWordsClearOfButtonsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From fe4d07beb1e55049b01690c3cd595e1ab4a12db1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:19:24 +0000
+Subject: [PATCH 2/2] Ledger: The offline notice covers no word of the header,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/liveChallenge/challengeShellCss.js.json    | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad4071373005279d03d250332c2838beb83c58e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0ce852346be3e87a","at":"+26,3","box":"a","what":"The offline notice covers no word of the header, for the owner's yes (notes/offline-words-clear-of-buttons.md)"},
++{"key":"77ac35b517545b44","at":"+32,2","box":"a","what":"The offline notice covers no word of the header, for the owner's yes (notes/offline-words-clear-of-buttons.md)"}
++]
+-- 
+2.43.0
+

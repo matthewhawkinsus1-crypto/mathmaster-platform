@@ -4,7 +4,85 @@
 
 ## Batches five to twelve, as landing files
 
-`landing-five-to-twelve/` holds one file for each batch, on main `c9734b4b6bbe`. They wait for the owner's yes.
+`landing-five-to-twelve/` holds one file for each batch, on main `0d0883f236ff`. They wait for the owner's yes.
+
+**Do not take them yet.** File 01 of the second cut fails one existing test, `setupEditGuard.test.mjs`. All eight will be cut again.
+
+## Batch sixteen: words the owner chose
+
+On main `0d0883f236ff`. The owner said yes to these three sentences on 23 December (questions 292, 293 and 294). Each patch stands alone.
+
+| Patch | Question | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `CONDUCT-FORM-WORDS` | 292 | The Discipline Tracker's opening sentence ends "...to the district's conduct form after the class period ends." It named one district's own form. | Teachers in a district with such a form, laptop and phone |
+| `GRADE-EXPORT-WORDS` | 293 | Grade Export begins "Final grades as files for the district's gradebook (TEAMS format): one folder per lesson..." On a laptop the sentence is one line longer. | Teachers, laptop and phone |
+| `NO-STUDENTS-YET` | 294 | Students with no one on it reads "No students yet. Students appear here once they are added to one of your classes." A search that finds no one still says so. | Teachers with no students, or with an empty class chosen, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `0d0883f236ff` |
+| --- | --- | --- |
+| `CONDUCT-FORM-WORDS` | `b98c4cab321e67c937d0115d6e16faedb8c9e0effad3fa08b8b316ba88062413` | `51847b54dd2392e20cc672f12a1d37ee6c12510e` |
+| `GRADE-EXPORT-WORDS` | `883e2de72103694181883a8f7e77c85d68a12e00e44369783862780fd9954b26` | `00ae823e230f59fda668c1591b63aad7427d7cdc` |
+| `NO-STUDENTS-YET` | `0fd9fd9698aa2a386fba6740ede2968b521df680a9fc572b4610412e47885f05` | `77823d1c57db8b34e4de4ee78211e963ffcfa771` |
+
+First load as written is the same as main for each. Each has its own browser check, which passes with the patch and fails on main. `NO-STUDENTS-YET` has a planted fault, which is red. For the other two the fault is main's own sentence.
+
+**Two existing tests hold the old sentences.** `disciplineTrackerScreen.test.mjs` and `gradeExportDistrict.test.mjs` each have one line changed to the owner's new words. They match as strictly as before.
+
+**An empty class.** With one empty class chosen at the top, Students shows the same sentence, "No students yet...", even when the teacher has students in other classes. The owner's words were for the empty page. If he wants other words there, that is a small change.
+
+![The Discipline Tracker's opening sentence before and after](pictures/conduct-form.jpg)
+
+![Grade Export's opening sentence before and after](pictures/export-words.jpg)
+
+![Students with no students, before and after](pictures/no-students.jpg)
+
+## Batch fifteen
+
+On main `0d0883f236ff`. Each patch is one row, stands alone, and waits for the owner's yes.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `TEKS-AND-TEST-BUTTONS` | 254 | The buttons on the Texas standards page and the live test monitor look like the app's other buttons, in light and dark. | Teachers, laptop and phone |
+| `TOOL-BENCH-TITLE` | 252 | On a phone the two lines of "Math Tools Preview Bench" no longer lie over each other. | Teachers, phone |
+| `TIMERS-NAME-THEIR-LESSONS` | 127 | Two timers of one kind at once each give their lesson's title. One timer looks as it did. | Teachers in the live room, laptop and phone |
+| `LOWEST-DOLS-BELOW-FULL` | 248 | Case review's "Lowest DOLs" lists no DOL of 100%. **Two sentences are new.** | Teachers, laptop and phone |
+| `COUNTDOWN-IN-ITS-BOX` | 83 | Before a Live Challenge round, the big number and "Get ready…" stay inside their box. On a laptop the box is about 90 pixels taller until GO. | Students, laptop, tablet and phone, and with 200% text |
+| `OFFLINE-WORDS-CLEAR-OF-BUTTONS` | 244 | "Offline — reconnecting…" is one line and sits lower, so the buttons and the score can be read. It still crosses the buttons' bottom outline. | Students in a Live Challenge, tablet and phone |
+
+| Patch | sha256 | Tree it gives on `0d0883f236ff` |
+| --- | --- | --- |
+| `TEKS-AND-TEST-BUTTONS` | `3098827b523808594349460b38450682996d58285ac7252792a0822c0cd021b4` | `03a11166aa8e1670c5ea648e87a65d02570841f0` |
+| `TOOL-BENCH-TITLE` | `b2c4c605e33b61cf30cc0c28a87dad002b426cadec7425d43b5ce47eaa59851d` | `45b78c0749a8625cf2c306db5b4d57fbb3dbf6de` |
+| `TIMERS-NAME-THEIR-LESSONS` | `b8e733522b3b08fa635abe17eaf0ef9e660cd46e23e9b6aabdb852ce507b9eb0` | `bcb2bf3d3aad946c2a649ca3d5a61c68245ff854` |
+| `LOWEST-DOLS-BELOW-FULL` | `dd2bc9ba85df75ad2e158bc8efb761a98956a6c7e8f6340f3337a6998753027a` | `6a27365b2a646ac6744a9a9cd7d713e51de8e6e3` |
+| `COUNTDOWN-IN-ITS-BOX` | `1d22e46b4aa8334bb2aa498da3f743f5112c1151e17fad43a54262851d440ca6` | `c763c4b678ff74c3c621534c8927f59ed682f555` |
+| `OFFLINE-WORDS-CLEAR-OF-BUTTONS` | `0f6db06ce58dc928f7f1ee749ed1e5eb99a456f107d0909f8e2ef8cdecdad425` | `a52230a90e76151835414727497e7c0a73dd8dce` |
+
+| First load, against main, as written | Sign-in | Student home | Teacher home |
+| --- | --- | --- | --- |
+| `TIMERS-NAME-THEIR-LESSONS` | 0 | 0 | +68 (about +17 downloaded) |
+| Each of the other five | 0 | 0 | 0 |
+
+Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `TOOL-BENCH-TITLE`, whose fault is main's own code (one line). Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do. The Live Challenge emulator check was not run for rows 83 and 244; the platform tests for Live Challenge pass (885).
+
+### New words in `LOWEST-DOLS-BELOW-FULL`, for the owner to choose
+
+| Where | Now | Proposed |
+| --- | --- | --- |
+| Under "Lowest DOLs", when there are none | "No DOL grade is recorded in this selection." | "No DOL grade below 100% is recorded in this selection." |
+| The rule under the list | "DOL section grades (MathMaster grade contributions) on DOLs the student answered, lowest first; at most five." | "DOL section grades (MathMaster grade contributions) on DOLs the student answered, below 100%, lowest first; at most five." |
+
+![Buttons on the Texas standards page before and after](pictures/teks-buttons.jpg)
+
+![Math Tools Lab's title on a phone before and after](pictures/tool-bench.jpg)
+
+![Two Warm-Up timers before and after](pictures/two-timers.jpg)
+
+![Case review's Lowest DOLs before and after](pictures/lowest-dols.jpg)
+
+![The countdown before a round, before and after](pictures/countdown-box.jpg)
+
+![The offline notice on a phone before and after](pictures/offline-words.jpg)
 
 ## Batch fourteen
 
@@ -37,7 +115,7 @@ Each has its own browser check, which passes with the patch, fails on main, and 
 
 ### Row 378: words for the owner to choose
 
-Nothing is built for this row. The Discipline Tracker already leaves the form out for a district that has none.
+**Answered 23 December and built, in batch sixteen.** The Discipline Tracker already leaves the form out for a district that has none.
 
 | Screen | Now | Proposed |
 | --- | --- | --- |

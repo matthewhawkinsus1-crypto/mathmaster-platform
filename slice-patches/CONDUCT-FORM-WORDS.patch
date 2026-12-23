@@ -1,0 +1,185 @@
+From 16a98d504591773c5d15b16e684bff04f0b4b0c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:02 +0000
+Subject: [PATCH 1/2] The Discipline Tracker says the district's conduct form
+
+The opening sentence named one district's own form. It now says "the district's
+conduct form", the owner's words (Q292). One existing test holds the sentence and
+now holds the new one, as strictly. Polish walk, row 378.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/conduct-form-words.md | 11 ++++
+ src/components/teacher/DisciplineTracker.jsx  |  2 +-
+ .../conductFormWordsJourneys.mjs              | 58 +++++++++++++++++++
+ .../platform/disciplineTrackerScreen.test.mjs |  2 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 78 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/conduct-form-words.md
+ create mode 100644 tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..fca6ca8fba5b4b2dee190dfe263accd91f1ffec7 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Discipline Tracker's words
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/conduct-form-words.md b/docs/plans/switch-ledger/notes/conduct-form-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..35824d22ac0cf5130a93a05fcfd689a19636bd11
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/conduct-form-words.md
+@@ -0,0 +1,11 @@
++# The Discipline Tracker says "the district's conduct form" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the Discipline Tracker's opening sentence named one district's own form, the Campus Violation Tracker (polish walk, row 378).
++
++**What changes, for a teacher who opens the Discipline Tracker, in a district that has such a form:** the sentence ends "...sends each student's violations to the district's conduct form after the class period ends." The words are the owner's choice (Q292).
++
++**What does not:** what is sent, where it goes, and when. The principal's report still gives the form its own title. A district with no form reads what it read before.
++
++Held by `tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs`.
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index e44f472c43761d3f3781909e6e05b787f9c89cad..1ec4cecb12ae369056eafe18e1e840338309a4ae 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -391,7 +391,7 @@ export default function DisciplineTracker({
+       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
+         {hasForm
+           ? <>Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
+-        Campus Violation Tracker form after the class period ends.</>
++        conduct form after the class period ends.</>
+           : <>Tap a violation as it happens. MathMaster saves the time.</>}
+       </p>
+     </div>
+diff --git a/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs b/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c85fbe4ae11bdde4b13368aa5cda85607e755a0
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
+@@ -0,0 +1,58 @@
++// THE DISCIPLINE TRACKER NAMES NO DISTRICT'S OWN FORM (polish walk, row 378; owner, Q292).
++// In the real App (in-memory Firebase, synthetic school), as its teacher.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
++//
++//   the opening sentence   says "the district's conduct form", whole and once,
++//                          and the form's own title is nowhere on the screen
++// Laptop and phone. Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const open = async (page, tab) => {
++  const button = page.getByRole('button', { name: new RegExp(`${tab}$`) }).filter({ visible: true });
++  // A phone keeps the sidebar behind its menu button.
++  const menu = page.locator('button[aria-expanded="false"]').filter({ hasText: /☰|Menu/i, visible: true });
++  await button.or(menu).first().waitFor({ timeout: 30_000 });
++  if (!await button.count()) await menu.first().click();
++  await button.first().click();
++};
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 768 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const context = await newSchoolContext(browser, device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(page, 'Discipline Tracker');
++  const screen = page.locator('[data-discipline-tracker]');
++  await screen.waitFor({ timeout: 60000 });
++  const words = (await screen.locator('p').first().innerText()).replace(/\s+/g, ' ').trim();
++  check(words === "Tap a violation as it happens. MathMaster saves the time and sends each student's violations to the district's conduct form after the class period ends.", `${name}: the opening sentence`, words);
++  check(!/Campus Violation/i.test(await screen.innerText()), `${name}: the form's own title is not on the screen`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `conduct-form-${name}.png`) });
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }
++console.log('\nThe words of the Discipline Tracker: all checks pass.');
+diff --git a/tests/platform/disciplineTrackerScreen.test.mjs b/tests/platform/disciplineTrackerScreen.test.mjs
+index 09fb98b34569c66ed708cf62d2e9317f095ac440..aa1dd3071995be22ca0227ad9ccfbbb8fd319365 100644
+--- a/tests/platform/disciplineTrackerScreen.test.mjs
++++ b/tests/platform/disciplineTrackerScreen.test.mjs
+@@ -275,7 +275,7 @@ test('the screen learns from the server whether the district has a form, and wit
+   assert.match(source, /const \[hasForm, setHasForm\] = useState\(true\);/);
+   assert.match(source, /setHasForm\(result\.hasDistrictForm !== false\);/);
+   // With a form, the words and the controls are the ones the screen has always had.
+-  assert.match(source, /\{hasForm\s*\? <>Tap a violation as it happens\. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s\s+Campus Violation Tracker form after the class period ends\.<\/>\s*: <>Tap a violation as it happens\. MathMaster saves the time\.<\/>\}/);
++  assert.match(source, /\{hasForm\s*\? <>Tap a violation as it happens\. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s\s+conduct form after the class period ends\.<\/>\s*: <>Tap a violation as it happens\. MathMaster saves the time\.<\/>\}/);
+   assert.match(source, /\{summary\.total\} violation\{summary\.total === 1 \? '' : 's'\}\{hasForm && <> · \{summary\.sent\} sent to the form · \{summary\.waiting\} waiting<\/>\}/);
+   // Send now exists only with a form, and it is the one control that sends.
+   assert.match(source, /\{hasForm && <button type="button" className="tw-btn tw-btn--sm" disabled=\{busy \|\| !summary\.waiting\} onClick=\{sendNow\}>/);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..e34b9528e40027a7299d235b11ac32a70612cd94 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 378: the Discipline Tracker names no district's own form.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 993860f85106a664883c92c3575e878b5f0f8721 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:25:04 +0000
+Subject: [PATCH 2/2] Ledger: The Discipline Tracker says the district's
+ conduct form, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/DisciplineTracker.jsx.json          | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d830a0685e2f49ca1ec4c0ca684a3824985b96d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"19912889f5bff41d","at":"+394","box":"a","what":"The Discipline Tracker says the district's conduct form, for the owner's yes (notes/conduct-form-words.md)"}
++]
+-- 
+2.43.0
+

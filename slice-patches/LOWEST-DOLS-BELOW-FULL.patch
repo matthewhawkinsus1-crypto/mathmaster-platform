@@ -1,0 +1,226 @@
+From 7f0691c6731197dbbe4404675a5a3e81905a7a7d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:00:19 +0000
+Subject: [PATCH 1/2] Lowest DOLs lists no DOL with full marks
+
+"Lowest DOLs" in Case review listed scores of 100%. It now lists only DOLs below
+100%, and its two sentences say so. New words, for the owner to choose. Polish
+walk, row 248. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/lowest-dols-below-full.md           | 11 +++
+ .../teacher/caseReview/CaseAttentionTab.jsx   |  2 +-
+ src/platform/caseReview/attentionSummary.js   |  6 +-
+ .../lowestDolsBelowFullJourneys.mjs           | 77 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 99 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/lowest-dols-below-full.md
+ create mode 100644 tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..d0ade023e36a4979e51f1a5a31435e617bbb5feb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Lowest DOLs lists no DOL with full marks
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/lowest-dols-below-full.md b/docs/plans/switch-ledger/notes/lowest-dols-below-full.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bf15b7c88422e95b2f02bd70773691ebfce4df2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lowest-dols-below-full.md
+@@ -0,0 +1,11 @@
++# "Lowest DOLs" lists no DOL with full marks (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in Case review, What needs attention?, "Lowest DOLs" listed DOLs of 100% when a student had done well (polish walk, row 248).
++
++**What changes, for a teacher who opens a student's Case review, on a laptop or a phone:** only DOLs below 100% are listed. **New words, for the owner to choose.** When there are none: "No DOL grade below 100% is recorded in this selection." (now: "No DOL grade is recorded in this selection."). The rule printed under the list gains "below 100%".
++
++**What does not:** every grade, the order, the limit of five, and the other lists. The printed case review and its files never held this list.
++
++Held by `tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs`.
+diff --git a/src/components/teacher/caseReview/CaseAttentionTab.jsx b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+index 0d0be0c98488bcd01feae6262a85f38440fd4dc5..6b5f9ce6c5446b4afa7ff624dc27cb025f2625c6 100644
+--- a/src/components/teacher/caseReview/CaseAttentionTab.jsx
++++ b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+@@ -79,7 +79,7 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
+               </li>
+             ))}
+           </ul>
+-        ) : <EmptyNote>No DOL grade is recorded in this selection.</EmptyNote>}
++        ) : <EmptyNote>No DOL grade below 100% is recorded in this selection.</EmptyNote>}
+         <Rule>{attention.rules.lowestDols}</Rule>
+       </section>
+ 
+diff --git a/src/platform/caseReview/attentionSummary.js b/src/platform/caseReview/attentionSummary.js
+index 16e2c647a3b837764d299e1eba589104d9c4d5b7..fe749ac681c7f73bec255dd8c910ad97360795b5 100644
+--- a/src/platform/caseReview/attentionSummary.js
++++ b/src/platform/caseReview/attentionSummary.js
+@@ -19,7 +19,7 @@ const OPEN_RECOVERY = new Set(['practicing', 'unlocked', 'inProgress']);
+ export const ATTENTION_RULES = Object.freeze({
+   incomplete: 'Missing first, then closed incomplete, then still open; within each, earliest final cutoff first.',
+   skills: 'Grade-level standards with persistent errors first (most questions not correct at the end), then those below 70% final accuracy.',
+-  lowestDols: 'DOL section grades (MathMaster grade contributions) on DOLs the student answered, lowest first; at most five.',
++  lowestDols: 'DOL section grades (MathMaster grade contributions) on DOLs the student answered, below 100%, lowest first; at most five.',
+   exhausted: 'Questions not correct after all available attempts, most recent assignment first.',
+   recoverable: 'Work whose final cutoff for this student has not passed, questions with attempts remaining, Recovery in progress, and any Recovery held for your review.',
+   signalsToReview: 'Work-pattern signals recorded in this window that no teacher has marked reviewed. Recorded facts, not conclusive.',
+@@ -53,8 +53,8 @@ export const buildAttentionSummary = (model, { nowValue = Date.now() } = {}) =>
+ 
+   const lowestDols = assignments
+     .map((entry) => ({ entry, dol: list(entry.sections).find((section) => section.key === 'dol') }))
+-    // A DOL the student has not answered is not a low DOL: missing is not 0.
+-    .filter(({ dol }) => dol && Number.isFinite(dol.score) && !dol.excused && (dol.attempted || 0) > 0)
++    // A DOL the student has not answered is not a low DOL (missing is not 0), and neither is one with full marks.
++    .filter(({ dol }) => dol && Number.isFinite(dol.score) && !dol.excused && (dol.attempted || 0) > 0 && dol.score < 100)
+     .sort((a, b) => a.dol.score - b.dol.score)
+     .slice(0, 5)
+     .map(({ entry, dol }) => ({ assignmentId: entry.assignmentId, title: entry.title, score: dol.score, answered: dol.attempted, total: dol.total }));
+diff --git a/tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs b/tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7febf9bc1300d80e42d9b95f32663d7f6023e76d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs
+@@ -0,0 +1,77 @@
++// "LOWEST DOLS" LISTS NO DOL WITH FULL MARKS (polish walk, row 248), in the
++// real App (in-memory Firebase, synthetic school): a student's Case review,
++// "What needs attention?".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/lowestDolsBelowFullJourneys.mjs
++//
++//   all full   three DOLs answered, all 100%: none is listed, and the words
++//              under the heading are true of them
++//   one low    one of the three answered wrong: that one alone is listed
++//
++// Laptop and phone. Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++
++// Three tries, none right (fixture.js's "missed").
++const WRONG = { status: 'expired', partialCredit: 0, totalAttempts: 3 };
++for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
++  const context = await newSchoolContext(browser, { viewport });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  const read = async (state) => {
++    await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 60000 });
++    await page.locator('nav, aside').getByRole('button', { name: /Students$/, includeHidden: true }).first().evaluate((button) => button.click());
++    await page.getByPlaceholder('Search student or class').fill('Garza');
++    await page.getByRole('button', { name: 'Garza, Oakley' }).first().click();
++    await page.getByRole('button', { name: 'Open case review' }).click();
++    const review = page.locator('[data-case-review]');
++    await review.getByLabel('Marking period').selectOption('all');
++    await review.getByRole('button', { name: /^Build case review$/ }).click();
++    await review.getByRole('tab', { name: 'What needs attention?' }).click({ timeout: 30000 });
++    const section = review.locator('section[aria-labelledby="cr-attn-dols"]');
++    await section.waitFor({ timeout: 15000 });
++    await section.evaluate((element) => element.scrollIntoView({ block: 'center' }));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `lowest-dols-${state}-${name}.png`) });
++    return { rows: await section.locator('li').allInnerTexts(), words: (await section.innerText()).replace(/\s+/g, ' ') };
++  };
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  const full = await read('all-full');
++  check(full.rows.length === 0, `${name}, all full: no DOL with full marks is listed`, JSON.stringify(full.rows));
++  check(/No DOL grade below 100% is recorded in this selection\./.test(full.words), `${name}, all full: the words under the heading are true`, full.words);
++
++  await page.evaluate((record) => {
++    const store = window.__mmHarnessStore;
++    const grade = structuredClone(store.get('grades/910002'));
++    grade.gradesByAssignment['a-lastweek'][5] = { ...grade.gradesByAssignment['a-lastweek'][5], ...record };
++    store.set('grades/910002', grade);
++  }, WRONG);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  const low = await read('one-low');
++  check(low.rows.length === 1 && /^Linear Functions — Review: DOL \d{1,2}% /.test(low.rows[0]), `${name}, one low: that DOL alone is listed`, JSON.stringify(low.rows));
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nLowest DOLs lists only DOLs below 100%: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..e88b86b4110ed0398e40d6dadd8f9eb0a3751b68 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 248: Case review's Lowest DOLs lists only DOLs below 100%.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/lowestDolsBelowFullJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 1a1ec4b3a3c4eed1d3b0f7da92dbbb403437419f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:00:20 +0000
+Subject: [PATCH 2/2] Ledger: Lowest DOLs lists no DOL with full marks, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../components/teacher/caseReview/CaseAttentionTab.jsx.json   | 3 +++
+ .../src/platform/caseReview/attentionSummary.js.json          | 4 ++++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c836bb3ad1f44f0986c94cf122dfb3f0c0f16c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87443b0c4abd7b93","at":"+82","box":"a","what":"Lowest DOLs lists no DOL with full marks, for the owner's yes (notes/lowest-dols-below-full.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..08448d944617dc5bb70b21193a71859850c44c1c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5616ba677a4f9625","at":"+22","box":"a","what":"Lowest DOLs lists no DOL with full marks, for the owner's yes (notes/lowest-dols-below-full.md)"},
++{"key":"e947346ccdeed5d7","at":"+56,2","box":"a","what":"Lowest DOLs lists no DOL with full marks, for the owner's yes (notes/lowest-dols-below-full.md)"}
++]
+-- 
+2.43.0
+

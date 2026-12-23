@@ -113,8 +113,14 @@
 | 482 | REFERENCE-CLOSE-FITS | Batch fourteen: audited, TAKE once a full run is clean |
 | 442 | ONE-UNIQUE-STUDENT | Batch fourteen: audited, TAKE once a full run is clean. The table is in landing group 1. The program words need the owner |
 | 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: audited, TAKE once a full run is clean |
-| 378 | none | For the owner: wording proposed in `slice-patches/README.md`, batch fourteen. Nothing built |
-| 252, 248, 254, 127, 177, 83, 244 | none yet | Batch fifteen: claimed 23 December, one patch each. 231, 238, 322, 388 and 460 are the tool-sample lane's |
+| 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); with audit eleven |
+| 254 | TEKS-AND-TEST-BUTTONS | Batch fifteen: with audit eleven |
+| 252 | TOOL-BENCH-TITLE | Batch fifteen: with audit eleven |
+| 127 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: with audit eleven |
+| 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: with audit eleven. Two sentences for the owner |
+| 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: with audit eleven |
+| 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: with audit eleven |
+| 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook
@@ -163,7 +169,7 @@ A teacher can set a class's due day, turn on "You select every session", and tur
 
 ### An empty Students page (seen with N59)
 
-On Students, a teacher with no students reads "No students match that search.", though nothing was searched. Student Access had the same fault and already counts "0 students on the roster", so there the sentence was only taken away. Students counts nothing, so it needs a sentence of its own from the owner. **Proposed:** "No students yet. Students appear here once they are added to one of your classes."
+On Students, a teacher with no students reads "No students match that search.", though nothing was searched. Student Access had the same fault and already counts "0 students on the roster", so there the sentence was only taken away. Students counts nothing, so it needed a sentence of its own. **The owner said yes (Q294), and it is built as `NO-STUDENTS-YET`, batch sixteen:** "No students yet. Students appear here once they are added to one of your classes."
 
 ### Pages that do not exist
 

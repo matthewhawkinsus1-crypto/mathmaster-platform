@@ -1,0 +1,252 @@
+From 3af37923ebc1fb0f363cc3f429552f30a5112188 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:52:17 +0000
+Subject: [PATCH 1/2] TEKS and test buttons look switched on
+
+The exports on TEKS & Mastery and the buttons of the test monitor were the
+browser's own, flat grey in dark mode as if switched off. They now use the
+teacher pages' button. Polish walk, row 254. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../notes/teks-and-test-buttons.md            | 11 +++
+ src/TexasStandardsDashboard.jsx               | 10 +-
+ .../assessment/ProctorLiveMonitor.jsx         |  2 +-
+ .../teksAndTestButtonsJourneys.mjs            | 99 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 123 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-and-test-buttons.md
+ create mode 100644 tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..b600df3edca7a460139caea695e442fdfedc832c 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: TEKS and test buttons are the app's own
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/teks-and-test-buttons.md b/docs/plans/switch-ledger/notes/teks-and-test-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f6edd7944911c3ddd3bbbb42ef03757948e7299
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-and-test-buttons.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery and the test monitor use the app's own buttons (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on TEKS & Mastery the four export buttons, and on Secure Exams "Refresh" and the buttons beside each student's test, were left to the browser. In dark mode they were flat grey and looked switched off, and at 21 pixels tall they were small to tap (polish walk, row 254).
++
++**What changes, for a teacher on TEKS & Mastery or Secure Exams, on a laptop or a phone, in dark and in light:** these buttons look like the buttons on the other teacher pages. In light mode they change from grey to white with a thin line. The six views under the exports lose their raised edge; the one that is open still looks chosen.
++
++**What does not:** what any button does or says, which ones are shown, and every number. "Unlock" and the results button get the same look, but the browser check does not reach them: the test school has no paused test.
++
++Held by `tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb8be6b0b90c4e34c1f012956114c635c..4ae94470170f1b544016a211d4b54aede608c38c 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -343,10 +343,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
+-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
+-          <button type="button" onClick={exportItems}>Export Items</button>
+-          <button type="button" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
+         </div>
+       </div>
+ 
+@@ -361,7 +361,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" className="tw-btn tw-btn--sm" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
+         ))}
+         <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+           <option value="All">All classes</option>
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 6d073a0e736f5f8ccf74ec8687387ab6148f7271..c386eaff8b2543a64fa70af6329e0a53006e8222 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -51,7 +51,7 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     if (await confirm(proctorSubmitQuestion(session, rosterStudentLabel(session.studentId, students, session.studentName)))) await act(session, 'forceSubmit');
+   };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" className="tw-btn" onClick={refresh}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs b/tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb3a9199a60c2441362828beb4ace93264bb1fd8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs
+@@ -0,0 +1,99 @@
++// THE BUTTONS OF TEKS & MASTERY AND OF THE TEST MONITOR ARE THE APP'S OWN
++// (polish walk, row 254), in the real App (in-memory Firebase, synthetic
++// school). Left to the browser they were flat grey in dark mode, as a button
++// that is switched off is.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/teksAndTestButtonsJourneys.mjs
++//
++//   teks    Export TEKS CSV, Export Matrix, Export Items, Full JSON, and the
++//           six views under them
++//   tests   Refresh, and what a teacher can do to a student's test
++//
++// Each: the page's own surface and one plain line for its edge, words that
++// read against it, 24 px or taller. Dark and light, laptop and phone. A press
++// still does what it did. Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const press = (locator) => locator.first().evaluate((button) => button.click());
++const look = (locator) => locator.evaluate((button) => {
++  const style = getComputedStyle(button);
++  const light = (color) => {
++    const [r, g, b] = color.match(/[\d.]+/g).map(Number).map((part) => part / 255).map((part) => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
++    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
++  };
++  const [a, b] = [light(style.color), light(style.backgroundColor)].sort((x, y) => y - x);
++  return { ground: style.backgroundColor, edge: `${style.borderTopStyle} ${style.borderBottomStyle}`, reads: (a + 0.05) / (b + 0.05), height: button.getBoundingClientRect().height, faded: Number(style.opacity) < 1 };
++});
++// The browser's own button: grey in dark mode, near white in light.
++const BROWSERS_OWN = ['rgb(107, 107, 107)', 'rgb(239, 239, 239)'];
++const good = (seen) => !BROWSERS_OWN.includes(seen.ground) && seen.edge === 'solid solid' && seen.reads >= 4.5 && seen.height >= 24 && !seen.faded;
++
++for (const [device, viewport] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
++  for (const colorScheme of ['dark', 'light']) {
++    const at = `${device}, ${colorScheme}`;
++    const context = await newSchoolContext(browser, { viewport, colorScheme, acceptDownloads: true });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => check(false, `${at}: page error`, error.message));
++    await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 60000 });
++    const open = (name) => press(page.locator('nav, aside').getByRole('button', { name, includeHidden: true }));
++
++    await open(/TEKS & Mastery$/);
++    const exporter = page.getByRole('button', { name: 'Export Matrix', exact: true });
++    await exporter.waitFor({ timeout: 30000 });
++    for (const name of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON', 'Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item Analysis', 'TEKS Registry', 'TEKS Pathway']) {
++      const seen = await look(page.getByRole('button', { name, exact: true }));
++      check(good(seen), `${at}: "${name}" is the app's own button`, JSON.stringify(seen));
++    }
++    await exporter.evaluate((button) => button.scrollIntoView({ block: 'center' }));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `teks-buttons-${device}-${colorScheme}.png`) });
++    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }).catch(() => null), exporter.click()]);
++    check(Boolean(file), `${at}: Export Matrix still saves a file`);
++    await page.getByRole('button', { name: 'Item Analysis', exact: true }).click();
++    const [chosen, other] = [await look(page.getByRole('button', { name: 'Item Analysis', exact: true })), await look(page.getByRole('button', { name: 'Student Matrix', exact: true }))];
++    check(good(chosen) && chosen.ground !== other.ground, `${at}: the view that is open still looks chosen`, JSON.stringify({ chosen, other }));
++
++    await open(/Secure Exams$/);
++    const create = page.getByRole('button', { name: 'Create session' });
++    await create.waitFor({ timeout: 30000 });
++    await page.locator('label').filter({ hasText: /^Student/ }).locator('select').first().selectOption({ index: 1 });
++    await create.click();
++    const row = page.locator('[aria-label="Live proctor monitor sessions"] tbody tr').first();
++    await row.getByRole('button', { name: 'Submit', exact: true }).waitFor({ timeout: 30000 });
++    const refresh = page.getByRole('button', { name: 'Refresh', exact: true });
++    check(good(await look(refresh)), `${at}: "Refresh" is the app's own button`, JSON.stringify(await look(refresh)));
++    for (const name of ['Pause', '+5 min', 'Submit']) {
++      const seen = await look(row.getByRole('button', { name, exact: true }));
++      check(good(seen), `${at}: "${name}" is the app's own button`, JSON.stringify(seen));
++    }
++    await refresh.evaluate((button) => button.scrollIntoView({ block: 'center' }));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `test-buttons-${device}-${colorScheme}.png`) });
++    await row.getByRole('button', { name: 'Pause', exact: true }).click();
++    check(await page.getByText('Only an exam in progress can be paused.').waitFor({ timeout: 10000 }).then(() => true, () => false), `${at}: Pause still answers, for a test nobody has started`);
++    await context.close();
++  }
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nThe TEKS and test buttons are the app\'s own: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..43ecc230f9b7f7ba014b8a836aa25261353c9d82 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 254: TEKS & Mastery's and the test monitor's buttons are the app's own, not the browser's grey.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teksAndTestButtonsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 019c10745b2bf4b82cf348543df42965bd88999f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:52:19 +0000
+Subject: [PATCH 2/2] Ledger: TEKS and test buttons look switched on, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json | 4 ++++
+ .../src/components/assessment/ProctorLiveMonitor.jsx.json     | 1 +
+ 2 files changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..91438853b35ddf02d1d50899e18f29a979e9010b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6f59c4a6d28dba36","at":"+346,4","box":"a","what":"TEKS and test buttons look switched on, for the owner's yes (notes/teks-and-test-buttons.md)"},
++{"key":"b0c6b27840b70934","at":"+364","box":"a","what":"TEKS and test buttons look switched on, for the owner's yes (notes/teks-and-test-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+index fa30c13037c09d89eb4ff486c2d99a51aeb2b294..f74d1ea2d554f6a2f10ef6668829f106f8b68bd1 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"1b393afd16c2bc59","at":"+54","box":"a","what":"TEKS and test buttons look switched on, for the owner's yes (notes/teks-and-test-buttons.md)"},
+ {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"99387aa2838ae46a","at":"+37","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+-- 
+2.43.0
+

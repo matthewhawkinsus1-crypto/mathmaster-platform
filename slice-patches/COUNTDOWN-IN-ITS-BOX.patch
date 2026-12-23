@@ -1,0 +1,249 @@
+From d34ae200f24abb3b131458e008a54a82771d500f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:15:27 +0000
+Subject: [PATCH 1/2] The 3-2-1 before a round stays inside its box
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Before every classic round the big number and "Get ready…" fell out of the bottom
+of their box. The box is now as tall as what it holds. Polish walk, row 83.
+Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/countdown-in-its-box.md             | 11 +++
+ .../liveChallenge/LiveChallengeStudent.jsx    |  5 +-
+ .../countdownInItsBoxJourneys.mjs             | 76 +++++++++++++++++++
+ tests/browser/teacherWorkflow/raceStart.html  |  3 +
+ .../browser/teacherWorkflow/raceStartMain.jsx | 31 ++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 7 files changed, 131 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/countdown-in-its-box.md
+ create mode 100644 tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/raceStart.html
+ create mode 100644 tests/browser/teacherWorkflow/raceStartMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..195b73eb64ee744ee221766a34e1002d4e56d2fb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The 3-2-1 stays inside its box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/countdown-in-its-box.md b/docs/plans/switch-ledger/notes/countdown-in-its-box.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5072938bf864ddbd1f8a3b32ef3362602f9362a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/countdown-in-its-box.md
+@@ -0,0 +1,11 @@
++# The 3-2-1 before a round stays inside its box (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** before every classic round, the big number and "Get ready…" fell out of the bottom of their box, over whatever came next (polish walk, row 83).
++
++**What changes, for a student in a Live Challenge as a round is about to start, on every width; and a teacher trying a round out:** the box is as tall as what it holds. On a laptop that is about 90 pixels taller for the seconds before GO; on a phone about 25.
++
++**What does not:** the words, the lights, the timing, when the question appears, and where it appears. Nothing is new to read.
++
++Held by `tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs`.
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3c1468418447bf5a1fef58734b2e9108..ace02f83021c9cfc866b1b3fdb94e179017aba13 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -697,9 +697,10 @@ export function ChallengeRound({
+           monotonic anchor of it). The question is mounted only at GO (SI08):
+           until then it is not in the page at all, so neither the inspector
+           nor a screen reader can read it during the countdown. An empty box
+-          keeps the countdown's size; GO never blocks a tap. */}
++          keeps the countdown's least size, and the countdown lies on it (its
++          -220) and grows with what it holds; GO never blocks a tap. */}
+       {(!roundStarted || elapsedMs < GO_FLASH_MS) && (
+-        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
++        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ ...(roundStarted ? { position: 'absolute', inset: 0 } : { position: 'relative', minHeight: 220, marginBottom: -220 }), zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
+           <ChallengeCountdown
+             look="student"
+             clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
+diff --git a/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca754e6c743a8c63b3ac0f768d764946ee7ca70f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+@@ -0,0 +1,76 @@
++// THE 3-2-1 STAYS INSIDE ITS BOX (polish walk, row 83): the real
++// LiveChallengeStudent on a page of its own (raceStart.html), a classic round
++// about to start.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
++//
++// At each size, and with text at 200%: everything the countdown shows is
++// inside its box, and what comes after it starts just below it; at GO the
++// question is there, as far under the round's banner as the box was, and GO
++// takes no tap.
++// Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/raceStart.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++
++const SIZES = [['laptop', { width: 1366, height: 768 }], ['laptop, 200% text', { width: 1366, height: 768 }, true], ['tablet', { width: 820, height: 1180 }], ['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 568 }]];
++const LARGE = ':root { --mm-text-scale: 2; --mm-px: 2px; }';
++const slug = (name) => name.replace(/[^a-z0-9]+/g, '-');
++
++for (const [name, viewport, large] of SIZES) {
++  const context = await browser.newContext({ viewport });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  // Opened once to load the code, so the second load's seconds are the round's.
++  await page.goto(`${PAGE}?in=600`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.locator('[data-mm-round-countdown="counting"]').waitFor({ timeout: 90000 });
++  await page.goto(`${PAGE}?in=14`, { waitUntil: 'domcontentloaded' });
++  if (large) await page.addStyleTag({ content: LARGE });
++  await page.locator('[data-mm-round-countdown="counting"]').waitFor({ timeout: 13000 });
++  await page.waitForTimeout(900); // the number has finished growing in
++  const seen = await page.evaluate(() => {
++    const box = document.querySelector('[data-mm-round-countdown="counting"]');
++    if (!box) return null;
++    const { top, bottom, left, right } = box.getBoundingClientRect();
++    const out = [...box.querySelectorAll('*')].filter((element) => {
++      const rect = element.getBoundingClientRect();
++      return rect.width > 0 && (rect.top < top - 1 || rect.bottom > bottom + 1 || rect.left < left - 1 || rect.right > right + 1);
++    }).map((element) => element.innerText.replace(/\s+/g, ' ').slice(0, 40));
++    return { gap: top - box.parentElement.previousElementSibling.getBoundingClientRect().bottom, bottom, words: box.innerText.replace(/\s+/g, ' '), out, after: box.parentElement.nextElementSibling?.getBoundingClientRect().top ?? null };
++  });
++  check(seen && /Get ready/.test(seen.words), `${name}: the countdown is on the screen`, JSON.stringify(seen));
++  check(seen && seen.out.length === 0, `${name}: all of it is inside its box`, JSON.stringify(seen?.out));
++  check(seen && (seen.after === null || (seen.after >= seen.bottom - 1 && seen.after <= seen.bottom + 40)), `${name}: what comes next starts just below the box`, JSON.stringify(seen));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `countdown-${slug(name)}.png`) });
++  const go = await page.waitForFunction(() => {
++    const flash = document.querySelector('[data-mm-round-countdown="go"]');
++    const question = document.querySelector('[data-mm-question-at-go]') ? null : [...document.querySelectorAll('h2')].find((heading) => /120 miles/.test(heading.textContent))?.closest('section');
++    return flash && question ? { taps: getComputedStyle(flash).pointerEvents, gap: question.getBoundingClientRect().top - flash.parentElement.previousElementSibling.getBoundingClientRect().bottom } : false;
++  }, null, { timeout: 20000, polling: 'raf' }).then((handle) => handle.jsonValue(), () => null);
++  check(go && Math.abs(go.gap - seen.gap) <= 1, `${name}: at GO the question is where the box was`, JSON.stringify({ go, was: seen?.gap }));
++  check(go?.taps === 'none', `${name}: GO takes no tap`, JSON.stringify(go));
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nThe 3-2-1 stays inside its box: all checks pass.');
+diff --git a/tests/browser/teacherWorkflow/raceStart.html b/tests/browser/teacherWorkflow/raceStart.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..eea33c5d6055c62feeed1ca9f5df9cebb179670b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceStart.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>A Live Challenge round about to start</title></head>
++<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/raceStartMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/raceStartMain.jsx b/tests/browser/teacherWorkflow/raceStartMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..685d5aa535708b10a5add09ca42860318c0d1838
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceStartMain.jsx
+@@ -0,0 +1,31 @@
++/*
++ * A STUDENT'S LIVE CHALLENGE SCREEN AS A CLASSIC ROUND STARTS.
++ *
++ * The real LiveChallengeStudent over the in-memory Firestore: one room, its
++ * first round `?in=<seconds>` away (default 8), one player. No server: the
++ * clock falls back to this device's own. Driven by the Journeys beside it.
++ */
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import LiveChallengeStudent from '../../../src/components/liveChallenge/LiveChallengeStudent.jsx';
++import { harnessStore, Timestamp } from './fakeFirestore.js';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++
++const STUDENT = 'harness-student';
++const ROOM = 'race-start';
++const wait = Number(new URLSearchParams(window.location.search).get('in') || 8);
++const startsAtMs = Date.now() + wait * 1000;
++const at = (seconds) => Timestamp.fromMillis(startsAtMs + seconds * 1000);
++const invite = { studentId: STUDENT, roomId: ROOM, playerKey: 'p1', alias: 'Silver Panther 21', status: 'running' };
++harnessStore.set(`liveChallengeInvites/${STUDENT}`, invite);
++harnessStore.set(`liveChallengeRooms/${ROOM}`, {
++  title: 'Unit rates', status: 'running', currentRound: 0, roundCount: 5, roundSeconds: 60, activeRoundSeconds: 60,
++  startsAt: at(0), roundStartedAt: at(0), endsAt: at(60), roundEndsAt: at(60), timingMode: 'timed',
++  currentQuestion: { questionInstanceId: 'q1', prompt: 'A car goes 120 miles in 2 hours. How many miles does it go in 1 hour?', standard: '6.2A', responseFields: [{ id: 'a', label: 'Miles', inputProfile: 'number' }] },
++});
++harnessStore.set(`liveChallengeRooms/${ROOM}/players/p1`, { alias: invite.alias, joined: true, score: 0, correctCount: 0 });
++
++createRoot(document.getElementById('root')).render(<LiveChallengeStudent invite={invite} studentProfile={{ studentId: STUDENT }} onExit={() => {}} />);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..2c8bc6eb8547e181254b25ea13a4810592cda764 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 83: a classic round's countdown stays inside its box at every width and at 200% text.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 8f50a129cf17af5d4b2edb0b0bc193053144b9ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:15:29 +0000
+Subject: [PATCH 2/2] Ledger: The 3-2-1 before a round stays inside its box,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/liveChallenge/LiveChallengeStudent.jsx.json  | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea6384f685344efc2f0bc87036efbe9933c..a76fb625a192ffe2dc1070d683905b998e202159 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"552721ef9a101aff","at":"+700,2","box":"a","what":"The 3-2-1 before a round stays inside its box, for the owner's yes (notes/countdown-in-its-box.md)"},
++{"key":"7f00ba02f8cde34c","at":"+703","box":"a","what":"The 3-2-1 before a round stays inside its box, for the owner's yes (notes/countdown-in-its-box.md)"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+ {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+-- 
+2.43.0
+
