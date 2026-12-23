@@ -8,7 +8,7 @@
 ## Are the findings being worked on?
 
 <!--held-->
-**Of the 277 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 275: 60 are in an open pull request, 168 have a fix built or audited, 19 are claimed with nothing built yet, and 28 are held only in part. Over the whole page, 222 of 640 rows have nobody.
+**Of the 277 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 275: 60 are in an open pull request, 168 have a fix built or audited, 19 are claimed with nothing built yet, and 28 are held only in part. Over the whole page, 221 of 640 rows have nobody.
 <!--/held-->
 
 **The worst that nobody holds:** two. Row N72: a cut button in the new student view; it belongs to the lane whose waiting patch draws it. Row 425: there is no page for the school or district itself, which is a question for the owner, not a repair.
@@ -678,7 +678,7 @@ Today's teacher view and today's student view. A fault that is in both today's v
 | 530 | Secure Test, teacher (second walk) | My Course Tests, a Test on hold (after row 519 is mended) | In the red box "Cannot be assigned while it is on hold" there is still a tick, "The secure blueprint is published". | NOBODY | A passed check inside an error, in a program's words. | Yes, shared (not reopened) | teachers with such a Test | minor |  |  | from audit-eleven |
 | 543 | Live Challenge, projector (second walk) | The report after a game | The standard reads "texas:A.3E". | Live Challenge design lane: LC-DEMO-07 (audited, waits for the owner's yes) | A program's word. | Yes, shared (not reopened) | teachers | minor |  |  | from live-challenge-game-design |
 | 551 | Teacher: Home and the live room | Home, the class summary | "3 students are still establishing a baseline." | NOBODY. The new words for the other screens (row 47) leave this line out | Every other screen is about to say "Not enough work yet". Read in the code, not seen on screen. | Yes, shared (not reopened) | every teacher | minor | src/platform/teacher/classOverview.js |  | from polish-fixes-teacher-data |
-| 553 | Teacher: Home and the live room | The class bar on every teacher page, when a student is on no class roster | "...cannot tell which one they belong to.Ask your administrator to give them a class and they will appear again." No space after "belong to." | NOBODY | A slip in a yellow notice that stays at the top of every page. | Yes, shared (not reopened) | a teacher with a student who has no class | minor | src/components/teacher/ClassContextBar.jsx | [picture](polish-walk/shots/82-not-on-any-roster.jpg) | this one |
+| 553 | Teacher: Home and the live room | The class bar on every teacher page, when a student is on no class roster | "...cannot tell which one they belong to.Ask your administrator to give them a class and they will appear again." No space after "belong to." | polish fixes: NO-ROSTER-NOTICE-SPACE (built; its full test run and an audit are owed). It will then need the owner's yes | A slip in a yellow notice that stays at the top of every page. | Yes, shared (not reopened) | a teacher with a student who has no class | minor | src/components/teacher/ClassContextBar.jsx | [picture](polish-walk/shots/82-not-on-any-roster.jpg) | this one |
 
 ## List 2: before a new view is switched on
 
