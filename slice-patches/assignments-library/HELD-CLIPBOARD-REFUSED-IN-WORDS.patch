@@ -1,6 +1,6 @@
-From c41629adc5c2626fca0c38c3d44d00943c6ba663 Mon Sep 17 00:00:00 2001
+From 498c38578f00f3b08415364ded97e8288c1cb918 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:20:44 +0000
+Date: Wed, 23 Dec 2026 07:27:36 +0000
 Subject: [PATCH 1/2] A blocked clipboard is said in a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -9,11 +9,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  src/AssignmentQuestionEditor.jsx              |  3 +-
  src/AssignmentQuestionEditorBase.jsx          | 11 +--
  .../IncompleteAssignmentRepairCenter.jsx      |  7 +-
- src/platform/contract/clipboardRefusal.js     | 10 +++
+ src/platform/contract/externalAiJson.js       | 11 +++
  .../platform/clipboardRefusedInWords.test.mjs | 80 +++++++++++++++++++
- 6 files changed, 113 insertions(+), 9 deletions(-)
+ 6 files changed, 114 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
- create mode 100644 src/platform/contract/clipboardRefusal.js
  create mode 100644 tests/platform/clipboardRefusedInWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md b/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
@@ -34,13 +33,13 @@ index 000000000..ab72e782f
 +
 +Held by `tests/platform/clipboardRefusedInWords.test.mjs`.
 diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
-index 2f2c75c3a..34134b601 100644
+index 2f2c75c3a..d64b706ef 100644
 --- a/src/AssignmentQuestionEditor.jsx
 +++ b/src/AssignmentQuestionEditor.jsx
 @@ -1,5 +1,6 @@
  import { useEffect, useMemo, useRef, useState } from 'react';
  import { createPortal } from 'react-dom';
-+import { sayClipboardRefused } from './platform/contract/clipboardRefusal.js';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
  import AssignmentQuestionEditorBase from './AssignmentQuestionEditorBase.jsx';
  import { getStoredAssignmentQuestions, storedAssignmentToV5 } from './platform/contract/storedAssignmentV5.js';
  import { flattenV5Sections } from './platform/contract/assignmentSchemaV5.js';
@@ -54,14 +53,14 @@ index 2f2c75c3a..34134b601 100644
  
  /**
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..2801bdfa6 100644
+index 13d3ac2e5..893c53a59 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -35,6 +35,7 @@ import useQuestionPreflightFindings from './components/teacher/useQuestionPrefli
  import { PreflightFindingsState, QuestionPreflightFindings } from './components/teacher/PreflightFindings.jsx';
  import { keepRevealedWhileFindingsLand } from './components/teacher/keepRevealedWhileFindingsLand.js';
  import { analyzeResponseEntryRepair } from './platform/assignment/liveQuestionCorrection.js';
-+import { sayClipboardRefused } from './platform/contract/clipboardRefusal.js';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
  import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/assignment/liveRepairPack.js';
  import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
  import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
@@ -111,13 +110,13 @@ index 13d3ac2e5..2801bdfa6 100644
          'Safe Repair Pack prompt copied',
          'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Import Safe Repair Pack.',
 diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
-index c21103e66..9f1a1e31a 100644
+index c21103e66..ab8a771cc 100644
 --- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
 +++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
 @@ -1,5 +1,6 @@
  import React, { useMemo, useState } from 'react';
  import { buildQuestionBatchRepairRequest, parseQuestionBatchRepairResponse } from '../../platform/contract/questionBatchRepairPacket.js';
-+import { sayClipboardRefused } from '../../platform/contract/clipboardRefusal.js';
++import { sayClipboardRefused } from '../../platform/contract/externalAiJson.js';
  import { buildAssignmentRepairCenterModel } from '../../platform/preflight/assignmentRepairCenterModel.js';
  import { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
  import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAuthoringState.js';
@@ -148,12 +147,14 @@ index c21103e66..9f1a1e31a 100644
        setMessage(`Platform bug handoff copied for ${fixture.issue.componentId || 'the affected tool'}. Do not rewrite the question: the authored content is correct and the defect is in MathMaster.`);
      } catch (copyError) {
        setMessage(copyError?.message || 'That platform bug handoff could not be copied.');
-diff --git a/src/platform/contract/clipboardRefusal.js b/src/platform/contract/clipboardRefusal.js
-new file mode 100644
-index 000000000..a02fbe993
---- /dev/null
-+++ b/src/platform/contract/clipboardRefusal.js
-@@ -0,0 +1,10 @@
+diff --git a/src/platform/contract/externalAiJson.js b/src/platform/contract/externalAiJson.js
+index b44d80513..c46418af4 100644
+--- a/src/platform/contract/externalAiJson.js
++++ b/src/platform/contract/externalAiJson.js
+@@ -122,4 +122,15 @@ export const parseExternalAiJson = (raw) => {
+   return parsed;
+ };
+ 
 +/**
 + * What a teacher reads when the browser refuses the clipboard, in place of the
 + * browser's own words ("Failed to execute 'readText' on 'Clipboard': ...").
@@ -164,9 +165,11 @@ index 000000000..a02fbe993
 +  if (error?.name !== 'NotAllowedError') throw error;
 +  throw new Error('Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.');
 +};
++
+ export default parseExternalAiJson;
 diff --git a/tests/platform/clipboardRefusedInWords.test.mjs b/tests/platform/clipboardRefusedInWords.test.mjs
 new file mode 100644
-index 000000000..a6eacf17a
+index 000000000..7622f3495
 --- /dev/null
 +++ b/tests/platform/clipboardRefusedInWords.test.mjs
 @@ -0,0 +1,80 @@
@@ -180,7 +183,7 @@ index 000000000..a6eacf17a
 +import assert from 'node:assert/strict';
 +import fs from 'node:fs';
 +
-+import { sayClipboardRefused } from '../../src/platform/contract/clipboardRefusal.js';
++import { sayClipboardRefused } from '../../src/platform/contract/externalAiJson.js';
 +import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 +
 +const SAID = 'Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.';
@@ -254,9 +257,9 @@ index 000000000..a6eacf17a
 2.43.0
 
 
-From fda0254ea8d99db24ecf6d28c83e878c150d168a Mon Sep 17 00:00:00 2001
+From 6acdd59fbc862ddbf558286f5e0ddd13330210e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:20:45 +0000
+Date: Wed, 23 Dec 2026 07:27:37 +0000
 Subject: [PATCH 2/2] Switch ledger: A blocked clipboard is said in a teacher's
  words
 
@@ -265,57 +268,57 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  .../switch-ledger/src/AssignmentQuestionEditor.jsx.json   | 4 ++++
  .../src/AssignmentQuestionEditorBase.jsx.json             | 8 ++++++++
  .../teacher/IncompleteAssignmentRepairCenter.jsx.json     | 6 ++++++
- .../src/platform/contract/clipboardRefusal.js.json        | 3 +++
+ .../src/platform/contract/externalAiJson.js.json          | 3 +++
  4 files changed, 21 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/contract/clipboardRefusal.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
 new file mode 100644
-index 000000000..4605fe0c4
+index 000000000..470a61d4c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"2ee641c3bfe5d66d","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"12b63ffaa4b0f5fe","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"bb6beb11b188b42a","at":"+59","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 new file mode 100644
-index 000000000..1d9fe0c22
+index 000000000..bbb2894ff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -0,0 +1,8 @@
 +[
-+{"key":"37c0a16a6e6c3819","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"9464c3fb9e35a033","at":"+464","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
-+{"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
++{"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 new file mode 100644
-index 000000000..dea814554
+index 000000000..219d6f18c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 @@ -0,0 +1,6 @@
 +[
 +{"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
-+{"key":"79419a20ee683897","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
-+{"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
++{"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
 +]
-diff --git a/docs/plans/switch-ledger/src/platform/contract/clipboardRefusal.js.json b/docs/plans/switch-ledger/src/platform/contract/clipboardRefusal.js.json
+diff --git a/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json b/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
 new file mode 100644
-index 000000000..46134c94f
+index 000000000..7be4966bb
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/contract/clipboardRefusal.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7cbf8c8795233802","at":"+1,10 (added)","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
++{"key":"f0a0306bda192bad","at":"+125,11","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
 +]
 -- 
 2.43.0

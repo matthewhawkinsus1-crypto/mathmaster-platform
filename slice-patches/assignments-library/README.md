@@ -52,17 +52,19 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
-## Five held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
+## Six held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
 
 The builds, the screens and the full suite are still running. Nothing here is ready for an audit until this line says so.
 
 | Patch | sha256 | tree |
 | --- | --- | --- |
-| `HELD-EDITOR-SHOWS-THE-QUESTION` | `705ecbb2d282cca474567ddbb0a25c32c8fabf3b5f9d66eec9dbec369250f420` | `95911c528053` |
-| `HELD-CLIPBOARD-REFUSED-IN-WORDS` | `4c3c28081cd2f61da887d139ca38740b2c838ea54fb109cafbc76fdaffa7833a` | `b1f7f124b5cc` |
-| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `7522f761abfebededc47e1db6972d4bcdab3ab8c3647c4224458c91055bf2888` | `c6f293300510` |
+| `HELD-EDITOR-SHOWS-THE-QUESTION` | `963978b91d42e5af5feb0be537e4f7f8821d846e1f86a53cd063ffc35f319935` | `2ce17ceec356` |
+| `HELD-CLIPBOARD-REFUSED-IN-WORDS` | `31c06bd9c4ce09a87402547612db4905c12efbba085eae5238235f07cceedb1c` | `68e2814c37fb` |
+| `HELD-REPAIR-SAYS-WHAT-CHANGED` | `488dd881787d102df8b9d5934cd61620b737b59dccae22d828b637da1d2dbb69` | `660b341adc03` |
 | `HELD-REPAIR-CENTER-PLAIN-WORDS` | `57ac753809f0a9314d1e2d964223552b712125c7610342daf6899291fa450479` | `bfdbb9ef77fe` |
 | `HELD-EDITOR-COUNTS-QUESTIONS` | `50dad4c80f5f75c0d4ef11623a6652d3c817c3b45f774147d40281751d35a4f1` | `b88783ef2e36` |
+| `HELD-EDITOR-NAMES-GRADE-EXPORT` | `bdd4f1023a2ba8a317e7b7eefd6a84515553fd8b181137b05cb35a3ab19946af` | `1ad4f946941f` |
+
 
 ## `LIBRARY-FILTERS-SAID` and `HELD-LIBRARY-OPENS-ITS-LESSON`
 

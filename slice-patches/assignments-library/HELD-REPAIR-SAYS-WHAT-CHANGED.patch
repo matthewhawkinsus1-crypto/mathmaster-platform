@@ -1,6 +1,6 @@
-From f5dcf848d7df1d01704d1e68139dac4ef7168689 Mon Sep 17 00:00:00 2001
+From d1c7f00e70189339150727aac11e5026532c1924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:21:37 +0000
+Date: Wed, 23 Dec 2026 07:27:38 +0000
 Subject: [PATCH 1/2] The Repair Centers say which question a reply changes,
  and what
 
@@ -8,12 +8,11 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../notes/repair-says-what-changed.md         | 11 +++
  src/AssignmentQuestionEditor.jsx              | 15 ++--
- .../IncompleteAssignmentRepairCenter.jsx      | 15 ++--
- src/platform/preflight/repairChangeWords.js   | 41 +++++++++
- tests/platform/repairChangeWords.test.mjs     | 85 +++++++++++++++++++
+ .../IncompleteAssignmentRepairCenter.jsx      | 16 ++--
+ .../preflight/questionRepairImport.js         | 41 +++++++++
+ tests/platform/repairChangeWords.test.mjs     | 84 +++++++++++++++++++
  5 files changed, 157 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/repair-says-what-changed.md
- create mode 100644 src/platform/preflight/repairChangeWords.js
  create mode 100644 tests/platform/repairChangeWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/repair-says-what-changed.md b/docs/plans/switch-ledger/notes/repair-says-what-changed.md
@@ -34,17 +33,17 @@ index 000000000..b0933a622
 +
 +Held by `tests/platform/repairChangeWords.test.mjs`.
 diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
-index 2f2c75c3a..82468e985 100644
+index 2f2c75c3a..3cc167612 100644
 --- a/src/AssignmentQuestionEditor.jsx
 +++ b/src/AssignmentQuestionEditor.jsx
-@@ -19,6 +19,7 @@ import {
-   parseUnifiedRepairUpload,
-   readPendingRepairUpload,
- } from './platform/preflight/libraryAssignmentRepairWorkspace.js';
-+import { repairChangeLine } from './platform/preflight/repairChangeWords.js';
- import { screenshotIdsInContext } from './platform/preflight/teacherReviewScreenshot.js';
- import { loadTeacherReviewScreenshot } from './platform/preflight/teacherReviewScreenshotStore.js';
- import { teacherFlagNeedsReview } from './platform/preflight/assignmentAuthoringState.js';
+@@ -10,6 +10,7 @@ import {
+ } from './platform/preflight/assignmentQuestionReviewStore.js';
+ import {
+   commitStagedQuestionRepairImport,
++  repairChangeLine,
+   stageBatchQuestionRepairImport,
+ } from './platform/preflight/questionRepairImport.js';
+ import {
 @@ -179,6 +180,12 @@ export default function AssignmentQuestionEditor(props) {
      getOpenFlaggedQuestionIds({ assignmentV5, teacherReviewContext })
    ), [assignmentV5, teacherReviewContext]);
@@ -82,18 +81,19 @@ index 2f2c75c3a..82468e985 100644
                    </div>
                  ))}
 diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
-index c21103e66..05dfd2f15 100644
+index c21103e66..243db7097 100644
 --- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
 +++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
-@@ -13,6 +13,7 @@ import {
-   addTeacherReviewFlag,
-   resolveTeacherReviewFlag,
- } from '../../platform/preflight/teacherReviewContext.js';
-+import { repairChangesToShow, repairChangeWords } from '../../platform/preflight/repairChangeWords.js';
- import { prepareQuestionRevisionRestore } from '../../platform/preflight/assignmentRepairHistory.js';
+@@ -6,6 +6,8 @@ import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAutho
  import {
-   buildAssignmentRepairTriage,
-@@ -60,7 +61,7 @@ const revisionOf = (draft) => {
+   commitStagedQuestionRepairImport,
+   parseSingleQuestionRepairJson,
++  repairChangesToShow,
++  repairChangeWords,
+   stageBatchQuestionRepairImport,
+   stageSingleQuestionRepairImport,
+ } from '../../platform/preflight/questionRepairImport.js';
+@@ -60,7 +62,7 @@ const revisionOf = (draft) => {
  };
  
  const brief = (value) => {
@@ -102,7 +102,7 @@ index c21103e66..05dfd2f15 100644
    const text = typeof value === 'string' ? value : JSON.stringify(value);
    return String(text ?? 'null').length > 220 ? `${String(text).slice(0, 217)}…` : String(text ?? 'null');
  };
-@@ -448,8 +449,12 @@ export default function IncompleteAssignmentRepairCenter({
+@@ -448,8 +450,12 @@ export default function IncompleteAssignmentRepairCenter({
    };
  
    const stagedDiff = stagedImport?.kind === 'batchQuestionRepairImport'
@@ -117,7 +117,7 @@ index c21103e66..05dfd2f15 100644
    const stagedValidation = stagedImport?.validation || null;
  
    return (
-@@ -671,7 +676,7 @@ export default function IncompleteAssignmentRepairCenter({
+@@ -671,7 +677,7 @@ export default function IncompleteAssignmentRepairCenter({
              <div style={{ display: 'grid', gap: 7, marginTop: 9 }}>
                {stagedDiff.slice(0, 80).map((change, index) => (
                  <div key={`${change.questionId}-${change.path}-${index}`} style={{ padding: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 7, background: 'var(--mm-surface)', fontSize: 'calc(11.5 * var(--mm-px))' }}>
@@ -126,7 +126,7 @@ index c21103e66..05dfd2f15 100644
                    <div style={{ marginTop: 4 }}><span style={{ color: 'var(--mm-error-text)', fontWeight: 800 }}>Before:</span> {brief(change.before)}</div>
                    <div style={{ marginTop: 2 }}><span style={{ color: 'var(--mm-success-text)', fontWeight: 800 }}>After:</span> {brief(change.after)}</div>
                  </div>
-@@ -694,7 +699,7 @@ export default function IncompleteAssignmentRepairCenter({
+@@ -694,7 +700,7 @@ export default function IncompleteAssignmentRepairCenter({
            {stagedImport.kind === 'batchQuestionRepairImport' && (
              <div style={{ marginTop: 8, fontSize: 'calc(12 * var(--mm-px))' }}>
                {stagedImport.questionResults.map((result) => (
@@ -135,18 +135,20 @@ index c21103e66..05dfd2f15 100644
                ))}
              </div>
            )}
-diff --git a/src/platform/preflight/repairChangeWords.js b/src/platform/preflight/repairChangeWords.js
-new file mode 100644
-index 000000000..ea2d2888e
---- /dev/null
-+++ b/src/platform/preflight/repairChangeWords.js
-@@ -0,0 +1,41 @@
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index 189c9f635..d4b1d3062 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -184,6 +184,47 @@ export const summarizeRepairDiff = (diff = []) => {
+   }))];
+ };
+ 
 +/**
 + * What a staged repair changes, in a teacher's words: "the question's words",
 + * "the answer", where the difference itself names fields of the stored question
 + * ("answerFields[0].answer").
 + */
-+const WORDS = [
++const CHANGE_WORDS = [
 +  ["the question's words", /^(prompt|scenario|title|instructions|ask)$/],
 +  ['the answer', /^(answer|correct|expected|grading|valid|partialCredit)/],
 +  ['the worked solution', /^solution/],
@@ -161,12 +163,11 @@ index 000000000..ea2d2888e
 +];
 +const PLACE = /^(activityRole|sectionId|sectionTitle)$/;
 +const WINDOW = /^graph\.[xy](Min|Max)$/;
-+const areaOf = (path) => String(path ?? '').split(/[.[]/)[0];
 +
 +export const repairChangeWords = (path) => {
 +  if (WINDOW.test(path)) return 'the window the graph is drawn in';
-+  const area = areaOf(path);
-+  return area ? WORDS.find(([, fields]) => fields.test(area))?.[0] || 'other settings' : 'the whole question';
++  const area = topLevelArea(path);
++  return area !== '(root)' ? CHANGE_WORDS.find(([, fields]) => fields.test(area))?.[0] || 'other settings' : 'the whole question';
 +};
 +
 +/**
@@ -182,12 +183,16 @@ index 000000000..ea2d2888e
 +  const said = [...new Set(repairChangesToShow(diff).map((change) => repairChangeWords(change.path)))];
 +  return said.length ? `Changes ${said.join(', ')}.` : 'Changes nothing: it is the same as the saved question.';
 +};
++
+ const pendingTeacherFlagsFor = (teacherReviewContext, row) => (
+   reviewContextForQuestion(teacherReviewContext, {
+     sectionId: row.sectionId,
 diff --git a/tests/platform/repairChangeWords.test.mjs b/tests/platform/repairChangeWords.test.mjs
 new file mode 100644
-index 000000000..183eefcd1
+index 000000000..0eb080601
 --- /dev/null
 +++ b/tests/platform/repairChangeWords.test.mjs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,84 @@
 +/*
 + * THE REPAIR CENTERS SAY WHICH QUESTION A REPLY CHANGES, AND WHAT.
 + *
@@ -199,8 +204,7 @@ index 000000000..183eefcd1
 +import assert from 'node:assert/strict';
 +import fs from 'node:fs';
 +
-+import { repairChangeLine, repairChangesToShow, repairChangeWords } from '../../src/platform/preflight/repairChangeWords.js';
-+import { stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
++import { repairChangeLine, repairChangesToShow, repairChangeWords, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
 +import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
 +import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 +
@@ -277,9 +281,9 @@ index 000000000..183eefcd1
 2.43.0
 
 
-From 5355e1d70df60d8ad49f3986c7b2d1a228d7b071 Mon Sep 17 00:00:00 2001
+From 09265966df7c8ade330ca57148cc0af722899c90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 07:21:38 +0000
+Date: Wed, 23 Dec 2026 07:27:39 +0000
 Subject: [PATCH 2/2] Switch ledger: The Repair Centers say which question a
  reply changes, and what
 
@@ -287,46 +291,46 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../switch-ledger/src/AssignmentQuestionEditor.jsx.json    | 7 +++++++
  .../teacher/IncompleteAssignmentRepairCenter.jsx.json      | 7 +++++++
- .../src/platform/preflight/repairChangeWords.js.json       | 3 +++
+ .../src/platform/preflight/questionRepairImport.js.json    | 3 +++
  3 files changed, 17 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/preflight/repairChangeWords.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
 new file mode 100644
-index 000000000..a616a2ef6
+index 000000000..2149ce3d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"01cc9641dc4c7377","at":"+22","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
 +{"key":"3e62678731008cdd","at":"+467","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"49b18402db130cd8","at":"+13","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
 +{"key":"872aefdd199bc4f7","at":"+469","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
 +{"key":"980c651734305937","at":"+420","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
 +{"key":"9a5fb74926058917","at":"+183,6","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 new file mode 100644
-index 000000000..bf30190d9
+index 000000000..c6fc2e8a0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"0122ecab99acb103","at":"+452,6","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
-+{"key":"040209453ebe67cd","at":"+679","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
-+{"key":"33f503122a4f5ae4","at":"+16","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
-+{"key":"5d9db780aa10fa5d","at":"+702","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
-+{"key":"e836acb41f85b184","at":"+64","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"}
++{"key":"0122ecab99acb103","at":"+453,6","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"040209453ebe67cd","at":"+680","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"26068e33fe3987e8","at":"+9,2","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"5d9db780aa10fa5d","at":"+703","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"e836acb41f85b184","at":"+65","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"}
 +]
-diff --git a/docs/plans/switch-ledger/src/platform/preflight/repairChangeWords.js.json b/docs/plans/switch-ledger/src/platform/preflight/repairChangeWords.js.json
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
 new file mode 100644
-index 000000000..b1736f83f
+index 000000000..0dad5edfe
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/preflight/repairChangeWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9f88c39c712de230","at":"+1,41 (added)","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"}
++{"key":"445895e23062b4b5","at":"+187,41","box":"a","what":"Question numbers and plain words in place of field names, for the owner's yes (notes/repair-says-what-changed.md)"}
 +]
 -- 
 2.43.0
