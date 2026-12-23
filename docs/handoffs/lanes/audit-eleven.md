@@ -14,7 +14,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | CLEAR-FILTER-KEEPS-PLACE, row 511 (polish fixes lane) | `cfda074225458b3d1bc26d36fd511eec735abce21bfa5a723f26e6dc160075dd` | main `0d0883f236ff`, alone | `450f29108367` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
 | COMBINE-HEADS-WHOLE, row 490 first half (polish fixes lane) | `0c94dbb61d443fad5bb7311be3bc9f5a6fd9a457922fcbf514342f9d9a2bb43a` | main `0d0883f236ff`, alone | `39412ae42013` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
 | PROJECTOR-TITLE-WHOLE, row 290 (polish fixes lane) | `c891c313889263ef1cf4c9cd6c5de960fb8bbf182120c84c90c688dd57ad304a` | main `0d0883f236ff`, alone | `875d99598cfc` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-seventh round) |
-| PROJECTOR-LOBBY-START (polish fixes lane) | `ec72adf3535e2d1a32b7447e55c64ee1182ca169eb5f34b5712cb8abd2e848d0` | main `0d0883f236ff`, alone | `f5f5e7165eb1` (matches) | **NOT YET**: at 1366x768 with 150% text, Tab no longer reaches "Start Challenge"; on main it does (thirty-seventh round). No switch. First load: 0 bytes of content |
+| PROJECTOR-LOBBY-START (polish fixes lane) | second cut `776ba2afe433a12aaf7675f58ffdc98fd145ec5cfbc4a9ad952b51a704ffe081` (first cut `ec72adf3535e`, NOT YET) | main `0d0883f236ff`, alone | `0fe335ab0fa7` (matches; first cut `f5f5e7165eb1`) | **TAKE when a full suite on its tree is clean**; the lane's run in progress holds the first cut, and I ran none. The keyboard fault is mended in the second cut (thirty-seventh round). No switch; waits for the owner's yes. First load: 0 bytes of content, measured on the first cut; the second adds three attributes to a file outside the first load |
 | ROW-509, the proctor monitor offers only the buttons the server accepts (tool-sample lane) | `74f4a8f3afd033255fd2444dfdbbc64edd5ee889d41ddd5151477686cbdc938b` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `36b3d33590ca`; on `dc8f618d28a3` `af77e8971d17` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). It clashes with the polish lane's TEKS-AND-TEST-BUTTONS (the same line of the proctor monitor); no join checked. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-472, Administration checks name the next step and give plain times (tool-sample lane) | `70b2f505b9450b3e68413fe2e076187b29be0f6a1ce75fa3cc18848d4958a078` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `ec94962fcdc0`; on `dc8f618d28a3` `437a5f5eac77` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-452, a second class of one name is asked about; half-filled bell times are not saved (tool-sample lane) | second cut `e13775cbed63d812d62c91220d6045e554d84209a144a6ad9445c81be0254340` (first cut `ab180192a8d8`) | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `20a62e401a82` (second cut; I did not apply the second cut on `dc8f618d28a3`) (the lane sent no tree per patch) | **TAKE**. The test owed is made: the second cut differs only in its test file (+10), and dropping the B Day line or the special-times line is now red (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
@@ -2218,6 +2218,22 @@ or not as the lane sees fit; (2) the check presses Start by keyboard alone at 15
 A smaller thing in the same patch: the lane's picture at 150% shows the button cut along its bottom edge. It is not;
 that picture is taken while the page is still settling. Two and a half seconds later the button is whole, 570 to 634
 px in a card that ends at 676.
+
+### The second cut
+
+`776ba2afe433` gives tree `0fe335ab0fa7`, as the lane says; ledger exit 0, lint exit 0. Against the first cut: the
+scrolling words become a named stop (`role="region"`, "Arena Lobby", `tabIndex={0}`), and the check gains a step that
+goes from "Enable Audio" by Tab alone and presses Start with Enter.
+
+| | Result |
+| --- | --- |
+| The lane's check, second cut | exit 0, 38 checks |
+| The lane's new check with the first cut's file | exit 1, 2 fail (laptop at 150%, large screen at 200%) |
+| My own Tab trace at 1366x768, 100%, 150% and 200% | Enter Full Screen, Exit Projector View, Arena Lobby, **Start Challenge**, at all three |
+
+One effect, as the lane says: the lobby's words are now a Tab stop at every text size, so Start is one Tab further
+than on main at 100%. A named region that the keyboard can scroll is the right thing to stop on. **Verdict: TAKE when
+a full suite is clean.** I did not rebuild for bytes; the change is three attributes in a file outside the first load.
 
 **The other three: TAKE when a full suite is clean.** The lane's run on the joined tree of batches five to seventeen
 is queued, not done. Exact first-load bytes, all four together, hash names normalised: 0 on all three pages.
