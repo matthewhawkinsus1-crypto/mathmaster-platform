@@ -66,7 +66,8 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **#928's record:** `on-main-c9734b4b6/TeacherWorkspace.jsx.json`, sha256 `5dd5f3cc5c8b`. Without it the tree is `808a8f6be0f4`, as the lane says.
 - **The one new stop is right.** #901 and #923 both add import lines at one place in `LessonPreflightModal.jsx`. All three lines stay, #901's two first.
 - **Ran:** lint exit 0 on all four. On the last tree: build exit 0; 1,555 tests around the changed files pass, 0 fail; `colleagueClass`, `newTeacherViewParity` (96 journeys), `plainDistrictWalk` (72 screens) and the main `journeys` pass.
-- **Not run by me:** the full suite on these trees. The lane is running it on the last one. On the older main mine passed.
+- **The lane's full suite has passed** on the last tree: 22,274 pass, 0 fail, 2 skipped.
+- **Not run by me:** the full suite on these trees. On the older main mine passed.
 
 ## Polish lane, batch twelve (six patches): TAKE all six, with the owner's yes
 
