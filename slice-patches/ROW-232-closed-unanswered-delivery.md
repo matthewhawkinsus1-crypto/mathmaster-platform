@@ -7,9 +7,9 @@ Polish walk row 232. Waits for the owner's yes. No server change.
 | | |
 | --- | --- |
 | Patch | `ROW-232-closed-unanswered.patch` |
-| sha256 | `fc844bfe95511cdfa7cf5e2c39b699f3b0871be942924618c483b341d8ff04ea` |
+| sha256 | `b827124008e5956ac2eb0ffcf18601168d0872f3a91a7bcc4debb2eb52341f10` |
 | Base | `main` `5e709c6d28ac` |
-| Resulting tree | `c29b25e82a7a830e2c5321216189f058f1175733` |
+| Resulting tree | `c4c5aab39705fc45c96c6d368241dc2700f1673c` |
 | Changed | `assignmentWorkspaceView.jsx`, `assignmentNavigator.js`, `dolCloseCopy.js` |
 
 ## What the student sees (made-up school, nothing answered, both closed)
@@ -28,10 +28,11 @@ The words do not say "you did not answer", because just after the bell the serve
 ## Checks
 
 - `tests/platform/closedUnanswered.test.mjs`: 3 pass; with main's code put back, 3 fail.
-- `tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs`: 16 checks, no findings, 1366 and 390. On main's code: 10 findings.
+- `tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs`: 20 checks, no findings, 1366 and 390. On main's code: 10 findings. It now runs in the CI workflow.
+- Audit eleven took the earlier cut (`fc844bfe`) and asked for one more test: a student who answered the Warm-Up and missed is still told that their work is there. It is in, and fails at both sizes when that rule is taken out. Only the browser check and its CI step changed.
 - Ledger exit 0, its test 14 of 14, lint 0.
 - First load, compressed / written: student Home +150 / +376 bytes (6,969 left under the limit), teacher Home +143 / +376, sign-in -5 / 0.
-- Full platform suite: 22,220 tests, 22,218 pass, 0 fail, 2 skipped (the two always skipped).
+- Full platform suite, on the earlier cut: 22,220 tests, 22,218 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none.
 
 ## Meets other patches
@@ -42,7 +43,6 @@ The words do not say "you did not answer", because just after the bell the serve
 
 - Dark mode, a real server, a screen reader; the moment the server turns in an answer after the bell.
 - The words when the teacher closes the exit ticket by hand: unit test only.
-- The browser driver is not in the CI workflow.
 
 ## Seen on main, not changed
 

@@ -1,6 +1,6 @@
-From 7d11c3246a8a53dece676c7fc7301d63ad1eea38 Mon Sep 17 00:00:00 2001
+From 683427b42a5f2021d6ef7f749d0478796ed122bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:55:53 +0000
+Date: Wed, 23 Dec 2026 15:15:38 +0000
 Subject: [PATCH] A Warm-Up or exit ticket that closed unanswered says one true
  thing (polish walk row 232)
 
@@ -8,22 +8,39 @@ It is not counted as done or submitted, and no saved response is claimed. Waits 
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
+ .../workflows/student-teacher-journeys.yml    |  5 +
  .../switch-ledger/notes/closed-unanswered.md  | 13 +++
  .../student/assignmentWorkspaceView.jsx.json  |  6 +-
  .../platform/assessment/dolCloseCopy.js.json  |  6 ++
  .../student/assignmentNavigator.js.json       |  6 ++
  src/app/student/assignmentWorkspaceView.jsx   |  8 +-
  src/platform/assessment/dolCloseCopy.js       | 12 ++-
- src/platform/student/assignmentNavigator.js   | 10 ++-
- .../closedUnansweredJourneys.mjs              | 83 +++++++++++++++++++
- tests/platform/closedUnanswered.test.mjs      | 35 ++++++++
- 9 files changed, 171 insertions(+), 8 deletions(-)
+ src/platform/student/assignmentNavigator.js   | 10 +-
+ .../closedUnansweredJourneys.mjs              | 99 +++++++++++++++++++
+ tests/platform/closedUnanswered.test.mjs      | 35 +++++++
+ 10 files changed, 192 insertions(+), 8 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/closed-unanswered.md
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/assignmentNavigator.js.json
  create mode 100644 tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
  create mode 100644 tests/platform/closedUnanswered.test.mjs
 
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6..7afe17bc9 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1173,6 +1173,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127.0.0.1:5189"
+         run: node tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++      - name: A Warm-Up and an exit ticket that closed unanswered, and an answered one
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
+       - name: Every surface names every student the same way
+         if: ${{ !cancelled() }}
+         env:
 diff --git a/docs/plans/switch-ledger/notes/closed-unanswered.md b/docs/plans/switch-ledger/notes/closed-unanswered.md
 new file mode 100644
 index 000000000..78ec192ef
@@ -195,10 +212,10 @@ index 023ef8c12..41e006b1c 100644
    return {
 diff --git a/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
 new file mode 100644
-index 000000000..8be5196ff
+index 000000000..f45c01061
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,99 @@
 +// A WARM-UP AND AN EXIT TICKET THAT CLOSED UNANSWERED (polish walk row 232).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -211,7 +228,8 @@ index 000000000..8be5196ff
 +// both closed. 910007 answered neither; 910003 answered the Warm-Up. For
 +// 910007 the overview (on a phone, the section tabs) counts nothing as done and
 +// never says "All submitted", and neither question speaks of a saved response. For 910003 the Warm-Up is
-+// complete, as before. Exit code 1 on any finding.
++// complete, as before. Then 910007 has missed the Warm-Up once: its
++// closed question speaks of the saved work. Exit code 1 on any finding.
 +
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -277,6 +295,21 @@ index 000000000..8be5196ff
 +  await open('910003');
 +  const answered = squash(await section(/Warm-Up/i).innerText());
 +  expect(/✓|complete/i.test(answered), `${at} an answered Warm-Up is no longer complete: ${answered}`);
++  // A student who answered, and missed, is still told that their work is there, never that no answer can be turned in.
++  await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    const record = store.get('grades/910007');
++    const missed = { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 0, timeSpent: 40 };
++    store.set('grades/910007', { ...record, gradesByAssignment: { ...record.gradesByAssignment, 'a-today': { ...record.gradesByAssignment?.['a-today'], 0: missed } } });
++  });
++  await open('910007');
++  await (phone ? section(/Warm-Up/i) : section(/Warm-Up/i).getByRole('button', { name: /question 1/i }).first()).click();
++  await page.locator('.mathmaster-question-attempt-strip').first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(800);
++  const told = squash(await page.locator('body').innerText());
++  expect(/Your saved work is available for review/i.test(told), `${at} an answered Warm-Up does not speak of the saved work`);
++  expect(!/No answer can be turned in now/i.test(told), `${at} an answered Warm-Up says that no answer can be turned in`);
++  await shot('warmup-answered');
 +  await context.close();
 +}
 +await browser.close();
