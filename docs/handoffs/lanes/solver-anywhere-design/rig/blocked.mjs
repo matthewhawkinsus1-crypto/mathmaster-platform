@@ -9,7 +9,9 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-const real = createRequire('/opt/')('playwright').chromium;
+const playwright = createRequire('/opt/')('playwright');
+const real = playwright.chromium;
+export const { devices } = playwright;
 const LOCAL = /^(https?|wss?):\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)|^(data|blob|about):/;
 const LOG = process.env.REQUEST_LOG;
 if (!LOG) throw new Error('REQUEST_LOG is not set');

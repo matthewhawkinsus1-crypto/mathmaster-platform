@@ -1,3 +1,5 @@
+**WITHDRAWN, 23 December 2026** (the lead's word): the owner's Q254 makes its main sentence untrue. What stays true is patch 2 of `../letter-alone/`.
+
 # SOLVED-BOARD-WORDS
 
 **Waits for the owner's yes: words.**

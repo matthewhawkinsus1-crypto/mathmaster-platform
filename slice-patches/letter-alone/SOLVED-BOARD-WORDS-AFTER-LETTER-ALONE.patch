@@ -1,18 +1,18 @@
-From bbef2fee768d8b6a5add888d707a3560932fbbf3 Mon Sep 17 00:00:00 2001
+From 77449520d13d342dce2c73a07be51ace26caded5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:53:18 +0000
-Subject: [PATCH] Step Algebra's words over a finished board, after the
- letter-alone rule: only the sentences that can show
+Date: Wed, 23 Dec 2026 02:09:13 +0000
+Subject: [PATCH] Step Algebra's words over a finished board: what the other
+ side still holds, and a form is not called isolated
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
- .../switch-ledger/notes/solved-board-words.md |   9 +
+ .../switch-ledger/notes/solved-board-words.md |   7 +
  .../src/StepByStepAlgebraCore.jsx.json        |   5 +
  .../platform/algebra/solvedBoardWords.js.json |   3 +
  src/StepByStepAlgebraCore.jsx                 |   5 +-
- src/platform/algebra/solvedBoardWords.js      |  34 +++
- tests/platform/solvedBoardWords.test.mjs      | 196 ++++++++++++++++++
- 6 files changed, 250 insertions(+), 2 deletions(-)
+ src/platform/algebra/solvedBoardWords.js      |  36 +++
+ tests/platform/solvedBoardWords.test.mjs      | 206 ++++++++++++++++++
+ 6 files changed, 260 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
  create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
@@ -21,19 +21,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 
 diff --git a/docs/plans/switch-ledger/notes/solved-board-words.md b/docs/plans/switch-ledger/notes/solved-board-words.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..bc0fbe91e0c768fca168ecd496f018201113ecb5
+index 0000000000000000000000000000000000000000..25bf06487c1104e9582b7b4502cbbb5d3aeda5f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/solved-board-words.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,7 @@
 +# Step Algebra's words over a finished board (lane `claude/lane-solver-anywhere-design`)
 +
-+Polish walk row 354. **Words only, box (a): live for every student on merge, behind no switch.**
++Polish walk row 354, on top of the letter-alone rule (`letter-alone-finishes.md`). **Words only, box (a): live for every student on merge, behind no switch.**
 +
-+An equation is finished when the letter stands alone as written (the owner's Q254; `letter-alone-finishes.md`). The board's sentence for a finished board now also says what the other side still holds: w = −9 − 16 can still be simplified, and w = −25 cannot. Words for a board that stops short of the letter alone are the engine's (`finalFormIssueMessage`).
++The sentence for a finished board now says what the other side still holds: w = −9 − 16 can still be simplified, and w = −25 cannot. 2x + 3y = 6, whose target is a form, is no longer called "isolated". A board that stops short of the letter alone has the engine's own words (`finalFormIssueMessage`).
 +
-+`src/StepByStepAlgebraCore.jsx` changes in three places: one import, and the sentence after a balanced move with verdicts withheld, and with verdicts shown.
-+
-+**When the two are joined, tests change with the rule, not to get past it.** In `solvedBoardWords.test.mjs` the first two tests held that the 13 built-in questions and the two Solver Race kinds were still marked right with like terms left. The owner's Q254 says they are not, so the same boards are now held to be unfinished and not marked right. The other two lose only the lines for sentences that can no longer show.
++`src/StepByStepAlgebraCore.jsx` changes in three places: one import, and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..97b2a69160042924729dbc0b3adc759e78543bfc
@@ -47,12 +45,12 @@ index 0000000000000000000000000000000000000000..97b2a69160042924729dbc0b3adc759e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json b/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1b4b146a12609ef87b451fd47e5be1a8d819b933
+index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f657adb0a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e477053e2842b495","at":"+1,34 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
++{"key":"216124ef9eb4efa3","at":"+1,36 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
 index 0284d59d71375305fb04b293408578cf081200d5..d0ecf779cd252941dc5a12670ced563a49dca8e8 100644
@@ -86,15 +84,15 @@ index 0284d59d71375305fb04b293408578cf081200d5..d0ecf779cd252941dc5a12670ced563a
              : resolution === 'keep'
 diff --git a/src/platform/algebra/solvedBoardWords.js b/src/platform/algebra/solvedBoardWords.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..17adab45e244fc6473ba0cc71d4886c06432d316
+index 0000000000000000000000000000000000000000..017ce1d7890c9056498bec413f72dd2e4e240b12
 --- /dev/null
 +++ b/src/platform/algebra/solvedBoardWords.js
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,36 @@
 +/*
 + * WHAT STEP ALGEBRA SAYS OF A FINISHED BOARD, TRUE TO WHAT IS ON IT.
 + *
-+ * An equation is finished when the letter stands alone as written
-+ * (isSolvedEquation), so "isolated" is always true here. What the other side
++ * An equation solved for a letter is finished when the letter stands alone as
++ * written (isSolvedEquation), so "isolated" is true here. What the other side
 + * still holds is said too: w = −9 − 16 is finished, and can still be
 + * simplified. These words decide nothing, and never say that finished work is
 + * wrong or that more is owed. A board that is not finished has its own words
@@ -116,6 +114,8 @@ index 0000000000000000000000000000000000000000..17adab45e244fc6473ba0cc71d4886c0
 +
 +/** The words for a committed equation the engine calls solved. */
 +export const solvedBoardWords = (equation, { verdictsShown = true } = {}) => {
++  // 2x + 3y = 6 is finished with no letter alone: its target is a form.
++  if (equation?.objective?.kind === 'linearStandardForm') return 'The equation is now in the target form.';
 +  if (!verdictsShown) return 'The variable is isolated. Record your answer when you are ready.';
 +  if (equation?.objective?.requireSimplifiedFinalForm) return 'The requested variable is isolated in simplified final form.';
 +  const other = isLetterAlone(equation?.left, letterOf(equation)) ? 'right' : 'left';
@@ -126,16 +126,15 @@ index 0000000000000000000000000000000000000000..17adab45e244fc6473ba0cc71d4886c0
 +};
 diff --git a/tests/platform/solvedBoardWords.test.mjs b/tests/platform/solvedBoardWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc8201ceff
+index 0000000000000000000000000000000000000000..b96493acd74ed176695d6db9a0b2758d887d5667
 --- /dev/null
 +++ b/tests/platform/solvedBoardWords.test.mjs
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,206 @@
 +// STEP ALGEBRA SAYS "ISOLATED" ONLY WHERE THE LETTER STANDS ALONE.
 +//
-+// The owner's rule (Q254, 23 December 2026): an equation with like terms not combined is not solved. Before it, 3w − 2w =
-+// −9 − 16 was finished and marked right, and the first two tests here held that mark; they now hold the new rule. Held here:
-+//   - over every built-in lesson question that opens this board, and Solver Race's two "variable on both sides" kinds,
-+//     kept as written: a finished board has the letter alone and the words match it;
++// The owner's rule (Q254, 23 December 2026): an equation with like terms not combined is not solved. Held here:
++//   - over every built-in lesson question that opens this board, and every kind of Solver Race equation, kept as written:
++//     a finished board has the letter alone and the words match it;
 +//   - the 13 questions whose board stops short are named: it is not finished, not marked right, and told what is left;
 +//   - verdicts withheld, the words never say "solved".
 +import test from 'node:test';
@@ -147,10 +146,11 @@ index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc
 +import { finalFormIssue, finalFormIssueMessage, getLinearForm, isSolvedEquation, parseEquationInput, splitAdditiveTerms } from '../../src/algebraAstEngine.js';
 +import { makePendingMove } from '../../src/algebraDraftState.js';
 +import { resolveEquationAfterKeepingMove } from '../../src/algebraSupportLevels.js';
-+import { gradeEquationObjective } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { equationLatexOrText, gradeEquationObjective } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
 +import { usesRelationWorkspace } from '../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
 +import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
 +import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { EQUATION_FAMILIES, issuedScreenQuestion, serverGrade } from './helpers/solverRaceBoards.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -245,20 +245,19 @@ index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc
 +  return [equation.left, equation.right].some((side) => side.replaceAll('(', '').replaceAll(')', '').trim() === letter);
 +};
 +/** True when the board is finished and its words are true; false when it stops short of the letter alone, which it is told; null for a way that ends elsewhere. */
-+const wordsMatch = (question, equation, name) => {
++const wordsMatch = (equation, name, markedRight) => {
 +  const board = `${name}: ${equation.left} = ${equation.right}`;
-+  const { part } = gradeEquationObjective(question, { equation: { left: equation.left, right: equation.right } });
 +  if (!isSolvedEquation(equation)) {
 +    const issue = finalFormIssue(equation);
 +    if (issue?.kind !== 'notAlone') return null;
 +    assert.equal(letterStandsAlone(equation), false, board);
-+    assert.deepEqual([part.isComplete, part.isCorrect], [false, false], `${board}: like terms not combined is not solved`);
++    assert.equal(markedRight(equation), false, `${board}: like terms not combined is not solved`);
 +    assert.doesNotMatch(finalFormIssueMessage(issue), /isolated|solved/, board);
 +    return false;
 +  }
 +  const shown = solvedBoardWords(equation);
 +  assert.equal(letterStandsAlone(equation), true, board);
-+  assert.deepEqual([part.isComplete, part.isCorrect], [true, true], `${board}: marked right`);
++  assert.equal(markedRight(equation), true, `${board}: marked right`);
 +  assert.match(shown, /\bis isolated\b/, board);
 +  // "Solved" with arithmetic left on the board always says what is left.
 +  const arithmeticLeft = [equation.left, equation.right].some((side) => !/[A-Za-z]/.test(side) && /\d\s*[-+*/(]|\)\s*[-+*/(]/.test(side) && !/^[\s()-]*\d+[\s)]*\/[\s(]*\d+[\s)]*$/.test(side));
@@ -268,13 +267,20 @@ index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc
 +  return true;
 +};
 +
++/** The lesson's marker, and the race's own (they are not the same grader). */
++const lessonMarks = (question) => ({ left, right }) => {
++  const { part } = gradeEquationObjective(question, { equation: { left, right } });
++  return part.isComplete && part.isCorrect;
++};
++const raceMarks = (question) => ({ left, right }) => serverGrade(question, { finalEquation: equationLatexOrText({ left, right }) }).isCorrect === true;
++
 +test('every built-in lesson question kept as written: a finished board has the letter alone and says so, and the 13 that stop short are not finished and are told what is left', () => {
 +  const stopsShort = new Set();
 +  let finished = 0;
 +  for (const [name, versions] of lessonQuestions()) {
 +    for (const question of versions) {
 +      for (const equation of lastBoards(question)) {
-+        const match = wordsMatch(question, equation, name);
++        const match = wordsMatch(equation, name, lessonMarks(question));
 +        if (match) finished += 1;
 +        if (match === false) stopsShort.add(name);
 +      }
@@ -284,16 +290,17 @@ index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc
 +  assert.deepEqual([...stopsShort].sort(), [...NOT_ALONE]);
 +});
 +
-+test('Solver Race, the variable on both sides: the same', () => {
-+  for (const id of ['solverRace_linearEquation_both_sides', 'solverRace_linearEquation_signed_both_sides']) {
-+    const structure = SOLVER_RACE_CATALOG.find((entry) => entry.id === id);
-+    let stopsShort = 0;
++test('Solver Race, marked by the race: the same, for every kind of equation', () => {
++  const stopsShort = {};
++  for (const structure of SOLVER_RACE_CATALOG.filter((entry) => EQUATION_FAMILIES.includes(entry.challengeFamily))) {
 +    for (let seed = 0; seed < 12; seed += 1) {
 +      const question = generateSolverRaceQuestion(structure, `words-${seed}`);
-+      for (const equation of lastBoards(question)) if (wordsMatch(question, equation, id) === false) stopsShort += 1;
++      for (const equation of lastBoards(issuedScreenQuestion(question))) {
++        if (wordsMatch(equation, structure.id, raceMarks(question)) === false) stopsShort[structure.id] = (stopsShort[structure.id] || 0) + 1;
++      }
 +    }
-+    assert.ok(stopsShort > 0, `${id}: the case is reached`);
 +  }
++  for (const id of ['solverRace_linearEquation_both_sides', 'solverRace_linearEquation_signed_both_sides']) assert.ok(stopsShort[id] > 0, `${id}: the case is reached`);
 +});
 +
 +test('the words, one by one', () => {
@@ -305,6 +312,9 @@ index 0000000000000000000000000000000000000000..0b09b926c8f00872229ea8cd530544cc
 +  assert.equal(say('w', '(y - b)/m'), 'The requested variable is isolated. The equation is solved; further simplification is optional.', 'a formula: as before');
 +  assert.equal(say('w', '-25', { requireSimplifiedFinalForm: true }), 'The requested variable is isolated in simplified final form.');
 +  assert.equal(say('w', '-9 - 16', {}, { verdictsShown: false }), 'The variable is isolated. Record your answer when you are ready.');
++  for (const verdictsShown of [true, false]) {
++    assert.equal(solvedBoardWords({ left: '2 x + 3 y', right: '6', variable: 'x', objective: { kind: 'linearStandardForm', variables: ['x', 'y'] } }, { verdictsShown }), 'The equation is now in the target form.', 'no letter is isolated in 2x + 3y = 6');
++  }
 +});
 +
 +test('the board says these words in both places a move is answered, only when the engine calls the equation solved; the file marks nothing', () => {

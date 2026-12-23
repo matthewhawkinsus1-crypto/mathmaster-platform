@@ -2,28 +2,31 @@
 
 **LAND WHEN NO CLASS IS WORKING. A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try.**
 
-**It changes marks.** The owner answered the rule, Q254, 23 December 2026: "Accept 253 and 254" (`docs/commercial/owner-decisions.md` at `7f2d1ef69`). Still owed before it lands: his yes to the merge by number, the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`, and audit one.
+**It changes marks.** The owner answered the rule, Q254, 23 December 2026: "Accept 253 and 254" (`docs/commercial/owner-decisions.md` at `7f2d1ef69`). Still owed before it lands: his yes to the merge by number, the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`, and audit two.
 
-## Which patch, in which order (main `5f52032a5c5c`)
+## Two patches, in this order (main `5f52032a5c5c`)
 
-The words patch is `../solved-board-words/SOLVED-BOARD-WORDS.patch`. Each patch's ledger exits 0 against its parent. Both orders end on the same code, tests and notes; only the ledger records differ.
+| | Patch | Tree on main | Tree on the twelve solver cuts | sha256 |
+| --- | --- | --- | --- | --- |
+| 1 | `LETTER-ALONE-FINISHES`: the rule | `aa7bf84402d3e7206f35f87480d51de305ed1143` | `4b844fbd185a08d75e0de9fa66a66ce1802c2121` | `35e275483f5c1f963a338fb9dd8e7a246113d6f5ef98387ea71090ea76ef36dd` |
+| 2 | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what is kept of the words patch | `ec6e7570b77914f2093209a38cb9f8b96d605a3e` | `4cdc41705d289b016e324430eb45e47cbe054b2a` | `7764c44e21830abd58777bd74420ca5070d3e2fef19af94ec1655cd7e93b91c0` |
 
-| Order | Patch | Tree after it | sha256 |
-| --- | --- | --- | --- |
-| Words first | `SOLVED-BOARD-WORDS` | `3eaabce1e3efa1aa755f1afa525e6fc584bbbee0` | `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915` |
-| | `LETTER-ALONE-FINISHES-AFTER-WORDS` | `d8a19a8274771e9f50c40b9fba7d63050e2e4f6a` | `f24367465138827ae06cd4f8d9b66cf2953627e410845e28a3e69c979fdcfc3b` |
-| Rule first | `LETTER-ALONE-FINISHES` | `9a18c6ac29952fa328b5ad7e39017d3be06402b2` | `25da31164f6bf292eebb4630b8c93e511824914f2526c84b6224c7e6b7c6ff59` |
-| | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` | `6b9e626f99cbd8b7d030207e79782251715e763e` | `936c24698b90fa8eaaf3826c24b907d94555b89c2a751476cbc3aff634dfd068` |
+Each ledger exits 0 against its parent. Patch 1 stands alone; patch 2 is words only and needs patch 1. `../solved-board-words/` is withdrawn (the lead's word, 23 Dec 01:51 UTC): do not land it.
 
-Do not land `LETTER-ALONE-FINISHES` straight on top of `SOLVED-BOARD-WORDS`: use the joined patch. The words-first order also applies on top of the twelve solver cuts.
+## It ends a live fault in Solver Race
 
-## The two tests that change in the join
+A race is marked by its own marker, `gradeSolverRaceRelation`, which always wanted the letter alone. The board did not: it called (10x − 5x)/5 = (9 − 24)/5 solved, sent it by itself, and the race marked it wrong. Audit two found it. **Patch 1 alone cures it.**
 
-Both are in `tests/platform/solvedBoardWords.test.mjs`:
-1. "every built-in lesson question kept as written…"
-2. "Solver Race, the variable on both sides…"
+- Over every kind of equation round, 12 of each, both ways through: main calls 353 boards solved, sends them all, and 62 are marked wrong. With patch 1 none of the 62 is sent; the other 291 still are, and are right. The test holds that the board and the race agree on every one, and goes red with the old rule back.
+- On the race's own page, three rounds: on main each was sent and marked wrong. With patch 1 each waits, says what is left, and is sent and marked right once simplified.
 
-They held that the 13 questions and the two kinds are still marked right with like terms left. The owner's Q254 says that is not solved. So the same 13 boards, still named, and the same two kinds are now held to be unfinished, not marked right, and told what is left. **That is the owner's rule changing, not a test loosened:** put the old rule back and they go red. The file's other two tests lose only the lines about sentences that can no longer show.
+**A correction:** I had written that the grader marks both race kinds right. That is the lesson's grader, not the race's.
+
+## What is kept of the words patch, and what is dropped
+
+Kept: the sentence for a finished board that says what the other side still holds (w = −9 − 16 can still be simplified; w = −25 cannot). Added from audit two: 2x + 3y = 6, whose target is a form, is no longer called "isolated"; the race test asks the race's own marker.
+
+Dropped, because the owner's rule makes them untrue: "The left side simplifies to w, so the equation is solved. You can still simplify…, but it is optional", its DOL and test version, and the changed sentence after a Rewrite tool. A board with the letter not alone now says patch 1's words, in classwork and on a DOL alike. Audit two's change 2 (no "optional" where final form is asked) falls away with them.
 
 ## The rule
 
@@ -43,7 +46,7 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 ## How much changes
 
 - **Built-in lessons: 13 of the 52** Step Algebra questions that open this board, in 4 lessons, have a finishing board that no longer counts. They are named in the test. One route was tried (terms to one side, numbers off it, divide, each step kept as written), so it is a lower bound.
-- **Solver Race:** both "variable on both sides" kinds. The round no longer ends by itself on such a board.
+- **Solver Race:** no mark is lost; see above.
 - Every such board has a way on: Simplify takes the letter there, and the work is then marked right. For a sum over a number, like (−3x + 5x)/2, Simplify offers no part to press; the student types the whole side, under "Or type a simpler version of".
 
 ## Work already stored: forward only
@@ -59,7 +62,8 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 ## Checks
 
-- Rule: 5 tests, 8 of 8 planted faults caught. Joined words: 4 tests, 8 of 8 caught. The 289 test files nearest the rule: 3,070 of 3,070.
-- Lint 0. First load by content 0 / 0 / 0, measured on the rule alone.
-- In a browser at 1366 and 390, verdicts shown and withheld, on the joined tree, behind a network block: no outside host was attempted.
-- The full platform suite and the emulator suites for grading, on `LETTER-ALONE-FINISHES` alone: queued.
+- Patch 1: 5 tests, 9 of 9 planted faults caught. Patch 2: 4 tests, 9 of 9 caught. Lint 0.
+- The 289 test files nearest the rule: 3,070 of 3,070, before the race test and the last wording were added. The 49 nearest with both patches: 379 of 379, before the last wording; its own four files pass after it.
+- First load by content, both patches: 0 / 0 / 0.
+- In a browser, behind a network block: the two equations at 1366 and 390 with verdicts shown and withheld (before the last wording); the race rounds; the repository's own race driver, exit 0. The race page tried `apis.google.com` four times; all refused.
+- The full platform suite and the emulator suites for grading, on patch 1: queued.

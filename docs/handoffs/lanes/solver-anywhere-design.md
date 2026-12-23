@@ -204,6 +204,8 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 
 **Seen on main in a browser.** `3w + 9 = 2w − 16`, subtract 2w, subtract 9, each kept as written: the board shows 3w − 2w = −9 − 16 and says "The requested variable is isolated. The equation is solved; further simplification is optional." Submit marks it **right, full credit**. The same with a lesson question, `m3l1-cw-3` (−3x + 14 = 18 − 5x): it ends at (−3x + 5x)/2 = (−14 + 18)/2, "solved", right.
 
+**Corrected 23 Dec:** the words on Solver Race below are wrong. A race has its own marker, which marks these boards wrong; I had asked the lesson's grader.
+
 **It is marking.** `equationIsSolved` (`src/platform/algebra/committedEquationFacts.js`) feeds only the board's words and hint, but it is a cached copy of `isSolvedEquation` (`functions/shared/algebra/algebraAstEngine.mjs`), which the shared grader calls (`gradeEquationObjective`, `functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs`): lesson credit, Solver Race and its auto-submit. The cause is one line under it: `expressionIsVariable` simplifies the side first, so 3w − 2w reads as w. A question that asks for simplified final form takes 3w − 2w = −25 too. "Done with help" does not use it.
 
 **How many can reach it**, by one route (variable terms to one side, numbers off it, divide, each step kept as written), so a lower bound: 13 of the 52 Step Algebra questions in the built-in lessons that open this board, in 4 lessons; the grader marks all 13 right. In Solver Race, both "variable on both sides" kinds; that is from the grader, not pressed in a browser. The path bank: 0 of 3.
@@ -212,9 +214,11 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 - **A. The words only,** marking unchanged: `src/StepByStepAlgebraCore.jsx`, the message after a move (shown and withheld), with a small text-only "stands alone" check beside `equationIsSolved`. For example: "Solved: the left side simplifies to w. Combine the like terms to see w alone." It says what is left without telling a student that accepted work is wrong.
 - **B. The rule itself,** the integrator's: `expressionIsVariable` reads the side as written (brackets aside). Then 3w − 2w = −9 − 16 is not finished and Submit waits; w = −9 − 16 stays finished, as the engine's own note wants (x = 21 − 6 is solved). It changes marks, and needs a decision on work already stored.
 
-**Fix A is cut** (the lead's yes, 23 Dec 00:46 UTC): `slice-patches/solved-board-words/`, sha256 `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915`. It waits for the owner's yes on the words and the integrator's word on the file. Tests 4 of 4 over the 13 questions and both Solver Race kinds; 13 of 13 mutants caught; first load 0 / 0 / 0 by content; pressed in a browser at 1366 and 390 with verdicts shown and withheld, each board marked right as before. Full platform suite on it (main `870b3d78`): **exit 0**, 22,113 tests, 22,111 pass, 0 fail, 2 skipped.
+**What is delivered, 23 Dec: `slice-patches/letter-alone/`, two patches in order. LAND WHEN NO CLASS IS WORKING.** The owner answered the rule (Q254, "Accept 253 and 254"): like terms not combined is not solved, nothing regraded.
+1. `LETTER-ALONE-FINISHES` (fix B) changes marks. It also ends the live Solver Race fault audit two found: the board sent rounds the race marked wrong (62 of 353 boards on main, 0 with it).
+2. `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what stays true of fix A. Fix A itself is **withdrawn** (audit two: TAKE WITH CHANGES; its full suite had passed).
 
-**Fix B is cut; it changes marks. LAND WHEN NO CLASS IS WORKING.** The owner answered the rule (Q254, 23 Dec, "Accept 253 and 254"): like terms not combined is not solved, nothing regraded. `slice-patches/letter-alone/` has the rule alone, and a joined patch for each landing order with the words patch, with trees and sha256. Owed: his yes to the merge by number, the integrator's word on `algebraAstEngine.mjs`, audit one, and the long suites (queued).
+Owed: the long suites on patch 1 (queued), audit two, the integrator's word on `algebraAstEngine.mjs`, the owner's yes to the merge by number.
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
 
@@ -224,6 +228,7 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 - **The scratch pages** for the two equations (fixes A and B), and the earlier probes: **no block at all.** Nothing stood in the way but the session's own network rules. What they attempted is not known.
 - **Now:** `solver-anywhere-design/rig/blocked.mjs` goes in front of an unedited driver. Two locks (Chromium's host rules; every request and WebSocket refused and logged), both shown to hold before a page opens, and pages read as online.
 - **Run again behind it, 23 Dec 01:44 to 01:50 UTC:** the 12 cases (19,978 local requests, 12 pages) and the equation pages on the joined tree (9,770, 12 pages), all passing. **Outside hosts attempted: none.** Logs beside the rig.
+- **The race page,** 23 Dec 02:21 UTC, through the repository's own race driver: `https://apis.google.com/js/api.js`, attempted four times, **refused four times**. No other host.
 
 ## Polish notes
 
@@ -231,6 +236,7 @@ Raise only; seen on made-up data in the local harness. Newest at the top.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Solver Race, a round with the variable on both sides (10x − 9 = 5x − 24), after subtracting 5x | 5x − 5x stays on the right and cannot be crossed out; Simplify does take it | no | student | not known (seen on main; the round writes 5*x) | made-up race rounds |
 | A question after a wrong answer (demo student, Classwork, submit a wrong number) | Under "Not quite. You have 2 tries left." it says only "Focus on: w." | yes | student | `src/QuestionEngine.jsx` (not traced) | one number box labelled w |
 | The worked solution after the last try | The answer reads "w: -25", not "w = -25" | no | student | not known | the same question |
 | A question on a laptop, scrolled down (1366x768) | Page text shows faintly at both sides of the pinned "Your task" card, over grey bands | yes | student | not known | demo school lesson |
