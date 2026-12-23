@@ -2,8 +2,8 @@
 
 Audit eight's fault, "Found on main".
 
-- **Base:** `main` `44403d0d1fe9`
-- **Patch:** `setup-edit-guard.patch`, sha256 `4e9baa68da98f380b491135282ed029d2b9a6c276ed83f99ebc041b4faea04c5`, resulting tree `2633f8b6fa40`
+- **Base:** `main` `c9734b4b6bbe`. Recut on 23 December; the code is what was audited.
+- **Patch:** `setup-edit-guard.patch`, sha256 `6ba77ae64d7b1f94cf1865cb044b4b4333a2783783d29cce4cb49e5dc04f3868`, resulting tree `e024e3a77cf9`
 - **Owner's yes needed:** the new words, listed on `docs/handoffs/lanes/grades-6-8-tools.md`. No switch.
 - **What it does, its limits and its reads:** `docs/plans/switch-ledger/notes/setup-edit-guard.md`, inside the patch
 
@@ -27,4 +27,4 @@ Audit eight's fault, "Found on main".
 
 **For the owner:** a teacher of none of a lesson's classes can no longer add their own class to it here.
 
-**Full test run:** 22,170 tests, 22,168 passed, 0 failed, 2 skipped, on tree `2633f8b6fa40`.
+**Full test run:** on the earlier base, 22,170 tests, 22,168 passed, 0 failed, 2 skipped, on tree `2633f8b6fa40`. On this one: running.

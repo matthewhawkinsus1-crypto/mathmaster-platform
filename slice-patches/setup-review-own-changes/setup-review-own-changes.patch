@@ -1,8 +1,10 @@
-From 9bdfb07da6d2f787eead9d08ba0e0138c9d57b2d Mon Sep 17 00:00:00 2001
+From 51578489a7cfbadc2e84c65b4cfb40a4c113494b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:25:29 +0000
-Subject: [PATCH 1/2] Review / Edit Setup: Save is held only by what this
- review changes
+Date: Wed, 23 Dec 2026 10:14:10 +0000
+Subject: [PATCH] Review / Edit Setup: Save is held only by what this review
+ changes
+
+With two more tests for the setup guard under it.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -12,8 +14,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  .../teacher/LessonPreflightModal.jsx          | 25 ++++++--
  src/components/teacher/preflightSteps.js      | 52 +++++++++++++--
  .../teacherWorkflow/setupGuardJourneys.mjs    | 42 ++++++++++++
+ tests/platform/setupEditGuard.test.mjs        |  7 ++
  .../setupReviewStandingBlockers.test.mjs      | 64 +++++++++++++++++++
- 7 files changed, 206 insertions(+), 13 deletions(-)
+ tests/platform/studentWorkAnywhere.test.mjs   |  4 ++
+ 9 files changed, 217 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/setup-review-own-changes.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
  create mode 100644 tests/platform/setupReviewStandingBlockers.test.mjs
@@ -49,7 +53,7 @@ index 000000000..7f5bf760f
 +
 +**Tests.** `tests/platform/setupReviewStandingBlockers.test.mjs`; steps G5 and G6 of `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 320faf527..3e96e4d9e 100644
+index cb650348a..deac51bca 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -8,6 +8,7 @@
@@ -60,9 +64,9 @@ index 320faf527..3e96e4d9e 100644
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
  {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
-@@ -17,5 +18,6 @@
- {"key":"bfec095e95371f03","at":"+735","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -19,5 +20,6 @@
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
@@ -84,7 +88,7 @@ index 000000000..24643c060
 +{"key":"ce32e6c92fd6cd18","at":"+192","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
 +]
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5ded9dcb8..0b6f215a9 100644
+index 28ff4f4ec..c801bf6c1 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -79,7 +79,7 @@ import { classworkExampleCoverage } from '../../platform/supports/workedExample/
@@ -96,7 +100,7 @@ index 5ded9dcb8..0b6f215a9 100644
    describePreflightAction, stepIndex, summarizePreflightReadiness,
  } from './preflightSteps';
  import AdaptivePreview from './AdaptivePreview.jsx';
-@@ -688,11 +688,24 @@ export const LessonPreflightModal = ({
+@@ -689,11 +689,24 @@ export const LessonPreflightModal = ({
      const key = String(effectiveAssignmentV5.assignment?.assignmentKey ?? '').trim();
      return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
    }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
@@ -297,6 +301,21 @@ index ed46e0e73..8b246522f 100644
  };
  
  for (const device of DEVICES) {
+diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
+index c09f45593..40120d31e 100644
+--- a/tests/platform/setupEditGuard.test.mjs
++++ b/tests/platform/setupEditGuard.test.mjs
+@@ -119,3 +119,10 @@ test('a refused save is said in the review, which stays open', () => {
+   assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
+   assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
+ });
++
++test('question repairs stay locked until the server has said no student has work', () => {
++  const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
++  const settle = actions.slice(actions.indexOf('const settleQuestionLock = async'), actions.indexOf('const confirmAssignmentPreflight = async'));
++  assert.match(settle, /let questionLock = 'unknown';\s*try \{\s*questionLock = await lessonHasStudentWork\(/, 'a check that fails leaves them locked');
++  assert.equal((settle.match(/questionLock = /g) || []).length, 2, 'nothing else sets it');
++});
 diff --git a/tests/platform/setupReviewStandingBlockers.test.mjs b/tests/platform/setupReviewStandingBlockers.test.mjs
 new file mode 100644
 index 000000000..3adba565e
@@ -366,36 +385,6 @@ index 000000000..3adba565e
 +  // Save asks the server about a secure Test again, so the button waits for it here too.
 +  assert.match(modal, /&& \(!testCyclePreview \|\| \(serverCyclePreflight\?\.loading === false && serverCyclePreflight\.blocked !== true\)\)/);
 +  assert.match(modal, /openedReview\.current\.draft === draft && openedReview\.current\.source === workingAssignmentV5/, 'the opening state stops moving at the first change');
-+});
--- 
-2.43.0
-
-
-From e70e34e0801c56e29b6fb4aaebb292996acb633f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:51:03 +0000
-Subject: [PATCH 2/2] Edit Setup guard: two more faults held by tests
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- tests/platform/setupEditGuard.test.mjs      | 7 +++++++
- tests/platform/studentWorkAnywhere.test.mjs | 4 ++++
- 2 files changed, 11 insertions(+)
-
-diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
-index c09f45593..40120d31e 100644
---- a/tests/platform/setupEditGuard.test.mjs
-+++ b/tests/platform/setupEditGuard.test.mjs
-@@ -119,3 +119,10 @@ test('a refused save is said in the review, which stays open', () => {
-   assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
-   assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
- });
-+
-+test('question repairs stay locked until the server has said no student has work', () => {
-+  const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
-+  const settle = actions.slice(actions.indexOf('const settleQuestionLock = async'), actions.indexOf('const confirmAssignmentPreflight = async'));
-+  assert.match(settle, /let questionLock = 'unknown';\s*try \{\s*questionLock = await lessonHasStudentWork\(/, 'a check that fails leaves them locked');
-+  assert.equal((settle.match(/questionLock = /g) || []).length, 2, 'nothing else sets it');
 +});
 diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
 index 7bd170ab8..72182d4de 100644

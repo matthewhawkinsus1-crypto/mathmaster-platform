@@ -1,0 +1,264 @@
+From e2cff9f83a98a2476f6978a4c9132b4ad0d91440 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:02 +0000
+Subject: [PATCH] Delete sees work by a student who has moved
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../functions/authoringFunctions.js.json      |  8 +++
+ .../notes/delete-sees-moved-students.md       | 19 +++++++
+ functions/authoringFunctions.js               | 56 +++++--------------
+ tests/platform/studentWorkAnywhere.test.mjs   | 47 ++++++++++++++--
+ .../testCycleSecureWorkflowWiring.test.mjs    |  3 +-
+ 5 files changed, 85 insertions(+), 48 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/delete-sees-moved-students.md
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 358ab3097..594811c29 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -4,12 +4,20 @@
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"6088281361abcc42","at":"+1977","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"7ddb6c1cfa7160e6","at":"+1919,2","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
++{"key":"9a77b39260dc6f7a","at":"+1981","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"9b417aa699e10204","at":"+1902","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"a3ed1e6e2dc938d8","at":"+2073","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
++{"key":"b2e4870f99aa2073","at":"+1916","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/delete-sees-moved-students.md b/docs/plans/switch-ledger/notes/delete-sees-moved-students.md
+new file mode 100644
+index 000000000..bc02f156e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/delete-sees-moved-students.md
+@@ -0,0 +1,19 @@
++# A lesson a moved student has worked in cannot be deleted
++
++**Box d.** A fix. No new words, no switch. It goes on top of the setup guard.
++
++**Before.** Delete counted work in the lesson's own classes only. If the one student who had worked in an ordinary lesson had since moved to another class, Delete said nobody had worked on it, and removed the lesson.
++
++**After.** The server looks at every student's entry for this lesson, whoever teaches them now. The dialog and the server's refusal use the sentences they already had, which offer Archive.
++
++**How.** `assignmentEvidenceSummary` reads the students once, as the setup guard already did, so the class-by-class read and the second lookup for students who hold a Test record both go.
++
++**What does not change.** Who may delete, the typed title, the Google Classroom question, Archive, and which work counts.
++
++**The teacher may see a higher count than before,** because students who moved are now in it. No student is named.
++
++**Reads.** One per student record in the district, for this lesson's entry only, when the delete dialog opens or a Test's student work is checked, and again on Delete. Before, one per student in the lesson's classes.
++
++**Deploy.** Functions only. The page does not change, so first load does not either.
++
++**Tests.** `tests/platform/studentWorkAnywhere.test.mjs` runs the real callables on a database in memory: the count, the refusal with nothing deleted, and a lesson with no work still deleted. `testCycleSecureWorkflowWiring` held the old read by class to one masked field; it now holds the new read to the same rule and allows no other.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index eeb649af9..d554fb531 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -1909,57 +1909,31 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
+ 
+ const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
+ 
+-async function assignmentEvidenceSummary(db, assignmentId, assignment, { everyStudent = false } = {}) {
++async function assignmentEvidenceSummary(db, assignmentId) {
+   const studentsWithWork = new Set();
+   // Only this assignment's entry in each evidence map is read: a whole grade
+   // document per student is every assignment that student ever did.
+   const evidenceMask = ASSIGNMENT_EVIDENCE_GRADE_MAPS.map((field) => new FieldPath(field, assignmentId));
+-  const noteWork = (studentId, data) => {
++  /*
++   * EVERY STUDENT, WHOEVER TEACHES THEM NOW. Looking only in the assignment's
++   * own classes missed a student who worked on it and then moved, so an
++   * assignment with work could be deleted, or have its setup changed.
++   */
++  const everyone = await db.collection("grades").select(...evidenceMask).get();
++  everyone.docs.forEach((doc) => {
++    const data = doc.data() || {};
+     const hasWork = ASSIGNMENT_EVIDENCE_GRADE_MAPS.some((field) => {
+-      const entry = data?.[field]?.[assignmentId];
++      const entry = data[field]?.[assignmentId];
+       return entry !== undefined && entry !== null && (typeof entry !== "object" || Object.keys(entry).length > 0);
+     });
+-    if (hasWork) studentsWithWork.add(studentId);
+-  };
+-  const scanned = new Set();
+-  // Every student's entry for this one assignment, whoever teaches them now:
+-  // a student who worked on it and moved is in none of its classes.
+-  if (everyStudent) {
+-    const everyone = await db.collection("grades").select(...evidenceMask).get();
+-    everyone.docs.forEach((doc) => {
+-      scanned.add(doc.id);
+-      noteWork(doc.id, doc.data() || {});
+-    });
+-  }
+-  for (const classId of everyStudent ? [] : assignmentAudience(assignment).classIds) {
+-    // eslint-disable-next-line no-await-in-loop
+-    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
+-    snapshot.docs.forEach((doc) => {
+-      scanned.add(doc.id);
+-      noteWork(doc.id, doc.data() || {});
+-    });
+-  }
++    if (hasWork) studentsWithWork.add(doc.id);
++  });
+   const [records, sessions, publications, operations] = await Promise.all([
+     db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
+     db.collection("examSessions").where("courseTest.assignmentId", "==", assignmentId).limit(ASSIGNMENT_EVIDENCE_SCAN_LIMIT).get(),
+     db.collection("classroomLinks").where("assignmentId", "==", assignmentId).limit(50).get(),
+     db.collection(TEST_CYCLE_OPERATIONS).where("assignmentId", "==", assignmentId).limit(200).select().get(),
+   ]);
+-  /*
+-   * A STUDENT ADDED ON THEIR OWN, OR MOVED TO ANOTHER CLASS, STILL HAS WORK.
+-   * Their class is not one of the assignment's, so the class scan above never
+-   * saw their Review answers. Every record holder outside those classes is
+-   * read by id, so "nobody has worked on this" is true of everybody.
+-   */
+-  const outside = [...new Set(records.docs.map((doc) => String(doc.data()?.studentId || "")).filter((id) => id && !scanned.has(id)))];
+-  for (let index = 0; index < outside.length; index += 100) {
+-    // eslint-disable-next-line no-await-in-loop
+-    const snapshots = await db.getAll(
+-      ...outside.slice(index, index + 100).map((id) => db.collection("grades").doc(id)),
+-      { fieldMask: evidenceMask },
+-    );
+-    snapshots.forEach((gradeSnapshot) => { if (gradeSnapshot.exists) noteWork(gradeSnapshot.id, gradeSnapshot.data() || {}); });
+-  }
+   // More than one scan can hold: what was not read cannot be called empty.
+   const scanIncomplete = records.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT || sessions.size >= ASSIGNMENT_EVIDENCE_SCAN_LIMIT;
+   const startedSessions = sessions.docs.filter((doc) => String(doc.data()?.status || "") !== "not_started");
+@@ -2010,11 +1984,11 @@ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCall
+   // cannot be called empty.
+   if (request.data?.everyStudent === true) {
+     await assertTeacherOfOneAssignedClass(request, snapshot);
+-    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {}, { everyStudent: true });
++    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id);
+     return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
+   }
+   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
+-  const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
++  const summary = await assignmentEvidenceSummary(db, snapshot.id);
+   const {
+     unstartedSessionIds: _unstarted, recordIds: _records, recordStudentIds: _recordStudents, operationIds: _operations,
+     ...publicSummary
+@@ -2107,7 +2081,7 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
+   if (confirmTitle !== String(assignment.title || "").trim()) {
+     throw new HttpsError("failed-precondition", "Type the assignment's exact title to confirm deletion.");
+   }
+-  const summary = await assignmentEvidenceSummary(db, ref.id, assignment);
++  const summary = await assignmentEvidenceSummary(db, ref.id);
+   if (summary.scanIncomplete && summary.studentsWithWork === 0) {
+     throw new HttpsError(
+       "failed-precondition",
+diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
+index 7bd170ab8..b848228cb 100644
+--- a/tests/platform/studentWorkAnywhere.test.mjs
++++ b/tests/platform/studentWorkAnywhere.test.mjs
+@@ -14,13 +14,23 @@ const lesson = { title: 'Lines', assignedClassIds: ['c1', 'c2'] };
+ const classes = { c1: { teacherOfRecord: TEACHER }, c2: { teacherOfRecord: 'co.teacher@harness.example' }, c9: { teacherOfRecord: 'new.teacher@harness.example' } };
+ let store = {};
+ let masks = [];
++let deleted = [];
+ 
+ const at = (data, segments) => segments.reduce((value, key) => value?.[key], data);
+ const collection = (name, filters = [], mask = null) => ({
+   where: (field, _op, value) => collection(name, [...filters, [field, value]], mask),
+   select: (...fields) => collection(name, filters, fields),
+   limit: () => collection(name, filters, mask),
+-  doc: (id) => ({ id, get: async () => ({ id, exists: store[name]?.[id] !== undefined, data: () => store[name]?.[id] }) }),
++  doc: (id) => {
++    const ref = {
++      id,
++      path: `${name}/${id}`,
++      set: async () => {},
++      delete: async () => { deleted.push(ref.path); },
++      get: async () => ({ id, ref, exists: store[name]?.[id] !== undefined, data: () => store[name]?.[id] }),
++    };
++    return ref;
++  },
+   get: async () => {
+     if (name === 'grades') masks.push(mask);
+     const docs = Object.entries(store[name] || {})
+@@ -29,7 +39,10 @@ const collection = (name, filters = [], mask = null) => ({
+     return { docs, size: docs.length };
+   },
+ });
+-const db = { collection: (name) => collection(name) };
++const db = {
++  collection: (name) => collection(name),
++  batch: () => ({ delete: (ref) => { deleted.push(ref.path); }, commit: async () => {} }),
++};
+ 
+ const Module = require('node:module');
+ const loadModule = Module._load;
+@@ -43,7 +56,7 @@ Module._load = loadModule;
+ const ask = (email, data = { assignmentId: LESSON, everyStudent: true }) => backend.getAssignmentEvidenceSummary.run({
+   auth: { uid: `u-${email}`, token: { role: 'teacher', email, email_verified: true } }, data,
+ });
+-const school = (grades, extra = {}) => { masks = []; store = { assignments: { [LESSON]: lesson }, classes, grades, ...extra }; };
++const school = (grades, extra = {}) => { masks = []; deleted = []; store = { assignments: { [LESSON]: lesson }, classes, grades, ...extra }; };
+ const worked = { gradesByAssignment: { [LESSON]: { 0: { status: 'correct' } } } };
+ 
+ test('a student who moved to another teacher after working on the lesson is found', async () => {
+@@ -72,9 +85,31 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
+   assert.equal(masks.length, 0, 'refused before a student record is read');
+ });
+ 
+-test('the delete dialog\'s own question is as it was', async () => {
+-  school({ s1: { classId: 'c1', ...worked } }, { classes: { ...classes, c2: { teacherOfRecord: TEACHER } } });
++const mine = { classes: { ...classes, c2: { teacherOfRecord: TEACHER } } };
++const lifecycle = (data) => backend.manageAssignmentLifecycle.run({
++  auth: { uid: 'u-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } }, data: { assignmentId: LESSON, ...data },
++});
++
++test('the delete dialog is told of a moved student\'s work, and counts each student once', async () => {
++  school({ s1: { classId: 'c1' }, moved: { classId: 'c9', ...worked } }, mine);
+   const answer = await ask(TEACHER, { assignmentId: LESSON });
+   assert.deepEqual([answer.studentsWithWork, answer.canDelete, answer.everyStudent], [1, false, undefined]);
+-  assert.equal(masks.length, 2, 'one read for each of its classes');
++  assert.equal(masks.length, 1, 'one read of the students');
++  school({ s1: { classId: 'c1', ...worked }, moved: { classId: 'c9', ...worked } }, mine);
++  assert.equal((await ask(TEACHER, { assignmentId: LESSON })).studentsWithWork, 2);
++});
++
++test('delete itself is refused for a moved student\'s work, and nothing is deleted', async () => {
++  school({ moved: { classId: 'c9', ...worked } }, mine);
++  await assert.rejects(lifecycle({ action: 'delete', confirmTitle: 'Lines' }), (error) => (
++    error.code === 'failed-precondition' && /^1 student has work on this assignment\. Archive it instead/.test(error.message)
++  ));
++  assert.deepEqual([deleted, Boolean(store.assignments[LESSON])], [[], true]);
++});
++
++test('a lesson nobody has worked on is still deleted', async () => {
++  school({ s1: { classId: 'c1', gradesByAssignment: { other: { 0: {} } } } }, mine);
++  assert.equal((await ask(TEACHER, { assignmentId: LESSON })).canDelete, true);
++  assert.equal((await lifecycle({ action: 'delete', confirmTitle: 'Lines' })).deleted, true);
++  assert.ok(deleted.includes(`assignments/${LESSON}`));
+ });
+diff --git a/tests/platform/testCycleSecureWorkflowWiring.test.mjs b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
+index 4d640d9de..d1cdea61a 100644
+--- a/tests/platform/testCycleSecureWorkflowWiring.test.mjs
++++ b/tests/platform/testCycleSecureWorkflowWiring.test.mjs
+@@ -135,7 +135,8 @@ test('the panel loader has the memory a class needs and reads only the fields it
+   assert.doesNotMatch(executableSource(list), /collection\("grades"\)\.where\(/);
+   // The delete check reads only this assignment's evidence entries.
+   const evidence = region(functionsIndex, 'async function assignmentEvidenceSummary(', 'exports.getAssignmentEvidenceSummary', 'evidence');
+-  assert.match(evidence, /\.where\("classId", "==", classId\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
++  assert.match(evidence, /collection\("grades"\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
++  assert.equal((executableSource(evidence).match(/collection\("grades"\)/g) || []).length, 1, 'and no other read of the grades, unmasked or by class');
+ });
+ 
+ test('every teacher Test Cycle callable asks who is calling before it reads the assignment', () => {
+-- 
+2.43.0
+

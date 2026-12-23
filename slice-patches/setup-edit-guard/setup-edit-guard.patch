@@ -1,48 +1,55 @@
-From 1f109f6f5d3383b02ad4309e12ab3e252ba194d8 Mon Sep 17 00:00:00 2001
+From db2ea58114917efff9b8252363bc144e0f54aba8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:30:38 +0000
-Subject: [PATCH 1/3] Review / Edit Setup asks the server who has work, and
- says why a save was refused
+Date: Wed, 23 Dec 2026 10:13:54 +0000
+Subject: [PATCH] Review / Edit Setup asks the server who has work, and says
+ why a save was refused
+
+Work is found by the lesson, so a student who moved to another teacher still counts.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
  .../workflows/student-teacher-journeys.yml    |   5 +
- .../switch-ledger/notes/setup-edit-guard.md   |  32 +++
- .../src/app/teacher/TeacherWorkspace.jsx.json |   7 +
+ .../functions/authoringFunctions.js.json      |   4 +
+ .../switch-ledger/notes/setup-edit-guard.md   |  37 +++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   5 +
  .../assignmentPreflightControls.js.json       |   3 +
- .../workspaceAssignmentActions.js.json        |  11 +
+ .../workspaceAssignmentActions.js.json        |  12 +-
  .../teacher/LessonPreflightModal.jsx.json     |  14 +-
  .../teacher/questionLockWords.js.json         |   3 +
  .../platform/preflight/setupEditGuard.js.json |   3 +
+ .../assessmentLifecycleService.js.json        |   3 +
+ functions/authoringFunctions.js               |  33 ++-
  src/app/teacher/TeacherWorkspace.jsx          |  10 +-
  .../controls/assignmentPreflightControls.js   |   2 +
- src/app/teacher/workspaceAssignmentActions.js |  87 +++++---
+ src/app/teacher/workspaceAssignmentActions.js |  88 ++++---
  .../teacher/LessonPreflightModal.jsx          |  29 ++-
  src/components/teacher/questionLockWords.js   |   5 +
  src/platform/preflight/setupEditGuard.js      |  83 +++++++
- .../browser/teacherWorkflow/fakeFirestore.js  |   6 +-
- .../teacherWorkflow/setupGuardJourneys.mjs    | 210 ++++++++++++++++++
+ src/services/assessmentLifecycleService.js    |   7 +
+ .../browser/teacherWorkflow/fakeFunctions.js  |  10 +
+ .../teacherWorkflow/setupGuardJourneys.mjs    | 221 ++++++++++++++++++
  .../assignmentExistingSetupEditor.test.mjs    |  13 +-
  .../assignmentReviewTargetedRepair.test.mjs   |  15 +-
  .../practicePassAuthoringSwitch.test.mjs      |   4 +-
  tests/platform/setupEditGuard.test.mjs        | 121 ++++++++++
- 20 files changed, 602 insertions(+), 61 deletions(-)
+ tests/platform/studentWorkAnywhere.test.mjs   |  80 +++++++
+ 25 files changed, 747 insertions(+), 63 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/setup-edit-guard.md
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json
- create mode 100644 docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/questionLockWords.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
+ create mode 100644 docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
  create mode 100644 src/components/teacher/questionLockWords.js
  create mode 100644 src/platform/preflight/setupEditGuard.js
  create mode 100644 tests/browser/teacherWorkflow/setupGuardJourneys.mjs
  create mode 100644 tests/platform/setupEditGuard.test.mjs
+ create mode 100644 tests/platform/studentWorkAnywhere.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 791125b16..2e0578bf7 100644
+index 6f7a3e7a6..f77178e1f 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -1187,6 +1187,11 @@ jobs:
+@@ -1199,6 +1199,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/practicePassSwitchJourneys.mjs
@@ -54,21 +61,41 @@ index 791125b16..2e0578bf7 100644
        # The matrices lesson on a 390×844 phone in the real App (PH10, PH03, P-4): the first screen's room, Check above
        # the work bar, a matrix wider than its box scrolled by keyboard at 100% and 200% text, and no matrix scrolling
        # on a 344 or 320 px phone. It ran by hand only (student-keyboard-ci).
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 1b04abe74..358ab3097 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,11 +1,15 @@
+ [
++{"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
++{"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
++{"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/setup-edit-guard.md b/docs/plans/switch-ledger/notes/setup-edit-guard.md
 new file mode 100644
-index 000000000..4dc9d6d1d
+index 000000000..96dfa882e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/setup-edit-guard.md
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,37 @@
 +# Review / Edit Setup holds what student work stands on (audit eight, "Found on main")
 +
-+**Twenty-nine hunks, box a. WAITS FOR THE OWNER'S YES on the words.** No switch.
++**Box a. WAITS FOR THE OWNER'S YES on the words.** No switch.
 +
 +**Before.** In Assignments, "Review / Edit Setup" should refuse to change a lesson's rules, classes or questions once students have work in it. It never did: it looked for grades in the Assignments tab's student list, which holds none. When a save was refused for any reason, the screen said nothing.
 +
 +**After.**
 +
-+- The server is asked who has work. A grade the page already holds counts; an empty list never does. If the server cannot be reached, the change is refused.
++- The server is asked whether any student has work in this lesson. It looks by the lesson, not by the teacher or the class, so a student who worked in it and has since moved still counts. A grade the page already holds counts; an empty list never does. If the server cannot be reached, or does not say it looked at every student, the change is refused.
 +- The question is asked only when the save changes something that is held. A new title or due date saves without it.
 +- A refusal is shown in the review, above its buttons, and read aloud. The review stays open with every choice kept.
 +- Question repairs in the review start locked and open when the server says no student has work.
@@ -79,32 +106,37 @@ index 000000000..4dc9d6d1d
 +
 +- "Nothing was saved" / "Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change." The middle names what changed: question versions, Standard and Honors settings, student supports, calculator and tools, delivery, grading, evidence rules, classes, questions.
 +- "Nothing was saved" / "MathMaster could not check whether students have work in this lesson. Check your internet connection and save again."
++- "Nothing was saved" / "Only a teacher of one of this lesson’s classes can change its rules, classes or questions."
 +- "The setup was saved, but its test settings were not", with the server's reason.
 +- "Saved, but the list did not refresh" / "Refresh the page to see the change."
 +- On locked repairs: "MathMaster is checking whether students have work in this lesson. Its questions stay locked until it knows." and "MathMaster could not check whether students have work in this lesson, so its questions stay locked. Close this review and open it again."
 +
-+**What does not change.** The server, the database rules, creating a lesson, and Dates & Classes, which has its own save.
++**The server.** A teacher's browser may read only that teacher's own students, so it cannot see a moved student's work. `getAssignmentEvidenceSummary`, which the delete dialog already uses, gets a second question, `everyStudent`. It reads this lesson's entry on each student's record and answers yes or no: no name, no count. A teacher of record of any one of the lesson's classes may ask. It counts what the delete check counts: answers, DOL and Classwork grades, a teacher's own grade, Recovery, the Warm-Up challenge, and secure Test work.
 +
-+**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count.
++**Deploy.** Functions with Hosting. A new page on an old server refuses the held changes, and still saves titles and dates.
 +
-+**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks.
++**What does not change.** The delete dialog's question and its answer, the database rules, creating a lesson, and Dates & Classes, which has its own save.
 +
-+**First load, by content.** About 53 compressed bytes (96 raw) more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
++**Limits.** The check and the save are two steps, so a student who submits between them is not seen. An answer typed and not submitted does not count.
 +
-+**Tests.** `tests/platform/setupEditGuard.test.mjs`; `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone. Three standing tests read the old code's text (`assignmentExistingSetupEditor`, `assignmentReviewTargetedRepair`, `practicePassAuthoringSwitch`); each now holds the new code to the same rule.
++**Reads.** One per student record in the district, for this lesson's entry only, when the review opens, and again when a held thing is saved.
++
++**First load, by content.** About 65 to 85 compressed bytes more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
++
++**Tests.** `tests/platform/setupEditGuard.test.mjs`; `tests/platform/studentWorkAnywhere.test.mjs`, which runs the real callable on a database in memory; `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone. Three standing tests read the old code's text (`assignmentExistingSetupEditor`, `assignmentReviewTargetedRepair`, `practicePassAuthoringSwitch`); each now holds the new code to the same rule.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-new file mode 100644
-index 000000000..a09dac8f9
---- /dev/null
+index 048a92efc..94b54b477 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,3 +1,8 @@
+ [
 +{"key":"05927625cabe362d","at":"+499,2","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"169479b2cb8adba8","at":"+408","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"b247c66c297f9024","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
-+]
++{"key":"b247c66c297f9024","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json
 new file mode 100644
 index 000000000..e65a293c2
@@ -115,27 +147,31 @@ index 000000000..e65a293c2
 +{"key":"a0d6992bb9cf0890","at":"+79,2","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-new file mode 100644
-index 000000000..0991a60cd
---- /dev/null
+index 9caabf74e..a9ddc3ea9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -0,0 +1,11 @@
-+[
-+{"key":"21c42acf2bc93cd0","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"2d8f35e24beb7d91","at":"+751,16","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -1,5 +1,15 @@
+ [
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
++{"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"2b435c237137f1e4","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+-{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"}
 +{"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"a25208ea89b1d95f","at":"+918,12","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 2386ec031..320faf527 100644
+index 124dd3e23..cb650348a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,9 +1,21 @@
+@@ -1,11 +1,23 @@
  [
 +{"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"1e002c15f65fb516","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
@@ -150,11 +186,13 @@ index 2386ec031..320faf527 100644
 +{"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
--{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
-+{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
 +{"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+-{"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
 +{"key":"bfec095e95371f03","at":"+735","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
 +{"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
  ]
@@ -169,15 +207,85 @@ index 000000000..72a18e1ea
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
 new file mode 100644
-index 000000000..860724f9c
+index 000000000..96c498fba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"827868e6c7bdd527","at":"+1,83 (added)","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
++{"key":"16a2cdf1e7beb5fb","at":"+1,83 (added)","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
 +]
+diff --git a/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
+new file mode 100644
+index 000000000..3111772b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c7a0af91fe53cda8","at":"+30,7","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
++]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index d0044ea9d..eeb649af9 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -1909,7 +1909,7 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
+ 
+ const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
+ 
+-async function assignmentEvidenceSummary(db, assignmentId, assignment) {
++async function assignmentEvidenceSummary(db, assignmentId, assignment, { everyStudent = false } = {}) {
+   const studentsWithWork = new Set();
+   // Only this assignment's entry in each evidence map is read: a whole grade
+   // document per student is every assignment that student ever did.
+@@ -1922,7 +1922,16 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
+     if (hasWork) studentsWithWork.add(studentId);
+   };
+   const scanned = new Set();
+-  for (const classId of assignmentAudience(assignment).classIds) {
++  // Every student's entry for this one assignment, whoever teaches them now:
++  // a student who worked on it and moved is in none of its classes.
++  if (everyStudent) {
++    const everyone = await db.collection("grades").select(...evidenceMask).get();
++    everyone.docs.forEach((doc) => {
++      scanned.add(doc.id);
++      noteWork(doc.id, doc.data() || {});
++    });
++  }
++  for (const classId of everyStudent ? [] : assignmentAudience(assignment).classIds) {
+     // eslint-disable-next-line no-await-in-loop
+     const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
+     snapshot.docs.forEach((doc) => {
+@@ -1981,9 +1990,29 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
+   };
+ }
+ 
++/** A teacher of record of any class the assignment has; any teacher for one with no class (a Library template). */
++async function assertTeacherOfOneAssignedClass(request, snapshot) {
++  await requireTeacher(request);
++  const teacherEmail = callerEmail(request);
++  const { classIds } = assignmentAudience(snapshot.data() || {});
++  if (!classIds.length || authLib.isRootAdminEmail(teacherEmail)) return;
++  const classes = await Promise.all(classIds.map((classId) => getFirestore().collection(CLASS_COLLECTION).doc(classId).get()));
++  const teachesOne = Boolean(teacherEmail) && classes.some((entry) => String(entry.data()?.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
++  if (!teachesOne) throw new HttpsError("permission-denied", "Only a teacher of one of this lesson's classes can check it for student work.");
++}
++
+ exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
+   const db = getFirestore();
+   const snapshot = await assignmentForTeacherCall(request, db);
++  // REVIEW / EDIT SETUP asks one yes or no: has any student, whoever teaches
++  // them now, worked on this? Its answer names nobody and counts nobody, so a
++  // teacher of any one of the assignment's classes may ask. What was not read
++  // cannot be called empty.
++  if (request.data?.everyStudent === true) {
++    await assertTeacherOfOneAssignedClass(request, snapshot);
++    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {}, { everyStudent: true });
++    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
++  }
+   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
+   const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
+   const {
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 0b373d957..6bd8fc6c4 100644
+index dd775b26e..7db7af4d7 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -62,6 +62,7 @@ import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loade
@@ -196,7 +304,7 @@ index 0b373d957..6bd8fc6c4 100644
    ] = ASSIGNMENT_ACTIONS.map(assignmentAction);
  
    // TT24: the editor rebuilds the stored assignment as Assignment V5 while it
-@@ -494,12 +496,12 @@ export default function TeacherWorkspace({
+@@ -495,12 +497,12 @@ export default function TeacherWorkspace({
          {
            mode: 'update',
            existingAssignmentId: assignment.id,
@@ -212,7 +320,7 @@ index 0b373d957..6bd8fc6c4 100644
      } catch (error) {
        toastError('Could not review assignment setup', error.message);
      }
-@@ -1091,6 +1093,8 @@ export default function TeacherWorkspace({
+@@ -1092,6 +1094,8 @@ export default function TeacherWorkspace({
              // Imported or authored now, not a stored Library assignment reused (SP-5).
              authoredNow={assignmentPreflight.authoredNow === true}
              allowQuestionRepair={assignmentPreflight.allowQuestionRepair !== false}
@@ -235,18 +343,20 @@ index 34ad7fea9..3007c7292 100644
          // The saved assignment this review was opened from (an update, or a
          // reuse for more classes): a Test Cycle's secure test reference is
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 74ff8bab7..237bc3247 100644
+index dfee65802..15171d3a2 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -39,6 +39,7 @@ import { createQuestionId, normalizeAssignmentQuestions } from '../student/assig
+@@ -39,7 +39,9 @@ import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/less
+ import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { attachTestCycleContract, preflightTestCycleCandidate, updateTestCyclePolicy } from '../../services/testCycleService.js';
++import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
  import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platform/assessment/testCycleContractEdit.js';
-+import { SETUP_UNCHECKED_MESSAGE, heldSetupChanges, lessonHasStudentWork, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
++import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
  import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
  import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
  import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
-@@ -747,36 +748,24 @@ export function createAssignmentActions(scope) {
+@@ -749,36 +751,24 @@ export function createAssignmentActions(scope) {
      }
  
      const originalV5 = storedAssignmentToV5(existing);
@@ -291,16 +401,16 @@ index 74ff8bab7..237bc3247 100644
 +    if (heldChanges.length) {
 +      let hasStudentData;
 +      try {
-+        hasStudentData = await lessonHasStudentWork({ db, viewer: user, assignmentId: existing.id, loaded: allStudents });
++        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork });
 +      } catch (checkError) {
 +        console.error('Could not check for student work before saving an assignment setup:', checkError);
-+        throw new Error(SETUP_UNCHECKED_MESSAGE);
++        throw new Error(setupCheckFailedMessage(checkError));
        }
 +      if (hasStudentData) throw new Error(setupHeldMessage(heldChanges));
      }
  
      const mode = resolveCreationMode({ assignedClassIds });
-@@ -893,10 +882,14 @@ export function createAssignmentActions(scope) {
+@@ -896,10 +886,14 @@ export function createAssignmentActions(scope) {
      // and refuses a change that would contradict released results or open
      // secure sessions. Its refusal is reported, not swallowed: the rest of the
      // setup is saved, and the teacher is told exactly what was not.
@@ -319,7 +429,7 @@ index 74ff8bab7..237bc3247 100644
      }
  
      if (DISTRICT_HAS_LMS && !isLibraryAssignment(existing) && shouldAutoPublishClassroomPackage({ ...existing, ...patch })) {
-@@ -912,12 +905,31 @@ export function createAssignmentActions(scope) {
+@@ -915,12 +909,31 @@ export function createAssignmentActions(scope) {
      }
  
      setAssignmentPreflight(null);
@@ -339,7 +449,7 @@ index 74ff8bab7..237bc3247 100644
 +  const settleQuestionLock = async (assignmentId) => {
 +    let questionLock = 'unknown';
 +    try {
-+      questionLock = await lessonHasStudentWork({ db, viewer: user, assignmentId, loaded: allStudents }) ? 'work' : 'open';
++      questionLock = await lessonHasStudentWork({ assignmentId, loaded: allStudents, ask: askEveryStudentForWork }) ? 'work' : 'open';
 +    } catch (error) {
 +      console.error('Could not check for student work in the lesson under review:', error);
 +    }
@@ -352,7 +462,7 @@ index 74ff8bab7..237bc3247 100644
      try {
        // References to server-only secure manifests cannot be certified by the
        // browser's pure V5 validator. Only Test Cycle candidates pay for this
-@@ -937,6 +949,12 @@ export function createAssignmentActions(scope) {
+@@ -940,6 +953,12 @@ export function createAssignmentActions(scope) {
        } else {
          await handleCreateAssignment(draft, assignmentV5, { honorsCandidate });
        }
@@ -365,7 +475,7 @@ index 74ff8bab7..237bc3247 100644
      } finally {
        setAssignmentPreflightBusy(false);
      }
-@@ -1537,5 +1555,6 @@ export function createAssignmentActions(scope) {
+@@ -1540,5 +1559,6 @@ export function createAssignmentActions(scope) {
      handleDuplicateAssignment,
      handleRepairAssignmentFromLibrary,
      handleSaveAssignmentDates,
@@ -373,7 +483,7 @@ index 74ff8bab7..237bc3247 100644
    };
  }
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5a13afb5f..5ded9dcb8 100644
+index e3be69b97..28ff4f4ec 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -83,6 +83,7 @@ import {
@@ -384,7 +494,7 @@ index 5a13afb5f..5ded9dcb8 100644
  import { calculatorRuleLineFor } from './calculatorRuleLine.js';
  import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
  import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
-@@ -268,6 +269,11 @@ export const LessonPreflightModal = ({
+@@ -269,6 +270,11 @@ export const LessonPreflightModal = ({
    reviewMode = 'create',
    authoredNow = false,
    allowQuestionRepair = true,
@@ -396,7 +506,7 @@ index 5a13afb5f..5ded9dcb8 100644
    // The saved assignments, so a reused assignmentKey is caught here and not at
    // Create (findAssignmentKeyConflict; TT10).
    existingAssignments = [],
-@@ -280,6 +286,7 @@ export const LessonPreflightModal = ({
+@@ -281,6 +287,7 @@ export const LessonPreflightModal = ({
    canManageSecureBank = false,
  }) => {
    const isNarrow = useIsNarrow();
@@ -404,7 +514,7 @@ index 5a13afb5f..5ded9dcb8 100644
    const [draft, setDraft] = useState(() => initialReviewDraft(initialDraft));
    const [activeStep, setActiveStep] = useState('details');
    const [demoActivityIndex, setDemoActivityIndex] = useState(0);
-@@ -726,7 +733,7 @@ export const LessonPreflightModal = ({
+@@ -727,7 +734,7 @@ export const LessonPreflightModal = ({
  
    const beginQuestionRepair = (questionIndex, purpose = 'blocker') => {
      if (!allowQuestionRepair) {
@@ -413,7 +523,7 @@ index 5a13afb5f..5ded9dcb8 100644
        return;
      }
      setRepairPurpose(purpose);
-@@ -856,7 +863,7 @@ export const LessonPreflightModal = ({
+@@ -857,7 +864,7 @@ export const LessonPreflightModal = ({
  
    const acceptHonorsDepthCandidate = (returned, sourceLabel = 'AI') => {
      if (!allowQuestionRepair) {
@@ -422,7 +532,7 @@ index 5a13afb5f..5ded9dcb8 100644
      }
      const guardedCandidate = applyHonorsDepthAiSections(effectiveAssignmentV5, returned);
      const candidateModel = buildAssignmentV5PreflightModel(guardedCandidate);
-@@ -893,7 +900,7 @@ export const LessonPreflightModal = ({
+@@ -894,7 +901,7 @@ export const LessonPreflightModal = ({
  
    const buildHonorsDepthWithAi = async () => {
      if (!allowQuestionRepair) {
@@ -431,7 +541,7 @@ index 5a13afb5f..5ded9dcb8 100644
        return;
      }
      setHonorsAiBusy(true);
-@@ -931,7 +938,7 @@ export const LessonPreflightModal = ({
+@@ -932,7 +939,7 @@ export const LessonPreflightModal = ({
  
    const importHonorsDepthRaw = async (raw, sourceLabel = 'Outside AI') => {
      if (!allowQuestionRepair) {
@@ -440,7 +550,7 @@ index 5a13afb5f..5ded9dcb8 100644
        return;
      }
      setHonorsAiBusy(true);
-@@ -971,7 +978,7 @@ export const LessonPreflightModal = ({
+@@ -972,7 +979,7 @@ export const LessonPreflightModal = ({
    // teacher is told so and nothing is added.
    const addLocalHonorsDepth = () => {
      if (!allowQuestionRepair) {
@@ -449,7 +559,7 @@ index 5a13afb5f..5ded9dcb8 100644
        return;
      }
      try {
-@@ -1637,7 +1644,7 @@ export const LessonPreflightModal = ({
+@@ -1638,7 +1645,7 @@ export const LessonPreflightModal = ({
                    type="button"
                    onClick={buildHonorsDepthWithAi}
                    disabled={honorsAiBusy || !allowQuestionRepair}
@@ -458,7 +568,7 @@ index 5a13afb5f..5ded9dcb8 100644
                    style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
                  >
                    {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
-@@ -2451,7 +2458,7 @@ export const LessonPreflightModal = ({
+@@ -2464,7 +2471,7 @@ export const LessonPreflightModal = ({
            </p>
            {!allowQuestionRepair && (
              <div style={{ margin: '0 0 11px', padding: '9px 10px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid var(--mm-warning-border-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -467,7 +577,7 @@ index 5a13afb5f..5ded9dcb8 100644
              </div>
            )}
            <div style={{ display: 'grid', gap: 9 }}>
-@@ -2471,7 +2478,7 @@ export const LessonPreflightModal = ({
+@@ -2484,7 +2491,7 @@ export const LessonPreflightModal = ({
                      type="button"
                      onClick={() => beginQuestionRepair(issue.questionIndex)}
                      disabled={!allowQuestionRepair}
@@ -476,7 +586,7 @@ index 5a13afb5f..5ded9dcb8 100644
                      style={{ minHeight: 40, padding: '8px 12px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: allowQuestionRepair ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)', fontWeight: 800, cursor: allowQuestionRepair ? 'pointer' : 'not-allowed' }}
                    >
                      Repair with AI
-@@ -2740,6 +2747,12 @@ export const LessonPreflightModal = ({
+@@ -2753,6 +2760,12 @@ export const LessonPreflightModal = ({
            ))}
          </div>
  
@@ -502,7 +612,7 @@ index 000000000..a6e307fd5
 +});
 diff --git a/src/platform/preflight/setupEditGuard.js b/src/platform/preflight/setupEditGuard.js
 new file mode 100644
-index 000000000..d8435505e
+index 000000000..e29e10ec0
 --- /dev/null
 +++ b/src/platform/preflight/setupEditGuard.js
 @@ -0,0 +1,83 @@
@@ -525,30 +635,26 @@ index 000000000..d8435505e
 + * lesson itself, nearly every lesson reads as changed by a save that changed
 + * nothing.
 + */
-+import { collection, getDocsFromServer, query, where } from 'firebase/firestore';
 +import { buildPreflightReviewedAssignmentV5 } from '../../components/teacher/preflightV5Review.js';
 +import { flattenV5Sections } from '../contract/assignmentSchemaV5.js';
 +import { getStoredSectionVariantModes } from '../contract/storedAssignmentV5.js';
 +
-+// Named, so a test can hand in its own.
-+const firestore = { collection, getDocsFromServer, query, where };
-+
 +const worksIn = (record, assignmentId) => record?.gradesByAssignment?.[assignmentId] !== undefined;
 +
 +/**
-+ * Whether any student of this teacher (of the district, for a root
-+ * administrator) has work in the lesson. `loaded` is what the page holds. The
-+ * question is the one the Grades tab's own listener asks (App.jsx
-+ * studentGradeSourceForViewer).
++ * Whether any student has work in the lesson. `loaded` is what the page holds;
++ * `ask` puts the question to the server (assessmentLifecycleService
++ * askEveryStudentForWork), which looks by the lesson and not by the teacher, so
++ * a student who has moved to another teacher still counts. An answer that does
++ * not say it looked at every student (an older server's) is no answer.
 + */
-+export const lessonHasStudentWork = async ({ db, viewer = {}, assignmentId, loaded = [], fs = firestore }) => {
++export const lessonHasStudentWork = async ({ assignmentId, loaded = [], ask }) => {
 +  if (loaded.some((student) => worksIn(student, assignmentId))) return true;
-+  const everyone = viewer.isRootAdmin === true || !viewer.email;
-+  const byDistrict = globalThis.__QUERIES_ASK_BY_DISTRICT__ ? db.callerDistrictWhere() : [];
-+  const narrowed = everyone ? byDistrict : [fs.where('assignedTeacherEmail', '==', viewer.email)];
-+  const grades = fs.collection(db, 'grades');
-+  const snapshot = await fs.getDocsFromServer(narrowed.length ? fs.query(grades, ...narrowed) : grades);
-+  return snapshot.docs.some((record) => worksIn(record.data(), assignmentId));
++  const answer = await ask({ assignmentId });
++  if (answer?.everyStudent !== true || typeof answer.hasStudentWork !== 'boolean') {
++    throw new Error('The server did not say whether every student was checked.');
++  }
++  return answer.hasStudentWork;
 +};
 +
 +/** Each rule a student's work was done under, in the words the review uses for it. */
@@ -589,29 +695,55 @@ index 000000000..d8435505e
 +
 +export const setupHeldMessage = (changes) => `Students already have work in this lesson, so its ${listed(changes)} cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change.`;
 +export const SETUP_UNCHECKED_MESSAGE = 'MathMaster could not check whether students have work in this lesson. Check your internet connection and save again.';
-diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index e1566194c..96ba9767d 100644
---- a/tests/browser/teacherWorkflow/fakeFirestore.js
-+++ b/tests/browser/teacherWorkflow/fakeFirestore.js
-@@ -477,7 +477,11 @@ export const getDocs = async (target) => {
++/** Why the check itself failed: not this teacher's lesson to ask about, or no answer. */
++export const setupCheckFailedMessage = (error) => (String(error?.code || '').endsWith('permission-denied')
++  ? 'Only a teacher of one of this lesson’s classes can change its rules, classes or questions.'
++  : SETUP_UNCHECKED_MESSAGE);
+diff --git a/src/services/assessmentLifecycleService.js b/src/services/assessmentLifecycleService.js
+index abdd3561e..b5f1c166f 100644
+--- a/src/services/assessmentLifecycleService.js
++++ b/src/services/assessmentLifecycleService.js
+@@ -27,6 +27,13 @@ export const getAssignmentEvidenceSummary = async ({ assignmentId }) => {
+   return call('getAssignmentEvidenceSummary', { assignmentId });
  };
  
- // The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
--export const getDocsFromServer = (target) => getDocs(target);
-+// harnessStore.failServerReads = '<collection>': that collection's reads cannot reach the server.
-+export const getDocsFromServer = async (target) => {
-+  if (harnessStore.failServerReads === targetPath(target)) throw Object.assign(new Error('The harness has no server.'), { code: 'unavailable' });
-+  return getDocs(target);
-+};
- 
- export const onSnapshot = (target, ...rest) => {
-   const handlers = rest.filter((entry) => typeof entry === 'function');
++/**
++ * Whether any student, whoever teaches them now, has work on the assignment:
++ * `{ everyStudent: true, hasStudentWork }`. Asked in every mode: a sandbox
++ * answers for nobody, so it may not say "no work" either.
++ */
++export const askEveryStudentForWork = async ({ assignmentId }) => call('getAssignmentEvidenceSummary', { assignmentId, everyStudent: true });
++
+ export const manageAssignmentLifecycle = async ({ assignmentId, action, confirmTitle = '', acknowledgeClassroom = false }) => {
+   if (!ASSIGNMENT_LIFECYCLE_ACTIONS.includes(action)) throw new Error(`Unsupported assignment action: ${action}`);
+   if (isSandbox()) throw new Error('Archiving, pausing and deleting run on the server and are not available in sandbox mode.');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd3..21acc621e 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -425,6 +425,16 @@ const handlers = {
+     };
+   },
+   resolveSignedInRole: () => ({ role: 'teacher' }),
++  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
++  // asks it: every student, whoever teaches them now. The delete dialog's own
++  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
++  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
++    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
++    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
++    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
++      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
++    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
++  },
+   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
+     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
+     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
 diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
 new file mode 100644
-index 000000000..afc92351d
+index 000000000..ed46e0e73
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,221 @@
 +// REVIEW / EDIT SETUP ON A LESSON STUDENTS HAVE WORKED IN (audit eight's fault
 +// on main).
 +//
@@ -627,6 +759,8 @@ index 000000000..afc92351d
 +//   G1  Nobody has work in it: the calculator rule can change, and is saved.
 +//   G2  A student has work in it: a new calculator rule is refused, and so is a
 +//       second class. Nothing is stored; the review stays open and says why.
++//   G2-moved  The only student with work has since moved to another teacher,
++//       whose students this teacher cannot read: still refused.
 +//   G3  The same lesson with only a new title: saved.
 +//   G4  MathMaster cannot read who has work: the change is refused, and says so.
 +//
@@ -778,6 +912,15 @@ index 000000000..afc92351d
 +  await save();
 +  await refused('G2-class', second, 'Students already have work in this lesson, so its classes cannot change.');
 +
++  await page.evaluate((key) => {
++    const db = window.__mmHarnessStore;
++    db.set(key, { ...db.get(key), classId: 'c-of-another-teacher', classPeriod: 'Period 9', assignedTeacherEmail: 'another.teacher@harness.example' });
++  }, studentKey);
++  await openSetup();
++  await setCalculator();
++  await save();
++  await refused('G2-moved', second, 'Students already have work in this lesson, so its calculator and tools cannot change.');
++
 +  // G3 ------------------------------------------------------------------------
 +  await openSetup();
 +  if (phone) await step('Details');
@@ -790,7 +933,7 @@ index 000000000..afc92351d
 +  // G4 ------------------------------------------------------------------------
 +  await openSetup();
 +  await setCalculator();
-+  await page.evaluate(() => { window.__mmHarnessStore.failServerReads = 'grades'; });
++  await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
 +  await save();
 +  await refused('G4', third, 'MathMaster could not check whether students have work in this lesson.');
 +};
@@ -823,7 +966,7 @@ index 000000000..afc92351d
 +}
 +console.log('Review / Edit Setup holds what student work stands on, and says why.');
 diff --git a/tests/platform/assignmentExistingSetupEditor.test.mjs b/tests/platform/assignmentExistingSetupEditor.test.mjs
-index ce67b59d8..5294bd83e 100644
+index ce67b59d8..1ea42bf92 100644
 --- a/tests/platform/assignmentExistingSetupEditor.test.mjs
 +++ b/tests/platform/assignmentExistingSetupEditor.test.mjs
 @@ -70,13 +70,12 @@ test('existing setup preserves Standard and Honors destination identity', () =>
@@ -840,7 +983,7 @@ index ce67b59d8..5294bd83e 100644
 +  // Asked of the server, never read off this screen's gradeless roster; the
 +  // rules, and that an untouched save passes, are run in setupEditGuard.test.mjs.
 +  assert.doesNotMatch(app, /const hasStudentData = allStudents\.some/);
-+  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ db, viewer: user, assignmentId: existing\.id, loaded: allStudents \}\);/);
++  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ assignmentId: existing\.id, loaded: allStudents, ask: askEveryStudentForWork \}\);/);
 +  assert.match(app, /if \(hasStudentData\) throw new Error\(setupHeldMessage\(heldChanges\)\);/);
 +  assert.ok(app.indexOf('throw new Error(setupHeldMessage(heldChanges))') < app.indexOf('...patchWithoutDol,'), 'refused before anything is written');
  });
@@ -896,7 +1039,7 @@ index 9d1a5d93c..26a70ce3d 100644
  
 diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
 new file mode 100644
-index 000000000..cd8705245
+index 000000000..c09f45593
 --- /dev/null
 +++ b/tests/platform/setupEditGuard.test.mjs
 @@ -0,0 +1,121 @@
@@ -909,7 +1052,7 @@ index 000000000..cd8705245
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync } from 'node:fs';
 +import path from 'node:path';
-+import { heldSetupChanges, lessonHasStudentWork, setupHeldMessage } from '../../src/platform/preflight/setupEditGuard.js';
++import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../src/platform/preflight/setupEditGuard.js';
 +import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
 +import { canonicalV5PersistencePatch, getStoredSectionVariantModes, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
 +import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
@@ -918,32 +1061,32 @@ index 000000000..cd8705245
 +import { loadPreflightAnswerForms } from '../../src/platform/grading/gradingContract.js';
 +
 +const record = (id, assignmentIds = []) => ({ id, gradesByAssignment: Object.fromEntries(assignmentIds.map((key) => [key, { 0: {} }])) });
-+const reader = (records, asked = []) => ({
-+  collection: (_db, name) => name,
-+  where: (...parts) => parts,
-+  query: (...parts) => parts,
-+  getDocsFromServer: async (target) => {
-+    asked.push(target);
-+    if (records instanceof Error) throw records;
-+    return { docs: records.map(({ id, ...data }) => ({ id, data: () => data })) };
-+  },
-+});
-+const viewer = { email: 'teacher@harness.example' };
++const server = (answer, asked = []) => async (question) => {
++  asked.push(question);
++  if (answer instanceof Error) throw answer;
++  return answer;
++};
 +
 +test('who has work is asked of the server, and an empty or gradeless list is never the answer', async () => {
 +  for (const loaded of [[], [{ id: 's1' }], [record('s1', ['other'])]]) {
 +    const asked = [];
-+    assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', loaded, fs: reader([record('s1', ['a1'])], asked) }), true);
-+    assert.deepEqual(asked, [['grades', ['assignedTeacherEmail', '==', viewer.email]]], 'this teacher\'s students, once');
++    assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', loaded, ask: server({ everyStudent: true, hasStudentWork: true }, asked) }), true);
++    assert.deepEqual(asked, [{ assignmentId: 'a1' }], 'by the lesson alone: no teacher and no class is named');
 +  }
-+  assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader([record('s1', ['other'])]) }), false);
++  assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', ask: server({ everyStudent: true, hasStudentWork: false }) }), false);
 +  const asked = [];
-+  assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', loaded: [record('s1', ['a1'])], fs: reader([], asked) }), true, 'work the page does hold is an answer');
++  assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', loaded: [record('s1', ['a1'])], ask: server(null, asked) }), true, 'work the page does hold is an answer');
 +  assert.equal(asked.length, 0);
 +});
 +
-+test('a read that fails is not "no work"', async () => {
-+  await assert.rejects(lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader(new Error('unavailable')) }), /unavailable/);
++test('a check that fails, or did not look at every student, is not "no work"', async () => {
++  await assert.rejects(lessonHasStudentWork({ assignmentId: 'a1', ask: server(new Error('unavailable')) }), /unavailable/);
++  // An older server does not know the question and answers about its classes only.
++  for (const answer of [undefined, {}, { studentsWithWork: 0, canDelete: true }, { hasStudentWork: false }, { everyStudent: true }]) {
++    await assert.rejects(lessonHasStudentWork({ assignmentId: 'a1', ask: server(answer) }), /did not say/);
++  }
++  assert.match(setupCheckFailedMessage(new Error('x')), /could not check whether students have work/);
++  assert.match(setupCheckFailedMessage({ code: 'functions/permission-denied' }), /^Only a teacher of one of this lesson’s classes can change/);
 +});
 +
 +// A lesson as Firestore gives it back (a map's keys in alphabetical order), and
@@ -1017,531 +1160,10 @@ index 000000000..cd8705245
 +  const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
 +  const confirm = actions.slice(actions.indexOf('const confirmAssignmentPreflight = async'), actions.indexOf('const saveQuestionEditor = async'));
 +  assert.match(confirm, /\} catch \(error\) \{[\s\S]*setAssignmentPreflight\(\(current\) => \(current \? \{ \.\.\.current, saveProblem \} : current\)\);\s*\} finally \{/);
-+  assert.match(actions, /throw new Error\(SETUP_UNCHECKED_MESSAGE\);/, 'a check that fails refuses the save');
++  assert.match(actions, /throw new Error\(setupCheckFailedMessage\(checkError\)\);/, 'a check that fails refuses the save');
 +  assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
 +  assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
 +});
--- 
-2.43.0
-
-
-From 34eaef35f84248ba0de267c24fe03ce59d55fa0f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:22:44 +0000
-Subject: [PATCH 2/3] Edit Setup guard: a root administrator's question is held
- by a test; two limits written down
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- docs/plans/switch-ledger/notes/setup-edit-guard.md | 4 ++--
- tests/platform/setupEditGuard.test.mjs             | 6 ++++++
- 2 files changed, 8 insertions(+), 2 deletions(-)
-
-diff --git a/docs/plans/switch-ledger/notes/setup-edit-guard.md b/docs/plans/switch-ledger/notes/setup-edit-guard.md
-index 4dc9d6d1d..1361011dc 100644
---- a/docs/plans/switch-ledger/notes/setup-edit-guard.md
-+++ b/docs/plans/switch-ledger/notes/setup-edit-guard.md
-@@ -23,9 +23,9 @@
- 
- **What does not change.** The server, the database rules, creating a lesson, and Dates & Classes, which has its own save.
- 
--**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count.
-+**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count. A student who worked in the lesson and has since moved to another teacher is not seen, because the question goes by the teacher on the student's record.
- 
--**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks.
-+**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks. For a root administrator that is every grade record in the district.
- 
- **First load, by content.** About 53 compressed bytes (96 raw) more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
- 
-diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
-index cd8705245..e88a8fd57 100644
---- a/tests/platform/setupEditGuard.test.mjs
-+++ b/tests/platform/setupEditGuard.test.mjs
-@@ -40,6 +40,12 @@ test('who has work is asked of the server, and an empty or gradeless list is nev
-   assert.equal(asked.length, 0);
- });
- 
-+test('a root administrator is asked about every student, not only their own', async () => {
-+  const asked = [];
-+  assert.equal(await lessonHasStudentWork({ db: {}, viewer: { ...viewer, isRootAdmin: true }, assignmentId: 'a1', fs: reader([record('s1', ['a1'])], asked) }), true);
-+  assert.deepEqual(asked, ['grades'], 'the whole collection, with no teacher named');
-+});
-+
- test('a read that fails is not "no work"', async () => {
-   await assert.rejects(lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader(new Error('unavailable')) }), /unavailable/);
- });
--- 
-2.43.0
-
-
-From 6b55a5696554a688d111fd9d98d7cc211a8f960a Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:58:34 +0000
-Subject: [PATCH 3/3] Edit Setup guard: work is found by the lesson, so a
- student who moved to another teacher still counts
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- .../functions/authoringFunctions.js.json      |  4 +
- .../switch-ledger/notes/setup-edit-guard.md   | 19 +++--
- .../workspaceAssignmentActions.js.json        |  7 +-
- .../platform/preflight/setupEditGuard.js.json |  2 +-
- .../assessmentLifecycleService.js.json        |  3 +
- functions/authoringFunctions.js               | 33 +++++++-
- src/app/teacher/workspaceAssignmentActions.js |  9 ++-
- src/platform/preflight/setupEditGuard.js      | 30 +++----
- src/services/assessmentLifecycleService.js    |  7 ++
- .../browser/teacherWorkflow/fakeFirestore.js  |  6 +-
- .../browser/teacherWorkflow/fakeFunctions.js  | 10 +++
- .../teacherWorkflow/setupGuardJourneys.mjs    | 13 ++-
- .../assignmentExistingSetupEditor.test.mjs    |  2 +-
- tests/platform/setupEditGuard.test.mjs        | 44 +++++-----
- tests/platform/studentWorkAnywhere.test.mjs   | 80 +++++++++++++++++++
- 15 files changed, 205 insertions(+), 64 deletions(-)
- create mode 100644 docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
- create mode 100644 tests/platform/studentWorkAnywhere.test.mjs
-
-diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 1b04abe74..358ab3097 100644
---- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-+++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -1,11 +1,15 @@
- [
-+{"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
- {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
- {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
- {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
- {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
- {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
-+{"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
-+{"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
-+{"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
- ]
-diff --git a/docs/plans/switch-ledger/notes/setup-edit-guard.md b/docs/plans/switch-ledger/notes/setup-edit-guard.md
-index 1361011dc..96dfa882e 100644
---- a/docs/plans/switch-ledger/notes/setup-edit-guard.md
-+++ b/docs/plans/switch-ledger/notes/setup-edit-guard.md
-@@ -1,12 +1,12 @@
- # Review / Edit Setup holds what student work stands on (audit eight, "Found on main")
- 
--**Twenty-nine hunks, box a. WAITS FOR THE OWNER'S YES on the words.** No switch.
-+**Box a. WAITS FOR THE OWNER'S YES on the words.** No switch.
- 
- **Before.** In Assignments, "Review / Edit Setup" should refuse to change a lesson's rules, classes or questions once students have work in it. It never did: it looked for grades in the Assignments tab's student list, which holds none. When a save was refused for any reason, the screen said nothing.
- 
- **After.**
- 
--- The server is asked who has work. A grade the page already holds counts; an empty list never does. If the server cannot be reached, the change is refused.
-+- The server is asked whether any student has work in this lesson. It looks by the lesson, not by the teacher or the class, so a student who worked in it and has since moved still counts. A grade the page already holds counts; an empty list never does. If the server cannot be reached, or does not say it looked at every student, the change is refused.
- - The question is asked only when the save changes something that is held. A new title or due date saves without it.
- - A refusal is shown in the review, above its buttons, and read aloud. The review stays open with every choice kept.
- - Question repairs in the review start locked and open when the server says no student has work.
-@@ -17,16 +17,21 @@
- 
- - "Nothing was saved" / "Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change." The middle names what changed: question versions, Standard and Honors settings, student supports, calculator and tools, delivery, grading, evidence rules, classes, questions.
- - "Nothing was saved" / "MathMaster could not check whether students have work in this lesson. Check your internet connection and save again."
-+- "Nothing was saved" / "Only a teacher of one of this lesson’s classes can change its rules, classes or questions."
- - "The setup was saved, but its test settings were not", with the server's reason.
- - "Saved, but the list did not refresh" / "Refresh the page to see the change."
- - On locked repairs: "MathMaster is checking whether students have work in this lesson. Its questions stay locked until it knows." and "MathMaster could not check whether students have work in this lesson, so its questions stay locked. Close this review and open it again."
- 
--**What does not change.** The server, the database rules, creating a lesson, and Dates & Classes, which has its own save.
-+**The server.** A teacher's browser may read only that teacher's own students, so it cannot see a moved student's work. `getAssignmentEvidenceSummary`, which the delete dialog already uses, gets a second question, `everyStudent`. It reads this lesson's entry on each student's record and answers yes or no: no name, no count. A teacher of record of any one of the lesson's classes may ask. It counts what the delete check counts: answers, DOL and Classwork grades, a teacher's own grade, Recovery, the Warm-Up challenge, and secure Test work.
- 
--**Limits.** The check and the save are two steps, so a student who submits between them is not seen. "Work" is a grade record, as before: an answer typed and not submitted does not count. A student who worked in the lesson and has since moved to another teacher is not seen, because the question goes by the teacher on the student's record.
-+**Deploy.** Functions with Hosting. A new page on an old server refuses the held changes, and still saves titles and dates.
- 
--**Reads.** One read of this teacher's grade records when the review opens, and one more when a held thing is saved. It is the same question the Grades tab asks. For a root administrator that is every grade record in the district.
-+**What does not change.** The delete dialog's question and its answer, the database rules, creating a lesson, and Dates & Classes, which has its own save.
- 
--**First load, by content.** About 53 compressed bytes (96 raw) more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
-+**Limits.** The check and the save are two steps, so a student who submits between them is not seen. An answer typed and not submitted does not count.
- 
--**Tests.** `tests/platform/setupEditGuard.test.mjs`; `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone. Three standing tests read the old code's text (`assignmentExistingSetupEditor`, `assignmentReviewTargetedRepair`, `practicePassAuthoringSwitch`); each now holds the new code to the same rule.
-+**Reads.** One per student record in the district, for this lesson's entry only, when the review opens, and again when a held thing is saved.
-+
-+**First load, by content.** About 65 to 85 compressed bytes more on the teacher's Home. The student's Home gains no code: one file differs by a single compressed byte, in its list of file names. The check itself loads with the assignment tools.
-+
-+**Tests.** `tests/platform/setupEditGuard.test.mjs`; `tests/platform/studentWorkAnywhere.test.mjs`, which runs the real callable on a database in memory; `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`, desktop and phone. Three standing tests read the old code's text (`assignmentExistingSetupEditor`, `assignmentReviewTargetedRepair`, `practicePassAuthoringSwitch`); each now holds the new code to the same rule.
-diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 0991a60cd..6de74124c 100644
---- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-+++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,11 +1,12 @@
- [
--{"key":"21c42acf2bc93cd0","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
--{"key":"2d8f35e24beb7d91","at":"+751,16","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"2b435c237137f1e4","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
--{"key":"a25208ea89b1d95f","at":"+918,12","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
-index 860724f9c..96c498fba 100644
---- a/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
-+++ b/docs/plans/switch-ledger/src/platform/preflight/setupEditGuard.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"827868e6c7bdd527","at":"+1,83 (added)","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
-+{"key":"16a2cdf1e7beb5fb","at":"+1,83 (added)","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
- ]
-diff --git a/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
-new file mode 100644
-index 000000000..3111772b3
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/services/assessmentLifecycleService.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"c7a0af91fe53cda8","at":"+30,7","box":"a","what":"NEEDS THE OWNER'S YES on its words, not yet given: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"}
-+]
-diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index d0044ea9d..eeb649af9 100644
---- a/functions/authoringFunctions.js
-+++ b/functions/authoringFunctions.js
-@@ -1909,7 +1909,7 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
- 
- const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
- 
--async function assignmentEvidenceSummary(db, assignmentId, assignment) {
-+async function assignmentEvidenceSummary(db, assignmentId, assignment, { everyStudent = false } = {}) {
-   const studentsWithWork = new Set();
-   // Only this assignment's entry in each evidence map is read: a whole grade
-   // document per student is every assignment that student ever did.
-@@ -1922,7 +1922,16 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
-     if (hasWork) studentsWithWork.add(studentId);
-   };
-   const scanned = new Set();
--  for (const classId of assignmentAudience(assignment).classIds) {
-+  // Every student's entry for this one assignment, whoever teaches them now:
-+  // a student who worked on it and moved is in none of its classes.
-+  if (everyStudent) {
-+    const everyone = await db.collection("grades").select(...evidenceMask).get();
-+    everyone.docs.forEach((doc) => {
-+      scanned.add(doc.id);
-+      noteWork(doc.id, doc.data() || {});
-+    });
-+  }
-+  for (const classId of everyStudent ? [] : assignmentAudience(assignment).classIds) {
-     // eslint-disable-next-line no-await-in-loop
-     const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
-     snapshot.docs.forEach((doc) => {
-@@ -1981,9 +1990,29 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
-   };
- }
- 
-+/** A teacher of record of any class the assignment has; any teacher for one with no class (a Library template). */
-+async function assertTeacherOfOneAssignedClass(request, snapshot) {
-+  await requireTeacher(request);
-+  const teacherEmail = callerEmail(request);
-+  const { classIds } = assignmentAudience(snapshot.data() || {});
-+  if (!classIds.length || authLib.isRootAdminEmail(teacherEmail)) return;
-+  const classes = await Promise.all(classIds.map((classId) => getFirestore().collection(CLASS_COLLECTION).doc(classId).get()));
-+  const teachesOne = Boolean(teacherEmail) && classes.some((entry) => String(entry.data()?.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
-+  if (!teachesOne) throw new HttpsError("permission-denied", "Only a teacher of one of this lesson's classes can check it for student work.");
-+}
-+
- exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
-   const db = getFirestore();
-   const snapshot = await assignmentForTeacherCall(request, db);
-+  // REVIEW / EDIT SETUP asks one yes or no: has any student, whoever teaches
-+  // them now, worked on this? Its answer names nobody and counts nobody, so a
-+  // teacher of any one of the assignment's classes may ask. What was not read
-+  // cannot be called empty.
-+  if (request.data?.everyStudent === true) {
-+    await assertTeacherOfOneAssignedClass(request, snapshot);
-+    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {}, { everyStudent: true });
-+    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
-+  }
-   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
-   const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
-   const {
-diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 237bc3247..1d97286b4 100644
---- a/src/app/teacher/workspaceAssignmentActions.js
-+++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -38,8 +38,9 @@ import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/less
- import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
- import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
- import { attachTestCycleContract, preflightTestCycleCandidate, updateTestCyclePolicy } from '../../services/testCycleService.js';
-+import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
- import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platform/assessment/testCycleContractEdit.js';
--import { SETUP_UNCHECKED_MESSAGE, heldSetupChanges, lessonHasStudentWork, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
-+import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
- import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
- import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
- import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
-@@ -760,10 +761,10 @@ export function createAssignmentActions(scope) {
-     if (heldChanges.length) {
-       let hasStudentData;
-       try {
--        hasStudentData = await lessonHasStudentWork({ db, viewer: user, assignmentId: existing.id, loaded: allStudents });
-+        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork });
-       } catch (checkError) {
-         console.error('Could not check for student work before saving an assignment setup:', checkError);
--        throw new Error(SETUP_UNCHECKED_MESSAGE);
-+        throw new Error(setupCheckFailedMessage(checkError));
-       }
-       if (hasStudentData) throw new Error(setupHeldMessage(heldChanges));
-     }
-@@ -920,7 +921,7 @@ export function createAssignmentActions(scope) {
-   const settleQuestionLock = async (assignmentId) => {
-     let questionLock = 'unknown';
-     try {
--      questionLock = await lessonHasStudentWork({ db, viewer: user, assignmentId, loaded: allStudents }) ? 'work' : 'open';
-+      questionLock = await lessonHasStudentWork({ assignmentId, loaded: allStudents, ask: askEveryStudentForWork }) ? 'work' : 'open';
-     } catch (error) {
-       console.error('Could not check for student work in the lesson under review:', error);
-     }
-diff --git a/src/platform/preflight/setupEditGuard.js b/src/platform/preflight/setupEditGuard.js
-index d8435505e..e29e10ec0 100644
---- a/src/platform/preflight/setupEditGuard.js
-+++ b/src/platform/preflight/setupEditGuard.js
-@@ -17,30 +17,26 @@
-  * lesson itself, nearly every lesson reads as changed by a save that changed
-  * nothing.
-  */
--import { collection, getDocsFromServer, query, where } from 'firebase/firestore';
- import { buildPreflightReviewedAssignmentV5 } from '../../components/teacher/preflightV5Review.js';
- import { flattenV5Sections } from '../contract/assignmentSchemaV5.js';
- import { getStoredSectionVariantModes } from '../contract/storedAssignmentV5.js';
- 
--// Named, so a test can hand in its own.
--const firestore = { collection, getDocsFromServer, query, where };
--
- const worksIn = (record, assignmentId) => record?.gradesByAssignment?.[assignmentId] !== undefined;
- 
- /**
-- * Whether any student of this teacher (of the district, for a root
-- * administrator) has work in the lesson. `loaded` is what the page holds. The
-- * question is the one the Grades tab's own listener asks (App.jsx
-- * studentGradeSourceForViewer).
-+ * Whether any student has work in the lesson. `loaded` is what the page holds;
-+ * `ask` puts the question to the server (assessmentLifecycleService
-+ * askEveryStudentForWork), which looks by the lesson and not by the teacher, so
-+ * a student who has moved to another teacher still counts. An answer that does
-+ * not say it looked at every student (an older server's) is no answer.
-  */
--export const lessonHasStudentWork = async ({ db, viewer = {}, assignmentId, loaded = [], fs = firestore }) => {
-+export const lessonHasStudentWork = async ({ assignmentId, loaded = [], ask }) => {
-   if (loaded.some((student) => worksIn(student, assignmentId))) return true;
--  const everyone = viewer.isRootAdmin === true || !viewer.email;
--  const byDistrict = globalThis.__QUERIES_ASK_BY_DISTRICT__ ? db.callerDistrictWhere() : [];
--  const narrowed = everyone ? byDistrict : [fs.where('assignedTeacherEmail', '==', viewer.email)];
--  const grades = fs.collection(db, 'grades');
--  const snapshot = await fs.getDocsFromServer(narrowed.length ? fs.query(grades, ...narrowed) : grades);
--  return snapshot.docs.some((record) => worksIn(record.data(), assignmentId));
-+  const answer = await ask({ assignmentId });
-+  if (answer?.everyStudent !== true || typeof answer.hasStudentWork !== 'boolean') {
-+    throw new Error('The server did not say whether every student was checked.');
-+  }
-+  return answer.hasStudentWork;
- };
- 
- /** Each rule a student's work was done under, in the words the review uses for it. */
-@@ -81,3 +77,7 @@ const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0,
- 
- export const setupHeldMessage = (changes) => `Students already have work in this lesson, so its ${listed(changes)} cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change.`;
- export const SETUP_UNCHECKED_MESSAGE = 'MathMaster could not check whether students have work in this lesson. Check your internet connection and save again.';
-+/** Why the check itself failed: not this teacher's lesson to ask about, or no answer. */
-+export const setupCheckFailedMessage = (error) => (String(error?.code || '').endsWith('permission-denied')
-+  ? 'Only a teacher of one of this lesson’s classes can change its rules, classes or questions.'
-+  : SETUP_UNCHECKED_MESSAGE);
-diff --git a/src/services/assessmentLifecycleService.js b/src/services/assessmentLifecycleService.js
-index abdd3561e..b5f1c166f 100644
---- a/src/services/assessmentLifecycleService.js
-+++ b/src/services/assessmentLifecycleService.js
-@@ -27,6 +27,13 @@ export const getAssignmentEvidenceSummary = async ({ assignmentId }) => {
-   return call('getAssignmentEvidenceSummary', { assignmentId });
- };
- 
-+/**
-+ * Whether any student, whoever teaches them now, has work on the assignment:
-+ * `{ everyStudent: true, hasStudentWork }`. Asked in every mode: a sandbox
-+ * answers for nobody, so it may not say "no work" either.
-+ */
-+export const askEveryStudentForWork = async ({ assignmentId }) => call('getAssignmentEvidenceSummary', { assignmentId, everyStudent: true });
-+
- export const manageAssignmentLifecycle = async ({ assignmentId, action, confirmTitle = '', acknowledgeClassroom = false }) => {
-   if (!ASSIGNMENT_LIFECYCLE_ACTIONS.includes(action)) throw new Error(`Unsupported assignment action: ${action}`);
-   if (isSandbox()) throw new Error('Archiving, pausing and deleting run on the server and are not available in sandbox mode.');
-diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index 96ba9767d..e1566194c 100644
---- a/tests/browser/teacherWorkflow/fakeFirestore.js
-+++ b/tests/browser/teacherWorkflow/fakeFirestore.js
-@@ -477,11 +477,7 @@ export const getDocs = async (target) => {
- };
- 
- // The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
--// harnessStore.failServerReads = '<collection>': that collection's reads cannot reach the server.
--export const getDocsFromServer = async (target) => {
--  if (harnessStore.failServerReads === targetPath(target)) throw Object.assign(new Error('The harness has no server.'), { code: 'unavailable' });
--  return getDocs(target);
--};
-+export const getDocsFromServer = (target) => getDocs(target);
- 
- export const onSnapshot = (target, ...rest) => {
-   const handlers = rest.filter((entry) => typeof entry === 'function');
-diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 0e03b0fd3..21acc621e 100644
---- a/tests/browser/teacherWorkflow/fakeFunctions.js
-+++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -425,6 +425,16 @@ const handlers = {
-     };
-   },
-   resolveSignedInRole: () => ({ role: 'teacher' }),
-+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
-+  // asks it: every student, whoever teaches them now. The delete dialog's own
-+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
-+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
-+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
-+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
-+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
-+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
-+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
-+  },
-   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
-     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
-     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);
-diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-index afc92351d..ed46e0e73 100644
---- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-+++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
-@@ -13,6 +13,8 @@
- //   G1  Nobody has work in it: the calculator rule can change, and is saved.
- //   G2  A student has work in it: a new calculator rule is refused, and so is a
- //       second class. Nothing is stored; the review stays open and says why.
-+//   G2-moved  The only student with work has since moved to another teacher,
-+//       whose students this teacher cannot read: still refused.
- //   G3  The same lesson with only a new title: saved.
- //   G4  MathMaster cannot read who has work: the change is refused, and says so.
- //
-@@ -164,6 +166,15 @@ const run = async (page, device, expect) => {
-   await save();
-   await refused('G2-class', second, 'Students already have work in this lesson, so its classes cannot change.');
- 
-+  await page.evaluate((key) => {
-+    const db = window.__mmHarnessStore;
-+    db.set(key, { ...db.get(key), classId: 'c-of-another-teacher', classPeriod: 'Period 9', assignedTeacherEmail: 'another.teacher@harness.example' });
-+  }, studentKey);
-+  await openSetup();
-+  await setCalculator();
-+  await save();
-+  await refused('G2-moved', second, 'Students already have work in this lesson, so its calculator and tools cannot change.');
-+
-   // G3 ------------------------------------------------------------------------
-   await openSetup();
-   if (phone) await step('Details');
-@@ -176,7 +187,7 @@ const run = async (page, device, expect) => {
-   // G4 ------------------------------------------------------------------------
-   await openSetup();
-   await setCalculator();
--  await page.evaluate(() => { window.__mmHarnessStore.failServerReads = 'grades'; });
-+  await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
-   await save();
-   await refused('G4', third, 'MathMaster could not check whether students have work in this lesson.');
- };
-diff --git a/tests/platform/assignmentExistingSetupEditor.test.mjs b/tests/platform/assignmentExistingSetupEditor.test.mjs
-index 5294bd83e..1ea42bf92 100644
---- a/tests/platform/assignmentExistingSetupEditor.test.mjs
-+++ b/tests/platform/assignmentExistingSetupEditor.test.mjs
-@@ -73,7 +73,7 @@ test('existing student evidence blocks historical policy or audience rewrites',
-   // Asked of the server, never read off this screen's gradeless roster; the
-   // rules, and that an untouched save passes, are run in setupEditGuard.test.mjs.
-   assert.doesNotMatch(app, /const hasStudentData = allStudents\.some/);
--  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ db, viewer: user, assignmentId: existing\.id, loaded: allStudents \}\);/);
-+  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ assignmentId: existing\.id, loaded: allStudents, ask: askEveryStudentForWork \}\);/);
-   assert.match(app, /if \(hasStudentData\) throw new Error\(setupHeldMessage\(heldChanges\)\);/);
-   assert.ok(app.indexOf('throw new Error(setupHeldMessage(heldChanges))') < app.indexOf('...patchWithoutDol,'), 'refused before anything is written');
- });
-diff --git a/tests/platform/setupEditGuard.test.mjs b/tests/platform/setupEditGuard.test.mjs
-index e88a8fd57..c09f45593 100644
---- a/tests/platform/setupEditGuard.test.mjs
-+++ b/tests/platform/setupEditGuard.test.mjs
-@@ -7,7 +7,7 @@ import test from 'node:test';
- import assert from 'node:assert/strict';
- import { readFileSync, readdirSync } from 'node:fs';
- import path from 'node:path';
--import { heldSetupChanges, lessonHasStudentWork, setupHeldMessage } from '../../src/platform/preflight/setupEditGuard.js';
-+import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../src/platform/preflight/setupEditGuard.js';
- import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
- import { canonicalV5PersistencePatch, getStoredSectionVariantModes, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
- import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
-@@ -16,38 +16,32 @@ import { buildPreflightReviewedAssignmentV5 } from '../../src/components/teacher
- import { loadPreflightAnswerForms } from '../../src/platform/grading/gradingContract.js';
- 
- const record = (id, assignmentIds = []) => ({ id, gradesByAssignment: Object.fromEntries(assignmentIds.map((key) => [key, { 0: {} }])) });
--const reader = (records, asked = []) => ({
--  collection: (_db, name) => name,
--  where: (...parts) => parts,
--  query: (...parts) => parts,
--  getDocsFromServer: async (target) => {
--    asked.push(target);
--    if (records instanceof Error) throw records;
--    return { docs: records.map(({ id, ...data }) => ({ id, data: () => data })) };
--  },
--});
--const viewer = { email: 'teacher@harness.example' };
-+const server = (answer, asked = []) => async (question) => {
-+  asked.push(question);
-+  if (answer instanceof Error) throw answer;
-+  return answer;
-+};
- 
- test('who has work is asked of the server, and an empty or gradeless list is never the answer', async () => {
-   for (const loaded of [[], [{ id: 's1' }], [record('s1', ['other'])]]) {
-     const asked = [];
--    assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', loaded, fs: reader([record('s1', ['a1'])], asked) }), true);
--    assert.deepEqual(asked, [['grades', ['assignedTeacherEmail', '==', viewer.email]]], 'this teacher\'s students, once');
-+    assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', loaded, ask: server({ everyStudent: true, hasStudentWork: true }, asked) }), true);
-+    assert.deepEqual(asked, [{ assignmentId: 'a1' }], 'by the lesson alone: no teacher and no class is named');
-   }
--  assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader([record('s1', ['other'])]) }), false);
-+  assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', ask: server({ everyStudent: true, hasStudentWork: false }) }), false);
-   const asked = [];
--  assert.equal(await lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', loaded: [record('s1', ['a1'])], fs: reader([], asked) }), true, 'work the page does hold is an answer');
-+  assert.equal(await lessonHasStudentWork({ assignmentId: 'a1', loaded: [record('s1', ['a1'])], ask: server(null, asked) }), true, 'work the page does hold is an answer');
-   assert.equal(asked.length, 0);
- });
- 
--test('a root administrator is asked about every student, not only their own', async () => {
--  const asked = [];
--  assert.equal(await lessonHasStudentWork({ db: {}, viewer: { ...viewer, isRootAdmin: true }, assignmentId: 'a1', fs: reader([record('s1', ['a1'])], asked) }), true);
--  assert.deepEqual(asked, ['grades'], 'the whole collection, with no teacher named');
--});
--
--test('a read that fails is not "no work"', async () => {
--  await assert.rejects(lessonHasStudentWork({ db: {}, viewer, assignmentId: 'a1', fs: reader(new Error('unavailable')) }), /unavailable/);
-+test('a check that fails, or did not look at every student, is not "no work"', async () => {
-+  await assert.rejects(lessonHasStudentWork({ assignmentId: 'a1', ask: server(new Error('unavailable')) }), /unavailable/);
-+  // An older server does not know the question and answers about its classes only.
-+  for (const answer of [undefined, {}, { studentsWithWork: 0, canDelete: true }, { hasStudentWork: false }, { everyStudent: true }]) {
-+    await assert.rejects(lessonHasStudentWork({ assignmentId: 'a1', ask: server(answer) }), /did not say/);
-+  }
-+  assert.match(setupCheckFailedMessage(new Error('x')), /could not check whether students have work/);
-+  assert.match(setupCheckFailedMessage({ code: 'functions/permission-denied' }), /^Only a teacher of one of this lesson’s classes can change/);
- });
- 
- // A lesson as Firestore gives it back (a map's keys in alphabetical order), and
-@@ -121,7 +115,7 @@ test('a refused save is said in the review, which stays open', () => {
-   const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
-   const confirm = actions.slice(actions.indexOf('const confirmAssignmentPreflight = async'), actions.indexOf('const saveQuestionEditor = async'));
-   assert.match(confirm, /\} catch \(error\) \{[\s\S]*setAssignmentPreflight\(\(current\) => \(current \? \{ \.\.\.current, saveProblem \} : current\)\);\s*\} finally \{/);
--  assert.match(actions, /throw new Error\(SETUP_UNCHECKED_MESSAGE\);/, 'a check that fails refuses the save');
-+  assert.match(actions, /throw new Error\(setupCheckFailedMessage\(checkError\)\);/, 'a check that fails refuses the save');
-   assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
-   assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
- });
 diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
 new file mode 100644
 index 000000000..7bd170ab8

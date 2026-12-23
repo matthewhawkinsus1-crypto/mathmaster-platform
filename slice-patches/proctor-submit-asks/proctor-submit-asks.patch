@@ -1,4 +1,4 @@
-From 9b934d8269e321b00f40892b940e8fdc0168f489 Mon Sep 17 00:00:00 2001
+From ec767e9263778c55cb68a6d1e98e73d38f29cb17 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:18:33 +0000
 Subject: [PATCH] The proctor monitor asks before it submits a student's test
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  create mode 100644 tests/platform/proctorSubmitAsks.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 791125b16..a758886c5 100644
+index 6f7a3e7a6..65b0a1040 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -247,7 +247,9 @@ name: Student and Teacher Journeys
@@ -36,7 +36,7 @@ index 791125b16..a758886c5 100644
  #                          (W7-3: a draft-save notice survives a reload),
  #                          phoneSaveLineJourneys.mjs (W7-8: on every phone
  #                          layout the save line and the problem notice are
-@@ -1166,6 +1168,11 @@ jobs:
+@@ -1178,6 +1180,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs

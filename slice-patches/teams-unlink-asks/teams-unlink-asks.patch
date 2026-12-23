@@ -1,4 +1,4 @@
-From 3bf5d04a878002394d5f28ba847b5cab491edf2b Mon Sep 17 00:00:00 2001
+From 63cad6c12a1f7a1bdb4e7d5d55c79a42dec8f4c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:18:35 +0000
 Subject: [PATCH] Emptying a class's TEAMS section asks before it unlinks the
@@ -151,13 +151,13 @@ index 3749be022..ebfc02d40 100644
    await page.waitForFunction((id) => !document.querySelector(`[data-teams-sync-class="${id}"] button.tw-btn--primary`)?.disabled, CLASS, { timeout: 30000 });
 diff --git a/tests/platform/teamsUnlinkAsks.test.mjs b/tests/platform/teamsUnlinkAsks.test.mjs
 new file mode 100644
-index 000000000..271725766
+index 000000000..1834dc753
 --- /dev/null
 +++ b/tests/platform/teamsUnlinkAsks.test.mjs
 @@ -0,0 +1,21 @@
 +// Emptying a class's TEAMS section box and saving unlinks the class. It asks
 +// first, and with nothing linked it saves nothing (first-hour review, finding
-+// 58). Driven in tests/browser/teacherWorkflow/teamsUnlinkJourneys.mjs.
++// 58). Driven in tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';

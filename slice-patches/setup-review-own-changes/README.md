@@ -1,7 +1,7 @@
 # Review / Edit Setup: Save is held only by what this review changes
 
-- **Base:** `main` `44403d0d1fe9` with `setup-edit-guard.patch` on it (tree `2633f8b6fa40`). Both merge cleanly with `main` `e9327740c`.
-- **Patch:** `setup-review-own-changes.patch`, sha256 `fad93c1039f28b28d5d6dd2c3c4db0821801f3b1068b58b7ae07d523158a8dd7`, resulting tree `efacaa81c0b5`
+- **Base:** `main` `c9734b4b6bbe` with `setup-edit-guard.patch` on it (tree `e024e3a77cf9`). Recut on 23 December; the code is what was audited.
+- **Patch:** `setup-review-own-changes.patch`, sha256 `7c7e1d5aa777ee4f8e9b7e4dc88855c406d9c11593e60086e203870c4d3630d8`, resulting tree `a94290de4357`
 - **Owner's yes needed:** none. No new words, no switch.
 - **What it does, rule by rule, and its limit:** `docs/plans/switch-ledger/notes/setup-review-own-changes.md`, inside the patch
 
@@ -17,4 +17,4 @@
 
 **Audit eight: TAKE.** A second commit adds only the two tests it asked for. They are for the guard, and sit here so that the guard stays as it was audited and run.
 
-**Full test run:** 22,176 tests, 22,174 passed, 0 failed, 2 skipped, on tree `efacaa81c0b5`.
+**Full test run:** on the earlier base, 22,176 tests, 22,174 passed, 0 failed, 2 skipped, on tree `efacaa81c0b5`. On this one: running.

@@ -17,7 +17,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Five teacher faults
 
-Separate patches, in any order. The first three come from the review of a new teacher's first hour and sit on `main` `5f52032a5c5c`. The fourth and fifth were found by audit eight; the fourth sits on `44403d0d1` and the fifth on the fourth. None has a switch, because they fix what a teacher already uses. Only the fourth touches the first load: it adds about 84 compressed bytes to the teacher's Home.
+Separate patches, all on `main` `c9734b4b6bbe`. The first three can go in any order. `setup-review-own-changes` and `delete-sees-moved-students` each sit on top of `setup-edit-guard`, in either order. All six merge cleanly together.
 
 | Finding | What changes | Patch and note |
 |---|---|---|
@@ -26,8 +26,9 @@ Separate patches, in any order. The first three come from the review of a new te
 | 58 | Emptying a class's TEAMS section and saving asks before it unlinks the class | `slice-patches/teams-unlink-asks/` |
 | Audit eight | "Review / Edit Setup" refuses to change a lesson's rules, classes or questions once students have work in it, and says why | `slice-patches/setup-edit-guard/` |
 | Audit eight | "Save Setup" is held only by what this review changes, so an Honors lesson without depth can have its due date moved | `slice-patches/setup-review-own-changes/` |
+| Integrator | A lesson a moved student has worked in cannot be deleted | `slice-patches/delete-sees-moved-students/` |
 
-**New words for the owner to approve.** 56 and the fifth add none.
+**New words for the owner to approve.** 56 and the last two add none.
 
 - 57, title: "Submit Digital SAT Math for Parker Adler?" (the test's and the student's own names)
 - 57, text: "This ends the test now, and you cannot undo it." "Answered so far: 0 of 10. A question with no answer earns no credit."
@@ -111,5 +112,5 @@ Things I passed that fall short of a commercial product. I changed none of them.
 14. **The proctor monitor's buttons are plain and small.** "Pause", "+5 min" and "Submit" sit close together as unstyled browser buttons, easy to miss with a finger on a phone. The polish landing set already changes "Submit".
 15. **The "+ Points" window does not close on Escape.** The app's shared question window does. It is written that way on purpose in `ClassPointsAwardDialog.jsx`, with no reason given.
 16. **A saved lesson whose questions fail today's checks cannot be opened in "Review / Edit Setup".** A message says so, and Dates & Classes still moves its dates. The integrator ruled to leave it as it is for now.
-17. **The delete dialog does not see a moved student's work on an ordinary lesson.** Its server check goes by the lesson's classes, so a lesson can be deleted when the only student who worked in it is now in another class. The question the setup guard now asks (`everyStudent`) would answer it.
+17. **The delete dialog does not see a moved student's work on an ordinary lesson.** Now built: `delete-sees-moved-students`.
 18. **With two TEAMS sections linked, removing one and saving unlinks that one without a question.** Finding 58 asks only when the class would be left with none. Raised by audit nine.
