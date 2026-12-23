@@ -1,0 +1,5 @@
+[
+{"key":"b21611250ab83751","at":"+343","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+{"key":"eaecc93348450bac","at":"+297,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+{"key":"f1d4c546135cec65","at":"+330","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
+]

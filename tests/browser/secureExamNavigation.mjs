@@ -1036,9 +1036,10 @@ const backtrackJourney = async (context, device) => {
     check(await focusIn(page, '[data-secure-navigator]'), name, focusAfterResize);
   };
 
-  // A typed answer.
+  // A typed answer. Its box has no step, and takes the cursor as it opens.
   await next(page);
   await atQuestion(page, 'Question 2 of 3');
+  check(await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-secure-answer-editor]')), null, { timeout: 8000 }).then(() => true).catch(() => false), label('a question with one box to type in opens with the cursor in it'));
   await typedAnswer(page).fill('6');
   await waitSaved(page);
   await reviewAndBack('Question 2 of 3');
@@ -1279,6 +1280,12 @@ const stepJourney = async (context, device) => {
   await page.getByRole('button', { name: 'Start Test' }).click();
   await page.waitForSelector('[data-secure-navigator-toggle]');
   await theStep().waitFor({ timeout: 20000 });
+  // A step's own boxes: typed in key by key, as a student does, and read back,
+  // so a key that went elsewhere fails here and is not blamed on the record.
+  const entry = (name) => theStep().locator(`[data-step-entry="${name}"]`);
+  const typeEntry = async (value) => { await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type(value, { delay: 60 }); };
+  const riseAndRun = async () => `${await entry('rise').inputValue()}|${await entry('run').inputValue()}`;
+  const cursorIn = (selector) => page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), selector);
   check(await theStep().getAttribute('data-show-the-step') === 'pickPoints', label('the first part opens on its step'));
   check(await answerEditors() === 0, label('there is no answer box before the step'));
   check(await theStep().locator('[data-step-check], [data-step-skip]').count() === 0, label('no Check my step and no way round it on a secure Test'));
@@ -1291,6 +1298,25 @@ const stepJourney = async (context, device) => {
   await theStep().locator('svg[data-mm-plane]').focus();
   await pickFrom([0, 3]);
   await pickFrom([1, 2], [0, 3]);
+  // The step counts as done at the first digit of the run, and the answer box
+  // opens under it. It took the cursor, and the other digits.
+  await entry('rise').click();
+  await typeEntry('-12');
+  await page.keyboard.press('Tab');
+  await typeEntry('125');
+  check(await boxOpens(), label('the box opens while the run is being typed'));
+  await wait(300);
+  check(await riseAndRun() === '-12|125', label('a run of three digits stays in its own box'), await riseAndRun());
+  check(await typedAnswer(page).inputValue() === '', label('and none of it is in the answer'), await typedAnswer(page).inputValue());
+  check(await cursorIn('[data-step-entry="run"]'), label('the cursor stays where the student is typing'));
+  await typeEntry('');
+  await page.keyboard.press('Backspace');
+  await page.waitForFunction(() => document.querySelector('main [data-show-the-step]')?.getAttribute('data-step-open') === 'false', null, { timeout: 8000 });
+  await typeEntry('12');
+  await wait(300);
+  check(await riseAndRun() === '-12|12' && await typedAnswer(page).inputValue() === '', label('and a run of two, once the box has shut and opened again'), await riseAndRun());
+  await page.keyboard.press('Tab');
+  check(await cursorIn('[data-secure-answer-editor]'), label('Tab from the step goes to the answer box'));
   await theStep().locator('[data-step-entry="rise"]').fill('-1');
   await theStep().locator('[data-step-entry="run"]').fill('1');
   check(await boxOpens(), label('the box opens once the step is done'));
@@ -1302,8 +1328,12 @@ const stepJourney = async (context, device) => {
   await theStep().locator('svg[data-mm-plane]').focus();
   await press('Enter');
   await pickFrom([1, 1], [1, 2]);
-  await theStep().locator('[data-step-entry="rise"]').fill('-2');
-  await theStep().locator('[data-step-entry="run"]').fill('1');
+  // At once, while the answer box is opening again.
+  await entry('rise').click();
+  await typeEntry('-2');
+  await page.keyboard.press('Tab');
+  await typeEntry('1');
+  check(await riseAndRun() === '-2|1', label('the corrected rise and run are in their own boxes'), await riseAndRun());
   await judged('the step done right');
   // The parts, typed as the other journeys type a secure field.
   const fillPart = async (box, value) => {
@@ -1324,9 +1354,12 @@ const stepJourney = async (context, device) => {
   await theStep().locator('.algebra-embedded').waitFor({ timeout: 20000 });
   check(await answerEditors() === 0, label('no answer box before a move'));
   await judged('Step Algebra before a move');
+  // The box opens at the first move, with the rest of the solving still to do.
+  await page.evaluate(() => document.addEventListener('focusin', (event) => { if (event.target.closest?.('[data-secure-answer-editor]')) window.__answerTookCursor = true; }));
   await solveLinearInEquationWorkspace(page, theStep());
   check(await boxOpens(), label('the box opens once a move is made'));
   check(await stepStatus() === 'Step recorded. Now answer the part below.', label('the moves are recorded with no verdict'), await stepStatus());
+  check(await page.evaluate(() => window.__answerTookCursor !== true), label('the answer box never took the cursor from the moves'));
   await judged('Step Algebra after the moves');
   await typedAnswer(page).fill('-5');
   await waitSaved(page);
@@ -1344,6 +1377,7 @@ const stepJourney = async (context, device) => {
   await theStep().waitFor({ timeout: 20000 });
   const pointsAgain = (await theStep().locator('[data-step-points]').innerText()).trim();
   check(pointsAgain === 'Your points: (0, 3) and (1, 1).', label('a reopened Test brings the step back'), pointsAgain);
+  check(await riseAndRun() === '-2|1', label('with its corrected rise and run'), await riseAndRun());
   check(await boxOpens(), label('and the box with it'));
 
   // Submit: the record keeps each step beside its answer; the score is the answers'.

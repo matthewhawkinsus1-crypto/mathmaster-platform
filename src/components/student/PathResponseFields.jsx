@@ -294,7 +294,9 @@ export const PathResponseFields = ({
   const stepOf = (field) => (stepsClosed ? null : checkpointOf(field));
   const stepIsOpen = (field) => stepsOptional || !stepOf(field) || stepStatus[field.id]?.open === true;
   const reportStep = useCallback((id, status) => setStepStatus((current) => (
-    current[id]?.open === status.open && current[id]?.done === status.done ? current : { ...current, [id]: status }
+    current[id]?.open === status.open && current[id]?.done === status.done ? current
+      // Settled as the box opens: an open box never asks for the cursor later.
+      : { ...current, [id]: current[id]?.open && status.open ? { ...status, takesCursor: current[id].takesCursor } : status }
   )), []);
   const allOpen = resolved.every(stepIsOpen);
   const onStepsOpenChangeRef = useRef(onStepsOpenChange);
@@ -325,7 +327,7 @@ export const PathResponseFields = ({
           onChange={(next) => onChangeField(field.id, next)}
           onSubmit={onSubmit}
           disabled={disabled}
-          autoFocus={index === 0}
+          autoFocus={index === 0 && stepStatus[field.id]?.takesCursor !== false}
         />
       );
     }
@@ -338,7 +340,7 @@ export const PathResponseFields = ({
         onChange={(next) => onChangeField(field.id, next)}
         onSubmit={onSubmit}
         disabled={disabled}
-        autoFocus={index === 0}
+        autoFocus={index === 0 && stepStatus[field.id]?.takesCursor !== false}
       />
     );
   };
