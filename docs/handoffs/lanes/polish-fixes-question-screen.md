@@ -2,6 +2,7 @@
 
 - **State (2026-12-23, 00:32 UTC):** COMBINED-SEVEN passed audit three and waits for the owner. Row 13 and one follow-on test patch are delivered for audit. Row 33's claim is complete and waits for who cuts it. The graph-match findings wait for the integrator. Claims 7 and 9 are held.
 - **Main walked:** `3c11bfcef`.
+- Browser runs before 01:02 UTC on 23 December had a module swap but no block and no log; from then on every page is opened inside the block-and-log box.
 
 ## The main result
 
