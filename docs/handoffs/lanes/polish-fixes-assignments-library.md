@@ -8,6 +8,9 @@ In full: "PASTED-QUESTION-KEEPS-ITS-SECTION a22b23cd…: TAKE WITH ONE SMALL CHA
 
 - The change and the test are in; the test is red without it. New cuts: `PASTED` `cc5b33397b99`, and `REPAIR-IMPORT` `d1f79850bc56` on top, whose own lines are the same as in `7d0b16f64990`. The full suite was started again with them.
 
+- **The lead on the same, 06:07 UTC:** make the change and add the case; "Keep the live-protection phrase inside the 900 characters its test reads. Check whether REPAIR-IMPORT's own code has the same comparison and mend it there too. Re-cut both (REPAIR-IMPORT moves with it), differences to audit one and audit three, new hashes to me after the suite. Your TeacherWorkspace.jsx ask is withdrawn on my notes; the owner has the Library question with the new line."
+- **Checked:** the phrase ends 876 characters in. The import has no such comparison: it takes the role from the section it found the question in. Run on a lesson with no section ids: an exit ticket question whose reply says "quiz" is refused, and a Quiz question marked "practice" is mended by "quiz".
+
 ## 2026-12-23, 06:05 UTC: the repair pair delivered; the Library pair mended
 
 - **Delivered after a full run:** `PASTED-QUESTION-KEEPS-ITS-SECTION` `a22b23cdd337` (to audit one, the difference) and `REPAIR-IMPORT-KEEPS-SECTION` `7d0b16f64990` (to audit three). The run, all fifteen patches on main `e9327740c`: 22,217 run, 22,213 pass, 2 fail, 2 skipped. **Both reds were my two Library patches**, not this pair. Both cases were driven on a screen.
