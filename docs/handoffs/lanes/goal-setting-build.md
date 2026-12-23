@@ -40,6 +40,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 10:25 UTC: main moved to `c9734b4b6bbe`; all four held patches apply to it unchanged
+
+None of the files these patches touch moved between `2e9ff54b9927` and `c9734b4b6bbe`. No re-cut was needed for three of them; the given-week patch is cut again, for its stronger check.
+
+| patch | sha256 | tree on `c9734b4b6bbe` |
+| --- | --- | --- |
+| `given-week/WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK` (**replaces `d6a284b7…`**) | `05bde29887c0fcd6c7631c3dc354b0275f47b48a0ee264c1cc9a34416a10396d` | `c3c59f5251cacb04a83f6f938818332aa2b4bf05` |
+| `weekly-path-settings/WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS` (fault 4) | `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537` | `811fbae5e0046aaf2b882bf5d3b979c7f43c0af1` |
+| `weekly-path-settings/WEEKLY-PATH-NO-EMPTY-CHOICE` (list) | `838bdd7160d9cc15a565b34fc45bde910a30ba975b8dba71a4dedf3b0997faf1` | `0917c81831fc1ef6a75531da9473ccbbcd833824` |
+| `q253/WEEKLY-PATH-PRACTICE-EXISTS` | `8d75f6153d323b8c2f3a1845bb7faa436b28f083b2bcb09da35c1c014728777b` | `2fc46dfbcb3d9de04f4275b030254b0607dcebbc` |
+| all four joined (overlapping ledger lists joined, exit 0) | | `a11985c02af8d2f1a9783868703231d0f03f5c25` |
+
+**The given-week check now holds the teacher's tab against the student's own page**, both opened in the real app on the same records. On `c9734b4b6bbe`, laptop and phone: the student's page says "2 of 3 sessions complete", grade so far 67.33; the teacher's tab says "0 of 4", grade 0 (exit 1). With the patch the two match (exit 0). The app code in the patch is the same as in `d6a284b7…`; only the check, its stand-in for the server and the note changed. To feed both pages from one set of records, `fakeFunctions.js` now answers the teacher's question from the same stored sessions as the student's, by the shared completion rule. It replaces item 3 of the section below for that file.
+
+**Running now, in this order:** fault 4's last browser jobs on `2e9ff54b9927`; then, on the joined tree on `c9734b4b6bbe`: tests/platform, tests/tools, each plain check, my-path-journey on the emulator; then the browser jobs. None of these is reported until it has finished.
+
+**A slip of mine, corrected:** a second copy of fault 4's run was started by mistake at 10:24 UTC and stopped. It shared a results folder with the first, so the three theme jobs it could have touched are thrown away and run again.
+
 ## 2026-12-23 10:21 UTC: a teacher's My Math Path said "0 of 4 sessions complete" for students who had done some
 
 **HELD for the owner's yes. Its CI browser jobs are still to run, so this is not a delivery yet.**
