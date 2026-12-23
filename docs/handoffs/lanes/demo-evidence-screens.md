@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026, 19:45 UTC: `main` moved an eleventh time, to `5083a3cd6aac`
+## 23 December 2026, 19:35 UTC: `main` moved an eleventh time, to `5083a3cd6aac`
 
 Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's class off a teacher's screens. **All twelve apply unchanged, alone and together; every hash stays.** 40 files moved, none of them one these patches touch, ledger records included. All twelve together: tree `bf12fe29927eaaf6cba040777e92743966a0c231`. Ledger: 0 on `main` alone, 0 on the whole stack. The platform tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 92 run, 92 pass, exit 0.
 
@@ -30,7 +30,7 @@ Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's cla
 
 **No result yet.** Four browser jobs stay on `716113f5d045`: graph feature rush, graph the line and systems rush screens (passed), and `response-formats` (running).
 
-**The list on `716113f5d045`, as it ended** (tree `640c047b20f6`): 17 finished, 17 pass. The 12 named in the next section, and `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `accommodation-review`. `teacher` and `response-formats` were still running at 19:40 UTC and end there.
+**The list on `716113f5d045`, as it ended** (tree `640c047b20f6`): 17 finished, 17 pass. The 12 named in the next section, and `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `accommodation-review`. `teacher` and `response-formats` were still running at 19:35 UTC and end there.
 
 ## 23 December 2026, 19:25 UTC: `main` moved a tenth time, to `7ce89961f5ce`
 
