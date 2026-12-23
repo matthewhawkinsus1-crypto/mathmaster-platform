@@ -77,7 +77,7 @@ index 3f02dba16..753dfde8d 100644
 +  return answer({ success: true });
 +};
 diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
-index 30fd169ce..b01a1db27 100644
+index 3f36e0fd9..59c238161 100644
 --- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
 @@ -40,6 +40,10 @@
@@ -91,7 +91,7 @@ index 30fd169ce..b01a1db27 100644
  //   P5  the administrator's staged workflow: the stages, the backfill, the
  //       cutover (attested), retirement refused until the gates pass and then
  //       only typed and attested, the strip's dry run and — separately — the
-@@ -562,6 +566,96 @@ const earlyPressJourney = async (viewport) => {
+@@ -572,6 +576,96 @@ const earlyPressJourney = async (viewport) => {
    await context.close();
  };
  
@@ -188,7 +188,7 @@ index 30fd169ce..b01a1db27 100644
  /* --------------------------------------------------------------- P6 */
  
  const extraTimeJourney = async (mode, viewport) => {
-@@ -725,6 +819,7 @@ for (const viewport of VIEWPORTS) {
+@@ -735,6 +829,7 @@ for (const viewport of VIEWPORTS) {
    }
    runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
    runs.push([`P7 ${viewport.width}`, () => earlyPressJourney(viewport)]);

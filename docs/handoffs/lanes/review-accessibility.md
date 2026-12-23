@@ -1059,10 +1059,10 @@ Two held patches, on main `5e709c6d28ac`. **F64 waits for the integrator's word 
 
 | Patch in `slice-patches/` | Finding | sha256 | Tree |
 |---|---|---|---|
-| `QUESTION-TAKES-NO-EARLY-PRESS.patch` (cut again, smaller) | F64 | `54c384f925bab565a405702818c89b6c0abea1eccb2b843bb16e83c9782f18c6` | `bc85a267132c` |
-| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch`, on the one above | F65 | `5f10fca1b977e9f0577b554fa679b278ed77c177ac714593911904749d35a050` | `eb05ac185840` |
+| `QUESTION-TAKES-NO-EARLY-PRESS.patch` (third cut) | F64 | `6b7eff81b5ac1d5fd1f9a8b20e29d597405e7eedcc14bd434e958cd58a28241a` | `39996815c197` |
+| `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION.patch`, on the one above | F65 | `2bece80ad57974126969fe699a252006bbd782a2b99ce893b4cb789a9a845901` | `0084c7c9bbeb` |
 
-The first cut of F64 (`0361ca9c7f71`, on `c9734b4b6bbe`) is replaced. It stays in this branch's history at `da6325815`.
+Two earlier cuts of F64 are withdrawn: `0361ca9c7f71` (more bytes) and `54c384f925ba`. **What was wrong with the second, found by audit three:** after one refused tap, tapping Cancel every 300 ms was refused again and again, because the browser went on counting one long double tap; it took 4 taps. Now only a mouse's count is read. The Test patch changed only because it sits on top.
 
 | # | Severity | WCAG | How it is known | Who is affected | Fix |
 |---|---|---|---|---|---|
@@ -1131,8 +1131,8 @@ A press is judged by what it is (`src/ui/confirmPress.js`): the later presses of
 | First load, compressed, by content with names held still | Sign-in | Student Home | Teacher Home | What it gives up |
 |---|---|---|---|---|
 | First form (`0361ca9c7f71`) | +339 | +339 | +339 | nothing found |
-| **Smaller form (this one)** | **+114** | **+114** | **+114** | On a touch screen, a tap in the question's first half second is ignored anywhere on it, not only where the finger was. The next tap counts |
-| Smaller form **and the Test patch** | +123 | +128 | +124 | nothing more: the Test patch adds 9, 14 and 10 |
+| **Smaller form (this one)** | **+133** | **+133** | **+133** | On a touch screen, a tap in the question's first half second is ignored anywhere on it, not only where the finger was. A tap after that counts, however fast they come |
+| Smaller form **and the Test patch** | **+142** | **+147** | **+143** | nothing more: the Test patch adds 9, 14 and 10 |
 
 Loading the rule only when a question is first drawn was not done: the press it must catch comes a tenth of a second later, before a file could be relied on to arrive. The two buttons are unchanged and no existing test was edited.
 
@@ -1140,14 +1140,14 @@ Loading the rule only when a question is first drawn was not done: the press it 
 
 ## Checked
 
-- **Unit tests:** 6 and 1. 16 deliberate breaks of the code, all caught.
-- **Real app, CI's private-controls file, two new journeys** (P7 the shared question, P8 the Test's), at 1440, 1366, 820 and 390. Patched: 138 checks, 0 findings. Main's Test screen: red at all four sizes. Main's shared question: red at 1366 and 390 with the first form's journey; the finger rows were not run on main for that one.
+- **Unit tests:** 7 and 1. 19 deliberate breaks of the code, all caught.
+- **Real app, CI's private-controls file, two new journeys** (P7 the shared question, P8 the Test's), at 1440, 1366, 820 and 390. Patched, second cut: 138 checks, 0 findings. Third cut, P7 at 1366, 820 and 390: 50 checks, 0 findings; its new check, tapping Cancel every 300 ms, is red on the second cut (4 taps). Main's Test screen: red at all four sizes. Main's shared question: red at 1366 and 390 with the first form's journey; the finger rows were not run on main for that one.
 - P8 needed three calls answered in the test app's stand-in (`fakeTestCycleService.js`), only when a page asks for them.
-- **CI's private-controls job, whole, on `c9734b4b6bbe`:** main alone 872 checks, exit 0. Main with landing file 02: **exit 1, 4 findings**, the same four audit three saw. First form alone: 934 checks, exit 0.
+- **CI's private-controls job, whole, on `c9734b4b6bbe`:** main alone 872 checks, exit 0. Main with landing file 02: **exit 1, 4 findings**, the same four audit three saw. First form alone: 934 checks, exit 0. Second cut alone, on `5e709c6d28ac`: 934, exit 0.
 - **First form only, on `c9734b4b6bbe`:** `tests/tools` 2,029 pass, 0 fail; CI's 20 plain checks exit 0.
 - Switch ledger and lint on both patches: exit 0.
 
-**Running now on `5e709c6d28ac`:** private-controls whole on the first patch, the first patch with landing file 02, and both patches. **Owed:** `tests/platform`, `tests/tools`, the plain checks, and the other browser jobs that open these questions.
+**Running now on `5e709c6d28ac`, third cut:** private-controls whole on the first patch, the first patch with landing file 02, and both patches. **Owed:** `tests/platform`, `tests/tools`, the plain checks, and the other browser jobs that open these questions.
 
 **F63 is the same file as F64, another part:** the message (`ToastRow` and `uiKit.css`), not the question. One reader can read both; neither patch touches it.
 
@@ -1186,7 +1186,7 @@ Found by audit three: PRESS-SAID and UNDO-KEEPS-PLACE each leave the switch ledg
 
 Two changes in the discipline joins mix words waiting for the owner (each Undo's spoken name) with the fix that keeps the keyboard's place, so they are in box a.
 
-**All thirteen as one pull request,** with the patches' own records: `npm run ledger:switches` exit 1 with no join, **exit 0** with TEKS-ALL-THREE and PRESS-SAID+HELD-KEY+UNDO applied last. Tree `f129c663714515f3e9c7bd7787862ca58672fbe1`. It replaces tree `15a4aa4416e2` above, whose code is the same but whose records were placeholders for the checks.
+**All thirteen as one pull request,** with the patches' own records: `npm run ledger:switches` exit 1 with no join, **exit 0** with TEKS-ALL-THREE and PRESS-SAID+HELD-KEY+UNDO applied last. Tree `c9f90d10e0952197a5a8aadd2f8d397dad2a7e5d`, with the third cut of the QUESTION patches. It replaces tree `15a4aa4416e2` above, whose code is the same but whose records were placeholders for the checks.
 
 **The joins are not audited yet.**
 
