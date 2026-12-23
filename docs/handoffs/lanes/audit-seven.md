@@ -138,6 +138,32 @@ Order: SV-3, SV-4, 05-A, 05-C, 1c, 2a, 2b, the Hide join, 2c, 2d. All thirteen p
 - **2f:** Tab no longer reaches the places behind a round, and the account menu opens over it. With its first rule removed, 4 checks fail. The check draws a plain box with the games' own position rule. No one has opened a real Graph the Line round in the new view.
 - **Departures from the design** are now on the lane's page, with its questions for the owner. The numbers on a phone are one line, as in the picture.
 
+## Joins on main `5f52032a5c5c` (23 December)
+
+I made both merges again from the pull requests themselves. Git stops exactly where the teacher view lane's page says, both trees match, and no line from either side is lost. When one really lands, make the merge again for that exact main.
+
+| Join | Tree | Verdict |
+| --- | --- | --- |
+| #901 (`b73bf72a2`) with #923 (`bac61c04a`) | `a2bb28ff85d4` | **TAKE** |
+| #926 (`f22aa60c6`) after #901 | `30df46165577` | **Not given yet**: one fault below, and its full suite is still running |
+
+### #901 with #923
+
+- Full platform suite: 22,154 tests, 0 failed, 2 skipped.
+- Build and lint exit 0. The ledger exits 0 when each pull request is measured as it lands, in either order. It exits 1 if both are measured together against main, so land them one after the other.
+- Browser journeys, all pass: `colleagueClassJourneys` (C1 to C12), `classworkNotes`, `planeReplay`, `planeReplayMoving`, `stepAlgebraReplay`, `stepAlgebraReplayMoving`, `radicalReplay`.
+
+### #926 after #901: one fault, owed before it lands
+
+**The new view's Home no longer says that a student is on no class roster.** It happens when a student has no class of their own and their period is used by this teacher's class and a colleague's. No roster shows that student, and #926's own comment calls this row "the only word of them".
+
+- **Seen on the real page:** the classic view still says "1 student is not on any class roster". The new Home says nothing. #926 without #901 does say it when two classes share a period.
+- **Cause:** #901 makes `classes` mean the teacher's own classes. `NewTeacherHome.jsx:93` passes that list to `buildNeedsYou`, and `unplaceableStudents` (`homeModel.js:219`) then sees only one class in the period. The classic `ClassContextBar.jsx` was moved to `allClasses`; the new Home was not.
+- **Fix:** give that one row `allClasses`, as its own input, with a test that has a colleague's class in the same period. Do not give `allClasses` to the whole function: a colleague's family follow-ups would then come back on Home.
+- **Looked for the same fault elsewhere** in the new view and found none. Follow-ups for a colleague's class do leave Home, but by the classic Action Center's own rule.
+
+**Passed so far:** build, lint and ledger exit 0, and these browser journeys: `colleagueClassJourneys` (C1 to C12), `newTeacherViewParityJourneys` (96), `newTeacherViewWidths` (13 widths, 8 places), `plainDistrictWalk` (72 screens), `districtIdJourneys`. None of them has a student in this position, so none saw the fault.
+
 ## Content fixes, second reader (23 December)
 
 Patches from `claude/lane-content-fixes` at `d98330be2`. I rebuilt the chain on main `4d3a1e29f206`, from 1-LESSON-MARKING to 13-EMPTY-BOXES, and every tree matches the lane's list.
