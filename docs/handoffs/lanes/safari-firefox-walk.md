@@ -2,6 +2,20 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 16:51 UTC: two jobs no longer share a build cache; `main` is `c31cb695c453`
+
+The solver lane read in `ci-job.sh` that two jobs at once share the harnesses' build caches. **It is right, and it can do harm; it is cured.** Tried with two jobs on the demo-school harness, through the runner's own job script:
+
+| The other job | Old rig | New rig |
+|---|---|---|
+| rebuilds the cache with the same packages (as two jobs of one checkout do) | 3 of 3 late screens open | not needed |
+| prepares other packages (another checkout, or a harness file a patch changed) | **1 of 3 opens** | 3 of 3 |
+
+- **What it could cause:** a red: screens that do not open, page errors. I saw no false pass. One is thinkable only where a check is content that something is absent.
+- **My own results stand:** every pair I ran was from one checkout. The solver lane's red had a second cause, a stray `node_modules/node_modules`; the runner now refuses to start with one.
+- **My two patches apply on `c31cb695c453`**, unchanged: trees `cc755dd1962d`, and with the notice `46ed251499c4`. The ledger and their own 15 tests pass. They touch none of the changed files. Nothing else was run on them there.
+- **My run of `main` alone stays on `dc8f618d28a3`:** 14 of 85 jobs finished, all passed. When it ends, the jobs that drive the demo school through a submit or a mark, open Path coverage, or read changed lesson files are run again on the newest `main`.
+
 ## 2026-12-23, 15:32 UTC: `main` is `dc8f618d28a3`; the older-iPad patch is re-cut for one test entry
 
 - **`open-on-older-safari.patch` has a new sha256:** `a0bbac88b485162f23e5ecd927083f42cdf8fea6740104f5d8b552b592f6c913`. The old one still applied, but its own test went red, as it is meant to: `main` added a look-behind pattern built from a named piece (`functions/shared/functionNotation.mjs`), and the test wants every such pattern tried. It is tried now, exactly as the app builds it, and the stand-in finds what the browser finds. **Only the test file changed; what the app gets is the same.** A break planted in the stand-in turns the test red on that pattern.

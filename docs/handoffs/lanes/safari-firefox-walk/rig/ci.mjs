@@ -21,6 +21,8 @@ git(['add', '-A'], { GIT_INDEX_FILE: index }); const state = git(['write-tree'],
 const base = value('--base', null); const from = base && git(['merge-base', base, 'HEAD']); const files = base && git(['diff', '--name-only', '--no-renames', from, state]).split('\n').filter(Boolean);
 const event = flag('--nightly') ? 'schedule' : base ? 'pull_request' : 'push';
 const modules = fs.realpathSync(`${tree}/node_modules`), fmodules = fs.realpathSync(`${tree}/functions/node_modules`);
+// A folder linked into itself (ln -s run twice) gives a page two copies of React, and every screen with a hook fails.
+for (const at of [modules, fmodules]) if (fs.lstatSync(`${at}/node_modules`, { throwIfNoEntry: false })) { console.error(`REFUSED: ${at}/node_modules should not be there (usually a stray link to itself). It gives pages two copies of React. Look at it, take it away, and run this again.`); process.exit(97); }
 const read = await readJobs({ tree, modules, event, files, baseSha: from || '' }); const { others } = read;
 // The second run of a job is a job of its own, with a name, a folder and a result of its own: it can never stand in for the plain one.
 const jobs = flag('--still-window') ? read.jobs.flatMap((j) => [j, { ...j, plain: j.name, name: `${j.name} STILL WINDOW, NOT CI`, pretend: 'stillwindow' }]) : read.jobs;
@@ -46,7 +48,7 @@ const report = () => {
 if (flag('--report')) process.exit(report() ? 1 : 0);
 const run = async (j) => {
   const dir = folder(j); fs.mkdirSync(`${dir}/logs`, { recursive: true });
-  for (const d of ['tmp', 'vite', 'copy']) { fs.rmSync(`${dir}/${d}`, { recursive: true, force: true }); fs.mkdirSync(`${dir}/${d}`); }
+  for (const d of ['tmp', 'layer', 'copy']) { fs.rmSync(`${dir}/${d}`, { recursive: true, force: true }); fs.mkdirSync(`${dir}/${d}`); }
   // What passed is not run again, unless a later step of the job judges what the command wrote: then the job is run whole.
   const old = rows(`${dir}/commands.tsv`); fs.rmSync(`${dir}/passed`, { force: true }); if (j.pure && old.length) fs.writeFileSync(`${dir}/passed`, `${old.filter((r) => r[1] === '0').map((r) => `${r[0]} ${r[3]}`).join('\n')}\n`);
   fs.rmSync(`${dir}/exit`, { force: true }); fs.writeFileSync(`${dir}/steps.tsv`, ''); fs.writeFileSync(`${dir}/job.json`, JSON.stringify({ ...j, limit: Number(value('--limit', j.minutes)) * 60 }));
@@ -56,7 +58,7 @@ const run = async (j) => {
   const code = await new Promise((done) => { const child = spawn('setpriv', ['--pdeathsig', 'KILL', 'unshare', /* stop ci.mjs in any way and its jobs stop too */ '-n', '-m', '-p', '-f', '--mount-proc', '--kill-child', 'bash', `${rig}/ci-job.sh`, rig, work, dir, copy, modules, fmodules, common], { stdio: ['ignore', log, log] }); const timer = setTimeout(() => child.kill('SIGKILL'), Number(value('--limit', j.minutes)) * 60000 * 2 + 600000); child.on('close', (c, signal) => { clearTimeout(timer); done(c ?? signal); }); });
   fs.closeSync(log); fs.writeFileSync(`${dir}/exit`, String(code)); console.log(`${new Date().toISOString().slice(11, 19)} ${code === 0 ? 'PASS ' : `FAIL ${code}`} ${j.name} (${Math.round((Date.now() - began) / 1000)} s)`);
   if (fs.existsSync(`${copy}/tests/browser/artifacts`)) { fs.rmSync(`${dir}/artifacts`, { recursive: true, force: true }); fs.cpSync(`${copy}/tests/browser/artifacts`, `${dir}/artifacts`, { recursive: true }); }
-  fs.rmSync(copy, { recursive: true, force: true }); fs.rmSync(`${dir}/vite`, { recursive: true, force: true });
+  fs.rmSync(copy, { recursive: true, force: true }); fs.rmSync(`${dir}/layer`, { recursive: true, force: true });
 };
 const queue = chosen.filter((j) => status(j) !== '0'); console.log(`${queue.length} to run, ${chosen.length - queue.length} passed before on this exact state`);
 await Promise.all(Array.from({ length: Number(value('--shards', 1)) }, async () => { while (queue.length) await run(queue.shift()); }));

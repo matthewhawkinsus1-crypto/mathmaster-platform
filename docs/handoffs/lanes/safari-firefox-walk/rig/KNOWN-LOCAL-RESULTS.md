@@ -4,7 +4,9 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`dc8f618d28a3` (the base now, 23 December, 15:09 UTC): no result yet.** CI's run is `51364901775`. Do not cite it until this line says it finished. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
+**`c31cb695c453` (the base now, 23 December, 16:32 UTC): no result yet.** Do not cite it until this line says its CI run finished.
+
+**`dc8f618d28a3` (15:09 UTC): no result yet.** CI's run is `51364901775`. Do not cite it until this line says it finished. All 85 browser jobs are being run on it here, in CI's fonts, two at a time.
 
 **`0d0883f236ff` (13:21 UTC): green.** CI run `51342505601`, finished 15:29 UTC: 101 jobs passed, 0 failed, the same 3 nightly jobs skipped. Here only `pass3-secure-screens` has run, plain: it passes, 960 steps, none red.
 
@@ -28,6 +30,12 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 | `tests/platform/switchLedger.test.mjs`, tests 8 to 13, **when it is run in a sealed network** (not run by `ci.mjs`) | `environment-runner code-sign`, `failed to call MCP server`, `fatal: failed to write commit object` | The test makes commits in throwaway repositories. This container signs every commit through a local service, and the sealed network cuts that off. Red on `main` `5e709c6d28ac` alone, 6 of 14. With `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=commit.gpgsign GIT_CONFIG_VALUE_0=false` before that one command, which is how CI's git is, 14 of 14 pass. Never use that for your own commits. Not a red to cite: run it so and it passes |
 | `tests/platform/testsAffected.test.mjs` (the platform suite, not run by `ci.mjs`) | `over past pull requests, the affected set includes every test changed alongside the code (known gaps named)` | It reads past pull requests from git, and this checkout's history is short: the message under it is `a real sample was checked (38)`, where it wants 100. Red on `main` alone here |
 
+## Red by chance, on `main` too
+
+| Check | What is known |
+|---|---|
+| `newStudentViewSecureTest.mjs`, `a course Test at 1366: trying every way out is as many integrity events as today` | Seen by the third audit lane, not by me: on `main` `dc8f618d28a3` alone, nothing beside it, two red in three runs, the extra count once on each side. A red at this one check says nothing about a patch: run it again on `main` alone and report both |
+
 ## Not the container's fault, but it looks like it
 
 - **Fonts: `graphFeatureRushGame.mjs`, `inequality-phones`, `no prompt of one line and one of two came`.** This was a row above until 23 December; it is cured. The container draws the app's text in Inter. CI draws `system-ui` in DejaVu Sans, which is wider, and `"Segoe UI", sans-serif` in Liberation Sans, which is narrower (table in the README). `ci.mjs` now draws in CI's fonts (the checkout's own `tests/browser/support/ciFonts.conf`) and the whole job passes on `main` `c9734b4b6bbe`. **A layout result drawn in Inter says little about CI, in either direction.** Run it again with the newer runner.
@@ -35,6 +43,8 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 - **`could not reach the scene`, `secure-exam/start`, `Timeout 180000ms`** (`studentShellLargeText.mjs` and, seen by the top-twenty lane, `contrastReview.mjs`; `accessibilityCertification.mjs` notices and starts its own): the wrong server is on 5199. CI starts `tests/browser/emulator/vite.config.mjs` there for these jobs; the rig's `DRIVERS=1` has the plain server. Use `ci.mjs`, which starts CI's, or give `AUDIT_ORIGIN=http://127.0.0.1:5197`. Not a known red: on `main` `2e9ff54b9927` it passes with CI's server and fails with the plain one, nothing else changed.
 - **`page.goto: Timeout 8000ms exceeded` on a driver's first page** (`afterLastMiss`, `unansweredChoiceGates` and others with an 8 second limit): the dev server was cold and the machine busy. The rig now warms the server first (README). If it still comes, look at what else is running, and run the driver again alone: red alone with a line `[rig] warmed` before it is a real red. A page that opens and then fails a check is never this.
 - **Formulas in another size, or `403` on `/@fs/…/mathlive/fonts/`:** `node_modules` is a link in that checkout, and the dev server refuses the math fonts. Not a finding about the app. See "The math fonts" in the README.
+- **Page errors, screens that do not open or a page that reloads, with two jobs at once, on a rig before 23 December, 17:00 UTC:** the jobs shared the harnesses' build caches (`node_modules/.vite-*`). If one of them prepared other packages than the other, the other's screens could not load. Run that red again on the newer rig. Two jobs of one checkout prepare the same packages, and there nothing went wrong when I tried.
+- **`Cannot read properties of null (reading 'useState')`:** look for `node_modules/node_modules`, a link to itself. The newer rig refuses to start with one.
 - **Memory.** Two jobs at once are safe on 16 GB, if nothing else runs. With more, sound checks fail or pass their time limit. Before you believe a red, run that job again alone.
 - **`curl: (22)` or `Connection refused` in a log, before a driver starts,** is CI's own step waiting for its server.
 - **`403` from `MetadataLookupWarning`** is the emulator asking whether it runs in the cloud, and being refused.
