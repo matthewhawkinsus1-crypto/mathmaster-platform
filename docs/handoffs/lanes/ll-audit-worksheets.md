@@ -4,7 +4,35 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Round three: the lane's R3 cuts (read this first)
+## Round four: the finished cut, R4 (read this first)
+
+Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdicts wait for the full suites on 13 and on 4C, which are queued.**
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| P-PRINT-CODE-APART.R2 | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
+| 5.R4 | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `bb1f820f1131` |
+| 5B.R4 | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `bbdae3aceb62` |
+| 7.R4 | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `574f5631a970` |
+| 8.R4 | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `2312a469f2f9` |
+| 9.R4 | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `54d1267a2321` |
+| 10.R4 | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `272225f7f055` |
+| 11.R4 | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `986dcd242c81` |
+| 12.R4 | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `ac2f9de250e4` |
+| 13.R2 | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `0f50eaad708c` |
+| 4B.ON-12.R4 | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `25c18ffcbd20` |
+| 4C.ON-4B-12.R4 | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `98cf6f074be1` |
+
+- **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
+- **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P by itself leaves the built site the same byte for byte.
+- **For whoever clears P: its list can fall behind the source, and nothing goes red.** The plugin now names the sheet's loads in a list.
+  - A new load of a shared module written into `assignmentWorksheetVisuals.js` and not listed: student Home +601 bytes, the budget check still passes, no test red.
+  - One of today's names (`staticGraphEnds`) taken off the list: +32 bytes, nothing red.
+  - `Workspaces` taken off the list: +737 bytes; the budget check passes, but a test goes red.
+  - Advised: a test that reads the imports of the three files and fails on any that is neither listed nor known to be shared today.
+- **Paper, screen and key:** all 145 figures to match still agree with the key. From R2 to R4 the student sheets differ in 17 built-in questions: 7 gained arrowheads, and 10 with graphs to choose from are now ordered by the screen's rule, the four looked at with the same names in the same order.
+
+## Round three: the lane's R3 cuts (withdrawn, but 6, 4T, 4E and 4D stand)
 
 The lane re-cut once more. Every R2 file below is withdrawn. All sha256s and trees match its README.
 
