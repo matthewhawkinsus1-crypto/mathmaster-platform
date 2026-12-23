@@ -40,6 +40,23 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 16:56 UTC: CORRECTION, the browser list was 57 jobs and CI would run 80; what is not yet started moves to `c31cb695c453`
+
+**The mistake.** This page and my messages called my list of 57 "all" of CI's browser jobs. It was not. Asked with no filter, the shared runner says CI would run **80** browser jobs (246 commands) for the six joined patches. The 23 left out: `accessibility-certification/browser-accessibility-math-tools-lab`, `accessibility-certification/browser-accessibility-math-tools-lab-contrast`, `accessibility-certification/browser-accessibility-math-tools-lab-contrast-dark`, `interactive-capability-certification/certify/capabilities`, `live-challenge-option-b/browser`, `student-pass3-emulator-journeys/pass3-test-cycle-rich-tools`, `student-pass3-emulator-journeys/pass3-test-cycle-lifecycle`, `student-pass3-emulator-journeys/pass3-live-challenge-shell`, `student-pass3-emulator-journeys/pass3-graph-feature-rush`, `student-pass3-emulator-journeys/pass3-systems-rush-screens`, `student-pass3-emulator-journeys/pass3-graph-the-line`, `student-runtime-browser-gates/radical-step-algebra/solves`, `student-runtime-browser-gates/radical-step-algebra/versions`, `student-runtime-browser-gates/radical-step-algebra/misses`, `student-runtime-browser-gates/radical-workshop`, `student-runtime-browser-gates/response-formats`, `student-teacher-journeys/accommodation-review`, `student-teacher-journeys/question-editor`, `student-teacher-journeys/every-question-renders`, `theme-certification/forced-colours-lab/desktop`, `theme-certification/forced-colours-lab/phone`, `work-view-browser-matrix/work-view-matrix`, `work-view-browser-matrix/work-view-opener-cover`. The same is true of the node side: six emulator suites were run, and CI's `full-platform-suite.yml` runs many more. No verdict rested on the wrong number, because nothing here was called ready.
+
+**What runs now** (lanes lead, 16:55: a finished job keeps its result on its own tree, a job not started that needs the newest main runs once there). The two jobs that were running end on `dc8f618d28a3`; the old list starts nothing more. Then, on the six joined on `c31cb695c453`, tree `7b82cbfcd955cafd0578782845a18818bea0886a`:
+
+1. every command of `full-platform-suite.yml`, 61 of them, the whole of tests/platform included, one after another with nothing beside it;
+2. the secure exam job, plain and with `--still-window`;
+3. the other 68 browser jobs, on the corrected rig (`5b720c821`), two at a time.
+
+**Why all the rest go to the newest main and not only some.** Most of them need it: all but a few accessibility and theme jobs import `accessibilityTeacherScreens.mjs`, which reads the changed Algebra 1 Path seed and opens Path coverage; the journeys use the made-up school; the emulator jobs run the real server functions. For the few that do not, it costs nothing, since they had not started.
+
+| tree | browser jobs |
+| --- | --- |
+| `bbf8f8447310` on `dc8f618d28a3` | 11 in `accessibility-certification`: ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text 1 to 3, teacher-large-text 1 to 3, teacher-a11y-sweep/1. The first 9 pass; the last two were ending when this was written |
+| `7b82cbfcd955` on `c31cb695c453` | the other 69 |
+
 ## 2026-12-23 16:42 UTC: main moved a seventh time, to `c31cb695c453` (#948, #941); every held patch applies, no file in common; the shorter checks are all green on `dc8f618d28a3`
 
 **The patches on `c31cb695c453`.** Same six files, same sha256. None touches a file main changed (157 files), so nothing clashes. The given-week patch changes `fakeFunctions.js`, which imports the changed `fakeServer.js`; it does not change `fakeServer.js` itself.
