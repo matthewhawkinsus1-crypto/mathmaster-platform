@@ -1,0 +1,344 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+index b37524fe0..b610e5377 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c83b149867f16662","at":"+1,920 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"b1800a5da008bf34","at":"+1,929 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
+index e81086a13..84955813d 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonBoxes.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4b669fa7b7277e6f","at":"+1,625 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"13833bd916a42d23","at":"+1,641 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonPolynomials.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonPolynomials.mjs.json
+index 9ee2aede5..fdd81a156 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonPolynomials.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonPolynomials.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f21448f6bd30ef2a","at":"+1,597 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"adbb7f39aaaadae5","at":"+1,602 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+index e22f9b538..c9d3b7302 100644
+--- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
++++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+@@ -61,3 +61,20 @@
+ **Box c.** Nothing loads these files yet, so no teacher or student sees a change.
+ 
+ **The proof.** `tests/platform/lessonPolynomials.test.mjs`, which also makes up 640 problems, and `lessonBoxes.test.mjs`. 47 faults were put in one at a time, and each turned a test red.
++
++## Part 10: hints that say a wrong answer in plain words
++
++**Why.** An audit wrote "The answer is x + 4" beside a question whose answer is x + 5, and the check passed it. Parts 1 to 9 read "= " in a hint and few other wordings.
++
++**What it does.**
++
++- `saidToBe` in `lessonBoxes.mjs` reads many more: "the quotient will be", "the remainder equals", "comes out to", "the two numbers you need are". The polynomial workshop and the answer boxes that state their own problem use it. A wrong one goes to the teacher.
++- No list finds every wording. So a checked question with hints, worked steps or feedback now also carries `stillToRead`: "MathMaster checked the answer. It did not check the words of the hints, worked steps and feedback. Please read them." The result screen must show it.
++- The sentence must show the workshop's problem written out. "Factor (x + 3)(x + 4)" was checked, and it is no problem at all.
++- A unit title such as "Opposites" sends a workshop question to the teacher. So does "Add." after a subtraction, unless the sentence first says to write the opposites.
++
++**In our lesson files.** 351 of 1,826 questions are checked. Two that part 9 checked now need a look, because of a word in their title. None is refused.
++
++**Box c.** Nothing loads these files yet, so no teacher or student sees a change.
++
++**The proof.** The same three test files. 23 more faults were put in one at a time, and each turned a test red.
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+index 23c1862bb..4653d5323 100644
+--- a/functions/shared/lessonAnswerCheck.mjs
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -26,7 +26,7 @@
+ import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
+ import { latexToExpression } from './algebra/latexToExpression.mjs';
+ import { evaluate } from './algebra/safeMath.mjs';
+-import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
++import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saidToBe, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
+ import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
+ import { workshopProblem, WORKSHOP_FIELDS } from './lessonPolynomials.mjs';
+ import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
+@@ -185,9 +185,12 @@ const workOutBoxes = (question, boxes, answer, takes) => {
+   if (format) return LOOK(`MathMaster worked this out. A box also asks for "${textsIn([format]).join(' ')}". Please read it.`, answer);
+   const alone = shownAndNotAsked(question.prompt, boxes.map((box) => readMath(problemOf(box.label, question.prompt, boxes.length))));
+   if (alone) return LOOK(`MathMaster worked out every box. The sentence also shows ${alone}, and no box says that it is about it. Please read the sentence.`, answer);
+-  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongEquality).find(Boolean);
++  // "The answer is 7" must be what one of the boxes comes to.
++  const worked = boxes.map((box) => readMath(box.keys[0]));
++  const wrongIn = (line) => wrongEquality(line) || saidToBe(line, 'answer').find(({ said }) => !worked.some((key) => judge(key, readMath(said)) === 'same'))?.words || null;
++  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongIn).find(Boolean);
+   if (slip) return LOOK(`A hint says ${slip}. MathMaster could not match that to the mathematics, so please read it.`, answer);
+-  return otherPartsProblem(question, [], { wrongIn: wrongEquality, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
++  return otherPartsProblem(question, [], { wrongIn, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
+ };
+ 
+ const playBackOne = (question) => {
+@@ -845,12 +848,14 @@ const solveNumberLine = (question) => {
+ };
+ 
+ /** The polynomial workshop (lessonPolynomials.mjs). It holds no key: what must agree is the problem in the tool and the one in the words. */
++/** "The Quotient and the Remainder" is a fair title for a division. */
++const WORKSHOP_TITLES = /\b(?:quotient|remainder)s?\b/gi;
+ const solveWorkshop = (question) => {
+   const problem = workshopProblem(question);
+   if (!problem) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
+   if (problem.noAnswer) return REFUSED(problem.noAnswer);
+   const { answer, compare, wrongIn, right, wrong, caution } = problem;
+-  const words = problem.wordsProblem(question.prompt);
++  const words = turnsIt(text(question.sectionTitle).replace(WORKSHOP_TITLES, '')) ? 'Its title may ask for something more, so please read it.' : problem.wordsProblem(question.prompt);
+   return writtenAnswerProblem(question, compare, answer) || (words ? LOOK(`MathMaster worked out the problem in the tool. ${words}`, answer) : null)
+     || otherPartsProblem(question, [], { wrongIn, heldAgainst: 'problem in the tool' }, answer, WORKSHOP_FIELDS)
+     || (caution ? LOOK(caution, answer) : null)
+@@ -904,9 +909,13 @@ const check = (question) => {
+ };
+ 
+ /** One question as the import stored it: { status, answer, reason }. Never throws: a question that breaks the check needs a look. */
++/** "Checked" is about the answer. No list of wordings finds every wrong hint, so the row says that the help must still be read. */
++const HELP = ['hints', 'supportHints', 'directionSteps', 'attemptFeedback', 'guidedNotes', 'guidedSteps', 'solutionReview', 'misconceptions'];
++export const READ_THE_HELP = 'MathMaster checked the answer. It did not check the words of the hints, worked steps and feedback. Please read them.';
+ export const checkQuestionAnswer = (question) => {
+   try {
+-    return check(deliveredQuestionForGrading(question));
++    const row = check(deliveredQuestionForGrading(question));
++    return row.status === 'checked' && textsIn(HELP.map((part) => question[part])).some(text) ? { ...row, stillToRead: READ_THE_HELP } : row;
+   } catch {
+     return LOOK('MathMaster could not check this question. Please solve it yourself.');
+   }
+diff --git a/functions/shared/lessonBoxes.mjs b/functions/shared/lessonBoxes.mjs
+index b3b62026b..edc9e6fe6 100644
+--- a/functions/shared/lessonBoxes.mjs
++++ b/functions/shared/lessonBoxes.mjs
+@@ -515,6 +515,22 @@ export const wrongEquality = (words) => {
+   return null;
+ };
+ 
++/** The longest expression a line starts with, as it is written; or null. */
++const atStart = (words) => {
++  for (const end of [...words.matchAll(/(?=[\s,;:.!?→)]|$)/g)].map(({ index }) => index).reverse()) if (end && readMath(words.slice(0, end))) return words.slice(0, end).trim();
++  return null;
++};
++/**
++ * What a line says that a thing is: "The answer is x + 4", "The quotient will be x + 4", "Remainder = 3". `things` are the names to look for. "When the
++ * remainder is 0" says nothing about this one. Not every wording is found, so the teacher is told to read the hints as well.
++ */
++export const saidToBe = (words, things) => {
++  const line = String(words ?? '').replace(/\$/g, '').replace(/−/g, '-');
++  const claims = new RegExp(String.raw`\b(${things})\b(?: (?:you|we) (?:need|want|get|should get|are looking for)| here| of [^.;,=→]{1,60}?)?(?:\s*(?:=|:)\s*|\s+(?:is|are|equals?|(?:will|would|should|must|has to|have to|ought to) (?:be|equal)|(?:comes?|works?|turns?) out (?:to|as|to be)|comes? to|(?:is|are) (?:equal to|just|simply|actually))\s+)(?!a\s+[a-z]{2})(?=[-+\d(|√\\]|[a-z](?![a-z]))`, 'gi');
++  return [...line.matchAll(claims)].filter(({ index }) => !/\b(?:if|when|whether|unless|until|suppose)(?: (?:the|its|your|this))?\s*$/i.test(line.slice(0, index)))
++    .flatMap(({ index, 0: opening, 1: thing }) => { const said = atStart(line.slice(index + opening.length)); return said ? [{ thing: thing.toLowerCase(), said, words: `${opening.trim()} ${said}` }] : []; });
++};
++
+ /* ------------------------------------------------- what the box asks */
+ 
+ const THE_WHOLE_ANSWER = /^(?:simplified(?: form| expression)?|expanded form|simplify|value|exact value|answer|result|product|(?:completely )?factored(?: form)?|choose the correct answer|equivalent expression)$/i;
+diff --git a/functions/shared/lessonPolynomials.mjs b/functions/shared/lessonPolynomials.mjs
+index 14d666381..5c5f728b4 100644
+--- a/functions/shared/lessonPolynomials.mjs
++++ b/functions/shared/lessonPolynomials.mjs
+@@ -11,7 +11,7 @@
+  * Every piece of mathematics in the sentence must be a part of that problem, and every phrase must be on a short list. Shares no
+  * code with the marking. Pure.
+  */
+-import { everyNode, fraction, fromText, judge, lettersIn, readMath, wrongEquality } from './lessonBoxes.mjs';
++import { everyNode, fraction, fromText, judge, lettersIn, readMath, saidToBe, wrongEquality } from './lessonBoxes.mjs';
+ 
+ /* ------------------------------------------------- polynomials, exactly: Map { "x:2,y:1" => { n, d } } */
+ 
+@@ -146,8 +146,8 @@ const ADDING = phrases(
+ );
+ const SUBTRACTING = phrases(
+   [`(?:simplify|find|subtract|what is) ‹whole›${MORE}`, ['result']], [`subtract ‹two› from ‹one›${MORE}`, ['result']], [`find the difference${MORE}`, ['result']],
+-  ['(?:line up|align) (?:the )?like terms(?: vertically)?'], ['add'], ['combine (?:the |each column of )?like terms(?: column by column)?'], [WRITE_IT], ['write the (?:result|difference)(?: in simplest form)?'],
+-  ['write the opposite of every term (?:of the second polynomial|you subtract)'], ['subtracting a polynomial means adding its opposite'],
++  ['(?:line up|align) (?:the )?like terms(?: vertically)?'], ['combine (?:the |each column of )?like terms(?: column by column)?'], [WRITE_IT], ['write the (?:result|difference)(?: in simplest form)?'],
++  ['write the opposite of every term (?:of the second polynomial|you subtract)(?:,? then add)?'], ['subtracting a polynomial means adding its opposite'],
+ );
+ const AREA = '(?: (?:with|using) (?:the|an) area model)?';
+ const MULTIPLYING = phrases(
+@@ -200,7 +200,8 @@ const tidied = (piece) => piece.replace(/\\left|\\right/g, '').replace(/\\cdot(?
+ const ruleOf = (piece, { one, two, joinedBy, letter }, rules) => {
+   const [, name, of, rest] = /^([A-Za-z])\s*\(\s*([a-z])\s*\)\s*=\s*(.+)$/.exec(tidied(piece)) || [];
+   if (!name) return undefined;
+-  const terms = readPolynomial(rest)?.terms;
++  const its = readPolynomial(rest);
++  const terms = its && isWrittenOut(its) ? its.terms : null;
+   if (!terms || of !== letter || rules.includes(name)) return null;
+   const isSecond = rules.length === 1 && ['+', '-', '*'].includes(joinedBy);
+   if (rules.length ? !isSecond || !same(terms, two) : !same(terms, one)) return null;
+@@ -230,15 +231,17 @@ const nameOf = (piece, problem, rules) => {
+   const read = readMath(words);
+   if (!read) return null;
+   const { tree } = read;
+-  const is = (node, terms) => { try { return same(expand(node), terms); } catch (error) { if (error === NOT_ONE) return false; throw error; } };
++  // Written out, as the tool shows it: (x + 3)(x + 4) is x² + 7x + 12, and "Factor (x + 3)(x + 4)" is no problem at all.
++  const is = (node, terms) => { try { const its = expand(node); return same(its, terms) && isWrittenOut({ tree: node, terms: its }); } catch (error) { if (error === NOT_ONE) return false; throw error; } };
+   if (joinedBy === '/' && tree.kind === 'quotient' && is(tree.of, one) && is(tree.by, two)) return '‹whole›';
+   if (['+', '-'].includes(joinedBy) && tree.kind === 'sum' && tree.of.length === 2) {
+     const [first, last] = tree.of;
+-    if (joinedBy === '-' ? last.kind === 'minus' && is(first, one) && is(last.of, two) : is(first, one) && is(last, two)) return '‹whole›';
++    if (joinedBy === '-' ? last.kind === 'minus' && is(first, one) && is(last.of, two) : (last.kind !== 'minus' || last.held) && is(first, one) && is(last, two)) return '‹whole›';
+   }
++  const productOf = (nodes) => (nodes.length === 1 ? nodes[0] : { kind: 'product', of: nodes });
+   // 3x(2x² − x + 4) is three factors. They are the tool's two when the first of them make one, and the rest the other.
+-  if (joinedBy === '*' && tree.kind === 'product' && tree.of.some((_, cut) => cut && is({ kind: 'product', of: tree.of.slice(0, cut) }, one) && is({ kind: 'product', of: tree.of.slice(cut) }, two))) return '‹whole›';
+-  if (joinedBy === '*' && tree.kind === 'minus' && tree.of.kind === 'product' && tree.of.of.some((_, cut) => cut && is({ kind: 'minus', of: { kind: 'product', of: tree.of.of.slice(0, cut) } }, one) && is({ kind: 'product', of: tree.of.of.slice(cut) }, two))) return '‹whole›';
++  if (joinedBy === '*' && tree.kind === 'product' && tree.of.some((_, cut) => cut && is(productOf(tree.of.slice(0, cut)), one) && is(productOf(tree.of.slice(cut)), two))) return '‹whole›';
++  if (joinedBy === '*' && tree.kind === 'minus' && tree.of.kind === 'product' && tree.of.of.some((_, cut) => cut && is({ kind: 'minus', of: productOf(tree.of.of.slice(0, cut)) }, one) && is(productOf(tree.of.of.slice(cut)), two))) return '‹whole›';
+   if (is(tree, one)) return '‹one›';
+   if (two && is(tree, two)) return '‹two›';
+   if (words === letter) return '‹letter›';
+@@ -290,7 +293,7 @@ const READ_THEM = 'Its words may ask for something more, so please read them.';
+ 
+ /* ------------------------------------------------- what a line says */
+ 
+-/** The longest polynomial a line starts, or ends, with. */
++/** The longest polynomial a line starts with. */
+ const atStart = (words) => { for (const end of [...words.matchAll(/(?=[\s,;:.!?→)]|$)/g)].map(({ index }) => index).reverse()) { const read = end ? readPolynomial(words.slice(0, end)) : null; if (read) return read; } return null; };
+ const factorClaims = (words) => [...words.matchAll(/([A-Za-z])\s*([-+])\s*(\d+(?:\/\d+)?)\s+is\s+(not\s+)?a factor\b/g)]
+   .filter(({ index }) => !/\b(?:if|whether|when|that|then|unless)\s*$/i.test(words.slice(0, index)) && !/^\s*(?:exactly|only|if|when)\b/.test(words.slice(index).replace(/^.*?a factor/, '')))
+@@ -323,26 +326,28 @@ const wrongInDivision = (line, problem) => {
+   for (const claim of factorClaims(words)) if (claim.letter === letter && isZero(valueAt(one, claim.root)) !== claim.says) return `${letter} ${claim.root.n < 0n ? '+' : '−'} ${typedNumber(claim.root).replace('-', '')} is ${claim.says ? '' : 'not '}a factor`;
+   if (!its.two) return null;
+   const { quotient, remainder } = divide(one, its.two);
+-  for (const [name, values] of [['quotient', quotient], ['remainder', remainder]]) {
+-    for (const { index, 0: opening } of words.matchAll(new RegExp(`\\b${name}(?: is|:| of)?\\s+(?=[-\\d${letter}(])`, 'gi'))) {
+-      const read = atStart(words.slice(index + opening.length));
+-      if (read && !same(read.terms, fromList(values, letter))) return `${opening.trim()} ${shown(read.terms)}`;
+-    }
+-  }
+-  return null;
++  const [top, left] = [quotient, remainder].map((values) => fromList(values, letter));
++  // "Quotient x + 5" says it with no word between.
++  const bare = [...words.matchAll(/\b(quotient|remainder)\s+(?!a\s+[a-z]{2})(?=[-\d(]|[a-z](?![a-z]))/gi)].flatMap(({ index, 0: opening, 1: thing }) => { const read = atStart(words.slice(index + opening.length)); return read ? [{ thing: thing.toLowerCase(), read, words: `${opening.trim()} ${shown(read.terms)}` }] : []; });
++  const claims = [...bare, ...saidToBe(words, 'quotient|remainder|answer|result').map((claim) => ({ ...claim, read: readPolynomial(claim.said) }))];
++  const isSo = { quotient: (terms) => same(terms, top), remainder: (terms) => same(terms, left) };
++  // "The answer is …" may name either. What is not a polynomial, such as x + 5 + 1/(x + 2), is left to a person.
++  const wrong = claims.find(({ thing, read }) => !read || !(isSo[thing] ? isSo[thing](read.terms) : isSo.quotient(read.terms) || isSo.remainder(read.terms)));
++  return wrong ? wrong.words : null;
+ };
+ const wrongInResult = (line, { result }) => {
+   const slip = wrongEquality(line);
+   if (slip) return slip;
+-  const found = /\b(?:answer|result|sum|difference|product)(?: is|:)\s+(?=[-−\d(a-z])/i.exec(line);
+-  const read = found && atStart(line.slice(found.index + found[0].length).replace(/\$/g, ''));
+-  return read && !same(read.terms, result) ? `${found[0].trim()} ${shown(read.terms)}` : null;
++  const wrong = saidToBe(line, 'answer|result|sum|difference|product|total').find(({ said }) => { const read = readPolynomial(said); return !read || !same(read.terms, result); });
++  return wrong ? wrong.words : null;
+ };
+-const wrongInFactors = (line, { pair }) => {
++const wrongInFactors = (line, { pair, one }) => {
+   const slip = wrongEquality(line);
+   if (slip) return slip;
+-  const found = /\b(?:numbers|pair)(?: is| are|:)\s+([-−]?\d+) and ([-−]?\d+)/i.exec(line);
+-  return found && !samePair(found.slice(1).map(numberIn), pair) ? found[0] : null;
++  const found = /\b(?:numbers|pair|factors)(?: (?:you|we) (?:need|want|are looking for)| here)?(?:\s*[:=]| is| are| (?:will|should|must) be)\s+([-−]?\d+) and ([-−]?\d+)/i.exec(line.replace(/\$/g, ''));
++  if (found && !samePair(found.slice(1).map(numberIn), pair)) return found[0];
++  const wrong = saidToBe(line, 'answer|result|factored form').find(({ said }) => { const read = readPolynomial(said); return !read || !same(read.terms, one); });
++  return wrong ? wrong.words : null;
+ };
+ const samePair = (one, other) => [one, [...one].reverse()].some((order) => order.every((value, index) => value && sameNumber(value, other[index])));
+ 
+@@ -583,7 +588,7 @@ const factorPair = (question) => {
+       const parts = read.tree.kind === 'product' ? read.tree.of : read.tree.kind === 'power' && read.tree.to.value === 2 ? [read.tree.of, read.tree.of] : [];
+       return parts.length === 2 && parts.every((part) => lettersIn(part).length) ? 'same' : null;
+     },
+-    wrongIn: (line) => wrongInFactors(line, { pair }),
++    wrongIn: (line) => wrongInFactors(line, { pair, one }),
+   };
+ };
+ 
+@@ -592,6 +597,6 @@ const MODES = { addSubtract: addOrSubtract, multiplyArea: areaModel, longDivisio
+ export const WORKSHOP_FIELDS = ['operation', 'firstPolynomial', 'secondPolynomial', 'leftFactor', 'rightFactor', 'leftBinomial', 'rightBinomial', 'dividend', 'divisor', 'coefficients', 'candidateRoot'];
+ /** The problem in the tool, worked out; or null when this does not read it. `wordsProblem(prompt)` says why a person must read the words, or null. */
+ export const workshopProblem = (question) => {
+-  const problem = MODES[question.mode]?.(question) || null;
++  const problem = Object.hasOwn(MODES, question.mode) ? MODES[question.mode](question) : null;
+   return problem && { ...problem, wordsProblem: (prompt) => wordsProblem(prompt, problem) };
+ };
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+index 2206d063d..ea2cab0ab 100644
+--- a/tests/platform/lessonAnswerCheck.test.mjs
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -409,6 +409,10 @@ test('boxes that state their own problem: the sentence, the steps and the hints
+   says(asks('Evaluate √64.', [box('√36 =', '6')]), 'needsYourLook', undefined, /words may ask for something more/);
+   says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['√36 = 18, because 36 is 2 · 18.'] }), 'needsYourLook', undefined, /A hint says √36 = 18/);
+   says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['6 · 6 = 36'] }), 'checked');
++  for (const [hint, status] of [['The answer is 7.', 'needsYourLook'], ['So the answer must be $7$.', 'needsYourLook'], ['The answer is 6.', 'checked']]) says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: [hint] }), status);
++  // No list of wordings finds every wrong hint, so a checked row with help on it says that the help must be read.
++  assert.match(checkQuestionAnswer(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['It is seven.'] })).stillToRead, /did not check the words of the hints/);
++  assert.equal('stillToRead' in checkQuestionAnswer(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')])), false);
+   // A step in solving an equation is another side, not another way to write the first.
+   says(asks('Solve $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('Square both sides: x + 7 =', '2x-1')]), 'needsYourLook');
+   says(asks('Simplify $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('x + 7 =', '2x-1')]), 'needsYourLook');
+diff --git a/tests/platform/lessonPolynomials.test.mjs b/tests/platform/lessonPolynomials.test.mjs
+index d8bafc732..c47078dcf 100644
+--- a/tests/platform/lessonPolynomials.test.mjs
++++ b/tests/platform/lessonPolynomials.test.mjs
+@@ -110,6 +110,30 @@ test('the sentence asks for more than the tool has a box for, or says what is no
+   needsALook(long('$(x^2+7x+10) \\div (x+2)$', ...SEVEN));
+ });
+ 
++test('the sentence must show the problem written out, as the tool does', () => {
++  needsALook(factors('Factor $(x+3)(x+4)$.', [1, 7, 12]), /could not match/);
++  needsALook(factors('Factor $x^2+3x+4x+12$.', [1, 7, 12]), /could not match/);
++  needsALook(long('Find $\\frac{(x+5)(x+2)}{x+2}$.', ...SEVEN), /could not match/);
++  needsALook(table('Find $P(2)$ for $P(x)=(x-2)(x+2)$.', [1, 0, -4], 2), /could not match/);
++  needsALook(multiplies('Multiply $(x+x+3)(x-3)$.', '2x+3', 'x-3'), /could not match/);
++  needsALook(adds('Simplify $(x^2+3)-(2x)$.', 'add', 'x^2+3', '-2x'), /could not match/);
++  needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'subtract', 'x^2+3', '2x'), /could not match/);
++  needsALook(adds('Simplify $(x^2+3)+(x)^2$.', 'subtract', 'x^2+3', 'x'), /could not match/);
++  isChecked(adds('Simplify $(x^2+3)+(-2x)$.', 'add', 'x^2+3', '-2x'));
++  // Nor may the tool hold one that is not.
++  needsALook(multiplies('Multiply $(3x)(x-3)$.', 'x+2x', 'x-3'), /cannot check this kind/);
++  needsALook(long('Find $(x+2) \\div (x^2+7x+10)$.', 'x+2', 'x^2+7x+10'), /cannot check this kind/);
++  needsALook(check({ mode: 'division', prompt: 'Find $(x+2) \\div (x^2+7x+10)$.', dividend: [1, 2], divisor: [1, 7, 10] }), /cannot check this kind/);
++});
++
++test('a second polynomial is never just added, and a title that turns the problem goes to the teacher', () => {
++  const subtract = ['subtract', 'x^2+3', '2x'];
++  isChecked(adds('Simplify $(x^2+3)-(2x)$. Write the opposite of every term of the second polynomial, then add.', ...subtract));
++  needsALook(adds('Simplify $(x^2+3)-(2x)$. Add.', ...subtract));
++  needsALook(adds('Simplify $(x^2+3)-(2x)$.', ...subtract, { sectionTitle: 'Opposites' }), /title/);
++  isChecked(long(DIVIDE, ...SEVEN, { sectionTitle: 'The Quotient and the Remainder' }));
++});
++
+ test('an answer written beside it is compared, and one that cannot be read is not passed over', () => {
+   isChecked(long(DIVIDE, ...SEVEN, summary('Quotient x + 5, remainder 0')));
+   isChecked(long(DIVIDE, ...SEVEN, summary('x + 5')));
+@@ -131,8 +155,8 @@ test('an answer written beside it is compared, and one that cannot be read is no
+ });
+ 
+ test('a hint or a worked step that is not so goes to the teacher, and a worked example is held against its own problem', () => {
+-  for (const hint of ['The quotient is x + 4.', 'The remainder is 3.', 'So x + 2 is not a factor.', '5(x + 2) = 5x + 7']) needsALook(long(DIVIDE, ...SEVEN, { hints: [hint] }), /hint or a worked step/);
+-  for (const hint of ['The quotient is x + 5.', 'Is x + 2 a factor?', 'Decide whether x + 2 is a factor.', 'x + 3 is not a factor.', 'y + 5 is not a factor.', '5(x + 2) = 5x + 10']) isChecked(long(DIVIDE, ...SEVEN, { hints: [hint] }));
++  for (const hint of ['The quotient is x + 4.', 'The remainder is 3.', 'The answer is $x+4$.', 'The quotient is x + 5 + 1/(x + 2).', 'The quotient will be $x+4$.', 'The remainder equals 3.', 'Remainder = 3', 'Remainder: 3', 'The quotient comes out to x + 4.', 'Quotient x + 4', 'The remainder of the division is 3.', 'So x + 2 is not a factor.', '5(x + 2) = 5x + 7']) needsALook(long(DIVIDE, ...SEVEN, { hints: [hint] }), /hint or a worked step/);
++  for (const hint of ['The quotient is x + 5.', 'The answer is $x+5$.', 'Remainder = 0', 'When the remainder is 3, x + 2 is no factor.', 'The remainder is a number.', 'Is x + 2 a factor?', 'Decide whether x + 2 is a factor.', 'x + 3 is not a factor.', 'y + 5 is not a factor.', '5(x + 2) = 5x + 10']) isChecked(long(DIVIDE, ...SEVEN, { hints: [hint] }));
+   const example = (instruction) => ({ guidedNotes: { steps: [{ title: 'Worked example', instruction }] } });
+   isChecked(long(DIVIDE, ...SEVEN, example('Divide (x² + 6x + 8) ÷ (x + 2). → Quotient x + 4, remainder 0')));
+   needsALook(long(DIVIDE, ...SEVEN, example('Divide (x² + 6x + 8) ÷ (x + 2). → Quotient x + 5, remainder 0')));
+@@ -140,7 +164,11 @@ test('a hint or a worked step that is not so goes to the teacher, and a worked e
+   isChecked(table(...value, example('For P(x) = x³ + x² − 4x + 1, find P(2). P(2) = 8 + 4 − 8 + 1 = 5 → The remainder of P(x) ÷ (x − 2) is 5')));
+   needsALook(table(...value, example('For P(x) = x³ + x² − 4x + 1, find P(2). P(2) = 6')));
+   needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'add', 'x^2+3', '2x', { hints: ['The sum is x² + 2x + 4.'] }));
++  needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'add', 'x^2+3', '2x', { hints: ['The total is $x^2+2x+4$.'] }));
+   needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The numbers are 2 and 6.'] }));
++  needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The two numbers you need are 2 and 6.'] }));
++  needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The answer is (x + 2)(x + 6).'] }));
++  isChecked(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The two numbers you need are 4 and 3.', 'The answer is (x + 4)(x + 3).'] }));
+ });
+ 
+ test('what the tool cannot do is said', () => {
+@@ -151,7 +179,7 @@ test('what the tool cannot do is said', () => {
+   needsALook(check({ mode: 'division', prompt: 'Divide $3x^2+x+1$ by $2x+1$.', dividend: [3, 1, 1], divisor: [2, 1] }), /marks 3\/2 wrong and 1\.5 right/);
+   needsALook(long(DIVIDE, ...SEVEN, { targetRoot: 3 }), /targetRoot/);
+   // With no numbers of its own the workshop shows its sample, which nobody wrote for this question.
+-  for (const mode of ['addSubtract', 'multiplyArea', 'longDivision', 'syntheticDivision', 'division', 'synthetic', 'factorZero', 'factorQuadratic', 'graphConnection', 'rationalFeatures']) {
++  for (const mode of ['addSubtract', 'multiplyArea', 'longDivision', 'syntheticDivision', 'division', 'synthetic', 'factorZero', 'factorQuadratic', 'graphConnection', 'rationalFeatures', 'constructor', 'toString', undefined]) {
+     assert.equal(workshopProblem({ mode }), null, mode);
+     needsALook(check({ mode, prompt: 'Factor $x^2-6x+9$.' }));
+   }

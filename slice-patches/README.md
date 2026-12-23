@@ -21,6 +21,7 @@
 | ANSWER-CHECK-7 (slice A5, part 7) | ANSWER-CHECK-6 | none: nothing loads it yet | No |
 | ANSWER-CHECK-8 (slice A5, part 8) | ANSWER-CHECK-7 | none: nothing loads it yet | No |
 | ANSWER-CHECK-9 (slice A5, part 9) | ANSWER-CHECK-8 | none: nothing loads it yet | No |
+| ANSWER-CHECK-10 (slice A5, part 10) | ANSWER-CHECK-9 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark. [`corrections-on-hold/`](corrections-on-hold/README.md): while a Test is held, a student who never began it gets no Corrections question. [`odd-root-powers/`](odd-root-powers/README.md): the step solver marks -8 right for x^(1/3) = -2. [`write-it-as-a-root/`](write-it-as-a-root/README.md): Pre-Flight warns that the step solver cannot undo a power written as a fraction.
 
@@ -48,8 +49,9 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-5 | `5fffec8c8ebc` | the same code |
 | ANSWER-CHECK-6 | `5d902fb2542a` | the same code |
 | ANSWER-CHECK-7 | `f6f5cc79013d` | the same code |
-| ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut; audit ten: TAKE, once the full run going now is clean |
-| ANSWER-CHECK-9 | `e71adc169177` | new; with audit ten; **not taken yet** |
+| ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut; **audit ten: take**; full run clean |
+| ANSWER-CHECK-9 | `e71adc169177` | audit ten: TAKE, once a full run is clean; that run is the one with ANSWER-CHECK-10 |
+| ANSWER-CHECK-10 | `7d7e52669825` | new; with audit ten; **not taken yet** |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -60,6 +62,8 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
   wrongly today. The test asked for that. **`analyzeData` and `predictFromModel` are still on the list, so `AUTHORING_CARDS` stays off.**
 
 After each patch the ledger exits 0 with nothing left without a box. Lint 0, build 0. First load: no bytes added.
+**Full run of all fifteen on today's `main` `5083a3cd6` (tree `b0a9565f9bcd`): clean.** 22,614 tests, 22,612 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Lint 0, build 0. Audit ten's yes on all fifteen waited only for this run.
+
 Full run of all fourteen on tree `43ef899d2094`: clean. 22,559 tests, 22,557 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Audit ten: take, switches off, once this run was clean.
 
 The five Test-question and practice patches go on top without a clash.
@@ -277,7 +281,7 @@ The check now works out **answer boxes that state their own problem**: "√63 ="
 
 **After the second reading.** 3x − 1 passed for √((3x − 1)²), because no number tried was near enough to zero. (−8)^(2/6) has two readings and is not read now. An answer format in words, a placeholder and a section title such as "Opposites" go to the teacher. So do |2x|, |−x| and 1.50.
 
-**Gates.** Tree `b0a9565f9bcd`. Ledger 0; the check is in no page. One number or sign changed in the 117 new questions' keys: 1,273 wrong keys, none stayed checked. 45 of 46 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). Lint 0. The build and the full run of all fifteen: going now.
+**Gates.** Tree `b0a9565f9bcd`. Ledger 0; the check is in no page. One number or sign changed in the 117 new questions' keys: 1,273 wrong keys, none stayed checked. 45 of 46 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). Lint 0, build 0. Full run of all fifteen: clean, 22,614 tests, 22,612 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113.
 
 ## ANSWER-CHECK-9 (slice A5, part 9)
 
@@ -293,7 +297,22 @@ It also closes the two narrow gaps audit ten found in ANSWER-CHECK-8: five lette
 
 **Found in the marking, not changed here.** The workshop's `division` view takes its answer as a list of numbers and skips a fraction in it. A student who types 3/2 is marked wrong, and 1.5 is marked right. None of our lesson questions needs a fraction there. The check warns when a question does.
 
-**The proof.** 1,351 changed questions, none stayed checked. 6,000 made-up problems: the marking agreed on 5,528, and the other 472 are the fraction gap above. 47 planted faults, all red. Lint 0, ledger 0. The full run is waiting for its turn.
+**The proof.** 1,351 changed questions, none stayed checked. 6,000 made-up problems: the marking agreed on 5,528, and the other 472 are the fraction gap above. 47 planted faults, all red. Lint 0, ledger 0. The full run is the one with ANSWER-CHECK-10.
+
+## ANSWER-CHECK-10 (slice A5, part 10)
+
+**Why.** Audit ten took ANSWER-CHECK-9 and showed four things for the next part. The main one: a hint saying "The answer is x + 4" passed when the answer was x + 5.
+
+**What it does.**
+
+- It reads many more ways to say an answer in a hint. A wrong one goes to the teacher.
+- No list finds every wording. So a checked question with hints or worked steps now also says: "MathMaster checked the answer. It did not check the words of the hints, worked steps and feedback. Please read them." The result screen must show this line.
+- The sentence must show the problem written out. "Factor (x + 3)(x + 4)" no longer passes.
+- A title such as "Opposites" goes to the teacher.
+
+**In our lesson files.** 351 of 1,826 are checked, two fewer than after part 9, because of a word in their title. None is refused.
+
+**The proof.** The changed questions of parts 8 and 9 were run again: none stayed checked. 23 more planted faults, all red. Lint 0, ledger 0. The full run of all seventeen: going now.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
@@ -345,6 +364,7 @@ c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5
 e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
 a87985795e4464cf27c4398f8a4c2439579fa33e4cab9f53385ce2d11fa99016  ANSWER-CHECK-8.patch
 946e4a7e76122409d4625decfc767cb5af2279ee013a6db7a1e290ddc04746c7  ANSWER-CHECK-9.patch
+c6c0364ecce2120943c4dce76feb1f129b0e33114f86010e92d94814bd16caf9  ANSWER-CHECK-10.patch
 ```
 
 **The build, compared by file size (783 files).**
