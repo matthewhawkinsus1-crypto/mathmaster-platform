@@ -2,6 +2,18 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 06:14 UTC: the rig can now serve the preview's own build
+
+- **`SCHOOL=1` is not what a visitor to the preview sees.** It is the demo school built with the rig's settings, without the server stand-ins the preview's command adds. The rig's README says so at the top.
+- **New: `PREVIEW=1`** runs `npm run demo:school -- --new-student-view`'s own script from a checkout of `claude/preview-new-student-view`, unchanged, behind the same seal, on 5430. The proof opens its front page and its teacher and tries to get out from there. Proved in Chromium at `19a69d6ac`.
+- **One screen in both builds of that commit**, Parent Contacts, "Message a family" (`rig/preview.mjs`): the rig's build shows a programmer's error (`pictures/message-a-family-rigs-own-build.png`), the preview does not (`pictures/message-a-family-previews-own-build.png`).
+- **My 64 demo-school steps, checked again.** The walk now names every server function a step asked for that has no stand-in. 7 of the 64 rested on one: in the math box, submit, two boxes, ordered pair and back button; the Warm-Up; the exit ticket reaching the student and being turned in. The functions are `ingestStudentSubmissions` and `reconcileAssignmentActivityProjection`. **The preview's own build has no stand-in for them either**, so a visitor gets the same. Those 7 show screens and say nothing about work being saved on the server. The other 8 of the 72 steps are sign-in on the emulators and use neither build.
+- **All 64 also work on the preview's own build** at 1366x768. The first lesson there opens with a worked example on top, on purpose; my step now closes it.
+- **The two iPad-size findings are there in the preview too** (1024x768): messages over "Create & Assign", and a Math Tools Lab tool over the tool list.
+- **The 63 steps with old Safari copied** (mine and the audit's) are the same steps without the storage one, so the same 7 apply. They were not repeated on the preview's build.
+- **The full platform suite on both old-iPad patches together:** 22,174 tests, 22,171 pass, 2 skipped (they need an emulator), 1 fails: `testsAffected`, which fails on `main` here too because this copy's history is short.
+- Not done: the preview at 390x844, nor most parts of it at 1024x768; the live-key check on the preview's build was not tried with a key planted.
+
 ## 2026-12-23, 05:00 UTC: older iPads, re-checked on today's main, with a held cure
 
 `safari-firefox-walk/older-safari.md`, patch `slice-patches/open-on-older-safari.patch` (waits for the owner). On `main` `e9327740c`, with old Safari copied in Chromium: without it nobody gets past sign-in; with it, sign-in on the real functions and 20 of 20 lesson steps work. No source file changes. +93 bytes on both Homes, 0 on sign-in.

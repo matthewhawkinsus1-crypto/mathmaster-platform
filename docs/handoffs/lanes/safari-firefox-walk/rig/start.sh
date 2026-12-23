@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ONE RIG FOR EVERY LANE: the real app on the emulators, sealed in, and proved sealed before anything is opened.
 #   bash start.sh            builds, starts, seeds, proves; leaves it running and returns. bash start.sh stop   stops it.
-#   SCHOOL=1 also builds and serves the demo school (5420); DRIVERS=1 also starts the dev servers the drivers use (5188, 5199).
+#   PREVIEW=1 also runs the coordinators' preview by its OWN command (5430), from RIG_SCHOOL_TREE.
+#   SCHOOL=1 also builds and serves the demo school (5420), WITHOUT the preview's stand-ins; DRIVERS=1 also starts the dev servers the drivers use (5188, 5199).
 # Needs: root (unshare), java, npm ci at the root and in functions/, and the Firestore emulator already downloaded
 # (npx firebase setup:emulators:firestore). Writes $RIG_WORK (default /tmp/mathmaster-rig) and, in the checkout,
 # only firebase.local-rig.json, removed again by "stop".
@@ -12,6 +13,9 @@ PIDS=$RIG_WORK/pids; CONFIG=$RIG_TREE/firebase.local-rig.json; mkdir -p "$RIG_WO
 ours() { kill -0 "$1" 2>/dev/null && nsenter -t "$1" -n bash "$RIG/sealed.sh" 2>/dev/null; }
 stop() { [ -s "$PIDS" ] || return 0; local first; first=$(head -1 "$PIDS"); for p in $(tac "$PIDS"); do ours "$p" && kill -INT "$p" 2>/dev/null; done; for _ in $(seq 20); do ours "$first" || break; sleep 0.5; done; : > "$PIDS"; rm -f "$CONFIG" "$RIG_WORK/proved"; }
 stop; [ "${1:-}" = stop ] && exit 0
+if [ -n "${PREVIEW:-}" ]; then
+  export RIG_SCHOOL_TREE; [ -n "${RIG_SCHOOL_TREE:-}" ] && grep -q -- '--new-student-view' "$RIG_SCHOOL_TREE/scripts/demo-school.mjs" 2>/dev/null || { echo "REFUSED: PREVIEW=1 needs RIG_SCHOOL_TREE=<a checkout of claude/preview-new-student-view>"; exit 1; }
+fi
 cd "$RIG_TREE" || exit 1; V=node_modules/.bin/vite
 VITE_MATHMASTER_EXECUTION_MODE=firebaseProduction $V build --config "$RIG/app.vite.config.mjs" > "$RIG_WORK/logs/build-app.log" 2>&1 & B1=$!
 if [ -n "${SCHOOL:-}" ]; then $V build --config "$RIG/school.vite.config.mjs" > "$RIG_WORK/logs/build-school.log" 2>&1 & B2=$!; fi
@@ -29,6 +33,12 @@ for l in browser node proxy; do f=$RIG_WORK/logs/$l.jsonl; [ -s "$f" ] && mv "$f
 setsid nohup unshare -n python3 "$RIG/network.py" bash "$RIG/inside.sh" > "$RIG_WORK/logs/emulators.log" 2>&1 < /dev/null &
 for _ in $(seq 90); do grep -q "All emulators ready" "$RIG_WORK/logs/emulators.log" && break; grep -qE "network.py:|shutting down|Could not start" "$RIG_WORK/logs/emulators.log" && break; sleep 1; done
 grep -q "All emulators ready" "$RIG_WORK/logs/emulators.log" || { echo "the emulators did not start: $RIG_WORK/logs/emulators.log"; tail -5 "$RIG_WORK/logs/emulators.log"; exit 1; }
+if [ -n "${PREVIEW:-}" ]; then
+  for _ in $(seq 240); do grep -q "The demo school is running" "$RIG_WORK/logs/preview.log" && break; sleep 1; done
+  grep -q "The demo school is running" "$RIG_WORK/logs/preview.log" || { echo "the preview did not start: $RIG_WORK/logs/preview.log"; tail -5 "$RIG_WORK/logs/preview.log"; exit 1; }
+  if grep -rqF "$KEY" "$RIG_SCHOOL_TREE/dist-demo-school"; then echo "REFUSED: the live project's key is in the preview's build"; stop; exit 1; fi
+  echo "ok   the preview is up, by its own command, at $(git -C "$RIG_SCHOOL_TREE" rev-parse --short=9 HEAD): http://127.0.0.1:5430/"
+fi
 # in.sh, shown to refuse: a saved number that is a live program on the REAL network (this shell). The command must not run.
 FAKE=$(mktemp -d "$RIG_WORK/fake-XXXX"); echo $$ > "$FAKE/pids"; mkdir "$FAKE/logs"
 if RIG_WORK=$FAKE bash "$RIG/in.sh" touch "$FAKE/it-ran" 2>/dev/null || [ -e "$FAKE/it-ran" ]; then echo "FAIL in.sh ran a command on the real network. Do not use the rig."; exit 1; fi

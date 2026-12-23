@@ -29,9 +29,11 @@ const step = async (page, name, work) => {
   const row = { part, step: name }; const began = Date.now();
   try { const said = await work(); row.ok = said !== false; if (said && said !== true) row.saw = typeof said === 'string' ? said.replace(/\s+/g, ' ').slice(0, 300) : said; } catch (e) { row.ok = false; row.saw = `STOPPED: ${e.message.split('\n')[0].slice(0, 220)}`; }
   row.ms = Date.now() - began; await quiet(page, 350);
+  // Server functions the page has asked for that this build has no stand-in for: a visitor to the preview may see something else there.
+  row.missing = await page.evaluate(() => [...(window.__mmHarness?.unimplementedCalls || [])].map((c) => (typeof c === 'string' ? c : c.name || JSON.stringify(c)))).catch(() => []);
   row.problems = page.problems?.splice(0) || []; row.picture = `${part}-${name}`.replace(/\W+/g, '-').slice(0, 80) + '.png';
   await page.screenshot({ path: `${out}/${row.picture}` }).catch((e) => { row.picture = `no picture: ${e.message.slice(0, 60)}`; });
-  row.layout = await measure(page).catch(() => null); rows.push(row); console.log(`${row.ok ? 'ok  ' : 'FAIL'} ${part} / ${name}${row.saw ? `: ${typeof row.saw === 'string' ? row.saw.slice(0, 150) : JSON.stringify(row.saw).slice(0, 220)}` : ''}${row.problems.length ? `  !! ${row.problems[0]}` : ''}`); return row.ok;
+  row.layout = await measure(page).catch(() => null); rows.push(row); console.log(`${row.ok ? 'ok  ' : 'FAIL'} ${part} / ${name}${row.saw ? `: ${typeof row.saw === 'string' ? row.saw.slice(0, 150) : JSON.stringify(row.saw).slice(0, 220)}` : ''}${row.missing.length ? `  NO STAND-IN: ${[...new Set(row.missing)].join(', ')}` : ''}${row.problems.length ? `  !! ${row.problems[0]}` : ''}`); return row.ok;
 };
 const words = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
 const btn = (l, name, options) => l.getByRole('button', { name, ...options }).first();
@@ -96,7 +98,7 @@ const parts = {
   },
   balance: async (c) => {
     await (await open(c, `reset=1&${DEMO}`)).close(); const page = await open(c, `${DEMO}&as=student&studentId=910029`);
-    await step(page, 'the balance board opens', async () => { await press(page, /^Start/); await btn(page, 'Choose Subtract operation').waitFor({ timeout: 12000 }); });
+    await step(page, 'the balance board opens', async () => { await press(page, /^Start/); await btn(page, 'Choose Subtract operation').waitFor({ timeout: 12000 }); const skip = btn(page, 'Skip to my question'); await quiet(page, 1500); if (await skip.isVisible()) { await skip.click(); await quiet(page, 600); return 'closed the worked example first, as the preview keeps it open'; } });
     await step(page, 'subtract 7: pick it up', async () => { await press(page, 'Choose Subtract operation'); await quiet(page, 400); await page.keyboard.type('7'); await press(page, /Pick up|Use subtract/); await quiet(page, 500); return (await words(page.locator('main').first())).match(/(Place|place)[^.]{0,80}/)?.[0] || 'picked up'; });
     await step(page, 'scratchpad: draw', async () => { await press(page, 'Scratchpad'); const pad = page.locator('canvas').last(); await pad.waitFor({ timeout: 8000 }); const b = await pad.boundingBox(); const before = await ink(page); await drag(page, [b.x + 60, b.y + 60], [b.x + 220, b.y + 130]); await quiet(page, 400); const after = await ink(page); return after > before ? 'ink drawn' : `NO INK (${before} to ${after})`; });
     await step(page, 'scratchpad: save, close, reopen', async () => { await press(page, 'Save & Close'); await quiet(page, 700); await press(page, 'Scratchpad'); await quiet(page, 1200); const n = await ink(page); await press(page, 'Save & Close'); return n > 0 ? 'the drawing is still there' : false; });

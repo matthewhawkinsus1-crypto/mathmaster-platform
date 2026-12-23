@@ -57,7 +57,9 @@ It could be slow, and the first cut was: its time grew with the square of the le
 | Tests that name `index.html` or `vite.config` | 295 of 296. The one, in `testsAffected`, is red on main here too: this checkout holds too little history |
 | Lint | exit 0 |
 
-**Not run:** the full platform suite, the browser drivers, a real old iPad, Safari itself.
+The full platform suite on both patches together (tree `1b4d75a5`): 22,174 tests, 22,171 pass, 2 skipped, 1 fails: `testsAffected`, red on `main` here too.
+
+**Not run:** the browser drivers, a real old iPad, Safari itself.
 
 **Limits.** The editor's background check runs in a worker, which the stand-in does not reach; by reading, the page does that work itself when the worker fails. Below iPadOS 15.4 other things are missing too. On 15.4 to 16.3 some narrow layouts and scroll shadows will still be off.
 
@@ -86,7 +88,7 @@ It could be slow, and the first cut was: its time grew with the square of the le
 | with the cure | Safari before 15.4 | the notice, no box to type in |
 | with the cure | today's | sign-in |
 
-Picture: `pictures/notice-placeholder.png`. The test, 7 of 7, alone and over the cure; five breaks on purpose all red. Tests that name `index.html`: 112 of 112, leaving out `testsAffected`, red on main here. The full suite was not run.
+Picture: `pictures/notice-placeholder.png`. The test, 7 of 7, alone and over the cure; five breaks on purpose all red. Tests that name `index.html`: 112 of 112, leaving out `testsAffected`, red on main here. The full platform suite on both patches together (tree `1b4d75a5`): 22,174 tests, 22,171 pass, 2 skipped, 1 fails: `testsAffected`, red on `main` here too.
 
 **The words are the owner's.** The sentence is a marked placeholder, and one test fails the day it is written, so that it cannot be forgotten. They should also fit an old Chromebook or an old Firefox: a browser missing either thing sees it (from memory, Chrome before 93 and Firefox before 92). **For the owner:** "What should we say to someone whose device is too old?"
 

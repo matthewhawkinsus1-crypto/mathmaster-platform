@@ -49,6 +49,14 @@ if (!bad) {
   } catch (e) { check(false, `the app: ${e.message.split('\n')[0]}`); }
   await app.screenshot({ path: `${work}/logs/proof-${engineName}.png` }); check(hits.has('9399') && hits.has('5301') && hits.has('8382'), `sign-in, functions and database answered on this machine (${[...hits].join(', ')})`);
 }
+// 5. The preview's own build, when it is up: its front page and its teacher open, through the same block.
+if (!bad && process.env.PREVIEW) {
+  const front = await context.newPage(); front.setDefaultTimeout(30000);
+  try {
+    await front.goto('http://127.0.0.1:5430/'); const links = await front.locator('a[href*="teacherWorkflow"]').evaluateAll((a) => a.map((l) => l.href)); await front.goto(links.find((h) => !/as=student/.test(h)));
+    await front.locator('nav, aside').getByRole('button', { name: /Classes$/ }).first().waitFor(); const tried = await tryAll(front); check(tried.n === 0 && !tried.socket, `the preview's own build: ${links.length} links on its front page, its teacher opens, and nothing gets out from it`);
+  } catch (e) { check(false, `the preview: ${e.message.split('\n')[0]}`); }
+}
 const got = lines('browser.jsonl').filter((l) => /REACHED/.test(l)).length; check(got === 0, 'nothing outside ever answered');
 outside.close(); await browser.close(); console.log(`${engineName} ${browser.version()}: ${bad ? `${bad} FAILED, do not trust a run` : 'proved'}`);
 if (bad) fs.rmSync(`${work}/proved`, { force: true }); else fs.writeFileSync(`${work}/proved`, engineName); process.exit(bad ? 1 : 0);

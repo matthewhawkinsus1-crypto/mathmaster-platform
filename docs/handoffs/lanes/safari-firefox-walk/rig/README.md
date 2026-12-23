@@ -1,5 +1,7 @@
 # The one rig: the real app on the emulators, sealed in, and proved sealed
 
+> **`SCHOOL=1` is NOT what a visitor to the preview sees.** It builds the demo school with this rig's own settings. The preview's command (`npm run demo:school -- --new-student-view`) turns on more switches and adds stand-ins for server functions that `SCHOOL=1` lacks, so with `SCHOOL=1` some screens show a programmer's error no visitor meets ("Message a family" is one). **Before you report what a visitor sees, look at it with `PREVIEW=1`.**
+
 For every lane that opens the app in a browser. It joins four lanes' work: the sealed network and the real build (this lane), the Node guard and the refusing proxy (audit three, first hour), the school made through the app's own server functions (first hour), and the dead-end network card (question screen).
 
 ```
@@ -10,7 +12,7 @@ bash in.sh node my-driver.mjs      # your script, inside the sealed network
 bash start.sh stop
 ```
 
-In your script, instead of Playwright: `import { chromium } from '<this folder>/engine.mjs'`. For a repository driver: `PLAYWRIGHT_MODULE=<this folder>/engine.mjs`. The app is at `http://127.0.0.1:5410/`; `school.json` in `$RIG_WORK` has the made-up teacher and the class code. `RIG_TREE=<checkout>` tests another checkout. `SCHOOL=1 RIG_SCHOOL_TREE=<checkout with the demo school's files>` also serves the demo school on 5420. `DRIVERS=1` also starts the dev servers the drivers use, on 5188 and 5199.
+In your script, instead of Playwright: `import { chromium } from '<this folder>/engine.mjs'`. For a repository driver: `PLAYWRIGHT_MODULE=<this folder>/engine.mjs`. The app is at `http://127.0.0.1:5410/`; `school.json` in `$RIG_WORK` has the made-up teacher and the class code. `RIG_TREE=<checkout>` tests another checkout. `SCHOOL=1 RIG_SCHOOL_TREE=<checkout with the demo school's files>` also serves the demo school on 5420. `PREVIEW=1 RIG_SCHOOL_TREE=<checkout of claude/preview-new-student-view>` runs the preview by its own command, unchanged, behind the same seal, on 5430; the first start waits for its build. `DRIVERS=1` also starts the dev servers the drivers use, on 5188 and 5199.
 
 ## Rules
 
@@ -49,7 +51,7 @@ The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). T
 - Expect refused tries at `metadata.google.internal` and `169.254.169.254`: the Admin library asks whether it runs in the cloud.
 - Google sign-in cannot be walked: Firebase's pop-up needs a script from `apis.google.com`, which is refused.
 - The Storage emulator is not started: `src/` has no Storage client that I found.
-- The live-key check covers the two built apps, not the dev servers `DRIVERS=1` starts: there the unswapped file can be read at `/src/firebaseApp.js?raw`. No page imports it.
+- The live-key check covers the built apps, not the dev servers `DRIVERS=1` starts: there the unswapped file can be read at `/src/firebaseApp.js?raw`. No page imports it.
 - It writes `firebase.local-rig.json` in the checkout and removes it on `stop`.
 
 ## The walk on it
@@ -63,3 +65,4 @@ The gaps were found by this rig's audit (`claude/lane-ll-audit-browser-walk`). T
 - `STANDIN=1` runs the code paths of the engine named, on Chromium. It proves the scripts, never the browser; results go under `firefox-standin` or `webkit-standin`.
 - `PRETEND=clickfocus,noidle,oldregex,nofullscreen` makes Chromium copy a documented Safari habit (see `engine.mjs`).
 - **On a 16 GB machine run one thing at a time.** `ONE=1` queues the drivers. With three lanes of drivers and a walk together, memory ran out and sound drivers went red.
+- `ORIGIN=http://127.0.0.1:5430` walks the preview's own build. `NO STAND-IN:` after a step names a server function the page asked for that the build cannot answer: that step shows a screen, not a save. `preview.mjs` shows one screen in both builds and fails if they do not differ.
