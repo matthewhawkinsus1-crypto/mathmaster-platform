@@ -41,7 +41,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only |
 | ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
-| ROW-555 `8367c20feed4…`, fractions in three more list boxes | **TAKE WITH CHANGES**: "N/A" where nothing is excluded turns from right to wrong; one condition mends it. Functions with or before Hosting |
+| ROW-555, second cut `bba1e1a63585…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `8367c20feed4…`. Needs a Functions deploy, with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1288,7 +1288,11 @@ Records only: of its 45 files, two ledger records differ from the patch I passed
 - `1, 3/0, 2` still passes, as on main. I would not cut the patch again for that.
 - 118 of 118 workshop tests; my fault is red.
 
-## ROW-555 (`8367c20feed4…`): TAKE WITH CHANGES
+## ROW-555, second cut (`bba1e1a63585…`): TAKE
+
+One condition and its tests differ from the first cut. "N/A" is right again where nothing is excluded, on the real grader, and `N/A, 1/2` is wrong there. The digit test and both dash lines now turn the tests red when taken out. 2,041 of 2,041 tests, lint 0. What I say of the two edited tests below stands.
+
+## ROW-555 (`8367c20feed4…`): first cut, replaced
 
 - Fractions and mixed numbers are read in all three boxes. With 1/3 excluded, `1/3` was wrong on main and is right now.
 - **Owed:** where nothing is excluded, "N/A" is right on main and wrong with the patch, because any piece with a slash that is no number refuses the list. "none" stays right. Refuse only a piece that also has a digit. I tried it: "N/A" is right again, `2, 1/2` stays wrong where only 2 is excluded, and the tests I ran pass. Please pin it.
