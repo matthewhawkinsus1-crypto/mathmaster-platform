@@ -15,12 +15,12 @@ index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..b2a44829d7fb0c6d7a4ec3724e771079
  
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..60436c69f7fef5a4f4f80e7618f3a01004ff087c
+index 0000000000000000000000000000000000000000..47ac9deeefacf63af760afd32b44d8f8ea0723f8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ce7b227975dd9405","at":"+1,60 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
++{"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/dol-quiz-server-marked-only.md b/docs/plans/switch-ledger/notes/dol-quiz-server-marked-only.md
 new file mode 100644
@@ -40,22 +40,22 @@ index 0000000000000000000000000000000000000000..88bea8adb69dfb1cde14b36787f60d2e
 +holds such a question is stopped the next time a teacher edits and saves it.
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d0b4070092092ad15933a78b80b5dd06cca29834
+index 0000000000000000000000000000000000000000..85a19f3ade63602b283b550f11133525bc11973e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"7f509de36dac9af7","at":"+54","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
-+{"key":"80648b5d0a25308a","at":"+413,4","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
 +{"key":"98ccc08326f92d07","at":"+371,0","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
++{"key":"b1dd02de72d179ea","at":"+413,3","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
++{"key":"cd9483d0a7ee3fed","at":"+54","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
 +{"key":"f2ecd039dc984934","at":"+457,2","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
 +]
 diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e8ab03c0a1bd2733732d94cd2f17b05220c65a53
+index 0000000000000000000000000000000000000000..273aba5d07af32312d5f065ebb053706fdd8a01c
 --- /dev/null
 +++ b/functions/shared/serverGrading/serverMarkedSections.mjs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,69 @@
 +/*
 + * WHO MARKS THIS QUESTION, AND THE SECTIONS THAT HOLD ONLY WHAT MATHMASTER
 + * MARKS ITSELF.
@@ -110,6 +110,15 @@ index 0000000000000000000000000000000000000000..e8ab03c0a1bd2733732d94cd2f17b052
 +/** A DOL or a Quiz: only questions MathMaster marks itself. */
 +export const sectionNeedsServerMarking = (role) => Object.hasOwn(SECTION_NAME, clean(role).toLowerCase());
 +
++/*
++ * Not marked by the server, whatever the reason: a type it does not know, a
++ * question whose key it cannot find or read, and one declared never graded
++ * would each be recorded from the student's device too. Let by: a question
++ * the teacher left out, and a secure one (a Test's own server marks it).
++ */
++const GIVES_NO_DEVICE_SCORE = new Set(['teacher-excluded', 'secure-question']);
++export const scoreWouldComeFromTheDevice = (grading) => grading.gradedOn !== 'server' && !GIVES_NO_DEVICE_SCORE.has(grading.reason);
++
 +/** What the teacher reads. `where` names the question: "Question 8 (DOL Q3)". */
 +export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
 +  `${where} cannot be in a ${SECTION_NAME[clean(role).toLowerCase()]}: MathMaster cannot check its answer, so the score would come from the student's device. ${GENERATED_IN_BROWSER.has(reason)
@@ -117,7 +126,7 @@ index 0000000000000000000000000000000000000000..e8ab03c0a1bd2733732d94cd2f17b052
 +    : 'Use another question type, or move this question to Classwork or Practice.'}`
 +);
 diff --git a/src/platform/preflight/questionGenerationPreflight.js b/src/platform/preflight/questionGenerationPreflight.js
-index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..5e99f7867f1d0a9c79887b27f64555e1bfe445bf 100644
+index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..84b28396cf2e4cdc66e411f2af7a5071e22df029 100644
 --- a/src/platform/preflight/questionGenerationPreflight.js
 +++ b/src/platform/preflight/questionGenerationPreflight.js
 @@ -51,9 +51,7 @@ import { familyInstanceGradingSupport, familyInstanceServerGradable } from '../.
@@ -127,7 +136,7 @@ index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..5e99f7867f1d0a9c79887b27f64555e1
 -import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';
 -import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
 -import { GRADING_AUTHORITY } from '../../../functions/shared/serverGrading/gradingAuthority.mjs';
-+import { deviceMarkedRefusal, sectionNeedsServerMarking, staticQuestionGradingAuthority } from '../../../functions/shared/serverGrading/serverMarkedSections.mjs';
++import { deviceMarkedRefusal, scoreWouldComeFromTheDevice, sectionNeedsServerMarking, staticQuestionGradingAuthority } from '../../../functions/shared/serverGrading/serverMarkedSections.mjs';
  import { describeQuestionVariability, VARIABILITY } from '../../../functions/shared/questionVariability.mjs';
  import { assessSectionRecoveryReadiness } from '../../../functions/shared/sectionRecoveryReadiness.mjs';
  import { normalizeRecoveryPolicy } from '../../../functions/shared/recoveryPolicy.mjs';
@@ -181,19 +190,18 @@ index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..5e99f7867f1d0a9c79887b27f64555e1
  const DEVICE_GRADED_LISTED = 6;
  
  /**
-@@ -455,7 +410,10 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+@@ -455,7 +410,9 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
          warnings.push(`${where} has a generator MathMaster does not recognize (${variability.reason}), so every student is shown the same question.`);
        }
        const grading = staticQuestionGradingAuthority(question);
 -      if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
-+      if (grading.gradedOn === 'device') {
-+        if (sectionNeedsServerMarking(role)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
-+        else deviceGraded.push({ flatIndex, why: grading.why });
-+      }
++      if (sectionNeedsServerMarking(role)) {
++        if (scoreWouldComeFromTheDevice(grading)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
++      } else if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
        slots.push({
          questionIndex: flatIndex,
          role,
-@@ -496,7 +454,8 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+@@ -496,7 +453,8 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
      });
      if (!audit.gradable) {
        const why = audit.gradingSupport?.blocker || audit.gradingSupport?.reason || '';
@@ -204,10 +212,10 @@ index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..5e99f7867f1d0a9c79887b27f64555e1
      if (audit.keyFailures.length) {
        errors.push(`${where}: the generated answer key does not grade as correct for ${audit.keyFailures.length} of ${audit.sampled} sampled versions (for example ${audit.keyFailures[0]}). Fix the answer in the template or family before students see it.`);
 diff --git a/tests/platform/questionGenerationPreflight.test.mjs b/tests/platform/questionGenerationPreflight.test.mjs
-index 45fa700988d0025ffd4c6b4bf849c82a4bf81a29..f45554736b2141c72e7598c6e3b7e1ad0f28c9ae 100644
+index 45fa700988d0025ffd4c6b4bf849c82a4bf81a29..1b53a797a1778507217301e45b5f5611b2a4c925 100644
 --- a/tests/platform/questionGenerationPreflight.test.mjs
 +++ b/tests/platform/questionGenerationPreflight.test.mjs
-@@ -239,3 +239,63 @@ test('Pre-Flight names every static question whose grade will rely on the studen
+@@ -239,3 +239,83 @@ test('Pre-Flight names every static question whose grade will rely on the studen
    // A notice, not a warning: an existing assignment is not newly flagged.
    assert.equal(audit.warnings.some((entry) => /student's device/.test(entry)), false);
  });
@@ -270,4 +278,24 @@ index 45fa700988d0025ffd4c6b4bf849c82a4bf81a29..f45554736b2141c72e7598c6e3b7e1ad
 +  assert.equal(refused.isValid, false);
 +  assert.equal(refused.errors.length, 1);
 +  assert.match(refused.errors[0], /^Question \d+ \(DOL Q\d+\) cannot be in a DOL: MathMaster cannot check its answer/);
++});
++
++test('a DOL or Quiz takes only what the server can mark: no readable key and an unknown type are refused as well', () => {
++  const kinds = {
++    'a formula whose key is only in `answer`': { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', answer: 'A/l' },
++    'an equation left out': { type: 'algebra', prompt: 'Solve.' },
++    'an expression where an equation belongs': { type: 'algebra', prompt: 'Solve.', equation: '2x+3', answer: '2' },
++    'a type MathMaster does not know': { type: 'notAType', prompt: 'Do it.', answer: '2' },
++  };
++  const quiet = {
++    'one it marks': { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', acceptedAnswers: ['A/l'] },
++    'one the teacher left out': { type: 'algebra', prompt: 'Solve.', teacherExcluded: true },
++    'a secure one': { type: 'algebra', prompt: 'Solve.', secure: true },
++  };
++  const refusals = (role, question) => {
++    const assignment = { id: 'A1', schemaVersion: 5, sections: [{ id: 's', role, questions: [{ ...question, questionId: 'q1' }] }] };
++    return auditAssignmentQuestionGeneration(assignment, [{ ...question, questionId: 'q1', activityRole: role }]).errors.filter((entry) => /MathMaster cannot check its answer/.test(entry)).length;
++  };
++  for (const [kind, question] of Object.entries(kinds)) assert.deepEqual(['dol', 'quiz', 'classwork'].map((role) => refusals(role, question)), [1, 1, 0], kind);
++  for (const [kind, question] of Object.entries(quiet)) assert.deepEqual(['dol', 'quiz'].map((role) => refusals(role, question)), [0, 0], kind);
 +});

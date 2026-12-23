@@ -18,14 +18,14 @@ index ab11e04434ad6f644523538f93ec386098a11dfc..200c3ee302813af5306eda27a8c71d54
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
-index 60436c69f7fef5a4f4f80e7618f3a01004ff087c..3621042924315389079c93f608a1b77e9e7fa588 100644
+index 47ac9deeefacf63af760afd32b44d8f8ea0723f8..a9e737720310ec9f5c0a11cfce910d30f16160ce 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 @@ -1,3 +1,5 @@
  [
-+{"key":"493d902622183fe3","at":"+62,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
 +{"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
- {"key":"ce7b227975dd9405","at":"+1,60 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
++{"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
+ {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/audit-server-marked-only.md b/docs/plans/switch-ledger/notes/audit-server-marked-only.md
 new file mode 100644
@@ -97,7 +97,7 @@ index e1c3c7d334a48b38f8d58104e2aaa54196042fd4..6d71bc85b45e8fbe0a81941a9f59786f
        const rawLineage = stored.contentLineage && typeof stored.contentLineage === "object"
          ? stored.contentLineage
 diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
-index e8ab03c0a1bd2733732d94cd2f17b05220c65a53..48576db4565e8e0db99ba5978384c668eedb6f4f 100644
+index 273aba5d07af32312d5f065ebb053706fdd8a01c..8f451dbc18b9a4304dbb57b932deeda6db0a9b8e 100644
 --- a/functions/shared/serverGrading/serverMarkedSections.mjs
 +++ b/functions/shared/serverGrading/serverMarkedSections.mjs
 @@ -13,6 +13,7 @@
@@ -108,7 +108,7 @@ index e8ab03c0a1bd2733732d94cd2f17b05220c65a53..48576db4565e8e0db99ba5978384c668
  
  const clean = (value) => String(value ?? '').trim();
  const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz' });
-@@ -58,3 +59,29 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
+@@ -67,3 +68,29 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
      ? 'Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.'
      : 'Use another question type, or move this question to Classwork or Practice.'}`
  );
@@ -133,8 +133,8 @@ index e8ab03c0a1bd2733732d94cd2f17b05220c65a53..48576db4565e8e0db99ba5978384c668
 +    if (!sectionNeedsServerMarking(role) || question?.teacherExcluded === true || !changed.has(clean(question?.questionId))) return;
 +    const preview = isFamilyBackedQuestion(question) ? resolveFamilyPreviewInstance(question) : { question };
 +    if (!preview.question) return;
-+    const { gradedOn, reason } = staticQuestionGradingAuthority(preview.question);
-+    if (gradedOn === 'device') refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason }));
++    const grading = staticQuestionGradingAuthority(preview.question);
++    if (scoreWouldComeFromTheDevice(grading)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
 +  });
 +  return refusals.length ? refusals.join('\n') : null;
 +};
@@ -233,10 +233,10 @@ index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab
 +}
 diff --git a/tests/platform/serverMarkedRepair.test.mjs b/tests/platform/serverMarkedRepair.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3f31c4c26d9213ac63408e113ef01310272c861c
+index 0000000000000000000000000000000000000000..f993e31436e49d66aca574331cfb63ccff49b7c9
 --- /dev/null
 +++ b/tests/platform/serverMarkedRepair.test.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,77 @@
 +/*
 + * THE REPAIR ROUTE AND PRE-FLIGHT REFUSE THE SAME QUESTION IN THE SAME WORDS
 + * (functions/shared/serverGrading/serverMarkedSections.mjs). The callables
@@ -258,6 +258,11 @@ index 0000000000000000000000000000000000000000..3f31c4c26d9213ac63408e113ef01310
 +  variants: { ...literal, variants: [{ prompt: 'one' }, { prompt: 'two' }] },
 +  auto: { ...literal, differentiation: { mode: 'auto' } },
 +  template: { type: 'numberLine', prompt: 'Plot {{n}}.', choices: ['{{n}}', '99'], questionFamily: { scope: 'assignment' }, generator: { parameters: { n: { min: 1, max: 40 } } } },
++  keyInAnswer: { type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', answer: 'A/l' },
++  noEquation: { type: 'algebra', prompt: 'Solve.' },
++  notAnEquation: { type: 'algebra', prompt: 'Solve.', equation: '2x+3', answer: '2' },
++  unknownType: { type: 'notAType', prompt: 'Do it.', answer: '2' },
++  secure: { type: 'algebra', prompt: 'Solve.', secure: true },
 +  markedFamily: { type: 'literal', prompt: 'Solve.', questionFamily: { id: 'linear.twoStepEquation', version: 1 } },
 +  brokenFamily: { type: 'literal', prompt: 'Solve.', questionFamily: { id: 'no.such.family', version: 1 } },
 +};
@@ -277,7 +282,7 @@ index 0000000000000000000000000000000000000000..3f31c4c26d9213ac63408e113ef01310
 +    assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), preflight[0] || null, `${kind} in ${role}`);
 +    if (preflight.length) refusedKinds.add(`${role}:${kind}`);
 +  }
-+  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz'].flatMap((role) => ['auto', 'drill', 'numberLine', 'template', 'variants'].map((kind) => `${role}:${kind}`)).sort());
++  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz'].flatMap((role) => ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'].map((kind) => `${role}:${kind}`)).sort());
 +});
 +
 +test('only the questions a repair changes are judged, and one the teacher left out is not', () => {
@@ -285,5 +290,27 @@ index 0000000000000000000000000000000000000000..3f31c4c26d9213ac63408e113ef01310
 +  assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s1'] }), null);
 +  assignment.sections[1].questions[1].teacherExcluded = true;
 +  assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), null);
++  const generated = lesson('dol', { ...QUESTIONS.template, teacherExcluded: true });
++  assert.equal(repairMarkingRefusal({ assignment: generated, questionIds: ['s2'] }), null, 'nor one that is generated');
 +  assert.equal(repairMarkingRefusal({ assignment: null, questionIds: ['s2'] }), null);
++});
++
++test('a role in capitals, on the question or on its section, is still a DOL', () => {
++  const assignment = lesson('DOL', QUESTIONS.drill);
++  assert.match(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), /^Question 3 \(DOL Q2\) cannot be in a DOL/);
++  const named = lesson('classwork', { ...QUESTIONS.drill, activityRole: ' Quiz ' });
++  assert.match(repairMarkingRefusal({ assignment: named, questionIds: ['s2'] }), /^Question 3 \(Quiz Q1\) cannot be in a Quiz/);
++});
++
++test('an older assignment with one flat question list is judged too, each question by its own section', () => {
++  const assignment = { id: 'A1', questions: [
++    { ...QUESTIONS.drill, questionId: 'f1', activityRole: 'classwork' },
++    { ...literal, questionId: 'f2', activityRole: 'dol' },
++    { ...QUESTIONS.drill, questionId: 'f3', activityRole: 'dol' },
++    { ...QUESTIONS.drill, questionId: 'f4', activityRole: 'dol', teacherExcluded: true },
++  ] };
++  const ids = ['f1', 'f2', 'f3', 'f4'];
++  const refusal = repairMarkingRefusal({ assignment, questionIds: ids });
++  assert.match(refusal, /^Question 3 \(DOL Q2\) cannot be in a DOL/);
++  assert.equal(refusal.split('\n').length, 1, 'the excluded one and the Classwork one are let by');
 +});

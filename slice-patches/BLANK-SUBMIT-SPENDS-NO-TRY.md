@@ -60,8 +60,17 @@ run `node scripts/switch-ledger.mjs --base origin/main --head HEAD --write-pendi
 
 A tool that already greyed its own Submit (for example Response Formats, Radical Workshop, Matrix Lab, Open
 Sort Board) keeps the browser's `disabled`, as it does today: Tab skips that button and the spoken line is
-not heard. The words show and no try can be spent. The question frame lane found it; it is not fixed here.
+not heard. The words show and no try can be spent. The question frame lane found it.
+`GREYED-SUBMIT-IS-REACHABLE`, on top of this, fixes it.
 
 ## Not checked
 
 - The false sentence on a page opened before the release cannot be fixed from here (see above).
+
+## One test to take with it
+
+`TEST-REGRADE-BLANK-FIXTURE.patch` (base `84ab53bb0`, head `6ac4da7b64f9`, sha256
+`9a6d1d3f32b6068916908eddeb797cbc1dae429dc6106cda277d94b4778bffef`), test only, one fixture. The Classroom
+re-grade report's emulator test holds an old attempt whose answer box was never shown. It is blank, so today's
+server records none, and five of that file's tests stopped at that line. This was missed when this patch was
+delivered. The fixture is now seeded as the old record it is; every expected result is unchanged.

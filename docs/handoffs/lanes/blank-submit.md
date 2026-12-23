@@ -24,10 +24,8 @@ they apply, is in "Delivery" below.
    - One rule in every tool's grading declaration (`blank`, read by
      `functions/shared/serverGrading/blankWork.mjs`) says what the screen fills by itself.
      `declareTool` refuses a tool without it, and a generated test opens every tool in every mode.
-   - **Known gap:** a tool that already greyed its own Submit (for example Response Formats, Radical
-     Workshop, Matrix Lab, Open Sort Board) still uses the browser's `disabled`, as it does today. Tab skips
-     that button and the spoken line is never heard. The words show, and no try can be spent. The question
-     frame lane found it. Not fixed: each tool's own button would have to use the shared closing instead.
+   - **Thirteen tools that grey their own Submit** kept the browser's `disabled`, so Tab skipped it. The
+     question frame lane found it. `GREYED-SUBMIT-IS-REACHABLE` in `slice-patches/` fixes it, on top.
    - The screen: on every other tool the button stays reachable by keyboard. It reads "Submit — enter an answer first", does
      nothing, and answers a press aloud. The words are 5.4 : 1 on the button in light, 5.6 : 1 in dark.
      The Work View rail and Enter follow the same rule. It holds in today's student view, in the new
@@ -240,7 +238,7 @@ complete and can be sent blank. It was seen in a test scene, not in a lesson.
 
 | Activity | Blank tool work | Blank typed answer |
 | --- | --- | --- |
-| Assignment, Practice, Warm-Up, exit ticket | accepted, marked wrong, try counted, grade written | not sent by today's app; from another client the device's own record is accepted, so a try can be counted |
+| Assignment, Practice, Warm-Up, exit ticket | accepted, marked wrong, try counted, grade written | not sent by today's app |
 | Deadline | never turned in: only complete work is | same |
 | My Math Path | counted and wrong for number line, mapping, regression, data modeling, function graph, several-part and the ordered-pair system; refused with no try for algebra, step algebra, systems workspace, graphing | counted and wrong |
 | Corrections | same grader as the Path, so the same tools spend one of the three tries | counted and wrong |

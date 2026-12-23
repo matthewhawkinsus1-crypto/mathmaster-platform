@@ -1,0 +1,13 @@
+diff --git a/tests/platform/helpers/classroomRegradeFixtures.mjs b/tests/platform/helpers/classroomRegradeFixtures.mjs
+index bc7e3cb80c2a6d4f1913c854f55ea57dec594899..eabe1ef19e5f6beabf4c14964ca67280856f7478 100644
+--- a/tests/platform/helpers/classroomRegradeFixtures.mjs
++++ b/tests/platform/helpers/classroomRegradeFixtures.mjs
+@@ -233,6 +233,8 @@ export const FIXTURES = [
+   // 2c, question-level branch: the old screen showed "no inverse", so the
+   // box was never there (blank) and was marked complete and wrong.
+   { tag: 'c-branch', question: 'inverseBranch', tool: 'inverseCompositionLab', work: { x: 5, inverseAnswer: '' }, old: [false, 0, { inverse: [false, true] }],
++    // Today's server records no attempt for a blank response, so this record is history.
++    ingestBlocked: true,
+     expect: { classification: TEACHER, reason: NEEDS_TEACHER_REASON.INVERSE_BOX_NEVER_SHOWN, defect: DEFECT.INVERSE_QUESTION_BRANCH } },
+   // 2c, x = 0 off the kept branch: f⁻¹(f(0)) = 4. Old accepted x itself.
+   { tag: 'c-mirror-right', question: 'inverseMirror', tool: 'inverseCompositionLab', work: { x: 0, inverseAnswer: '4' }, old: [false, 0, { inverse: [false, true] }],
