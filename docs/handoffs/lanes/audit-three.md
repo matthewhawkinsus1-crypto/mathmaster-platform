@@ -2,18 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## The sample district tab, cut again for large text: CONFIRMED, held off (23 December 2026, 14:57 UTC)
+## The sample district tab, cut again for large text: read right, no verdict yet (23 December 2026, 14:57 UTC)
 
 **Covers:** `CR-1`, `claude/lane-coordinator-reports-design` at `52f737e63`, sha256 `cfb4a9a6fe2a`, on main `0d0883f236ff`. Trees from scratch, all the lane's: `e83d89f4de5b`; with `CR-1-VITE` `77df1431b457`; all five `2791b17b8528`. It replaces `1f3f11faaf22`, whose CONFIRMED is void: at 200% text parts of the tab ran past their space, and I had not measured it at that size.
 
-- **The new browser check, in CI's fonts:** nine sizes, both teacher views, 200% text among them: 72 checks pass. The day cards sized by pixels again: 6 red. The six weeks in one row again: 4 red.
+**No verdict word until the lane's full suite on this cut is in,** by the lanes lead's order. I wrote CONFIRMED here first, before I had read that order; that word is taken back. Nothing I ran is against the patch.
+
+- **The new browser check, in CI's fonts:** nine sizes, both teacher views, 200% text among them: 72 checks pass. Each of the five fixes taken out by itself turns it red: the day cards sized by pixels, 6; the six weeks in one row, 4; long words in the standards list, 2; the campus table as wide as the other table, 2; the campus table without its box, 13.
 - I looked at the pictures at 390 with 200% text and at 1366 by 768: it can be read at both, and it says at the top that every number is made up.
 - 11 related tests, 0 fail, 0 skipped; ledger exit 0 on it and on the five. Switched off, every file a browser is served is main's byte for byte.
 - **The lane's question:** the campus table's box is always a Tab stop, though it scrolls only on a phone with large text. I would keep it. It costs one press, it has a name, and a stop that comes and goes with the text size is worse.
 
 **Raise only:** at 390 with 200% text the bar for "Last week" stands lower than its neighbours, because its label is one line shorter. Its height is right.
 
-**The integrator's:** no CI job runs the new check until a line is added to a workflow. **The lane's:** CI's browser jobs on this cut. **Edited checks:** none of main's.
+**The integrator's:** no CI job runs the new check until a line is added to a workflow. **The lane's:** the full suite, `tests/tools`, plain checks and CI's browser jobs on this cut. **Edited checks:** none of main's.
 
 ## Which patches the 230, 235 and 251 bytes are for: the five alone (23 December 2026, 14:50 UTC)
 
