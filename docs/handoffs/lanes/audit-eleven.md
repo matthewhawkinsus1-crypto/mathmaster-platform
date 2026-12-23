@@ -28,7 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
 | Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
-| final-repair-count, second cut (CI repair lane) | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` | main `3c11bfcef` | `13287d9736d1` (matches) | **TAKE** when the full suite queued here ends; +5 gzip bytes on sign-in |
+| final-repair-count, second cut (CI repair lane) | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` | main `3c11bfcef` | `13287d9736d1` (matches) | **TAKE**; +5 gzip bytes on sign-in, for the owner's yes by number |
 | LC-19 step 1, the careful clock, second cut | `ac7c837594e655a1de7a6f46ade40ba1cc79a3b14971ff874ef9b777068e2372` | main `3c11bfcef` | `f1a40d190159` (matches) | **TAKE**, switch off; both changes owed are made. Full suite queued here |
 | LC-19 step 2, guessing does not pay | `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02` | step 1 | `7294df6ea23b` (matches) | **TAKE WITH CHANGES**, switch off: two changes before the switch may go on (fourth round). Full suite queued here |
 | Plane Space 1, the switch | `ac8ac5406d41` | main `32a5b9bb4` | `e8efa1fd451f` (matches) | Screen half: **TAKE**, switch off. One-try routes: see third round (they bear on patch 5, not this one) |
@@ -430,6 +430,9 @@ owner's yes to Q229. Nothing visible is claimed to change, and I did not drive t
 - Build with the stamp held fixed, against main `3c11bfcef`: 783 files both. One file changes in content, the Live Challenge
   student chunk (115,112 to 115,315 bytes; gzip 35,306 to 35,375, +69). **First load, gzip bytes: sign-in 136,884 to 136,889
   (+5); student 707,594 to 707,573; teacher 821,323 to 821,285.** The +5 comes from renamed files compressing differently.
+
+Full suite, `npm run test:platform`, on tree `13287d9736d1`: 22,114 tests, 22,111 pass, 1 fail, 2 skipped. The one failure is
+`testsAffected.test.mjs`, the shallow-clone failure that plain main has here too. **Verdict: TAKE.**
 
 Not checked: the emulator certifications; a deployed function; how many log lines a client calling the report in a loop could
 write (the same call could be made in a loop before this patch).
