@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 18:30 UTC: `main` moved a ninth time, to `716113f5d045`
+
+Full hash `716113f5d0452951832e8eec3ae37fb07db82e22`. **All twelve apply unchanged, alone and together; every hash stays.** Six files moved, none of them one these patches touch: no patch here touches the two step-algebra marking files or their ledger records. All twelve together: tree `640c047b20f680d99c0a0d81f9050458c0ba1b68`. Ledger: 0 on `main` alone, 0 on the whole stack. The new test `stepAlgebraOddRootPowers`, the switch ledger's own test and the 14 test files these patches add or edit: 85 run, 85 pass, exit 0.
+
+| Patch | Tree after, alone on `716113f5d045` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `96cb6bf4cf4e` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `019b8e9d8921` |
+| `HONORS-MIX-READS-SECTIONS` | `d7b8bfc4582e` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `7fed50cec0aa` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `0069316bbe79` |
+| `RECEIVED-COUNTS-QUESTIONS` | `a3041820c9ee` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `d6ec398f8b87` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `bab2ba827f0f` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `ac3892b3100a` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `5407e2e6a41e` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `61a07ce6d6ce` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `4bfd20452684` |
+
+**What the move changed in the built app**, `main` `6cfea1a5890e` against `main` `716113f5d045`, name and time held still, all 784 files, name hashes left out: two files, `assets/stepAlgebraEquationVerdict.js` and `assets/editorPreflightWorker.js` (and the build's own list, `.vite/manifest.json`). Neither is in the first load of sign-in, student Home or teacher Home: 0 bytes at each.
+
+**Browser jobs: 33 of the 69 have a result.** 28 pass; 5 are red, each exactly a known local row.
+
+| Tree | Jobs |
+| --- | --- |
+| `dc8f618d28a3` | 13 finished, 13 pass (listed below) |
+| `c31cb695c453` | 20 finished at 18:18 UTC. 15 pass: `teacher`; `teacher-case-review`; `question-editor`; `district-id`; `honors-ccmr`; `app-urls`; readability; large text, 3 parts; focus not obscured; keyboard sweep, Chromebook 3 parts and phone part 1. 5 known local reds: `teams-family-emails`, and the 4 forced-colours jobs, where the one failing case of `forcedColorsSelfTest.mjs` is `math-fixed-colour`, light, and `forcedColorsCertification.mjs` exits 0. Four more finish there: keyboard sweep, phone parts 2 and 3; math tools lab; math tools lab contrast |
+| `716113f5d045` | The other 32, once each: every job that marks an answer is among them. Then the 16 push-only jobs, then CI's 38 emulator suites. **No result yet** |
+
 ## 23 December 2026, 17:25 UTC: `main` moved an eighth time, to `6cfea1a5890e`; what is still missing against CI's own list
 
 Full hash `6cfea1a5890eb515ea1d28558202664943730452`. **All twelve apply unchanged, alone and together; every hash stays.** Six files moved, none of them one these patches touch: no patch here touches `functions/authoringFunctions.js` or its ledger record. All twelve together: tree `a6c32248a272b4439c327591358f83d758b3cedd`. Ledger: 0 on `main` alone, 0 on the whole stack. The three platform tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 106 run, 106 pass, exit 0. Nothing else was run there; first load was not measured again (no file under `src/` moved but these patches' own).
