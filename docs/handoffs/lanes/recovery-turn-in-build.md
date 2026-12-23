@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 16:55 UTC: the browser list rests on two trees, each job run once; the cured rig is used next
+
+By the lanes lead's ruling of 16:55. **Two trees:** `634e01a55a76` on `dc8f618d28a3` and `34157d2725b4` on `c31cb695c453`.
+
+- **A finished job keeps its result on its tree.** Finished on `634e01a55a76` so far, 6 of 80, all pass: `ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `large-text/1`, `large-text/2`. The run goes on until my two-hour limit, about 17:22 UTC.
+- **Jobs that need the newest main and have not finished run once there:** the 28 named in the entry below, and 8 more that run the real server functions or the emulators: `live-challenge-option-b/browser`; all six `student-pass3-emulator-journeys`; `student-teacher-journeys/accommodation-review`.
+- **All others** finish on `634e01a55a76`.
+- **The rig:** `5b720c821` for everything started from then on. My runs so far used one checkout at a time, but two jobs side by side on an older rig. **No red came from them,** so nothing is to be run again. There is no `node_modules/node_modules`.
+- **Before those jobs, on `c31cb695c453`:** the full platform suite, tests/tools, the plain checks, first load, rules and the emulator suites.
+
 ## 2026-12-23, 16:44 UTC: the 28 browser jobs that run again on the newest main, and why
 
 By the lanes lead's ruling of 16:52: one built file differs between `dc8f618d28a3` and `c31cb695c453`, `PathCoverageAudit.js`, and it is in no first load. The other 52 jobs stand on `dc8f618d28a3`. This replaces the wider choice in the entry below. Chosen by reading which files each job's drivers import; where I could not tell, the job is in.
