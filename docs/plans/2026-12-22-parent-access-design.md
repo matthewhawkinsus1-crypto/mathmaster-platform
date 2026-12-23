@@ -262,7 +262,7 @@ Still open. PA13 to PA17 are new and belong to the login design in section 8.
 | **PA14** | Should exit tickets and quizzes stay hidden until they close for **everyone who has them**, and secure tests be reviewed only at school? *(new)* | **Yes.** |
 | **PA15** | For My Math Path, should a parent see each skill with one example, not the child's own questions? *(new)* | **Yes.** The child's own questions show how the child is doing. |
 | **PA16** | Should the parent screens' own words be in English and Spanish from the first day, with a person checking the Spanish? *(new)* | **Yes.** The lessons stay in the language the class uses. |
-| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** The count is done (section 8): today's printed worksheet shows only 45% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, repeats the count, and stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
+| **PA17** | Do you approve the login design in section 8, so it can be **built** in slices behind a switch that is off? *(new)* | **Yes, with one condition.** The count is done (section 8): today's printed worksheet shows as few as 45% of questions whole, so the parent page must **not** simply reuse it. L4 adds the missing parts, repeats the count, and stops for you if fewer than 95% can be shown whole. Turning it on is a separate yes. |
 
 **For an attorney, still worth asking:** is MathMaster a "learning management system or any online learning portal" under §26.006(e), and is a view-only login that opens lessons and practice enough? The research notes that a district can also put this to its own attorney or to the state agency.
 
@@ -433,7 +433,10 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 | **Parts missing:** the main question is there, but not the labels of its answer parts, or the choices to pick from | 806 | 47% |
 | **Cannot be done from the sheet:** the cards, table, data or picture is missing | 151 | 9% |
 
-- **In "parts missing," 454 questions lose their choices.** The rest lose only labels. A label is often the real question, such as "7(x − 1) = 7x − 7 has …".
+- **"Parts missing" holds two different things:**
+  - **454 questions lose the choices to pick from.** That is a real loss.
+  - **352 lose only labels.** That is often a small loss, because the label just names a step, such as "Completely factored form". Sometimes the label is the real question, such as "7(x − 1) = 7x − 7 has …".
+- **So 45% whole is a floor.** The true share is higher, but the worksheet still cannot be reused as it is: the missing choices, cards and tables are enough to rule it out.
 - **What would fix it:** 891 of the 957 need only words or a simple table. The other **66 (4%)** need a picture. That could bring about 96% whole **before any picture is drawn**. This is worked out from the data, not tried.
 - **The audit's first figure was about 94** with nothing to work from. Mine is higher because I also counted a question as failing when it has a prompt but its data is missing, and I counted missing parts.
 
@@ -479,11 +482,12 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 - **What:** the 57 lesson files in `teacher-import-jsons/`, on `main` at `870b3d781`. Made-up viewer, no student data, no live system, no product code changed.
 - **Steps:** each file went through the platform's own importer, then its own student worksheet builder. A rule for each of the 27 kinds compared what the question holds with what the sheet's words, choices and pictures hold.
-- **To repeat it:** `docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`. It takes seconds and holds every rule. Run on a fresh checkout, it gave the same table. **It measures today's sheet:** after a fix, its rules must be taught the new fields, or the count will not move.
+- **To repeat it:** `docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`. It takes seconds and holds every rule. The result for each question is in `whole-question-list.csv` beside it, so a later count can be compared question by question. Run on a fresh checkout, it gave the same table. **It measures today's sheet:** after a fix, its rules must be taught the new fields, or the count will not move.
 - **Checks:** a second made-up viewer gave the same totals. I read 60 results by hand, 20 from each group. That led to one change: a single box labelled "Answer" or "n =" no longer counts as a missing part.
 
 **What the count does not say**
 
+- **"Whole" does not mean there is space to work.** An empty grid is not counted as missing. All 150 systems questions are called whole, yet 105 of them mention a graph and the sheet gives no grid. That is fair for a parent who only looks, not for a student working on paper.
 - I did not print or look at a finished sheet. The count is of what the sheet is given, not how it looks.
 - Teachers' own lessons and the My Math Path questions were not counted.
 - Many honors files repeat questions from the regular lesson, so the same question can count twice.
@@ -504,7 +508,7 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 ### What must be proved or decided before building
 
 1. **The one-time email.** Today only password resets are emailed, by the sign-in provider (`src/auth/authService.js:187`). Whether that provider's own link email fits (limits, sender name, arriving in school inboxes, an address that is already a teacher's) needs a trial with made-up accounts. If it does not fit, an email company would be a **new outside service** and a decision for you.
-2. **Whether L4 really reaches 95%.** The count below says it should, but nobody has built or tried it.
+2. **Whether L4 really reaches 95%.** The count above says it should, but nobody has built or tried it.
 3. **What the district's list really looks like,** and how many parents have no email.
 4. **The attorney's question** in section 7.
 
@@ -515,4 +519,4 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - For the parent-login law, I relied on the research page and did not repeat its reading. It found no ruling that settles the question, and could not open the state's decisions database.
 - For the other laws, court decisions, agency guidance and federal language-access rules. Only their text was read.
 - How the student's Grades page prints today.
-- For section 8: nothing was run or tried. The sign-in provider's link email was not tested, and its limits were not looked up. The count of functions is the audit's; I did not repeat it.
+- For section 8: apart from the count, nothing was run or tried. The sign-in provider's link email was not tested, and its limits were not looked up. The count of functions is the audit's; I did not repeat it.

@@ -2,6 +2,13 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: CONFIRMED by audit two
+
+- **Verdict received** on `92f7517cf9d8`, the count included: **CONFIRMED**, with three small corrections (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `5d83e7963`).
+- **Corrected, all three:** "sometimes", with the 454 that lose choices and the 352 that lose only labels shown apart, and 45% called a floor; "above"; "apart from the count", with the limit about empty grids.
+- **Added:** `whole-question-list.csv`, one line for each of the 1,729 questions (lesson file, question id, section, kind, result, what is missing). Built-in lessons only; no student data.
+- **The lanes lead:** "the page then goes forward for the owner as CONFIRMED."
+
 ## 2026-12-23 UTC: the count can be repeated
 
 - **From the lanes lead:** a build lane for the printed worksheet is open (`claude/lane-worksheet-whole`). It reads this count and reproduces it before it cuts anything. PA17's condition goes on the lead's board.
