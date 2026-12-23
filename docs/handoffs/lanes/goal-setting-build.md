@@ -40,6 +40,77 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 10:45 UTC: fault 4's browser jobs on `2e9ff54b9927` are finished
+
+`WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS`, sha256 `55ed974b8c059a3fa352bf6c641df66bb40f4268be7cc91c27c5463aa8d81537`. **60 of 62 commands exit 0; 20 of 22 jobs pass.** The two red commands are both `forcedColorsSelfTest.mjs`, on `math-fixed-colour`, light, and nothing else. `KNOWN-LOCAL-RESULTS.md` has that red on main alone in this kind of container; CI passes it. `forcedColorsCertification.mjs`, red on desktop the moment my stray copy was stopped, exits 0 on the rerun: that red was my slip.
+
+Main alone: its own CI run 51261092933 on that commit, 101 jobs passed, 0 failed, 3 skipped (cited, not run here). CI would run 69 jobs for this patch; the other 47 are left to CI. This is evidence for the old base only.
+
+| job | command | exit code with the patch |
+| --- | --- | --- |
+| accessibility-certification/browser-accessibility-ratchet | `node tests/browser/accessibilityCertification.mjs` | 0 |
+| accessibility-certification/browser-accessibility-ratchet | `node tests/browser/accessibilityKeyboardReachSelfTest.mjs` | 0 |
+| accessibility-certification/browser-accessibility-contrast-and-targets | `node tests/browser/targetSizePinnedBar.mjs` | 0 |
+| accessibility-certification/browser-accessibility-contrast-and-targets | `node tests/browser/studentShellLargeText.mjs --check=targets,s5,targetsize,workviewheader` | 0 |
+| accessibility-certification/browser-accessibility-contrast-and-targets | `node tests/browser/contrastReview.mjs` | 0 |
+| accessibility-certification/browser-accessibility-contrast-dark | `node tests/browser/contrastReviewSelfTest.mjs` | 0 |
+| accessibility-certification/browser-accessibility-contrast-dark | `node tests/browser/contrastReview.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/mathSpeech.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/graphDescription.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessiblePrimitives.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessibilityTeacherMenus.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessibilityTeacherLiveClassTabs.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessibilityTeacherAdminTabs.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessibilityTeacherStudentDetailTabs.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/accessibilityTeacherLandmarks.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/calculatorKeyboard.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/hostAccessibility.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardRelationMapping.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardThreePlane.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardDragAlternatives.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardNumberLine.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardRegression.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/toolKeyboardDataModelingAndSystemsCss.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/liveChallengeChoiceKeyboard.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/closedVerdictChip.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/workBarPrimaryLabel.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/myMathPathLandmarks.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/pathTopicBrowser.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/studentAccessibleNames.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/staleTabRecord.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/dolCloseCopy.mjs` | 0 |
+| accessibility-certification/browser-accessibility-keyboard-and-names | `node tests/browser/unchangedConfirmWorkView.mjs` | 0 |
+| accessibility-certification/browser-teacher-large-text/1 | `node tests/browser/studentShellLargeText.mjs --check=text,targetsize --teacher --shard=1/3` | 0 |
+| accessibility-certification/browser-teacher-large-text/2 | `node tests/browser/studentShellLargeText.mjs --check=text,targetsize --teacher --shard=2/3` | 0 |
+| accessibility-certification/browser-teacher-large-text/3 | `node tests/browser/studentShellLargeText.mjs --check=text,targetsize --teacher --shard=3/3` | 0 |
+| accessibility-certification/browser-teacher-a11y-sweep/1 | `node tests/browser/teacherScreensA11ySweep.mjs --shard=1/3` | 0 |
+| accessibility-certification/browser-teacher-a11y-sweep/2 | `node tests/browser/teacherScreensA11ySweep.mjs --shard=2/3` | 0 |
+| accessibility-certification/browser-teacher-a11y-sweep/3 | `node tests/browser/teacherScreensA11ySweep.mjs --shard=3/3` | 0 |
+| accessibility-certification/browser-focus-not-obscured | `node tests/browser/studentShellLargeText.mjs --check=obscured` | 0 |
+| accessibility-certification/browser-keyboard-sweep/chromebook-1 | `node tests/browser/keyboardSweep.mjs --gate --viewport=chromebook --shard=1/3` | 0 |
+| accessibility-certification/browser-keyboard-sweep/chromebook-2 | `node tests/browser/keyboardSweep.mjs --gate --viewport=chromebook --shard=2/3` | 0 |
+| accessibility-certification/browser-keyboard-sweep/chromebook-3 | `node tests/browser/keyboardSweep.mjs --gate --viewport=chromebook --shard=3/3` | 0 |
+| accessibility-certification/browser-keyboard-sweep/phone-1 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=1/3` | 0 |
+| accessibility-certification/browser-keyboard-sweep/phone-2 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=2/3` | 0 |
+| accessibility-certification/browser-keyboard-sweep/phone-3 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=3/3` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/journeys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/walkthroughJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/prerequisiteEarlyJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher | `node tests/browser/teacherWorkflow/teacherCodeRecovery.mjs` | 0 |
+| student-teacher-journeys/teacher-case-review | `node tests/browser/teacherWorkflow/caseReviewJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher-case-review | `node tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs` | 0 |
+| student-teacher-journeys/teacher-case-review | `node tests/browser/teacherWorkflow/responseInspectorJourneys.mjs` | 0 |
+| theme-certification/browser-readability | `node tests/browser/darkModeCertification.mjs` | 0 |
+| theme-certification/browser-readability | `node tests/browser/colourAloneCues.mjs` | 0 |
+| theme-certification/forced-colours/desktop | `node tests/browser/forcedColorsSelfTest.mjs` | 1 |
+| theme-certification/forced-colours/desktop | `node tests/browser/forcedColorsCertification.mjs` | 0 |
+| theme-certification/forced-colours/phone | `node tests/browser/forcedColorsSelfTest.mjs` | 1 |
+| theme-certification/forced-colours/phone | `node tests/browser/forcedColorsCertification.mjs` | 0 |
+
 ## 2026-12-23 10:38 UTC: two small wording patches beside the given-week fix, both HELD for the owner
 
 Neither is a delivery yet: suites, plain checks and browser jobs are queued on the joined tree.
