@@ -2,6 +2,51 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## New-teacher lane: the edited Grades check, the live room, the bell schedule (23 December 2026)
+
+**Covers:** branch `claude/lane-review-teacher-first-hour` at `edbf1b800`. Read and run on main `2e9ff54b9927`, the five in the lane's order. All six also apply clean on the new main `c9734b4b6bbe`; the last column is my tree there.
+
+| Patch | sha256 | Tree on `2e9ff54b9` | On `c9734b4b6` | Verdict |
+| --- | --- | --- | --- | --- |
+| `grades-caught-up` (was `370ca6153741`) | `6882617213ae` | `6fa8cc1ab264` | `e2bd8c0cb07c` | **CONFIRMED**, once the owner says yes |
+| 1 `live-room-off-the-students-download` | `301818f81c9c` | `a3dc0d38c363` | `6c1191ebbd6f` | **TAKE** |
+| 2 `live-room-not-in-a-lesson` | `570a50e6ed01` | `7aeabd8ad2a0` | `380a660f38cf` | **TAKE once the owner says yes**, with 3 |
+| 3 `live-room-label` | `6049b94d1c76` | `0723bf9c738d` | `c4c8eb22cd35` | **TAKE once the owner says yes**, with 2 |
+| 4 `live-room-counts-answers` | `4a231824eb27` | `6d783e251c8a` | `6f35db5944c8` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| 5 `bell-schedule-save-words` | `908cc0bfa406` | `56caa589ddd4` | `668a2af20dad` | **TAKE once the owner says yes** |
+
+**All six still wait for** the lane's list of CI browser checks, and for `tests/tools` and CI's plain checks, which the lane does not name.
+
+**Questions for the owner**
+
+1. Live room: may a student who is in no lesson read "Not in a lesson now" where it says "Not started"?
+2. Live room: may a wrong answer with tries left count as answered? A student with three wrong answers then reads "3 of 6 answered, 0% correct" and needs a look, where today it says "0 of 6 answered". The class average can fall, and a half-right answer counts as not right, as it does today once the question is over.
+3. Bell schedule: may saving say when a period has times but "Meets" is ticked on neither day, and say when the save failed?
+4. Grades: the sentence already put to the owner, "Nothing to make up right now. You still have open work in Assignments."
+
+### 4, `live-room-counts-answers`: the change
+
+**The support screen gives a reason that is not true.** When the whole room has everything wrong, Watch Practice lists students with "accuracy well below class", beside a class average of 0%. I saw it on the made-up school's Home: four students. The patch adds this case ("nothing right yet") and changed the words in the coaching line, but not here. The reason is also saved in the record if the teacher acts on it.
+
+- `src/platform/teacher/studentSupportSignals.js`, line 211: `reasons.push('accuracy well below class')` becomes `reasons.push(row.counts?.correct === 0 ? 'nothing right yet' : 'accuracy well below class')`.
+- Tried: the three nearest test files still pass, 56. It needs a test of its own. The words are for the owner, with question 2.
+- The note should also say that Watch Practice lists more students than before.
+
+**What I tried to break, and could not**
+
+- **No one is flagged more easily for an integrity look.** 727,106 made-up live rows, main against the patch, 33,904 of them flagged on main: not one differs, in the flag, its reasons or its numbers. Two breaks of that rule are red.
+- **No grade is read or changed.** The two numbers are read by the live tiles, the new view's Home, the flags and the support screens. None of them writes a grade.
+- **No existing record is changed.** Only new support records carry the new count, as the lane says.
+- **The edited expectation**, `livePresence.test.mjs` line 20: `answered` 3 to 4 and `accuracy` 67 to 50, with the old two numbers held under new names. The copy before this patch is red in that one test only. As strict as before.
+
+### The others
+
+- **1 is a move, word for word.** I compared the lines removed and added: only imports, two `export` words and one comment differ. The lane's own proof passes. It takes 1,491 bytes off student home.
+- **2 and 3:** on the made-up Home every "Not started" is gone and nothing else moved. Walkthrough and the new view still say "not started", as the notes say.
+- **5: what is stored is the same.** 3,000 made-up schedules saved by main and by the patch: the same document written, the same value kept. My schedules did not reach the case where a changed date is stamped with the server's clock; `abDayLateDesignation.test.mjs` holds that, and went red when I broke it. A failed save was thrown away without a word on main; nothing in the screen depended on it.
+- **`grades-caught-up`:** the app's code is what I read before. **The edited check, `studentGradesRaise.mjs`, is stricter:** it holds two whole sentences where it looked for two words. New copy: green on the patched app, red on main's. Main's copy on the patched app: red at that one place, at both sizes. My three faults, always the new sentence, the two swapped, half a sentence dropped: all red. The patch also edits `studentGradeCenterActions.test.mjs` line 247, which the lane did not name. It still pins the whole expression.
+
+**What I ran:** 749 and 450 related tests on `2e9ff54b9`, and the 400 nearest the five on `c9734b4b6`, 0 fail; switch ledger exit 0 on each; nine breaks in the five, seven red in their own tests, and the two on what the bell schedule writes red in others; first load by content, each over the one before (sign-in, student home, teacher home): 1 -1, -1,491, -18; 2 0, 0, +31; 3 0, 0, +2; 4 0, 0, +52; 5 0, 0, +73; a browser at 1366 by 768, blocked and logged. **Not run by me:** the full suite, `tests/tools`, the plain checks, the emulator suites, CI's other browser jobs, and the bell schedule's two new messages on screen.
 ## Look-back at edited checks, part three: the content patches (23 December 2026)
 
 The lead asked for the earlier copies to be run against the patched lessons too. Each patch was applied in its order on the main it was read on (`870b3d781`; the last two on `32a5b9bb4`). Each test was run in both copies, with the fixtures it reads. **Every edited copy is green. Every red in an earlier copy is at a change the patch was asked to make.**
