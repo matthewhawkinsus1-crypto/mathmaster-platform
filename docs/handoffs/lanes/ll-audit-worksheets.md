@@ -40,6 +40,8 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 - **Nothing was held for a layout red seen in Inter alone.** The crowded roots and fractions stand in the body's font and the formulas', the same in both.
 - The next 9 changes these lines, so the key's pages and gaps are measured once more on it.
 
+**The full platform suite after 18, with 9.R10,** on `0d0883f236ff`: 22,387 tests, 22,384 pass, 1 fail, 2 skipped. The one failure is `mathLiveCompat.test.mjs`, above. CI's plain checks on the same tree: exit 0, but the ledger of the whole stack, which has no join with 18.
+
 ## 9.R10 and all laid on it, at `2532476b7`: the TAKE of 9 is withdrawn, see above
 
 **9-KEY-WORDS.R10: TAKE. With it TAKE:** 10.R10, 11.R10, 12.R9, 14.R7, 15.R6, 16.R5, 13.ON-16.R9, 4D.ON-16.R7, 17.R2, 18.R2 and the joins 1 to 15 and 1 to 16, under the conditions already named. **4B.R6: still NOT YET** on the shuffle pair's new form, for its two test lines; 4C waits with it.
