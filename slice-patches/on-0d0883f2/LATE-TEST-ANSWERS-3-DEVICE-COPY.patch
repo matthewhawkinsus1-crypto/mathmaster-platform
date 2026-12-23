@@ -1,4 +1,4 @@
-LATE-TEST-ANSWERS-3-DEVICE-COPY, cut again on main 48069868092b after #943: only the ledger's rows moved, no code and no test. Apply after the slices before it. Resulting tree: 2f2037867bf1.
+LATE-TEST-ANSWERS-3-DEVICE-COPY, cut again after #943: ledger rows moved; no code, no test. Base: main 0d0883f236ff. Apply in order. Resulting tree: 54e6fa232950.
 
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 index 23f971a89..2bf9dc2d6 100644
@@ -25,10 +25,10 @@ index 23f971a89..2bf9dc2d6 100644
  {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 2d100a86b..a9faa1fbf 100644
+index 5f3633c3e..3c14fd043 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -74,3 +74,46 @@ that the student's first load shares.
+@@ -80,3 +80,46 @@ that the student's first load shares.
  **Proof:** `tests/platform/lateTestAnswers.test.mjs`, and the last test of `tests/integration/lateTestAnswer.test.mjs`: off, every row as before; on, that
  student's row only, nothing stored changed by reading; the grade set by hand leaves the Test and the late answer alone;
  a sitting the teacher replaces is no longer shown. Seen in a browser at 1366x768, light and dark, and at 390 wide.

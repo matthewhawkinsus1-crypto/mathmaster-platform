@@ -1,10 +1,10 @@
-LATE-TEST-ANSWERS-4-STUDENT-WORDS, cut again on main 48069868092b after #943: only the ledger's rows moved, no code and no test. Apply after the slices before it. Resulting tree: b507bf1046d5.
+LATE-TEST-ANSWERS-4-STUDENT-WORDS, cut again after #943: ledger rows moved; no code, no test. Base: main 0d0883f236ff. Apply in order. Resulting tree: a66558a450f2.
 
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index a9faa1fbf..266627cdc 100644
+index 3c14fd043..f2b0430f6 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -117,3 +117,25 @@ by about 4 KB in all).
+@@ -123,3 +123,25 @@ by about 4 KB in all).
  **Proof:** `tests/platform/lateTestAnswerDevice.test.mjs`; `tests/browser/secureLateAnswer.mjs` (the real screen at 1366x768 with the
  server out of reach as the time ends; the switch off, as before), run by hand: no workflow runs it until the
  integrator's own patch adds it, after this slice lands; `tests/integration/lateTestAnswer.test.mjs` for the two replies.

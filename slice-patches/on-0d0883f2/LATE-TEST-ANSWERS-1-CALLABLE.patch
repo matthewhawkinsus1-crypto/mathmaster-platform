@@ -1,4 +1,4 @@
-LATE-TEST-ANSWERS-1-CALLABLE, cut again on main 48069868092b after #943: only the ledger's rows moved, no code and no test. Apply after the slices before it. Resulting tree: fa454c997fc4.
+LATE-TEST-ANSWERS-1-CALLABLE, cut again after #943: ledger rows moved, and a paragraph in the note on a Test on hold; no code, no test. Base: main 0d0883f236ff. Apply in order. Resulting tree: 95849ed5276c.
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
 index 9dcb8de8e..d666bb359 100644
@@ -14,7 +14,7 @@ index 9dcb8de8e..d666bb359 100644
  | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index fe7fdb22c..bb164c32b 100644
+index 68b37079f..9f15ec338 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -180,6 +180,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -68,10 +68,10 @@ index 051697091..81334062c 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..9c4f8c5eb
+index 000000000..127c2ec64
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,57 @@
 +# Late Test answers: why the boxes
 +
 +The owner's Q171, Q172 and Q197: a Test answer that reached the server after the Test's time ran out may be seen by the
@@ -104,6 +104,12 @@ index 000000000..9c4f8c5eb
 +one whose results are out; more than 7 days after the end; a sitting the teacher has since replaced; a practice test.
 +The end is the moment the time ran out: a teacher's pause that began after it, and stays on a Test turned in, does not move it.
 +Sent twice, the first stays. The answer that was graded is recognised and not kept as late.
++
++**A Test on hold (`test-on-hold.md`, #943) changes nothing here.** The hold stops a Test or Retest being started; one under way is
++finished, so its time can still run out and an answer can still come late. That answer is taken, kept and shown to the teacher as for any
++other Test: nothing here asks about the hold, and the hold changes only the card's button and words, not which turned-in sittings it
++names. What differs is what the teacher can do next: a new Test for that student is refused while the hold lasts. Setting the
++grade by hand, which is what the row tells them to do, is not.
 +
 +**For the owner to know:** a late answer is never graded and MathMaster cannot tell when it was typed; the teacher decides.
 +

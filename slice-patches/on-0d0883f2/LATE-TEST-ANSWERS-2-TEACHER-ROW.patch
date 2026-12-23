@@ -1,4 +1,4 @@
-LATE-TEST-ANSWERS-2-TEACHER-ROW, cut again on main 48069868092b after #943: only the ledger's rows moved, no code and no test. Apply after the slices before it. Resulting tree: d29a6ed9fc49.
+LATE-TEST-ANSWERS-2-TEACHER-ROW, cut again after #943: ledger rows moved; no code, no test. Base: main 0d0883f236ff. Apply in order. Resulting tree: 6258be9a8c3a.
 
 diff --git a/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json b/docs/plans/switch-ledger/functions/lib/secureLateAnswer.js.json
 index c59223a77..fdf543ae4 100644
@@ -25,10 +25,10 @@ index 81334062c..23f971a89 100644
  {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
  {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
-index 9c4f8c5eb..2d100a86b 100644
+index 127c2ec64..5f3633c3e 100644
 --- a/docs/plans/switch-ledger/notes/late-test-answers.md
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -49,3 +49,28 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
+@@ -55,3 +55,28 @@ Firestore emulator, run with the other integration tests by `npm run test:challe
  Broken on purpose, eleven ways, each red: the end moved by a pause that began after it; the refusals for released results, for a Test turned in in time, for a replaced
  sitting, for 7 days and for an empty answer; the switch; the first answer staying; the graded answer recognised; the
  session's flag not written; the question's draft written as well.
