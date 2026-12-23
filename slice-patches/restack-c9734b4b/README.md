@@ -48,7 +48,8 @@ All thirteen, the alternative records and the letter pair apply as they are, led
 - The 19 nearest test files: exit 0, 287 of 287.
 - `tests/platform/switchLedger.test.mjs` (record rows in key order), 11:03 UTC: exit 0, 14 of 14, after each of the thirteen, after the alternative records, and on 3A and 4 applied to main by themselves (3B, 5C and 5D need the cuts before them). With two rows swapped it goes red.
 - On the last tree, 10:45 to 10:50 UTC: functions manifest exit 0; first load by content, no file differs on sign-in, student Home or teacher Home; CI's tool-test job, all 21 commands exit 0, `tests/tools` 2,029 of 2,029.
-- **Running or queued,** in this order: the platform suite; then CI's 85 browser jobs in the sealed rig; then CI's 38 emulator suites. Results on the last main are in `../restack-2e9ff54b/README.md` and count for that main only.
+- The platform suite on the last tree `b6c587fe7728`, 10:50 to 11:37 UTC, no browser job running: exit 0; 22,352 tests, 22,350 pass, 0 fail, 2 skipped (the two real-callable tests that skip without an emulator, as on every run).
+- **Running or queued,** in this order: CI's 85 browser jobs in the sealed rig; then CI's 38 emulator suites. Results on the last main are in `../restack-2e9ff54b/README.md` and count for that main only.
 
 **Every existing check these cuts edit** is listed in `../restack-2e9ff54b/EDITED-CHECKS.md`. The edits are the same lines here.
 
