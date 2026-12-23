@@ -6,7 +6,7 @@
 
 `landing-five-to-twelve/` holds one file for each batch, on main `0d0883f236ff`. They wait for the owner's yes.
 
-**Do not take them yet.** File 01 of the second cut fails one existing test, `setupEditGuard.test.mjs`. All eight will be cut again.
+This is the third cut: the second broke one existing test. Its full run is still to do.
 
 ## Batch sixteen: words the owner chose
 

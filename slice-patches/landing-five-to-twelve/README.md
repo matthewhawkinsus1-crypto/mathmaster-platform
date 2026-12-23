@@ -2,20 +2,22 @@
 
 One file for each batch, cut on main `0d0883f236ff` (#944), to be ready when the owner says yes. **The owner has not said yes to these.** Nothing here lands before that.
 
-This is the second cut. #944 put its "could not save" message just above Assignment Review's footer, where notices were lifted to. File 1 now lifts a notice above that message as well, and its browser check tries it at three sizes. The other files change only in switch-ledger records.
+This is the third cut. The second broke one existing test, `setupEditGuard.test.mjs`, which audit eight's full run found. File 1 now writes one attribute in another place, and the test is left as it was. Files 1 and 7 are new; the other six files are the same bytes as before, with new trees.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight read the first cut of these eight files: TAKE, in order, with the owner's yes. This cut is going back to audit eight.
+#944 put its "could not save" message just above Assignment Review's footer, where notices were lifted to. File 1 now lifts a notice above that message as well, and its browser check tries it at three sizes.
+
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight read the first cut of these eight files: TAKE, in order, with the owner's yes. It read the second cut too, and asked for the change above. This cut is going back to it.
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| 1 | `01-BATCH-FIVE.patch` | `2184d88da97fcc23b0b2f69b3daa83f4a5386cab8ac671b03e02064d0a320ea4` | `1738ff40e34a26a531d522f932fefd1526b6ea64` |
-| 2 | `02-BATCH-SIX.patch` | `e7cdeb87697a796954f347a0cf06302e83121987618d723a14949b812fab1b7c` | `7ba350e4fdb3c2d7198f13fffc6a63dc828226f8` |
-| 3 | `03-BATCH-SEVEN.patch` | `999b68700b6cf598845a542bfe7ed5c680e846ed937c0704e69764750f0e860e` | `16de684d71c58b0ba57a4a01127acfe4231016f2` |
-| 4 | `04-BATCH-EIGHT.patch` | `6304fa157d0c648918989f757345f6973661379cf1268379141108fd399f3eb1` | `a9fdc0e7536676a21767d1d2e5db1ffe97025955` |
-| 5 | `05-BATCH-NINE.patch` | `e8853793267e3a44f2aa901f5bec7e6be1b54b5166a7e14a0ab47fbd51347418` | `2652f76e0b4ca5a37311a7a250e6c86c2b72efb2` |
-| 6 | `06-BATCH-TEN.patch` | `9a80f4a2c4faa0ee6f574ef50787bf8facae69151f56c4e69ae3e49e682fd2cf` | `7f1de05124ed64df73fb037b5f2110ee87fadcac` |
-| 7 | `07-BATCH-ELEVEN.patch` | `cfde377440f1061a8dab9c9127ae8edfe330f58c20f75e2fe24560ed12bbf37a` | `aaa1d48b7e0204c528238410308a02c35ca3eed5` |
-| 8 | `08-BATCH-TWELVE.patch` | `a08ab23b18cfd31f804800a89dd729b3c6df3c6b953468367c83307b31ce70dd` | `7bc9ed74ba9db31b626ea71936316cf7b6f5e5f9` |
+| 1 | `01-BATCH-FIVE.patch` | `6787c4fdecea2917ad486e3cc2403eae405c2ba32cde539fcb5e0f39c3615455` | `9ac518298ed21ba3d72eb543dadc46f7710ff33a` |
+| 2 | `02-BATCH-SIX.patch` | `e7cdeb87697a796954f347a0cf06302e83121987618d723a14949b812fab1b7c` | `54156214751158ab148ebef660de7d9e5f7a9426` |
+| 3 | `03-BATCH-SEVEN.patch` | `999b68700b6cf598845a542bfe7ed5c680e846ed937c0704e69764750f0e860e` | `d55c260684262d9224ae77af968c97ad74a7131a` |
+| 4 | `04-BATCH-EIGHT.patch` | `6304fa157d0c648918989f757345f6973661379cf1268379141108fd399f3eb1` | `03045539fdd181d3038af1cf87407f9eeab18f3f` |
+| 5 | `05-BATCH-NINE.patch` | `e8853793267e3a44f2aa901f5bec7e6be1b54b5166a7e14a0ab47fbd51347418` | `7bbabddbc92001b7ed965515573a924f576ac432` |
+| 6 | `06-BATCH-TEN.patch` | `9a80f4a2c4faa0ee6f574ef50787bf8facae69151f56c4e69ae3e49e682fd2cf` | `b7d84d4cf443727586d71590f72f2269f056c328` |
+| 7 | `07-BATCH-ELEVEN.patch` | `2228e9246d1f72edc334a5d6176f198c4a983056654b2d553fc955e3e009f1f6` | `802219a6b9e61fe47d104bcb2ffed4017e776c29` |
+| 8 | `08-BATCH-TWELVE.patch` | `a08ab23b18cfd31f804800a89dd729b3c6df3c6b953468367c83307b31ce70dd` | `37d0dbd9c2b1fa670cfa8f809fdf426f7ac45bd6` |
 
 ## First load
 
@@ -47,14 +49,15 @@ Main itself: sign-in 431,451 / 136,840, student home 2,159,018 / 702,536, teache
 | 7 | `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0`, `BELL-TIMES-FOLLOW-THE-DAY` `08e235ba3fb2`, `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be`, `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be`, `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3`, `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` |
 | 8 | `QUESTION-ARROWS-IN-SECTION` `3213d91e5aa6`, `PACING-PREVIEW-IN-WORDS` `17c1855303f4`, `FAILURE-NOTICES-TITLED-ONCE` `40e2513b2fd5`, `GRADES-TABLE-FITS` `050f2a63625b`, `COMBINE-SAME-NUMBER` `690b15a16819`, `REPAIR-ANSWER-BESIDE-BUTTON` `cce791e14a73` |
 
-## Checks on this cut (tree `7bc9ed74ba9d`)
+## Checks on this cut (tree `37d0dbd9c2b1`)
 
 | Check | Result |
 | --- | --- |
 | Switch ledger | Exit 0 after each of the eight files |
 | Lint | Clean |
 | Notices and #944's message, at three sizes | Pass. A plain join of the two fails at all three |
-| Platform tests, the other browser checks, the five walks | To do, together with batches thirteen and fourteen |
+| `setupEditGuard.test.mjs`, which the second cut broke | 7 of 7 pass |
+| Platform tests, the other browser checks, the five walks | To do, together with batches thirteen to sixteen |
 
 The first cut, on main `c9734b4b6bbe` (tree `40ed712c5f5b`): 22,275 platform tests, 22,273 pass, 0 fail, 2 skipped. All 41 browser checks passed, and all five walks exited 0.
 
