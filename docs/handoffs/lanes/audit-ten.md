@@ -26,8 +26,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932, tree `fbefe359edbc` | **TAKE**, once a full run is clean. Replaces `14c0f230cc67…` |
-| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3, tree `f9b957ec9077` | **TAKE** after 9, once a full run is clean. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
+| Tool-sample 9, third cut `a3bcf17f8c62…`, on #932, tree `fbefe359edbc` | **TAKE WITH CHANGES**: the marking is right, but it does not land as it is. A student's Home becomes 693.5 KB; the limit is 693.0. Replaces `14c0f230cc67…` |
+| Tool-sample 4b, second cut `c2d530cdaaaa…`, on 9, 1 and 3, tree `f9b957ec9077` | **TAKE WITH CHANGES**, for the same reason: Home is 695.7 KB. The marking is right. Replaces `ff222d365bc7…`. It takes the place of 4 where 9 lands first |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1087,7 +1087,9 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
 
-## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): TAKE, once full runs are clean
+## Tool-sample 9, third cut (`a3bcf17f8c62…`, on #932, tree `fbefe359edbc`) and 4b, second cut (`c2d530cdaaaa…`, tree `f9b957ec9077`): TAKE WITH CHANGES
+
+**Changed after the lane's full run:** both fail the first-load check, which I had not run on them. I measured it since: #932 alone is 692.9 KB for a student's Home, with 9 it is 693.5, and with 1, 3 and 4b as well 695.7. The limit is 693.0. Main `e9327740c` itself is at 692.1, so all the waiting patches share 0.9 KB, and one that passes alone can fail behind another. Owed: room in Home, without raising the limit, then a new cut. The marking verdict below stands for these files only. The lane reports no failed test for 9 (22,165 platform, 699 emulator).
 
 - **What was owed is paid.** I put 10 kinds of function value beside 15 other factors, in 9 arrangements: 1,350 pairs. The second cut turned 112 right answers wrong. The third turns none, and neither does 4b on top of it.
 - My first set still holds: 29 wrong answers are refused, and no wrong answer becomes right.
