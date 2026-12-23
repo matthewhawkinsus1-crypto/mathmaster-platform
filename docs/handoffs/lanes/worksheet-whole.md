@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 9 is cut, held for the owner
+
+The answer key is set for a reader: powers, minus signs, punctuation, decimals for money. No answer is changed. Its full suite has not run yet.
+
+![The key before and after](worksheet-whole/2026-12-23-key-words.png)
+
 ## 2026-12-23 (UTC): patch 8 is cut, held for the owner
 
 Questions answered step by step print every step. **All 1,729 built-in questions now print whole** by this lane's rule; what the rule can and cannot say is in `slice-patches/README.md`. Its full suite has not run yet. Next: the wording of the answer key, a teacher's own lessons, and the page itself measured.

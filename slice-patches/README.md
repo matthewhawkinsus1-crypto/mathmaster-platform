@@ -16,6 +16,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
 | `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `07f2de645a1bc2863e74040d9b4d080c34d58409` | `f917c143835f377ff5af66799b0213ab95a8e483855aa0c74e86606a3736d414` |
 | `WORKSHEET-8-STEPS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 7 | `b1d984770248744bd96a423dd2a9ca3d00279108` | `0ed701414fec0e2a320d49870c71b771be98a41e762a54bd13df43ca0d533411` |
+| `WORKSHEET-9-KEY-WORDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 8 | `4957a759c2bc7cb14987e3d6b8df5737887f35ff` | `f747e477cbb8bdddf66c4fdda4cdc85e409240419d77337b6207c9c94d27b76d` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -187,4 +188,15 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - Paper: the student sheets go from 1,103 pages to 1,149. From patch 4 to here it is 1,002 to 1,149, 15% more.
 - Server functions touched: none. One grading file is read for two small helpers that say what a relation question asks (`functions/shared/serverGrading/tools/relationMapping.mjs`); it is not changed.
 - **Run so far:** the worksheet and answer key tests; nineteen mutations, each red (one got through at first, "a data point lost", and the test was made to hold it); all 57 lessons laid out in the three exports: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+
+**Worksheet 9, the key in a reader's words.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-key-words.png`.
+
+- The key printed answers as they are typed for a grader. Now "x^3+7x^2+10x-8" is typeset, "-3" has a minus sign, and "How many products?: 6" and "Predict at x =: 10" lose their second colon.
+- In a table of values or a matrix, where the question works in decimals, $62.50 is 62.5, not 125/2. That is 3 tables and 2 matrix questions among the built-in ones. Exact answers and exponents keep their fractions.
+- "Length (nearest thousandth): 0.078125" is 0.078.
+- An inequality to solve was printed twice under "Given", once called an equation (44 questions, on every sheet). It is printed once, as an inequality.
+- **No answer is changed.** Only how a line is drawn changes. A test compares every line of every built-in question before and after: the same words and numbers, and where a number is written another way, the same number to the places asked for. The lines the graders are tested on are not touched.
+- Server functions touched: none.
+- **Run so far:** 175 worksheet, answer key and answer line tests; eleven mutations, each red (one got through at first and a case was added for it); lint and switch ledger exit 0.
 - **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
