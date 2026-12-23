@@ -1,6 +1,6 @@
 # Your open questions, in small groups
 
-**23 December 2026, about 01:45 UTC.** Gathered from the lanes' pages. None of the questions is new.
+**23 December 2026, about 01:38 UTC.** Gathered from the lanes' pages. None of the questions is new.
 
 **How to answer.** Each group has one line to send, such as **"Yes to group 1"**. To hold one back, say **"Yes to group 1 except 1.2"**.
 
