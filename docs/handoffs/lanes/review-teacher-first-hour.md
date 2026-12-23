@@ -322,16 +322,17 @@ Refused two ways: by script, one store at a time, and **for real, with Chromium'
 1. `slice-patches/sign-in-numeric-error-code.patch`, on top of P36, a fix, no new words. A failure whose code is a number gets "Something went wrong. Try again." The person still cannot get in.
    - sha256 `4f27de66ba391b3bc108092d0f3dec7975c14a5c5872e98052bd6ee57003f42e`. Tree on main `870b3d78159b` with P36: `48be0ea9609cabe2fa1c6a7a3527b71724282f18`. First load over P36: 4 compressed bytes (8 raw) on all three.
 2. `slice-patches/sign-in-storage-refused.patch`, after the first. **HELD for the owner's yes to one sentence:** "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." (S58), in place of "Keep me signed in on this device".
-   - sha256 `5cc68fd39bc7824c1968d72b8382db20e1d338a348c45382245a3b1f7ef74694`. Tree with P36 and the first: `0c815f8092c059a01da300e5dec7177e08a39740`.
+   - **Re-cut on main `44403d0d1fe9` with the audit's two changes:** sha256 `be522d92533966ac6f777f0170f662e8170b7f0044a2eaf02861df74ba50d275`, tree with P36 and the first `04c50e502e78b0b11f639b2775ba1cb1704e8354`. (The first cut was `5cc68fd39bc7`.)
+   - (a) The sentence is shown only when `localStorage` is refused. With `sessionStorage` alone refused the sign-in can be kept, so "Keep me signed in on this device" stays; seen on the emulators, ticked and not. (b) A finished secure Test finds and clears its draft copies in the stand-in too.
    - One small module, loaded first, puts a stand-in that lives in memory where the browser refuses `localStorage` or `sessionStorage`. Firebase and Firestore then work as written. In every other browser nothing is replaced.
-   - First load, by content: 881, 895 and 898 compressed bytes **less** on sign-in, the student's Home and the teacher's Home. The code is about 90 raw bytes more; the bundler now folds three small sign-in files into the main one, which compresses better. `npm run budget:exact` says the same, 133.7 to 132.8 KB. Another change to these files could undo that saving.
-   - Six mutations red. Ledger 0. **Order:** with P39 in, the record `docs/plans/switch-ledger/src/LoginScreen.jsx.json` is in both: join the rows, sorted by key. The code applies cleanly over all four sign-in patches.
+   - First load, by content: 872, 887 and 892 compressed bytes **less** on sign-in, the student's Home and the teacher's Home. The code is about 110 raw bytes more; the bundler now folds three small sign-in files into the main one, which compresses better. `npm run budget:exact` said the same of the first cut, 133.7 to 132.8 KB. Another change to these files could undo that saving.
+   - Eight mutations red. Ledger 0. **Order:** with P39 in, the record `docs/plans/switch-ledger/src/LoginScreen.jsx.json` is in both: join the rows, sorted by key. The code applies cleanly over all four sign-in patches.
 
 **Seen with both, under the browser's own setting:** a student and a teacher get in; the student's six pages and the usual view's screens open; no error on a page; a reload signs them out. The same with a production build. Session, local and database storage refused one at a time: in, each time.
 
-**What it does not give.** Such a browser cannot keep unsent work on the device ("The user denied permission to access the database"), so work not yet saved is lost on a reload. In a secure Test, this page's own draft copies are not cleared until the page goes.
+**What it does not give.** Such a browser cannot keep unsent work on the device ("The user denied permission to access the database"), so work not yet saved is lost on a reload. With `localStorage` alone refused, a reload does keep the sign-in, so "or reload" says a little too much there.
 
-**Running:** lint, builds, budget and the four shards on the first; the same and the journeys on both together.
+**Running, on main `44403d0d1fe9`:** lint, builds, budget and the four shards on the first; the same and the journeys on both together.
 
 ## For the Recovery build lane
 
@@ -612,7 +613,7 @@ Each is cut from main `870b3d78159b`, touches its own product file, and any of t
 | `slow-sign-in-way-on` (P42) | Yes | `6fbec77b3ea9` |
 | All four together | Yes | `6087b90793ee` |
 | P36, then `sign-in-numeric-error-code` | Yes | `2fc53c1156cd` |
-| and then `sign-in-storage-refused` | Yes | `cdea89f6ee24` |
+| and then `sign-in-storage-refused` | Yes; since re-cut there | `04c50e502e78` |
 | `assignment-panel-presence` | Re-cut, above | `28cb6e5a4c33` |
 | `assign-to-class-dead-end`, `weekly-path-no-class-words` | Yes | not built |
 | `assign-to-class-focus-on-1c`, `open-administration-form-f-over-901`, `new-view-no-class-says-why-BAR-with-check` | No, as expected: they wait for #901 | |
