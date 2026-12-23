@@ -140,6 +140,8 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 
 It changes how each step in the step solver earns credit (#951). Everything else of mine applies as it is. **LETTER-ALONE-FINISHES with its words does not:** main now has the record file `docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json` too, so the pair needs a re-cut. All its other files apply. I ran it so on that main: its own tests, #951's, and the two shared-marking files, 190 in all, 0 fail. So the two changes work together, by those tests.
 
+**The switch ledger is 0 against that main** for every other open patch, each on its own or on the patches it needs, and none of them changes a file that #951 changed.
+
 Built, nothing run there: the two secure-test patches `753dd84cdc72`, with the checker `5f61fb022eab`; COMBINED-NINETEEN `4ff55475a62a`; ONE-SUBMIT `5f6a6ef861b5`; the regression patch `9bd151661072`; PATH-A, PATH-B and the sentence `8d931716f4af`; REPORT-SAVED-PATH-SETTINGS `6e99bf86a9f5`; the repair pair and its record `eaef3decbc6d`; REVIEW-ASKS-FIRST `2cd8f0268753`; REVIEW-TITLE-ONCE `46c3e01b58c9`; ASSIGNMENT-MENU-FITS `ef3b4aa1fa83`; the goal lane's four `dafb59893610`.
 
 ## The newest main, `716113f5d045`
