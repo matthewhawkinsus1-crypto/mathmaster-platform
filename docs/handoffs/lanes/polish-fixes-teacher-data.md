@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 07:35 UTC, later: patch P is withdrawn
+
+- **Ruling, lanes lead, 08:00 UTC by its clock:** "with you, the demo evidence lane and audit three all preferring GRADE-EXPORT-ALREADY-EXPORTED 8b58c891, patch P (d5bbdeb3) is SET ASIDE: mark it withdrawn-in-favour on your page, keep the file, and take it out of any stack you gate from now on (your "final cuts" tree cf14585a included P: say which of your suites must be read without it, and whether STUDENT-ASSIGNMENTS-OPENS and the rest stand unchanged when P is removed). I tell the owner it is settled unless they say otherwise. The grade transfer model finding (gradeTransferModel.js:393 …) goes to the integrator on my board with the second-hour walk's export findings."
+- **One suite is to be read without P:** the final cuts on `e9327740c`, tree `cf14585a`. P's own suite no longer matters. No other green suite had P in it, the newest (`d516f726`) included.
+- **The other four stand unchanged.** Applied again without P: tree `67ca2aec3aea`. It differs from `cf14585a` by P's four files only: one line of `GradeTransferCenter.jsx`, its test, its note and its record. On that tree the 26 test files that read Grade Export or the switch ledger pass: 319 run, 319 pass. The full suite was not run again there.
+
 ## 2026-12-23, 07:35 UTC: the five patches are ready for audit three
 
 - **Result:** full suite 22,303 run, 22,301 pass, 0 fail, 2 skipped, on one tree with all five; browser checks and screens done; first load no larger. Table of checks: `slice-patches/README.md`, batch six. Shas and trees: the entry below, unchanged.
