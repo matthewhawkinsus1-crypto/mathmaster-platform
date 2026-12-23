@@ -1,3 +1,5 @@
+**Superseded** by `../../letter-alone/`: the owner answered the rule (Q254).
+
 # LETTER-ALONE-FINISHES (fix B)
 
 # This changes marks. It waits for the owner's yes.

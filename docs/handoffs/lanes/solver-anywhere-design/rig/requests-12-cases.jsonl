@@ -1,0 +1,3 @@
+{"at":"2026-12-23T01:44:56.866Z","refused":"https://blocked.invalid/x","method":"GET","kind":"fetch"}
+{"at":"2026-12-23T01:44:57.037Z","proof":"both locks hold"}
+{"at":"2026-12-23T01:48:06.738Z","summary":"BLOCK: local requests 19978; pages 12; loads that read offline 0; refused, not local: 0 {}"}

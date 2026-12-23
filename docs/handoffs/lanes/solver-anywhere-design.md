@@ -198,7 +198,7 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 6. **What to assert:** the button in Classwork and Practice; none on a DOL, a test or with the setting off; board, Close and Submit reachable above the phone's two bottom bars; the large-text student 910005; both views. Wait a moment after a scripted scroll before a picture.
 7. **The owner must look as a student.** A teacher's preview never draws the new view, and it hands the question no course, which our resolver refuses.
 
-## Fixes A (cut) and B (held for the owner): "the variable is isolated" while it is not (main `870b3d78159b`, 23 Dec 2026)
+## Fixes A and B (both cut): "the variable is isolated" while it is not (main `870b3d78159b`, 23 Dec 2026)
 
 The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row are this fault.
 
@@ -214,9 +214,16 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 
 **Fix A is cut** (the lead's yes, 23 Dec 00:46 UTC): `slice-patches/solved-board-words/`, sha256 `f6b79031b3126e20662d7458dfdcb3cc02d727721d0552d138373849db5a2915`. It waits for the owner's yes on the words and the integrator's word on the file. Tests 4 of 4 over the 13 questions and both Solver Race kinds; 13 of 13 mutants caught; first load 0 / 0 / 0 by content; pressed in a browser at 1366 and 390 with verdicts shown and withheld, each board marked right as before. Full platform suite on it (main `870b3d78`): **exit 0**, 22,113 tests, 22,111 pass, 0 fail, 2 skipped.
 
-**Fix B is cut and HELD; it changes marks** (the integrator's word, 23 Dec 01:10 UTC): `slice-patches/wip/held-for-the-owner-letter-alone/`, sha256 `d160260a994c0d8d5282fb63a2a0546c2dea10d8d662bb2aaff74727c2157c8b`, on main `5f52032a`. The question for the owner: should 3w − 2w = −25 count as solved? Its README has the counts, what happens to stored work, and why it should land when no class is working. Platform and emulator suites on it are queued behind the twelve's.
+**Fix B is cut; it changes marks. LAND WHEN NO CLASS IS WORKING.** The owner answered the rule (Q254, 23 Dec, "Accept 253 and 254"): like terms not combined is not solved, nothing regraded. `slice-patches/letter-alone/` has the rule alone, and a joined patch for each landing order with the words patch, with trees and sha256. Owed: his yes to the merge by number, the integrator's word on `algebraAstEngine.mjs`, audit one, and the long suites (queued).
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
+
+## Outside hosts: what my browser checks could reach (the lead's question, 23 Dec)
+
+- **The solver's browser check (5E):** every request to another host was refused by the driver itself, on every page. It was **not logged**, and there was no second lock.
+- **The scratch pages** for the two equations (fixes A and B), and the earlier probes: **no block at all.** Nothing stood in the way but the session's own network rules. What they attempted is not known.
+- **Now:** `solver-anywhere-design/rig/blocked.mjs` goes in front of an unedited driver. Two locks (Chromium's host rules; every request and WebSocket refused and logged), both shown to hold before a page opens, and pages read as online.
+- **Run again behind it, 23 Dec 01:44 to 01:50 UTC:** the 12 cases (19,978 local requests, 12 pages) and the equation pages on the joined tree (9,770, 12 pages), all passing. **Outside hosts attempted: none.** Logs beside the rig.
 
 ## Polish notes
 
@@ -1278,4 +1285,4 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 Fetch this branch and read the section on `5f52032a5c5c` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-5f52032a/`, in the table's order, to `5f52032a`.
 
-**Next:** the full gates on the twelve; audit two on 5C, 5D and 5E; fix B (below), held for the owner; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the full gates on the twelve; audit two on 5C, 5D and 5E; fix B (below) at audit one; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
