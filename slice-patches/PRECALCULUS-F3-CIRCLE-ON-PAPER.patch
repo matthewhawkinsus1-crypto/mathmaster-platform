@@ -1,0 +1,592 @@
+From 26c5a655d0e26c6424763bd236509a34b13f9444 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:27:18 +0000
+Subject: [PATCH 1/4] A printed Unit Circle question has its circle, and the
+ key draws and names the answer
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/precalculus-f3-circle-on-paper.md   |  3 ++
+ .../resources/assignmentWorksheetPdf.js       |  4 ++-
+ .../resources/assignmentWorksheetPdfModel.js  |  3 +-
+ .../resources/assignmentWorksheetVisuals.js   | 32 +++++++++++++++++
+ src/platform/resources/newCourseWorksheet.js  | 25 ++++++++++++--
+ src/tools/unitCircle/UnitCircle.jsx           | 27 ++-------------
+ src/tools/unitCircle/circleDrawing.js         | 34 +++++++++++++++++++
+ tests/browser/newCourseWorksheet.mjs          | 10 ++++--
+ tests/browser/newCourseWorksheetMain.jsx      | 18 ++++++++--
+ tests/platform/newCourseWorksheet.test.mjs    | 34 +++++++++++++++++--
+ 10 files changed, 154 insertions(+), 36 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/precalculus-f3-circle-on-paper.md
+ create mode 100644 src/tools/unitCircle/circleDrawing.js
+
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f3-circle-on-paper.md b/docs/plans/switch-ledger/notes/precalculus-f3-circle-on-paper.md
+new file mode 100644
+index 000000000..53a305139
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/precalculus-f3-circle-on-paper.md
+@@ -0,0 +1,3 @@
++# PRECALCULUS-F3-CIRCLE-ON-PAPER: the boxes
++
++Every hunk is box **(b)**: the printed Unit Circle, behind `NEW_COURSES`, off as shipped. Off, a worksheet prints as before.
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index b5ec77a40..dbab11cb8 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -1,3 +1,4 @@
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
+ import html2canvas from 'html2canvas';
+ import { convertLatexToMarkup } from 'mathlive';
+ import 'mathlive/static.css';
+@@ -166,7 +167,8 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+-    const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));
++    const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind))
++      || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visualKinds.has('unitCircle'));
+     const tableCarriesResponseSpace = visualKinds.has('table');
+     if (!hasConstructionWorkspace && !tableCarriesResponseSpace) {
+       const height = type.includes('step') || type.includes('system') || type.includes('literal')
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 84573e8e7..fc9f70777 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -3,7 +3,7 @@ import { PRINT_OUTPUT_MODES } from './printOutputModes.js';
+ import { matrixLabAnswerLines } from '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs';
+ import { polynomialWorkshopAnswerLines } from '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
+-import { proofWorksheet, shapesWorksheet } from './newCourseWorksheet.js';
++import { circleWorksheet, proofWorksheet, shapesWorksheet } from './newCourseWorksheet.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+@@ -448,6 +448,7 @@ const newCoursePrint = (question, includeAnswers) => {
+   const type = clean(question.type || question.toolId);
+   if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'proofBuilder') return proofWorksheet(question, { includeAnswers });
+   if (((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && type === 'planeFigures') return shapesWorksheet(question, { includeAnswers });
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'unitCircle') return circleWorksheet(question, { includeAnswers });
+   return { givens: [], visuals: [], answerLines: [] };
+ };
+ 
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index 9f5da838a..bd47419b9 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -7,6 +7,7 @@ import {
+ import { readGraphPointCoordinates } from '../../graphPointUtils.js';
+ import { normalizeIntervals } from '../../tools/intervalNumberLine/intervalMath.js';
+ import { NEW_COURSES, SHAPES_TOOL } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from '../../tools/unitCircle/circleDrawing.js';
+ import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
+ 
+ // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
+@@ -484,6 +485,36 @@ const figureVisual = (visual = {}) => {
+   return wrap;
+ };
+ 
++// The Unit Circle (newCourseWorksheet.js): the screen's circle in ink, and on a key the turn or the marks that are right.
++const unitCircleVisual = ({ circle }) => {
++  const svg = svgNode(SIZE, SIZE, 'Unit circle');
++  const ink = { stroke: '#202124', fill: 'none' };
++  const [startX, startY] = at(0);
++  addSvg(svg, 'line', { ...ink, x1: 14, x2: SIZE - 14, y1: MIDDLE, y2: MIDDLE, 'stroke-width': 1.2 });
++  addSvg(svg, 'line', { ...ink, y1: 14, y2: SIZE - 14, x1: MIDDLE, x2: MIDDLE, 'stroke-width': 1.2 });
++  addSvg(svg, 'circle', { ...ink, cx: MIDDLE, cy: MIDDLE, r: RADIUS, 'stroke-width': 2 });
++  if (circle.turn) {
++    const { curve, arrow } = turnPath(circle.turn);
++    const [x, y] = at(circle.turn);
++    addSvg(svg, 'line', { ...ink, x1: MIDDLE, y1: MIDDLE, x2: startX, y2: startY, 'stroke-width': 3 });
++    addSvg(svg, 'line', { ...ink, x1: MIDDLE, y1: MIDDLE, x2: x, y2: y, 'stroke-width': 4, 'data-circle-side': '' });
++    addSvg(svg, 'polyline', { ...ink, points: curve, 'stroke-width': 2 });
++    addSvg(svg, 'polyline', { ...ink, points: arrow, 'stroke-width': 2 });
++  }
++  const filled = circle.turn ? [((circle.turn % 24) + 24) % 24] : circle.marked || [];
++  for (let mark = 0; mark < 24; mark += 1) {
++    const [cx, cy] = at(mark);
++    addSvg(svg, 'circle', { cx, cy, r: filled.includes(mark) ? 8 : 6, fill: filled.includes(mark) ? '#202124' : '#fff', stroke: '#202124', 'stroke-width': 1.8, 'data-circle-mark': mark });
++  }
++  circle.labels.forEach(([mark, text]) => {
++    const { x, y, anchor } = labelPlace(mark);
++    addSvg(svg, 'text', { x, y: y + 5, 'text-anchor': anchor, 'font-size': 15, 'font-weight': 700, fill: '#202124', 'data-circle-label': mark }, text);
++  });
++  const wrap = make('div', { margin: '10px auto 4px', maxWidth: '320px', breakInside: 'avoid' });
++  wrap.appendChild(svg);
++  return wrap;
++};
++
+ export const renderWorksheetVisual = (visual = {}) => {
+   if (!visual || typeof visual !== 'object') return null;
+   if (visual.kind === 'figure') return figureVisual(visual);
+@@ -494,6 +525,7 @@ export const renderWorksheetVisual = (visual = {}) => {
+   if (visual.kind === 'mapping') return mappingVisual(visual);
+   if (visual.kind === 'graphChoices') return graphChoicesVisual(visual);
+   if (visual.kind === 'matrices') return matricesVisual(visual);
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visual.kind === 'unitCircle') return unitCircleVisual(visual);
+   return null;
+ };
+ 
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 5cb7aa7b5..0a81877b5 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -1,6 +1,6 @@
+ /*
+- * A PROOF AND A FIGURE TO MOVE, ON THE PRINTED WORKSHEET
+- * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, pieces A and B).
++ * A PROOF, A FIGURE TO MOVE AND THE UNIT CIRCLE, ON THE PRINTED WORKSHEET
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, pieces A, B and F).
+  *
+  * On screen the tool shows what the question is about: a proof's lines and
+  * reasons, a figure on a grid and the moves. The worksheet printed the prompt
+@@ -12,6 +12,7 @@
+  * student's copy never holds a move, a rule or a step the student must find.
+  */
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
++import { angleText, circleLabels, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ import { numberText, pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
+ 
+ const NOTHING = { givens: [], visuals: [], answerLines: [] };
+@@ -127,3 +128,23 @@ export const shapesWorksheet = (question, { includeAnswers = false } = {}) => {
+     }[mode](),
+   };
+ };
++
++/** What a Unit Circle question prints: its circle to draw on, and on a key the answer, drawn and in words. */
++export const circleWorksheet = (question, { includeAnswers = false } = {}) => {
++  const read = readUnitCircle(question);
++  if (!read.ok) return NOTHING;
++  const { mode, unit, wholeTurns, steps, wanted } = read;
++  const turning = mode === 'turnTo';
++  const answer = turning ? { turn: steps } : { marked: wanted };
++  const words = {
++    turn: () => `${angleText(steps, unit)}: ${turnText(steps)}`,
++    side: () => `${angleText(steps, unit)}, or any other angle that ends there, such as ${angleText(steps > 0 ? steps - 24 : steps + 24, unit)}`,
++    angles: () => wanted.map((mark) => angleText(mark, unit)).join(', '),
++  };
++  const drawing = wholeTurns ? 'Draw the terminal side, and an arrow that shows the direction and every whole turn.' : 'Draw the terminal side, and an arrow that shows your turn.';
++  return {
++    givens: ['The marks are equally spaced.', turning ? drawing : 'Fill in the mark at every angle that fits.'],
++    visuals: [{ kind: 'unitCircle', circle: { labels: circleLabels(read), ...(includeAnswers ? answer : {}) } }],
++    answerLines: [words[turning ? (wholeTurns ? 'turn' : 'side') : 'angles']()],
++  };
++};
+diff --git a/src/tools/unitCircle/UnitCircle.jsx b/src/tools/unitCircle/UnitCircle.jsx
+index 2bfa7ac70..e620f1677 100644
+--- a/src/tools/unitCircle/UnitCircle.jsx
++++ b/src/tools/unitCircle/UnitCircle.jsx
+@@ -8,6 +8,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { unitCircleGrader } from '../../../functions/shared/serverGrading/tools/unitCircle.mjs';
++import { MIDDLE, RADIUS, SIZE, at, labelPlace, turnPath } from './circleDrawing.js';
+ import { MARKS, MAX_STEPS, circleLabels, markOf, readUnitCircle, turnText } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
+ 
+ /*
+@@ -26,20 +27,10 @@ import { MARKS, MAX_STEPS, circleLabels, markOf, readUnitCircle, turnText } from
+ const normalizeSteps = draftNormalizer(s.nullable(s.number({ integer: true, min: -MAX_STEPS, max: MAX_STEPS })));
+ const normalizeAngles = draftNormalizer(s.list(s.number({ integer: true, min: 0, max: MARKS - 1 }), { max: MARKS }));
+ 
+-const SIZE = 400;
+-const MIDDLE = SIZE / 2;
+-const RADIUS = 134;
+ const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+ const faded = (off) => (off ? { ...plainButton, opacity: 0.5, cursor: 'default' } : plainButton);
+ const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+ 
+-/** A place `distance` from the middle, `steps` marks round (counterclockwise is up the page). */
+-const at = (steps, distance = RADIUS) => {
+-  const angle = (steps * Math.PI) / 12;
+-  return [MIDDLE + distance * Math.cos(angle), MIDDLE - distance * Math.sin(angle)];
+-};
+-const pointsOf = (places) => places.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+-
+ /** The mark nearest a press, or null in the middle, where a small slip would be a large turn. */
+ const markAt = (event) => {
+   const box = event.currentTarget.getBoundingClientRect();
+@@ -73,10 +64,8 @@ function Circle({ read, children, svgProps }) {
+         <circle cx={MIDDLE} cy={MIDDLE} r={RADIUS} fill="none" style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="2.5" data-mm-plane-part="axis" />
+         {Array.from({ length: MARKS }, (_, mark) => { const [cx, cy] = at(mark); return <circle key={mark} cx={cx} cy={cy} r="5" style={{ fill: 'var(--mm-graph-bg)', stroke: 'var(--mm-graph-axis)' }} strokeWidth="2" data-mm-plane-part="open" />; })}
+         {circleLabels(read).map(([mark, text]) => {
+-          // Written away from the circle, so a long one does not reach back over its mark. On an axis it stands beside the line.
+-          const onAxis = { 0: [18, -13], 6: [8, -22], 12: [-18, -13], 18: [8, 22] }[mark];
+-          const [x, y] = onAxis ? at(mark).map((value, axis) => value + onAxis[axis]) : at(mark, RADIUS + 17);
+-          return <text key={mark} x={x} y={y} textAnchor={x < MIDDLE ? 'end' : 'start'} dominantBaseline="central" style={{ fill: 'var(--mm-text-strong)', fontSize: 15, fontWeight: 700 }}>{text}</text>;
++          const { x, y, anchor } = labelPlace(mark);
++          return <text key={mark} x={x} y={y} textAnchor={anchor} dominantBaseline="central" style={{ fill: 'var(--mm-text-strong)', fontSize: 15, fontWeight: 700 }}>{text}</text>;
+         })}
+       </g>
+       {children}
+@@ -112,16 +101,6 @@ const useCheck = (questionData, mode, work, onAction) => {
+   return { feedback, clearFeedback, check };
+ };
+ 
+-/** The turn as a curve that opens a little with every whole turn, and the arrow at its end. */
+-const turnPath = (steps) => {
+-  const pieces = Math.max(1, Math.abs(steps) * 4);
+-  const distance = (part) => 34 + (Math.abs(steps) * part * 11) / MARKS;
+-  const places = Array.from({ length: pieces + 1 }, (_, index) => at((steps * index) / pieces, distance(index / pieces)));
+-  const end = distance(1);
+-  const back = steps - Math.sign(steps) * (150 / end) * 0.36;
+-  return { curve: pointsOf(places), arrow: pointsOf([at(back, end - 7), at(steps, end), at(back, end + 7)]) };
+-};
+-
+ function TurnTo({ questionData, read, onAction }) {
+   const [steps, setSteps] = usePersistentToolState('steps', null, { normalize: normalizeSteps });
+   const { feedback, clearFeedback, check } = useCheck(questionData, 'turnTo', { steps }, onAction);
+diff --git a/src/tools/unitCircle/circleDrawing.js b/src/tools/unitCircle/circleDrawing.js
+new file mode 100644
+index 000000000..df3336339
+--- /dev/null
++++ b/src/tools/unitCircle/circleDrawing.js
+@@ -0,0 +1,34 @@
++/*
++ * WHERE THE UNIT CIRCLE IS DRAWN, on the screen (UnitCircle.jsx) and on the printed
++ * worksheet (assignmentWorksheetVisuals.js), so the two cannot differ. In the units of
++ * a drawing SIZE wide. Pure: no React.
++ */
++import { MARKS } from '../../../functions/shared/toolMath/unitCircle/unitCircleMath.mjs';
++
++export const SIZE = 400;
++export const MIDDLE = SIZE / 2;
++export const RADIUS = 134;
++
++/** A place `distance` from the middle, `steps` marks round (counterclockwise is up the page). */
++export const at = (steps, distance = RADIUS) => {
++  const angle = (steps * Math.PI) / 12;
++  return [MIDDLE + distance * Math.cos(angle), MIDDLE - distance * Math.sin(angle)];
++};
++const pointsOf = (places) => places.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
++
++/** Where a mark's label is written: away from the circle, so a long one does not reach back over its mark. On an axis it stands beside the line. */
++export const labelPlace = (mark) => {
++  const onAxis = { 0: [18, -13], 6: [8, -22], 12: [-18, -13], 18: [8, 22] }[mark];
++  const [x, y] = onAxis ? at(mark).map((value, axis) => value + onAxis[axis]) : at(mark, RADIUS + 17);
++  return { x, y, anchor: x < MIDDLE ? 'end' : 'start' };
++};
++
++/** The turn as a curve that opens a little with every whole turn, and the arrow at its end. */
++export const turnPath = (steps) => {
++  const pieces = Math.max(1, Math.abs(steps) * 4);
++  const distance = (part) => 34 + (Math.abs(steps) * part * 11) / MARKS;
++  const places = Array.from({ length: pieces + 1 }, (_, index) => at((steps * index) / pieces, distance(index / pieces)));
++  const end = distance(1);
++  const back = steps - Math.sign(steps) * (150 / end) * 0.36;
++  return { curve: pointsOf(places), arrow: pointsOf([at(back, end - 7), at(steps, end), at(back, end + 7)]) };
++};
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index d22fcbe87..f18dedc9b 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -1,5 +1,5 @@
+ /*
+- * PROOFS AND FIGURES ON THE PRINTED WORKSHEET, WITH THE SWITCH ON:
++ * PROOFS, FIGURES AND THE UNIT CIRCLE ON THE PRINTED WORKSHEET, WITH THE SWITCH ON:
+  *
+  *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+  *   node tests/browser/newCourseWorksheet.mjs      (SHOTS=<folder> to write the pages)
+@@ -29,10 +29,16 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   await page.goto(`${origin}/tests/browser/newCourseWorksheet.html?mode=${mode}`);
+   await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 240000 });
+   assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '', mode);
+-  const { questions, pageCount, gridNumbers, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
++  const { questions, pageCount, gridNumbers, wrong, corners, circles } = await page.evaluate(() => window.__mmPrinted);
+   assert.deepEqual(wrong, [], mode);
+   assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
++  // Seven circles. A student's is empty; the key fills one mark for a turn, and every angle that fits.
++  const filled = circles.map((circle) => circle.filled).sort();
++  if (mode === 'student') assert.ok(filled.length >= 3 && filled.every((count) => count === 0), `a student's circles are empty: ${filled}`);
++  else assert.deepEqual(filled, [1, 1, 1, 1, 1, 2, 4], `${mode}: marks filled in`);
++  assert.equal(circles.some(({ side }) => side), mode !== 'student', `${mode}: a turn is drawn on the key alone`);
++  circles.forEach(({ width }) => assert.ok(width >= 300, `${mode}: a circle ${width}px wide`));
+   const pages = page.locator('img[data-printed-page]');
+   assert.equal(await pages.count(), pageCount);
+   if (shots) for (let index = 0; index < pageCount; index += 1) await pages.nth(index).screenshot({ path: path.join(shots, `${mode}-${index + 1}.png`) });
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index 89dbf4fca..f8cd0d839 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -1,4 +1,4 @@
+-// THE PROOF BUILDER AND SHAPES ON THE PLANE ON THE PRINTED WORKSHEET, through
++// THE PROOF BUILDER, SHAPES ON THE PLANE AND THE UNIT CIRCLE ON THE PRINTED WORKSHEET, through
+ // the real worksheet model and PDF (assignmentWorksheetPdf.js), on a dev server
+ // whose build constant has NEW_COURSES ON (newCoursesOn.vite.config.mjs).
+ // Driven by newCourseWorksheet.mjs. ?mode=student|answerKey|teacher
+@@ -7,6 +7,7 @@ import { generateAssignmentWorksheetPdfBlob } from '../../src/platform/resources
+ import examples from '../../docs/plans/new-courses/teacher-import/Proof_Builder.json';
+ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS } from './proofBuilderItems.mjs';
++import { UNIT_CIRCLE_ITEMS } from './unitCircleItems.mjs';
+ import '../../src/index.css';
+ 
+ const outputMode = new URLSearchParams(window.location.search).get('mode') || 'student';
+@@ -16,7 +17,7 @@ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text:
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+ // Figures that reach far from the origin: the paper's grid is wider than the screen's.
+ const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
+-const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...Object.values(UNIT_CIRCLE_ITEMS), { ...UNIT_CIRCLE_ITEMS.turn, questionId: 'uc-three', angle: '6π', prompt: 'Turn the terminal side to 6π.' }, ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ (async () => {
+   const model = buildAssignmentWorksheetModel({
+@@ -27,6 +28,7 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+   const wrong = new Set();
+   const corners = new Set();
+   let gridNumbers = 0;
++  const circles = new Map();
+   const watch = setInterval(() => {
+     document.querySelectorAll('article td, article th').forEach((cell) => { if (cell.scrollWidth > cell.clientWidth + 1) wrong.add(`cut off: ${cell.textContent}`); });
+     document.querySelectorAll('article svg').forEach((svg) => {
+@@ -39,6 +41,16 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+         const over = numbers.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 2 < other.bottom - 2 && other.top + 2 < box.bottom - 2);
+         if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
+       });
++      const labels = [...svg.querySelectorAll('[data-circle-label]')].map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
++      if (svg.getAttribute('aria-label') === 'Unit circle' && board.width) {
++        const filled = svg.querySelectorAll('[data-circle-mark][fill="#202124"]').length;
++        circles.set(svg.outerHTML, { labels: labels.length, filled, side: Boolean(svg.querySelector('[data-circle-side]')), width: Math.round(board.width) });
++      }
++      labels.forEach(({ says, box }, index) => {
++        if (box.left < board.left || box.right > board.right || box.top < board.top || box.bottom > board.bottom) wrong.add(`outside the circle's drawing: ${says}`);
++        const over = labels.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 3 < other.bottom - 3 && other.top + 3 < box.bottom - 3);
++        if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
++      });
+       svg.querySelectorAll('[data-corner]').forEach((name) => {
+         const box = name.getBoundingClientRect();
+         corners.add(name.textContent);
+@@ -59,5 +71,5 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+     document.body.append(page);
+     await page.decode();
+   }
+-  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort() };
++  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort(), circles: [...circles.values()] };
+ })().catch((error) => { window.__mmPrintError = String(error); });
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index d5a7564ba..f816094e3 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -1,5 +1,5 @@
+ /*
+- * WHAT A PROOF AND A FIGURE TO MOVE PRINT ON THE WORKSHEET
++ * WHAT A PROOF, A FIGURE TO MOVE AND THE UNIT CIRCLE PRINT ON THE WORKSHEET
+  * (src/platform/resources/newCourseWorksheet.js). Off as shipped: the prompt
+  * and its picture, as before. Each state is a process of its own, because the
+  * worksheet model asks for the switch when it loads. The pages themselves are
+@@ -16,6 +16,7 @@ const run = (switches, body) => {
+     const { printableQuestionFromResolved } = await import('${new URL('src/platform/resources/assignmentWorksheetPdfModel.js', root)}');
+     const { PROOF_ITEMS: P } = await import('${new URL('tests/browser/proofBuilderItems.mjs', root)}');
+     const { PLANE_FIGURE_ITEMS: F } = await import('${new URL('tests/browser/planeFiguresItems.mjs', root)}');
++    const { UNIT_CIRCLE_ITEMS: C } = await import('${new URL('tests/browser/unitCircleItems.mjs', root)}');
+     const { compileTeacherImport } = await import('${new URL('scripts/check-teacher-import.mjs', root)}');
+     const { readFileSync } = await import('node:fs');
+     const student = (q) => printableQuestionFromResolved(q);
+@@ -29,8 +30,8 @@ const run = (switches, body) => {
+ const ON = 'globalThis.__NEW_COURSES__ = true;';
+ const names = (graph) => graph.points.map((point) => `${point.corner.text}(${point.x}, ${point.y})`).sort();
+ 
+-test('off: a proof and a figure to move print as they do today, with nothing added', () => {
+-  const found = run('', 'return [...Object.values(P), ...Object.values(F)].map((q) => [student(q), key(q)]).flat().map(({ givens, visuals, answerLines }) => [givens.length, visuals.filter(({ kind }) => kind !== "figure").length, answerLines?.length || 0]);');
++test('off: a proof, a figure to move and the unit circle print as they do today, with nothing added', () => {
++  const found = run('', 'return [...Object.values(P), ...Object.values(F), ...Object.values(C)].map((q) => [student(q), key(q)]).flat().map(({ givens, visuals, answerLines }) => [givens.length, visuals.filter(({ kind }) => kind !== "figure").length, answerLines?.length || 0]);');
+   found.forEach((counts) => assert.deepEqual(counts, [0, 0, 0]));
+ });
+ 
+@@ -197,3 +198,30 @@ test('the example proofs print their lines once a teacher imports them', () => {
+   assert.equal(counts.length, 6);
+   counts.forEach(([paper, answer]) => assert.ok(paper >= 3 && answer >= 3, String([paper, answer])));
+ });
++
++test('the unit circle: a student\'s copy has the circle and nothing of the answer; the key draws it and says it', () => {
++  const found = run(ON, 'return ["turn", "back", "wheel", "side", "sine", "reference"].map((name) => [student(C[name]), key(C[name])]);');
++  const answers = [
++    [{ turn: 10 }, '5π/6: 10 marks counterclockwise'],
++    [{ turn: -27 }, '−405°: 1 whole turn and 3 marks clockwise'],
++    [{ turn: -30 }, '−450°: 1 whole turn and 6 marks clockwise'],
++    [{ turn: 21 }, '7π/4, or any other angle that ends there, such as −π/4'],
++    [{ marked: [14, 22] }, '7π/6, 11π/6'],
++    [{ marked: [4, 8, 16, 20] }, 'π/3, 2π/3, 4π/3, 5π/3'],
++  ];
++  found.forEach(([paper, full], index) => {
++    const [drawn, words] = answers[index];
++    const { labels, ...rest } = paper.visuals.at(-1).circle;
++    assert.deepEqual([paper.visuals.length, paper.visuals[0].kind, rest, 'answerLines' in paper], [1, 'unitCircle', {}, false], 'only the labels travel to a student\'s copy');
++    assert.deepEqual(full.visuals.at(-1).circle, { labels, ...drawn });
++    assert.deepEqual(full.answerLines, [words]);
++    assert.ok(!JSON.stringify(paper).includes(words));
++  });
++  // The wheel's prompt describes the turn: naming the angle is the question.
++  assert.doesNotMatch(JSON.stringify(found[2][0]), /450|30/);
++  assert.deepEqual(found.map(([paper]) => paper.givens.at(-1)), [
++    ...Array(3).fill('Draw the terminal side, and an arrow that shows the direction and every whole turn.'),
++    'Draw the terminal side, and an arrow that shows your turn.',
++    ...Array(2).fill('Fill in the mark at every angle that fits.'),
++  ]);
++});
+
+base-commit: 5d537ebc6b1bb3bc9aedb65f45e083a15372115b
+-- 
+2.43.0
+
+
+From ea5edbb831c23c4dd585c216633412ac17e3c11c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:27:23 +0000
+Subject: [PATCH 2/4] Switch ledger: the printed Unit Circle
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/platform/resources/assignmentWorksheetPdf.js.json     | 4 ++++
+ .../platform/resources/assignmentWorksheetPdfModel.js.json    | 4 ++--
+ .../src/platform/resources/assignmentWorksheetVisuals.js.json | 4 +++-
+ .../src/platform/resources/newCourseWorksheet.js.json         | 2 +-
+ .../switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json    | 2 +-
+ .../switch-ledger/src/tools/unitCircle/circleDrawing.js.json  | 3 +++
+ 6 files changed, 14 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/unitCircle/circleDrawing.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+new file mode 100644
+index 000000000..484fcda88
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2c24c6d94864d80b","at":"+170,2","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
++{"key":"62dfbcf0c3cb1e96","at":"+1","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 04ee9a697..df0954e7c 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"9a8db996f19437d4","at":"+5,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"4f7feaee1f304588","at":"+5,2","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"a5e39f413949bceb","at":"+486,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"aadf31ae70f6181a","at":"+446,17","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++{"key":"a7a337a5ded2736f","at":"+446,18","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 143c51eab..cfa64baac 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,13 +1,15 @@
+ [
++{"key":"136263eaec502ebb","at":"+528","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"1581f36b2cc056b5","at":"+280","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"429cce2632c5db39","at":"+146,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+234,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"66e728a28205388b","at":"+9","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"6be12db1cb6e9667","at":"+263,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
++{"key":"75ba76bbd6bdf9e2","at":"+9,2","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"7c091303701d3b40","at":"+170","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"89f4fd11f0503a95","at":"+466,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"a4a446ead34d2d8c","at":"+163","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a516919d5ad0a89c","at":"+73,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"dea6ce0cf41ca9e6","at":"+149","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
++{"key":"ee98a01601c65e42","at":"+488,30","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"f4716ef2ee9e5815","at":"+153","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index fe7d1d0c8..7a5ad2b37 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"07a3ddcdbf2e15d4","at":"+1,129 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
++{"key":"b18bb60b7c8038da","at":"+1,150 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+index 6145be25e..8ec28d06e 100644
+--- a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"9cff94cfe866bbe6","at":"+1,314 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
++{"key":"cf92a259fb1969fb","at":"+1,293 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/unitCircle/circleDrawing.js.json b/docs/plans/switch-ledger/src/tools/unitCircle/circleDrawing.js.json
+new file mode 100644
+index 000000000..d6628b8ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/unitCircle/circleDrawing.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c30016a82127b2dd","at":"+1,34 (added)","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"}
++]
+-- 
+2.43.0
+
+
+From 7121642a7b3eb5377ac23276892132dc5e6c855d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:44:06 +0000
+Subject: [PATCH 3/4] The printed Unit Circle leaves nothing in a build with
+ the courses off
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ src/platform/resources/assignmentWorksheetPdf.js | 3 +--
+ tests/platform/newCourseWorksheet.test.mjs       | 6 +++---
+ 2 files changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index dbab11cb8..35968aa06 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -167,8 +167,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+-    const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind))
+-      || ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && visualKinds.has('unitCircle'));
++    const hasConstructionWorkspace = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['blankGraph', 'numberLine', 'mapping', 'unitCircle'] : ['blankGraph', 'numberLine', 'mapping']).some((kind) => visualKinds.has(kind));
+     const tableCarriesResponseSpace = visualKinds.has('table');
+     if (!hasConstructionWorkspace && !tableCarriesResponseSpace) {
+       const height = type.includes('step') || type.includes('system') || type.includes('literal')
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index f816094e3..e11c7b913 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -35,9 +35,9 @@ test('off: a proof, a figure to move and the unit circle print as they do today,
+   found.forEach((counts) => assert.deepEqual(counts, [0, 0, 0]));
+ });
+ 
+-test('Shapes on the Plane alone: it prints, and a proof does not', () => {
+-  const [shape, proof] = run('globalThis.__SHAPES_TOOL__ = true;', 'return [Boolean(graphOf(student(F.image))), student(P.order).givens.length];');
+-  assert.deepEqual([shape, proof], [true, 0]);
++test('Shapes on the Plane alone: it prints, and a proof and the unit circle do not', () => {
++  const [shape, proof, circle] = run('globalThis.__SHAPES_TOOL__ = true;', 'return [Boolean(graphOf(student(F.image))), student(P.order).givens.length, student(C.sine).visuals.length];');
++  assert.deepEqual([shape, proof, circle], [true, 0, 0]);
+ });
+ 
+ test('a proof to write: what to choose from and empty lines; the key is one right proof', () => {
+-- 
+2.43.0
+
+
+From 810158ec519c3a364a6de018bbc5c5d579ff69cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:44:12 +0000
+Subject: [PATCH 4/4] Switch ledger: the printed Unit Circle, one line
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/platform/resources/assignmentWorksheetPdf.js.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 484fcda88..d58223ab5 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"2c24c6d94864d80b","at":"+170,2","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
++{"key":"5ece95bb7349b81e","at":"+170","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+ {"key":"62dfbcf0c3cb1e96","at":"+1","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"}
+ ]
+-- 
+2.43.0
+

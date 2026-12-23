@@ -294,7 +294,9 @@ There is an example set of ten questions, which needs a teacher's review before 
 - **Piecewise and step graphs** use the same screen, with open and closed ends.
 - **Keyboard.** Arrow keys for the angle, and for placing points on an axis marked in π.
 
-**Built, not turned on: the circle.** Students turn to an angle, or mark every angle that fits. The waves, and the printed circle, come next.
+**Built, not turned on: the circle.** Students turn to an angle, or mark every angle that fits. The circle prints on a worksheet, and the key shows the answer.
+
+**Built, in testing: the waves.** Students graph a sine or cosine wave by placing two points. Step and piecewise graphs come next.
 
 #### As a Live Challenge round
 

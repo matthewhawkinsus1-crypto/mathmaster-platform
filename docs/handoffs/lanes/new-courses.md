@@ -30,6 +30,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F-UNIT-CIRCLE` | on COURSES-FIRST-LOAD: the Unit Circle tool (P.4A to P.4D): turn to an angle, mark every angle that fits; ten example questions | delivered; full run clean; audits eight and ten: TAKE while the switch is off; what they asked for before it goes on is in PRECALCULUS-F2-UNIT-CIRCLE-FIXES |
 | `NEW-COURSES-LIVE-TITLES` | on PRECALCULUS-F-UNIT-CIRCLE: a skill's title is no longer blank for good when it is read before the standards' sentences arrive; a browser check opens the whole app and sees that a student keeps their place | delivered; full run clean; audit eight: TAKE, nothing owed |
 | `PRECALCULUS-F2-UNIT-CIRCLE-FIXES` | on NEW-COURSES-LIVE-TITLES: what both audits asked for on the Unit Circle before the switch goes on: a swipe over the circle scrolls a phone's page, one finger drags, the labels are read aloud, and 270° is not written on the circle when it is the answer | delivered; full run clean; audit eight: TAKE; one optional test (a press with no position still marks) goes in the next patch; with audit ten |
+| `PRECALCULUS-F3-CIRCLE-ON-PAPER` | on PRECALCULUS-F2: a printed Unit Circle question has its circle, and the key draws and names the answer | delivered; full run clean; with audit eight |
 
 - **Before `NEW_COURSES` is turned on:** the first load is under its limit once COURSES-FIRST-LOAD lands. The public page's "272 Texas math expectations, Grade 6 to Algebra II" also needs new words that day; a test fails until it has them.
 - **GRADER-FUNCTION-NAME-FORMS** (a right answer marked wrong: `\sin x`, `\frac{\ln3}{\ln2}`): audit ten: TAKE; its full run is clean.
@@ -37,8 +38,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **Being tested:** PRECALCULUS-F3-CIRCLE-ON-PAPER, on PRECALCULUS-F2: a printed Unit Circle question has its circle, and the key draws and names the answer.
-- **Next:** the rest of piece F: the waves (P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
+- **Being tested:** PRECALCULUS-F4-WAVES, on PRECALCULUS-F3: sine and cosine graphs. The student places a midline point and the high or low point next to it, and the wave is drawn through them. On screen, on paper, issued by the server, and made from a seed.
+- **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
 ## Facts that differ from the brief
 
