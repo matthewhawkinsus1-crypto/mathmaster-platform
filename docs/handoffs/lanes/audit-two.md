@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
+| ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
+| Does CONTENT-FIXES-4-EXPLANATIONS `fe6c079eb7ba…` still make a right solution wrong? | **Yes.** The draft fix `bf038aec29b3…` cures it |
 | WORKSHEET-3-PAGE-FLOW `a9c934d1bdd8…`, on patches 1 and 2 | **TAKE**, once the owner says yes; one test recommended. Read whole before it moved to the worksheet audit |
 | QUESTION-BENCH-READS-SECTIONS re-cut `222d86a4df3d…`, QUESTION-BENCH-SUBMIT-COUNTS re-cut `faf3efd6cff0…`, HONORS-MIX-READS-SECTIONS re-cut `aa73e0debb1b…` | **CONFIRMED**, each; still the owner's yes |
 | WORKSHEET-2-ANSWER-KEY `13b236a05448…`, on worksheet patch 1 | **TAKE WITH CHANGES** (one, tried), once the owner says yes; no wrong answer found |
@@ -54,6 +57,81 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The whole-bank checker lane: the checker TAKE WITH CHANGES (two), the five ASVAB questions TAKE
+
+**Covers:** `claude/lane-whole-bank-checker` at `3dca4b07ef6f`, `slice-patches/`. Every tree I rebuilt is the lane's:
+
+| Patch | sha256 | On main `06dfdc163` | On main `e9327740ce0d` |
+| --- | --- | --- | --- |
+| WHOLE-BANK-CHECKER, alone | `1ec5a6f52ad0eb21f280b634fcaa38ed72dcea10b0b375e47a8908db2b438622` | `56c75be27f45` | `7e8c7b001510` |
+| ASVAB-1 | `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7` | `80be2204e834` | `dd2569aee814` |
+| ASVAB-2 | `66ace9a426a9c30a2eb3eeeec105082e3a9c6ae297aac2bee077f4f4075bc4a0` | `93b73c66b6e2` | `3bed4319d67c` |
+| ASVAB-3 | `c03350d075084adc9f3929596e322090fe7fde31f3aa7fc14a35b485a933540a` | `9b4657e5fcf4` | `04ffd1ffa446` |
+| ASVAB-5 | `306e088be88e2f9bb8f3bf8a14ab4e6bd7f10f04c9edefde7488a1e75238117f` | `56d3093f07ab` | `739e482c0cf9` |
+| ASVAB-6 | `8ff0a56f818b7a87aa9c84d1da226e6cf91d7a8aae208985ea500a3aaefec9b5` | `b096a6200658` | `28db99d470b6` |
+
+All apply on both mains, and the ledger is clean for each patch on each. ASVAB-FIVE-OVER-CONTENT-FIXES (`606283a70be3a60877aa7a828935f5f26da53156ad61f0498e740d33266a7064`) applies on that lane's stack as it stands today (`426fd3b94`, tree after `3f6398790130`). I read its five questions with the lane's draft of patch 4 in the stack: they are the same as the five single patches make, 28 ASVAB tests pass, and the ledger is clean.
+
+### The five ASVAB questions: TAKE, each, once the owner says yes
+
+I worked each by hand, then by my own arithmetic on the words a student reads, over every number combination (for ASVAB-5, one in eleven of 66,096). Then the server's own grader marked every option of 1,500 served versions of each.
+
+| Question | On main: exactly one right option, and it is the one marked | After |
+| --- | --- | --- |
+| ASVAB-1, solve across a bracket | 0 of 988 | **1,029 of 1,029** |
+| ASVAB-2, second drum | 0 of 2,006 (no option has its π) | **2,006 of 2,006** |
+| ASVAB-3, fraction as a quotient | 3,393 of 3,394 | **3,393 of 3,393** |
+| ASVAB-5, least of four negatives | 0 of 6,009 | **6,009 of 6,009** |
+| ASVAB-6, angle beside | 0 of 1,924 (two angles fit) | **1,924 of 1,924** |
+| Marked by the server as I mark it | 1,500 of 7,500 | **7,500 of 7,500** |
+
+The solutions, hints and feedback agree with the new answers. The three copies of the bank are the same file.
+
+**For the owner, in plain words:** five ASVAB practice questions are wrong or unclear today. Two of them mark a wrong answer right every time: "Solve 7x + 72 = 11(x − 4)" takes 18 when it is 29, and "which is the least" refuses −76 when it is the least. One leaves π out of all four options. One asks for "the third interior angle" when two would do; it will ask for "the interior angle beside the exterior one". One had two right options in one version of 3,394. Work already marked is not marked again. Is that all right to go live with the next functions deploy?
+
+### Do the five new names only read, and is the longer list a loosening?
+
+They only read, and it is not a loosening.
+
+- **They only read.** With no network at all, the CI run of every bank and lesson opened no Firebase app, looked up no credential and wrote no file. A trace of every system call over the ASVAB bank shows no socket and no write; the only programs started are its own four workers. It writes only when asked: its record with `--accept-keys`, a report with `--out`.
+- **The list.** It holds files that use a loader already allowed. Being on it excuses a file from nothing else. I tried: a listed file that opens the database, one that loads the live functions, one that loads by a computed name, and a sixth file not on the list. Each turned the test red. The test does say its lists may only shrink, so the longer list still needs its yes from whoever holds that rule.
+
+### Can it go red for the right reason?
+
+Yes, with one gap and one weak spot.
+
+- **Banks and secure Tests:** I planted nine wrong keys, formulas, words and options. Eight were caught: by working the answer again, by reading the solution, or by the record.
+- **The ninth is only a note.** I made a wrong option of "Which expression is equivalent to…" equal to the right one, in other clothes. The checker saw it, as "server reads two options as one answer", but that is a note and never fails. For later: fail it where the question asks for an equivalent expression.
+- **Lessons are not held by the record.** Of four wrong answers planted in lessons, three passed: a reversed inequality, a moved choice with a wrong number beside it, and a sort card in the wrong group. The page promises that a change it cannot work out fails until someone reads it. That is true of the banks and secure Tests only.
+- On main `e9327740ce0d` the checker alone passes, with its own tests and the safety test: 51 of 51.
+
+### The two changes
+
+**1. `scripts/check-whole-bank.mjs`: `--accept-keys` must print every answer it records.** It prints the first 40 and records all. I changed 60 questions: 40 were shown, 60 were recorded. The content-fixes patches change 863, so 823 would be accepted unseen. With this line all 60 were printed:
+
+```diff
+-  const wanted = new Set(unread.slice(0, 40));
++  const wanted = new Set(accept ? unread : unread.slice(0, 40));
+```
+
+**2. `docs/platform/WHOLE_BANK_CHECK.md`, under "What it cannot see": say so about lessons.** Add:
+
+> - **A wrong answer in most lesson questions.** The record holds the Path, exam and secure Test questions only. A lesson answer that no rule can work out can change without this check going red.
+
+### What it costs others
+
+- **Landing order.** With the five and the checker both on, the platform suite is red until the record is written again: ASVAB-2 and ASVAB-6 are "changed and unread". Run `node scripts/check-whole-bank.mjs --accept-keys`, read the two it prints, commit the record, and take the four fixed lines out of `scripts/whole-bank-known-faults.json`. I ran that command: the check then passes.
+- **Every later patch that changes a bank question's words or key** needs that command once, a minute or two each time, and its record committed. Two such patches side by side can clash in the record, which is then written again.
+- It adds about 45 seconds to the platform suite here.
+
+### Does content-fixes patch 4 still make a right solution wrong? Yes
+
+CONTENT-FIXES-4-EXPLANATIONS, sha256 `fe6c079eb7ba…`, is still the file on that lane's branch at `5a59dec26`. In "Absolute Value Transformations Bridge", practice question 8, each student has their own numbers, but the patch gives everyone "|−3| = 3 and |6| = 6. The maximum is 6." I drew it for 40 students: **the solution is wrong for 33.** One is asked about −5 to 2, where the answer is 5. Main is right today.
+
+The draft (`bf038aec29b3297cd763b2fa9869c882299c27a92acd02a1188181f389f9ceb4`, tree `7fef553dced1`, mine too) changes only those two lines and adds a test. It is wrong for 0 of 40. Its test is red on patch 4 as cut and green on the draft, and that lane's patches 5 to 13 go on top unchanged. **The combined file PR-3-WORDING-AND-EXPLANATIONS holds the same fault.** Neither should land as it is.
+
+**Not run by me yet:** the full suite. The lane did not run shards 1 and 3 again after its last change, so I am running all four on main `e9327740ce0d` with the five, the checker and the record written again (tree `2c010ae31c3d`). Nothing here loads in a student's first page: no file under `src/` changes. I did not try the five in a browser, and I did not check the lane's account of 3,061 questions read by separate sessions.
 
 ## The three re-cuts from the demo evidence lane: CONFIRMED
 
