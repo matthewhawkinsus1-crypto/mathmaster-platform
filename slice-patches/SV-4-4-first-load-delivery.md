@@ -1,6 +1,6 @@
 # Delivery: the new student Home under the first-load ceiling (SV-4-4)
 
-**Not yet gated: the places lane runs the full suite and 480 browser checks on it, on `main` `e9327740c` with every other student-view patch and `FL-1`. The counts go in at "Checks".** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
+**Gated; with audit eleven.** Behind `NEW_STUDENT_VIEW`, off. Needs `FL-1` first. The cut to land is the places lane's `slice-patches/landing/91-SV-4-4-first-load.patch` (group 9, sha256 `701e66af09ac…`): this patch with its ledger records joined on `main` `2e9ff54b9`. The earlier cut, without `FL-1`, is `8d28565b`, in this file's history at `f6710b8f2`.
 
 With the switch on, the student Home downloaded 720.9 KB first; the ceiling is 693.0 KB (the 685.0 KB baseline and its 8 KB allowance). With `FL-1` and this patch it is **684.7 KB**. With Shapes and Plane Space on as well (the tester's +4.9 KB) it comes to about **689.5 KB**, by adding up: that build was not made. Nothing is changed in what a student sees; two moments come slightly differently, below.
 
@@ -68,11 +68,11 @@ My first version of cut 2 made that press 0.4 to 0.6 s slower. The cause was tha
 - Switch ledger 0. Lint 0.
 - **Firestore reads:** no new read. Home asks for its Late Pass uses and the TEAMS answer as before. The places lane's check counts them.
 - **The cut before, `e2e29aa2`, did not pass.** On `main` `e9327740c` with every other patch, the places lane's full suite had 1 failure in 22,330: `listenerLifecycleGuard` could not follow how Home hands its TEAMS subscription's release to React. Nothing leaked. The code now returns it plainly; the guard is untouched. This lane had not run that test: its related set was chosen by file name.
-- On this cut (tree `9894ddab943b`): every test file that scans the source or names the new view's files, 2,971 tests, 0 fail, that guard among them. The places lane has it on `main` `2e9ff54b9` with `FL-1` and the eight groups (tree `2cd4cd15d759`): browser checks and full suite running.
+- On this cut (tree `9894ddab943b`): every test file that scans the source or names the new view's files, 2,971 tests, 0 fail, that guard among them. The places lane has it on `main` `2e9ff54b9` with `FL-1` and the eight groups (tree `2cd4cd15d759`): **full suite 22,336 tests, 22,334 pass, 0 fail, 2 skipped, exit 0; browser checks 480 of 480, exit 0**; switched off, 0 of 784 files differ.
 - The timings, the screens walk and all but three of the planted faults were run on `e2e29aa2`, which differs only in those lines. The three about TEAMS and Home's later parts were run again on this cut.
 - Planted faults: 20 of 20 caught. One, the assignment mounted again on each draw, is caught by the test file stopping, not by a named check.
 - Tests that read source lines were changed to follow the new lines, none loosened: `appShellSplit`, `classworkExampleCoverage`, `studentGradeCenterRouting`, `newStudentViewFold`, and the shared reader `helpers/newStudentScreens.mjs`, which now knows one more folded shape and still checks that its off side is today's line.
-- This lane's screens walk on this cut: exit 0. 1,016 related tests, 0 fail. **The full suite and the other walks on this cut: the places lane's, running.**
+- This lane's screens walk: exit 0, on `e2e29aa2`.
 - The earlier cut `8d28565b` passed the places lane's 480 browser checks, with Firestore reads the same as today's.
 - Not checked: a real Chromebook, the real server, a screen reader, a build with every switch on.
 
