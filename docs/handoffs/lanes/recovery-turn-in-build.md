@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 03:58 UTC: the owner's words are approved; the delivery is four files on main `761c10b81bf7`
+
+**The owner's answers** (about 03:45 UTC: "Accept 261-271 and group 1,2,4"; `docs/handoffs/lanes/owner-answers-groups-1-2-4.md`, commit `c2659d840`): the words of cuts 1, 2 and 4, wording B for cut 1's five-minute sentence, and wording B for cut 3. **None of this is a yes to a merge.**
+
+| Cut | Patch, in `slice-patches/` | sha256 | Tree on `761c10b81bf7` |
+|---|---|---|---|
+| 1 | `cut-1-WORDING-B-no-result-yet.patch` | `84a13778fdac25fa0d05614a5fbe28988b45c875dc13e54c127a87cfd05f7512` | `861627a905a7e77ab32635b4b0ae12813b85130e` |
+| 2 | `cut-2-gradebook-recovery-rows.patch` | `1b680cc396524a794c7796fae9b64d8246b358adc95f6258e03ccea596ec668b` | `b51f4ba9dce39c3f8dc9b3f6a59bcd879f872eab` |
+| 3 | `cut-3-WORDING-B-no-lesson-open.patch` | `13c096d7cce2bdd38091227d73e29ea8011a01a9f1fcf9f451168a593eca6037` | `389bb1dd11f7b025cc13ebaf9a770dc43e60143d` |
+| 4, on cut 2 | `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch` | `93ee4b57fe062a768c239b062016efab4468d0ae8a6fc6fd00b8d9dd290e85b4` | `2bd33b1dcd99778666ff0a6ff770f07f8a2957b0` |
+
+All four, in order: tree `148daecb78785b567b9ce6c2444dd41b47d7cc75`. Switch ledger, `--base 761c10b81bf7`: exit 0 for each and for all four.
+
+The two dropped patches (wording A of cuts 1 and 3) are in `slice-patches/not-to-be-opened/`.
+
+- **#914, and the others since `06dfdc16382a`, touch no file of mine.** #914 changes `firestore.rules`, so the rules suite ran again, with the three Recovery emulator files: exit 0, 454 pass, and exit 0, 31 pass, on all four cuts.
+- Main has since moved to `3a13c5140` (#924). It touches no file of mine either.
+- **The approved patches still say "the owner's yes is not given yet"** in their notes and ledger rows. I have not changed that: it would change every hash.
+
+**The second grading cut** (question 2.3) is designed, not started: `docs/plans/2026-12-23-recovery-opens-again-design.md`, with its files, its order and two points to confirm.
+
 ## 2026-12-23, 02:39 UTC: all four cuts apply on main `06dfdc16382a`; both wordings are ready to take
 
 **The owner's answers to the four questions are still to come.** Whatever they are for questions 2 and 4, the patch is already cut.
