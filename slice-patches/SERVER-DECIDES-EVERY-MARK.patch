@@ -1,5 +1,5 @@
 diff --git a/docs/architecture/SERVER_GRADING_COVERAGE.md b/docs/architecture/SERVER_GRADING_COVERAGE.md
-index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..be14dfdd4f144ee42db4be6bf05eb27fd477109e 100644
+index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..e4c1ad861bb30a570223ae486477d4da21710ea1 100644
 --- a/docs/architecture/SERVER_GRADING_COVERAGE.md
 +++ b/docs/architecture/SERVER_GRADING_COVERAGE.md
 @@ -267,11 +267,16 @@ types) use the tool response through `answerState.toolResponse`.
@@ -24,7 +24,7 @@ index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..be14dfdd4f144ee42db4be6bf05eb27f
  
  ## 5. Question Families
  
-@@ -356,14 +361,14 @@ operation produces; the credit is then recomputed and applied to the canonical
+@@ -356,14 +361,15 @@ operation produces; the credit is then recomputed and applied to the canonical
  record by the same `recordQuestionStep` the browser applied. The client's
  record is not read. A step that fails is an `unverified-step` that earns
  nothing. Randomized honest solves (about 22,000 steps across equations,
@@ -40,14 +40,15 @@ index 796e9881af2f76ca55ff53b97b69f7d0551e20c2..be14dfdd4f144ee42db4be6bf05eb27f
 +earn nothing without being judged: one queued by a client built before step
 +work existed, and one whose composed expressions exceed the server's complexity
 +budget (about 0.5–1% of long relation steps). The second still records the
-+state it reached (`unchecked-step`), so the steps after it can be judged. The
-+final answer is marked as always. The setting
++state it reached (`unchecked-step`), so the work keeps its place, and the steps
++after it earn nothing too until it is back on a state the server checked or on
++the question's own. The final answer is marked as always. The setting
 +`settings/serverGrading.requireStepWork`, which used to choose this for the
 +first kind, is no longer read. Ingestion also stops starting new envelopes 40
  seconds into a call and returns the rest as retryable, so a batch of crafted
  steps cannot time out honest work queued beside it.
  
-@@ -1008,11 +1013,8 @@ surfaces, always with a stated reason, and keep the bounded client record:
+@@ -1008,11 +1014,8 @@ surfaces, always with a stated reason, and keep the bounded client record:
    response contract strips (`work-key-not-contract-safe`);
  * a balance literal whose workspace cannot be built and whose typed box has no
    `acceptedAnswers` (`mode-not-server-gradable:answerBox`);
@@ -82,27 +83,28 @@ index 0000000000000000000000000000000000000000..11305fda24a6d4ad183d37d6c47b36d1
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..736200e4e926ceb535f80a1631ab5065b15c5df2
+index 0000000000000000000000000000000000000000..34d462a956c039908620ee48989f94905c8860ab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraStepVerification.mjs.json
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +[
 +{"key":"07c7fb2ca8c68d12","at":"+908","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"15e552bc146e52d6","at":"+969,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"198e889e6ce7f317","at":"+723","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"24a691d8a851e49c","at":"+743,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"3429d4c8505e5637","at":"+890","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"38dbb433bb66d4bd","at":"+464,31","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"42b21b3a94c887ae","at":"+714","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"4edc7491ce2f66fa","at":"+758","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"581ecb7070528fd0","at":"+869,19","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"66d010abfc061351","at":"+898","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"969793d1e42380cb","at":"+719,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"7f16fc622a53f572","at":"+914,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"9a8b11118412c3b4","at":"+537","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"9b19c26b4ea9ceb1","at":"+781","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"dae77d8dc00252a6","at":"+731,18","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"ada6a251a8528df7","at":"+623,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"b8982e1a814775fc","at":"+469,34","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"c0dfacec60870e42","at":"+455,8","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"cceb49fbcc433ebd","at":"+987,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"e8151f680930dbd1","at":"+749,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"eed5d87ec8f999b8","at":"+455,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"efa38165a4e4e618","at":"+805","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"eb17fe293b9d237c","at":"+741,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"efa38165a4e4e618","at":"+805","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"f41353d04cd1e00f","at":"+618,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"f7a612fdeadc7426","at":"+889,15","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json
 new file mode 100644
@@ -125,13 +127,12 @@ index 0000000000000000000000000000000000000000..978706a96d8792d33dc8b3f83edaef9a
 +{"key":"a6daaf6eeeeeddc9","at":"+200","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index 6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d..284905fb4af2b950560f7d68362d7a4384c26f93 100644
+index 6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d..8b51e0e66922f2af5aa4d265f31730edddf76739 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 @@ -1,3 +1,14 @@
  [
 -{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
-+{"key":"05dccd70955eacf3","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
@@ -142,7 +143,8 @@ index 6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d..284905fb4af2b950560f7d68362d7a43
 +{"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-+{"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/server-decides-every-mark.md b/docs/plans/switch-ledger/notes/server-decides-every-mark.md
 new file mode 100644
@@ -201,10 +203,10 @@ index 323dff833a140faa3a436e86f0d15d7c7c6b6983..a159a86286986371b562a08cb85417de
  };
  
 diff --git a/functions/shared/serverGrading/stepAlgebraStepVerification.mjs b/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
-index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba93138901b6f4 100644
+index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..11b892e6ebee543cbcd26d3abc24df24fc24c5e9 100644
 --- a/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
 +++ b/functions/shared/serverGrading/stepAlgebraStepVerification.mjs
-@@ -452,18 +452,46 @@ const safe = (expression, budget) => typeof expression === 'string' && isSafeStu
+@@ -452,18 +452,54 @@ const safe = (expression, budget) => typeof expression === 'string' && isSafeStu
   * simplification that brings the equation back inside the budget.
   *
   * So a state that is plain algebra but beyond the budget is not judged here:
@@ -216,6 +218,11 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
 + * the step is DECLINED ({ eligible: false }). Ingestion records the state it
 + * reached, from the step's own work, with no credit (`unchecked`). Text that
 + * is not plain algebra, at any size, is not recorded as a state (unverified).
++ *
++ * AN UNCHECKED STATE NEVER LEADS TO CREDIT. A step that starts from one is
++ * recorded the same way — its state, and nothing earned — until the work is
++ * back on a state the server checked or the question's own (startsFrom). The
++ * final answer is marked as always.
   */
  const UNBOUNDED_BUDGET = Object.freeze({ nodes: Infinity, depth: Infinity, chain: Infinity, reciprocalChain: Infinity, reciprocals: Infinity });
  const beyondBudget = (expression, budget) => typeof expression === 'string'
@@ -223,6 +230,7 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
    && isSafeStudentExpression(expression, UNBOUNDED_BUDGET);
  export const STEP_BEYOND_SERVER_BUDGET = 'step-beyond-server-budget';
 -const declinedBeyondBudget = (action) => ({ eligible: false, verified: false, reason: STEP_BEYOND_SERVER_BUDGET, action });
++export const STEP_AFTER_UNCHECKED = 'step-after-unchecked';
 +/** The kind of a step the server recorded without judging it: its state, and no credit. */
 +export const UNCHECKED_STEP_KIND = 'unchecked-step';
 +const plainAlgebra = (expression) => typeof expression === 'string' && isSafeStudentExpression(expression, UNBOUNDED_BUDGET);
@@ -231,16 +239,16 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
 + * it reached, so the steps after it can still be judged, and nothing earned.
 + * Absent when the step does not start from a state the record holds.
 + */
-+const declinedBeyondBudget = (action, state = null) => ({
++const declinedStep = (action, reason, state = null) => ({
 +  eligible: false,
 +  verified: false,
-+  reason: STEP_BEYOND_SERVER_BUDGET,
++  reason,
 +  action,
 +  ...(state?.beforeKey && state.afterKey ? {
 +    unchecked: {
 +      stepGrade: {
 +        kind: UNCHECKED_STEP_KIND,
-+        label: 'Step too long for the server to check',
++        label: reason === STEP_AFTER_UNCHECKED ? 'Step after one the server could not check' : 'Step too long for the server to check',
 +        productive: false,
 +        accepted: true,
 +        earned: 0,
@@ -250,14 +258,16 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
 +        expectedTotalPoints: 0,
 +      },
 +      countsAttempt: stepActionCountsAttempt(action),
-+      statePatch: state.statePatch,
++      // Marked on the state itself: the stored steps are capped, so the
++      // step that reached it can drop off the record before the state does.
++      statePatch: { ...state.statePatch, algebraState: { ...state.statePatch.algebraState, unchecked: true } },
 +    },
 +  } : {}),
 +});
  
  /** An equation from the work, on the authoritative variable and objective. */
  const readEquation = (work, pristine, budget) => (
-@@ -506,9 +534,7 @@ const relationKey = (state) => latexKey(() => relationStateToLatex(state));
+@@ -506,9 +542,7 @@ const relationKey = (state) => latexKey(() => relationStateToLatex(state));
   * of a comparison may hold its own). Products compose cheaply — two 10-factor
   * products compared cost ~0.2 s — and are measured as they are, never as a
   * sum. A step whose composition does not fit is DECLINED exactly like a state
@@ -268,7 +278,35 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
   */
  const COMPOSED_CHAIN_HEADROOM = 2;
  // A relation step compares every expression it holds (up to 8 branches of
-@@ -685,20 +711,16 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+@@ -581,11 +615,25 @@ const chainsFrom = (step) => step?.accepted !== false
+   && step?.kind !== UNVERIFIED_STEP_KIND
+   && step?.kind !== 'linear-intercept';
+ 
+-const recordedStateKeys = (record) => variantSteps(record)
+-  .filter(chainsFrom)
++const recordedStateKeys = (record, unchecked) => variantSteps(record)
++  .filter((step) => chainsFrom(step) && (step.kind === UNCHECKED_STEP_KIND) === unchecked)
+   .map((step) => compactStepStateKey(step.equationAfter))
+   .filter(Boolean);
+ 
++const CHECKED = 'checked';
++const UNCHECKED = 'unchecked';
++/*
++ * What the state a step starts from is worth: CHECKED (`isChecked`, or one a
++ * verified step reached), UNCHECKED (reached only by unchecked steps), or null
++ * when the record does not hold it. `latestKey` is the record's latest state.
++ */
++const startsFrom = ({ key, record, isChecked, latestKey }) => {
++  if (!key) return null;
++  const latestUnchecked = record.algebraState?.unchecked === true;
++  if (recordedStateKeys(record, false).includes(key) || (!latestUnchecked && latestKey === key) || isChecked(key)) return CHECKED;
++  return recordedStateKeys(record, true).includes(key) || (latestUnchecked && latestKey === key) ? UNCHECKED : null;
++};
++
+ const outcome = (fields) => ({ eligible: true, verified: true, reason: null, ...fields });
+ 
+ /** What a step that failed verification records: nothing earned, nothing possible. */
+@@ -685,30 +733,40 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
    const budget = stepBudget(pristine.left, pristine.right);
    const expressions = [work.before?.left, work.before?.right, work.after?.left, work.after?.right];
    if (isObject(work.operation)) expressions.push(operandExpression(work.operation.operand));
@@ -283,28 +321,33 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
    // them). A prefilled start forgoes that step's credit, so accepting it
    // never earns more than starting from the question.
 -  const beforeKey = equationKey(before);
-   const starts = [pristine];
+-  const starts = [pristine];
    const latest = readEquation(record.algebraState?.equation, pristine, budget);
-   if (latest) starts.push(latest);
+-  if (latest) starts.push(latest);
 -  const continuous = Boolean(beforeKey) && (
-+  const isContinuous = (beforeKey) => Boolean(beforeKey) && (
-     recordedStateKeys(record).includes(beforeKey)
-     || starts.some((state) => equationKey(state) === beforeKey)
-     || starts.some((state) => {
-@@ -706,9 +728,25 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
-       return Boolean(prefilled) && equationKey(prefilled.equation) === beforeKey;
-     })
-   );
+-    recordedStateKeys(record).includes(beforeKey)
+-    || starts.some((state) => equationKey(state) === beforeKey)
+-    || starts.some((state) => {
+-      const prefilled = prefilledFirstStep(state);
+-      return Boolean(prefilled) && equationKey(prefilled.equation) === beforeKey;
+-    })
+-  );
 -  if (!continuous) return unverified(action, 'step-not-continuous');
-+  const decline = () => {
++  const starts = latest && record.algebraState.unchecked !== true ? [pristine, latest] : [pristine];
++  const isChecked = (key) => starts.some((state) => equationKey(state) === key) || starts.some((state) => {
++    const prefilled = prefilledFirstStep(state);
++    return Boolean(prefilled) && equationKey(prefilled.equation) === key;
++  });
++  const startOf = (key) => startsFrom({ key, record, isChecked, latestKey: latest ? equationKey(latest) : '' });
++  const decline = (reason = STEP_BEYOND_SERVER_BUDGET) => {
 +    const plain = (state) => (isObject(state) && plainAlgebra(state.left) && plainAlgebra(state.right)
 +      ? { ...pristine, left: state.left, right: state.right }
 +      : null);
 +    const start = plain(work.before);
 +    const end = plain(work.after);
 +    const startKey = start ? equationKey(start) : '';
-+    if (!end || !isContinuous(startKey)) return declinedBeyondBudget(action);
-+    return declinedBeyondBudget(action, {
++    if (!end || !startOf(startKey)) return declinedStep(action, reason);
++    return declinedStep(action, reason, {
 +      beforeKey: startKey,
 +      afterKey: equationKey(end),
 +      statePatch: equationStatePatch({ equation: end, supportLevel, stepNumber: stepNumberBase + 1 }),
@@ -313,13 +356,15 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
 +  if (expressions.some((expression) => beyondBudget(expression, budget))) return decline();
 +  const before = readEquation(work.before, pristine, budget);
 +  if (!before) return unverified(action, 'step-state-unreadable');
-+  if (!isContinuous(equationKey(before))) return unverified(action, 'step-not-continuous');
++  const start = startOf(equationKey(before));
++  if (!start) return unverified(action, 'step-not-continuous');
++  if (start === UNCHECKED) return decline(STEP_AFTER_UNCHECKED);
  
 -  const supportLevel = resolveSupportLevel({ workspaceDifficulty: work.supportLevel });
    const variable = pristine.variable;
  
    if (action === STEP_ACTIONS.BALANCED_MOVE || action === STEP_ACTIONS.INEFFICIENT_MOVE || action === STEP_ACTIONS.REJECTED_MOVE) {
-@@ -717,7 +755,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+@@ -717,7 +775,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
      if (!isObject(work.operation) || !safeOperand(work.operation.operand, budget)) return unverified(action, 'step-operation-invalid');
      const operand = parseOperationOperand(work.operation.operand, before).expression;
      if (!moveCompositionFits(before, work.operation.operation, operand, budget)) {
@@ -328,7 +373,7 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
      }
      let move = recomputeMove(before, work.operation);
      if (!move || !move.preservesSolution) return unverified(action, 'step-operation-invalid');
-@@ -740,7 +778,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+@@ -740,7 +798,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
            if (produced === true) move = legacyMove;
          }
        }
@@ -337,7 +382,7 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
        if (!produced) return unverified(action, 'step-not-from-operation');
      }
      return outcome({
-@@ -764,7 +802,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
+@@ -764,7 +822,7 @@ const verifyEquationStep = ({ work, pristine, question, record, stepNumberBase }
      if (ONE_SIDE_REWRITES.has(kind) && changed.length !== 1) return unverified(action, 'step-not-one-side');
      for (const side of changed) {
        const equivalent = sidesEquivalent(after[side], before[side], variable, budget);
@@ -346,28 +391,24 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
        if (!equivalent) return unverified(action, 'step-not-equivalent');
      }
      return outcome({
-@@ -828,9 +866,28 @@ const verifyRelationStep = ({ work, question, record }) => {
+@@ -828,9 +886,24 @@ const verifyRelationStep = ({ work, question, record }) => {
    const pristineExpressions = (pristine.branches || []).flatMap((branch) => branch.expressions || []);
    const stateBudget = studentExpressionBudget(...pristineExpressions);
    const stateExpressions = [work.before, work.after].flatMap((state) => (state?.branches || []).flatMap((branch) => branch.expressions || []));
 +  // Continuity: the question's relation (Reset returns to it), the record's
 +  // latest relation, or a relation an accepted step reached (Undo).
-+  const isContinuous = (beforeKey) => {
-+    const anchors = new Set(recordedStateKeys(record));
-+    anchors.add(relationKey(pristine));
-+    const latest = isObject(record.algebraState?.relationState)
-+      ? relationStateFromWork(pristine, relationWork(record.algebraState.relationState))
-+      : null;
-+    if (latest) anchors.add(relationKey(latest));
-+    anchors.delete('');
-+    return anchors.has(beforeKey);
-+  };
-+  const decline = () => {
++  const latest = isObject(record.algebraState?.relationState)
++    ? relationStateFromWork(pristine, relationWork(record.algebraState.relationState))
++    : null;
++  const startOf = (key) => startsFrom({
++    key, record, isChecked: (candidate) => candidate === relationKey(pristine), latestKey: latest ? relationKey(latest) : '',
++  });
++  const decline = (reason = STEP_BEYOND_SERVER_BUDGET) => {
 +    const start = relationStateFromWork(pristine, work.before, UNBOUNDED_BUDGET);
 +    const end = relationStateFromWork(pristine, work.after, UNBOUNDED_BUDGET);
 +    const startKey = start ? relationKey(start) : '';
-+    if (!end || !isContinuous(startKey)) return declinedBeyondBudget(action);
-+    return declinedBeyondBudget(action, { beforeKey: startKey, afterKey: relationKey(end), statePatch: relationStatePatch(end) });
++    if (!end || !startOf(startKey)) return declinedStep(action, reason);
++    return declinedStep(action, reason, { beforeKey: startKey, afterKey: relationKey(end), statePatch: relationStatePatch(end) });
 +  };
    if (stateExpressions.some((expression) => beyondBudget(expression, stateBudget))
      || (work.transition?.kind === 'balancedOperation' && beyondBudget(operandExpression(work.transition.operandExpression), stepBudget(...pristineExpressions)))) {
@@ -376,7 +417,7 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
    }
    // Read exactly as the final-answer grader reads a relation: the question's
    // variable and original, plain algebra inside the question's budget.
-@@ -838,16 +895,7 @@ const verifyRelationStep = ({ work, question, record }) => {
+@@ -838,16 +911,9 @@ const verifyRelationStep = ({ work, question, record }) => {
    const after = relationStateFromWork(pristine, work.after);
    if (!before || !after) return unverified(action, 'step-state-unreadable');
  
@@ -390,11 +431,13 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
 -  if (latest) anchors.add(relationKey(latest));
 -  anchors.delete('');
 -  if (!anchors.has(relationKey(before))) return unverified(action, 'step-not-continuous');
-+  if (!isContinuous(relationKey(before))) return unverified(action, 'step-not-continuous');
++  const start = startOf(relationKey(before));
++  if (!start) return unverified(action, 'step-not-continuous');
++  if (start === UNCHECKED) return decline(STEP_AFTER_UNCHECKED);
  
    const transition = isObject(work.transition) ? work.transition : { kind: 'equivalentRewrite' };
    const composedBudget = stepBudget(...pristineExpressions);
-@@ -857,7 +905,7 @@ const verifyRelationStep = ({ work, question, record }) => {
+@@ -857,7 +923,7 @@ const verifyRelationStep = ({ work, question, record }) => {
    // The gate below compares every expression of `after` with what the step
    // makes of its counterpart in `before` — never more than the engine may be
    // handed (see the composed budget above).
@@ -403,14 +446,15 @@ index 3e3524aadaf0b8860d743b7bdcd98af7ad835d46..f510b97bf590f09d2243052de8ba9313
    // A tool's step only where the item offers the tool: the workspace shows no
    // other (relationToolsOffered).
    const tool = Object.hasOwn(RELATION_TOOL_TRANSITIONS, transition.kind) ? RELATION_TOOL_TRANSITIONS[transition.kind] : null;
-@@ -918,8 +966,8 @@ const verifyInterceptCheck = ({ work, question, record }) => {
+@@ -918,8 +984,9 @@ const verifyInterceptCheck = ({ work, question, record }) => {
   * Returns { eligible: false, reason } when the question is not a Step Algebra
   * surface the server holds as delivered, or the step's states — or what its
   * checks would compose of them — are beyond the server's complexity budget
 - * (STEP_BEYOND_SERVER_BUDGET) — the caller keeps
 - * its sanitized path — else { eligible: true, verified, reason, action,
-+ * (STEP_BEYOND_SERVER_BUDGET; `unchecked` then holds the state to record,
-+ * with no credit) — else { eligible: true, verified, reason, action,
++ * (STEP_BEYOND_SERVER_BUDGET), or the step starts from a state only an
++ * unchecked step reached (STEP_AFTER_UNCHECKED; `unchecked` then holds the
++ * state to record, with no credit) — else { eligible: true, verified, reason, action,
   * stepGrade, countsAttempt, statePatch }: the arguments recordQuestionStep
   * takes.
   */
@@ -465,7 +509,7 @@ index 43a48dd3ec41ae4704be5cb0c8477513a82e1d75..f80ec173d4280739be5b35144d6e3589
  };
  
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index 14bcbb8b2bc3ca249f75d357503b1d6377938708..355b27b8144db0972ede63f8c54b7e3353bff616 100644
+index 14bcbb8b2bc3ca249f75d357503b1d6377938708..82166d9e6c5ecee9a46edc5b591bb474f9bb9e53 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
 @@ -61,7 +61,8 @@ import {
@@ -570,8 +614,8 @@ index 14bcbb8b2bc3ca249f75d357503b1d6377938708..355b27b8144db0972ede63f8c54b7e33
 +   * no attempt; the final answer is marked as always. A step whose states are
 +   * plain algebra but beyond the server's complexity budget
 +   * (STEP_BEYOND_SERVER_BUDGET) earns nothing either, but the state it reached
-+   * is recorded: an honest student can outgrow the budget, and losing that
-+   * state would strand every later step.
++   * is recorded: an honest student can outgrow the budget. The steps after it
++   * earn nothing either until the work is back on a state the server checked.
     */
    const stepQuestionVerifiable = envelope.kind === 'stepSubmission' && !(family.familyBacked && !family.question);
 -  const legacyStepRefused = requireStepWork === true
@@ -655,10 +699,10 @@ index 8df6327987a22a9950856c7b53e784a861be7ede..b1f1a7aaf757cd337c28ebf181cb7c75
   *
 diff --git a/tests/integration/callableBoundaries/serverDecidesEveryMark.test.mjs b/tests/integration/callableBoundaries/serverDecidesEveryMark.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..39ebef6bb0fcabb5231ada9a6ff45008997cd0a1
+index 0000000000000000000000000000000000000000..b522d33d3eec99907ac351bfbdbe3340585dd726
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/serverDecidesEveryMark.test.mjs
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,140 @@
 +/*
 + * THE SERVER KEEPS NO DEVICE'S VERDICT FOR A QUESTION IT CAN MARK.
 + *
@@ -694,10 +738,10 @@ index 0000000000000000000000000000000000000000..39ebef6bb0fcabb5231ada9a6ff45008
 +const FULL = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 };
 +const PART = { status: 'attempted', partialCredit: 90, bestPartialCredit: 90, attemptCount: 1, totalAttempts: 1 };
 +
-+const envelope = ({ role, kind, name, submission = 'ordinarySubmission', record, response = null }) => buildSubmissionEnvelope({
++const envelope = ({ role, kind, name, submission = 'ordinarySubmission', record, response = null, stepWork = null }) => buildSubmissionEnvelope({
 +  actionId: `${name}-${role}-${kind}`, kind: submission, studentId: STUDENT_ID, assignmentId: ASSIGNMENT_ID,
 +  questionIndex: indexOf(role, kind), questionId: `m-${role}-${kind}`, activityRole: role,
-+  previousTotalAttempts: 0, record, response,
++  previousTotalAttempts: 0, record, response, stepWork,
 +  hasClassworkGrade: role === 'classwork', hasDolGrade: role === 'dol',
 +});
 +
@@ -764,6 +808,26 @@ index 0000000000000000000000000000000000000000..39ebef6bb0fcabb5231ada9a6ff45008
 +      assert.deepEqual([gradedBy, partialCredit, bestPartialCredit, attemptCount, status], ['server', 0, 0, 0, 'attempted'], `${role} ${kind}`);
 +    }
 +  }
++});
++
++test('in every section, nothing that follows a step too long to check earns credit', async () => {
++  const [start, far, next] = [['3 x + 6', '21'], ['x + 4', '9'], ['x', '5']].map(([left, right]) => ({ left, right }));
++  const move = (before, after, operation, operand) => ({
++    version: 1, surface: 'equation', action: 'balanced-move', before, after, supportLevel: 3, operation: { operation, operand, placementBySide: null },
++  });
++  const long = Array.from({ length: 40 }, (_, index) => `${index + 1} x`).join(' + ');
++  const works = [move(start, far, 'add', long), move(far, next, 'subtract', '4'), move(next, { left: '2 x', right: '10' }, 'multiply', '2')];
++  for (const [index, stepWork] of works.entries()) {
++    const receipts = await send(ROLES.map((role) => envelope({ role, kind: STEPS, name: `long-${index}`, submission: 'stepSubmission', record: PART, stepWork })));
++    assert.deepEqual([...new Set(receipts.map((receipt) => receipt.disposition))], ['accepted']);
++  }
++  for (const role of ROLES) {
++    const record = await recordAt(role, STEPS);
++    assert.deepEqual([record.gradedBy, record.partialCredit, record.bestPartialCredit, record.attemptCount], ['server', 0, 0, 0], role);
++  }
++  // From the question's own state, a step the server checks earns.
++  await send(ROLES.map((role) => envelope({ role, kind: STEPS, name: 'checked', submission: 'stepSubmission', record: PART, stepWork: move(start, { left: '3 x', right: '15' }, 'subtract', '6') })));
++  for (const role of ROLES) assert.equal((await recordAt(role, STEPS)).partialCredit > 0, true, role);
 +});
 +
 +test('control: the same questions are still marked by the server from work it can read', async () => {
@@ -891,10 +955,10 @@ index 3cfa782128e4620f155c60697e700ce464af0680..e1d1b6acf3fa4f82b2bc3894615b848e
      actionId: 'act-forged', kind: 'ordinarySubmission', studentId: STUDENT, assignmentId: assignment.id, questionIndex: 0, questionId: 'q-tool',
 diff --git a/tests/platform/serverDecidesEveryMark.test.mjs b/tests/platform/serverDecidesEveryMark.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..13b523d1c568d57929273c88923adfb6f766ca97
+index 0000000000000000000000000000000000000000..3f15a3bf0638fb575738c001af214fc44ffcb8c5
 --- /dev/null
 +++ b/tests/platform/serverDecidesEveryMark.test.mjs
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,186 @@
 +/*
 + * THE SERVER KEEPS NO DEVICE'S VERDICT FOR A QUESTION IT CAN MARK.
 + *
@@ -909,7 +973,7 @@ index 0000000000000000000000000000000000000000..13b523d1c568d57929273c88923adfb6
 +import { buildIngestedAttempt, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
 +import { buildSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
 +import { buildToolResponse, normalizeToolResponse, readToolWork } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
-+import { equationStepWork, STEP_ACTIONS } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++import { equationStepWork, STEP_ACTIONS, UNCHECKED_STEP_KIND } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
 +
 +const AT = Date.parse('2026-09-14T15:00:00Z');
 +const ROLES = ['warmup', 'classwork', 'practice', 'dol', 'quiz', 'review'];
@@ -1013,6 +1077,61 @@ index 0000000000000000000000000000000000000000..13b523d1c568d57929273c88923adfb6
 +  assert.equal(record.algebraState?.relationState?.branches?.[0]?.expressions?.[0], long);
 +});
 +
++/*
++ * Two surfaces, one rule. `long` is past the server's limit; `far` is a state
++ * the first step claims and `next` one that follows from it.
++ */
++const LONG = Array.from({ length: 40 }, (_, index) => `${index + 1} x`).join(' + ');
++const RELATION = { questionId: 'relation', type: 'stepAlgebra', prompt: 'Solve.', equation: '-2x + 3 > 7' };
++const relation = (left, right) => ({ branches: [{ expressions: [left, right], relations: ['>'] }], connective: null, special: null });
++const equation = (left, right) => ({ left, right });
++const equationRewrite = (before, after) => equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'x', before, after, supportLevel: 3 });
++const equationMove = (before, after, operation, operand) => ({ version: 1, surface: 'equation', action: STEP_ACTIONS.BALANCED_MOVE, before, after, operation: { operation, operand, placementBySide: null }, supportLevel: 3 });
++const relationStep = (before, after, transition = { kind: 'equivalentRewrite' }) => ({ version: 1, surface: 'relation', action: STEP_ACTIONS.RELATION_STEP, kind: 'relation-step', label: 'x', before, after, transition });
++const relationMove = (before, after, operation, operandExpression) => relationStep(before, after, { kind: 'balancedOperation', operation, operandExpression, branchIndices: [0] });
++const SURFACES = [
++  {
++    name: 'equation', question: STEPS, start: equation('3 x + 6', '21'), elsewhere: equation('x', '9'),
++    make: equation, move: equationMove, rewrite: equationRewrite, good: equation('3 x', '15'), goodArgs: ['subtract', '6'],
++  },
++  {
++    name: 'relation', question: RELATION, start: relation('-2 x + 3', '7'), elsewhere: relation('x', '9'),
++    make: relation, move: relationMove, rewrite: relationStep, good: relation('-2 x', '4'), goodArgs: ['subtract', '3'],
++  },
++];
++const sendSteps = (question, works, canonical = null) => works.reduce((record, stepWork) => ingest({ question, kind: 'stepSubmission', record: PART, canonical: record, stepWork }).record, canonical);
++
++test('nothing that follows from a state the server did not check earns credit', () => {
++  for (const { name, question, start, elsewhere, make, move, rewrite, good, goodArgs } of SURFACES) {
++    const far = make('x + 4', '9');
++    const next = make('x', '5');
++    // The first step is too long to check, by its operand or by a state on the way.
++    const routes = {
++      operand: [move(start, far, 'add', LONG)],
++      state: [rewrite(start, make(LONG, '9')), rewrite(make(LONG, '9'), far)],
++    };
++    for (const [route, opening] of Object.entries(routes)) {
++      const opened = sendSteps(question, opening);
++      assert.deepEqual([opened.partialCredit, opened.stepGrades.at(-1).kind], [0, UNCHECKED_STEP_KIND], `${name} ${route}`);
++      const moved = sendSteps(question, [move(far, next, 'subtract', '4')], opened);
++      assert.deepEqual([moved.serverGradingReason, moved.partialCredit, moved.attemptCount], ['step-after-unchecked', 0, 0], `${name} ${route}`);
++      const on = sendSteps(question, [move(next, make('2 x', '10'), 'multiply', '2'), rewrite(make('2 x', '10'), make('x + x', '10'))], moved);
++      assert.deepEqual([on.partialCredit, on.bestPartialCredit], [0, 0], `${name} ${route}: further on`);
++      // Many refused steps push the first one off the stored list.
++      const flooded = sendSteps(question, Array.from({ length: 90 }, () => rewrite(elsewhere, start)), opened);
++      assert.equal(flooded.stepGrades.some((step) => step.kind === UNCHECKED_STEP_KIND), false);
++      assert.equal(sendSteps(question, [move(far, next, 'subtract', '4')], flooded).partialCredit, 0, `${name} ${route}: dropped off the list`);
++      // Back on the question's own state, a step the server checks earns again.
++      const again = sendSteps(question, [move(start, good, ...goodArgs)], on);
++      assert.equal(again.stepGrades.at(-1).earned > 0, true, `${name} ${route}: from the question's own state`);
++      assert.equal(again.algebraState.unchecked, undefined);
++    }
++    // One the record does not hold is not recorded as a state at all.
++    const astray = sendSteps(question, [rewrite(elsewhere, make(LONG, '9'))]);
++    assert.deepEqual([astray.partialCredit, astray.algebraState], [0, null], name);
++  }
++});
++
 +test('controls: work it can read is marked by the server, and a question it cannot mark keeps the device\'s verdict', () => {
 +  const right = ingest({ question: FIELDS, record: PART, response: { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'x', value: '4' }] } });
 +  assert.deepEqual([right.gradedBy, right.record.status], ['server', 'correct']);
@@ -1050,7 +1169,7 @@ index 5215b19c4a7d9453f8664f43092ebf74859470b6..afd7821bf0466e816ff1cf7f288db228
  
  test('the server grades the question QuestionEngine renders: runtime repair and the word-problem layer are applied', () => {
 diff --git a/tests/platform/stepSubmissionServerVerification.test.mjs b/tests/platform/stepSubmissionServerVerification.test.mjs
-index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba03395e2c14a 100644
+index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..dfdda664619d587f9167410d7a2e8f8463996b49 100644
 --- a/tests/platform/stepSubmissionServerVerification.test.mjs
 +++ b/tests/platform/stepSubmissionServerVerification.test.mjs
 @@ -25,7 +25,6 @@ import {
@@ -1061,15 +1180,17 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
  } from '../../functions/shared/submissionIngestion.mjs';
  import { STEP_WORK_LIMITS, buildSubmissionEnvelope, normalizeStepWork } from '../../functions/shared/submissionEnvelope.mjs';
  import { emptyQuestionRecord, normalizeQuestionRecord, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
-@@ -42,6 +41,7 @@ import { ALGEBRA_DRAFT_VERSION, makePendingMove, pendingMoveDraft, rehydrateAlge
+@@ -41,7 +40,9 @@ import { resolveFamilyQuestionInstance } from '../../functions/shared/questionFa
+ import { ALGEBRA_DRAFT_VERSION, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from '../../src/algebraDraftState.js';
  import {
    STEP_ACTIONS,
++  STEP_AFTER_UNCHECKED,
    STEP_BEYOND_SERVER_BUDGET,
 +  UNCHECKED_STEP_KIND,
    UNVERIFIED_STEP_KIND,
    equationMoveStepGrade,
    equationRewriteStepGrade,
-@@ -333,7 +333,7 @@ test('the record the browser sends is never read when the step carries its work'
+@@ -333,7 +334,7 @@ test('the record the browser sends is never read when the step carries its work'
    assert.equal(built.record.stepGrades[0].earned, 2);
  });
  
@@ -1078,7 +1199,7 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
    const forgedStepGrades = Array.from({ length: 6 }, (_, index) => ({
      variantIndex: 0, kind: 'balanced-operation', productive: true, accepted: true, earned: 2, possible: 2,
      equationBefore: `s${index}`, equationAfter: `s${index + 1}`, expectedTotalPoints: 2,
-@@ -348,11 +348,10 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
+@@ -348,11 +349,10 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
      envelope: { ...envelope(stepWork), studentId: 'S1' }, assignment: assignment(), question: runtimeQuestion('q-linear'),
      canonicalRecord: null, gradeDocument: gradeDocument(), ingestedAt: CAPTURED_AT + 2_000,
    });
@@ -1093,7 +1214,7 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
    // The same forgery with any step work at all: the server derives the credit.
    const forgedWork = equationStepWork({
      action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'x',
-@@ -364,70 +363,53 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
+@@ -364,70 +364,53 @@ test('today\'s forged-step attack: 90% without the work before, nothing now', ()
    assert.equal(verified.record.serverGradingReason, 'step-not-continuous');
  });
  
@@ -1168,7 +1289,7 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
 -});
 -
 -test('an honest solve that outgrows the server\'s budget keeps the browser\'s record: the long steps are sanitized, and the server credits the rest', () => {
-+test('an honest solve that outgrows the server\'s budget keeps its place: the long steps earn nothing, and the server credits the rest', () => {
++test('an honest solve that outgrows the server\'s budget keeps its place: credit starts again from a state the server checked', () => {
    // Open level (no attempt cost): eight additive moves kept "as written"
    // make the ninth state a sum chain past the budget's ten links. The server
 -  // will not simplify that, but it must not strand the solve either: those
@@ -1176,25 +1297,26 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
 -  // inside the budget, the server derives the credit again — from the state
 -  // the sanitized record now holds.
 +  // will not simplify that, but it must not strand the solve either: it
-+  // records the state those steps reached, with no credit, and once the
-+  // student simplifies back inside the budget it derives the credit again.
++  // records the states reached, with no credit, until the work is back on a
++  // state it checked. Here the student undoes to one.
    const s = linearSession();
    const LEVEL = 5;
    const kept = (operation, operand) => {
-@@ -444,11 +426,18 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
+@@ -444,19 +427,27 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
        },
      };
    };
 -  const sanitizedStep = (payload, label) => {
 -    const { built } = submitStep(s, payload);
 -    assert.equal(built.gradedBy, 'client', `${label}: declined to the sanitized path`);
-+  const uncheckedStep = (payload, label) => {
+-    assert.equal(built.record.serverGradingReason, STEP_BEYOND_SERVER_BUDGET, label);
+-    assert.deepEqual(academic(built.record), academic(s.browser), `${label}: the server's record equals the browser's`);
++  const uncheckedStep = (payload, label, reason = STEP_BEYOND_SERVER_BUDGET) => {
 +    const earned = Number(s.server.partialCredit);
 +    // The device claims the most a step record can: none of it is read.
 +    const { built } = submitStep(s, payload, { recordOverride: { ...s.browser, partialCredit: 90, bestPartialCredit: 90 } });
 +    assert.equal(built.gradedBy, 'server', label);
-     assert.equal(built.record.serverGradingReason, STEP_BEYOND_SERVER_BUDGET, label);
--    assert.deepEqual(academic(built.record), academic(s.browser), `${label}: the server's record equals the browser's`);
++    assert.equal(built.record.serverGradingReason, reason, label);
 +    const step = built.record.stepGrades.at(-1);
 +    assert.deepEqual([step.kind, step.earned, step.possible], [UNCHECKED_STEP_KIND, 0, 0], label);
 +    assert.deepEqual([built.record.partialCredit, built.record.attemptCount], [earned, 0], `${label}: no credit, no try`);
@@ -1204,21 +1326,40 @@ index 9955fe3657a0e149f6856e22d82ed1e80f102ec4..d0338bfdf70ca42fe2a9739d571ba033
    };
    for (let index = 1; index <= 8; index += 1) {
      const { payload, after } = kept(index % 2 ? 'subtract' : 'add', '1');
-@@ -456,7 +445,7 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
+     honestStep(s, payload, `kept move ${index}`);
      s.equation = after;
    }
++  const checked = s.equation;
    const ninth = kept('subtract', '1');
 -  sanitizedStep(ninth.payload, 'the ninth kept move');
 +  uncheckedStep(ninth.payload, 'the ninth kept move');
    s.equation = ninth.after;
    const simplified = { ...s.equation, left: '3 x + 5', right: '20' };
    const rewrite = {
-@@ -465,7 +454,7 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
+@@ -465,12 +456,22 @@ test('an honest solve that outgrows the server\'s budget keeps the browser\'s re
      statePatch: equationStatePatch({ equation: simplified, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
      stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: s.equation, after: simplified, supportLevel: LEVEL }),
    };
 -  sanitizedStep(rewrite, 'simplifying the long state');
 +  uncheckedStep(rewrite, 'simplifying the long state');
    s.equation = simplified;
-   // Back inside the budget: the server derives this step's credit itself.
-   balanced(s, 'subtract', '5', 'the productive move after');
+-  // Back inside the budget: the server derives this step's credit itself.
+-  balanced(s, 'subtract', '5', 'the productive move after');
++  // Back inside the budget, but from a state it did not check.
++  uncheckedStep(kept('subtract', '5').payload, 'the move after', STEP_AFTER_UNCHECKED);
++  // Undo to the last state it checked: it derives this step's credit itself.
++  s.equation = checked;
++  const back = { ...checked, left: '3 x + 6', right: '21 + 0' };
++  honestStep(s, {
++    ...rewrite,
++    stepGrade: equationRewriteStepGrade({ kind: 'student-rewrite', label: 'Simplified the left and right sides', supportLevel: LEVEL, before: checked, after: back, question: LINEAR }),
++    statePatch: equationStatePatch({ equation: back, supportLevel: LEVEL, stepNumber: Number(s.browser.algebraState?.stepNumber || 0) + 1 }),
++    stepWork: equationStepWork({ action: STEP_ACTIONS.REWRITE, kind: 'student-rewrite', label: 'Simplified the left and right sides', before: checked, after: back, supportLevel: LEVEL }),
++  }, 'a step from the last checked state');
+   assert.equal(s.server.gradedBy, 'server');
+-  assert.equal(s.server.stepGrades.length, 11);
++  assert.equal(s.server.stepGrades.at(-1).earned, 1);
++  assert.equal(s.server.stepGrades.length, 12);
+ });
+ 
+ test('a question the server does not hold as delivered keeps the sanitized path, step work or not', () => {
