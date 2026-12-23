@@ -1,7 +1,7 @@
 # Polish fixes
 
 - **State (2026-12-23, 11:20 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Audit nine takes five of batch twelve, and has a second cut of the sixth.
-- **#934 (Q264) joined with the main that #926, #958 and #954 leave:** `slice-patches/join-934-on-29a1c4f6/`. With audit eleven for confirmation.
+- **#934 (Q264) joined with the main that #926, #958 and #954 leave:** `slice-patches/join-934-on-29a1c4f6/`. Audit eleven: confirmed.
 - **Landing files for batches five to twelve:** `slice-patches/landing-five-to-twelve/`, fourth cut, on main `5083a3cd6aac`, for when the owner says yes.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.

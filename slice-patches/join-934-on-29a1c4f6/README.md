@@ -29,3 +29,5 @@ Commit it as a merge, not a squash.
 | First load against that main, as written and as downloaded | Sign-in 0 / 0, student Home +187 / +54, teacher Home +187 / +46 |
 
 Not run here: the full platform suite on this tree, and the emulator suites.
+
+Audit eleven: **confirmed**, by these steps, same tree. It did not run the related tests, the browser check or a full suite.
