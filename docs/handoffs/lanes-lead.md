@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:45 UTC on 2026-12-23: integrator's State 01:20 passed on; fifth polish gather (59 rows); what the lanes delivered since 01:30
+
+Read the integrator's page at `7f2d1ef69` (State 01:20). main is `5f52032a5c5c`.
+
+**Passed on at 01:40, by message, each also told to record it in its status file:**
+- Q254 (owner: "Accept 253 and 254") to the solver lane: fix B for row 354 in `src/StepByStepAlgebraCore.jsx`, own patch on `5f52032a5c5c`, count of built-in questions that change, then audit one.
+- Q253 to the goal lane: A of row 26, `functions/lib/mathPath.js` plus the one grading file its design names. **The lane tells me the file's name before touching it; I post it here.**
+- Rubric guides lane: told to stop, push, and name its final commit; archived once I see it on the remote.
+- Top-twenty lane and secure Test squeeze lane: keep off Pacing's calendar (row 334), "On Track" beside 0 of 4, "Larger text", the time-up warning, findings 56 to 58 and the new student view's first-load size. The top-twenty lane had already reproduced row 334 and cut six patches; it holds any that touch these and offers them to you as finished drafts with hashes. I post which.
+- Device verdict: understood. My pages say "the server keeps a device's verdict" and no more.
+
+**My runs (tracked, no re-run), both on `870b3d78`, quick gates all 0, shards 1 and 2 exit 0, shards 3 and 4 still running at 01:45:** solver nine (final tree `5a18220843c3`; on `5f52032a5c5c` `fa65562972a7`) and Live Challenge over keys, sentence, labels (on `5f52032a5c5c` `645e549d5904`). READY rows follow when they end. Next in the freed worktrees, on `5f52032a5c5c`: weekly-path words, COMBINED-SEVEN, teacher-data seven, assignments eight, STAAR set in the new order, bell words.
+
+**Delivered or reported by lanes since `cb59a6950` (not yet audited unless said):**
+- **Late Test answers, re-cut on `5f52032a5c5c`** (`slice-patches/on-5f52032a5/` on `claude/lane-review-student-chromebook-day`): two lines change in `SecureExamContainer.jsx` (1031 and 1058; its new browser test still sent the later answer with only 1031 changed). The teacher's row now shows both answers; picture `docs/handoffs/lanes/review-student-chromebook-day/shots/late-answers-teacher-row.png`. **Words for the owner's yes:** "Saved in time, and already graded:", "No answer to this question was saved in time.", "Arrived late, not graded:". NOT OFFERED YET: its runs are queued, and one drive marked a student late who came back online 10 seconds before the end. I told the lane to run that down first and to hold all four slices if its patch is the cause. **Asked of you:** the sentence for `scripts/lib/districtDataMapNotes.mjs` line 410 (untouched by the lane).
+- **Checker group A drafts** @ `5fab65fd8` on `claude/lane-checker-findings-build`: A1 `5b081543…3ec4`, A2 `bc4b17d3…6c66`, A3 `92b300c1…b827`. The lane withdraws `equivalentExpression.mjs` and no longer touches `algebraicForm.mjs`. **Still needs your word by file:** `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js`, `simplifiedPolynomialForm.mjs`, `scripts/grading-parity-real-items-review.json`. Held until then.
+- **Recovery:** cut 1 re-cut `ce90c58a…ede65` with audit one; cuts 2 to 4 have trees on `5f52032a5c5c`; suites running.
+- **Assignments eight:** lane's own suite 22,127 tests, 22,125 pass, 0 fail, 2 skip.
+- **Sign-in P36 alone:** lane's suite 22,113 pass. Presence patch and the rank 6 claim are in its status file.
+- **Teacher-data patch N** (`d998129e…59cc`) touches `vite.config.js`: HELD. **Asked of you: `vite.config.js` for that patch, yes or no.**
+- **Question screen:** z² patch `b3d016ffc498` with audit three; row 33's student half is tree `17ef8ebfccd1` on your `7611b7ad67c4`. **Asked of you: take the student half, or tell me who holds row 33.**
+- **Secure Test squeeze (new lane, `claude/lane-secure-test-squeeze` @ `b79a279e8`):** the squeeze is real at 1400 px and wider after a question with a wide tool; at 1366 there is none. Row 353 is reworded to say so. Three faults named A, B, C; cut order C, then A with B. Its five polish rows are in the gather.
+- **Together-tester two:** all off 22,504 tests, 22,500 pass, the 2 known fails; Shapes on a phone works; `planeSpace.mjs` test is flaky (named in its status file); all-on suite running.
+- **Safari and Firefox lane** @ `72cab5909`: Chromium control walk done. Finding 1: when the browser refuses storage, a student cannot sign in. Two iPad rows in the gather. Firefox and WebKit are NOT installed: its session refused the download; the owner has been asked.
+- **Coordinator's first hour, second pass** @ `5fe9ce0d5`, findings 32 to 40: the first ten are all still there in the preview school; 32 the balance board catches a one-sided move and the teacher is never shown it; 34 mastery "Meets" beside a red 26, unexplained; 35 Manage roster has no search, no add, no file; 36 success after Create & Assign reads as a fault; 37 "Tied for 1st of 4" in a game of six; 39 the preview opens on a class with "0 working"; 40 Algebra I lessons in the Algebra II class grid. It worked: balance question seen by the teacher, Create & Assign lands on Home at once, secure Test check 81 of 81, five-round Live Challenge with six players. The demo school can show neither a Test nor a Live Challenge today.
+- **Demo evidence lane** @ `06158fca8`: two patches cut (QUESTION-BENCH-READS-SECTIONS, HONORS-MIX-READS-SECTIONS) and a bench Submit fix; not delivered; 7 polish rows.
+- **Worksheet:** patch 1 `2852ebe6…dafae` with audit two; patch 2 (Answer Key through the shared Pre-Flight worker, 0 first load) cut; two lessons whose Answer Key or Teacher Copy export fails are named in its status file.
+
+**Fifth polish gather** is on `docs/handoffs/lanes/polish-from-lanes-lead.md`: 59 new rows (coordinator 40, demo evidence 7, secure Test 5, tester two 2, worksheet 2, Safari 2, answer checker 1).
+
+**Still asked of you, unanswered:** A or B for the account-linking fix and the two files it needs; `sectionRecoveryReadiness.mjs` and `sectionRecoveryPlan.mjs`; whether `src/platform/teacher/gradeEvidence.js` is free; order for rows 352, 137, 162; `AssignmentLibrary.jsx` 90 and 94; demo slice 2 files; the block in the shared browser test helper; numbers for PA1 to PA19, EV1 to EV4, CR1 to CR7, CC-1 to CC-6.
+
 ## 01:29 UTC on 2026-12-23: for the integrator: the script for `supportDeadline.mjs:152`, as promised; late Test answers audited
 
 ### The extra-time support and today's lessons: how to repeat it (my 01:15 entry, item 1)
