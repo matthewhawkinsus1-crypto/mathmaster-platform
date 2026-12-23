@@ -1140,7 +1140,7 @@ index e4aced6bc..2a3efe1bc 100644
  }
  {
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 701fcfe0a..275178a7a 100644
+index 701fcfe0a..471782aae 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
@@ -1168,14 +1168,15 @@ index 701fcfe0a..275178a7a 100644
    // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
    // asks it: every student, whoever teaches them now. The delete dialog's own
    // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
-@@ -1330,6 +1339,20 @@ const handlers = {
+@@ -1330,6 +1339,21 @@ const handlers = {
        auditHistory,
      });
    },
 +  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
-+  // One class the caller does not teach refuses the whole request. Deciding is not modelled here.
++  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
++  // is not modelled here.
 +  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
-+    const wanted = classIds.map((classId) => requireClassTeacher(classId));
++    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
 +    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
 +    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
 +    const answers = harnessStore.paths('studentSubmissionReceipts/')
@@ -1189,7 +1190,7 @@ index 701fcfe0a..275178a7a 100644
    // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
    // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
    getTeacherWeeklyPathCompletions: ({ classId, weekKey } = {}) => {
-@@ -1344,7 +1367,7 @@ const handlers = {
+@@ -1344,7 +1368,7 @@ const handlers = {
        const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
        if (goal) goalsByStudentId[studentId] = goal;
      });

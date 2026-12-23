@@ -90,17 +90,18 @@ index c87f73041..a46818ca0 100644
          <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
          {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index de659cff2..275178a7a 100644
+index de659cff2..471782aae 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -1339,6 +1339,20 @@ const handlers = {
+@@ -1339,6 +1339,21 @@ const handlers = {
        auditHistory,
      });
    },
 +  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
-+  // One class the caller does not teach refuses the whole request. Deciding is not modelled here.
++  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
++  // is not modelled here.
 +  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
-+    const wanted = classIds.map((classId) => requireClassTeacher(classId));
++    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
 +    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
 +    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
 +    const answers = harnessStore.paths('studentSubmissionReceipts/')

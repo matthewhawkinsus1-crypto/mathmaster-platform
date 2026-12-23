@@ -1,6 +1,6 @@
 # #958 (answers after solutions, late arrivals) with #901, #925 and #926
 
-On main `6cfea1a5890e`, #958 at `8070abae66d5`. #958 goes onto main with no stop. Each diff goes on top of the landed copy of the files in it, as in the README one folder up.
+On main `716113f5d045` (after #949), #958 at `8070abae66d5`. #958 goes onto main with no stop. Each diff goes on top of the landed copy of the files in it, as in the README one folder up.
 
 **What collides**
 
@@ -13,23 +13,23 @@ On main `6cfea1a5890e`, #958 at `8070abae66d5`. #958 goes onto main with no stop
 
 | Step | Diff | Tree |
 |---|---|---|
-| the chain, as one folder up | | `8eaef71c3c09988d6cad305c0b19635f43f27841` |
-| #958 | `958-last.diff` (`f3d350566794`) | `ac983cf65b583535c9cf28af39c7814b28206b66` |
+| the chain, as one folder up | | `964c60d1acb7cc6f89c4c4b9379197fd46f65423` |
+| #958 | `958-last.diff` (`574f59f48f4e`) | `19ab1854d9b65ed59ecdc29fa97a217853629b69` |
 
 **#958 first**
 
 | Step | Diff | Tree |
 |---|---|---|
-| #958 | none | `2082d44fec3903a72578a5a0868c9aac8903021c` |
-| #901 | `901-after-958.diff` (`2242a2e8eb9d`) | `1a79e14fc7e18d42c082b88dc302f1cc4ed721f2` |
-| the wording pull request | none | `7f47e9e66fab84f4cf7e125ea8f247ed5ef03810` |
-| #925 | `925-after-901-and-wording.diff`, unchanged | `92690e3303a5434b7690962498eec1139f057b5a` |
-| #926 | `926-after-958.diff` (`938f432030cf`) | `4c79ccecf867594daaedb93e00748973bad2c1e9` |
+| #958 | none | `3a0319a015bd663fec3c3f70318430c1101db363` |
+| #901 | `901-after-958.diff` (`2242a2e8eb9d`) | `5ef05328beeb1073b97099f2dbd63f49f52bdff0` |
+| the wording pull request | none | `536c8eb6ff96b160e868643e8592c538c2e0a079` |
+| #925 | `925-after-901-and-wording.diff`, unchanged | `ce64ee5909040a9aaae6937c57165b6e17fea863` |
+| #926 | `926-after-958.diff` (`05e4eae7ad76`) | `1b90c71b71d5a51cd383de4603277fb4ee452e06` |
 
 **#958 in between:** after #901, after the wording, or after #925, it takes `958-after-901.diff` (`7014c7d424d5`) and gives the tree of the same line above. #926 is then as in the second table.
 
 The two last trees differ in two ledger lines only: the box for the opening comment, whose key depends on what was there before.
 
-**Checked:** ledger exit 0 at every step. On `ac983cf65b58`: lint, build, and `newTeacherViewParity`, `plainDistrictWalk`, `colleagueClass`, `proctorSubmit` exit 0; 1,963 related tests pass.
+**Checked:** ledger exit 0 at every step. The join passed the full suite on main `6cfea1a5890e` (tree `ac983cf65b58`): 24,576 pass, 0 fail, 2 skipped. After that only the harness's stand-in changed, and main took #949, which shares no file with these. On `19ab1854d9b6`: lint and build exit 0, and with CI's fonts `colleagueClass` and the four To review journeys of `newTeacherViewParity` pass.
 
-**Found in #958, not changed here:** with a colleague's class in the top bar, the root administrator's To review always says "Late answers could not be read." The server answers only for a class the caller teaches.
+**Corrected.** An earlier version of this page named a fault in #958: a root administrator's To review saying that late answers could not be read. That was the harness, not the product. The server lets the root administrator read any class (`requireClassTeacher`, `functions/functionsCommon.js`), and the stand-in now does too.
