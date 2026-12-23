@@ -1277,10 +1277,46 @@ sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree 
 **On `480698680928`, the first thirteen:** `tests/tools` 2,031 pass, 0 fail; CI's 20 plain checks and the ledger exit 0.
 
 **CI's browser jobs, the eleven on `c9734b4b6bbe`:** 24 of 27 passed, 1 failed, 2 not counted.
-- **Failed:** `student-teacher-journeys/pass3-student-journeys`, at `staarModeJourneys.mjs`, one finding: chromebook/dark, "question 4 draws a plane". Its nine other checks pass, and so does the same check on the phone. **Cause not known yet.** It is being run again by itself, with the eleven and on main.
+- **Failed:** `student-teacher-journeys/pass3-student-journeys`, at `staarModeJourneys.mjs`, one finding: chromebook/dark, "question 4 draws a plane". Its nine other checks pass, and so does the same check on the phone. **Run again by itself: exit 0, 279 checks, twice with the eleven and once on main.** It failed only while several browsers and builds were running here. Load is the likely cause, not proved. The job as a whole was not run again.
 - **Not counted:** `forced-colours/desktop` and `/phone`. Their first command is red at the known container result (`KNOWN-LOCAL-RESULTS.md`, `forcedColorsSelfTest.mjs`).
 
 **Next on `474dd9eef5ed`, all fourteen:** `tests/platform`, the rules and emulator suites, `tests/tools`, the plain checks, first load by content, and 17 browser jobs.
+
+# Part 23: main moved to `0d0883f236ff`; ending a student's test (23 December)
+
+**All fourteen apply unchanged; no re-cut.** Together with the two joins: tree `d318b1e431758cf8bea02b4e87c872f451462de7`, `npm run ledger:switches` exit 0, lint exit 0.
+
+| Patch | Tree on `0d0883f236ff` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `d6016ce21625` |
+| TEKS-PATHWAY-KEEPS-PLACE | `ab525b1f7359` |
+| TEKS-PATHWAY-WORDS | `f6c0a8dbc155` |
+| DISCIPLINE-PRESS-SAID | `a440001eab4b` |
+| ATTENDANCE-FIRST-MARK-WORDS | `59849cb81619` |
+| ADD-A-REWARD-NOT-IN-ERROR | `f61412ac2153` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `90e8842e2d8d` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `153b44917942` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `1662eae00451` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `38c2fa16c755` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID | `14571bede680` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `6a5d673afa1d` |
+| TEST-QUESTION, after QUESTION | `5433775ecfc2` |
+| REPEATED-MESSAGE, after both QUESTION patches | `40c458e3aeac` |
+
+## F64 now reaches the end of a student's test
+
+The newest main asks before the live proctor monitor submits a student's test (before, one press did it with no question). It asks through the shared question, so it has the shared fault: **"This ends the test now, and you cannot undo it" can be answered yes by the double press that asked it.** Unlinking a TEAMS class asks the same way. The 27 places are now **29**.
+
+Seen in the real teacher app, classic view and new view, made-up students:
+
+| Screen | "Submit the test" over the Submit button | Main `0d0883f236ff` | With the held patches |
+|---|---|---|---|
+| 390, eight tests in the list, double tap | **by scrolling alone, all of the button** | **the test is ended, unread** | still asks |
+| 390, 820 and 1366, one test | only when the button is moved there | the test is ended, unread | still asks |
+
+Under "Keep it open" the question goes unread on main; with the patches it still asks. At 1366 and 820 I found no way to bring "yes" there by scrolling. The unlink question was read, not pressed.
+
+`QUESTION-TAKES-NO-EARLY-PRESS` cures it as it stands: nothing to cut.
 
 # Comparison, all parts
 
