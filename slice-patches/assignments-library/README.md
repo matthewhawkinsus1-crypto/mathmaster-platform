@@ -60,7 +60,48 @@ CI draws in DejaVu Sans and Liberation Sans; these containers drew in Inter unti
 - **PASTED-QUESTION-KEEPS-ITS-SECTION, measured again in CI's fonts:** the refusal is wholly in sight under the Paste button at 1366 and at 1024 by 768, and nothing covers its last line. ![The refusal](pictures/pasted-question-refused-ci-fonts.jpg)
 - **Retaken in CI's fonts:** the five pictures of the six new cuts. **Still in Inter:** every other picture below.
 
-## On main `7ce89961f5ce` (23 December, 19:13 UTC), the base now
+## On main `5083a3cd6aac` (23 December, 19:27 UTC), the base now
+
+#901 (a teacher sees their own classes) changed 40 files, and five patches share a file with it. **In all five the code applies on main's file as it is; only the ledger records clashed.** They and the exit ticket join are re-cut from main's records with ours added. No product or test line differs from the cut before, and none of them touches a line #901 changed or a class list. **These six apply on `5083a3cd6aac` and later only; the hashes further down are the cuts before.**
+
+| Re-cut | sha256 | Was | Tree |
+| --- | --- | --- | --- |
+| REVIEW-ASKS-FIRST | `bc55a033d92263bfa7369c69496522a156bf45441e6db3e6616a9cdfe3f8c2ec` | `d37b66c0333a` | `cb8b71a80236` |
+| REVIEW-TITLE-ONCE | `43c23a6a2379c1b6427dcba63d4ca61c2f214f9d8b6a8deee9bf7fd0533170ed` | `dcf2fcae8952` | `50f046042355` |
+| EXIT-TICKET-TIMING-ENDS | `06b166a781464343d50d13452285291f313f1af66f6225466c50957e098914cb` | `bd7687ecd7ad` | `2610d1b09d96` |
+| EXIT-TICKET-BACK-UNTIMED | `b341b76b59897511d963bb080b2d722d2e368c136aec9c139c1358e665e623d5` | `190d66b0698a` | `60dd1767703b` |
+| LEDGER-EXIT-TICKET-PAIR-TOGETHER | `cca1ca3b8d013f790ed806be59bfbf7d1016375d255eaf13c111ade5aaf6e1c9` | `f4850f7d4555` | `4f0153980d1c` |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `6805efceefd8887848727d94d0940d384c5f361ac53ef82f0e9867525ca93d84` | `9b1d4eb99148` | `fcf619f5ceac` |
+
+The other fifteen patches and the repair join apply as they are. Every patch, columns: patch, tree, ledger, `switchLedger.test.mjs`.
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `585b1d2d4b75` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `8ed75d11121e` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `7dc664311aeb` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `cf9184886d94` | 0 | 0 |
+| PACING-PLAIN-WORDS | `3add5a896934` | 0 | 0 |
+| REVIEW-ASKS-FIRST | `cb8b71a80236` | 0 | 0 |
+| OLDER-LESSON-WORDS | `022d2b273bc3` | 0 | 0 |
+| REVIEW-TITLE-ONCE | `50f046042355` | 0 | 0 |
+| EXIT-TICKET-TIMING-ENDS | `2610d1b09d96` | 0 | 0 |
+| EXIT-TICKET-BACK-UNTIMED | `60dd1767703b` | 0 | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `293e0aec4964` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `d53a39741b92` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `c32bf329f1cd` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `ddd9ae78d69e` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `fcf619f5ceac` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `66786842f43a` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `74f431da19a6` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `be1019201c94` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `7dd27013a329` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `134bfc7420ad` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `d9b4b5b745ae` | 0 | 0 |
+
+With their joins, against main itself: the repair pair `eb078bb4235a`, the exit ticket pair `4f0153980d1c`, `ledger:switches` 0 for both. All twenty-one with both joins: tree `dfa160d014e5`, `ledger:switches` 0, and 1,724 of 1,724 platform tests that name a file of ours, #901's `teacherScreenClasses` and `feedbackReleaseHold` among them.
+
+## On main `7ce89961f5ce` (23 December, 19:13 UTC), the base before
 
 #951 (step credit) changed 18 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns: patch, tree, ledger, `switchLedger.test.mjs`.
 

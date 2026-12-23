@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-23, 20:14 UTC: main is `5083a3cd6aac`; five re-cut for their records; the emulator suites are in
+
+The lead, 19:43 UTC, in short: main moved at 19:27 UTC (#901, a teacher sees their own classes; many teacher files). Stop nothing. Say whether each patch applies and whether it shares a file; a clash is cut again from main's file and goes to its audit again; a patch that reaches into what #901 changed in the class lists needs the integrator's word. The pass now running is the last full pass of the browser list; for later moves, only the jobs the move truly reaches, by reading the driver, and the top tree's platform and emulator suites once. CI's run on the pull request is the final word.
+
+- **Five patches share a file with #901:** REVIEW-ASKS-FIRST (`LessonPreflightModal.jsx`), REVIEW-TITLE-ONCE, EXIT-TICKET-TIMING-ENDS and EXIT-TICKET-BACK-UNTIMED (`workspaceAssignmentActions.js`), HELD-LIBRARY-OPENS-ITS-LESSON (`assignmentsTabView.jsx`). **All their code applies on main's files; only ledger records clashed.** Re-cut from main's records, with the exit ticket join; no code line differs. New hashes and trees in the README. The other fifteen and the repair join are unchanged.
+- **None touches a line #901 changed or a class list.** HELD-LIBRARY reads the chosen class to say "not given to this class"; it does not build or filter a class list.
+- The whole stack: tree `dfa160d014e5`, `ledger:switches` 0; 1,724 of 1,724 platform tests that name a file of ours.
+- **All 38 emulator suites on `716113f5d045`, all twenty-one joined, tree `8ef3225b8f4e`: every one exit 0, 1,695 pass, 0 fail.** Sealed from the network. live-challenge-launch 11, challenge-finish 710, demo-people-writer 21, rules 481, path-release 4, identity-repair 4, account-merge 14, district-export-purge 6, district-messaging-switches 17, district-backfill 11, district-settings-copy 9, district-backfill-undo 3, district-settings-read 8, district-readiness 9, unverified-teacher-sign-ins 4, callable-isolation 5, student-purge 36, two-district-rehearsal 28, district-jobs 15, record-district 13, district-records 6, lesson-import 6, storage-rules 8, outside-ids 11, schools 6, teacher-tokens 4, district-end-mark 7, my-path-journey 12, district-guard 11, student-deletion 48, roster-link-deleted-student 20, classroom-push-drain 6, path-choice-report 5, classroom-regrade-report 7, line-graph-launch 4, warmup-reopen 1, secure-exam-auto-finalize 11, callable-boundaries 113.
+- The platform suite is running on that same tree.
+- **All 72 browser jobs run on `5083a3cd6aac`, tree `dfa160d014e5`:** none had started. First load is measured there first.
+
 ## 2026-12-23, 19:25 UTC: main is `7ce89961f5ce`; nothing clashed
 
 The lead, 19:17 UTC, in short: main moved at 19:13 UTC (#951, step credit is for progress toward the answer: the step solver, multi-relation algebra, linear intercepts, the server's step marking). For this and every later move: stop nothing, a running list, suite or emulator run finishes on its main, labelled; say at once if a patch does not apply or shares a file, and start any re-cut from main's file; after the list ends, run again on the newest main only the browser jobs a build comparison names, those whose server marks a step, and the top tree's platform and emulator suites once.

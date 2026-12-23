@@ -1,4 +1,4 @@
-From 43719cbdfb8c60c4933a248cc7aab9db7d025458 Mon Sep 17 00:00:00 2001
+From 66b8f3555b9a8627d3309aa17dd4dbe20a32659a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 1/2] HELD: opening a lesson from the Library opens that lesson
@@ -63,10 +63,10 @@ index 483d4fc1e..d5273f867 100644
                        // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
                        style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index 140c77aaf..d7efca673 100644
+index 2c775b0ac..24a4e7878 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -28,9 +28,13 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
+@@ -29,9 +29,13 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
  import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
  import { EmptyState, SearchField } from '../../ui/primitives';
  import { districtScreenOn } from '../../platform/district/districtProfile.js';
@@ -80,7 +80,7 @@ index 140c77aaf..d7efca673 100644
  
  export function renderAssignmentsTab(scope) {
    const {
-@@ -102,7 +106,17 @@ export function renderAssignmentsTab(scope) {
+@@ -104,7 +108,17 @@ export function renderAssignmentsTab(scope) {
    // card. It stays on screen until its editor closes.
    const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
      && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
@@ -99,7 +99,7 @@ index 140c77aaf..d7efca673 100644
    return (
              <div>
                {/*
-@@ -178,9 +192,9 @@ export function renderAssignmentsTab(scope) {
+@@ -180,9 +194,9 @@ export function renderAssignmentsTab(scope) {
                  </label>
                )}
  
@@ -111,7 +111,7 @@ index 140c77aaf..d7efca673 100644
                    <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
                  </div>
                )}
-@@ -365,13 +379,24 @@ export function renderAssignmentsTab(scope) {
+@@ -370,13 +384,24 @@ export function renderAssignmentsTab(scope) {
                  nowValue: now,
                  gradingPeriodSettings,
                  flat: assignmentListIsFiltered,
@@ -138,7 +138,7 @@ index 140c77aaf..d7efca673 100644
                        {listGroups.length > 1 && (
                          <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
                            {group.label} <span className="tw-pill">{group.assignments.length}</span>
-@@ -382,10 +407,11 @@ export function renderAssignmentsTab(scope) {
+@@ -387,10 +412,11 @@ export function renderAssignmentsTab(scope) {
                      </section>
                    );
                  }
@@ -313,7 +313,7 @@ index cc6c8ebbc..31965e90b 100644
 2.43.0
 
 
-From ebbb20e02ea12b019e207a8b8351aa4bdc8930aa Mon Sep 17 00:00:00 2001
+From 2de4e5f2d79f93a1e557a9c86b83a6377d34658e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:18 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: opening a lesson from the Library
@@ -338,19 +338,23 @@ index 000000000..7ece8c197
 +{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 484948b45..6235db438 100644
+index d3dc09561..fa0c442f9 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -1,6 +1,16 @@
- [
+@@ -2,10 +2,20 @@
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"27a96b8383070b8d","at":"+31","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"6974f2781567933f","at":"+197","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"72c32e50ca8a5ea6","at":"+382","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"78dd3aab44d483f0","at":"+195","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"84f1be911d12d828","at":"+109,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 +{"key":"a4344cf74dea7b12","at":"+410","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ad9833f3e03c477f","at":"+385,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"b07ede8d6f40d9f4","at":"+399","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"bab643e1a2198eae","at":"+414","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
