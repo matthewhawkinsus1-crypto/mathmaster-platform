@@ -2,6 +2,53 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 23 December 2026: slice 2, the first part, built in scratch (a draft)
+
+**Not ready to apply: nothing shows it on a screen yet.** That needs files the integrator has not cleared.
+
+**What it makes.** Six earlier lessons, done by the demo's own students over the last five weeks. Each answer is sent, as that student and dated that day, to the server's own `ingestStudentSubmissions`. The grade, the kept answer and the evidence are what the server wrote. If the server refuses an answer, or marks it otherwise than the plan says, the build stops.
+
+| Class | Lessons |
+| --- | --- |
+| Algebra II, Period 3 | Factoring Polynomials; Radical Expressions; SAT-Style Practice: Polynomials (the demo's own) |
+| Algebra I, Period 1 | Properties of Integer Exponents; Geometric Sequences and Exponential Functions |
+| Algebra I, Period 5, **now Honors** | Properties of Integer Exponents, Honors |
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/DEMO-EARLIER-LESSONS.draft.patch` |
+| sha256 | `de223b06448c452528133926af370d19d42ebb12a17d09c71ce50c96b0fe7116` |
+| Base | the preview at `adf44521d7390b09b664e1530e9fb0ab2689c80a` **plus `DEMO-TRUE-SCREENS.patch`**, tree `52466468d7006f21e100938de62d08b23db9bac5` |
+| Tree after | `dba0552e624c69763ed9ecefa1ad752c41784aab` |
+| On the preview's newer head | both patches apply, in order, to `19a69d6ac337a8436b14f5acb0e360b5da55474e`. Not run there |
+| Files | New: `tests/browser/teacherWorkflow/demoWork/` (`answers.js`, `build.mjs`, `examPractice.js`, `plan.js`, `server.mjs`) and `tests/platform/demoSchoolWork.test.mjs`. Changed: `previewServer/firebase.js`, which was cleared for slice 1 |
+
+**A change from the design:** Slopes of Perpendicular Lines is replaced by Geometric Sequences, because the first asks for hand-drawn graphs, which this lane has no honest way to answer yet.
+
+**A fault found and mended in `previewServer/firebase.js`.** The server may update a record as `field, value, field, value`. The stand-in database took only the other form, and wrote rubbish without an error. Live Challenge, the only server file the preview runs through it today, never uses that form.
+
+**What ran**
+
+| Run | Result |
+| --- | --- |
+| `demoSchoolWork.test.mjs` | 7 of 7, about 20 seconds |
+| The same with each of four things broken (the Honors class, a wrong choice's explanation, the number of tries, the database mend) | Red each time |
+| The four other demo test files and `teacherHarnessFakes` | 36 of 36 |
+| `oxlint` on the files | Clean |
+
+**Not run:** the full suite, any browser, any emulator.
+
+**To know before it goes in**
+- **Size.** The school's records grow from 2.9 MB to about 15 MB, because every student's answers are kept. How a page carries that has not been measured.
+- **Time.** About 20 seconds more when the demo is started.
+- **`DRIVER_LESSONS`** must gain the lessons, in `scripts/lib/ciAreas.mjs`.
+
+**Still to build in slice 2:** Period 1 at work today, Period 5's lesson of today, evidence for the other 20 students' Remainder & Factor Theorems, the hand-typed grades of `demoSchoolStates.js`, a grade a teacher changed twice, and putting it all on the page.
+
+**Files slice 2 still needs cleared**
+- Under `scripts/`: `demo-school.mjs`, `lib/demoSchoolPreviewPage.mjs`, `lib/ciAreas.mjs`
+- Under `tests/browser/teacherWorkflow/`: `fakeFirestore.js`, `demoSchoolStates.js`, `demoSchoolAlgebraTwo.js`. They were in the design's list, not in slice 1's.
+
 ## 23 December 2026, 03:25 UTC: what audit two asked for on slice 1
 
 **Verdict:** TAKE, for the preview branch (`claude/lane-audit-two`, first row for `b16400051eec`).
@@ -170,6 +217,10 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 03:52 UTC, the lanes lead, passing on the owner's answers.** The owner's words, about 03:45 UTC: "Accept 261-271 and group 1,2,4". Read by this lane on `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` (`claude/lane-legal-research` at `c2659d840`):
+  - **Question 8, yes:** Algebra I, Period 5 becomes an Honors class. "Build it in slice 2, in the **preview school only**. The owner's video school does not change."
+  - **Question 1, settled:** "Teachers' screens will count lessons. My Math Path and students' bands will not change." The coordinator reports lane builds it, behind its own switch, off.
+  - **Not answered:** questions 2 to 7.
 - **23 December 2026, 03:21 UTC, the lanes lead:** "Audit two on DEMO-TRUE-SCREENS (b1640005…1a17): TAKE, for the preview branch (claude/lane-audit-two @ 39570c37a). Two things: (1) name the third failing suite test, the one you put down to a built demo folder […] (2) The preview's start page (scripts/lib/demoSchoolPreviewPage.mjs line 66) and docs/preview/README.md still say Goals shows a made-up class, which your patch makes untrue; those are the integrator's files, so write the exact new words for both in your status file for me to offer with the patch."
 - **23 December 2026, 01:11 UTC, the lanes lead, passing on the integrator's page (State, 01:10 UTC):** "YES to the listed files under tests/browser/teacherWorkflow/, package.json and demoEveryScreen.mjs. One condition from it: #901 also changes fixture.js; keep both blocks (never take a whole file from either side: main's file and a diff on top). Build slice 1 on main 5f52032a5c5c; any browser run only behind the block-and-log rig (branch claude/lane-safari-firefox-walk), even with the fake modules. Deliver patch, sha256, trees, what ran; it goes to an audit. Slice 2's three files under scripts/ are not yet answered; I ask again."
 - **23 December 2026, 01:05 UTC, the lanes lead:** "Take its three additions into slice 2 (they are on its page): evidence events kept for all 30 students; one lesson with SAT-style questions (CCMR Readiness says "met no exam-style question" even for a student who answered six, a product fault held for EV1, but the school still needs such a lesson); and one Honors class, which is the owner's call: mark it "waits for the owner"."
@@ -186,14 +237,14 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 ## Questions for the owner
 
 In the design, section 6. In short, each with the recommendation:
-1. Let graded lessons count on Students, Readiness, Learning Profile and Demand & Complexity (decision 69 (B))? Yes, behind a switch, on in the demo first.
+1. Let graded lessons count on Students, Readiness, Learning Profile and Demand & Complexity (decision 69 (B))? **Answered: yes, for teachers' screens** (23 December).
 2. Open the demo on an ordinary school day even in a break? Yes.
 3. Show the demo's own students on the Goals page? Yes.
 4. Keep one named student with a support plan? Yes, with no condition named.
 5. Conduct: empty, or two tardies? Two tardies.
 6. Remove the empty Algebra II Lab class from the preview? Yes.
 7. TEAMS: show one class with its section entered and nothing read back? Yes.
-8. Make Algebra I, Period 5 an Honors class, in the preview school only? Yes. **Waits for the owner.**
+8. Make Algebra I, Period 5 an Honors class, in the preview school only? **Answered: yes** (23 December).
 
 ## Polish notes
 

@@ -90,7 +90,7 @@ I checked by giving the product's own profile rule the same made-up work with th
 
 | Work | Made by driving | The variety |
 | --- | --- | --- |
-| Two earlier lessons per course, over six weeks. Algebra I: Slopes of Perpendicular Lines; Properties of Integer Exponents. Algebra II: Factoring Polynomials; Radical Expressions. All four are in `teacher-import-jsons/` and compile today | The page's envelope, then the server's ingestion and grading (as now) | Right first time, right on a retry, tries used up, part done, late, not started |
+| Two earlier lessons per course, over six weeks. Algebra I: Properties of Integer Exponents; Geometric Sequences and Exponential Functions (in place of Slopes of Perpendicular Lines, which asks for drawn graphs). Algebra II: Factoring Polynomials; Radical Expressions. All four are in `teacher-import-jsons/` and compile today | The page's envelope, then the server's ingestion and grading (as now) | Right first time, right on a retry, tries used up, part done, late, not started |
 | Solving Linear Equations, for Period 5 | The same, and the balance board | Part done |
 | Period 1 at work today | The same; the live room is then read from that work (as now) | 8 working, 2 stuck, 2 not started, Devon Hale left free |
 | Mastery and its weekly history | `updateMyMathPathMasteryFromEvidence`, once per answer | Follows from the work |
@@ -140,7 +140,7 @@ The lane `claude/lane-demo-evidence-screens` (`0c257c87c16a`) walked the evidenc
 | --- | --- | --- |
 | **Evidence events kept for all 30 students**, not only the inspector's answers | Ingestion already makes both; the seed keeps both for 10 students only | A student → Assignments → "What this student received", which says "No assignment evidence yet" for the other 20. It also feeds mastery and goals (slice 3), so the whole class has them |
 | **One lesson with SAT-style questions**, answered by most of Algebra II, Period 3 | A short practice written for the demo with our own numbers, compiled like the demo's other lessons, graded by the server. In the import folder searched, only Honors lessons carry exam-style questions, nearly all of them one or two, so none suits a Standard class | CCMR Readiness, **but not yet**: the product drops the exam's name on the way to that screen. The evidence lane holds that fix until EV1 |
-| **One Honors class. Waits for the owner** (question 8) | Algebra I, Period 5 becomes Honors, in the preview school only. No new people. It gets Properties of Integer Exponents, Honors | The Honors mix in Setup, **but not yet**: that screen has the same fault as decision 69 (B), and needs the evidence lane's patch 3 |
+| **One Honors class. The owner said yes** (question 8) | Algebra I, Period 5 becomes Honors, in the preview school only. No new people. It gets Properties of Integer Exponents, Honors | The Honors mix in Setup, **but not yet**: that screen has the same fault as decision 69 (B), and needs the evidence lane's patch 3 |
 
 **What slice 2 will not cure:** the Gradebook's "Rigor varied" after **Check delivered rigor**. It is a product fault, and the evidence lane has the fix.
 
@@ -249,6 +249,8 @@ Slice 1 is worth having alone.
 - **An integrity finding** against a made-up student. The empty state is a fair thing to show.
 
 ## 6. Questions for the owner
+
+**Answered on 23 December 2026:** question 1, yes for teachers' screens only; question 8, yes, in the preview school only. **Still open:** 2 to 7.
 
 1. **Decision 69 (B): may graded lessons count on Students, Readiness, the Learning Profile and Demand & Complexity?** Until they do, these four tell a visitor there is no evidence, however much work the demo holds. **Recommended: yes, behind its own switch, off, and turned on in the demo first.** The same change feeds the student's own bands and My Math Path's choice of skill, so the live district would wait for its own yes.
 2. **The demo during a school break: should it always open on an ordinary school day?** Today it opens on the real date, and Attendance says class does not meet. **Recommended: yes.** It would open on the most recent school Wednesday, as our tests do, and the start page would say so.
