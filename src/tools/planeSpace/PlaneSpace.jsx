@@ -152,7 +152,11 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
 
   const shown = turning ? (dialed?.ok ? dialed.rows : rows) : (dragPlanes || planes);
   const meeting = describeMeeting(shown);
-  const sentences = meetingSentences(shown);
+  // Where verdicts are withheld (a Test, an exit ticket) nothing tells how the planes meet: not the words on
+  // screen, not what a screen reader is told, not the picture's label. They say what was built and which plane is chosen.
+  const tellsHowTheyMeet = !verdictsWithheld;
+  const sentences = tellsHowTheyMeet ? meetingSentences(shown) : [];
+  const builtWords = shown.map((plane, index) => `Plane ${PLANE_NAMES[index]}: ${equationText(plane)}.`);
   const goal = buildGoalOf(questionData);
   const star = !turning && goal === 'throughPoint' ? throughPointOf(questionData) : null;
   const showMeetingPoint = !verdictsWithheld && meeting.all === 'point';
@@ -184,7 +188,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
     play(move.type === 'add' ? 'move' : 'tick');
     if (move.type !== 'add') setRenamed((last) => ({ index: move.target, count: (last?.count || 0) + 1 }));
     const alone = soloCount(done.rows);
-    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}. ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`);
+    setSaid(`Move ${moves.length + 1}: ${moveText(move)}. Plane ${PLANE_NAMES[move.target]} is now ${equationText(done.rows[move.target])}.${verdictsWithheld ? '' : ` ${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}`);
   };
   const startOver = () => {
     clearFeedback();
@@ -203,7 +207,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
   };
 
   const shownParts = (feedback?.metadata?.parts || []).filter((part) => part.graded !== false);
-  const picture = `Three planes in a box. ${shown.map((plane, index) => `Plane ${PLANE_NAMES[index]}: ${equationText(plane)}.`).join(' ')} ${sentences.join(' ')}`;
+  const picture = `Three planes in a box. ${builtWords.join(' ')} ${tellsHowTheyMeet ? sentences.join(' ') : `Plane ${PLANE_NAMES[selected]} is chosen.`}`;
   const alone = turning ? soloCount(rows) : 0;
 
   return (
@@ -217,7 +221,7 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
       <div
         className="mm-plane-space"
         data-plane-space-mode={mode}
-        data-plane-space-meeting={meeting.all}
+        data-plane-space-meeting={tellsHowTheyMeet ? meeting.all : 'withheld'}
         data-plane-space-dot={String(showMeetingPoint)}
         data-plane-space-planes={JSON.stringify(shown)}
         data-plane-space-moves={turning ? moves.length : undefined}
@@ -258,12 +262,14 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
               <>
                 <strong>Where you are</strong>
                 <span>{said || 'All three planes meet in one point. Each move keeps that point where it is.'} </span>
-                <span data-plane-space-alone={alone}>{said ? '' : `${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}</span>
+                <span data-plane-space-alone={tellsHowTheyMeet ? alone : undefined}>{said || !tellsHowTheyMeet ? '' : `${alone} of 3 equations ${alone === 1 ? 'names' : 'name'} one letter alone.`}</span>
               </>
             ) : (
               <>
-                <strong>How the planes meet</strong>
-                {sentences.map((sentence) => <span key={sentence}>{sentence} </span>)}
+                <strong>{tellsHowTheyMeet ? 'How the planes meet' : 'What you have built'}</strong>
+                {tellsHowTheyMeet
+                  ? sentences.map((sentence) => <span key={sentence}>{sentence} </span>)
+                  : <>{builtWords.map((words) => <span key={words}>{words} </span>)}<span>Plane {PLANE_NAMES[selected]} is chosen.</span></>}
               </>
             )}
           </div>

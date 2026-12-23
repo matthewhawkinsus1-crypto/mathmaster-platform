@@ -190,6 +190,14 @@ const planes = async (page) => JSON.parse(await page.locator(ROOT).getAttribute(
 }
 
 /* ------------------------ the dot, and what is sent, in practice and an exit ticket */
+// Every word in the tool, but for the note about the chosen plane and an axis ("runs parallel to the x-axis"),
+// which is about one plane and says nothing of how the three meet.
+const toolWords = (page) => page.locator(ROOT).evaluate((root) => {
+  const copy = root.cloneNode(true);
+  copy.querySelectorAll('[data-plane-space-axis-note]').forEach((note) => note.remove());
+  return copy.textContent;
+});
+const TELLS = /meet|parallel|same plane|in a line|one point|no point|never/i;
 for (const role of ['practice', 'dol']) {
   const { page, errors } = await open(`item=onePoint&role=${role}&next=1`);
   const step = async (letter, stepper) => {
@@ -201,7 +209,22 @@ for (const role of ['practice', 'dol']) {
   };
   await step('A', 'x');
   await step('B', 'y');
-  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), 'point');
+  assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-meeting'), role === 'practice' ? 'point' : 'withheld');
+  // Where verdicts are withheld, nothing before Submit tells how the planes meet: not the words on screen
+  // (which are also what a screen reader is told, the live region), not the picture's label. They say
+  // what was built and which plane is chosen. Practice keeps the words.
+  {
+    const region = page.locator('[data-plane-space-description]');
+    assert.equal(await region.getAttribute('aria-live'), 'polite');
+    const said = { words: await region.innerText(), label: await page.locator(`${ROOT} canvas`).getAttribute('aria-label') };
+    for (const [place, text] of Object.entries(said)) {
+      if (role === 'practice') { assert.match(text, /All three meet in one point\./, `${role}, ${place}: practice keeps the words`); continue; }
+      assert.ok(text.includes('Plane A: x + z = \u22123.') && text.includes('Plane B: y + z = 0.') && text.includes('Plane C: z = 3.'), `${role}, ${place}: the three equations are named: ${text}`);
+      assert.match(text, /Plane B is chosen\./, `${role}, ${place}: the chosen plane is named`);
+      assert.doesNotMatch(text, TELLS, `${role}, ${place}: nothing tells how the planes meet`);
+    }
+    if (role !== 'practice') assert.doesNotMatch(await toolWords(page), TELLS, `${role}: nowhere in the tool before Submit`);
+  }
   // Drawn in practice; never where verdicts are withheld.
   assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), role === 'practice' ? 'true' : 'false', `the meeting dot in ${role}`);
   const built = await planes(page);
@@ -210,6 +233,7 @@ for (const role of ['practice', 'dol']) {
   await page.waitForFunction(() => window.__mmGraded.length > 0);
   await settle(page);
   assert.equal(await page.locator(ROOT).getAttribute('data-plane-space-dot'), role === 'practice' ? 'true' : 'false', `the meeting dot in ${role}, after Submit`);
+  if (role !== 'practice') assert.doesNotMatch(await toolWords(page), TELLS, `${role}: nowhere in the tool after Submit, while results are closed`);
   const sent = (await page.evaluate(() => window.__mmGraded)).at(-1);
   const work = sent.toolResponse?.response ?? JSON.parse(sent.toolResponse?.value ?? sent.responseKey);
   assert.deepEqual(work, { planes: built }, 'what is sent is the twelve numbers and nothing else');
