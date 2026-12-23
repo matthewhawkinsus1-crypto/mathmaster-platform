@@ -204,7 +204,7 @@ index 3f4a4f9b0219fc1e533c715d67f6bb7ee5dc7fbf..b2be01443a7cfdd24273e4693ec27694
      }
 diff --git a/tests/platform/importRefusesAnotherCurve.test.mjs b/tests/platform/importRefusesAnotherCurve.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a8d4b38d4b1d0166ff6ef3891c507561db81210c
+index 0000000000000000000000000000000000000000..bfdb62173deaf10b882eb7b7e7b5a6cf5b6f7f82
 --- /dev/null
 +++ b/tests/platform/importRefusesAnotherCurve.test.mjs
 @@ -0,0 +1,126 @@
@@ -276,7 +276,7 @@ index 0000000000000000000000000000000000000000..a8d4b38d4b1d0166ff6ef3891c507561
 +  assert.deepEqual(f({ type: 'polynomial', coefficients: [1, 2, 3] }).coefficients, [1, 2, 3]);
 +  assert.deepEqual(f({ type: 'quadratic', a: 1, b: 2, c: 3, coefficients: [1, 2, 3] }).coefficients, [1, 2, 3]);
 +  assert.deepEqual(imported('operateOnFunctions', { ...question, g: { type: 'polynomial', coefficients: [1, 5] } }).g.coefficients, [1, 5]);
-+  assert.throws(() => f({ type: 'quadratic', a: 1, b: 2, c: 3 }), /^V5 question 1: the function gives `b` and `c`/);
++  assert.throws(() => f({ type: 'quadratic', a: 1, b: 2, c: 3 }), /V5 question 1: the function gives `b` and `c`/);
 +  assert.throws(() => f({ type: 'quadratic', a: 1, b: 2 }), /the function gives `b`/);
 +  assert.throws(() => f({ type: 'cubic', a: 1, d: 4 }), /the function gives `d`/);
 +});
