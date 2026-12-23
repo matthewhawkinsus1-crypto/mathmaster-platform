@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 11:54 UTC: tests/platform is green on all twenty-one
+
+On main `c9734b4b6bbe`, all twenty-one joined (tree `846ba554852c`): **22,300 run, 22,298 pass, 0 fail, 2 skipped, exit 0.** The six new cuts are in it. It ran before audit two's one line went into REVIEW-ASKS-FIRST's test; that test file passes with the line, 27 of 27, run by itself.
+
+Running next: main's own copy of the journeys, the 38 emulator suites, the other browser jobs, all on that base; then tests/tools and the plain checks on `5e709c6d28ac`.
+
 ## 2026-12-23, 11:48 UTC: every pair of the twenty-one, against main
 
 The lead, 11:40 UTC, in full: "Good find on ledger:switches for a pair in one pull request; it becomes a rule for every lane (whole stack against main, not only on the parent). Send LEDGER-REPAIR-PAIR-TOGETHER 38e5595f2b3b to audit two (session_01L3q7PNVcmD93AuaAVGWHfb); I have sent LEDGER-EXIT-TICKET-PAIR-TOGETHER 645afa01a87c to audit three. Check every other stacked pair among your 21 the same way and list the exit codes in your status file. REVIEW-ASKS-FIRST e34352b38b52 and the two alone re-cuts noted. Main is now 5e709c6d28ac: see my 11:36 note."
