@@ -593,9 +593,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
   const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
+  const solutions = await import("./shared/solutionsOpened.mjs");
+  const reviewMyWork = require("./lib/reviewMyWork");
+  const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
 
   const gradeRef = db.collection("grades").doc(studentId);
   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
+  const openRef = gradeRef.collection(reviewMyWork.REVIEW_MY_WORK_OPENS_COLLECTION).doc(envelope.assignmentId);
+  const unlockRef = gradeRef.collection(solutions.LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(envelope.assignmentId);
   const receiptRef = db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(
     `${encodeURIComponent(studentId)}__${encodeURIComponent(envelope.actionId)}`.slice(0, 1400),
   );
@@ -610,12 +615,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   let answerHistoryInput = null;
   const receipt = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
-    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
+    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot, openSnapshot, unlockSnapshot] = await Promise.all([
       transaction.get(assignmentRef),
       transaction.get(gradeRef),
       transaction.get(receiptRef),
       checkpointRef ? transaction.get(checkpointRef) : Promise.resolve(null),
       overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
+      transaction.get(openRef),
+      transaction.get(unlockRef),
     ]);
     const privateOverride = privateOverrideFrom(overrideSnapshot);
 
@@ -696,7 +703,15 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
     // student's dashboard and the checkpoint finalizer give.
     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
-    const decision = ingestion.decideSubmissionIngestion({
+    // Whether this student had the solutions before this answer arrived
+    // (solutionsOpened.mjs), from the server's own records. A teacher's draft
+    // recovery is not a delivery: its time is the server's own save time.
+    const solutionsOpenedAtMs = historySource === "draft-recovery" ? null : solutions.solutionsOpenedAt({
+      open: openSnapshot.exists ? openSnapshot.data() || {} : null,
+      unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
+      now,
+    });
+    const ordinaryDecision = ingestion.decideSubmissionIngestion({
       envelope,
       assignmentExists: assignmentSnapshot.exists,
       gradeRecordExists: gradeSnapshot.exists,
@@ -716,6 +731,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       canonicalRecord,
       deliveryAttempts: envelope.deliveryAttempts || 0,
       now,
+    });
+    const decision = solutions.decideAfterSolutionsOpened({
+      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
+      warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
     });
 
     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {

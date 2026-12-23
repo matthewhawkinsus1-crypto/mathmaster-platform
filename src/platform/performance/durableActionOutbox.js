@@ -27,6 +27,7 @@
  */
 import { recordPerformanceSample, startPerformanceSpan } from './performanceTelemetry.js';
 import { generateRuntimeUUID } from '../../utils/idUtils.js';
+import { setOutboxReader } from './outboxReader.js';
 import {
   RETIRING_DISPOSITIONS,
   SUBMISSION_DISPOSITION,
@@ -1501,5 +1502,15 @@ export const createMemoryOutboxStorage = (initial = [], { retired: initialRetire
     },
   };
 };
+
+/**
+ * The answers still to be sent. One a teacher has to look at is not, and
+ * neither is a later try at the same question: it is not sent before that one.
+ */
+export const answersWaiting = (actions) => groupDurableActionsIntoStreams(actions.filter(isGradeBearingAction)).flatMap(({ actions: tries }) => {
+  const stopped = tries.findIndex((action) => action.delivery?.disposition === SUBMISSION_DISPOSITION.NEEDS_REVIEW);
+  return stopped < 0 ? tries : tries.slice(0, stopped);
+});
+setOutboxReader(async (query) => answersWaiting(await listDurableActions(query)));
 
 export { SUBMISSION_DISPOSITION };
