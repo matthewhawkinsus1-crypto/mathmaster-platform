@@ -146,7 +146,8 @@ Paper prints in the screen's order.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| The worksheet or answer key, a fraction in plain words with a raised number | "x¹²/x²" prints as x^1^2 over x^2 | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in questions dp-pr-13, m4t1l1-cw-5 |
+| Teacher copy or answer key of a lesson on exponents | "n²/n¹⁰" prints with its exponent in pieces, n^1^0 | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `appendRichText`; fixed by patch 7 | built-in lesson L3_Rational_Exponents |
+| The same | An answer written with a caret prints it: "= 1/n^8", "x^4" | yes | teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, answer lines | built-in lesson L3_Rational_Exponents |
 | The worksheet, any export, the first one after the page is opened | Variables in bold mathematics print low, like subscripts: "4800 − 20m" with a low m. The second export is right | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`; fixed by patch 6 | built-in question m3l3-cw-14 |
 | The worksheet, a step-by-step inequality | The "Given" box says the same line twice, as "Equation" and as "Inequality" | yes | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdfModel.js`, `structuredGivenLinesFromResolvedQuestion` | built-in question m3l3-cw-14 |
 | The worksheet, any question | The box for the work is meant to have writing lines, and prints empty | no | teacher, student, visitor | `src/platform/resources/assignmentWorksheetPdf.js`, `linedWorkspace` | any built-in lesson |

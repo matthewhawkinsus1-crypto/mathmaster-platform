@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 2d7420d790ad673f7a4a7546b17161a929bdaf11..b3861a426a09d2530cd29f524f70f39fd2e20348 100644
+index 2d7420d790ad673f7a4a7546b17161a929bdaf11..023a499a950b14cbc4bf12d1ab6ee584c505984f 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -41,3 +41,10 @@ No server function is touched. Nothing loads these files until someone asks for
@@ -10,7 +10,7 @@ index 2d7420d790ad673f7a4a7546b17161a929bdaf11..b3861a426a09d2530cd29f524f70f39f
 +**Patch 7, cards, tiles and tables to fill in** (on top of patch 6). **Waits for the owner's yes.**
 +
 +- Box (d), `assignmentWorksheetCards.js` (new): the cards of a sort, the figures to match, the graph and choices of a question about a graph, and the four response formats, read by the screen's own code in the screen's order. `assignmentWorksheetPdfModel.js` loads it with the sheet; `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js` draw them, empty for a pencil.
-+- Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with raised numbers ("x¹²/x²") printed as x^1^2 over x^2, in questions and on the answer key. It is set as powers.
++- Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with an exponent of two characters or more ("n²/n¹⁰", "1/x⁻⁴") printed as n^2 over n^1^0, on the teacher copy and the answer key. It is set as powers.
 +- Box (c), `OpenSortBoard.jsx` and `sortCardGraph.js` (new): the lines a sort card's graph is drawn from move to a file of their own, word for word, so the board and the sheet draw from one place. The board is the same.
 +- Held by `tests/platform/worksheetPrintsCards.test.mjs`. One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
@@ -567,7 +567,7 @@ index 031de0a0398fe07a4d4f8cc3f3e9ae4dceb18f88..d3c35de553c94c2bb1d098f5d06e62c0
    assert.doesNotMatch(circle, /branch\(-1\)/);
 diff --git a/tests/platform/worksheetPrintsCards.test.mjs b/tests/platform/worksheetPrintsCards.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..46103ef9836583a3dd369d5359295cfe5c8c8615
+index 0000000000000000000000000000000000000000..b289f0b086666134165f6be5d4ad750854ef9b6b
 --- /dev/null
 +++ b/tests/platform/worksheetPrintsCards.test.mjs
 @@ -0,0 +1,132 @@
@@ -699,7 +699,7 @@ index 0000000000000000000000000000000000000000..46103ef9836583a3dd369d5359295cfe
 +});
 +
 +test('a fraction with raised numbers in plain words is set as powers', () => {
-+  // "x¹²/x²" printed as x^1^2 over x^2, on cards, in questions and on the answer key.
++  // "n²/n¹⁰" printed as n² over n^1^0 on the teacher copy and the answer key, and would on a card.
 +  assert.equal(unicodeSuperscriptsToMathMarkup('\\frac{x¹²}{x⁻²}', 'latex'), '\\frac{x^{12}}{x^{-2}}');
 +  assert.match(sourceOf('platform/resources/assignmentWorksheetPdf.js'), /if \(run\.isFraction\) appendMath\(unicodeSuperscriptsToMathMarkup\(run\.text, 'latex'\)\);/);
 +});

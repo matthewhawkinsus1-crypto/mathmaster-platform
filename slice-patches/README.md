@@ -14,7 +14,7 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **Held for the owner.** Full suite not run yet. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
 | `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
 | `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
-| `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `7b27b782ab609ed2fa60fa6ca8c329d5ed18cfd2` | `00141cc162962913f0c8a9f0ca62cc52df70a09132ed5ac748281c0018ceba17` |
+| `WORKSHEET-7-CARDS.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 6 | `906bc78700ceb18b0f8db428cef6f5657039af2f` | `0b304b637d26363ba4ff9d7718b68296391c260807df818995de47746de5e287` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -166,7 +166,7 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 **Worksheet 7, cards, tiles and tables to fill in.** Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-cards.png`.
 
 - 91 built-in questions printed only the words above what the student moves on screen: "Sort each graph into the function family it belongs to", and no graph and no family. The sheet now prints the cards of a sort (32 questions), the figures to match (20), the graph and choices of a question about a graph (7), and the tiles, drop-downs, tables and "select two" lists of the response formats (32). All are in the screen's order and empty for a pencil.
-- **A fraction in plain words with raised numbers ("x¹²/x²") printed as x^1^2 over x^2.** It did so in questions and on the answer key as well, and it is on `main` today. It is set as powers now.
+- **A fraction in plain words with an exponent of two characters or more printed its exponent in pieces:** "n²/n¹⁰" had n^1^0 under the line. On `main` today it does so on the teacher copy and the answer key of five lessons on exponents, and on no student sheet. It is set as powers now. (The first copy of this patch, pushed at 04:31 UTC, said in its notes that questions had it too. Only that wording is changed.)
 - **One file of the student's screen is touched, and it draws the same.** The lines a sort card's graph is drawn from move word for word out of `src/tools/openSortBoard/OpenSortBoard.jsx` into `sortCardGraph.js`, so the board and the sheet draw from one place.
 - **One existing test reads a new address.** For the audit: in `tests/platform/openSortStudentClarity.test.mjs`, "a circle and a sideways parabola are each one curve in one style" looked for `previewLayers` in the board's file. It now looks in `sortCardGraph.js`. Every assertion it had is kept, and it also holds that the board imports and uses that function.
 - Paper: the student sheets go from 1,070 pages to 1,103.
