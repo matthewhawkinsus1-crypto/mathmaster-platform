@@ -1,0 +1,120 @@
+From c3f7fe5b5ffdf428b076f78b3c6334d57a5ffd15 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:58:30 +0000
+Subject: [PATCH] The phone-round check waits for the first frame before it
+ takes the phones offline
+
+On a busy machine a phone was taken offline and read before it had drawn a frame, and the empty record was reported as a question that moved. The watch now begins once the question's first place is written down, and a watch that never saw a question says that instead. Test files only.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ tests/browser/liveChallengeShellQa.mjs        | 16 +++++-
+ .../liveChallengePhoneHoldsDrivers.test.mjs   | 53 ++++++++++++++++++-
+ 2 files changed, 66 insertions(+), 3 deletions(-)
+
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index 201633eb6..cd5e20cee 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -1682,14 +1682,26 @@ const watchQuestion = (handle) => handle.page.evaluate(() => {
+     requestAnimationFrame(tick);
+   };
+   requestAnimationFrame(tick);
++  // A question already on screen has its first place written down before the
++  // watch counts as begun. A busy machine can go a while without drawing a
++  // frame: a phone was once taken offline and read before its first one, and
++  // the empty record was reported as a question that moved.
++  return new Promise((resolve) => {
++    const until = performance.now() + 10_000;
++    const ready = () => (watch.entries.length || !document.querySelector('[data-live-challenge-engine]') || performance.now() > until
++      ? resolve()
++      : setTimeout(ready, 10));
++    ready();
++  });
+ });
+ // Every place the question on screen has been since the watch began (or since it
+ // appeared): one, to a pixel, when nothing moved it.
+ const questionPlaces = (handle) => handle.page.evaluate(() => window.__mmQuestionWatch?.entries.at(-1)?.tops || []);
+ const heldSince = async (S, handle, moments) => {
+   const tops = await questionPlaces(handle);
+-  const spread = tops.length ? Math.max(...tops) - Math.min(...tops) : null;
+-  check(S, spread !== null && spread <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
++  // Nothing written down is a watch that saw no question, not a question that moved.
++  if (!check(S, tops.length > 0, `${handle.studentId} (${handle.device}): ${moments}: the question's place was never read, so whether it held is not known`)) return;
++  check(S, Math.max(...tops) - Math.min(...tops) <= 1, `${handle.studentId} (${handle.device}): ${moments} moved the question (its top, in the page, was at ${JSON.stringify(tops)})`);
+ };
+ const bankedLine = (handle) => handle.page.evaluate(() => {
+   const line = document.querySelector('[data-mm-banked-line]');
+diff --git a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+index 4a793539a..eab958ae2 100644
+--- a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
++++ b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+@@ -135,7 +135,6 @@ test('the shell driver holds a classic round\'s question on both phones, through
+   const watch = region(shell, 'const watchQuestion = (handle) =>', '\nconst questionPlaces', 'the watch');
+   assert.match(watch, /requestAnimationFrame\(tick\)/);
+   assert.match(watch, /const top = Math\.round\(\(box\.top \+ window\.scrollY\) \* 10\) \/ 10;/);
+-  assert.match(shell, /check\(S, spread !== null && spread <= 1, /);
+   // The banked line: its room from GO, then real steps the workspace grades (the shared planner's moves).
+   assert.match(scenario, /\[data-mm-banked-line="0"\]/);
+   assert.match(shell, /const \{ solveLinearInEquationWorkspace \} = await import\(path\.join\(here, 'equationWorkspacePlanner\.mjs'\)\);/);
+@@ -157,3 +156,55 @@ test('the shell driver holds a classic round\'s question on both phones, through
+   assert.match(scenario, /await heldSince\(S, student, 'the connection returning and "Round 2 closed while you were away"'\);/);
+   assert.match(scenario, /getByRole\('button', \{ name: 'Got it' \}\)[\s\S]*await heldSince\(S, student, '"Round 2 closed while you were away" and its "Got it"'\);/);
+ });
++
++// The watch itself, run as written on a page whose frames come only when told to.
++const watchOnAPage = ({ question = true } = {}) => {
++  const frames = [];
++  const findings = [];
++  const page = { top: 200, frame: () => frames.splice(0).forEach((draw) => draw()) };
++  const engine = { parentElement: { getBoundingClientRect: () => ({ top: page.top }) } };
++  const window = { scrollY: 0 };
++  const source = region(shell, 'const watchQuestion = (handle) =>', '\nconst bankedLine', 'the watch and its reading');
++  const { watchQuestion, heldSince } = new Function('window', 'document', 'requestAnimationFrame', 'check', `${source}\nreturn { watchQuestion, heldSince };`)(
++    window,
++    { querySelector: () => (question ? engine : null) },
++    (draw) => { frames.push(draw); },
++    (S, ok, problem) => { if (!ok) findings.push(problem); return Boolean(ok); },
++  );
++  const handle = { studentId: 's01', device: 'phone', page: { evaluate: async (run) => run() } };
++  return { page, findings, watch: () => watchQuestion(handle), held: () => heldSince({}, handle, 'the moment') };
++};
++const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++
++test('the shell driver\'s watch has begun only once it has read the question\'s place, however late the first frame is', async () => {
++  const { page, findings, watch, held } = watchOnAPage();
++  let begun = false;
++  const beginning = watch().then(() => { begun = true; });
++  await pause(60);
++  assert.equal(begun, false, 'no frame yet: the driver must not go on to the moment it measures');
++  page.frame();
++  await beginning;
++  await held();
++  assert.deepEqual(findings, []);
++  page.top = 201;
++  page.frame();
++  await held();
++  assert.deepEqual(findings, [], 'a pixel is not a move');
++  page.top = 250;
++  page.frame();
++  page.top = 200;
++  page.frame();
++  await held();
++  assert.equal(findings.length, 1);
++  assert.match(findings[0], /the moment moved the question \(its top, in the page, was at \[200,201,250,200\]\)/, 'a move that lasts one frame is still a move');
++});
++
++test('a watch that never saw a question says so: it is a finding, and not "moved"', async () => {
++  const { page, findings, watch, held } = watchOnAPage({ question: false });
++  await watch();
++  page.frame();
++  await held();
++  assert.equal(findings.length, 1);
++  assert.match(findings[0], /the question's place was never read/);
++  assert.doesNotMatch(findings[0], /moved/);
++});
+
+base-commit: 6cfea1a5890eb515ea1d28558202664943730452
+-- 
+2.43.0
+
