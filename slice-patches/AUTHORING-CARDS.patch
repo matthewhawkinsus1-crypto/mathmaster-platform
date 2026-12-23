@@ -1,21 +1,21 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index ff45bdd85..eb1032d9f 100644
+index ff45bdd85..235bc5b70 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
-+| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names three marking faults to fix first) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
++| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
  | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
  | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
 new file mode 100644
-index 000000000..588f51235
+index 000000000..ee809ad3f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,17 @@
 +# A card for every action the AI may use (lane: built-in AI design, slice A3)
 +
 +**Why.** The AI's instructions list 63 actions by name and say nothing more about them, so the AI guesses the fields. Seven more actions work and are not listed at all. The integrator reports the owner's yes to the design on 22 December 2026: "I accept your recommendations on AI-1 to AI-14".
@@ -26,42 +26,38 @@ index 000000000..588f51235
 +
 +**The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
 +
-+**Do not turn it on yet.** Making these cards showed three faults in how the import reads a question. They are on `main` today, whatever this switch says, and the tool-sample lane has been told:
++**The faults the cards showed are mended.** Making these cards showed three faults in how the import reads a question. All three are mended on `main` (#946 and #954): `solveLiteral` marked every answer wrong; `analyzeData` marked "linear" wrong on real data, because the import dropped the author's choice; and a line written as a(x − h) + k lost its h.
 +
-+- `solveLiteral` (solve a formula for a letter): every answer is marked wrong, because the import drops the key marking reads.
-+- `analyzeData`: a student who says "linear" is marked wrong on real data, because the import drops the author's choice.
-+- `composeFunctions` and `findInverse`: a line written as a(x − h) + k loses its h, so right answers are marked wrong. The cards write lines as ax + k, which is marked correctly.
-+
-+The first two are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
++`MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`) is empty now. It must be empty before the switch goes on. If a new fault is found, name the action there.
 +
 +**The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
 +
 +**Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 new file mode 100644
-index 000000000..662b1a68c
+index 000000000..957c18350
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f4d237a509bb6d34","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
++{"key":"1b02f0116bf93b5d","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
-new file mode 100644
-index 000000000..d4e58832f
---- /dev/null
+index e12f03948..996602ead 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,3 +1,8 @@
+ [
 +{"key":"0bccf5359a450ea7","at":"+706","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
 +{"key":"0d89f06a35de0d89","at":"+708","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
 +{"key":"c63e67b9a699f3c4","at":"+545,22","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
 +{"key":"d1c27cc5948b3303","at":"+571","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
-+{"key":"ddecf6280fcd2315","at":"+18","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
-+]
++{"key":"ddecf6280fcd2315","at":"+18","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"ffda33c7f5e13ac6","at":"+724","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
 new file mode 100644
-index 000000000..6b2270c29
+index 000000000..80e29a05f
 --- /dev/null
 +++ b/src/platform/contract/authoringCards.js
 @@ -0,0 +1,501 @@
@@ -454,8 +450,8 @@ index 000000000..6b2270c29
 +  {
 +    actions: ['analyzeData'],
 +    does: 'Describes the trend in a scatterplot and fits a line.',
-+    supply: '`data.points`, at least five.',
-+    example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] } },
++    supply: '`data.points`, at least five; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it Pre-Flight stops the lesson.',
++    example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] }, expectedModel: 'linear' },
 +    courses: ['grade8', ...HIGH_SCHOOL],
 +  },
 +  {
@@ -468,8 +464,8 @@ index 000000000..6b2270c29
 +  {
 +    actions: ['predictFromModel'],
 +    does: 'Uses a line of best fit to predict a value, and says whether the value is inside the data.',
-+    supply: '`data.points`, and `data.predictionX`.',
-+    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 } },
++    supply: '`data.points`, at least five; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
++    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 }, expectedModel: 'linear' },
 +    courses: ['grade8', ...HIGH_SCHOOL],
 +  },
 +  {
@@ -567,7 +563,7 @@ index 000000000..6b2270c29
 +  },
 +]);
 diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
-index d6c7877ec..c66ccb2a0 100644
+index b3756a26f..d1b089634 100644
 --- a/src/platform/contract/authoringContract.js
 +++ b/src/platform/contract/authoringContract.js
 @@ -15,6 +15,7 @@ import { getSkillCrosswalk } from '../ccmr/assessmentCrosswalk.js';
@@ -818,10 +814,10 @@ index 97a1fb815..2e7cdd141 100644
  import { executableSource } from './helpers/sourceContract.mjs';
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
 new file mode 100644
-index 000000000..50c3a62a9
+index 000000000..12b1fdb51
 --- /dev/null
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,141 @@
 +/*
 + * WHAT A STUDENT WOULD HAND IN FOR EACH CARD'S EXAMPLE (src/platform/contract/authoringCards.js): once right, once wrong.
 + *
@@ -962,9 +958,7 @@ index 000000000..50c3a62a9
 + * The test checks that each fault is still there, so a fix fails it until the entry is taken out.
 + * AUTHORING_CARDS must not be turned on while this list has anything in it.
 + */
-+export const MARKED_WRONGLY_TODAY = Object.freeze({
-+  analyzeData: 'The import drops `expectedModel`. A curve always fits real data at least as well as a line, so "linear" is marked wrong.',
-+});
++export const MARKED_WRONGLY_TODAY = Object.freeze({});
 diff --git a/tests/platform/fixtures/authoringSheetGaps.mjs b/tests/platform/fixtures/authoringSheetGaps.mjs
 index eb105eff5..d5b3ff803 100644
 --- a/tests/platform/fixtures/authoringSheetGaps.mjs
@@ -993,10 +987,10 @@ index eb105eff5..d5b3ff803 100644
    'solveLogarithmic', 'solveRadicalEquation', 'solveSystem', 'sortIntoCategories', 'sortIntoOwnGroups', 'stateOrderedPair',
    'writeExplicit', 'writeGraphStory', 'writeInterval', 'writeRecursive',
 diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
-index 5f7ad4d7f..785b06d07 100644
+index 2cb3eabe5..bed411bd6 100644
 --- a/tests/platform/honorsAiBuilderOff.test.mjs
 +++ b/tests/platform/honorsAiBuilderOff.test.mjs
-@@ -140,3 +140,9 @@ test('Pre-Flight offers no Honors build button, and says in plain words what is
+@@ -139,3 +139,9 @@ test('Pre-Flight offers no Honors build button, and says in plain words what a t
    assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
    assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
  });

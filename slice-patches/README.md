@@ -27,6 +27,39 @@
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`, `authoring-cards.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
+## The cut for the queue (23 December, night)
+
+**These files are for the `main` that the queue leaves, tree `43c7d5b23dbb`:** `main` `5083a3cd6` with #926, #958, #954, #934, #960 and #962 joined, by the recipes of their lanes. I built that tree and every step matched. **Do not put them on before those six are on `main`.** The older sections below are about earlier cuts; their files are in this branch's history.
+
+| Patch | Tree after it | Against the cut before |
+| --- | --- | --- |
+| PROVIDER-MOVE | `e9117d29790e` | the same file |
+| LESSON-LINKS | `7d2ab00b7cec` | the same lines; its panel now stands above the TEKS panel of #926 |
+| INSTRUCTION-ALARMS | `f49e3485ca8c` | the same file |
+| TEST-NETWORK-GUARD | `5bdb2b4f12c2` | the same file |
+| AUTHORING-CARDS | `a66ae421bb10` | the two data cards name the model; no action is listed as marked wrongly |
+| CARDS-CORRECTIONS | `d8c8bb53916e` | four cards have new words, and two new tests |
+| ANSWER-CHECK | `c2935de15285` | the same file |
+| ANSWER-CHECK-2 | `a08dfaa3b674` | the same file |
+| CARDS-PREDICT | `54364fb521ff` | the example only; nothing to add to the list |
+| ANSWER-CHECK-3 | `55772ef8d9f0` | the same file |
+| ANSWER-CHECK-4 | `27746f13a1de` | the same file |
+| ANSWER-CHECK-5 | `80f00a02d24f` | the same file |
+| ANSWER-CHECK-6 | `1b2ada816578` | the same file |
+| ANSWER-CHECK-7 | `9c6efe7acac9` | the same file |
+| ANSWER-CHECK-8 | `6837dbabfb20` | the same file |
+| ANSWER-CHECK-9 | `702fb80a4100` | the same file |
+| ANSWER-CHECK-10 | `1b302c7b075a` | the same file |
+
+**What changed.**
+
+- **LESSON-LINKS.** Pre-Flight's Check step has both panels: the web links first, because they ask for something, then the TEKS list. Seen on the practice copy with the switch on, on a desktop and a phone: no overlap and no sideways scroll, and Remove takes away only the links panel.
+- **The cards.** #946 and #954 mended all three marking faults the cards had shown, so the list of actions marked wrongly is empty. #954 stops a lesson whose data question names no model; the two cards say so. #954 also marks fractions and roots right, so four cards no longer say "marked wrong". They name an answer instead, such as 8^x = 4 gives 2/3, and a new test marks each one.
+
+**Proof so far.** Ledger 0 after every patch. Lint 0, build 0. 8 of 8 new planted faults fail a test. The cards' and Pre-Flight's tests pass after each of the four changed patches. **The full run on the end tree is going. Audit ten has not read the changed lines yet.**
+
+**Bytes, against that `main`.** Switches off, first load: sign-in −3, student home −10, teacher home −13. That is no new code; the names of other files changed. Two teacher files grow, loaded when needed: Pre-Flight 46,215 to 47,427, the AI instructions file 22,198 to 28,778. With the two site switches on, Pre-Flight is 47,928 and first load is the same within 10 bytes. The instructions text with the switch off is the same as that `main`'s, letter for letter, for every course. On, it grows by 8,251 letters for Grade 6 and 22,243 for Algebra II.
+
 ## The recut
 
 `main` moved, and the fourteen no longer went on cleanly. They were cut again on `main` `6cfea1a5890e`. Audit ten took all fourteen there (tree `43ef899d2094`).
@@ -65,7 +98,7 @@ After each patch the ledger exits 0 with nothing left without a box. Lint 0, bui
 
 **A correction.** This page said "First load: no bytes added". Measured again on `5083a3cd6`, all fifteen, switches off: sign-in +6 bytes, student home +36, teacher home +40. It is not new code; the names of other files changed. So the build is **not** byte for byte the same as `main`. Two files differ in content, both for teachers and loaded when needed: Pre-Flight (45,386 to 46,591 bytes) and the AI instructions file (22,200 to 28,790). No screen changes.
 
-**A recut is coming.** Pull requests #926, #954 and #960 touch the same files. After them, LESSON-LINKS clashes with #926's TEKS panel (both stay), and #954 mends `analyzeData` and `predictFromModel`, so they come off the list of actions marked wrongly. #954 also marks fractions and roots right, so four cards need new words.
+**The recut this called for is done:** "The cut for the queue", above.
 
 **Full run of all fifteen on today's `main` `5083a3cd6` (tree `b0a9565f9bcd`): clean.** 22,614 tests, 22,612 pass, 0 fail, 2 skipped (the Classroom emulator). With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 113 of 113. Lint 0, build 0. Audit ten's yes on all fifteen waited only for this run.
 
@@ -86,7 +119,7 @@ The five Test-question and practice patches go on top without a clash.
 
 The AI's instructions name 63 actions and explain none of them. This adds one card for each, and for seven more that work and were never listed. A card says what the student does and what to write, and shows one example. With the switch off, the instructions are today's, letter for letter.
 
-**Do not turn it on yet.** Making the cards showed three marking faults that are on `main` today, with or without this patch:
+**The faults below are mended once #954 is on `main`** ("The cut for the queue"). As first written: do not turn it on yet. Making the cards showed three marking faults that are on `main` today, with or without this patch:
 
 1. `solveLiteral`, solving a formula for a letter: no answer is marked, the right one too. **Mended on `main` since (#946).**
 2. `composeFunctions` and `findInverse`, with a line written as a(x − h) + k: the import loses the h, so right answers are marked wrong.
@@ -354,14 +387,14 @@ sha256:
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
 3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
-a269d473a61e4dfde746f062de45a1ee049c3a156be021a763be42b9266c7693  LESSON-LINKS.patch
+5b162050df6fc154a2e6d75552f8bc24675ba1fa0d416184fe6f12d883689f23  LESSON-LINKS.patch
 17da6b165b816d9005d4908bbb4b6f3eb079fd4a36801367eafe62a246c53135  PROVIDER-MOVE.patch
 70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
-b67962bd49e93a98c5fe4ec2355d3089079b19f472b6ca4c89e3f4bf9d69c723  AUTHORING-CARDS.patch
-a5af846d345df67a12bfa312c990d36a1dd1b043d3d8fa5d767a52e2143a04e7  CARDS-CORRECTIONS.patch
+128a482e4a7e199e1727498064d82941ff1160fd4bed65c2efde435f730ab3b8  AUTHORING-CARDS.patch
+a1ba7488203661ccec23acfdfbb6423b3b1f44f58435e2b0cb24af8ba1c855d1  CARDS-CORRECTIONS.patch
 97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
 9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
-b7b8c279a2f3817c355e7b7851db2ac5a868dbcbbd686cafe82340cf0bb7c196  CARDS-PREDICT.patch
+56cb68c043c7850af5ac79dee558128a9ed41a2a0a7664227363e43cb9c54485  CARDS-PREDICT.patch
 f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
 dc3352d3ea77279710bf732529a3e59325bc4d0cb7f6afdeb87daf0ec0b1a4e1  ANSWER-CHECK-4.patch
 c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5.patch

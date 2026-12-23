@@ -1,39 +1,27 @@
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
-index 588f51235..8430548e1 100644
+index ee809ad3f..9703319a4 100644
 --- a/docs/plans/switch-ledger/notes/authoring-cards.md
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
-@@ -8,14 +8,16 @@
+@@ -12,6 +12,8 @@
  
- **The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
+ `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`) is empty now. It must be empty before the switch goes on. If a new fault is found, name the action there.
  
--**Do not turn it on yet.** Making these cards showed three faults in how the import reads a question. They are on `main` today, whatever this switch says, and the tool-sample lane has been told:
-+**Do not turn it on until all three fixes below are on `main`.** The integrator set this condition on 22 December 2026. Making these cards showed three faults in how the import reads a question. They are there whatever this switch says, and the tool-sample lane has a patch for each:
- 
--- `solveLiteral` (solve a formula for a letter): every answer is marked wrong, because the import drops the key marking reads.
--- `analyzeData`: a student who says "linear" is marked wrong on real data, because the import drops the author's choice.
--- `composeFunctions` and `findInverse`: a line written as a(x − h) + k loses its h, so right answers are marked wrong. The cards write lines as ax + k, which is marked correctly.
-+- `solveLiteral` (solve a formula for a letter): no answer is marked, because the import drops the key marking reads.
-+- `analyzeData`: a student who says "linear" is marked wrong on real data, because the import drops the author's choice. `predictFromModel` has the same fault. Their cards write `expectedModel`, which the import keeps once it is fixed.
-+- `composeFunctions`, `findInverse`, `compareGraphs` and `matchGraphsToStories`: a line written as a(x − h) + k loses its h, so right answers are marked wrong. The cards write lines as ax + k, which is marked correctly.
- 
- The first two are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
- 
-+**Also on `main` today.** Four tools take a decimal and mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it. Their cards now ask for numbers that give whole answers. An AI may not follow that, so mending the marking is the better cure. Nobody has it yet.
++**Exact answers.** Four tools used to mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it, and #954 mended it. Their cards now say that such an answer is fine, and a test marks the answer each card names.
 +
  **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
  
  **Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
-index 662b1a68c..169386499 100644
+index 957c18350..8d49674c6 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"f4d237a509bb6d34","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
-+{"key":"b277718d73fe564f","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
+-{"key":"1b02f0116bf93b5d","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
++{"key":"77fd063e5244228a","at":"+1,501 (added)","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"}
  ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
-index 6b2270c29..a57f54409 100644
+index 80e29a05f..9e6a4fe32 100644
 --- a/src/platform/contract/authoringCards.js
 +++ b/src/platform/contract/authoringCards.js
 @@ -165,7 +165,7 @@ export const ACTION_CARDS = Object.freeze([
@@ -49,10 +37,9 @@ index 6b2270c29..a57f54409 100644
    {
      actions: ['analyzeData'],
      does: 'Describes the trend in a scatterplot and fits a line.',
--    supply: '`data.points`, at least five.',
--    example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] } },
-+    supply: '`data.points`, at least three; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it the closest curve is taken as right, and a curve fits at least as closely as a line.',
-+    example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] }, expectedModel: 'linear' },
+-    supply: '`data.points`, at least five; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it Pre-Flight stops the lesson.',
++    supply: '`data.points`, at least three; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it Pre-Flight stops the lesson.',
+     example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] }, expectedModel: 'linear' },
      courses: ['grade8', ...HIGH_SCHOOL],
    },
    {
@@ -66,10 +53,9 @@ index 6b2270c29..a57f54409 100644
    {
      actions: ['predictFromModel'],
      does: 'Uses a line of best fit to predict a value, and says whether the value is inside the data.',
--    supply: '`data.points`, and `data.predictionX`.',
--    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 } },
-+    supply: '`data.points`, at least three; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it the prediction is marked by the closest curve.',
-+    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 }, expectedModel: 'linear' },
+-    supply: '`data.points`, at least five; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
++    supply: '`data.points`, at least three; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
+     example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 }, expectedModel: 'linear' },
      courses: ['grade8', ...HIGH_SCHOOL],
    },
    {
@@ -97,7 +83,7 @@ index 6b2270c29..a57f54409 100644
      actions: ['analyzeComplex'],
      does: 'Finds the magnitude and the conjugate of a complex number.',
 -    supply: '`complex` with z.',
-+    supply: '`complex` with z. Choose z so that its magnitude is a whole number, as 6 + 8i gives 10. A root typed as an answer is marked wrong.',
++    supply: '`complex` with z. The magnitude can be a whole number, as 6 + 8i gives 10, or a square root, as 1 + 2i gives √5.',
      example: { prompt: 'Find the magnitude and the conjugate of 6 + 8i.', complex: { z: { re: 6, im: 8 } } },
      courses: ALGEBRA_2,
    },
@@ -105,7 +91,7 @@ index 6b2270c29..a57f54409 100644
      actions: ['exponentialLogBridge'],
      does: 'Writes one fact in exponential form and in logarithmic form.',
 -    supply: '`base` and `exponent`.',
-+    supply: '`base` and `exponent`. Choose an exponent that is a whole number, 0 or more. A fraction typed as an answer is marked wrong.',
++    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8.',
      example: { prompt: 'Write 5² = 25 in logarithmic form, and check the exponential form.', base: 5, exponent: 2 },
      courses: ALGEBRA_2,
    },
@@ -113,7 +99,7 @@ index 6b2270c29..a57f54409 100644
      actions: ['solveExponential'],
      does: 'Solves base^(mx + c) = rhs.',
 -    supply: '`equation` as numbers: base, m, c and rhs. Choose an rhs that is a power of the base.',
-+    supply: '`equation` as numbers: base, m, c and rhs. Choose an rhs that is a power of the base, and numbers that make x a whole number. A fraction typed as an answer is marked wrong.',
++    supply: '`equation` as numbers: base, m, c and rhs. Choose numbers that make x a whole number or a fraction, as 8^x = 4 gives 2/3.',
      example: { prompt: 'Solve 3^(x + 2) = 81.', equation: { base: 3, m: 1, c: 2, rhs: 81 } },
      courses: ALGEBRA_2,
    },
@@ -121,12 +107,12 @@ index 6b2270c29..a57f54409 100644
      actions: ['solveLogarithmic'],
      does: 'Solves log_base(mx + c) = result.',
 -    supply: '`equation` as numbers: base, m, c and result.',
-+    supply: '`equation` as numbers: base, m, c and result. Choose numbers that make x a whole number. A fraction typed as an answer is marked wrong.',
++    supply: '`equation` as numbers: base, m, c and result. Choose numbers that make x a whole number or a fraction, as log₂(3x + 1) = 3 gives 7/3.',
      example: { prompt: 'Solve log₂(3x + 2) = 5.', equation: { base: 2, m: 3, c: 2, result: 5 } },
      courses: ALGEBRA_2,
    },
 diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
-index c71552ecf..99e4a8f9c 100644
+index c71552ecf..03f008baa 100644
 --- a/tests/platform/authoringCards.test.mjs
 +++ b/tests/platform/authoringCards.test.mjs
 @@ -14,7 +14,7 @@ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/as
@@ -138,7 +124,44 @@ index c71552ecf..99e4a8f9c 100644
  import { ACTIONS_NOT_LISTED, ACTIONS_ONLY_LISTED } from './fixtures/authoringSheetGaps.mjs';
  
  const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
-@@ -111,6 +111,58 @@ test('no number in an example is dropped on the way in: change one, and the ques
+@@ -83,6 +83,36 @@ test('MathMaster marks a right answer right and a wrong answer wrong', () => {
+   }
+ });
+ 
++/** The answer a card's own words name, beside its example: the question, what the student types, and what is close to it but wrong. */
++const NAMED_IN_THE_WORDS = {
++  analyzeComplex: ['1 + 2i gives √5', { prompt: '|1 + 2i|', complex: { z: { re: 1, im: 2 } } }, { magnitudeAnswer: '√5', conjugateRe: '1', conjugateIm: '-2' }, { magnitudeAnswer: '√3' }],
++  exponentialLogBridge: ['2⁻³ gives 1/8', { prompt: '2⁻³', base: 2, exponent: -3 }, { logAnswer: '-3', expAnswer: '1/8' }, { expAnswer: '1/6' }],
++  solveExponential: ['8^x = 4 gives 2/3', { prompt: '8^x = 4', equation: { base: 8, m: 1, c: 0, rhs: 4 } }, { xAnswer: '2/3', exponentAnswer: '2/3' }, { xAnswer: '3/2' }],
++  solveLogarithmic: ['log₂(3x + 1) = 3 gives 7/3', { prompt: 'log₂(3x + 1) = 3', equation: { base: 2, m: 3, c: 1, result: 3 } }, { argumentAnswer: '8', xAnswer: '7/3' }, { xAnswer: '5/3' }],
++};
++
++test('where a card says an answer can be a fraction or a root, that answer is marked right and one near it is not', () => {
++  for (const [action, [words, example, right, slip]] of Object.entries(NAMED_IN_THE_WORDS)) {
++    const card = ACTION_CARDS.find(({ actions }) => actions.includes(action));
++    assert.ok(card.supply.includes(words), `${action} says "${words}"`);
++    const { question } = build(card, action, example);
++    assert.deepEqual(mark(question, { tool: right }), { graded: true, isCorrect: true, reason: null }, `${action}: ${words}`);
++    assert.equal(mark(question, { tool: { ...right, ...slip } }).isCorrect, false, `${action}: ${JSON.stringify(slip)}`);
++  }
++});
++
++test('where a card says Pre-Flight stops a lesson with no model named, it does', () => {
++  const saying = ACTION_CARDS.filter(({ supply }) => supply.includes('Without it Pre-Flight stops the lesson'));
++  assert.deepEqual(saying.map(({ actions: [action] }) => action), ['analyzeData', 'predictFromModel']);
++  for (const card of saying) {
++    const { expectedModel, ...unnamed } = card.example;
++    assert.equal(expectedModel, 'linear');
++    const { parsed } = build(card, card.actions[0], unnamed);
++    const { errors } = buildAssignmentV5PreflightModel(parsed.assignmentV5, { isNewAssignment: true });
++    assert.match(JSON.stringify(errors), /does not say which model is right/, card.actions[0]);
++  }
++});
++
+ /** Every number inside the example's mathematics, with a copy of the example in which only that number is one more. */
+ const oneNumberChanged = (example) => {
+   const found = [];
+@@ -111,6 +141,58 @@ test('no number in an example is dropped on the way in: change one, and the ques
    }
  });
  
@@ -198,7 +221,7 @@ index c71552ecf..99e4a8f9c 100644
    assert.equal(AUTHORING_CARDS, false);
    for (const courseId of [null, ...COURSES]) {
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
-index 50c3a62a9..dfe3569ba 100644
+index 12b1fdb51..09207ec66 100644
 --- a/tests/platform/fixtures/authoringCardWork.mjs
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
 @@ -134,7 +134,37 @@ export const CARD_WORK = Object.freeze({
