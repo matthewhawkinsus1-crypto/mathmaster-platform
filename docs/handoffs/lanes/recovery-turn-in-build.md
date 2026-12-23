@@ -35,7 +35,7 @@ A is my wording, B the audit's, as in the tables below. **Take one of the two fo
 | `test:district-jobs:emulator` | all A | 0 | 15 pass |
 | Platform tests of my cuts and of the three merges, 12 files | all A | 0 | 155 pass |
 | Every platform test naming a file cut 3 changes | cut 3 B | 0 | 500 pass |
-| Full platform suite, 4 shards | all B | running | |
+| Full platform suite, 4 shards | all B | 0, 0, 0, 0 | 5,462, 5,630, 5,434 and 5,652 pass; 2 skipped |
 | Lint | all B | 0 | |
 | Build and first-load budget | all A, all B | 0 | |
 | Mutations of the new words | cut 1 B, cut 3 B | | 4 of 4 red |
