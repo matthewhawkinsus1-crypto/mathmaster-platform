@@ -38,7 +38,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
-| ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, once a full run is clean. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
+| ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -1070,7 +1070,7 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
 
-## ANSWER-CHECK-6, second cut (`450a9270dea6…`, after ANSWER-CHECK-5, tree `1d1aa130491f`): TAKE, once a full run is clean
+## ANSWER-CHECK-6, second cut (`450a9270dea6…`, after ANSWER-CHECK-5, tree `1d1aa130491f`): TAKE, final
 
 Both points owed on the first cut, below, are met.
 
@@ -1080,7 +1080,7 @@ Both points owed on the first cut, below, are met.
 - **Regions:** the same 80,000 sets. None is called wrongly now; lines that cross very far away are left to the teacher.
 - **Wrong hints:** 44 of my 96 still come out "checked", where it was 60. The condition on the screen stands.
 - **Raised only:** "all points on or above it", said of one line of two, is read as both lines, so one right answer of mine is still refused. The test that a second wrong answer is tried on the marking is still missing.
-- 15 of 16 faults red, 45 of 45 tests, ledger 0 against main, lint 0. **Not run by me:** the full suite, which the lane is running, and the 1,826 bank questions.
+- 15 of 16 faults red, 45 of 45 tests, ledger 0 against main, lint 0. **Not run by me:** the full suite, which the lane ran clean, and the 1,826 bank questions.
 
 ## ANSWER-CHECK-6 (`217e691fd7de…`, after ANSWER-CHECK-5, tree `0b140741337a`): TAKE WITH CHANGES
 
