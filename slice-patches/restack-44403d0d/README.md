@@ -1,8 +1,18 @@
 # The solver as a support, on main `44403d0d1fe9`: all twelve
 
-In the order of `ROWS.txt`. Ten files are byte for byte the ones on `06dfdc16`. **4 and 5B are cut again:** their code and tests are the same, line for line; only their ledger records changed, because main added rows to the same two records (`LessonPreflightModal.jsx.json`, `assignmentAiService.js.json`). Both sides' rows are kept. Audit three has confirmed 5D with its change (`726a73fa3`).
+**HOW THEY CAN LAND.** The switch ledger compares a pull request with main, so the twelve patches alone cannot be one pull request: it fails from 1B on, because 1B, 5A and 5B rewrite lines that earlier cuts recorded. Three forms pass (each checked, exit 0), always in the order of `ROWS.txt`:
 
-**Land them cut by cut.** Each cut's switch ledger exits 0 against its own parent. Squashed into one, it exits 1, because 1B, 5A and 5B rewrite lines that 1, 2 and 4 recorded.
+| Form | Files |
+| --- | --- |
+| **Twelve pull requests**, each on the one before | the twelve |
+| **Three pull requests**, each on the one before: 0, 1, 2, 3A, 3B, 4; then 1B; then 5A, 5B, 5C, 5D, 5E | the twelve |
+| **One pull request** | the twelve, then `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS.patch` last |
+
+The alternative patch changes three ledger records and nothing else: no product line, no test, no note. **Use it only for the one-pull-request form.** With either other form it fails the ledger. sha256 `918dadc56041aea7b65afbcaad1709eec56bcff06fb896251a17e648a8524904`, last tree `17d37b2b0f503389fdd5e443d4d47954864234b3`.
+
+The two letter-alone patches (`../letter-alone/`) pass as one pull request or as two, on main alone or on the twelve. All fourteen as one pull request pass only with the alternative records patch.
+
+In the order of `ROWS.txt`. Ten files are byte for byte the ones on `06dfdc16`. **4 and 5B are cut again:** their code and tests are the same, line for line; only their ledger records changed, because main added rows to the same two records (`LessonPreflightModal.jsx.json`, `assignmentAiService.js.json`). Both sides' rows are kept. Audit three has confirmed 5D with its change (`726a73fa3`).
 
 ## For the owner's preview branch (`claude/preview-new-student-view`, tried at `adf44521d739`)
 

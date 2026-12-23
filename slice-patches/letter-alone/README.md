@@ -13,6 +13,8 @@
 | 1 | `LETTER-ALONE-FINISHES`: the rule | `ed4e506667225061a264ed2ec3fcfd48ff25c5eb` | `98b46025435f6f7a1f4badb62b4cb27c7740a5d8` | `c78b921aa4dd3b9f6274fc8bc400dd1ee670169b1eb657af10c3881d5e8264ee` |
 | 2 | `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what is kept of the words patch | `7757206b5b9ac2ff5d23c5f0a83b3e5c7608ca6d` | `5e02eb10d303cfa3b85cef9ef7af58074a532c0d` | `8ca1e400c053bc4072d6b3eab0f65d0c8877575b00aff9f973c1d3fd09b80cd0` |
 
+**How they can land:** as one pull request or as two, in this order, on main alone or on the twelve solver cuts; the ledger exits 0 in all four. In one pull request together with the twelve, they also need that chain's `ALTERNATIVE-ONE-PULL-REQUEST-LEDGER-RECORDS.patch` (trees after it: `ba13b2351825`, then `ce0ab4e1c6ca`).
+
 Each ledger exits 0 against its parent. Patch 1 stands alone; patch 2 is words only and needs patch 1. `../solved-board-words/` is withdrawn (the lead's word, 23 Dec 01:51 UTC): do not land it.
 
 ## It ends a live fault in Solver Race
