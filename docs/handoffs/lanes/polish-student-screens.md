@@ -216,7 +216,7 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 #951, step credit is for progress toward the answer. It changes the step solver, multi-relation algebra, linear intercepts and the server's marking of a step. **None of its files is mine; all 26 apply unchanged, same sha256.** Stacked: tree `cc74c092faba`, `npm run ledger:switches` exit 0.
 
-- **THE LAST FULL PASS, by the lanes lead's ruling of 19:30 UTC:** all 82 browser jobs run once here, on `7ce89961f5ce`, tree `cc74c092faba`, the ones not started first. The run on `716113f5d045` ends with the two jobs it has running; its finished jobs, 11 of 11 pass, stay as evidence for that main.
+- **THE LAST FULL PASS, by the lanes lead's ruling of 19:30 UTC:** all 82 browser jobs run once here, on `7ce89961f5ce`, tree `cc74c092faba`, the ones not started first. The audit has confirmed that tree. With no filter the runner names 82 jobs for it, the same 82 as before. The run on `716113f5d045` ends with the two jobs it has running; its finished jobs, 11 of 11 pass, stay as evidence for that main.
 - **Behind them, on whatever main is newest:** the full platform suite, the plain checks, `tests/tools`, `build:firebase`, all 38 emulator suites.
 - **If main moves again:** only those suites, and the browser jobs a build comparison truly names. CI's own run on the pull request, all jobs on the exact tree, is the final word before a merge.
 
