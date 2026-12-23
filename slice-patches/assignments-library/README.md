@@ -52,7 +52,50 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
-## On main `474dd9eef5ed` (23 December, 13:05 UTC), the base now
+## On main `0d0883f236ff` (23 December), the base now
+
+**#944 moved the ledger records of six of these files, so they are re-cut. In all six, no line outside the ledger's JSON differs from the cut before.** The files here are the new cuts; the hashes in the sections below are the cuts before them.
+
+| Re-cut | sha256 | Tree |
+| --- | --- | --- |
+| EXIT-TICKET-TIMING-ENDS | `bd7687ecd7ad186b260c2be27496e35568110e2df8973f2d10eba41c84793fe3` | `9ef97004d48e` |
+| EXIT-TICKET-BACK-UNTIMED | `190d66b0698ab25873ad176dc6ad63aa86322acc2ca66f3aa81a0e57829d0588` | `bc1025b1ba09` |
+| LEDGER-EXIT-TICKET-PAIR-TOGETHER | `f4850f7d4555f935b301adf908a2debb07f3cfd29d356c74d425b1a18474dd68` | `6fbc3cb1dce7` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `9fd427358d3c6007d96c526752de254ae9a518b6cf641e22f10afb4ea7a5e594` | `b183f1511570` |
+| REVIEW-ASKS-FIRST | `d37b66c0333a737acd4e31834914834bdb3903ce3e14c0e7ce5c8b44be60c884` | `08f05406d34a` |
+| REVIEW-TITLE-ONCE | `dcf2fcae8952c0439dad57caa10292bd54fd5a8c20536dbefb325ee442aca0a0` | `c0062c213c56` |
+
+BACK-UNTIMED is on TIMING-ENDS, and the join is on both. Each: ledger 0, `switchLedger.test.mjs` 0; the join against main: `ledger:switches` 0.
+
+**Apply unchanged, same hashes** (patch, tree, ledger, test):
+
+| Patch | Tree | Ledger | Test |
+| --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `b6201aa9e5c0` | 0 | 0 |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `3301a84e3f43` | 0 | 0 |
+| REVIEW-FIRST-BOX-QUIET | `4c08268d243e` | 0 | 0 |
+| REVIEW-FIRST-BOX-WORDS | `5c36544cefa7` | 0 | 0 |
+| PACING-PLAIN-WORDS | `590cdb3fe74f` | 0 | 0 |
+| OLDER-LESSON-WORDS | `7012260b64af` | 0 | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `d6b6389d654a` | 0 | 0 |
+| REPAIR-IMPORT-KEEPS-SECTION | `ab4fc6a4dd98` | 0 | 0 |
+| LIBRARY-FILTERS-SAID | `04ed5142e45e` | 0 | 0 |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `ea52e47a04cd` | 0 | 0 |
+| HELD-EDITOR-SHOWS-THE-QUESTION | `ae1d095977ee` | 0 | 0 |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `839ac84af962` | 0 | 0 |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `27e8d0f3ab85` | 0 | 0 |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `8e2476dfb574` | 0 | 0 |
+| HELD-EDITOR-COUNTS-QUESTIONS | `538bf8d3baad` | 0 | 0 |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `7f6ced4300b5` | 0 | 0 |
+
+The repair pair with its join (unchanged, `38e5595f2b3b`): tree `64a34f758ceb`, `ledger:switches` 0. All twenty-one with both joins: tree `571229da1a3b`, `ledger:switches` 0, the test 0.
+
+**What #944 does, beside these:** it does nothing that one of them does. It asks before a proctor submits a student's test and before a TEAMS unlink, and it holds Review / Edit Setup once students have work in a lesson. Two of ours were checked for meaning:
+
+- EXIT-TICKET-TIMING-ENDS and BACK-UNTIMED send a teacher to Review / Edit Setup to turn the exit ticket timing on again. #944 does not hold that switch, off to on or on to off, so the words stay true when students have work (its own rule, run on a built-in lesson).
+- HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE changes `commitAssignmentContentUpgrade`. In `functions/authoringFunctions.js`, #944 changes only `getAssignmentEvidenceSummary` and its helpers.
+
+## On main `474dd9eef5ed` (23 December, 13:05 UTC)
 
 #942 changed 32 files, none of them ours. **Every patch applies as it is; no hash changes.** Columns as in the next sections.
 
