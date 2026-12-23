@@ -45,6 +45,8 @@ const {
   assignmentAudience,
   assignmentForTeacherCall,
   authoritativeStudentClassId,
+  assertTestIsNotOnHold,
+  testHoldMessageFor,
   blueprintFamilyIds,
   callerEmail,
   districtFeatureEnabled,
@@ -1957,6 +1959,14 @@ async function assertCourseTestEntryAllowed(db, session, studentId, { transactio
   if (secureExam.TERMINAL_STATES.has(session.status)) return;
 
   await assertTestCycleAssessmentOpen(shared, assignment);
+  // A Test or Retest whose own questions are on hold is not started. One under way is finished.
+  if (session.status === "not_started" && !transaction) {
+    const drawn = (session.issuancePlan?.entries || []).map((entry) => entry.familyId);
+    if (await testHoldMessageFor(await resolveBlueprintFamilies(db, drawn))) {
+      const { TEST_ON_HOLD_STUDENT } = await import("./shared/heldSecureQuestions.mjs");
+      throw new HttpsError("failed-precondition", TEST_ON_HOLD_STUDENT, { reason: "testOnHold" });
+    }
+  }
 
   const tracker = gradeSnapshot.data()?.gradesByAssignment?.[courseTest.assignmentId] || {};
   /*
@@ -2214,6 +2224,7 @@ async function ensureMissedTestRetestSession(db, {
   if (!shared.stages.studentMissedOriginalTest({ record: preview, schedule })) return null;
 
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
+  if (await testHoldMessageFor(families)) return null;
   const studentSnapshot = await db.collection("grades").doc(studentId).get();
   const districtStamp = await districtStampFor();
   const outcome = await mutateTestCycleRecord(db, {
@@ -2631,6 +2642,18 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
       assignmentId, assignment, policy, blueprint, shared, studentId, schedule,
     });
     if (opened) {
+      record = await readTestCycleRecord(db, assignmentId, studentId, shared);
+      state = resolveCard();
+    }
+  }
+  // A Test whose questions are on hold is not offered. A Retest the hold kept from being made is made here once it ends.
+  const { cardOffersAStart, cardOnHold } = await import("./shared/heldSecureQuestions.mjs");
+  if (availability.open && cardOffersAStart(state, record)) {
+    if (await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)))) {
+      state = cardOnHold(state);
+    } else if (!preview && !state.missedTest && !state.windowClosed && state.stage === shared.stages.TEST_CYCLE_STAGE.RETEST_READY) {
+      await ensureRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, teacherUid: null });
+      // Read either way: another call may have made it first.
       record = await readTestCycleRecord(db, assignmentId, studentId, shared);
       state = resolveCard();
     }
@@ -3207,6 +3230,8 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
   if (!generated) return null;
 
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(generated.blueprint));
+  // On hold, none is made: the student's Test stays theirs to review, and their card makes the Retest once the hold ends.
+  if (await testHoldMessageFor(families)) return null;
   const plan = shared.issuance.buildSecureIssuancePlan({
     blueprint: generated.blueprint,
     families,
@@ -3298,6 +3323,8 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
     assignment, assignmentId, studentId: request.data?.studentId,
   });
   const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
+  // A new Test or Retest for a student is the Test given again.
+  if (["resetSecureSession", "unlockRetest"].includes(action)) await assertTestIsNotOnHold(db, blueprint);
   const families = action === "resetSecureSession" && resetStage === "test"
     ? await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint))
     : [];
@@ -4961,7 +4988,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
-  const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+  const { assignmentId, assignment, blueprint, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   if (assignment.archived === true) {
     throw new HttpsError("failed-precondition", "This assessment is archived. Restore it before adding classes or students.");
   }
@@ -5048,6 +5075,8 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
   // --- write: the classes in one update, then each student's own record ----
   // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
   await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+  // Added after its window closed, a student has missed the Test and is given its Retest, from the same questions.
+  if (classesToAdd.length || studentsToAdd.length) await assertTestIsNotOnHold(db, blueprint);
   if (classesToAdd.length) {
     const periods = [...new Set(classesToAdd.map((entry) => entry.period).filter(Boolean))];
     await assignmentSnapshot.ref.update({
@@ -5133,12 +5162,14 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
  * shared assignment document, and names who made it and when.
  */
 const TEST_WINDOW_MAX_SPAN_MS = 21 * 24 * 60 * 60 * 1000;
+/** The changes that open a Test to students who could not start it. Closing it is not here; more time is judged where it is given. */
+const OPENS_THE_TEST = ["setClassTestDay", "setTestDayForClasses", "reopenClassWindow", "clearClassWindows", "reopenStudentTest"];
 
 exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
-  const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
+  const { assignmentId, assignment, policy, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   if (policy.externalAssessment) {
     throw new HttpsError("failed-precondition", "An external-original assessment has no class-time Test window: its one secure session is the retest.");
   }
@@ -5147,6 +5178,9 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
   const now = Date.now();
   const timeZone = shared.timeZone;
   const sched = shared.schedule;
+  if (OPENS_THE_TEST.includes(action) || (action === "setTestPolicy" && String(request.data?.policy || "").trim() === sched.TEST_AVAILABILITY_POLICY.ALWAYS_OPEN)) {
+    await assertTestIsNotOnHold(db, blueprint);
+  }
   const audienceClassIds = assignmentAudience(assignment).classIds;
   const instantOf = (value, label) => {
     const at = Number(value);
@@ -5211,7 +5245,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
   }
 
   // --- a class, or the whole Test ------------------------------------------
-  const bell = ["setClassTestDay", "setTestDayForClasses", "countClassSitting"].includes(action) ? await readBellSchedule(db) : null;
+  const bell = ["setClassTestDay", "setTestDayForClasses", "countClassSitting", "extendClassWindow"].includes(action) ? await readBellSchedule(db) : null;
   const todayKey = schoolTodayKey(shared, now);
   const classPeriodOf = async (classId) => {
     const classSnapshot = await db.collection(CLASS_COLLECTION).doc(classId).get();
@@ -5352,6 +5386,10 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCall
     const windowId = String(request.data?.windowId || "").trim();
     const closesAt = instantOf(request.data?.closesAt, "A new closing time");
     if (closesAt <= now) throw new HttpsError("invalid-argument", "The new closing time has already passed.");
+    // More time while the Test is open is for students taking it. On a window that is not open, it gives the Test again.
+    const openNow = sched.resolveClassWindows({ availability: assignment?.testAvailability, classId, classPeriod: await classPeriodOf(classId), schedule: bell, timeZone })
+      .some((entry) => entry.id === windowId && entry.opensAt <= now && now < entry.closesAt);
+    if (!openNow) await assertTestIsNotOnHold(db, blueprint);
     notes.push(`Window open until ${sched.formatSchoolDateTime(closesAt, timeZone)}.`);
     audit = { action, classId, windowId, closesAt };
     edit = (current) => sched.withClassWindowExtended(current, { classId, windowId, closesAt, by: actor, at: now });

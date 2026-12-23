@@ -314,6 +314,8 @@ export const CI_AREAS = {
     'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+    // Its Assignments list and assignment page (slice 3), on the same harness.
+    'tests/browser/newStudentViewScreens.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',

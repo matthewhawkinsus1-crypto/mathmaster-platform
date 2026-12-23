@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
-import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
-import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
