@@ -12,7 +12,11 @@ Verdicts in full, newest first. The integrator reads this page.
 
 **The change, `src/app/teacher/controls/attendanceExtensionControls.js`, the last argument of that message:**
 
-`reviewCount > 0 ? \`review ${record?.id}\` : 'attendance',` in place of `...(reviewCount > 0 ? [] : ['attendance']),`
+In place of `...(reviewCount > 0 ? [] : ['attendance']),`:
+
+```js
+reviewCount > 0 ? `review ${record?.id}` : 'attendance',
+```
 
 and a test with two such marks. With it, my case and the eight others pass. **`980fc0664d75` must not land without this patch or the same change:** its TAKE now says so.
 
