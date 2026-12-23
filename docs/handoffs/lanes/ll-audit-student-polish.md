@@ -4,6 +4,52 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167, two patches for a question that closes on a miss, read 2026-12-23
+
+Read at `claude/lane-polish-row-167-action-center-phone` @ `dc2d556a2`, rebuilt on main `2e9ff54b9`. Trees as the lane states. Ledger 0, lint 0, and 0 first-load bytes by content for each. **The lane says neither is final:** its CI browser checks were running and its full suite had not run on these two.
+
+| Patch | sha256 read | Tree | Verdict |
+| --- | --- | --- | --- |
+| VERDICT-READABLE-IN-DARK | `fdacc968d1bec5d8b0cf40819d26e78ac58cb9a83f293ce82098b224167c5415` | `c45f58e42fbbb7680cf97df17ce3bc20452e7e8f` | **TAKE**, once the owner says yes and the lane's full suite is in |
+| VERDICT-IN-SIGHT-ON-A-PHONE | `003ec383f306ced09dd3482770f370a75f8a3904be4938ec1575f6000208cef6` | `5dc0792fcc1553747f33133c5ea945912ea85389` | **TAKE WITH CHANGE**, once the owner says yes |
+
+**Readable in dark.** Two colours in one place. "Incorrect — review below" goes from 1.34 to 1 to 8.89 to 1 in the dark theme, and stays at about 6.7 in the light one, measured from the drawn colours on the lane's test page. Both faults I planted went red.
+
+**In sight on a phone: why a change is needed.** The patch acts once for each card, but a question that was already closed when it is opened has not used up its once, because opening it moves nothing. So a student who comes back to a closed question, scrolls down the solution and touches it is thrown back up to the verdict. The note says touching the solution later moves nothing.
+
+| Reopened, read to the end, then touched | Main | The patch | With the change below |
+| --- | --- | --- | --- |
+| 390 by 844 | jumps up 501px, to the top of the solution | **jumps up 768px, to the verdict** | stays |
+| 360 by 740 | jumps up 705px | **jumps up 972px; the solution is just under the work area** | stays |
+| 844 by 390 and 768 by 1024 | jumps up | jumps up, as main | stays |
+
+After a tall tool the jump would be longer still.
+
+**The exact change**, in `src/components/student/MobileViewportContainer.jsx`, where a pressed drawing surface is already left alone:
+
+```js
+const pressedDrawing = target?.matches?.('.mathmaster-touch-surface, .mathmaster-closed-question-card')
+```
+
+I built it: the touch moves nothing at every size above, the first and the second time, and the page still stops at the verdict when a question closes. It costs 0 first-load bytes, `closedVerdictChip` passes, and so do 353 tests in the 43 files that name this code. It also cures the same jump on main at 768 wide and on a phone on its side, so the note's "768 and wider does not change" needs a word about that. The new test should reopen a closed question and touch the solution for the first time; today's check only touches it after the close.
+
+**What I saw otherwise**, in the made-up school, Classwork 1, three misses, main beside the patch. [Picture at 390](ll-audit-student-polish-pictures/verdict-in-sight-390.png): main; the patch; reopened and scrolled; then touched.
+
+- It is a real improvement. On main a student at 390 or 360 is left at the foot of the solution, past its steps and its answer. With the patch they see the verdict, their own answer marked, and at 390 the start of the solution.
+- **The lane's first question, the solution further away.** At 360 the work area ends exactly where the solution begins, so only the words "review below" say it is there. At double text it is just under the area too. The keyboard's place is then on something off the screen until the next key. I would accept this, since "review below" says where to look, but the owner should know it.
+- **The second question, a way back in that should act again:** none should. The one way back I found is the fault above.
+- **The third, `scrollTo` ending a smooth scroll:** it holds in Chromium at every size. Firefox and Safari are not in this container, so it is not known there.
+- At 768 by 1024, 844 by 390 and 1366 by 768 the page lands where main lands.
+
+**Tests and faults:** 155 of 155 related tests pass with both patches in. `closedVerdictChip` has 72 checks, all passing; on main, 13 fail. Faults planted: 8, all red (6 and 2). The two patches go on together cleanly.
+
+**Not run:** the whole suite, the rules suite, build:firebase, Firefox, Safari, a real phone, and a graph question closed in the app (the climb back from a tall tool was read in the code and in the lane's unit test only).
+
+**The questions to put to the owner**
+
+1. In the dark theme, may "Incorrect — review below" sit on a dark ground, so it can be read?
+2. On a phone, when a question closes on a miss, may the page stay where "Incorrect — review below" can be seen, even though the student must then scroll down to the worked solution?
+
 ### Batch 3, five patches, read 2026-12-23: all TAKE, once the owner says yes
 
 Read at `claude/lane-polish-student-screens` @ `5e4504be7`, rebuilt on main `2e9ff54b9`. Trees as the lane states. For each: ledger 0, lint 0, **0 bytes by content on sign-in and both Homes**, no server function, no grade, no words changed.
