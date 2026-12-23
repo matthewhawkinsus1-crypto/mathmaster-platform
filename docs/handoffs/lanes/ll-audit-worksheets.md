@@ -12,10 +12,11 @@ The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `mai
 | --- | --- | --- | --- |
 | WORKSHEET-6-FIRST-PDF.ON-4 | **TAKE** | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` | `918f1e35da28` |
 | WORKSHEET-4T-DRAWN-PARTS (a test) | **TAKE** | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` | `4dda47fca5d6` |
-| WORKSHEET-5-ROOM-TO-DRAW.R2 | **TAKE, once the integrator has said yes to `vite.config.js`** | `1bbcf1552c96654548a4ee74af845b4bec9b5f1b68eaa28c1109dfdb079a3f32` | `7663de3a5a97` |
+| WORKSHEET-5-ROOM-TO-DRAW.R2 | **TAKE WITH CHANGES** (first posted as TAKE; corrected), and the integrator's yes to `vite.config.js` | `1bbcf1552c96654548a4ee74af845b4bec9b5f1b68eaa28c1109dfdb079a3f32` | `7663de3a5a97` |
 | WORKSHEET-5B-GRAPHS-SAY-ALL.R2 | **TAKE**, behind 5 | `97919bd8e12dd1868e5d162cc3a4f8d31446cf675280b99ba0dce4e8a15b323e` | `9127e6cca8d3` |
 | WORKSHEET-7-CARDS.R2 | **TAKE**, behind 5B; a small change advised | `1126f55bcb20dddecd9ae8e9ca946cea5af34e1658e853993547d190765298e2` | `a1ebedd3bed8` |
-| WORKSHEET-8-STEPS.R2, 9-KEY-WORDS.R2 | PENDING | `c6767a95…7d80`, `85c7fb5a…c927` | `0a880444ae43`, `7965cfa9f954` |
+| WORKSHEET-8-STEPS.R2 | PENDING | `c6767a956740dd8709cf9b42b07d7becfb3ac870466720789a9f42990bdf7d80` | `0a880444ae43` |
+| WORKSHEET-9-KEY-WORDS.R2 | **TAKE WITH CHANGES** | `85c7fb5a70aa293c6b3731bef1b66c5d356aa2a0458542caa8018482d543c927` | `7965cfa9f954` |
 | WORKSHEET-10-ANY-LESSON.R2 | **TAKE WITH CHANGES** | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` | `99a5c718eab9` |
 | WORKSHEET-11-THE-PAGE.R2 | PENDING | `6e8b1b44…1449` | `eacacc39280b` |
 | WORKSHEET-4B-SCREEN-ORDER.ON-11 | PENDING | `4672dbc0291921e6d710b6cb6b466c86bca4c222839d2d0d660012fa00734ee6` | `ba1dbead96b0` |
@@ -24,11 +25,15 @@ The lane withdrew its first cuts of 5 to 10. These replace them, rebuilt on `mai
 
 - **4 is not mended.** Its hash is the same, and "[0, ∞)" still prints as "0, ∞)" on the newest tree. TAKE WITH CHANGES stands. The change can be a small patch on top.
 - **5 needs the integrator's word.** It adds one line to `vite.config.js` and a new `scripts/lib/printedOnItsOwn.mjs`. That file is on the integrator's list.
+- **5 turns an existing test red:** "every relative load from a file under scripts/ resolves, by Node's own resolver: none is left unread", `tests/platform/operatorToolsOneOpener.test.mjs`. Its reader cannot follow `?printed`. It is the test that knows which scripts can open the live database, so its reader must drop the mark and follow the file, never skip it. Everything behind 5 is red until then. I first posted TAKE, before the full suite had finished.
 - **5: the plugin is sound.** 84 modules are copied for print. Six keep anything at module level: four are caches or lists they fill themselves; `answerUtils.mjs` keeps a register only grading uses, and the sheet does not grade; `followThroughNames.mjs` keeps loaded rules the sheet does not ask for. None is state a screen shares.
 - **5: the finished answer is gone.** All 7 match questions were printed and looked at. Three show the starting graph alone. Four name a dashed or target graph and show both, as the screen does. I found no question the rule gets wrong.
 - **5B: the screen draws the same.** 102 questions with a graph or a plane, before and after on the real question screen: alike, apart from ids the browser makes up.
 - **7: the first round's checks hold on the new tree.** 145 of 145 figures agree with the key by what they show, and paper and screen agree on all 91 card questions. **Advised:** its figures, sort cards and graph choices still have no arrowheads, where the screen has them. Seven built-in questions, none about domain, range or rise.
 - **10 turns an existing test red:** "the printable student worksheet / teacher copy / answer-key PDF stacks plain-prose fractions before rendering", `tests/platform/noRawSlashFractionOnStudentSurface.test.mjs`. It counts two calls of the typesetter inside `appendRichText`, and 10 moved them into `setFormula`. What it protects still holds. The test must read the new place.
+- **10 turns a second one red:** "the worksheet visuals are paper: print-only, sized in px, drawn only by the PDF", `tests/platform/pxToRemCodemod.test.mjs`. It pins the table's `12px`, now worked out from the table's width. It is still px.
+- **8: the screen's order holds.** All 112 lists of choices or tiles that the real question screen shows at first stand in the same order on paper. 25 lists come at a later step, and were not seen.
+- **9 rounds wrongly in some cases.** It uses `toFixed`: 1.005 "to the nearest hundredth" prints 1.00, not 1.01, and −0.04 to the nearest tenth prints "−0.0". No built-in question is touched. Of the key's 5,479 lines, six change a number, and all six are right.
 - **10: nothing is lost at a page break.** Each question's words and pictures were compared on real pages and on one endless page: 29 built-in exports (896 questions, 44 parted) and a made-up lesson of 13 oversized questions as student sheet and teacher copy. Nothing lost; only a parted table's headings repeat. The comparison was seen to fail when a piece was taken away. One choice, answer or solution line taller than a page ends in "This question could not be printed whole", after the part that fits.
 - **Faults planted: 11, all red,** among them the one that had stayed green in patch 4.
 - **Student sheets:** 1,162 pages in 57 exports, none stopped, none over the foot. The lane's count is now the same.
