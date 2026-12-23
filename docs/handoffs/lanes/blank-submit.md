@@ -325,9 +325,9 @@ its own:
 | Patch | What it does | Owner's yes |
 | --- | --- | --- |
 | `COUNT-LATE-ARRIVALS` | A read-only count for the owner's own terminal. Run by nobody yet. | none needed to merge a tool; running it is the owner's |
-| `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | Q289, yes; open as #948 |
-| `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | Q278, yes |
-| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276, Q278 and Q307 (merge it third), yes |
+| `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | Q289, yes; merged as #948 |
+| `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | Q278, yes; open in #958 |
+| `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276, Q278 and Q307 (merge it third), yes; open in #958 |
 
 The last three need a Functions deploy, before Hosting. `LATE-ARRIVALS` adds one function, `reviewLateAnswers`.
 The count: `node scripts/count-late-arrivals.mjs --project <id> --confirm-project <id>`. It prints numbers only.
@@ -349,3 +349,29 @@ One step of a step-by-step question that arrives after the close always waits fo
 counts." Before the solutions, if answers are still on the device: "Your answers on this assignment are still being
 sent. Wait a moment, then try again." A teacher reads "Answers that arrived after the close", with Count and Do not
 count for each student and assignment.
+
+### The new teacher view's Home says when late answers wait
+
+**Needs the owner's yes. Nothing here is in #958.** In the new view, late answers show only in Grading, To review. A
+teacher who does not open that screen is not told, and an answer nobody decides stays out of the grade. The
+classic Home already shows them.
+
+`HOME-SAYS-LATE-ANSWERS-WAIT` adds one row, first under "Needs you":
+
+> **Answers that arrived after the close (2)** · Not in the grade until you count them  [Open To review]
+
+| Laptop | Phone |
+| --- | --- |
+| ![Home with the row](blank-submit/home-late-1366-light.png) | ![The same on a phone](blank-submit/home-late-390-light.png) |
+
+- The count is one for each student and assignment, as To review lists them. The words are To review's own heading.
+- The button opens To review on all classes, because the count is of all this teacher's classes.
+- No student is named: Home is often on the projector.
+- With none waiting there is no row. While a class is in session nothing is asked and nothing is shown.
+- If the server cannot be read: "Late answers could not be read. Try again".
+- Not changed: the number on the Grading card does not include late answers.
+
+It goes on after #901, the wording, #925, #926 and #958 (tree `ac983cf65b58`) and gives tree `bdc679ef0630`. Patch
+sha256 `3228468649c4`. The first load of sign-in, the student's Home and the teacher's Home does not grow (133.8,
+690.4 and 802.4 KB before and after); the new Home's own file, fetched only in the new view, grows by 0.5 KB before
+compression.
