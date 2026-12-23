@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index 9eea0c218ff2920f79a88c59e553aca4c26b0922..333c3685b8567e448ac146b5945435d83d3039cc 100644
+index 9eea0c218..333c3685b 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
@@ -9,7 +9,7 @@ index 9eea0c218ff2920f79a88c59e553aca4c26b0922..333c3685b8567e448ac146b5945435d8
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2be822ed4d103b3b69c9c92fb92818a9d990440f
+index 000000000..2be822ed4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 @@ -0,0 +1,3 @@
@@ -17,7 +17,7 @@ index 0000000000000000000000000000000000000000..2be822ed4d103b3b69c9c92fb92818a9
 +{"key":"f3ff60c78e9691e7","at":"+1,256 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
-index 08ae050320d2eba59b8e40234af8bf0b7be2b89d..7bd66c4e5b6e1655ee103c72c6fcf9a3a98b8ff4 100644
+index 08ae05032..7bd66c4e5 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
 @@ -1,3 +1,3 @@
@@ -26,7 +26,7 @@ index 08ae050320d2eba59b8e40234af8bf0b7be2b89d..7bd66c4e5b6e1655ee103c72c6fcf9a3
 +{"key":"b13695416da4c68c","at":"+1,215 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
  ]
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index 5c11306f2f6336314db7d3bd79b3965e44e339e2..77a1b05feec176fe28d7ad42ad527657d879e869 100644
+index 5c11306f2..77a1b05fe 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -18,13 +18,14 @@
@@ -242,7 +242,7 @@ index 5c11306f2f6336314db7d3bd79b3965e44e339e2..77a1b05feec176fe28d7ad42ad527657
  
 diff --git a/functions/shared/lessonHalfPlanes.mjs b/functions/shared/lessonHalfPlanes.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..db537dda8cd28cff8e48980aaff5f64e753084a2
+index 000000000..db537dda8
 --- /dev/null
 +++ b/functions/shared/lessonHalfPlanes.mjs
 @@ -0,0 +1,256 @@
@@ -503,7 +503,7 @@ index 0000000000000000000000000000000000000000..db537dda8cd28cff8e48980aaff5f64e
 +  return { wrong, sure, whole: whole && isAll };
 +};
 diff --git a/functions/shared/lessonSecondWay.mjs b/functions/shared/lessonSecondWay.mjs
-index da8365dadf82099d5956d8f725b7668136f0f122..9ecce8c7d59e80ea18416909ad0d20734dec263d 100644
+index da8365dad..9ecce8c7d 100644
 --- a/functions/shared/lessonSecondWay.mjs
 +++ b/functions/shared/lessonSecondWay.mjs
 @@ -5,6 +5,7 @@
@@ -530,7 +530,7 @@ index da8365dadf82099d5956d8f725b7668136f0f122..9ecce8c7d59e80ea18416909ad0d2073
    const [left, right] = [one, other].map((equations) => equations.map((equation) => {
 diff --git a/tests/platform/lessonHalfPlanes.test.mjs b/tests/platform/lessonHalfPlanes.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..dec2e8cac3167dfb14184d7c79f2fc3a43a408b7
+index 000000000..dec2e8cac
 --- /dev/null
 +++ b/tests/platform/lessonHalfPlanes.test.mjs
 @@ -0,0 +1,136 @@

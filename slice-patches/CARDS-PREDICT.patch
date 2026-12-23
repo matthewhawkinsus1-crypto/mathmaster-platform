@@ -1,13 +1,21 @@
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
-index 8430548e151e12382bcea9670ba2eecc6f89a5bb..2b1257d577a2106bdd7d899b10ceb859b1c4c4cf 100644
+index 8430548e1..1e9f43be7 100644
 --- a/docs/plans/switch-ledger/notes/authoring-cards.md
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
-@@ -14,9 +14,9 @@
+@@ -8,15 +8,15 @@
+ 
+ **The switch.** `AUTHORING_CARDS` in `src/platform/contract/authoringCards.js`, off. Off, the instructions are today's, letter for letter. Turning it on is a separate yes from the owner.
+ 
+-**Do not turn it on until all three fixes below are on `main`.** The integrator set this condition on 22 December 2026. Making these cards showed three faults in how the import reads a question. They are there whatever this switch says, and the tool-sample lane has a patch for each:
++**Do not turn it on until all three fixes below are on `main`.** The integrator set this condition on 22 December 2026. Making these cards showed three faults in how the import reads a question. They are there whatever this switch says. The first is mended on `main`. The tool-sample lane has a patch for the others:
+ 
+-- `solveLiteral` (solve a formula for a letter): no answer is marked, because the import drops the key marking reads.
++- `solveLiteral` (solve a formula for a letter): no answer was marked, because the import dropped the key marking reads. **Mended on `main`** (#946). A right answer to its card is marked right and a wrong one wrong.
  - `analyzeData`: a student who says "linear" is marked wrong on real data, because the import drops the author's choice. `predictFromModel` has the same fault. Their cards write `expectedModel`, which the import keeps once it is fixed.
  - `composeFunctions`, `findInverse`, `compareGraphs` and `matchGraphsToStories`: a line written as a(x − h) + k loses its h, so right answers are marked wrong. The cards write lines as ax + k, which is marked correctly.
  
 -The first two are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
-+Those three actions, `solveLiteral`, `analyzeData` and `predictFromModel`, are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
++`analyzeData` and `predictFromModel` are in `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`). When a fault is fixed, the test fails until its entry is taken out. The list must be empty before the switch goes on.
  
 -**Also on `main` today.** Four tools take a decimal and mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it. Their cards now ask for numbers that give whole answers. An AI may not follow that, so mending the marking is the better cure. Nobody has it yet.
 +**Also on `main` today.** Four tools take a decimal and mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it. Their cards now ask for numbers that give whole answers. An AI may not follow that, so mending the marking is the better cure. The tool-sample lane is building that.
@@ -15,7 +23,7 @@ index 8430548e151e12382bcea9670ba2eecc6f89a5bb..2b1257d577a2106bdd7d899b10ceb859
  **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
  
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
-index 169386499cfd57b8700b34e5ca1df300d86e8529..9d443dc1dc86e5b101c7e10c503fd1d2072894e5 100644
+index 169386499..9d443dc1d 100644
 --- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -1,3 +1,3 @@
@@ -24,7 +32,7 @@ index 169386499cfd57b8700b34e5ca1df300d86e8529..9d443dc1dc86e5b101c7e10c503fd1d2
 +{"key":"ac4907213ce74784","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
  ]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
-index a57f54409c8fbd664926dde4610800b3c6300d89..510c535444d9bb3003a4f16f2b90778cdc0054d5 100644
+index a57f54409..510c53544 100644
 --- a/src/platform/contract/authoringCards.js
 +++ b/src/platform/contract/authoringCards.js
 @@ -402,7 +402,7 @@ export const ACTION_CARDS = Object.freeze([
@@ -37,7 +45,7 @@ index a57f54409c8fbd664926dde4610800b3c6300d89..510c535444d9bb3003a4f16f2b90778c
    },
    {
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
-index 753775061c1cbe9812790197d1d82d26cf697ab1..741aa6e264a586f86100507d19a43e8d1a89b3ba 100644
+index dfe3569ba..335332ef6 100644
 --- a/tests/platform/fixtures/authoringCardWork.mjs
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
 @@ -103,7 +103,8 @@ export const CARD_WORK = Object.freeze({
@@ -50,9 +58,9 @@ index 753775061c1cbe9812790197d1d82d26cf697ab1..741aa6e264a586f86100507d19a43e8d
    // Slope −11 ÷ 5, r = −11 ÷ √(5 · 26).
    calculateCorrelation: tool({
      table: [[1, 9], [2, 7], [3, 6], [4, 2]],
-@@ -171,4 +172,5 @@ export const NAMED_NOT_SHOWN = Object.freeze({
+@@ -170,4 +171,5 @@ export const NAMED_NOT_SHOWN = Object.freeze({
+  */
  export const MARKED_WRONGLY_TODAY = Object.freeze({
-   solveLiteral: 'The import keeps `answer`, and marking reads only `acceptedAnswers`, which the import drops. No answer is marked: "no answer key".',
    analyzeData: 'The import drops `expectedModel`. A curve always fits real data at least as well as a line, so "linear" is marked wrong.',
 +  predictFromModel: 'The import drops `expectedModel` here too. The prediction is marked by a curve, so the line\'s 22.3 is marked wrong.',
  });

@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index e8971d7b9f24e278f2e8eee5cbe057a0ece3dc0e..eb4fb8506016785980769964aea71541ac23c4d9 100644
+index e8971d7b9..eb4fb8506 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
@@ -8,7 +8,7 @@ index e8971d7b9f24e278f2e8eee5cbe057a0ece3dc0e..eb4fb8506016785980769964aea71541
 +{"key":"1e96db67fda6f830","at":"+1,612 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). A new file that no page and no function loads yet"}
  ]
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index d5ee8aeff5f3b481fa576873c97565515f32a69f..5b3b43f6cd12f3d9d41b39a27a40f4dba10a2682 100644
+index d5ee8aeff..5b3b43f6c 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -182,6 +182,8 @@ const ASKS_NO_MORE = phrase(
@@ -194,7 +194,7 @@ index d5ee8aeff5f3b481fa576873c97565515f32a69f..5b3b43f6cd12f3d9d41b39a27a40f4db
    return solveAndMark({
      question, toolId: 'intervalNumberLine', answer,
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index e7175dcd35c5b003d763d165f1882d10f07388c9..51925e51ffa750af49886d8c70778174845906b8 100644
+index e7175dcd3..51925e51f 100644
 --- a/tests/platform/lessonAnswerCheck.test.mjs
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
 @@ -158,7 +158,7 @@ test('what else the question carries is read, or named', () => {

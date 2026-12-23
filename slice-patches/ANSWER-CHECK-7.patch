@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index 333c3685b8567e448ac146b5945435d83d3039cc..912e25f0f9a0296dfac9154bf7d24c0742b17b2e 100644
+index 333c3685b..912e25f0f 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
@@ -8,7 +8,7 @@ index 333c3685b8567e448ac146b5945435d83d3039cc..912e25f0f9a0296dfac9154bf7d24c07
 +{"key":"71c61062fbe36ea6","at":"+1,840 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
-index 2be822ed4d103b3b69c9c92fb92818a9d990440f..972245132903237bf2dc46d1647ba35cd43cf719 100644
+index 2be822ed4..972245132 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonHalfPlanes.mjs.json
 @@ -1,3 +1,3 @@
@@ -18,7 +18,7 @@ index 2be822ed4d103b3b69c9c92fb92818a9d990440f..972245132903237bf2dc46d1647ba35c
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe93766f4914347e83cc6cd2cc5bc591ae62cde6
+index 000000000..fe93766f4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonRadicals.mjs.json
 @@ -0,0 +1,3 @@
@@ -26,7 +26,7 @@ index 0000000000000000000000000000000000000000..fe93766f4914347e83cc6cd2cc5bc591
 +{"key":"d16f2a0834a4c036","at":"+1,181 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
 +]
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index 77a1b05feec176fe28d7ad42ad527657d879e869..fc594801347b99ae8a2317ef07ae15bd99fa62c5 100644
+index 77a1b05fe..fc5948013 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -18,7 +18,8 @@
@@ -218,7 +218,7 @@ index 77a1b05feec176fe28d7ad42ad527657d879e869..fc594801347b99ae8a2317ef07ae15bd
    if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
    if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);
 diff --git a/functions/shared/lessonHalfPlanes.mjs b/functions/shared/lessonHalfPlanes.mjs
-index db537dda8cd28cff8e48980aaff5f64e753084a2..dc8e1c05c5e536ed9eeb96f392db622b13f2071c 100644
+index db537dda8..dc8e1c05c 100644
 --- a/functions/shared/lessonHalfPlanes.mjs
 +++ b/functions/shared/lessonHalfPlanes.mjs
 @@ -82,11 +82,11 @@ export const pointsIn = (words) => [...plainRelation(words).matchAll(POINT)].map
@@ -246,7 +246,7 @@ index db537dda8cd28cff8e48980aaff5f64e753084a2..dc8e1c05c5e536ed9eeb96f392db622b
          const value = at ? null : evaluate(new RegExp(`${NUMBER}$`).exec(found)[0]);
 diff --git a/functions/shared/lessonRadicals.mjs b/functions/shared/lessonRadicals.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a7aaf05c8d51cb4a6575728d7ce44c8da1073654
+index 000000000..a7aaf05c8
 --- /dev/null
 +++ b/functions/shared/lessonRadicals.mjs
 @@ -0,0 +1,181 @@
@@ -432,7 +432,7 @@ index 0000000000000000000000000000000000000000..a7aaf05c8d51cb4a6575728d7ce44c8d
 +  return wrong ? `"${wrong.trim()}"` : null;
 +};
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index 07bd96a987044e0fc0ae086d25b8dc28bd8c08b6..725d4ba9dcd0fd79ae1e110802742351b7f9b004 100644
+index 07bd96a98..725d4ba9d 100644
 --- a/tests/platform/lessonAnswerCheck.test.mjs
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
 @@ -276,7 +276,9 @@ test('an inequality, and an absolute value, in the step solver', () => {
@@ -447,7 +447,7 @@ index 07bd96a987044e0fc0ae086d25b8dc28bd8c08b6..725d4ba9dcd0fd79ae1e110802742351
    says(relation('x - 4 < 3', { prompt: 'Solve x − 4 < 3. Then graph its solution.' }), 'checked');
    says(relation('x - 4 < 3', { answer: 'x < 8' }), 'couldNotBeUsed', 'x < 7', /got a different one/);
 diff --git a/tests/platform/lessonHalfPlanes.test.mjs b/tests/platform/lessonHalfPlanes.test.mjs
-index dec2e8cac3167dfb14184d7c79f2fc3a43a408b7..379f88e0340fdea3f74f7d9cb855d15cf6f30f2c 100644
+index dec2e8cac..379f88e03 100644
 --- a/tests/platform/lessonHalfPlanes.test.mjs
 +++ b/tests/platform/lessonHalfPlanes.test.mjs
 @@ -112,6 +112,7 @@ test('a written answer is read whole, and a wrong one is refused', () => {
@@ -471,7 +471,7 @@ index dec2e8cac3167dfb14184d7c79f2fc3a43a408b7..379f88e0340fdea3f74f7d9cb855d15c
    for (const wrong of ['y ≥ x − 2 is dashed.', 'Both lines are dashed.', 'Every line is solid.', 'The lines meet at (3, 2).', 'Shade below y = x − 2.', '(3, 1) is a solution.', 'The first line is dashed.', 'The second line is included.', 'The lines cross at (1, 3).', '(9, 9) satisfies both.', 'The corner (1, 3) is included.']) says(hinted(wrong, two), 'needsYourLook', undefined, /could not match/);
 diff --git a/tests/platform/lessonRadicals.test.mjs b/tests/platform/lessonRadicals.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..599ae77830812f58dc711fcfa79f74b0375ab01e
+index 000000000..599ae7783
 --- /dev/null
 +++ b/tests/platform/lessonRadicals.test.mjs
 @@ -0,0 +1,112 @@

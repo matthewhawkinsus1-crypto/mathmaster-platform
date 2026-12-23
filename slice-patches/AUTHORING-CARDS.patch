@@ -1,10 +1,10 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 7a848e32d9fa150850c8e4d56981f59325b327e4..b9f958ac2acd07e62a0760facf2fe01fab901442 100644
+index ff45bdd85..eb1032d9f 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 +| `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names three marking faults to fix first) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
@@ -12,7 +12,7 @@ index 7a848e32d9fa150850c8e4d56981f59325b327e4..b9f958ac2acd07e62a0760facf2fe01f
  | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..588f51235ba35efa69277f763ee5ce057d608505
+index 000000000..588f51235
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/authoring-cards.md
 @@ -0,0 +1,21 @@
@@ -39,7 +39,7 @@ index 0000000000000000000000000000000000000000..588f51235ba35efa69277f763ee5ce05
 +**Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..662b1a68cd9dea8a7f82aa61e42632f3fec39b1b
+index 000000000..662b1a68c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
 @@ -0,0 +1,3 @@
@@ -48,7 +48,7 @@ index 0000000000000000000000000000000000000000..662b1a68cd9dea8a7f82aa61e42632f3
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d4e58832f514b317767480f730aab133156b33e7
+index 000000000..d4e58832f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
 @@ -0,0 +1,7 @@
@@ -61,7 +61,7 @@ index 0000000000000000000000000000000000000000..d4e58832f514b317767480f730aab133
 +]
 diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..6b2270c295ce4e6cf105d077a3c02efef53a97a0
+index 000000000..6b2270c29
 --- /dev/null
 +++ b/src/platform/contract/authoringCards.js
 @@ -0,0 +1,501 @@
@@ -567,7 +567,7 @@ index 0000000000000000000000000000000000000000..6b2270c295ce4e6cf105d077a3c02efe
 +  },
 +]);
 diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
-index d6c7877ecd83b336cb50872f5cc6a42acbfc86c6..c66ccb2a0768566f00104b70750faffaa918ce39 100644
+index d6c7877ec..c66ccb2a0 100644
 --- a/src/platform/contract/authoringContract.js
 +++ b/src/platform/contract/authoringContract.js
 @@ -15,6 +15,7 @@ import { getSkillCrosswalk } from '../ccmr/assessmentCrosswalk.js';
@@ -626,7 +626,7 @@ index d6c7877ecd83b336cb50872f5cc6a42acbfc86c6..c66ccb2a0768566f00104b70750faffa
    '- Standard Assignment V5 content keeps supportPolicy.modificationsAllowed false. A curriculum modification changes WHAT is taught and belongs in the separate modified-curriculum evidence/reporting path; accommodations only change access.',
 diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c71552ecfd788ac24703ba98d5cbc69de307aebc
+index 000000000..c71552ecf
 --- /dev/null
 +++ b/tests/platform/authoringCards.test.mjs
 @@ -0,0 +1,173 @@
@@ -804,7 +804,7 @@ index 0000000000000000000000000000000000000000..c71552ecfd788ac24703ba98d5cbc69d
 +  }
 +});
 diff --git a/tests/platform/authoringSheetAlarms.test.mjs b/tests/platform/authoringSheetAlarms.test.mjs
-index 97a1fb8152a89be4b150fbeb382f76c76c627b51..2e7cdd14199797850e61347247769b74089efd4e 100644
+index 97a1fb815..2e7cdd141 100644
 --- a/tests/platform/authoringSheetAlarms.test.mjs
 +++ b/tests/platform/authoringSheetAlarms.test.mjs
 @@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
@@ -818,10 +818,10 @@ index 97a1fb8152a89be4b150fbeb382f76c76c627b51..2e7cdd14199797850e61347247769b74
  import { executableSource } from './helpers/sourceContract.mjs';
 diff --git a/tests/platform/fixtures/authoringCardWork.mjs b/tests/platform/fixtures/authoringCardWork.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..aa9110a3f868027dde79670f945a0ec20080a268
+index 000000000..50c3a62a9
 --- /dev/null
 +++ b/tests/platform/fixtures/authoringCardWork.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,143 @@
 +/*
 + * WHAT A STUDENT WOULD HAND IN FOR EACH CARD'S EXAMPLE (src/platform/contract/authoringCards.js): once right, once wrong.
 + *
@@ -963,11 +963,10 @@ index 0000000000000000000000000000000000000000..aa9110a3f868027dde79670f945a0ec2
 + * AUTHORING_CARDS must not be turned on while this list has anything in it.
 + */
 +export const MARKED_WRONGLY_TODAY = Object.freeze({
-+  solveLiteral: 'The import keeps `answer`, and marking reads only `acceptedAnswers`, which the import drops. Every answer is marked wrong.',
 +  analyzeData: 'The import drops `expectedModel`. A curve always fits real data at least as well as a line, so "linear" is marked wrong.',
 +});
 diff --git a/tests/platform/fixtures/authoringSheetGaps.mjs b/tests/platform/fixtures/authoringSheetGaps.mjs
-index eb105eff5a738f20169f84cd02c0c00ab6c8877b..d5b3ff803dd82f8db8c403e7d887f0ebeb4d6983 100644
+index eb105eff5..d5b3ff803 100644
 --- a/tests/platform/fixtures/authoringSheetGaps.mjs
 +++ b/tests/platform/fixtures/authoringSheetGaps.mjs
 @@ -12,8 +12,11 @@
@@ -994,7 +993,7 @@ index eb105eff5a738f20169f84cd02c0c00ab6c8877b..d5b3ff803dd82f8db8c403e7d887f0eb
    'solveLogarithmic', 'solveRadicalEquation', 'solveSystem', 'sortIntoCategories', 'sortIntoOwnGroups', 'stateOrderedPair',
    'writeExplicit', 'writeGraphStory', 'writeInterval', 'writeRecursive',
 diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
-index 5f7ad4d7f3e6569df2ae37993178f1b0d33a65e2..785b06d072c0bb98c2f0bdc4f3397e3cec5e0c38 100644
+index 5f7ad4d7f..785b06d07 100644
 --- a/tests/platform/honorsAiBuilderOff.test.mjs
 +++ b/tests/platform/honorsAiBuilderOff.test.mjs
 @@ -140,3 +140,9 @@ test('Pre-Flight offers no Honors build button, and says in plain words what is

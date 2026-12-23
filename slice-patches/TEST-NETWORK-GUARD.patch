@@ -1,5 +1,5 @@
 diff --git a/scripts/explain-test-failures.mjs b/scripts/explain-test-failures.mjs
-index 60317043d8c041cdf687dc988d07342c4702f668..87bbb8b1d87690845f9629b30e89aaa5aa93ea4d 100755
+index 60317043d..87bbb8b1d 100755
 --- a/scripts/explain-test-failures.mjs
 +++ b/scripts/explain-test-failures.mjs
 @@ -41,6 +41,8 @@ import {
@@ -21,7 +21,7 @@ index 60317043d8c041cdf687dc988d07342c4702f668..87bbb8b1d87690845f9629b30e89aaa5
    child.stdout.on('data', (d) => { out += d; process.stdout.write(d); });
 diff --git a/scripts/lib/testNetworkGuard.mjs b/scripts/lib/testNetworkGuard.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..334a2460b1e243429a8a19791ea3217d90c6af50
+index 000000000..334a2460b
 --- /dev/null
 +++ b/scripts/lib/testNetworkGuard.mjs
 @@ -0,0 +1,35 @@
@@ -61,7 +61,7 @@ index 0000000000000000000000000000000000000000..334a2460b1e243429a8a19791ea3217d
 +  };
 +}
 diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
-index c32dc7537ab83571c0cf762398cb963e065556b2..7047bdedcdd627aff8325e55a195edc52d14cd15 100644
+index c32dc7537..7047bdedc 100644
 --- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
 +++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
 @@ -23,6 +23,8 @@ import crypto from 'node:crypto';
@@ -75,7 +75,7 @@ index c32dc7537ab83571c0cf762398cb963e065556b2..7047bdedcdd627aff8325e55a195edc5
  const functionsRoot = path.join(repoRoot, 'functions');
 diff --git a/tests/platform/testNetworkGuard.test.mjs b/tests/platform/testNetworkGuard.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f5f5b1fb519e9f1d127d78fcb96665af155ceb50
+index 000000000..f5f5b1fb5
 --- /dev/null
 +++ b/tests/platform/testNetworkGuard.test.mjs
 @@ -0,0 +1,77 @@

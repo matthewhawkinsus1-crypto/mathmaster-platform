@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index eb4fb8506016785980769964aea71541ac23c4d9..9eea0c218ff2920f79a88c59e553aca4c26b0922 100644
+index eb4fb8506..9eea0c218 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
@@ -8,7 +8,7 @@ index eb4fb8506016785980769964aea71541ac23c4d9..9eea0c218ff2920f79a88c59e553aca4
 +{"key":"b13707fb224fa506","at":"+1,625 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). A new file that no page and no function loads yet"}
  ]
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index 5b3b43f6cd12f3d9d41b39a27a40f4dba10a2682..5c11306f2f6336314db7d3bd79b3965e44e339e2 100644
+index 5b3b43f6c..5c11306f2 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -345,9 +345,11 @@ const arithmetic = (words) => {
@@ -129,7 +129,7 @@ index 5b3b43f6cd12f3d9d41b39a27a40f4dba10a2682..5c11306f2f6336314db7d3bd79b3965e
    if (solved.kind !== 'one') {
      const classify = (classification) => ({ ...drawn, classification });
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index 51925e51ffa750af49886d8c70778174845906b8..07bd96a987044e0fc0ae086d25b8dc28bd8c08b6 100644
+index 51925e51f..07bd96a98 100644
 --- a/tests/platform/lessonAnswerCheck.test.mjs
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
 @@ -169,10 +169,10 @@ test('what else the question carries is read, or named', () => {

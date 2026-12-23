@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
-index 3c12a8c25d69400db0647207fe27512724393123..e8971d7b9f24e278f2e8eee5cbe057a0ece3dc0e 100644
+index 3c12a8c25..e8971d7b9 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
 @@ -1,3 +1,3 @@
@@ -8,7 +8,7 @@ index 3c12a8c25d69400db0647207fe27512724393123..e8971d7b9f24e278f2e8eee5cbe057a0
 +{"key":"6e941714ca6c0e13","at":"+1,550 (added)","box":"b","what":"Nothing loads the answer check yet; its result screen comes later behind AI_DRAFT_CHECKS (notes/lesson-answer-check.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
-index 0a1016f9dfc91cd9086c30803ea58bdfc39c33c9..08ae050320d2eba59b8e40234af8bf0b7be2b89d 100644
+index 0a1016f9d..08ae05032 100644
 --- a/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lessonSecondWay.mjs.json
 @@ -1,3 +1,3 @@
@@ -17,7 +17,7 @@ index 0a1016f9dfc91cd9086c30803ea58bdfc39c33c9..08ae050320d2eba59b8e40234af8bf0b
 +{"key":"eaebd9dd63beaaa2","at":"+1,207 (added)","box":"b","what":"Nothing loads the answer check yet; its result screen comes later behind AI_DRAFT_CHECKS (notes/lesson-answer-check.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
-index 87c6bb0c99bd77d6aa3c0f4ca19ec6caf1ab4cce..a52c86f63582fdbf6d1b1582367a3c4d6e0746db 100644
+index 87c6bb0c9..a52c86f63 100644
 --- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
 +++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
 @@ -10,7 +10,11 @@
@@ -34,7 +34,7 @@ index 87c6bb0c99bd77d6aa3c0f4ca19ec6caf1ab4cce..a52c86f63582fdbf6d1b1582367a3c4d
  **A question that differs for each student.** Six versions are built and each is checked. The worst one speaks for all. "Checked" then says that six were tried and the others were not.
  
 diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
-index b17bd1fefad59d23f51a71c49a3d32e018b3b4d4..d5ee8aeff5f3b481fa576873c97565515f32a69f 100644
+index b17bd1fef..d5ee8aeff 100644
 --- a/functions/shared/lessonAnswerCheck.mjs
 +++ b/functions/shared/lessonAnswerCheck.mjs
 @@ -151,44 +151,70 @@ const SIGN = /<=|>=|<|>|=/;
@@ -338,7 +338,7 @@ index b17bd1fefad59d23f51a71c49a3d32e018b3b4d4..d5ee8aeff5f3b481fa576873c9756551
    return solveAndMark({
      question, toolId: 'intervalNumberLine', answer,
 diff --git a/functions/shared/lessonSecondWay.mjs b/functions/shared/lessonSecondWay.mjs
-index 611c451e5a83fb6d9aa9c0597d3540558feff9d0..da8365dadf82099d5956d8f725b7668136f0f122 100644
+index 611c451e5..da8365dad 100644
 --- a/functions/shared/lessonSecondWay.mjs
 +++ b/functions/shared/lessonSecondWay.mjs
 @@ -20,6 +20,15 @@ export const plainRelation = (value) => String(value ?? '')
@@ -376,7 +376,7 @@ index 611c451e5a83fb6d9aa9c0597d3540558feff9d0..da8365dadf82099d5956d8f725b76681
      const zeros = zerosOf((x) => difference(one, x), bends);
      if (!zeros) return NOT_STRAIGHT;
 diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index dfc3b69d1f7f4f0c1c18cbfa9615b0068db0340b..e7175dcd35c5b003d763d165f1882d10f07388c9 100644
+index dfc3b69d1..e7175dcd3 100644
 --- a/tests/platform/lessonAnswerCheck.test.mjs
 +++ b/tests/platform/lessonAnswerCheck.test.mjs
 @@ -41,6 +41,10 @@ test('an equation it cannot solve is never called checked', () => {
@@ -463,7 +463,7 @@ index dfc3b69d1f7f4f0c1c18cbfa9615b0068db0340b..e7175dcd35c5b003d763d165f1882d10
    says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
  });
 diff --git a/tests/platform/lessonSecondWay.test.mjs b/tests/platform/lessonSecondWay.test.mjs
-index 7514bde45d13fa6d0eab3e63b65afdf1e4ee2fad..e2042b823c25b12bd573b22aa289bc01c6d80338 100644
+index 7514bde45..e2042b823 100644
 --- a/tests/platform/lessonSecondWay.test.mjs
 +++ b/tests/platform/lessonSecondWay.test.mjs
 @@ -38,6 +38,9 @@ test('absolute values, with false solutions left out', () => {

@@ -1,5 +1,5 @@
 diff --git a/docs/commercial/subprocessors-and-data-flows.md b/docs/commercial/subprocessors-and-data-flows.md
-index b813bc3367818e2f74c54747913460ea200c2fd2..d6c0108cc6683d69d051ad7c571c59a25fe76de1 100644
+index b813bc336..d6c0108cc 100644
 --- a/docs/commercial/subprocessors-and-data-flows.md
 +++ b/docs/commercial/subprocessors-and-data-flows.md
 @@ -12,7 +12,7 @@ Line numbers are those of the day of writing and will drift; the function named
@@ -53,7 +53,7 @@ index b813bc3367818e2f74c54747913460ea200c2fd2..d6c0108cc6683d69d051ad7c571c59a2
 +- The script proves the **list of services** is complete. It cannot prove **what is sent**; that needs a person to read the code again when a service's code changes. Re-read section 3 whenever anything under `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`, `functions/lib/anthropicModel.js` or the five request builders changes.
 diff --git a/docs/handoffs/lanes/anthropic-key-steps.md b/docs/handoffs/lanes/anthropic-key-steps.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..08fd56228b2ea6a7519552826d89a41bda5a6cc1
+index 000000000..08fd56228
 --- /dev/null
 +++ b/docs/handoffs/lanes/anthropic-key-steps.md
 @@ -0,0 +1,71 @@
@@ -129,47 +129,59 @@ index 0000000000000000000000000000000000000000..08fd56228b2ea6a7519552826d89a41b
 +2. **Turn Anthropic on.** In the Firebase console: Firestore, `platformSettings`, new document `aiProvider`, field `provider`, text `anthropic`. The next request goes to Anthropic. To go back, change the text to `current`.
 +3. **Remove the other two companies.** Their code, their keys and their accounts.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index fe7fdb22cf27919087c72fbc52427b1e116131c5..cb2edb5eafba853ca6c15d8a309d490da1704d11 100644
+index 68b37079f..6e4c43528 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
 +| `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
  | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
  | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 1b04abe740700aff21327d8040f8fcb0d5ed2c3b..d5fb5d7da3ff2d368b2618f223e9abdccab44532 100644
+index 5e81c8f69..6f4a5e6eb 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -1,11 +1,21 @@
+@@ -1,23 +1,34 @@
  [
+ {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
  {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
 +{"key":"558fa1d14a7f1b0b","at":"+300,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
  {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"6088281361abcc42","at":"+1977","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
 +{"key":"797e09c708558784","at":"+311,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
  {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"7ddb6c1cfa7160e6","at":"+1919,2","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
 +{"key":"867824ff481c897f","at":"+345,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
  {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
--{"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
 +{"key":"8fdf9078d959a3dc","at":"+357","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"9a77b39260dc6f7a","at":"+1981","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9b417aa699e10204","at":"+1902","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"9f9db6ab80d8f139","at":"+1902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"a3ed1e6e2dc938d8","at":"+2073","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
 +{"key":"a9db546044cdfb9e","at":"+293","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"b2e4870f99aa2073","at":"+1916","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
--{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
 +{"key":"bffbc1e9ea3c3855","at":"+360","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
 +{"key":"d16da561e6056b40","at":"+324","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"d89e97158e7f1784","at":"+11,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
 +{"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
 +{"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
 +{"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
-index dbdf0dc682484896daa3017c9054df9b5f281a04..515dde169ccf203d681c6f239621c1ac1fda0541 100644
+index dbdf0dc68..515dde169 100644
 --- a/docs/plans/switch-ledger/functions/entry.js.json
 +++ b/docs/plans/switch-ledger/functions/entry.js.json
 @@ -1,8 +1,14 @@
@@ -195,7 +207,7 @@ index dbdf0dc682484896daa3017c9054df9b5f281a04..515dde169ccf203d681c6f239621c1ac
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/aiProvider.js.json b/docs/plans/switch-ledger/functions/lib/aiProvider.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5280a804a8f2f43462f81f8aa34c5ac6395e2c4a
+index 000000000..5280a804a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/aiProvider.js.json
 @@ -0,0 +1,3 @@
@@ -204,7 +216,7 @@ index 0000000000000000000000000000000000000000..5280a804a8f2f43462f81f8aa34c5ac6
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json b/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9b76821969f07cc5a21c5aad026109e6f2853f0f
+index 000000000..9b7682196
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/anthropicAssignmentAuthor.js.json
 @@ -0,0 +1,3 @@
@@ -213,7 +225,7 @@ index 0000000000000000000000000000000000000000..9b76821969f07cc5a21c5aad026109e6
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..bf56420ec45791de3ddf02cd30bbe7977fa6af03
+index 000000000..bf56420ec
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/anthropicModel.js.json
 @@ -0,0 +1,3 @@
@@ -222,7 +234,7 @@ index 0000000000000000000000000000000000000000..bf56420ec45791de3ddf02cd30bbe797
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7efc4b273bd2611a0bcf4b3069d74df086d3d63a
+index 000000000..7efc4b273
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
 @@ -0,0 +1,8 @@
@@ -235,7 +247,7 @@ index 0000000000000000000000000000000000000000..7efc4b273bd2611a0bcf4b3069d74df0
 +{"key":"ff7547301138f360","at":"+131","box":"c","what":"the request text and the acceptance of an answer became two functions both companies share, word for word; assignmentAiProvider.test.mjs unchanged (AI-13; notes/provider-move.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
-index 37ce5d30e5e1777d08406c7934c2344fb3826c49..80fe8d346dd69a6890f8c55f429fddbae4f05873 100644
+index 37ce5d30e..80fe8d346 100644
 --- a/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/assignmentAiMeter.js.json
 @@ -1,3 +1,5 @@
@@ -247,7 +259,7 @@ index 37ce5d30e5e1777d08406c7934c2344fb3826c49..80fe8d346dd69a6890f8c55f429fddba
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/config.js.json b/docs/plans/switch-ledger/functions/lib/config.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ddb16b3d2777be630fc99f6b2475463feab503ff
+index 000000000..ddb16b3d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/config.js.json
 @@ -0,0 +1,5 @@
@@ -258,7 +270,7 @@ index 0000000000000000000000000000000000000000..ddb16b3d2777be630fc99f6b2475463f
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6467154f6327a064985bd9e2b1845f64a5fe9c01
+index 000000000..6467154f6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
 @@ -0,0 +1,6 @@
@@ -270,7 +282,7 @@ index 0000000000000000000000000000000000000000..6467154f6327a064985bd9e2b1845f64
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..86cabbd25d63b5827178fc656601aa081e60ee88
+index 000000000..86cabbd25
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
 @@ -0,0 +1,4 @@
@@ -280,7 +292,7 @@ index 0000000000000000000000000000000000000000..86cabbd25d63b5827178fc656601aa08
 +]
 diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ae85ce9a7f3bc740e476873442797ad93b9268ed
+index 000000000..ae85ce9a7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/package-lock.json.json
 @@ -0,0 +1,10 @@
@@ -296,7 +308,7 @@ index 0000000000000000000000000000000000000000..ae85ce9a7f3bc740e476873442797ad9
 +]
 diff --git a/docs/plans/switch-ledger/functions/package.json.json b/docs/plans/switch-ledger/functions/package.json.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..0c455a1d928eca09a26dfc8cff050a876b31d338
+index 000000000..0c455a1d9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/package.json.json
 @@ -0,0 +1,3 @@
@@ -305,7 +317,7 @@ index 0000000000000000000000000000000000000000..0c455a1d928eca09a26dfc8cff050a87
 +]
 diff --git a/docs/plans/switch-ledger/notes/provider-move.md b/docs/plans/switch-ledger/notes/provider-move.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..d6f76767cbb8e9b43d32a477e2b1e442c148e514
+index 000000000..d6f76767c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/provider-move.md
 @@ -0,0 +1,33 @@
@@ -343,7 +355,7 @@ index 0000000000000000000000000000000000000000..d6f76767cbb8e9b43d32a477e2b1e442
 +
 +Tests: `tests/platform/anthropicProvider.test.mjs`. The owner's steps: `docs/handoffs/lanes/anthropic-key-steps.md`.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index d0044ea9d65a78a1e765427437b4e19025db24d7..3665bf6c0e56d053b198474904aaa8cdac0b4cb8 100644
+index d554fb531..54adde274 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
 @@ -8,6 +8,8 @@ const crypto = require("crypto");
@@ -434,7 +446,7 @@ index d0044ea9d65a78a1e765427437b4e19025db24d7..3665bf6c0e56d053b198474904aaa8cd
  
    let apiKey = "";
 diff --git a/functions/entry.js b/functions/entry.js
-index a3c654a4df3dc76d5b597b206b5277e6324f7a09..694eba35de55cde430563c265075934c4959a596 100644
+index a3c654a4d..694eba35d 100644
 --- a/functions/entry.js
 +++ b/functions/entry.js
 @@ -186,6 +186,8 @@ const { requireDistrictFeature } = require('./functionsCommon');
@@ -518,7 +530,7 @@ index a3c654a4df3dc76d5b597b206b5277e6324f7a09..694eba35de55cde430563c265075934c
            message: String(translated?.message || '').slice(0, 500),
 diff --git a/functions/lib/aiProvider.js b/functions/lib/aiProvider.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..3b5bb9841f08397573aa632c635f743998467eb6
+index 000000000..3b5bb9841
 --- /dev/null
 +++ b/functions/lib/aiProvider.js
 @@ -0,0 +1,39 @@
@@ -563,7 +575,7 @@ index 0000000000000000000000000000000000000000..3b5bb9841f08397573aa632c635f7439
 +module.exports = { AI_PROVIDERS, aiProviderFor };
 diff --git a/functions/lib/anthropicAssignmentAuthor.js b/functions/lib/anthropicAssignmentAuthor.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..b788076deb64846c73006b38432e2f6db7c902e2
+index 000000000..b788076de
 --- /dev/null
 +++ b/functions/lib/anthropicAssignmentAuthor.js
 @@ -0,0 +1,57 @@
@@ -626,7 +638,7 @@ index 0000000000000000000000000000000000000000..b788076deb64846c73006b38432e2f6d
 +module.exports = { ANTHROPIC_MODEL, assignmentReserveMicros, callAnthropicAssignmentAuthor, selfTestIfOn };
 diff --git a/functions/lib/anthropicModel.js b/functions/lib/anthropicModel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..6b1c37d46910de0e6032428272014e6909c4d37d
+index 000000000..6b1c37d46
 --- /dev/null
 +++ b/functions/lib/anthropicModel.js
 @@ -0,0 +1,166 @@
@@ -797,7 +809,7 @@ index 0000000000000000000000000000000000000000..6b1c37d46910de0e6032428272014e69
 +
 +module.exports = { ANTHROPIC_MODEL, TEACHER_REQUEST_MARK, buildAnthropicRequest, usageOf, anthropicReserveMicros, requestAnthropic };
 diff --git a/functions/lib/assignmentAi.js b/functions/lib/assignmentAi.js
-index ef5b64f860dbbf003ca7636ad96dc232e939ffb5..908f2c1c8486408dec99f6ed1fc5f48c02e345fe 100644
+index ef5b64f86..908f2c1c8 100644
 --- a/functions/lib/assignmentAi.js
 +++ b/functions/lib/assignmentAi.js
 @@ -107,6 +107,20 @@ function supportsReasoningEffort(model) {
@@ -894,7 +906,7 @@ index ef5b64f860dbbf003ca7636ad96dc232e939ffb5..908f2c1c8486408dec99f6ed1fc5f48c
    DEFAULT_PROVIDER_TIMEOUT_MS,
    MAX_PROMPT_CHARS,
 diff --git a/functions/lib/assignmentAiMeter.js b/functions/lib/assignmentAiMeter.js
-index 4d8286425a21581987c434416855b13db44ab858..b5b08608770a713c092dfbf4994e844fad9559bd 100644
+index 4d8286425..b5b086087 100644
 --- a/functions/lib/assignmentAiMeter.js
 +++ b/functions/lib/assignmentAiMeter.js
 @@ -24,17 +24,20 @@ async function assignmentAiReserveMicros(promptCharacters) {
@@ -921,7 +933,7 @@ index 4d8286425a21581987c434416855b13db44ab858..b5b08608770a713c092dfbf4994e844f
      } catch (error) {
        if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
 diff --git a/functions/lib/config.js b/functions/lib/config.js
-index 2c452e930d63aa3e8d299309d7364920fd21272a..294ef40152d8183adbdc800aa33e05674934ae75 100644
+index 2c452e930..294ef4015 100644
 --- a/functions/lib/config.js
 +++ b/functions/lib/config.js
 @@ -6,6 +6,12 @@ const LINK_ENCRYPTION_KEY = defineSecret("LINK_ENCRYPTION_KEY");
@@ -959,7 +971,7 @@ index 2c452e930d63aa3e8d299309d7364920fd21272a..294ef40152d8183adbdc800aa33e0567
    readStudentAppBaseUrl,
    CANONICAL_STUDENT_APP_BASE_URL,
 diff --git a/functions/lib/lessonDraftRun.js b/functions/lib/lessonDraftRun.js
-index ba519b04539713ddb2190e476b8d912fdd0716af..8e01ab5abfdee4b7546d6459c33fe272219aae36 100644
+index ba519b045..8e01ab5ab 100644
 --- a/functions/lib/lessonDraftRun.js
 +++ b/functions/lib/lessonDraftRun.js
 @@ -21,6 +21,8 @@
@@ -1007,7 +1019,7 @@ index ba519b04539713ddb2190e476b8d912fdd0716af..8e01ab5abfdee4b7546d6459c33fe272
        const read = draft.readModelDraft(answer.text, { pageCount: pdf.pageCount });
        if (!read.ok) {
 diff --git a/functions/lib/lessonModelClient.js b/functions/lib/lessonModelClient.js
-index 3d1ef282ee66453c098c80d27d1e906c63397f61..cda63cb5f9eeca9a40a983ceb48962e7bbb54be4 100644
+index 3d1ef282e..cda63cb5f 100644
 --- a/functions/lib/lessonModelClient.js
 +++ b/functions/lib/lessonModelClient.js
 @@ -8,13 +8,26 @@
@@ -1040,7 +1052,7 @@ index 3d1ef282ee66453c098c80d27d1e906c63397f61..cda63cb5f9eeca9a40a983ceb48962e7
    const { readOpenAiApiKey, readPublicEnv } = require("./config");
    const model = String(readPublicEnv("OPENAI_LESSON_DRAFT_MODEL", readPublicEnv("OPENAI_ASSIGNMENT_MODEL", assignmentAi.DEFAULT_ASSIGNMENT_MODEL)) || "").trim() || assignmentAi.DEFAULT_ASSIGNMENT_MODEL;
 diff --git a/functions/package-lock.json b/functions/package-lock.json
-index c32874be8116e66d8a3060824d0ad6c15afce3d9..a774580d47ef8864b685dca056e0861bbc3ebf0a 100644
+index c32874be8..a774580d4 100644
 --- a/functions/package-lock.json
 +++ b/functions/package-lock.json
 @@ -6,6 +6,7 @@
@@ -1165,7 +1177,7 @@ index c32874be8116e66d8a3060824d0ad6c15afce3d9..a774580d47ef8864b685dca056e0861b
        "version": "2.8.1",
        "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
 diff --git a/functions/package.json b/functions/package.json
-index 4719d3d48b898824c27eb4cccbde9b30050a14f7..302886f20d185a3692c65e1b84b55a300b504bb3 100644
+index 4719d3d48..302886f20 100644
 --- a/functions/package.json
 +++ b/functions/package.json
 @@ -14,6 +14,7 @@
@@ -1178,7 +1190,7 @@ index 4719d3d48b898824c27eb4cccbde9b30050a14f7..302886f20d185a3692c65e1b84b55a30
      "googleapis": "^140.0.1",
 diff --git a/scripts/anthropic-dry-run.mjs b/scripts/anthropic-dry-run.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b8dceafadc1a57298d9679acb20ebd410a0a6387
+index 000000000..b8dceafad
 --- /dev/null
 +++ b/scripts/anthropic-dry-run.mjs
 @@ -0,0 +1,88 @@
@@ -1271,7 +1283,7 @@ index 0000000000000000000000000000000000000000..b8dceafadc1a57298d9679acb20ebd41
 +
 +process.exitCode = await main();
 diff --git a/scripts/lib/outboundServices.mjs b/scripts/lib/outboundServices.mjs
-index 90e3a10513481964d14a24eb4849de54b3d0f445..9ecdae07fe3bf579fb5687ed7f1e2e59b4fda694 100644
+index 90e3a1051..9ecdae07f 100644
 --- a/scripts/lib/outboundServices.mjs
 +++ b/scripts/lib/outboundServices.mjs
 @@ -71,6 +71,14 @@ export const SERVICE_CATALOGUE = Object.freeze([
@@ -1291,7 +1303,7 @@ index 90e3a10513481964d14a24eb4849de54b3d0f445..9ecdae07fe3bf579fb5687ed7f1e2e59
      name: 'OpenAI API',
 diff --git a/tests/platform/anthropicProvider.test.mjs b/tests/platform/anthropicProvider.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..019f6b4e39fcd95ae4dae126ee5c11741e35e002
+index 000000000..019f6b4e3
 --- /dev/null
 +++ b/tests/platform/anthropicProvider.test.mjs
 @@ -0,0 +1,256 @@
@@ -1552,7 +1564,7 @@ index 0000000000000000000000000000000000000000..019f6b4e39fcd95ae4dae126ee5c1174
 +  assert.deepEqual(Object.keys(format.schema.properties.questions.items.properties), Object.keys(lessonDraftSchema().properties.questions.items.properties));
 +});
 diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
-index 92c5421d197dd7f2280ab3d11841ada2007b2782..5f7ad4d7f3e6569df2ae37993178f1b0d33a65e2 100644
+index 92c5421d1..5f7ad4d7f 100644
 --- a/tests/platform/honorsAiBuilderOff.test.mjs
 +++ b/tests/platform/honorsAiBuilderOff.test.mjs
 @@ -6,12 +6,14 @@
@@ -1583,7 +1595,7 @@ index 92c5421d197dd7f2280ab3d11841ada2007b2782..5f7ad4d7f3e6569df2ae37993178f1b0
    assert.equal(tight.failed.code, 'resource-exhausted');
    assert.match(tight.failed.message, /budget for the month is used up/);
 diff --git a/tests/platform/lessonDraftFunction.test.mjs b/tests/platform/lessonDraftFunction.test.mjs
-index ff02bd156a580d95155bbb4668c53c777ccd1cbf..9b921a8ec03c33f7692e121de9f4ccec4628faeb 100644
+index ff02bd156..9b921a8ec 100644
 --- a/tests/platform/lessonDraftFunction.test.mjs
 +++ b/tests/platform/lessonDraftFunction.test.mjs
 @@ -75,12 +75,13 @@ const draft = async (importId, { db = makeDb(), auth = teacherAuth, script = [mo

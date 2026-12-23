@@ -1,11 +1,11 @@
 # Built-in AI: the patches
 
-**Cut again on `main` `c9734b4b6bbe` on 23 December** ("The recut", below). The tree names and test runs in the older sections are those of the earlier cuts. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
+**Cut again on `main` `6cfea1a5890e` on 23 December, in the evening** ("The recut", below). The tree names and test runs in the older sections are those of the earlier cuts. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges and is released? |
 | --- | --- | --- | --- |
 | HONORS-BUILDER-OFF (**on `main` since #918**) | `main` | `platformSettings/honorsAiBuilder` and `HONORS_AI_BUILDER_ON`, both off | **Yes. It needs the owner's own yes to merge, and another to release.** Off is the change: in Pre-Flight, words stand where the button "Build Honors Depth with MathMaster AI" was |
-| PROVIDER-MOVE | `main` `c9734b4b6bbe` | `platformSettings/aiProvider` and `ANTHROPIC_KEY_BOUND`, both off | No |
+| PROVIDER-MOVE | `main` `6cfea1a5890e` | `platformSettings/aiProvider` and `ANTHROPIC_KEY_BOUND`, both off | No |
 | LESSON-LINKS | HONORS-BUILDER-OFF, with or without PROVIDER-MOVE | `LESSON_LINK_CHECK`, off | No |
 | INSTRUCTION-ALARMS | `main`, alone or after the others | none: tests only | No. But see "For other lanes" |
 | TEST-NETWORK-GUARD | `main`, alone or after the others (cut on `53cb8403c`) | none: the test runner only | No. A test that reaches for the internet is refused |
@@ -26,32 +26,37 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 ## The recut
 
-HONORS-BUILDER-OFF is on `main`, so the other fourteen were cut again on `main` `c9734b4b6bbe`, to apply in this order:
+`main` moved, and the fourteen no longer went on cleanly. They are cut again on `main` `6cfea1a5890e`, to apply in this order:
 
-| Patch | Tree after it | |
+| Patch | Tree after it | Against the cut the audit read |
 | --- | --- | --- |
-| PROVIDER-MOVE | `ac08169a9fb2` | recut |
-| LESSON-LINKS | `cfe247dd332e` | recut |
-| INSTRUCTION-ALARMS | `e70426e73afa` | recut |
-| TEST-NETWORK-GUARD | `bd8717ac5c72` | recut |
-| AUTHORING-CARDS | `53a699ee9ba6` | recut |
-| CARDS-CORRECTIONS | `637465e82de6` | recut |
-| ANSWER-CHECK | `1a55fa042fc3` | recut |
-| ANSWER-CHECK-2 | `aa98a76667b8` | recut |
-| CARDS-PREDICT | `063f3f95e607` | recut |
-| ANSWER-CHECK-3 | `02a0f1990ca9` | recut |
-| ANSWER-CHECK-4 | `4007c3350905` | the same file |
-| ANSWER-CHECK-5 | `117381333c50` | the same file |
-| ANSWER-CHECK-6 | `0a10fc28a369` | the same file |
-| ANSWER-CHECK-7 | `208d7f2d8461` | the same file |
+| PROVIDER-MOVE | `c63712c3eabd` | the same code |
+| LESSON-LINKS | `ca73a8fffe2c` | one place moved, one test added |
+| INSTRUCTION-ALARMS | `3d203eeb2972` | the same code |
+| TEST-NETWORK-GUARD | `135ff1720c79` | the same code |
+| AUTHORING-CARDS | `27fa1e6a854a` | one line fewer |
+| CARDS-CORRECTIONS | `de4c08ee5420` | one line fewer |
+| ANSWER-CHECK | `9d5f68927fcb` | the same code |
+| ANSWER-CHECK-2 | `70752a548cd3` | the same code |
+| CARDS-PREDICT | `ffb178a469dc` | the note says what is mended |
+| ANSWER-CHECK-3 | `eade7ff807b9` | the same code |
+| ANSWER-CHECK-4 | `24d3b37aa3f9` | the same code |
+| ANSWER-CHECK-5 | `d2a5c821614a` | the same code |
+| ANSWER-CHECK-6 | `124664b1f2dc` | the same code |
+| ANSWER-CHECK-7 | `43ef899d2094` | the same code |
 
-**No line of code, test or note differs from the cuts the audit read.** I compared every added and removed line of the fourteen
-together, old against new. The only difference is three removed lines: `main` now holds HONORS-BUILDER-OFF, and PROVIDER-MOVE
-changes three of its lines. The rest of the change is in the switch ledger's own lists. After each patch the ledger exits 0 with
-nothing left without a box. Lint 0. Full run of all fourteen: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).
+**What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
-The three patches that are not about AI and wait beside these (SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS) also
-apply on top of all fourteen, and the ledger exits 0.
+- **LESSON-LINKS:** `main` changed how Pre-Flight decides what holds the review of a lesson that already exists: an old problem no
+  longer holds it. The link check now sits inside that. It asks only about links the lesson did not have, so a new link still holds
+  the save. A new test says so, and it fails when the rule is broken.
+- **AUTHORING-CARDS and CARDS-CORRECTIONS:** `main` now marks `solveLiteral` correctly (#946), so it is off the list of actions marked
+  wrongly today. The test asked for that. **`analyzeData` and `predictFromModel` are still on the list, so `AUTHORING_CARDS` stays off.**
+
+After each patch the ledger exits 0 with nothing left without a box. Lint 0, build 0. First load: no bytes added.
+Full run of all fourteen on tree `43ef899d2094`: going now.
+
+The five Test-question and practice patches go on top without a clash.
 
 ## What the owner is asked
 
@@ -68,7 +73,7 @@ The AI's instructions name 63 actions and explain none of them. This adds one ca
 
 **Do not turn it on yet.** Making the cards showed three marking faults that are on `main` today, with or without this patch:
 
-1. `solveLiteral`, solving a formula for a letter: no answer is marked, the right one too.
+1. `solveLiteral`, solving a formula for a letter: no answer is marked, the right one too. **Mended on `main` since (#946).**
 2. `composeFunctions` and `findInverse`, with a line written as a(x − h) + k: the import loses the h, so right answers are marked wrong.
 3. `analyzeData`: on real data, a student who says "linear" is marked wrong.
 
@@ -283,20 +288,20 @@ sha256:
 
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
-c225d5b8baaf9942223a4b8c45ff2f0a91c5e693ecb2d7ab33071cf7672fddd6  INSTRUCTION-ALARMS.patch
-fdef4cad38731d13ac23177dadbf061d74a9d39b03e0b43a658e2f74f28f3e9a  LESSON-LINKS.patch
-4157d68aed2ca1fb9b192fc8fbc4e9ca0957a6dd8eb811baef68dcbe926272e4  PROVIDER-MOVE.patch
-41b00d6fba4fdab3571c5a636b9be9f555cbc77bb77206929ad77af19bb7d747  TEST-NETWORK-GUARD.patch
-cb3e79a5939a2cb635add966d7b05b2e98f07ece1bbfdf1a62e239f531a11644  AUTHORING-CARDS.patch
-7269a04fb00bcaeaef93d13ceb07e11b28f01d17ff981991f75da52fa2cd2b9c  CARDS-CORRECTIONS.patch
-36e6f060bb98fdd18369b5db0e3ddce8488ceae011c1221e68e3a94393498dd2  ANSWER-CHECK.patch
-9b779db8a8f87e4faeeb38e26fc3d7e9dd7d8c4064905ee763ff6e3c119935ff  ANSWER-CHECK-2.patch
-6640ff3b04c887e0e44b74550cc13ed251d102f5c65065f5d541bb6b1f5ecff6  CARDS-PREDICT.patch
-fb0ec6167b5410e36fbe2332b34bcd7b5e399cdf75a0db1300198a5c72d8d5f3  ANSWER-CHECK-3.patch
-389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
-5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
-450a9270dea62f460fbdc0046b0b2d9cd413163782f887aaca198d113cde6db1  ANSWER-CHECK-6.patch
-b09e8cd31b83b3f024b80bce9e5a20516dfcc4664657dbb2f1ca213f0c05e4dd  ANSWER-CHECK-7.patch
+3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
+f8da5991f86c34f335883c786d5e92cdcce2c8beed28dad8511de7104e3f1b9e  LESSON-LINKS.patch
+17da6b165b816d9005d4908bbb4b6f3eb079fd4a36801367eafe62a246c53135  PROVIDER-MOVE.patch
+70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
+b67962bd49e93a98c5fe4ec2355d3089079b19f472b6ca4c89e3f4bf9d69c723  AUTHORING-CARDS.patch
+a5af846d345df67a12bfa312c990d36a1dd1b043d3d8fa5d767a52e2143a04e7  CARDS-CORRECTIONS.patch
+97d5c7d44137645b7571e97c642c70208563e024bf29a601dcfaba6b2a29407b  ANSWER-CHECK.patch
+9134298edc59916e28eeb143386eb6edaa015864d7e9228010732ed344f70d57  ANSWER-CHECK-2.patch
+b7b8c279a2f3817c355e7b7851db2ac5a868dbcbbd686cafe82340cf0bb7c196  CARDS-PREDICT.patch
+f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3.patch
+dc3352d3ea77279710bf732529a3e59325bc4d0cb7f6afdeb87daf0ec0b1a4e1  ANSWER-CHECK-4.patch
+c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5.patch
+8f3d38ba48b2ebcf04bbbde70f75d4efa15572fd412117f82469555117d05bcc  ANSWER-CHECK-6.patch
+e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
 ```
 
 **The build, compared by file size (783 files).**

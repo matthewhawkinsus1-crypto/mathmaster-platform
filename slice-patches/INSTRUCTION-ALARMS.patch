@@ -1,6 +1,6 @@
 diff --git a/tests/platform/authoringSheetAlarms.test.mjs b/tests/platform/authoringSheetAlarms.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..97a1fb8152a89be4b150fbeb382f76c76c627b51
+index 000000000..97a1fb815
 --- /dev/null
 +++ b/tests/platform/authoringSheetAlarms.test.mjs
 @@ -0,0 +1,107 @@
@@ -113,7 +113,7 @@ index 0000000000000000000000000000000000000000..97a1fb8152a89be4b150fbeb382f76c7
 +});
 diff --git a/tests/platform/fixtures/authoringSheetGaps.mjs b/tests/platform/fixtures/authoringSheetGaps.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..eb105eff5a738f20169f84cd02c0c00ab6c8877b
+index 000000000..eb105eff5
 --- /dev/null
 +++ b/tests/platform/fixtures/authoringSheetGaps.mjs
 @@ -0,0 +1,73 @@
