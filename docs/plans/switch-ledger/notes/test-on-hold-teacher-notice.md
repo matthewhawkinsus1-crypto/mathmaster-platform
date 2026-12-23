@@ -1,6 +1,6 @@
 # A Test on hold says so to its teacher (polish walk row 519)
 
-Box **a**, a visible notice with no switch. It waits for the owner's own yes to merge.
+Box **a**, a visible notice with no switch. Owner's yes: Q322, 23 December.
 
 **What was wrong:** a student reads "This Test is on hold … Your teacher will tell you what to do next." The teacher's page had the reason only in small text, below the list of checks, under "Cannot be assigned securely yet". Beside the Test's name it could still say "Open to students".
 

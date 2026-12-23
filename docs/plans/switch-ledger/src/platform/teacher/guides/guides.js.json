@@ -1,4 +1,4 @@
 [
 {"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
-{"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
+{"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
 ]

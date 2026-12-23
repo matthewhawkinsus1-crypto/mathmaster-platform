@@ -1,6 +1,6 @@
 # A paused test does not offer Resume (polish walk row 520)
 
-Box **a**, visible words with no switch. It waits for the owner's own yes to merge.
+Box **a**, visible words with no switch. Owner's yes: Q322, 23 December.
 
 **What was wrong:** a practice test the teacher had paused still offered "Resume" in Tests & Exams. Its start screen said "Your timer started when you first pressed Start and has kept running", but the server stops the clock for a teacher's pause.
 

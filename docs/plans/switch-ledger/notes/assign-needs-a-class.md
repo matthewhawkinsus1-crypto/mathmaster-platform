@@ -1,6 +1,6 @@
 # Assigning a Library lesson needs a class (polish walk row 517)
 
-Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
+Box **a**, a visible change with no switch. Owner's yes: Q322, 23 December.
 
 **What was wrong:** Library, "Assign to class", then "Save Dates" with no class ticked closed the boxes and said nothing. No class had the lesson, and the Library copy took the due dates.
 

@@ -1,6 +1,6 @@
 # Honors review, when MathMaster has no ready-made question (polish walk row 518)
 
-Box **a**, visible words with no switch. It waits for the owner's own yes to merge.
+Box **a**, visible words with no switch. Owner's yes: Q322, 23 December.
 
 **What was wrong:** under "Fastest option — no AI required" a teacher read "not yet available for this concept (tool:multiAnswer)", then a button that could not be pressed, then "Building Honors depth with MathMaster AI is turned off."
 

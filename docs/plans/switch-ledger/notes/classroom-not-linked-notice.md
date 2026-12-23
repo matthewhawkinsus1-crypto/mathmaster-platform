@@ -1,6 +1,6 @@
 # A lesson assigned to a class with no Google Classroom link (polish walk row 194)
 
-Box **a**, visible words with no switch. It waits for the owner's own yes to merge.
+Box **a**, visible words with no switch. Owner's yes: Q322, 23 December.
 
 **What was wrong:** a lesson that was assigned read as a failure. A warning said "MathMaster assignment published; Classroom needs a mapping".
 
