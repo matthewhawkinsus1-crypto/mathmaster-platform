@@ -2,6 +2,85 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Main `0d0883f236ff` (#944): EV-1 and CR-1, the late answers, the exit tickets, two word patches (23 December 2026, 14:00 UTC)
+
+Everything here is on main `0d0883f236ff`, every tree rebuilt from scratch.
+
+### `EV-1` and `CR-1`, new cut: CONFIRMED, held off
+
+**Covers:** `claude/lane-coordinator-reports-design` at `1155ccab0`. Trees are the lane's.
+
+| Patch | sha256 | Tree, in this order |
+| --- | --- | --- |
+| `EV-1` | `36a0fefdb5e9` | `0700e10c1054` |
+| `EV-1-VITE` | `fe997039248a` | `11145feabf9f` |
+| `EV-1C` | `1d096b288aa3` | `1bc4d1dd2dfb` |
+| `CR-1` | `1f3f11faaf22` | `792e98199ab0` |
+| `CR-1-VITE` | `e8536a47ae07` | `96780d555fa8` |
+
+- **The fault I had missed, first.** With the switch on I opened the learning profile of all 28 students in the made-up school, at 1366 by 768 and at 390. With the old rule, 12 of them, the ones with no counted work, have a keyboard stop 20 pixels tall. With this cut none has, and the 16 with a table keep their box. The rule for the box is the table's own.
+- The lane's browser check passes at every size and now reaches the box with the Tab key, as I had asked. `CR-1` changes a test only: every row has as many cells as its heading.
+- 130 related tests, 0 fail, 0 skipped; ledger exit 0 on each and on all five. Switched off, every file a browser is served is main's byte for byte.
+- **The lane's:** the full suite, plain checks, rules and browser jobs on this main; `browser-teacher-large-text/1` with the switch on is its run, not mine.
+
+### Late answers, slices 1 to 4: CONFIRMED again
+
+`claude/lane-review-student-chromebook-day` at `b331bbd69`: `1ccae5cb8ff9`, `b238ae0a6f21`, `6d56435229da`, `579edbd990d4`. Trees `95849ed5276c`, `6258be9a8c3a`, `54e6fa232950`, `a66558a450f2`. Rows of the ledger, and one paragraph saying that a Test on hold changes nothing here. I read the code for that before, and it is right. With the save patch and the join on top: ledger exit 0.
+
+### The exit tickets: CONFIRMED again
+
+`claude/lane-polish-fixes-assignments-library` at `aaeb29e99`. Ledger rows only, no other line.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `EXIT-TICKET-TIMING-ENDS` | `bd7687ecd7ad` | `9ef97004d48e` |
+| `EXIT-TICKET-BACK-UNTIMED`, on it | `190d66b0698a` | `bc1025b1ba09` |
+| `LEDGER-EXIT-TICKET-PAIR-TOGETHER`, on both | `f4850f7d4555` | `6fbc3cb1dce7` |
+
+#944 now stops a teacher changing some rules of a lesson once students have work in it. The new message sends a teacher to Review / Edit Setup to turn the exit ticket's timing on. Timing is not one of the rules that are stopped, so the message stays true. 188 related tests, 0 fail. `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` (`9fd427358d3c`, tree `b183f1511570`) differs in ledger rows only too.
+
+### `GRADES-DETAILS-WORDS` and `TEKS-WORDS`: TAKE once the owner says yes
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`: `88bd34d6c2b8`, tree `0b424fd6dc48`; `b5572f5204e4`, tree `c78b12854204`. Each alone. Together they need the lane's joined records; I did not rebuild that tree.
+
+**Questions for the owner**
+
+1. In Grades, Details for a student: may an unanswered question say "Not answered" instead of "0% credit", and its heading "Typed answer · Counts 1×" instead of "freeResponse · Grade ×1"? No grade changes.
+2. In TEKS & Mastery: may the words be the ones in the lane's table ("Export everything" for "Full JSON", "Course" for "Active Texas course registry", and so on)?
+
+**Raise, for whoever puts the words to the owner:** a type with no words of its own is spelled out from its stored name. I ran every type in the repository through it. Two do not read as a teacher's words: **"Literal"** (55 questions) and **"System"** (3). "Literal equation" and "System of equations" would.
+
+**The edited check, `responseInspectorJourneys.mjs`: as strict as before.** The cards are found by the new words instead of the old, and now by "Counts" too. What the inspector must say is untouched. I ran it at 1366 by 768 and at 390:
+
+| What I did | Journey R1 |
+| --- | --- |
+| The patch as it is | passes, and so do the file's other journeys |
+| Main's own copy of the check on the patched app | red, both sizes |
+| The build number shown again ("Graphing2") | red |
+| Another word for a kind | red |
+| The inspector's heading "The submitted work" changed | red |
+
+The patch edits two more browser checks, `accessibilityTeacherScreens.mjs` and `teacherScreensA11ySweep.mjs`, one line each, the same words. I read them and did not run them; the lane is running those jobs.
+
+**Also:** 271 and 117 related tests, 0 fail, 0 skipped; ledger exit 0 on each; first load by content 0 bytes on every page, though the first adds a build setting.
+
+### What applies on this main
+
+**Does not apply:** solver support from slice 4 on (`LessonPreflightModal.jsx`'s ledger rows). Everything else I have taken does, whole-stack ledger exit 0:
+
+| Stack | Tree |
+| --- | --- |
+| Double-click cure, the Test questions, the repeated message | `40c458e3aeac` |
+| Landing 01, 02, then the first two of those | `a04c22d58a3a` |
+| The keyboard link is not printed | `001880a95dca` |
+| The answer box | `83cd21005f23` |
+| Own numbers | `7a179d8ac08e` |
+| The secure step check | `e99d01d7f1cf` |
+| Failure notices; needs review words; open grades names | `572ec343d384`; `ae1a4e1cacd4`; `2d74c1329dd4` |
+| Live attendance; attendance history; first mark words | `90e8842e2d8d`; `153b44917942`; `59849cb81619` |
+| Reward pair; discipline pair with its join | `6a5d673afa1d`; `bb89237730dd` |
+| Grades caught up; bell schedule words; live room four | `3e3d5a3dbe59`; `b237c1b5d2ea`; `9ef7dc59b69b` |
+
 ## Own numbers, second cut: TAKE. Late answers, cut again: CONFIRMED (23 December 2026, 13:46 UTC)
 
 **Covers:** `claude/lane-review-student-chromebook-day` at `805c876ed`. Every tree on `480698680928` is the lane's; I rebuilt all of it on `474dd9eef5ed` too.
