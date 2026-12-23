@@ -1,0 +1,106 @@
+diff --git a/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs b/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs
+new file mode 100644
+index 000000000..bfefbee5f
+--- /dev/null
++++ b/tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * GATE RIDER'S METHOD LINES SHOW ON A CLOSED QUESTION, AND ON NO OTHER.
++ *
++ * WRITTEN AHEAD OF THE SCREEN. Until a screen calls gateRiderMethodLines, the
++ * two "closed" tests are red on purpose, so this file is not to land before
++ * the change that calls them. The "open" tests are green already, and are the
++ * ones that must stay green when it does.
++ *
++ * The question is drawn by the real QuestionEngine, as a student's lesson
++ * mounts it, with the switch on, for each state its record can be in.
++ */
++import { after, before, test } from 'node:test';
++import assert from 'node:assert/strict';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import React from 'react';
++import { prerenderToNodeStream } from 'react-dom/static';
++import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
++import { gateRiderMethodLines } from '../../functions/shared/toolMath/gateRider/gateRiderMethod.mjs';
++import { decode } from './helpers/actionBarRender.mjs';
++
++const QUESTION = {
++  id: 'rider-method', questionId: 'rider-method', type: 'gateRider', toolId: 'gateRider',
++  prompt: 'Build any cubic track that makes both facts true.',
++  gates: [{ type: 'factor', at: 2 }, { type: 'remainder', at: 0, value: 4 }],
++  startTrack: { roots: [-3, 1, 4], halves: 2 },
++};
++const LINES = gateRiderMethodLines(QUESTION);
++
++let server = null;
++let QuestionEngine = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    server: { middlewareMode: true, ws: false, hmr: false, watch: null },
++    appType: 'custom',
++    logLevel: 'silent',
++    cacheDir: join(tmpdir(), 'mathmaster-vite-ssr-gate-rider-method'),
++    define: { 'globalThis.__GATE_RIDER__': 'true' },
++  });
++  QuestionEngine = (await server.ssrLoadModule('/src/QuestionEngine.jsx')).default;
++});
++after(async () => { await server?.close(); });
++
++const storage = () => {
++  const values = new Map();
++  return { get length() { return values.size; }, key: (index) => [...values.keys()][index] ?? null, getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, String(value)); }, removeItem: (key) => { values.delete(key); } };
++};
++const draw = async ({ record, maximumAttempts = 3, role = 'classwork' }) => {
++  const previous = globalThis.window;
++  globalThis.window = { localStorage: storage(), sessionStorage: storage(), addEventListener() {}, removeEventListener() {} };
++  try {
++    const { prelude } = await prerenderToNodeStream(React.createElement(QuestionEngine, {
++      question: QUESTION, questionRecord: record, generationKey: 'rider-method|0', onGrade: async () => null,
++      activityRole: role, activityPolicy: getEffectiveActivityPolicy(role), maximumAttempts,
++      draftKey: `rider-method-${role}-${record.status}-${record.attemptCount}`, assignmentId: 'rider-method-assignment', executionScope: 'student',
++    }));
++    let html = '';
++    for await (const chunk of prelude) html += chunk;
++    return decode(html);
++  } finally {
++    if (previous === undefined) delete globalThis.window; else globalThis.window = previous;
++  }
++};
++const shown = (html) => LINES.filter((line) => html.includes(line)).length;
++
++const OPEN = {
++  'no try used': { record: { status: 'unattempted', attemptCount: 0 } },
++  'one miss': { record: { status: 'attempted', attemptCount: 1 } },
++  'two misses, the last try left': { record: { status: 'attempted', attemptCount: 2 } },
++  'closed, then given one more try by the teacher': { record: { status: 'expired', attemptCount: 3 }, maximumAttempts: 4 },
++};
++for (const [state, given] of Object.entries(OPEN)) {
++  test(`open (${state}): no method line`, async () => {
++    const html = await draw(given);
++    assert.match(html, /data-gate-rider=""/, 'the tool itself was drawn');
++    assert.doesNotMatch(html, /data-closed-question-card/, 'the question is open');
++    assert.equal(shown(html), 0);
++    assert.doesNotMatch(html, /Put (a peg|two pegs) at/);
++  });
++}
++
++test('closed, with the result held back: no method line', async () => {
++  const html = await draw({ record: { status: 'expired', attemptCount: 1 }, maximumAttempts: 1, role: 'test' });
++  assert.match(html, /data-gate-rider=""/);
++  assert.equal(shown(html), 0);
++});
++
++const CLOSED = {
++  'the last try missed': { status: 'expired', attemptCount: 3 },
++  'answered right': { status: 'correct', attemptCount: 1 },
++};
++for (const [state, record] of Object.entries(CLOSED)) {
++  test(`closed (${state}): every method line, in place of "no worked solution"`, async () => {
++    const html = await draw({ record });
++    assert.match(html, /data-work-read-only="true"/, 'the question is closed');
++    assert.equal(shown(html), LINES.length);
++    assert.doesNotMatch(html, /There is no worked solution for this question yet/);
++  });
++}

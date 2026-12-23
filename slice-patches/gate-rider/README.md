@@ -1,4 +1,4 @@
-# Gate Rider: seven patches
+# Gate Rider: eight patches
 
 **First load: the student Home has only 989 compressed bytes left on main before the first-load check fails, and Gate Rider with the switch on adds about 199 of them** (off, it adds none). The 989 is the lanes lead's figure, 23 December.
 
@@ -8,7 +8,7 @@ Nothing here is applied to this branch's tree. The integrator gave its go-ahead 
 
 Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so another re-cut is likely.
 
-**What to take on main `2e9ff54b9`, the newest at the time of writing, in this order:** 1, `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, then EXIT-TICKET-TIMING-ENDS and 5. The first patch 4 stopped applying at `e9327740c`, where another step was added at the same place. The first patch 2 stopped applying at `2e9ff54b9` (#929), which adds the same ledger file; the code in it is the same, line for line.
+**What to take on main `2e9ff54b9`, the newest at the time of writing, in this order:** 1, `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch`, 3, `GATE-RIDER-4-CI-on-e9327740c.patch`, 6, 7, then EXIT-TICKET-TIMING-ENDS and 5. Patch 8 goes on any time after 7. **Do not take the patch in `ahead/`:** it holds a test that is red on purpose. The first patch 4 stopped applying at `e9327740c`, where another step was added at the same place. The first patch 2 stopped applying at `2e9ff54b9` (#929), which adds the same ledger file; the code in it is the same, line for line.
 
 | Patch | Goes on | What it holds | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
@@ -19,6 +19,8 @@ Base commit: main `44403d0d1fe9c7bdb7b7d87ab6cc6a39e4b5615e`. Switch: `GATE_RIDE
 | `GATE-RIDER-5-TIMING-TEST.patch` | GATE-RIDER-4-CI, then EXIT-TICKET-TIMING-ENDS (`864c9a38…04d0`) | One test. **Red without EXIT-TICKET-TIMING-ENDS**, so it lands after it | `347c8f39b41c9dd2d88a1fa5f7b29de095fc1077` | `0c9ffe5cd09d7a00884e4078015cade3eaa2db130715d8c5c25569b7964e43bb` |
 | `GATE-RIDER-6-RIDE-IN-VIEW.patch` | main `761c10b81bf7` + patches 1 to 4 | The picture stays on screen while the cart rides, and then the page moves on to what comes next; its browser check. Needs only patch 3 under it, and goes before or after 4 and 5 | `5a655d7035773aadd9be9374910113680ea5ef77` | `934e1f1561596d078321cd66b5a8de8a4fa58800898e1e0e917d7262ccdb4b56` |
 | `GATE-RIDER-7-YOUR-OWN-TRACK.patch` | main `761c10b81bf7` + patches 1 to 4 and 6 | **Integrator's file:** one label in `functions/shared/serverGrading/tools/gateRider.mjs`. **And the tool's own `GateRider.jsx`:** no dead "Skip the ride" on a closed question. Their tests. After 6 | `8f1820bc8c9bb5070f7898bc7cc0056fdbba99b3` | `4206e51cd3eb5aac89aa30fc54167524caa5db0f502418ea6c29573111ac9b4b` |
+| `GATE-RIDER-8-METHOD-LINES.patch` | main `2e9ff54b9` + 1 to 4, 6 and 7 as listed above | **Held.** The method lines for a closed question, written and called by nothing; their test. Both builds, switch off and on, are byte for byte the same with it and without | `c7fcb55205fcdcf4f4bd2f7bf33c1dbfbe9ed9d9` | `18f31659f8a1517748c2f82fbc827932089358a2f568025004798110619f319c` |
+| `ahead/GATE-RIDER-9-METHOD-TEST-AHEAD.patch` | the same + 8 | **Not to be taken.** One test, red until a screen calls the lines | `9d30d183bee04ef78a1fe9487b5f88c46b0931d5` | `111c0eacb811e7c2ebf16d0697298d195554f48f75b928bedadf5fa84c77e47d` |
 | `GATE-RIDER-2-GRADING-on-2e9ff54b9.patch` | main `2e9ff54b9` + patch 1 | Patch 2 for that main: its two ledger lines join #929's file | `4adfc8d291c9ed84483470ad3b1b6825470a4b0d` | `dbcdf439b4c8a78476e566ed68138565c58af2ce0a52588ccc51c834b0b018bc` |
 | `GATE-RIDER-4-CI-on-e9327740c.patch` | main `e9327740c` + patches 1 to 3 | Patch 4 for that main and later | `dc3496781ce220cce9652546f78cfed5e71bbc3e` | `c3f3843aaf67f9aa330baaef52a2bc04929044fd212d543495a345cd50c612f0` |
 
@@ -69,6 +71,13 @@ It touches two product files: the grader, for the label, and `GateRider.jsx`, fo
 `tests/platform/gateRiderSpeaksToTheStudent.test.mjs` holds that no word the grader gives back, and none written in a file the student's screen draws from, speaks of "the student". The teacher's own note in the tool is the one exception. It was shown red with the old label put back, and with such a sentence added to the tool.
 
 **The button.** The platform locks the whole tool the moment a question closes, after a right answer as well as the last miss, so "Skip the ride" was drawn there greyed out. It is no longer drawn on a closed question. The ride lasts at most three seconds, and a student can scroll on at any time. Where the button is still offered, it goes away when the ride ends; a keyboard focus on it then moves to the first peg, whether the student used it or the ride ended by itself. The browser check holds both, and that a question closed from the keyboard leaves the focus on what comes next: the bar's Next, or the closed card. The first two were shown red with their lines removed; the last is the platform's own behaviour, now held.
+
+## Patch 8 and the test written ahead: the method lines
+
+The design and its two conditions: [build-gate-rider-worked-solution.md](../../docs/handoffs/lanes/build-gate-rider-worked-solution.md). It waits for the integrator's design check before a screen may call the lines.
+
+- **Patch 8** adds `functions/shared/toolMath/gateRider/gateRiderMethod.mjs` and its six tests. Three mutations each turned them red. `tests/tools`, whole folder: 2,058 of 2,058. On `2e9ff54b9` with patches 1 to 8 and EXIT-TICKET-TIMING-ENDS (tree `acf2712ef1c8221452a41f02868861cf58027b45`): the full platform suite is running; no result yet.
+- **`ahead/GATE-RIDER-9`**: 5 of its 7 cases pass and 2 fail, on purpose. In a scratch copy that calls the lines, 7 of 7 pass; shown too early, the four open cases fail; shown while the result is held back, that case fails.
 
 ## Exit Tickets, Quizzes and Tests (the owner, Q257)
 

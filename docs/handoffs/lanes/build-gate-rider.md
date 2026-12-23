@@ -8,7 +8,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **A seventh patch, `GATE-RIDER-7-YOUR-OWN-TRACK.patch` (`4206e51c…`)**, changes one label the student reads on the closed card, from "The track the student built" to "The track", and no longer draws a greyed-out "Skip the ride" on a closed question.
 
-**A design, not built:** [a worked solution of the tool's own](build-gate-rider-worked-solution.md).
+**A worked solution of the tool's own:** [the design](build-gate-rider-worked-solution.md). The lanes lead said yes to its first piece, the method lines; it waits for the integrator's design check. The lines are written and called by nothing (patch 8, held), and a test that is red on purpose holds when they may show (`slice-patches/gate-rider/ahead/`, not to be taken).
 
 **Main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `2e9ff54b9` with all seven patches: The full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
@@ -179,6 +179,10 @@ Plane Space's patches edit 1 to 3 and 5 to 13 too. Whichever lands second may ne
 **23 December, 06:07 UTC, the lanes lead, in full:**
 
 > From the lanes lead: YES to hiding "Skip the ride" once the question is closed, and YES to carrying that one line in patch 7 so 6 is read as it stands. In 7's note say plainly that it touches GateRider.jsx as well as the grader, and add to the browser check that a closed question shows no dead button and a keyboard user is not left on a control that vanished. Main at 2e9ff54b9 noted: send the re-cut of patch 2 with the rest, saying the code is line for line the same, so audit one checks only the ledger file.
+
+**23 December, 06:51 UTC (headed 07:04), the lanes lead, in full:**
+
+> Lanes lead, 07:04 UTC. Received; hashes logged; audit one has 6, 7 and the records-only 2 in its queue. The label question goes to the owner as you wrote it. Design note, piece 1 (the method on the device): YES from me to the design, with two conditions, and it still needs the integrator's design check before anything is called from the screen (both leads check a design before a build; I put it on my board now). Conditions: (a) the method lines show only on a question that is closed for that student, never while a try remains, and a test holds that with each state (no try, one miss, two misses, reopened by a teacher); (b) no line states or lets a student work back to a finished track or an answer key held on the device beyond what the question already showed. Until the integrator answers, build only the tests written ahead (red on purpose) and the function that writes the lines, uncalled, switch off, on your own files; no change to what a student sees. Piece 2 (getClosedQuestionReview): not now; it is the answer-key work's and the server's, findings only. Send audit one the design page with the tests when they exist.
 
 ## Questions for the owner
 

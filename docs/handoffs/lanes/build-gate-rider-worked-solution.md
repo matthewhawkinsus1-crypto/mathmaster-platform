@@ -1,6 +1,8 @@
-# Gate Rider: a worked solution of its own (design, not built)
+# Gate Rider: a worked solution of its own (design)
 
-23 December 2026. Asked for by the lanes lead. Nothing here is built. The integrator and the lanes lead check it first. Code was read on main `e9327740c` with this lane's patches applied.
+23 December 2026. Asked for by the lanes lead. Code was read on main `e9327740c`, then `2e9ff54b9`, with this lane's patches applied.
+
+**Where it stands.** The lanes lead said yes to piece 1, with two conditions (07:04 UTC). **It waits for the integrator's design check.** Until then the lines are written but no screen calls them, and no student sees anything new. Piece 2 is not to be built now: it belongs to the answer-key work.
 
 **The need.** When a Gate Rider question closes and its author wrote no steps, the closed card says "There is no worked solution for this question yet. Your teacher can go over it with you." The tool should have a solution for every question it can ask.
 
@@ -19,9 +21,18 @@ The example is "(x − 2) is a factor, and dividing by x leaves remainder 4". Th
 
 > **How to use each fact**
 > (x − 2) is a factor, so the track is on the ground at x = 2. Put a peg at 2.
-> Dividing by x leaves remainder 4, so the track is at height 4 when x = 0. Set the pegs that are left and the stretch until it is.
+> Dividing by x leaves remainder 4, so the track is at height 4 when x = 0. Change the stretch, or move a peg no other fact needs, until it is.
 
 "Exactly twice" gets "Put two pegs at 2, and the third somewhere else." The card already lists above this what the student's own track did at each gate.
+
+**The two conditions, and what holds them:**
+
+| Condition | How it is met | The test |
+| --- | --- | --- |
+| The lines show only on a question closed for that student: not with no try used, one miss, two misses, or once a teacher has reopened it | The closed card is the only place that draws them. It asks whether the question is closed at every drawing | `tests/platform/gateRiderMethodOnlyWhenClosed.test.mjs`, written ahead: the real question screen drawn in each of those states, with the result held back, after the last miss and after a right answer |
+| No line gives a finished track, or helps a student work back to one, beyond what the question already showed | Each line is written from its own fact alone. The file cannot see the other facts together, the student's track or the search | `tests/tools/gateRiderMethod.test.mjs`: the same words whatever else the question holds; every number is one the fact gave; no right track in words |
+
+**The test written ahead is red on purpose:** its two "closed" cases fail until a screen calls the lines. In a scratch copy with the one line of piece 1 added, all seven cases passed. With the lines also shown early, the four open cases failed; with them shown while the result was held back, that case failed.
 
 **Piece 2, below it, when the server has answered:**
 
@@ -63,12 +74,20 @@ The words are the owner's to change.
 | `tests/tools/gateRiderWorkedSolution.test.mjs`, new | Every track it shows clears every gate, by a second method. It is the closest one. A question with one right track does not claim others |
 | `tests/browser/gateRider.mjs`, extended | The whole card at 1366 by 768; the page still moves on to it; the waiting and offline words |
 
+## What piece 1 changes besides the card
+
+Found by adding the line in scratch. Each needs a yes or no in the design check.
+
+1. **Other words on the closed card.** The platform would treat the method as a worked solution. The card's heading stays "Worked solution", its first line becomes "Compare each step of your work with the worked solution.", and the verdict adds "The worked solution is below." The lines are a method, not a solution. I recommend accepting the heading and adding the tool's own title, "How to use each fact", under it. Changing those sentences means changing shared files.
+2. **Pre-Flight would stop telling the teacher** that a Gate Rider question has no worked steps, because it would count these. I recommend that it keeps telling them: an author's own steps are still better.
+3. **Review My Work would show the lines too.** It uses the same panel, and only after the assignment has closed for the whole class. I recommend yes.
+
 ## Files
 
 **Piece 1**
 
-- `functions/shared/toolMath/gateRider/gateRiderMethod.mjs`, new: the lines, pure
-- `src/tools/shared/toolSolutionReview.js`: one switched branch. The panel, Read aloud and Translate then work as they do for other tools
+- `functions/shared/toolMath/gateRider/gateRiderMethod.mjs`, new: the lines, pure. **Written, in patch 8, uncalled**
+- `src/tools/shared/toolSolutionReview.js`: one switched branch. **Not written: waits for the design check.** The panel, Read aloud and Translate then work as they do for other tools
 - its tests, ledger records and note
 
 **Piece 2**
@@ -84,8 +103,8 @@ The words are the owner's to change.
 
 ## What to decide
 
-1. **Build piece 1 before the demo?** I recommend yes. It is small, touches no server and removes the poor sentence.
-2. **Build piece 2 now, or with the answer-key work?** I recommend with it. The same callable would then serve every tool, not one.
-3. **Classmates.** A student whose question has closed would see a finished track while a classmate may still be working. That is how authored solutions behave today in classwork and practice. If the owner wants it later than that, step 4 can wait for the class's last deadline, as Review My Work does.
+1. **The integrator: may piece 1 be called from the closed card?** The one line in `toolSolutionReview.js`, and the three points above.
+2. Answered by the lanes lead, 23 December: piece 1 yes, on the two conditions; piece 2 not now.
+3. **For piece 2, later: classmates.** A student whose question has closed would see a finished track while a classmate may still be working. That is how authored solutions behave today in classwork and practice. If the owner wants it later than that, step 4 can wait for the class's last deadline, as Review My Work does.
 
 **Not checked:** how long the new callable takes from a cold start, Spanish wording, and how the lines read in a real screen reader.
