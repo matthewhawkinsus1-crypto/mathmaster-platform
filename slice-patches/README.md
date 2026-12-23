@@ -20,6 +20,7 @@
 | ANSWER-CHECK-6 (slice A5, part 6) | ANSWER-CHECK-5 | none: nothing loads it yet | No |
 | ANSWER-CHECK-7 (slice A5, part 7) | ANSWER-CHECK-6 | none: nothing loads it yet | No |
 | ANSWER-CHECK-8 (slice A5, part 8) | ANSWER-CHECK-7 | none: nothing loads it yet | No |
+| ANSWER-CHECK-9 (slice A5, part 9) | ANSWER-CHECK-8 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark. [`corrections-on-hold/`](corrections-on-hold/README.md): while a Test is held, a student who never began it gets no Corrections question. [`odd-root-powers/`](odd-root-powers/README.md): the step solver marks -8 right for x^(1/3) = -2. [`write-it-as-a-root/`](write-it-as-a-root/README.md): Pre-Flight warns that the step solver cannot undo a power written as a fraction.
 
@@ -47,7 +48,8 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 | ANSWER-CHECK-5 | `5fffec8c8ebc` | the same code |
 | ANSWER-CHECK-6 | `5d902fb2542a` | the same code |
 | ANSWER-CHECK-7 | `f6f5cc79013d` | the same code |
-| ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut, after audit ten's changes; **not taken yet** |
+| ANSWER-CHECK-8 | `b0a9565f9bcd` | third cut; audit ten: TAKE, once the full run going now is clean |
+| ANSWER-CHECK-9 | `e71adc169177` | new; with audit ten; **not taken yet** |
 
 **What differs, outside the switch ledger and the notes.** I compared every added and removed line.
 
@@ -277,6 +279,22 @@ The check now works out **answer boxes that state their own problem**: "√63 ="
 
 **Gates.** Tree `b0a9565f9bcd`. Ledger 0; the check is in no page. One number or sign changed in the 117 new questions' keys: 1,273 wrong keys, none stayed checked. 45 of 46 planted faults fail a test; no question reaches the other guard ("the marking takes a wrong answer"). Lint 0. The build and the full run of all fifteen: going now.
 
+## ANSWER-CHECK-9 (slice A5, part 9)
+
+**What it adds.** The answer check now reads the polynomial workshop: adding, subtracting, multiplying, dividing, P(r) and its factor, and factoring x² + bx + c. The workshop has no answer key. So the check works the problem out itself, in exact fractions, and makes sure of three things:
+
+- The sentence and the tool are about the same problem.
+- The tool has a box for all that the sentence asks.
+- The marking takes the right work, and refuses the same work with one mistake in it.
+
+It also closes the two narrow gaps audit ten found in ANSWER-CHECK-8: five letters, and a power of 0.5.
+
+**In our lesson files.** 44 of the 71 workshop questions are checked. In all, **353 of 1,826 are checked** (309 before), 1,473 need a look, and none is refused.
+
+**Found in the marking, not changed here.** The workshop's `division` view takes its answer as a list of numbers and skips a fraction in it. A student who types 3/2 is marked wrong, and 1.5 is marked right. None of our lesson questions needs a fraction there. The check warns when a question does.
+
+**The proof.** 1,351 changed questions, none stayed checked. 6,000 made-up problems: the marking agreed on 5,528, and the other 472 are the fraction gap above. 47 planted faults, all red. Lint 0, ledger 0. The full run is waiting for its turn.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -326,6 +344,7 @@ c2ec15b00235b210fab9d529d255e7e13b79e718fa6a50014831ae237115ac9e  ANSWER-CHECK-5
 8f3d38ba48b2ebcf04bbbde70f75d4efa15572fd412117f82469555117d05bcc  ANSWER-CHECK-6.patch
 e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7.patch
 a87985795e4464cf27c4398f8a4c2439579fa33e4cab9f53385ce2d11fa99016  ANSWER-CHECK-8.patch
+946e4a7e76122409d4625decfc767cb5af2279ee013a6db7a1e290ddc04746c7  ANSWER-CHECK-9.patch
 ```
 
 **The build, compared by file size (783 files).**
