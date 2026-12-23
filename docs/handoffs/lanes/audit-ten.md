@@ -33,7 +33,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The one thing owed is paid. Replaces `43e6fd26d09f…` |
-| Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0 |
+| Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0. **Full run** of 2, 6, 10 to 12, 13b, 14 and 15 on that main, tree `0ef74fe77a54`: 22,382 tests, 0 fail, 2 skipped; tool tests 2,047 of 2,047 |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -56,7 +56,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, once the full run on tree `e33dc0bee` is clean. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
-| SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes), on main `5e709c6d2` | **TAKE** the engine code, once the owner says yes and a full run is clean. Both tests owed are there. The site only. Replaces `b04d7e50c85a…` |
+| HELD-OWN-NUMBERS-KEEP-THE-ANSWER `8e74bf19423f…` (Chromebook day), on main `0d0883f23` | **TAKE THIS ONE** for rows 499 and 526, with the test files and workflow line of `95d7958ae83c…` on top, once its own browser test runs in CI and a full run is clean. The site only |
+| SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes) | **DO NOT LAND its engine code.** I take back my TAKE: it leaves the fault in place where a class has more students than the question has versions. Keep its tests |
 | CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, and the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Final when its emulator suites on that tree are clean too. Live on deploy: Functions. Do not land `abad7c4cc585…` |
 | TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, once audit four's verdict is up and its emulator suites on `ae21f48092f3` are clean; the full run there is. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, once a full run is clean and TEST-QUESTIONS-APART, which it stands on, has its verdicts. Live on deploy: Functions |
@@ -1211,7 +1212,16 @@ A test compares what four server calls answer, read and write with a recording m
 - 1,621 nearby tests, 0 fail. 8 of 8 faults of mine red. Ledger 0, lint 0, build 0, a student's Home 686.0 KB. It also applies on ODD-ROOT-POWERS, the tool-sample set and the fourteen AI patches.
 - **Not looked at:** the warning in a browser, by the lane or by me.
 
-## SUBMIT-STAYS-READY (`b04d7e50c85a…`, on `5e709c6d2`, tree `f7d08c201d6d`): TAKE the engine code
+## Rows 499 and 526, mended twice: land `8e74bf19423f…`, not `95d7958ae83c…`
+
+- **My miss.** I passed `95d7958ae83c…` on the rule "equal deals are identical". I did not ask when the same question compares as different. It does where a class has more students than the question has versions: the question dealt again carries a note that it was shared, and the patch compares that note too. So Submit still goes gray.
+- **Each lane's browser test on both patches:** `8e74bf19423f…` passes both, laptop and phone. `95d7958ae83c…` fails the other lane's at "fewer versions: Submit stays on".
+- **Step equations, step inequalities and staged questions,** with many versions and with few: with `8e74bf19423f…` the screen is the same before and after the version is handed back, all six times. With `95d7958ae83c…` it changes in the three with few.
+- **It still starts clean when it should:** a new problem, the same words with new numbers, and a teacher's edit.
+- **Keep both tests.** Of 4 faults of mine, comparing the words alone is caught only by the test of `95d7958ae83c…`; two others only by the test of `8e74bf19423f…`; the last by both. No workflow runs the test of `8e74bf19423f…` yet.
+- **The two together** (engine code of `8e74bf19423f…`, tests of both), tree `481de0ada3df`: ledger 0, lint 0, 2,708 nearby tests, 0 fail. Not run by me: the whole suite and a build.
+
+## SUBMIT-STAYS-READY (`b04d7e50c85a…`, on `5e709c6d2`, tree `f7d08c201d6d`): TAKE the engine code (taken back, see above)
 
 - **The question asked:** can an answer be carried over to a truly different question? I found no way. The patch keeps the old context only while the whole dealt question is equal, its slot, variant and fingerprint included.
 - **Every family:** 83 slots, 15,936 deals (fresh, pinned from the record, pinned on the device, another student, version, place or assignment, a bad pin). Whenever two deals compared equal they were identical in full. The one difference allowed is the place in the assignment of the same question, and each place has its own engine.
