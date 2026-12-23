@@ -261,7 +261,32 @@ Read at main `0d0883f23`; run in the emulators with made-up students, through th
 
 **One narrow gap for students outside the plan.** `cleanupStudentLiveChallengeAchievements` reads, then writes, with no transaction. A write to the same job in between is lost. If the award was already paid, the points stay and the job wrongly says "not processed". If the award was added in that moment, it is lost with the job.
 
-**Other shared records.** 24 other kinds were seeded with two planned students and one outside. Plan and run agreed on all of them. The copies under `teamsSyncClasses` (gradebook, report card, mirror) are the only others that can be deleted or rewritten; they differ only if one planned student's row names another.
+**Other shared records.** 24 other kinds were seeded with two planned students and one outside. Plan and run agreed on all of them. This does not show that nothing is left behind: see the next section. The copies under `teamsSyncClasses` (gradebook, report card, mirror) are the only others that can be deleted or rewritten; they differ only if one planned student's row names another.
+
+## The student deletion: what it leaves behind
+
+Read at main `dc8f618d2`; run in the emulators with made-up students in several games each.
+
+**My earlier run could not have shown this.** Its made-up students had a private player record, a report and a result, but all from one game: the one their invite names, which is the one the deletion cleans. "24 kinds agree" said only that plan and run counted alike, not that nothing was left.
+
+**The cause.** A student has one invite, replaced by each new game. The private player record, public player row and device record are deleted only in the game the invite names. Results and reports are found only by their `studentIds` list.
+
+**Left behind, seen on the emulator (names the student's id):**
+
+| Where | When |
+| --- | --- |
+| `liveChallengePrivate/{room}/players/{student}` | Every earlier game whose private records were not removed, finished ones included |
+| `liveChallengePrivate/{room}/rounds`, `liveChallengeRooms/{room}/playerSummaries/{student}` | An earlier game with no result listing the student |
+| `liveChallengeReports`, `liveChallengeMatchResults`, `liveChallengeAchievementJobs` | The document has no `studentIds` |
+| `teamsSyncClasses`: `makeupRaisedBy`, `passUndone`, `issued.ops[].op.rows[]` | Always (`issued` until the next sync step replaces it) |
+| `adminAuditLog`, kept records deleted too | Entries naming the student outside `target` and `details.retireStudentId`: `classes_migrated_from_periods` (three lists), `record_authorization_backfilled` (`studentsWithNoTeacher`), `outsideIdLinked` (`recordAfter.id`) |
+| `outsideIds` | Always; known and deliberate |
+
+**Left behind and not seen by `--verify`,** which searches ids only: where a game showed real names, the name stays in `liveChallengeRooms/{room}/players` and in the public rounds, host rounds and standings of a game the deletion does not reach. The device record stays too, under the player key.
+
+**Read, not run:** a retired account that is not itself deleted keeps `mergedInto`, the id of the account it was joined to.
+
+**The in-app deletion of one student leaves the same.** Same code; I ran both on the same world. The end states matched, apart from random labels and the digest made from one.
 
 ## Not run
 
