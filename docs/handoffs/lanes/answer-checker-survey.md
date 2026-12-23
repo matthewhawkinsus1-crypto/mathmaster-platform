@@ -125,6 +125,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 18:20 UTC: the suite on the stacked patches found a fault in one of mine. It is mended; that patch needs an audit's eye again.** Main is now `716113f5d` (#949); every patch applies, whole-stack ledger exit 0, #949's new test passes.
+  - **The fault:** the test in `SECURE-TEST-FACTOR-BOX-KEY.patch` pinned the number of choice boxes in the banks, and #941 added some. The patch would have turned CI red. The test now counts them from the bank files. Old and new lines, and what I broke to check it, are at the head of `slice-patches/README.md`. New sha256 `d7feac5a544ae267fe2f53582c734ff20085f3f35d0f493ef4b5e3b52c65fe4e`.
+  - **The run on main `c31cb695c`, tree `0afc3eac3`:** 22,481 platform tests, 22,468 pass, 11 fail, 2 skipped. One failure is the fault above. The other ten are `warmupReopenServerLifecycle.test.mjs`, whose set-up timed out while the machine was busy; alone it passes 10 of 10. `tests/tools` 2,031 pass; the 16 plain checks and lint exit 0; first load 0 bytes by content on all three pages; emulator suites run so far 320 pass, 0 fail.
+  - **Now running:** all of it again on the final tree `43ad4e7bd`, with nothing beside it, and this time every emulator suite the workflow names, not six. CI's browser jobs follow.
+
 - **2026-12-23 17:29 UTC: main moved to `6cfea1a58` (#952). Every patch applies unchanged,** same sha256; ledger exit 0 on the whole stack. None touches `functions/authoringFunctions.js` or its record. A records-only file is new, for landing the two secure-test patches one after the other. Trees and routes are at the head of `slice-patches/README.md`.
 
 - **2026-12-23 17:18 UTC: the survey of answer forms is done,** read only, on main `c31cb695c`: `docs/handoffs/lanes/answer-forms-survey/README.md`. 1,871 questions with a box to type in, 56,679 answers, each typed into the app's own box. Most forms are marked right. The ranked list of those that are not is on that page, with the counts, the causes and two pictures. The screen and the server never disagreed. Nothing was changed.
