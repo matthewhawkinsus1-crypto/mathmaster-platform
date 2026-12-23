@@ -1,0 +1,427 @@
+From b0745afacc50ce3900041984ee4e5d66f208f940 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:37:38 +0000
+Subject: [PATCH 1/2] Proof Builder: the keyboard stays with its line, a
+ message names the right line, and the picture is pinned only where it fits
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../teacher-import/Proof_Builder.json         |  2 +-
+ .../toolMath/proofBuilder/proofMarks.mjs      | 12 ++--
+ src/tools/proofBuilder/ProofBuilder.jsx       | 60 ++++++++++---------
+ src/tools/proofBuilder/proofLines.js          | 32 ++++++++++
+ tests/browser/proofBuilder.mjs                | 44 ++++++++++++++
+ tests/platform/diagramFigure.test.mjs         |  9 +++
+ tests/platform/proofBuilderGrader.test.mjs    |  9 +++
+ tests/platform/proofLines.test.mjs            | 31 ++++++++++
+ 8 files changed, 165 insertions(+), 34 deletions(-)
+ create mode 100644 src/tools/proofBuilder/proofLines.js
+ create mode 100644 tests/platform/proofLines.test.mjs
+
+diff --git a/docs/plans/new-courses/teacher-import/Proof_Builder.json b/docs/plans/new-courses/teacher-import/Proof_Builder.json
+index 14e67e35d..4994e7577 100644
+--- a/docs/plans/new-courses/teacher-import/Proof_Builder.json
++++ b/docs/plans/new-courses/teacher-import/Proof_Builder.json
+@@ -274,7 +274,7 @@
+             "rightAngles": [
+               "PMB"
+             ],
+-            "accessibleDescription": "Segment AB with M on it. Line PM crosses AB at M. Segments PA and PB join P to the ends of AB."
++            "accessibleDescription": "Segment AB is level, with M on it. AM and MB have matching marks. Segment PM goes up from M to P, and angle PMB has a right angle mark. Segments PA and PB join P to the ends of AB."
+           }
+         },
+         {
+diff --git a/functions/shared/toolMath/proofBuilder/proofMarks.mjs b/functions/shared/toolMath/proofBuilder/proofMarks.mjs
+index f2ad5c655..79aca80b1 100644
+--- a/functions/shared/toolMath/proofBuilder/proofMarks.mjs
++++ b/functions/shared/toolMath/proofBuilder/proofMarks.mjs
+@@ -24,17 +24,19 @@ const writeProof = (read, work) => {
+   const lines = listOf(work.lines).slice(0, MAX_PROOF_LINES)
+     // Lines named while the teacher asked for them count for nothing once they are not asked for.
+     .map((line) => ({ statement: line?.statement || '', reason: line?.reason || '', from: read.nameLines ? listOf(line?.from) : [] }))
+-    // An empty line at the end is a line not started.
++    // An empty line is not started and counts for nothing. The rest keep the number the student sees beside them.
++    .map((line, index) => ({ ...line, number: index + 1 }))
+     .filter((line) => line.statement || line.reason || line.from.length);
+-  const parts = lines.map(({ statement: key, reason, from }, index) => {
++  const numberOf = (key) => lines.find((line) => line.statement === key)?.number;
++  const parts = lines.map(({ statement: key, reason, from, number }, index) => {
+     const before = lines.slice(0, index).map((line) => line.statement);
+     const statement = known.get(key);
+     return {
+-      id: `line-${index + 1}`,
+-      label: `Line ${index + 1}`,
++      id: `line-${number}`,
++      label: `Line ${number}`,
+       isComplete: Boolean(statement) && reason !== '',
+       isCorrect: !before.includes(key) && (read.nameLines ? from.every((used) => before.includes(used)) && wayWith(statement, reason, from) : reasonWith(statement, reason, before)),
+-      response: statement ? `${statement.text}: ${reason}${from.length ? ` (lines ${from.map((used) => before.indexOf(used) + 1).join(', ')})` : ''}` : '',
++      response: statement ? `${statement.text}: ${reason}${from.length ? ` (${from.length === 1 ? 'line' : 'lines'} ${from.map((used) => (before.includes(used) ? numberOf(used) : 0)).join(', ')})` : ''}` : '',
+     };
+   });
+   const goal = parts[lines.findIndex((line) => line.statement === read.prove)];
+diff --git a/src/tools/proofBuilder/ProofBuilder.jsx b/src/tools/proofBuilder/ProofBuilder.jsx
+index da32e6363..b9dc1de64 100644
+--- a/src/tools/proofBuilder/ProofBuilder.jsx
++++ b/src/tools/proofBuilder/ProofBuilder.jsx
+@@ -8,6 +8,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { spokenProofLine } from './spokenProofLine.js';
++import { BLANK_LINE, editLine, moveLineUp, removeLine } from './proofLines.js';
+ import { proofBuilderGrader } from '../../../functions/shared/serverGrading/tools/proofBuilder.mjs';
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+ 
+@@ -36,7 +37,9 @@ const normalizeUses = draftNormalizer(s.map(keys()));
+ 
+ // Just under the pinned task card (App.css), where the screen has one.
+ const UNDER_TASK = 'calc(var(--mm-sticky-task-top, 0px) + var(--mm-sticky-task-height, 0px) + 8px)';
+-const BLANK = Object.freeze({ statement: '', reason: '', from: [] });
++// The picture is pinned only where all of it, with Given and Prove, fits above the bar at the foot of the page.
++// Where it does not, `top` is far off the screen and it scrolls with the page.
++const PINNED_IF_IT_FITS = `min(${UNDER_TASK}, calc((100dvh - ${UNDER_TASK} - var(--mm-action-bar-height, 0px) - 8px - var(--mm-proof-picture-height, 0px)) * 1000))`;
+ const fieldStyle = { width: '100%', minWidth: 0, minHeight: 44, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box', background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))' };
+ const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+ const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+@@ -55,6 +58,14 @@ export default function ProofBuilder({ questionData = {}, onAction }) {
+ 
+ /* What the three views share: what is given, what to prove, Check, the verdict and the hints. */
+ function Frame({ questionData, read, task, steps, hints, onAction, title, children, feedback, right, wrong, check }) {
++  const picture = useRef(null);
++  useEffect(() => {
++    const block = picture.current;
++    if (!block || typeof ResizeObserver !== 'function') return undefined;
++    const observer = new ResizeObserver(() => block.style.setProperty('--mm-proof-picture-height', `${block.offsetHeight}px`));
++    observer.observe(block);
++    return () => observer.disconnect();
++  }, []);
+   const textOf = new Map(read.statements.map((entry) => [entry.key, entry.text]));
+   const goal = (
+     <p data-proof-goal="" style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
+@@ -68,7 +79,7 @@ function Frame({ questionData, read, task, steps, hints, onAction, title, childr
+       <Panel title={title}>
+         {/* The picture stays beside the lines, and on screen while a long proof scrolls. On a phone it comes first. */}
+         <div style={questionData.figure ? { textAlign: 'left', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '0 20px' } : { textAlign: 'left' }}>
+-          {questionData.figure ? <div style={{ minWidth: 0 }}><div data-proof-picture="" style={{ position: 'sticky', top: UNDER_TASK }}><Suspense fallback={null}><QuestionFigure figure={questionData.figure} /></Suspense>{goal}</div></div> : goal}
++          {questionData.figure ? <div style={{ minWidth: 0 }}><div ref={picture} data-proof-picture="" style={{ position: 'sticky', top: PINNED_IF_IT_FITS }}><Suspense fallback={null}><QuestionFigure figure={questionData.figure} /></Suspense>{goal}</div></div> : goal}
+           {questionData.figure ? <div style={{ minWidth: 0 }}>{children}</div> : children}
+         </div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+@@ -98,13 +109,6 @@ const namedLines = (parts) => {
+ 
+ /* -------------------------------- write it -------------------------------- */
+ 
+-/* A line may use only lines above it, so a change that moves or renames one drops what no longer fits. */
+-const tidy = (lines) => lines.map((line, index) => {
+-  const above = lines.slice(0, index).map((entry) => entry.statement).filter(Boolean);
+-  const from = line.from.filter((entry) => above.includes(entry));
+-  return from.length === line.from.length ? line : { ...line, from };
+-});
+-
+ function ProofLine({ read, lines, index, onChange, onMove, onRemove }) {
+   const line = lines[index];
+   const number = index + 1;
+@@ -134,7 +138,7 @@ function ProofLine({ read, lines, index, onChange, onMove, onRemove }) {
+           </div>
+         ) : null}
+         <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+-          {index > 0 ? <button type="button" data-proof-up={number} onClick={onMove} aria-label={`Move line ${number} up`} style={plainButton}>↑</button> : null}
++          {lines.length > 1 ? <button type="button" data-proof-up={number} aria-disabled={index === 0} onClick={onMove} aria-label={`Move line ${number} up`} style={{ ...plainButton, opacity: index === 0 ? 0.4 : 1 }}>↑</button> : null}
+           {lines.length > 1 ? <button type="button" onClick={onRemove} aria-label={`Remove line ${number}`} style={plainButton}>Remove</button> : null}
+         </span>
+       </div>
+@@ -143,20 +147,20 @@ function ProofLine({ read, lines, index, onChange, onMove, onRemove }) {
+ }
+ 
+ function WriteProof({ questionData, read, onAction }) {
+-  const [saved, setLines] = usePersistentToolState('lines', [BLANK], { normalize: normalizeLines });
+-  const lines = saved.length ? saved : [BLANK];
++  const [saved, setLines] = usePersistentToolState('lines', [BLANK_LINE], { normalize: normalizeLines });
++  const lines = saved.length ? saved : [BLANK_LINE];
+   const { feedback, clearFeedback, check } = useCheck(questionData, 'writeProof', { lines }, onAction);
+   useFieldUndoHistory({ questionData, fields: { lines: [saved, setLines] }, onRestore: clearFeedback });
+-  const change = (next) => { clearFeedback(); setLines(tidy(next)); };
+-  const edit = (index, field, value) => {
+-    const before = lines[index].statement;
+-    change(lines.map((line, at) => {
+-      if (at === index) return { ...line, [field]: value };
+-      // A line that used this one still uses it when its statement is chosen again.
+-      return field === 'statement' && before && line.from.includes(before) ? { ...line, from: line.from.map((entry) => (entry === before ? value : entry)).filter(Boolean) } : line;
+-    }));
+-  };
+-  const swapUp = (index) => change(lines.map((line, at) => (at === index - 1 ? lines[index] : at === index ? lines[index - 1] : line)));
++  // The keyboard goes with the line: to the ↑ of a line that moved, and to the Statement of a line that is new or took a removed line's place.
++  const next = useRef(null);
++  const list = useRef(null);
++  useEffect(() => {
++    if (!next.current) return;
++    list.current?.querySelector(next.current)?.focus();
++    next.current = null;
++  });
++  const change = (changed, focus = null) => { clearFeedback(); next.current = focus; setLines(changed); };
++  const statementOf = (number) => `[data-proof-line="${number}"] [data-proof-field="statement"]`;
+   return (
+     <Frame
+       questionData={questionData}
+@@ -178,18 +182,18 @@ function WriteProof({ questionData, read, onAction }) {
+         return isComplete ? 'Look at your lines again.' : 'Every line so far is right. Go on until you reach what you are asked to prove.';
+       }}
+     >
+-      {lines.map((_, index) => (
++      <div ref={list}>{lines.map((_, index) => (
+         <ProofLine
+           key={index}
+           read={read}
+           lines={lines}
+           index={index}
+-          onChange={(field, value) => edit(index, field, value)}
+-          onMove={() => swapUp(index)}
+-          onRemove={() => change(lines.filter((_line, at) => at !== index))}
++          onChange={(field, value) => change(editLine(lines, index, field, value))}
++          onMove={() => { if (index) change(moveLineUp(lines, index), `[data-proof-up="${index}"]`); }}
++          onRemove={() => change(removeLine(lines, index), statementOf(Math.min(index + 1, lines.length - 1)))}
+         />
+-      ))}
+-      {lines.length < Math.min(MAX_PROOF_LINES, read.statements.length) ? <button type="button" data-proof-add="" onClick={() => change([...lines, BLANK])} style={plainButton}>Add a line</button> : null}
++      ))}</div>
++      {lines.length < Math.min(MAX_PROOF_LINES, read.statements.length) ? <button type="button" data-proof-add="" onClick={() => change([...lines, BLANK_LINE], statementOf(lines.length + 1))} style={plainButton}>Add a line</button> : null}
+     </Frame>
+   );
+ }
+diff --git a/src/tools/proofBuilder/proofLines.js b/src/tools/proofBuilder/proofLines.js
+new file mode 100644
+index 000000000..cf31818fe
+--- /dev/null
++++ b/src/tools/proofBuilder/proofLines.js
+@@ -0,0 +1,32 @@
++/*
++ * THE LINES A STUDENT WRITES in the Proof Builder, and what an action does to
++ * them. A line names the lines it uses by their statements, so a line that
++ * moves takes its uses with it.
++ */
++export const BLANK_LINE = /* @__PURE__ */ Object.freeze({ statement: '', reason: '', from: [] });
++
++/**
++ * A line may use only lines above it, so a change that moves or takes away a
++ * line drops the uses that no longer fit. The screen has no button for such a
++ * use, so left in, it would mark the line wrong and the student could not see why.
++ */
++export const tidyLines = (lines) => lines.map((line, index) => {
++  const above = lines.slice(0, index).map((entry) => entry.statement).filter(Boolean);
++  const from = line.from.filter((entry) => above.includes(entry));
++  return from.length === line.from.length ? line : { ...line, from };
++});
++
++export const editLine = (lines, index, field, value) => {
++  const before = lines[index].statement;
++  return tidyLines(lines.map((line, at) => {
++    if (at === index) return { ...line, [field]: value };
++    // A line that used this one still uses it when its statement is chosen again.
++    return field === 'statement' && before && line.from.includes(before) ? { ...line, from: line.from.map((entry) => (entry === before ? value : entry)).filter(Boolean) } : line;
++  }));
++};
++
++export const moveLineUp = (lines, index) => (index > 0
++  ? tidyLines(lines.map((line, at) => (at === index - 1 ? lines[index] : at === index ? lines[index - 1] : line)))
++  : lines);
++
++export const removeLine = (lines, index) => tidyLines(lines.filter((_line, at) => at !== index));
+diff --git a/tests/browser/proofBuilder.mjs b/tests/browser/proofBuilder.mjs
+index ff679d5c1..4d75b41b6 100644
+--- a/tests/browser/proofBuilder.mjs
++++ b/tests/browser/proofBuilder.mjs
+@@ -155,6 +155,50 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view, 'write');
+   }
+ 
++  // The keyboard stays with the line: moved up twice, removed, and when there is nothing left to add.
++  if (!issued) {
++    const view = await open('write'); const { page } = view;
++    const on = () => page.evaluate(() => { const { activeElement: here } = document; return here.dataset.proofUp ? `up ${here.dataset.proofUp}` : `${here.closest('[data-proof-line]')?.dataset.proofLine} ${here.dataset.proofField}`; });
++    const statements = () => page.locator('[data-proof-field="statement"]').evaluateAll((menus) => menus.map((menu) => menu.selectedOptions[0].textContent));
++    const words = ['AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD', 'BD = BD'];
++    for (const [index, statement] of words.entries()) {
++      if (index) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${index + 1} statement`, `${at}: a new line takes the keyboard`); }
++      await choose(page, `[data-proof-line="${index + 1}"] [data-proof-field="statement"]`, statement);
++    }
++    await press(page, '[data-proof-line="4"] [data-proof-uses="3"]');
++    await press(page, '[data-proof-up="4"]', 'Enter');
++    assert.equal(await on(), 'up 3', `${at}: the keyboard went up with the line`);
++    assert.equal(await page.locator('[data-proof-uses][aria-pressed="true"]').count(), 0, `${at}: a line now below is not used`);
++    for (const place of [2, 1, 1]) { await page.keyboard.press('Enter'); assert.equal(await on(), `up ${place}`); }
++    assert.deepEqual(await statements(), ['BD = BD', 'AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD'], `${at}: one line went to the top`);
++    await press(page, '[aria-label="Remove line 4"]');
++    assert.equal(await on(), '3 statement', `${at}: the last line removed`);
++    await press(page, '[aria-label="Remove line 1"]');
++    assert.deepEqual([await on(), await statements()], ['1 statement', ['AB = CB', 'BD bisects ∠ABC']], `${at}: the first line removed`);
++    for (let number = 3; await page.locator('[data-proof-add]').count(); number += 1) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${number} statement`, `${at}: also when "Add a line" has gone`); }
++    await page.close();
++  }
++
++  // A window too short for the picture lets it scroll away; one with room keeps it. Nothing of it is ever stuck under the bar.
++  if (!issued && device === 'laptop') {
++    for (const [wide, tall, pinned] of [[1366, 768, true], [1366, 700, true], [1366, 625, false], [1024, 560, false], [1280, 585, false]]) {
++      const view = await open('write'); const { page } = view;
++      await page.setViewportSize({ width: wide, height: tall });
++      for (let number = 2; await page.locator('[data-proof-add]').count(); number += 1) await press(page, '[data-proof-add]', 'Enter');
++      const reads = [];
++      for (const share of [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1]) {
++        await page.evaluate((part) => { const scroller = document.querySelector('.mathmaster-question-stage'); const node = scroller && scroller.scrollHeight > scroller.clientHeight + 1 ? scroller : document.scrollingElement; node.scrollTo({ top: part * node.scrollHeight, behavior: 'instant' }); }, share);
++        await page.waitForTimeout(60);
++        reads.push(await page.evaluate(() => { const block = document.querySelector('[data-proof-picture]'); const { x, y, width, bottom } = document.querySelector('[data-proof-goal]').getBoundingClientRect(); const over = document.elementFromPoint(x + Math.min(60, width / 2), bottom - 8); return { top: Math.round(block.getBoundingClientRect().top), clear: bottom < window.innerHeight && Boolean(over?.closest('[data-proof-goal]')) }; }));
++      }
++      if (shots) await page.screenshot({ path: path.join(shots, `proof-window-${wide}x${tall}.png`) });
++      const said = `${wide}x${tall}: ${JSON.stringify(reads)}`;
++      if (pinned) assert.ok(reads.slice(3).every((read) => read.clear), `the picture, Given and Prove stay in view at ${said}`);
++      else assert.ok(reads.some((read) => read.clear) && reads.at(-1).top < reads[1].top, `they scroll with the page and can be read at ${said}`);
++      await page.close();
++    }
++  }
++
+   // The teacher does not ask for the lines: the student is told, no line numbers are shown, and a line above what it needs is still wrong.
+   {
+     const view = await open('free'); const { page } = view;
+diff --git a/tests/platform/diagramFigure.test.mjs b/tests/platform/diagramFigure.test.mjs
+index 1e154938e..5f3785a9e 100644
+--- a/tests/platform/diagramFigure.test.mjs
++++ b/tests/platform/diagramFigure.test.mjs
+@@ -104,6 +104,13 @@ test('on: marks the drawing contradicts, and things that are not drawn, are refu
+   const { crowded, scaled } = on(`return {
+     crowded: f.auditQuestionFigures([{ figure: { ...D.circle, angles: { BAC: 'x°' } } }]).errors,
+     scaled: f.validateQuestionFigure({ ...${JSON.stringify(moved('bisector', 'A', 2, 5))}, notToScale: true }) };`);
++  const near = (x) => { const { angleMarks: _angles, ...rest } = moved('bisector', 'C', x, 0); return rest; };
++  const [close, apart] = on(`return ${JSON.stringify([near(3.15), near(3.6)])}.map((figure) => f.validateQuestionFigure(figure).join(' '));`);
++  assert.equal(close, '', 'marked sides 1% apart look the same');
++  assert.match(apart, /marks AB and AC as the same length/, 'marked sides 5% apart do not');
++  const side = on("return f.auditQuestionFigures([{ figure: { ...D.circle, sides: { OA: 'radius of circle O' } } }]).errors;");
++  assert.equal(side.length, 1);
++  assert.match(side[0], /no room for the label "radius of circle O"/);
+   assert.equal(crowded.length, 1);
+   assert.match(crowded[0], /no room for the label "x°" in angle BAC/);
+   assert.deepEqual(scaled, []);
+@@ -120,6 +127,8 @@ test('on: arrows reach past the last named point, a middle point has a dot, and
+       markup: svg(f.layoutQuestionFigure({ ...D.bisector, sides: { BC: '<b>x</b>' }, accessibleDescription: 'A "<script>"' })) };`);
+   assert.deepEqual([line, ray], [4, 2]);
+   assert.ok(Math.abs(past - 60) < 1, `30 past each end, found ${past}`);
++  const reach = on("const { items } = f.layoutQuestionFigure({ type: 'diagram', points: [{ name: 'A', x: 0, y: 0 }, { name: 'B', x: 2, y: 0 }, { name: 'C', x: 6, y: 0 }, { name: 'D', x: 2, y: 3 }], lines: ['AB'], segments: ['BD'], accessibleDescription: 'A line.' }); const dotC = items.find((i) => i.role === 'vertex' && i.name === 'C'); const drawn = items.find((i) => i.role === 'line'); return Math.max(drawn.x1, drawn.x2) - dotC.x;");
++  assert.ok(reach > 15, `a line named by two points goes past a third one on it, found ${reach}`);
+   assert.equal(dots, '0/4', 'where lines cross or meet needs no dot; the ends of a line do');
+   assert.doesNotMatch(markup, /<b>|<script>/);
+   assert.match(markup, /data-question-figure="diagram"/);
+diff --git a/tests/platform/proofBuilderGrader.test.mjs b/tests/platform/proofBuilderGrader.test.mjs
+index 99c46c777..737f946bb 100644
+--- a/tests/platform/proofBuilderGrader.test.mjs
++++ b/tests/platform/proofBuilderGrader.test.mjs
+@@ -64,6 +64,15 @@ test('write it: each part of a line counts, and only the line that is wrong is m
+   assert.equal(write([line(TRIANGLES, 'SAS congruence', SIDES, ANGLES, SHARED)], wrong).isCorrect, false, 'the goal alone');
+ });
+ 
++test('write it: a line keeps the number beside it on the screen when an empty line is above it', () => {
++  const gap = [PROOF[0], line('', ''), line(ANGLES, 'Definition of angle bisector', SIDES), line(BISECTS, 'Given'), line(SHARED, 'Reflexive property')];
++  const { parts } = write(gap);
++  assert.deepEqual(parts.map((part) => [part.id, part.label, part.isCorrect]), [['line-1', 'Line 1', true], ['line-3', 'Line 3', false], ['line-4', 'Line 4', true], ['line-5', 'Line 5', true], ['goal', 'What was to be proved', false]]);
++  const whole = write([PROOF[0], line('', ''), ...PROOF.slice(1)]);
++  assert.equal(whole.isCorrect, true, 'an empty line in the middle costs nothing');
++  assert.deepEqual([whole.parts[2].response, whole.parts[4].response], ['∠ABD ≅ ∠CBD: Definition of angle bisector (line 3)', '△ABD ≅ △CBD: SAS congruence (lines 1, 4, 5)']);
++});
++
+ test('write it: an unfinished proof is not a finished answer', () => {
+   [[], [line('', '')], PROOF.slice(0, 4), [...PROOF.slice(0, 4), line(TRIANGLES, '', SIDES)], [...PROOF.slice(0, 4), line('', 'SAS congruence')]]
+     .forEach((lines) => assert.deepEqual([write(lines).graded, write(lines).isComplete, write(lines).isCorrect], [true, false, false]));
+diff --git a/tests/platform/proofLines.test.mjs b/tests/platform/proofLines.test.mjs
+new file mode 100644
+index 000000000..3f34ae79d
+--- /dev/null
++++ b/tests/platform/proofLines.test.mjs
+@@ -0,0 +1,31 @@
++/* The Proof Builder's lines (src/tools/proofBuilder/proofLines.js): a line may use only what is above it. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { BLANK_LINE, editLine, moveLineUp, removeLine, tidyLines } from '../../src/tools/proofBuilder/proofLines.js';
++
++const line = (statement, ...from) => ({ statement, reason: 'r', from });
++const LINES = [line('a'), line('b', 'a'), line('c', 'a', 'b')];
++const short = (lines) => lines.map(({ statement, from }) => `${statement || '-'}:${from.join('')}`).join(' ');
++
++test('a line that moves up drops the uses that are now below it, and one it passed keeps its own', () => {
++  assert.equal(short(moveLineUp(LINES, 2)), 'a: c:a b:a');
++  assert.equal(short(moveLineUp(LINES, 1)), 'b: a: c:ab');
++  assert.equal(moveLineUp(LINES, 0), LINES, 'the first line has nowhere to go');
++});
++
++test('a removed line is used by nobody', () => {
++  assert.equal(short(removeLine(LINES, 0)), 'b: c:b');
++  assert.equal(short(removeLine(LINES, 1)), 'a: c:a');
++});
++
++test('a new statement is still used by the lines that used the old one; no statement is used by none', () => {
++  assert.equal(short(editLine(LINES, 0, 'statement', 'd')), 'd: b:d c:db');
++  assert.equal(short(editLine(LINES, 0, 'statement', '')), '-: b: c:b');
++  assert.equal(short(editLine(LINES, 1, 'from', ['a', 'c'])), 'a: b:a c:ab', 'a line below cannot be used');
++  assert.equal(editLine(LINES, 1, 'reason', 'x')[1].reason, 'x');
++});
++
++test('lines with nothing to drop are left as they are', () => {
++  tidyLines(LINES).forEach((entry, index) => assert.equal(entry, LINES[index]));
++  assert.deepEqual(BLANK_LINE, { statement: '', reason: '', from: [] });
++});
+
+base-commit: 7ad3f5d6cb5d1d4ff3206282816576c32fa2617e
+-- 
+2.43.0
+
+
+From 5db020e290d27013f93f235a0434113beebc743b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:37:42 +0000
+Subject: [PATCH 2/2] Switch ledger: the Proof Builder after its audits
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/toolMath/proofBuilder/proofMarks.mjs.json | 2 +-
+ docs/plans/switch-ledger/notes/geometry-b3-audit-fixes.md      | 3 +++
+ .../switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json | 2 +-
+ .../switch-ledger/src/tools/proofBuilder/proofLines.js.json    | 3 +++
+ 4 files changed, 8 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-b3-audit-fixes.md
+ create mode 100644 docs/plans/switch-ledger/src/tools/proofBuilder/proofLines.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+index a4df223fa..0233e29a9 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"af73c08064648cc5","at":"+1,79 (added)","box":"b","what":"the Proof Builder's marks, beside its maths and shared by the lesson and My Math Path, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; proofBuilderGrader.test.mjs, proofBuilderIssued.test.mjs (on)"}
++{"key":"8600daf39ef51f8f","at":"+1,81 (added)","box":"b","what":"the Proof Builder's marks, beside its maths and shared by the lesson and My Math Path, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; proofBuilderGrader.test.mjs, proofBuilderIssued.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/geometry-b3-audit-fixes.md b/docs/plans/switch-ledger/notes/geometry-b3-audit-fixes.md
+new file mode 100644
+index 000000000..920d05484
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-b3-audit-fixes.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-B3-AUDIT-FIXES: the boxes
++
++Every hunk is box **(b)**: the Proof Builder's own files, which only `NEW_COURSES` loads, off as shipped. Off, the build is the same file for file.
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+index 4870d3332..3a6ba2234 100644
+--- a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6fa325b308435863","at":"+1,318 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"248486f478f02af4","at":"+1,322 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/proofLines.js.json b/docs/plans/switch-ledger/src/tools/proofBuilder/proofLines.js.json
+new file mode 100644
+index 000000000..4e388a323
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/proofLines.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"417b1d52ce1704b1","at":"+1,32 (added)","box":"b","what":"the Proof Builder, after its audits: line numbers, keyboard focus and the pinned picture"}
++]
+-- 
+2.43.0
+
