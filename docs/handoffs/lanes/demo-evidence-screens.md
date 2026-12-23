@@ -2,6 +2,27 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: `main` moved a third time, to `480698680928`
+
+Full hash `48069868092857b38a79a375f80ecead12663f8c`. **All twelve apply unchanged, alone and together; every hash stays.** 21 files moved: two server files and one new one, the rules, their records, and tests. None is one these patches touch: this lane changes `src/` and tests only. All twelve together: tree `80976f3db69c8e70f93f1917a1288bb18b1673be`.
+
+| Patch | Tree after, alone on `480698680928` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `51518e0bc08e` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `4f4456167226` |
+| `HONORS-MIX-READS-SECTIONS` | `40a93a356cfa` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `6711849e155d` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `969f7c5679aa` |
+| `RECEIVED-COUNTS-QUESTIONS` | `b04574d8f67d` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `70c5aceaceea` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `ec89e0aa9e04` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `2bda56e2b068` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `4592e9f925ae` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `762fd169d1f4` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `89e92ad8815a` |
+
+**Running there, no result yet:** the ledger, the tool tests, CI's plain checks, the platform tests near these patches, and `test:my-path-journey:emulator`. **To follow, after the run on `c9734b4b6bbe` ends:** the emulator-backed browser jobs `teacher`, `teacher-case-review`, `accommodation-review` and `honors-ccmr`.
+
 ## 23 December 2026: `main` moved again, to `5e709c6d28ac`
 
 **All twelve apply unchanged, alone and together; every hash stays.** Four files moved (`functionOperationsMath.mjs`, its ledger file, a note, a tools test). None is one these patches touch. All twelve together: tree `6edf3786e16dc178fdd0ed7605faae6fe1c05abe`, ledger 0.
@@ -52,6 +73,8 @@ The browser run on `c9734b4b6bbe` goes on, on the lanes lead's ruling, and its r
 | `MASTERY-MATRIX-SAYS-WEIGHTED` | `3cd3dcbc3ade` |
 | `CASE-REVIEW-NOT-OPEN-YET` | `5e0abe8ce08d` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `70d243eaa52d` |
+
+The main-alone leg for this base is CI's own run `51305968648` on `c9734b4b6bbe`: 101 jobs passed, 0 failed, 3 nightly jobs skipped.
 
 **What ran, on all twelve together (tree above):**
 
