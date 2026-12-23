@@ -16,7 +16,8 @@
 // the second's; names and signs no font of ours has; and what is printed when
 // a font, a page or the whole of it fails.
 //
-// ONLY=<part of a name> takes some lessons. WORKERS (default 3). OUT keeps the PDFs.
+// PART=1/3 takes every third lesson, from the first; the checks on a few sheets
+// go with part 1. ONLY=<part of a name> takes some lessons. WORKERS (default 3). OUT keeps the PDFs.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,14 +41,21 @@ const said = (label) => console.log(`ok   ${label}`);
 
 const student = { id: 'made-up-viewer', displayName: 'Sample Student', firstName: 'Sample', lastName: 'Student', classPeriod: 'Period 1' };
 const sheets = [];
-for (const file of readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json') && name.includes(process.env.ONLY || '')).sort()) {
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
+if (!(part >= 1 && part <= parts)) throw new Error(`PART is ${process.env.PART}: it is written 1/3`);
+const lessons = readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json') && name.includes(process.env.ONLY || '')).sort();
+const FEW = /^(L3_Rational_Exponents student|T1_L1_Solving_Linear_Equations answerKey|L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines student)$/;
+for (const [place, file] of lessons.entries()) {
   const name = path.basename(file, '.json');
+  const mine = place % parts === part - 1;
   const text = readFileSync(path.join(LESSONS, file), 'utf8');
   // Its real title: a long one takes two lines, and moves the page under it.
   const { title } = JSON.parse(text).assignment;
   const assignment = { id: name, ...parseAssignmentBlueprintText(text).assignmentV5, title };
   const { printableEntries } = teacherWorksheetEntries({ assignment, student });
   for (const outputMode of ['student', 'teacher', 'answerKey']) {
+    // The few sheets of part 1 may be another part's: made here too.
+    if (!mine && !(part === 1 && FEW.test(`${name} ${outputMode}`))) continue;
     const model = await buildTeacherAssignmentWorksheetModel({ assignment, student, outputMode }, async (questions) => questions.map(answerKeyLines));
     sheets.push({ name: `${name} ${outputMode}`, outputMode, model, stored: printableEntries.map(({ question }) => question) });
   }
@@ -147,8 +155,8 @@ await Promise.all(Array.from({ length: Number(process.env.WORKERS || 3) }, async
 }));
 
 // THE SAME SHEET, WHATEVER IS AROUND IT.
-const few = sheets.filter(({ name }) => /^(L3_Rational_Exponents student|T1_L1_Solving_Linear_Equations answerKey|L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines student)$/.test(name));
-const some = few.length ? few : sheets.slice(0, 2);
+const few = sheets.filter(({ name }) => FEW.test(name));
+const some = part > 1 ? [] : few.length ? few : sheets.slice(0, 2);
 // The whole of what is written: each word, where it stands, and how many are pictures. (A letter from the device's own font may stand a dot away.)
 const written = (made) => { const { pages } = readPdf(new Uint8Array(Buffer.from(made.file, 'base64'))); return JSON.stringify(pages.map((page) => [page.text, page.drawn.filter((mark) => mark.stencil).length, page.runs.filter((run) => run.visible).map((run) => [run.x, run.y, run.size])])); };
 const rooms = [
@@ -156,7 +164,7 @@ const rooms = [
   ['a true screen density of 2', ['--force-device-scale-factor=2'], { viewport: null }], ['a true screen density of 1.25', ['--force-device-scale-factor=1.25'], { viewport: null }],
   ['fonts that come slowly, for the first PDF of all', [], { route: async (route) => { await new Promise((resolve) => { setTimeout(resolve, 2500); }); await route.continue(); } }],
 ];
-for (const [what, args, options] of rooms) {
+for (const [what, args, options] of some.length ? rooms : []) {
   const browser = await launch(args);
   let good = true;
   for (const { name, model } of some) {
@@ -169,7 +177,7 @@ for (const [what, args, options] of rooms) {
   if (good) said(`the same with ${what}, ${some.length} sheets`);
   await browser.close();
 }
-{
+if (some.length) {
   const browser = await launch();
   const page = await openPage(browser, {});
   await page.evaluate(() => { document.documentElement.style.fontSize = '225%'; });
@@ -180,7 +188,7 @@ for (const [what, args, options] of rooms) {
 }
 
 // WHAT NO FONT OF OURS HAS, AND WHAT FAILS. Made-up names; a table's own cell.
-try {
+if (some.length) try {
   const browser = await launch();
   const model = { title: 'Raíces', studentName: '王小明 Оля Nguyễn', classPeriod: 'Period 1', outputMode: 'student', sections: [{ label: 'Classwork', questions: [
     { number: 1, type: 'shortAnswer', prompt: 'Find ∛8 beside $x^2$ and 王 $\\frac{1}{2}$.', givens: [], choices: [], visuals: [{ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }, { key: 'y', label: '王 y' }], rows: [{ x: '∛27', y: '3' }] } }] },

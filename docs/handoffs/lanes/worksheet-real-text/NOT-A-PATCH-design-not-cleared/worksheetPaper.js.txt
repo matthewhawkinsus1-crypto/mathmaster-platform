@@ -1,0 +1,61 @@
+// NOT A PATCH: design not yet cleared by both leads; nothing here is offered
+/*
+ * THE WORKSHEET'S PDF AS REAL TEXT: laid out in a room of its own, read, and written.
+ *
+ * `layOut(model, home)` puts the finished pages in `home` and returns { host, pages }.
+ * `photograph(page)` is a page as a JPEG, { width, height, bytes }.
+ *
+ * A page that cannot be read is printed as its photograph, and the others stay
+ * words. If the whole of it fails, this throws, and the caller makes the image
+ * PDF: a teacher never goes without a sheet.
+ */
+import { convertLatexToAsciiMath } from 'mathlive';
+import mathStyles from 'mathlive/static.css?inline';
+import { spokenMathLabel } from '../language/mathSpeechLabel.js';
+import { readPaperFont } from './worksheetPaperFont.js';
+import { createPaperReader, drawWords, makeRulesReal, RULE_STYLES } from './worksheetPaperReader.js';
+import { openPaperRoom } from './worksheetPaperRoom.js';
+import { writeWorksheetPaper } from './worksheetPaperWriter.js';
+
+const FILES = import.meta.glob('./worksheetFonts/*.ttf', { query: '?url&no-inline', import: 'default', eager: true });
+const face = (key, family, bold, italic, name) => ({ key, family, bold, italic, weight: bold ? 700 : 400, style: italic ? 'italic' : 'normal', url: FILES[`./worksheetFonts/${name}.ttf`] });
+const FACES = [
+  face('words', 'Arial', false, false, 'WorksheetWords-Regular'), face('wordsBold', 'Arial', true, false, 'WorksheetWords-Bold'),
+  face('main', 'KaTeX_Main', false, false, 'WorksheetMathMain-Regular'), face('mainBold', 'KaTeX_Main', true, false, 'WorksheetMathMain-Bold'),
+  face('letters', 'KaTeX_Math', false, true, 'WorksheetMathMath-Italic'), face('lettersBold', 'KaTeX_Math', true, true, 'WorksheetMathMath-BoldItalic'),
+  face('signs', 'KaTeX_AMS', false, false, 'WorksheetMathAMS-Regular'),
+  ...[1, 2, 3, 4].map((size) => face(`size${size}`, `KaTeX_Size${size}`, false, false, `WorksheetMathSize${size}-Regular`)),
+];
+const faceKey = (family, bold, italic) => {
+  const known = FACES.filter((one) => one.family === family);
+  return known.length === 1 ? known[0] : known.find((one) => one.bold === bold && one.italic === (family === 'KaTeX_Math' || italic)) ?? null;
+};
+
+// What copying a formula gives: AsciiMath, with the signs a person would look for in place of their names.
+const SIGNS = [[/<=/g, '≤'], [/>=/g, '≥'], [/!=/g, '≠'], [/\+-/g, '±'], [/(?<![A-Za-z])oo(?![A-Za-z])/g, '∞'], [/varphi|phi/g, 'φ'], [/(?<![A-Za-z])pi(?![A-Za-z])/g, 'π']];
+const spell = (latex) => SIGNS.reduce((text, [name, sign]) => text.replace(name, sign), convertLatexToAsciiMath(latex));
+
+export const makeWorksheetPaper = async ({ model, layOut, photograph }) => {
+  const room = await openPaperRoom({ faces: FACES, mathStyles: `${mathStyles.replace(/@font-face\s*\{[^}]*\}/g, '')}${RULE_STYLES}` });
+  try {
+    const { pages } = await layOut(model, room.body);
+    const files = Object.fromEntries(await Promise.all(FACES.map(async ({ key, url }) => [key, await fetch(url).then((answer) => (answer.ok ? answer.arrayBuffer() : null)).catch(() => null)])));
+    const fonts = Object.fromEntries(Object.entries(files).filter(([, file]) => file).map(([key, file]) => [key, readPaperFont(file)]));
+    const reader = createPaperReader({
+      faceKey, spell, say: (latex) => spokenMathLabel(latex), draw: drawWords(room.body.ownerDocument),
+      widthOf: (key, text) => (fonts[key] ? [...text].reduce((sum, letter) => sum + fonts[key].widthOf(letter), 0) / 1000 : 0),
+      canWrite: (key, text) => Boolean(fonts[key]) && [...text].every((letter) => fonts[key].has(letter)),
+    });
+    const pictures = [];
+    const read = [];
+    for (const [index, page] of pages.entries()) {
+      try { makeRulesReal(page); read.push(reader.readPage(page)); } catch (error) {
+        console.warn(`Worksheet page ${index + 1} is printed as a picture:`, error);
+        pictures.push(index + 1);
+        read.push({ image: { ...await photograph(page), alt: `Page ${index + 1} is a picture.` } });
+      }
+    }
+    const bytes = await writeWorksheetPaper({ title: model.title, fonts: files, tree: reader.tree, pages: read });
+    return { blob: new Blob([bytes], { type: 'application/pdf' }), pageCount: pages.length, byteLength: bytes.length, pictures };
+  } finally { room.close(); }
+};

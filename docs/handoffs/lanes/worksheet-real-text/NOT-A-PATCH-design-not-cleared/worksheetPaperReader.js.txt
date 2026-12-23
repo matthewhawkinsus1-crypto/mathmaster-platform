@@ -1,0 +1,283 @@
+// NOT A PATCH: design not yet cleared by both leads; nothing here is offered
+/*
+ * A LAID-OUT WORKSHEET PAGE, READ INTO WHAT ITS PDF IS WRITTEN FROM
+ * (worksheetPaperWriter.js says what that is).
+ *
+ * It reads what the browser laid out, so it knows nothing of questions, and
+ * what the sheet says is decided where the sheet is made. A thing it does not
+ * know how to draw throws, and the caller prints that page as an image: a
+ * drawing is never left out in silence.
+ */
+import { roundedBox } from './worksheetPaperWriter.js';
+
+const TAGS = { H1: 'H1', H2: 'H2', ARTICLE: 'Sect', TABLE: 'Table', TR: 'TR', TD: 'TD', TH: 'TH' };
+const DRAWN_ELSEWHERE = new Set(['defs', 'title', 'desc', 'clippath', 'style', 'metadata']);
+const SKIPPED = new Set(['STYLE', 'SCRIPT', 'TEMPLATE']);
+
+const colour = (value) => {
+  if (!value || value === 'none') return null;
+  const parts = /^rgba?\(([^)]+)\)$/.exec(value)?.[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+  if (!parts || parts.some((part) => !Number.isFinite(part))) throw new Error(`A colour that cannot be read: ${value}`);
+  const [red, green, blue, alpha = 1] = parts;
+  return alpha ? { rgb: [red / 255, green / 255, blue / 255], alpha } : null;
+};
+const faded = (paint, by) => paint && { ...paint, alpha: paint.alpha * by };
+// Words of nothing but marks that show nothing (a zero-width space in a formula) are not words.
+const showsNothing = (text) => /^[\s\u00AD\u200B-\u200F\u2060-\u2064\uFEFF]*$/.test(text);
+const pixels = (value) => parseFloat(value) || 0;
+const familyOf = (style) => style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+
+/**
+ * MathLive draws a fraction's bar and a root's roof with ::before and ::after,
+ * which no script can measure. Each becomes a real element of the same style.
+ */
+export const makeRulesReal = (page) => {
+  const { defaultView: view } = page.ownerDocument;
+  page.querySelectorAll('.ML__frac-line, .ML__sqrt-line, .overline-line, .underline-line').forEach((line) => {
+    if (line.dataset.paperRule) return;
+    const rules = ['::before', '::after'].map((name) => {
+      const style = view.getComputedStyle(line, name);
+      if (['none', 'normal'].includes(style.content)) return null;
+      const rule = page.ownerDocument.createElement('i');
+      Object.assign(rule.style, { display: 'block', marginTop: style.marginTop, minHeight: style.minHeight, background: style.backgroundColor, borderBottom: `${style.borderBottomWidth} ${style.borderBottomStyle} ${style.borderBottomColor}` });
+      return rule;
+    });
+    line.dataset.paperRule = 'true';
+    if (rules[0]) line.prepend(rules[0]);
+    if (rules[1]) line.append(rules[1]);
+  });
+};
+export const RULE_STYLES = '[data-paper-rule]::before,[data-paper-rule]::after{content:none!important}';
+
+/**
+ * `faceKey(family, bold, italic)`  the writer's name for a font, or null.
+ * `say(latex)` what is read aloud for a formula; `spell(latex)` what copying gives.
+ * One reader reads all of a sheet's pages: a question's tags go on over a page.
+ * `canWrite(key, text)` whether a font has every letter; `draw(mark)` a stencil of words no font can write.
+ */
+export const createPaperReader = ({ faceKey, widthOf, canWrite, draw, say, spell }) => {
+  const tree = [{ id: 'sheet', tag: 'Document' }];
+  let count = 0;
+  const grow = (tag, parent, more = {}) => { count += 1; const node = { id: `n${count}`, tag, parent, ...more }; tree.push(node); return node.id; };
+  const baselines = new Map();
+
+  const readPage = (page) => {
+    const room = page.ownerDocument;
+    const view = room.defaultView;
+    const styleOf = (element) => view.getComputedStyle(element);
+    const corner = page.getBoundingClientRect();
+    const range = room.createRange();
+    const marks = [];
+    const arrived = new Set([...room.fonts].filter(({ status }) => status === 'loaded').map(({ family, weight, style }) => `${family.replace(/["']/g, '')}|${weight === 'bold' || Number(weight) >= 600}|${style === 'italic'}`));
+
+    // The font the browser itself set these words in, or null: then they are drawn as it drew them.
+    const fontOf = (style) => {
+      const [family, bold, italic] = [familyOf(style), Number(style.fontWeight) >= 600, style.fontStyle !== 'normal'];
+      const face = faceKey(family, bold, italic);
+      return face && arrived.has(`${face.family}|${face.bold}|${face.italic}`) ? face.key : null;
+    };
+    // How far under the top of its letters a font's baseline is: asked of the browser, once for each font and size.
+    const baselineOf = (style) => {
+      const key = [style.fontFamily, style.fontWeight, style.fontStyle, style.fontSize].join('|');
+      if (!baselines.has(key)) {
+        const probe = room.createElement('div');
+        Object.assign(probe.style, { position: 'absolute', left: '0', top: '0', whiteSpace: 'nowrap', lineHeight: 'normal', fontFamily: style.fontFamily, fontWeight: style.fontWeight, fontStyle: style.fontStyle, fontSize: style.fontSize });
+        const letter = room.createTextNode('x');
+        const foot = room.createElement('span');
+        Object.assign(foot.style, { display: 'inline-block', width: '0', height: '0' });
+        probe.append(letter, foot);
+        page.appendChild(probe);
+        range.selectNodeContents(letter);
+        baselines.set(key, foot.getBoundingClientRect().bottom - range.getBoundingClientRect().top);
+        probe.remove();
+      }
+      return baselines.get(key);
+    };
+
+    const shapeOf = (element, style) => {
+      const box = element.getBoundingClientRect();
+      const corners = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map((name) => style[`border${name}Radius`]);
+      const radius = corners.every((value) => value === corners[0]) ? pixels(corners[0]) * (corners[0].includes('%') ? box.width / 100 : 1) : 0;
+      return { x: box.left - corner.left, y: box.top - corner.top, width: box.width, height: box.height, radius };
+    };
+    const putWords = (mark) => {
+      if (mark.font && canWrite(mark.font, mark.text)) { marks.push(mark); return; }
+      const stencil = draw(mark);
+      if (!stencil?.bits.some((byte) => byte !== 0)) throw new Error(`Words that can be neither written nor drawn: ${mark.text}`);
+      marks.push({ ...mark, font: null, stencil });
+    };
+    const boxPath = (element, style) => { const { x, y, width, height, radius } = shapeOf(element, style); return roundedBox(x, y, width, height, radius); };
+    const boxMarks = (element, style, node, within) => {
+      const box = shapeOf(element, style);
+      if (!box.width && !box.height) return;
+      const { x, y, radius } = box;
+      const clip = within ? { path: within } : null;
+      const fill = colour(style.backgroundColor);
+      if (fill) marks.push({ kind: 'shape', node, path: roundedBox(x, y, box.width, box.height, radius), fill, clip });
+      const sides = ['Top', 'Right', 'Bottom', 'Left'].map((name) => ({ width: style[`border${name}Style`] === 'none' ? 0 : pixels(style[`border${name}Width`]), paint: colour(style[`border${name}Color`]), kind: style[`border${name}Style`] }));
+      const drawn = sides.filter(({ width, paint }) => width && paint);
+      if (!drawn.length) return;
+      if (drawn.some(({ kind }) => kind !== 'solid')) throw new Error(`A border that cannot be drawn: ${drawn[0].kind}`);
+      const [first] = sides;
+      if (drawn.length === 4 && sides.every(({ width, paint }) => width === first.width && paint.rgb.join() === first.paint.rgb.join())) {
+        const half = first.width / 2;
+        marks.push({ kind: 'shape', node, path: roundedBox(x + half, y + half, box.width - first.width, box.height - first.width, radius - half), stroke: first.paint, width: first.width, clip });
+        return;
+      }
+      const [top, right, bottom, left] = sides;
+      [[top, x, y, box.width, top.width], [right, x + box.width - right.width, y, right.width, box.height], [bottom, x, y + box.height - bottom.width, box.width, bottom.width], [left, x, y, left.width, box.height]]
+        .forEach(([side, ...place]) => { if (side.width && side.paint) marks.push({ kind: 'shape', node, path: roundedBox(...place), fill: side.paint, clip }); });
+    };
+
+    // Each word stands where the browser put it, so nothing drifts along a line.
+    const textMarks = (text, style, node) => {
+      const color = colour(style.color);
+      if (!color || !pixels(style.fontSize)) return;
+      const font = fontOf(style);
+      const size = pixels(style.fontSize);
+      const spacing = pixels(style.letterSpacing);
+      const baseline = baselineOf(style);
+      const shown = (word) => { if (style.textTransform === 'uppercase') return word.toUpperCase(); if (style.textTransform !== 'none') throw new Error(`Letters set as ${style.textTransform}`); return word; };
+      const put = (word, box, from, tail) => {
+        const written = shown(word);
+        let lefts = null;
+        // A pair the browser set closer ("Te") is set so here.
+        if (font && [...written].length === [...word].length && Math.abs(widthOf(font, written) * size + spacing * [...written].length - box.width) > 0.1) {
+          let at = from;
+          lefts = [...word].map((letter) => { range.setStart(text, at); at += letter.length; range.setEnd(text, at); return range.getBoundingClientRect().left - box.left; });
+        }
+        putWords({ kind: 'text', node, text: written + tail, x: box.left - corner.left, y: box.top - corner.top + baseline, size, font, color, spacing, lefts, style: { family: style.fontFamily, weight: style.fontWeight, slant: style.fontStyle } });
+      };
+      for (const found of text.data.matchAll(/\S+/g)) {
+        const from = found.index;
+        const [word] = found;
+        if (showsNothing(word)) continue;
+        const tail = /\s/.test(text.data[from + word.length] ?? '') ? ' ' : '';
+        range.setStart(text, from);
+        range.setEnd(text, from + word.length);
+        const boxes = range.getClientRects();
+        if (!boxes.length) continue;
+        if (new Set([...boxes].map(({ top }) => Math.round(top))).size === 1) { put(word, range.getBoundingClientRect(), from, tail); continue; }
+        // A word broken over lines: each line's part by itself.
+        let at = from;
+        let part = null;
+        [...word].forEach((letter) => {
+          range.setStart(text, at);
+          range.setEnd(text, at + letter.length);
+          const box = range.getBoundingClientRect();
+          if (part && Math.abs(box.top - part.box.top) > 2) { put(part.word, part.box, part.from, ''); part = null; }
+          part = part ? { ...part, word: part.word + letter, box: new DOMRect(part.box.left, part.box.top, box.right - part.box.left, part.box.height) } : { word: letter, box, from: at };
+          at += letter.length;
+        });
+        put(part.word, part.box, part.from, tail);
+      }
+    };
+
+    const matrixOf = (element) => { const { a, b, c, d, e, f } = element.getScreenCTM(); return [a, b, c, d, e - corner.left, f - corner.top]; };
+    const pathOf = (element) => {
+      const value = (name) => element[name].baseVal.value;
+      switch (element.tagName.toLowerCase()) {
+        case 'path': return element.getAttribute('d') || '';
+        case 'line': return `M${value('x1')} ${value('y1')}L${value('x2')} ${value('y2')}`;
+        case 'rect': return roundedBox(value('x'), value('y'), value('width'), value('height'), value('rx'));
+        case 'circle': return roundedBox(value('cx') - value('r'), value('cy') - value('r'), value('r') * 2, value('r') * 2, value('r'));
+        case 'ellipse': { const [x, y, rx, ry] = ['cx', 'cy', 'rx', 'ry'].map(value); return `M${x - rx} ${y}A${rx} ${ry} 0 0 1 ${x + rx} ${y}A${rx} ${ry} 0 0 1 ${x - rx} ${y}Z`; }
+        case 'polyline': case 'polygon': { const points = [...element.points].map(({ x, y }) => `${x} ${y}`); return points.length ? `M${points.join('L')}${element.tagName.toLowerCase() === 'polygon' ? 'Z' : ''}` : ''; }
+        default: return null;
+      }
+    };
+    const clipOf = (style) => {
+      const id = /url\(["']?#([^"')]+)/.exec(style.clipPath)?.[1];
+      if (!id) { if (style.clipPath !== 'none') throw new Error('A clip that cannot be read'); return null; }
+      const shapes = [...(room.getElementById(id)?.children || [])];
+      if (shapes.length !== 1) throw new Error('A clip of more than one shape');
+      return pathOf(shapes[0]);
+    };
+    const drawingMarks = (element, node, seen) => {
+      const name = element.tagName.toLowerCase();
+      const style = styleOf(element);
+      if (DRAWN_ELSEWHERE.has(name) || style.display === 'none' || style.visibility !== 'visible') return;
+      const opacity = seen * Number(style.opacity);
+      if (['svg', 'g'].includes(name)) { [...element.children].forEach((child) => drawingMarks(child, node, opacity)); return; }
+      const [fill, stroke] = [faded(colour(style.fill), opacity * Number(style.fillOpacity)), faded(colour(style.stroke), opacity * Number(style.strokeOpacity))];
+      if (name === 'text' || name === 'tspan') {
+        [...element.childNodes].forEach((child) => {
+          if (child.nodeType === 1) { drawingMarks(child, node, opacity); return; }
+          if (child.nodeType !== 3 || showsNothing(child.data) || !fill) return;
+          const start = element.getStartPositionOfChar(0);
+          const turn = (element.getRotationOfChar(0) * Math.PI) / 180;
+          const [a, b, c, d, e, f] = matrixOf(element);
+          const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+          const words = { kind: 'text', node, text: `${child.data.trim()} `, x: 0, y: 0, size: pixels(style.fontSize), font: fontOf(style), color: fill, spacing: pixels(style.letterSpacing), style: { family: style.fontFamily, weight: style.fontWeight, slant: style.fontStyle },
+            matrix: [a * cos + c * sin, b * cos + d * sin, c * cos - a * sin, d * cos - b * sin, a * start.x + c * start.y + e, b * start.x + d * start.y + f] };
+          if (stroke && pixels(style.strokeWidth)) throw new Error('Letters with an outline');
+          putWords(words);
+        });
+        return;
+      }
+      const path = pathOf(element);
+      if (path === null) throw new Error(`A drawing that is not known: ${name}`);
+      if (!path || (!fill && !(stroke && pixels(style.strokeWidth)))) return;
+      if (style.markerEnd !== 'none' || style.markerStart !== 'none') throw new Error('An arrowhead made with a marker');
+      const matrix = matrixOf(element);
+      const clip = clipOf(style);
+      marks.push({ kind: 'shape', node, path, matrix, fill, stroke: pixels(style.strokeWidth) ? stroke : null, width: pixels(style.strokeWidth),
+        dash: style.strokeDasharray === 'none' ? null : style.strokeDasharray.split(/[\s,]+/).map(pixels), cap: { butt: 0, round: 1, square: 2 }[style.strokeLinecap], join: { miter: 0, round: 1, bevel: 2 }[style.strokeLinejoin], evenOdd: style.fillRule === 'evenodd', clip: clip ? { path: clip, matrix } : null });
+    };
+
+    // `parent` is what the next tag goes under; `line` is the paragraph, cell or formula that words here belong to.
+    const visit = (element, parent, line, within = null) => {
+      if (SKIPPED.has(element.tagName)) return;
+      const style = styleOf(element);
+      if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return;
+      if (Number(style.opacity) !== 1 || style.boxShadow !== 'none' || style.textDecorationLine !== 'none') throw new Error('A see-through, shadowed or underlined part');
+      if (['IMG', 'CANVAS', 'VIDEO', 'INPUT', 'IFRAME', 'OBJECT'].includes(element.tagName)) throw new Error(`A part that is not known: ${element.tagName}`);
+      const furniture = parent === null || element.dataset?.paperFurniture !== undefined || element.dataset?.worksheetFooter !== undefined;
+      if (element.namespaceURI === 'http://www.w3.org/2000/svg') {
+        const formula = tree.find(({ id }) => id === line)?.tag === 'Formula';
+        drawingMarks(element, furniture ? null : formula ? line : grow('Figure', parent, { alt: element.getAttribute('aria-label') || 'Picture' }), 1);
+        return;
+      }
+      let cut = within;
+      let [under, words] = furniture ? [null, null] : [parent, line];
+      const latex = element.dataset?.paperFormula;
+      if (!furniture && TAGS[element.tagName]) { under = grow(TAGS[element.tagName], parent); words = /^[HT][123DH]/.test(TAGS[element.tagName]) ? under : null; }
+      if (!furniture && latex !== undefined) { words = grow('Formula', words || under, { alt: say(latex), words: ` ${spell(latex)} ` }); under = words; }
+      if (element !== page) boxMarks(element, style, words && tree.find(({ id }) => id === words).tag === 'Formula' ? words : null, within);
+      // A box with round corners cuts the corners of what is in it. One that cuts off anything more is not known.
+      if (element !== page && style.overflowX === 'hidden' && (element.querySelector('svg') || element.textContent.trim())) {
+        if (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1) throw new Error('A part cut off at its edge');
+        cut = boxPath(element, style);
+      }
+      // A paragraph is the nearest part that holds words in a line: its own, or an inline part's.
+      const direct = !furniture && !words && [...element.childNodes].some((child) => (child.nodeType === 3 ? child.data.trim() : child.nodeType === 1 && styleOf(child).display.startsWith('inline') && child.textContent.trim()));
+      if (direct) words = grow('P', under);
+      element.childNodes.forEach((child) => {
+        if (child.nodeType === 1) visit(child, furniture ? null : under, words, cut);
+        else if (child.nodeType === 3 && child.data.trim()) textMarks(child, style, furniture ? null : words);
+      });
+    };
+    visit(page, 'sheet', null);
+    return { marks };
+  };
+  return { tree, readPage };
+};
+
+/** Words no font here can write, as the browser draws them: a stencil of one bit a dot, 600 dots to the inch. */
+export const drawWords = (room) => (mark) => {
+  const scale = 6.25;
+  const canvas = room.createElement('canvas');
+  const pen = canvas.getContext('2d', { willReadFrequently: true });
+  const set = () => { pen.font = `${mark.style.slant} ${mark.style.weight} ${mark.size * scale}px ${mark.style.family}`; if ('letterSpacing' in pen) pen.letterSpacing = `${(mark.spacing || 0) * scale}px`; };
+  set();
+  const [left, top] = [Math.ceil(mark.size * scale * 0.4), Math.ceil(mark.size * scale * 1.5)];
+  canvas.width = Math.ceil(pen.measureText(mark.text).width) + left * 2;
+  canvas.height = Math.ceil(mark.size * scale * 2.2);
+  set();
+  pen.fillText(mark.text, left, top);
+  const { data, width, height } = pen.getImageData(0, 0, canvas.width, canvas.height);
+  const row = Math.ceil(width / 8);
+  const bits = new Uint8Array(row * height);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) if (data[(y * width + x) * 4 + 3] > 127) bits[y * row + (x >> 3)] |= 128 >> (x & 7);
+  return { width, height, bits, left, top, scale };
+};

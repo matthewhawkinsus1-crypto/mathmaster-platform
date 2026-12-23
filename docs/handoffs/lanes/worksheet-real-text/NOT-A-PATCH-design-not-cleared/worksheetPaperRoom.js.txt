@@ -1,0 +1,55 @@
+// NOT A PATCH: design not yet cleared by both leads; nothing here is offered
+/*
+ * THE ROOM A WORKSHEET IS LAID OUT IN: a hidden frame of its own.
+ *
+ * Laid out in the page itself, the sheet took the site's styles with it: the
+ * title went almost white in the dark theme, and the page breaks moved with
+ * the browser's text size, the window's width and the screen's density. A
+ * frame takes nothing from the page around it.
+ *
+ * What the site gave the sheet and the sheet needs is written here as fixed
+ * numbers: an 18 px root, its line of 26.1 px and its letter spacing.
+ *
+ * The title and section names were in the device's own font, which cannot go
+ * in a file: here they are in the sheet's. At 24 px a lesson's title takes a
+ * second line just where it did, so the page under it does not move; nor is a line of it any shorter.
+ *
+ * The density: a browser sets lines to whole dots, so the same sheet is a
+ * little taller on one screen than on another. The frame is zoomed so that it
+ * always has DOTS dots to a page unit.
+ *
+ * The fonts are the very files the PDF carries. "Arial" is what the sheet asks
+ * for; here that name is ours, so a device's own Arial, or its stand-in,
+ * changes nothing.
+ */
+const DOTS = 1;
+export const PAGE = Object.freeze({ width: 816, height: 1056 });
+
+/** `faces`: [{ key, family, weight, style, url }]; `mathStyles`: MathLive's own sheet, without its fonts. */
+export const openPaperRoom = async ({ faces, mathStyles, longestWait = 8000 }) => {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.title = '';
+  Object.assign(frame.style, { position: 'fixed', left: '-20000px', top: '0', border: '0', width: `${PAGE.width}px`, height: `${PAGE.height}px`, zoom: String(DOTS / (window.devicePixelRatio || 1)), colorScheme: 'light' });
+  // An empty frame is set by a browser's oldest rules, and a sheet comes out pages shorter.
+  frame.srcdoc = '<!doctype html><html lang="en"><head></head><body></body></html>';
+  const opened = new Promise((resolve) => { frame.addEventListener('load', resolve, { once: true }); });
+  document.body.appendChild(frame);
+  await opened;
+  const room = frame.contentDocument;
+  if (room.compatMode !== 'CSS1Compat') throw new Error('The sheet has no room to be laid out in.');
+  const styles = room.createElement('style');
+  styles.textContent = `${faces.map(({ family, weight, style, url }) => `@font-face{font-family:${family};font-weight:${weight};font-style:${style};src:url("${url}")}`).join('')}${mathStyles}
+html{font:18px/26.1px Arial;letter-spacing:.18px;text-rendering:optimizeLegibility;font-synthesis:none}
+body{margin:0;background:#fff;color:#202124}
+h1,h2{font-family:Arial;font-weight:700;letter-spacing:0;color:#202124}
+h1{font-size:24px!important;line-height:29.9px!important;letter-spacing:-.3px}`;
+  room.head.appendChild(styles);
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, longestWait); });
+  // One that never comes is drawn by the reader another way; it stops nothing.
+  await Promise.race([Promise.allSettled([...room.fonts].map((face) => face.load())), late]);
+  clearTimeout(timer);
+  return { body: room.body, close: () => frame.remove() };
+};

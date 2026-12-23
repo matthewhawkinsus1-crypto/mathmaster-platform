@@ -1,0 +1,109 @@
+NOT A PATCH: design not yet cleared by both leads; nothing here is offered
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 5e2cf84..c388418 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -48,6 +48,7 @@ const fitFormulas = (content) => {
+       pieces.forEach((piece) => {
+         const part = el('span', { display: 'inline-block', margin: '0 2px', fontSize: span.style.fontSize, verticalAlign: 'middle' });
+         part.innerHTML = convertLatexToMarkup(piece);
++        part.dataset.paperFormula = piece;
+         line.appendChild(part);
+       });
+       span.replaceWith(line);
+@@ -78,6 +79,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+     // "x^(\frac{1}{3})" is a power: in LaTeX its bracket is braces (MathDisplay does the same).
+     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(latex, 'latex')));
+     span.dataset.formula = latex;
++    span.dataset.paperFormula = latexFunctionNames(braceScriptGroups(latex, 'latex'));
+     line.appendChild(span);
+   };
+   splitMathSegments(text).forEach((segment) => {
+@@ -103,6 +105,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+     });
+     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(math.value, 'latex')));
+     span.dataset.formula = math.value;
++    span.dataset.paperFormula = latexFunctionNames(braceScriptGroups(math.value, 'latex'));
+     line.appendChild(span);
+   });
+   parent.appendChild(line);
+@@ -458,6 +461,7 @@ const pageNode = ({ model, firstPage }) => {
+     const carry = el('div', { display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '11px', color: '#5f6368', paddingBottom: '8px', marginBottom: '12px', borderBottom: '1px solid #d7dce2' });
+     carry.appendChild(el('span', {}, model.title));
+     carry.appendChild(el('span', {}, model.outputMode === PRINT_OUTPUT_MODES.STUDENT ? (model.studentName || 'Student') : (model.documentLabel || 'Teacher Copy')));
++    carry.dataset.paperFurniture = 'true';
+     content.appendChild(carry);
+   }
+   page.appendChild(content);
+@@ -474,9 +478,10 @@ const pageNode = ({ model, firstPage }) => {
+ 
+ const waitForPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+ 
+-const buildPages = async (model) => {
++/** The sheet's finished pages, put in `home`: the page itself, or a room of their own (worksheetPaperRoom.js). */
++export const buildPages = async (model, home = document.body) => {
+   const host = el('div', { position: 'fixed', left: '-10000px', top: '0', width: `${PAGE_WIDTH}px`, zIndex: '-1', pointerEvents: 'none', background: '#fff' });
+-  document.body.appendChild(host);
++  home.appendChild(host);
+   const pages = [];
+   let current = pageNode({ model, firstPage: true });
+   host.appendChild(current.page);
+@@ -502,7 +507,7 @@ const buildPages = async (model) => {
+       overflows: async () => {
+         await waitForPaint();
+         // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
+-        if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
++        if (waitForFonts) waitForFonts = await fontsArrived(home.ownerDocument.fonts);
+         return footOf(current.content) > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+       },
+     });
+@@ -570,25 +575,39 @@ const buildImagePdf = (images) => {
+   return concatBytes(chunks);
+ };
+ 
+-export const generateAssignmentWorksheetPdfBlob = async (model) => {
+-  if (typeof document === 'undefined') throw new Error('Assignment PDFs can only be generated in the browser.');
+-  if (!model?.sections?.some((section) => section.questions?.length)) throw new Error('No currently available assignment questions can be exported yet.');
++const photograph = async (page) => {
++  const canvas = await html2canvas(page, {
++    backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false, width: PAGE_WIDTH, height: PAGE_HEIGHT,
++  });
++  return { width: canvas.width, height: canvas.height, bytes: dataUrlBytes(canvas.toDataURL('image/jpeg', 0.96)) };
++};
++
++/** The sheet as pictures of its pages: what is printed when real text cannot be. */
++export const imageWorksheetPdf = async (model) => {
+   const { host, pages } = await buildPages(model);
+   try {
+     const images = [];
+-    for (const page of pages) {
+-      const canvas = await html2canvas(page, {
+-        backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false, width: PAGE_WIDTH, height: PAGE_HEIGHT,
+-      });
+-      images.push({ width: canvas.width, height: canvas.height, bytes: dataUrlBytes(canvas.toDataURL('image/jpeg', 0.96)) });
+-    }
++    for (const page of pages) images.push(await photograph(page));
+     const pdfBytes = buildImagePdf(images);
+-    return { blob: new Blob([pdfBytes], { type: 'application/pdf' }), pageCount: images.length, byteLength: pdfBytes.length };
++    return { blob: new Blob([pdfBytes], { type: 'application/pdf' }), pageCount: images.length, byteLength: pdfBytes.length, pictures: images.map((_, index) => index + 1) };
+   } finally {
+     host.remove();
+   }
+ };
+ 
++export const generateAssignmentWorksheetPdfBlob = async (model) => {
++  if (typeof document === 'undefined') throw new Error('Assignment PDFs can only be generated in the browser.');
++  if (!model?.sections?.some((section) => section.questions?.length)) throw new Error('No currently available assignment questions can be exported yet.');
++  try {
++    // Fetched here and not above, so that no other file lists it (0 bytes on the first load).
++    const { makeWorksheetPaper } = await import('./worksheetPaper.js');
++    return await makeWorksheetPaper({ model, layOut: buildPages, photograph });
++  } catch (error) {
++    console.warn('The worksheet is printed as pictures:', error);
++    return imageWorksheetPdf(model);
++  }
++};
++
+ export const downloadAssignmentWorksheetPdf = async ({ model } = {}) => {
+   const result = await generateAssignmentWorksheetPdfBlob(model);
+   const url = URL.createObjectURL(result.blob);

@@ -30,7 +30,7 @@ Design: `docs/plans/2026-12-23-worksheet-real-text.md`. Measurements: `worksheet
 
 They found two faults in my own work: the wider heading font moved questions once real titles were used (mended), and my first leak check excused any answer the sheet's own model held (mended).
 
-The frame and the page reader stay in scratch until the integrator has checked the design.
+The frame and the page reader are saved as text in `worksheet-real-text/NOT-A-PATCH-design-not-cleared/`. They are not offered until both leads have cleared the design. How the print check could be split for CI, with times: `worksheet-real-text/tests-ahead/README.md`.
 
 ## Verdicts received
 
