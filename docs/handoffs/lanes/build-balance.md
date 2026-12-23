@@ -55,7 +55,9 @@ The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the sa
 
 **Built files that differ from `6cfea1a5890e`:** `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`, with the build's own list; the first load is unchanged.
 
-**Which job ran where:** the three Lab accessibility and contrast jobs on `dc8f618d28a3`; the Lab's forced colours, Work View stage 4, the Work View matrix and opener jobs, and student-runtime and student-runtime-2 on `c31cb695c453`, all exit 0 switch off and on but for the known self-test. student-runtime-3 is still running, on `c31cb695c453`: no result yet. Every later job runs on `716113f5d045`.
+**The lead's ruling (18:25 UTC):** a job not yet started runs once on this main. A finished one stands on its own main unless it marks a step-algebra or radical step, opens the step solver, multi-relation algebra, the systems workspace, the Representation Bridge, the worked-example player or the checkpoint words, or runs the question editor's check or Pre-Flight; that one runs again here. (That a job which only loads the changed file stands is the lead's judgement, and the integrator may ask for more.) An emulator or platform suite stands with its main named, and the top tree owes one run on the newest main before READY.
+
+**What that means here.** 17 jobs had finished, all exit 0 switch off and on but for the known self-test: the Lab's three accessibility and contrast jobs on `dc8f618d28a3`; its forced colours, Work View stage 4 on eight devices, the Work View matrix, the opener check, student-runtime and student-runtime-2 on `c31cb695c453`. All but student-runtime-2 open the step solver, the systems workspace or the Representation Bridge, and that one is not certain, so all run again. The whole list of 86 therefore runs on `716113f5d045`, then the 38 emulator suites, then the full platform suite once more.
 
 ## CI's browser checks (23 December 2026, being run)
 
