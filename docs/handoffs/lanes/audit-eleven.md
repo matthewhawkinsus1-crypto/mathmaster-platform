@@ -706,6 +706,14 @@ Lane branch at `78a24bc21`. SV-6-1 and SV-6-4 are cut again; the other four are 
 Ledger 0, lint 0. The `room` part is 18 of 18; with the full-screen rule out, 3 red ("the question 0 to 451 of 1366"); with
 the short-window rule out, 3 red ("0 to 257 of 683"). The change is closed. **12 planted faults, 12 red now.**
 
+### SV-M cut again for main `44403d0d1` (`c7b807baf1d7`)
+
+`slice-patches/next/SV-M-make-room.patch` on the places lane's branch at `c63adca11`; full sha256
+`c7b807baf1d7a75002de0f369f1bc0eea80b59ce9aabe9f3057d8526ac412532`. On main `44403d0d1` the tree is `3184eaa1d272` (the lane
+gave no tree to match). Two files: one import line moved in `vite.config.js`, two lines moved in the switch list document.
+Ledger 0, lint 0, and the build is main `44403d0d1`'s, 784 files, none differing. **TAKE**, as the cut it replaces. I did
+not rebuild SV-6-1 to 6-5 on it, and ran no suite on it: no product code changes.
+
 ## Ninth round, 23 December: the secure Test's time warning after added time (built-in AI lane)
 
 `slice-patches/test-warning-after-added-time/` on `claude/lane-built-in-ai-design` at `980053924`. Checksum matches; on main
