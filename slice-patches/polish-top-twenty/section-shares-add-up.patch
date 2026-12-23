@@ -1,6 +1,6 @@
-From 0dfd1ac32219250d3994a2dfe0677f96b4d067f4 Mon Sep 17 00:00:00 2001
+From b70c7d69941fbbf83960b99e0a662b2ac15dfc0b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:12:39 +0000
+Date: Wed, 23 Dec 2026 01:22:12 +0000
 Subject: [PATCH] The section shares add up to 100
 
 Each share was rounded alone, so four could add up to 101 or 99.
@@ -8,11 +8,11 @@ Polish walk row 339. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...polish-top-twenty-section-shares-add-up.md | 11 ++++++
+ ...polish-top-twenty-section-shares-add-up.md | 11 ++++
  .../student/GradeSectionBreakdown.jsx.json    |  4 ++
- .../student/GradeSectionBreakdown.jsx         | 18 +++++++++
- .../platform/sectionSharesAddUpTo100.test.mjs | 39 +++++++++++++++++++
- 4 files changed, 72 insertions(+)
+ .../student/GradeSectionBreakdown.jsx         | 18 ++++++
+ .../platform/sectionSharesAddUpTo100.test.mjs | 57 +++++++++++++++++++
+ 4 files changed, 90 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-section-shares-add-up.md
  create mode 100644 docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
  create mode 100644 tests/platform/sectionSharesAddUpTo100.test.mjs
@@ -82,10 +82,10 @@ index 0d9e43f5f..1fb4cf002 100644
      <ul
 diff --git a/tests/platform/sectionSharesAddUpTo100.test.mjs b/tests/platform/sectionSharesAddUpTo100.test.mjs
 new file mode 100644
-index 000000000..64df7068a
+index 000000000..9c6ffd7fb
 --- /dev/null
 +++ b/tests/platform/sectionSharesAddUpTo100.test.mjs
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,57 @@
 +// The section shares printed on Grades add up to 100 (polish walk row 339): 6.7, 6.7, 80 and 6.7 read 7, 7, 80 and 7.
 +import test, { after } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -124,6 +124,24 @@ index 000000000..64df7068a
 +test('with no shares handed in, none is printed', async () => {
 +  const { default: Breakdown } = await load('/src/components/student/GradeSectionBreakdown.jsx');
 +  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Breakdown, { sections: { warmup: { total: 1, attempted: 1, score: 100 } } })), /of this grade/);
++});
++
++test('for every mix of weights the shares add to 100 and nothing but the printed percent changes', async () => {
++  const { sharesOfOneHundred } = await load('/src/components/student/GradeSectionBreakdown.jsx');
++  let mixes = 0;
++  for (let a = 0; a <= 12; a += 1) for (let b = 0; b <= 12; b += 1) for (let c = 0; c <= 12; c += 1) for (let d = 0; d <= 12; d += 1) {
++    if (a + b + c + d === 0) continue;
++    const before = Object.fromEntries([a, b, c, d].map((weight, index) => [ROLES[index], Object.freeze({ possibleWeight: weight / 2, earnedWeight: weight / 3, sharePercent: 0 })]));
++    const after = sharesOfOneHundred(Object.freeze(before));
++    let sum = 0;
++    for (const role of ROLES) {
++      sum += after[role].sharePercent;
++      if (after[role].possibleWeight !== before[role].possibleWeight || after[role].earnedWeight !== before[role].earnedWeight || (before[role].possibleWeight === 0 && after[role].sharePercent !== 0)) assert.fail(`${[a, b, c, d]}: ${role} changed`);
++    }
++    if (sum !== 100) assert.fail(`${[a, b, c, d]}: ${sum}`);
++    mixes += 1;
++  }
++  assert.equal(mixes, 13 ** 4 - 1);
 +});
 -- 
 2.43.0

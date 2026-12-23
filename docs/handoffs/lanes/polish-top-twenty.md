@@ -4,7 +4,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## 2026-12-23: first set cut, NOT DELIVERED YET
 
-The full platform suite on the seven together is still running. Do not audit or take these until this page says delivered. Every one waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
+The full platform suite on the six together is still running. Do not audit or take these until this page says delivered. Every one waits for the owner's yes. Base of each: `5f52032a5`. Server functions touched: none.
 
 | Patch (`slice-patches/polish-top-twenty/`) | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -12,9 +12,12 @@ The full platform suite on the seven together is still running. Do not audit or 
 | `tied-medal.patch` | 36 | `0155ab2450c8544e2bb6bfa05a5df60690a5a31fcd807ca26572b56759039657` | `58aa99b62cf20509fc9dd10e0a2315dbbc38114b` |
 | `inspector-question.patch` | 333 | `512c2e0d540d01c78f28eee854c10a8d00c451ac09c305afbed2731b02645243` | `877ba0bef61370e720e3537b3476bf3bafe415c5` |
 | `integrity-box-aligned.patch` | 320 | `d686ecfcbe73b403d6e76cd2fab5446d3661486bce3cc84d08cc6293728f4add` | `bd16ce4e90b83043ab24ef0158e5742528c2b064` |
-| `live-teaching-buttons.patch` | 50 | `ba49baca17a693a779e46713450ebd907c5a49580fb8f919b345fe7d852b4e45` | `80826c3450832dd5d01d6739cbeb43dbb44ffad3` |
-| `section-shares-add-up.patch` | 339 | `7f84d9e960bcf22b876713b256eeabdac9a9a96843634fe67901343c9f552dae` | `950c03d66f109a0aeed296e167af2d6a186944b7` |
+| `section-shares-add-up.patch` | 339 | `9d5ea2fd1d83ad356623ce0fa64dd273a20f6779c90331d30f71b0f4d3e3a4ec` | `7815b02e8c1e6854080caae997edbf0b4a4ec347` |
 | `no-skip-link-on-paper.patch` | 153 | `8672ce7d32c5b7ff33d47592f357f11aaa72f589419c666ad2991b0c2565046a` | `0eca5eaf5f49db3354ce5695df598bea2109640e` |
+
+**Withdrawn: the row 50 patch.** Its file, `src/app/student/assignmentWorkspaceView.jsx`, is the integrator's, and this lane cut and pushed it without the go-ahead. Do not take it from this branch's history. Claim only: the seven buttons of the `aria-label="Live Teaching"` bar (lines 928 to 947 on main).
+
+**Made-up pages only, and blocked.** The checks refuse to open a page until they have seen real Firebase hosts refused, two ways. This lane's first walks were made before that rule reached it, with no block. The same screens were opened again with it: they tried no outside request.
 
 Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main, green with the patches). Pictures: `pictures/`, before above, after below.
 
@@ -22,8 +25,8 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 
 - row 334: reproduced
 - Seen on main, on made-up data: 137, 50, 333, 352, 320, 53, 321, 36, 35, 34, 162, 143, 159, 160, 152, 161, 165, 339, 153. Row 163 is read in the code only.
-- Row 161 needs no patch: the live project already leaves that tab out. Reserve 153 takes its place.
-- Held for an answer: 352, 137, 162, 163.
+- Row 161 needs no patch: the live project already leaves that tab out. The walk saw it because a test school is not the live project, and there the tab is still shown. Reserve 153 takes its place.
+- Held for an answer: 50, 352, 137, 162. Row 163 stops with the integrator.
 - Reserves: 56, 342, 341.
 - Left out on purpose: 351 (the content fixes lane has a patch), 37 (with the owner), 157 and 338 (their files already carry patches from several lanes).
 

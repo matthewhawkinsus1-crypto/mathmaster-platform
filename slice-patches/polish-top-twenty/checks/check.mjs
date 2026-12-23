@@ -3,6 +3,7 @@
 //   ORIGIN=http://127.0.0.1:5188 node slice-patches/polish-top-twenty/checks/check.mjs [ROW,ROW]
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
+import { guard } from './block.mjs';
 import { newSchoolContext } from '../../../tests/browser/teacherWorkflow/schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -10,7 +11,24 @@ const ORIGIN = process.env.ORIGIN || 'http://127.0.0.1:5188';
 const SHOTS = process.env.SHOTS || '';
 const only = process.argv[2]?.split(',');
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'] });
+
+// Nothing here may call a real host: the browser gets no proxy and finds no other host, and each page's requests are
+// aborted and logged (block.mjs, the Safari and Firefox lane's). Both are seen to refuse real Firebase hosts first.
+const LOG = process.env.BLOCK_LOG || '/tmp/polish-top-twenty-blocked.jsonl';
+const REAL = ['https://identitytoolkit.googleapis.com/v1/projects', 'https://firestore.googleapis.com/v1/projects/none', 'https://us-central1-none.cloudfunctions.net/none', 'https://securetoken.googleapis.com/v1/token', 'https://firebasestorage.googleapis.com/v0/b'];
+for (const layer of ['no proxy, no other host', 'abort and log']) {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  if (layer === 'abort and log') await guard(context, LOG);
+  const blank = await context.newPage();
+  await blank.goto(`${ORIGIN}/mathmaster-icon.svg`);
+  for (const url of REAL) {
+    const got = await blank.evaluate((address) => fetch(address, { mode: 'no-cors' }).then(() => 'REACHED', () => 'refused'), url);
+    if (got !== 'refused') { console.log(`${layer}: ${url} was REACHED. No page is opened.`); await browser.close(); process.exit(9); }
+  }
+  console.log(`block seen working (${layer}): ${REAL.length} of ${REAL.length} real hosts refused`);
+  await context.close();
+}
 
 const screen = async (page, name) => {
   await page.goto(`${ORIGIN}/slice-patches/polish-top-twenty/checks/screens.html?screen=${name}`);
@@ -67,15 +85,6 @@ const CHECKS = {
       if (text !== words || lines !== 1 || out > 0) said.push(`${text}: ${lines} lines, ${out}px outside`);
     }
     return [!said.length, said.join('; ') || 'every medal holds its words on one line'];
-  },
-  50: async (page) => {
-    await app(page);
-    await page.locator('select[aria-label="Lesson to teach"]').selectOption({ index: 1 });
-    await page.getByRole('button', { name: 'Teach This Lesson' }).click();
-    const bar = page.getByRole('status', { name: 'Live Teaching' });
-    await bar.waitFor({ timeout: 15_000 });
-    const plain = await bar.getByRole('button').evaluateAll((all) => all.filter((b) => ['outset', 'inset'].includes(getComputedStyle(b).borderTopStyle)).map((b) => b.textContent));
-    return [!plain.length, plain.length ? `plain browser buttons: ${plain.join(', ')}` : 'every button on the bar is styled'];
   },
   153: async (page) => {
     await app(page);
@@ -134,7 +143,8 @@ let red = 0;
 await Promise.all(Array.from({ length: 3 }, async () => {
   while (jobs.length) {
     const [row, check] = jobs.shift();
-    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: 'block' });
+    await guard(context, LOG);
     const page = await context.newPage();
     page.setDefaultTimeout(20_000);
     const [ok, words] = await check(page).catch((error) => [false, `could not run: ${error.message.split('\n')[0]}`]);
