@@ -1,0 +1,72 @@
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9cae433d6fe7880355bc5a6b0c89da012..d9771f8135fe116a20e65218b423c6d3a7957eed 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -585,9 +585,12 @@ const openDistrictIds = async (page) => {
+ };
+ 
+ // Secure Exams after its first screen (the `innerScreens=1` school): a practice test created for a
+-// student, which the live proctor monitor then lists with its actions; a Test Cycle's "Archive or delete"
++// student, which the live proctor monitor then lists as not started; the same test once the student has
++// started it, the only time the monitor offers Pause (proctorSessionControls); a Test Cycle's "Archive or delete"
+ // with the typed confirmation of Delete permanently open; and "Preview as student" (a modal: audited as
+ // the dialog, its student screen inside it).
++const proctorRow = (page, status) => workspaceMain(page).getByRole('region', { name: 'Live proctor monitor sessions' })
++  .locator('tr', { has: page.locator(`[data-proctor-status="${status}"]`) }).first();
+ const createPracticeTestSession = async (page) => {
+   const main = workspaceMain(page);
+   const student = main.locator('label', { hasText: /^Student/ }).locator('select').first();
+@@ -595,7 +598,22 @@ const createPracticeTestSession = async (page) => {
+   await student.selectOption(first);
+   await main.getByRole('button', { name: 'Create session' }).click();
+   await main.getByRole('status').filter({ hasText: 'Secure session created' }).waitFor({ timeout: 30_000 });
+-  await main.getByRole('region', { name: 'Live proctor monitor sessions' }).getByRole('button', { name: 'Pause' }).first().waitFor({ timeout: 30_000 });
++  await proctorRow(page, 'not_started').getByRole('button', { name: 'Submit', exact: true }).waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(900);
++};
++// The student starts it (the service's own start, in the sandbox the page keeps its tests in), and the teacher's
++// Refresh shows it in progress, with Pause.
++const startPracticeTestSession = async (page) => {
++  await page.evaluate(async () => {
++    const service = await import('/src/services/secureExamService.js');
++    const { sessions } = await service.listProctorExamSessions();
++    const created = sessions.find((session) => session.status === 'not_started');
++    if (!created) throw new Error('no created test to start');
++    await service.startSecureExamSession({ examSessionId: created.examSessionId });
++  });
++  await workspaceMain(page).locator('section', { has: page.getByRole('heading', { name: 'Live proctor monitor' }) }).last()
++    .getByRole('button', { name: 'Refresh', exact: true }).click();
++  await proctorRow(page, 'in_progress').getByRole('button', { name: 'Pause', exact: true }).waitFor({ timeout: 30_000 });
+   await page.waitForTimeout(900);
+ };
+ const openTestCycleDelete = async (page) => {
+@@ -934,6 +952,7 @@ export const TEACHER_SCREENS = [
+     { id: null, run: openDestination('Secure Exams', /^My Course Tests$/) },
+     // The fifth slice: the flow after the first screen.
+     { id: 'session', run: createPracticeTestSession },
++    { id: 'session-started', run: startPracticeTestSession },
+     { id: 'delete', run: openTestCycleDelete },
+     { id: 'preview', run: openTestCyclePreviewScene, include: TEST_CYCLE_PREVIEW },
+   ], { open: openTeacherAppWithTestCycle }),
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index 3f154b0e03e72c45b06b3ad39e888ab7ee5425cb..6f603d4361b20bb13e6261e724a07765869be7e6 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -105,7 +105,7 @@ const REQUIRED_TEACHER_SCREENS = {
+   'teacher-weekly-path': [null],
+   'teacher-action-center': [null],
+   'teacher-grade-export': [null, 'review', 'selection', 'district-ids'],
+-  'teacher-secure-exams': [null, 'session', 'delete', 'preview'],
++  'teacher-secure-exams': [null, 'session', 'session-started', 'delete', 'preview'],
+   'teacher-pacing': [null],
+   'teacher-attendance': [null],
+   'teacher-parent-contacts': [null],
+@@ -280,7 +280,7 @@ test('the fifth slice audits each layer as itself, and its other states as the w
+   assert.match(read('src/components/liveChallenge/LiveChallengeArenaProjector.jsx'), /className="mm-arena-shell"/, 'the projector carries the class the scene names');
+   const whole = [
+     ['teacher-assignments', 'create'], ['teacher-preflight', 'classes'], ['teacher-live-challenge', 'round'], ['teacher-live-challenge', 'results'],
+-    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'],
++    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'], ['teacher-secure-exams', 'session-started'],
+     ['teacher-secure-exams', 'delete'], ...TEACHER_SCREENS.find((entry) => entry.id === 'teacher-student-detail').scenes.map((scene) => ['teacher-student-detail', scene.id]),
+   ];
+   for (const [screenId, sceneId] of whole) {

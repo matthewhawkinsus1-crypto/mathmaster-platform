@@ -116,7 +116,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 546: absolute value bars typed with spaces
 
-`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`5484d6cba793`), `1ca38f591f7c`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`6d49b3ce52b6`), `af8d2558a4d0`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
 
 - **True on main:** `y = 2|x - 3| + 4`, `|T - 37| = 3` and `|x + 2| = 5`, typed with spaces, are marked wrong. The space after the x left the bars and the closing bar opened an empty pair.
 - **The fix is only in what the box holds.** The space still leaves the bars, because `|x +3` for |x| + 3 is right today. A closing bar now takes in what was typed since. In a set, a bar that starts an item opens an absolute value, which closes the one case audit ten found, `{1, |x+1|}`; the bar of `{x | x > 3}` is unchanged.
@@ -129,7 +129,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 549: a key that is an absolute value over a number
 
-`ROW-549.patch` (`03e062de413d`), its own patch, on #954's join (tree `5484d6cba793`): tree `5a86ded43bbd`; after rows 533, 534 and 546, `a54d53bcd5ed`. **Needs a Functions deploy, with or before Hosting, or the page says right and the server wrong. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-549.patch` (`03e062de413d`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `c3e54c6cda45`; after rows 533, 534 and 546, `92ffb1ca78c3`. **Needs a Functions deploy, with or before Hosting, or the page says right and the server wrong. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** in the assignment grader, the server's grader and My Math Path's server function: for the key `|x-3|/2` the student who types exactly that is marked wrong, because the box makes it a fraction and the marking did not match it. Also `|x|/2`, `y=|x|/2`, `3/|x|`, `|x+1|/|x|`, `2|x|/3`. For the key `|x|*|y|`, `|x||y|` was refused; typed with its sign it was already right.
 - **No built-in key has either shape:** teacher-written questions only.
@@ -139,7 +139,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 554: a coefficient list that reads no fractions
 
-`ROW-554.patch` (`363033d4161d`), its own patch, on #954's join (tree `5484d6cba793`): tree `6e7366a6aeea`; after rows 533, 534, 546 and 549, `ab385ee916e3`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-554.patch` (`363033d4161d`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `f03a753f1765`; after rows 533, 534, 546 and 549, `ed495f933327`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** in the polynomial workshop's Division view, for (3x² + x + 1) ÷ (2x + 1), "3/2, -1/4" is marked wrong and "1.5, -0.25" right. The area model's "Expanded coefficients" box has the same reader.
 - **The fix is one line:** each number of the list is read as the workshop's one-number boxes read theirs.
@@ -149,7 +149,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 555: three typed lists that read no fractions
 
-`ROW-555.patch` (`bba1e1a63585`), its own patch, on #954's join (tree `5484d6cba793`): tree `ddbdfc2e8dc1`; after rows 533, 534, 546, 549 and 554, `b3408d46fb1e`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-555.patch` (`bba1e1a63585`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `7e92aadad0e8`; after rows 533, 534, 546, 549 and 554, `a28d71cd9d82`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main:** relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values mark "1/2" wrong and "0.5" right. For an exclusion of 1/3 no entry is right.
 - **The other half:** relation mapping and function operations skipped a fraction, so "1, 1/2" was right where only 1 is excluded. It is now wrong. "3/0" and "1 5/4" are not skipped either.
@@ -158,3 +158,30 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - **Checked:** 84,672 made-up lists in the three readers; only lists with a slash or a pasted minus read differently.
 - **Built-in questions:** none has a fraction in these boxes.
 - **Seen, not changed:** relation mapping's typed boxes for plotting a point do nothing when "1/2" is typed.
+
+## The exponential and log bridge: a small value matched by 0
+
+`ROW-BRIDGE-SMALL-VALUES.patch` (`14aeb2f39c43`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `a8e51f213d2c`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
+
+- **True on main,** driven in the app: for 5^-3 (0.008) both "0" and "0.01" are marked right; "0" also for 10^-3 and 2^-7. A decimal was right within 0.01, however small the value.
+- **Now** a decimal is right within 0.01 or a twentieth of the value, whichever is less. Nothing changes from 0.2 up. An answer that is zero still takes 0. Fractions are read as before.
+- **The screen changes too.** The bridge printed 2^-14 as 0.0001 and 10^-6 as 0, so a student who copied the screen would have become wrong. A number under 0.1 is now printed to four significant figures.
+
+192 powers (twelve bases, exponents -9 to 6), each typed fourteen ways, before and after:
+
+| Typed as | Right both | Wrong both | Right to wrong |
+| --- | --- | --- | --- |
+| the exact value | 192 | 0 | 0 |
+| 4, 3 or 2 significant figures | 506 | 70 | 0 |
+| what the new screen prints | 192 | 0 | 0 |
+| 1 significant figure | 83 | 72 | 37 |
+| 0 | 0 | 132 | 60 |
+| the value with the wrong sign | 0 | 135 | 57 |
+| the value + 0.009 | 102 | 0 | 90 |
+
+Nothing went from wrong to right.
+
+- **A choice to name:** an answer rounded to one digit can turn wrong, such as 0.02 for 1/64 or 0.01 for 1/81.
+- **Existing expectations changed:** 0.045 and 0.0499 were stated as right for 5^-2 (0.04). They are 12% and 25% off; the tests now use 0.041, and 0.5099 for 2^-1.
+- **Built-in questions:** none of the repository's bridge questions has a value under 0.2.
+- **The same fault elsewhere, not changed here:** the Sequence Explorer marks "0" right for the 8th term of 1, 1/2, 1/4 ... (1/128), run through its grader. By reading only, the polynomial workshop, function investigation, sign and solution analyzer, complex plane, parabola lab, transformations lab and step algebra (0.01), the inverse and composition lab (0.02) and the systems workspace (0.05) also use a fixed gap.
