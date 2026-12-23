@@ -2,6 +2,55 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Sign-in never shows "Firebase:" text: TAKE once the owner says yes to the words and the 25 bytes
+
+**Covers:** `claude/lane-review-teacher-first-hour` @ `210da5d42`, `slice-patches/sign-in-no-firebase-text.patch`, sha256 `593f41583bf4`. Base main `870b3d78159b`. My tree is `987a41d6c564`, the lane's. One product file changes: `src/auth/authErrorText.js`.
+
+**It also waits on** the lane's heavy gates, which are still running.
+
+### (a) Did any message become less useful?
+The installed library lists 105 sign-in codes. 96 of them say something new, and on main all 96 said only "Firebase: Error (auth/…)." `missing-password` now says "Enter your password."; the other 95 say "Something went wrong. Try again." Every sentence main already had is the same.
+
+What is lost, in two cases:
+- **A password that breaks new password rules.** Main showed the library's own text, which names the missing rule. The patch says "Something went wrong. Try again." This can happen only if password rules are enforced at sign-in in the Firebase console. The repository does not show that setting.
+- **A failure where trying again never helps**, such as Google sign-in turned off, or browser storage blocked. Main's text was no use to a teacher, but its code could be read out to someone who can help. Now the code is on neither the screen nor the console, because `AuthProvider.jsx` does not log a failed attempt. Raise only.
+
+### (b) Does a message tell a visitor that an account exists?
+Answered by message. The patch adds no such message: with no password typed, a known and an unknown email get the same sentence.
+
+### (c) My own breaks
+| What I broke | Result |
+|---|---|
+| The "Firebase:" rule is taken out | red |
+| "Enter your password." is taken out | red |
+| The rule catches only the short form of the text | red |
+| The last sentence shows the code instead | red |
+| The rule covers `auth/` codes only | red |
+| The server's own sentences are dropped | red |
+
+### (d) First load by content
+**25 compressed bytes** (74 raw) on sign-in, student home and teacher home, as the lane says. Only this one file's content changes.
+
+### (e) Real sign-ins
+I ran main and the patch in a browser at 1366 by 768, from the app's front page, with the Auth and Firestore emulators and the real server functions. The accounts were made up.
+
+| Sign-in | Main | With the patch |
+|---|---|---|
+| Teacher, email and password | gets in | gets in |
+| Student, ID and PIN | gets in | gets in |
+| Teacher, Google | gets in | gets in |
+| Student, Google | gets in | gets in |
+| Email, no password | "Firebase: Error (auth/missing-password)." | "Enter your password." |
+
+I also tried an empty email, a badly formed email, a wrong password, no network, an empty student ID, a wrong PIN, a first sign-in and a wrong class code. Each says the same on both. Google was the emulator's pop-up, not the real Google.
+
+### Raise only
+**One kind of library text still reaches students, on main and with the patch.** If a school web filter answers a sign-in with its own page, the student reads "Response is not valid JSON object." It does not start with "Firebase:", so the rule misses it, and the note's "any other failure that has no sentence of its own" is not quite true.
+
+**Also run:** 32 related test files, 329 tests, all pass; lint finds no error; the ledger passes. **Not run by me:** the full suite, the first-load budget script, the redirect form of Google sign-in.
+
+**For the owner:** "When a teacher signs in with no password, we would say **Enter your password.** When something fails that we have no words for, we would say **Something went wrong. Try again.**, never a line of code. It adds 25 bytes to every first page. Yes?"
+
 ## Seven question-screen polish patches: TAKE, all seven, each once the owner says yes to how it looks
 
 **Covers:** `claude/lane-polish-fixes-question-screen`, patches as at `cee0024aa` (unchanged at `215054139`). Base main `870b3d78159b`. I applied each alone; every tree is the lane's.
