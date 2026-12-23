@@ -6,9 +6,29 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | not a patch | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
+| Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
+| Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
 
-## The design: CONFIRMED WITH GAPS
+## The design, version 2: CONFIRMED WITH GAPS
+
+It was pushed two minutes after the first verdict was sent to its lane, and does not mention these gaps, so I take it as written before them. The red tests and the PDF writer can start. The gaps below keep their numbers.
+
+| Gap | In version 2 |
+| --- | --- |
+| 1. Measured without the site's stylesheet; the headings' font | **Open.** Choose the heading font before the fonts are cut: neither font in its table is the one the headings use in the app |
+| 2. The title's colour | **Open** |
+| 3. Text size and window width move page breaks | **Open:** its test 4 holds only screen density still |
+| 4. Stopping the file | **Half closed.** Missing fonts now fall back to small pictures, tried by the lane. A shape the reader does not know still stops the file |
+| 5. Ruled lines | **Open** |
+| 6. Hidden places | **Half closed.** Formulas' hidden text is covered. The file's title and properties are not named, nor that answers must come from the stored question |
+| 7. Tests that need a browser | **Known to the lane,** which will ask the integrator |
+
+- **Checked:** no formula in the 57 student sheets, with the worksheet lane's patches 1 to 10, uses a command that hides or colours something. `/assets/` is kept a year, as it says. The app's rule for describing an open question's graph is as it says, and using it is right.
+- **New, and good:** a test that the words can be seen as well as found, the plan for font licences, and the app's own speech for formulas.
+- **One label to mend:** its "Today" column is `main` with ten patches that are not merged. Today's middle student sheet is 2.41 MB by its own figures, not 3.78 MB. The note under the table says so; the owner may read only the table.
+- **Not checked by me:** the font licences, its times, and its trial of missing fonts.
+
+## The design, version 1: CONFIRMED WITH GAPS
 
 **Way B, drawing the text from the laid-out page, is the right one.** The teacher keeps one press and one download. Way A would be a real change for a teacher: a print dialog opens, and a file needs "Save as PDF" chosen in it.
 
