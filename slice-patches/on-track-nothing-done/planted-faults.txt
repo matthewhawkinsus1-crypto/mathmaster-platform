@@ -1,0 +1,22 @@
+T1 the old words: On Track beside 0 sessions -> RED (1 fail)
+T2 an overdue week called Not started -> RED (1 fail)
+T3 a week with no goal called Not started -> RED (1 fail)
+T4 one session done still Not started -> RED (1 fail)
+T5 the profile's own word dropped once work is done -> RED (1 fail)
+T6 other words than the owner's -> RED (1 fail)
+T7 no completion figures is On Track again -> RED (1 fail)
+T8 nothing assigned is On Track again -> RED (1 fail)
+T9 a label invented for no verdict -> RED (1 fail)
+T10 the judgement moved for a profile given figures -> RED (1 fail)
+T11 On Track at a score of 0 -> RED (1 fail)
+T11b the same, another way -> RED (1 fail)
+T12 other words than the owner's -> RED (1 fail)
+T13 a finding hidden when it has no score -> RED (1 fail)
+T14 the screen keeps its own words -> RED (1 fail)
+T15 an overdue row no longer says Needs Follow-Up -> RED (1 fail)
+T16 the needs-attention list names every student with no label -> RED (1 fail)
+ M src/components/teacher/StudentsRoster.jsx
+ M src/platform/path/weeklyPathGoal.js
+ M src/platform/profile/studentLearningProfile.js
+ M src/platform/rigor/courseRigor.js
+?? tests/platform/onTrackNeverWithNothingDone.test.mjs

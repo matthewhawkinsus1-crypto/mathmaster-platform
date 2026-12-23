@@ -1,0 +1,345 @@
+From 3f601be188c16e0c5b3466bf591c347e42d62b9f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:39:31 +0000
+Subject: [PATCH] "On Track" is never said of a student who has done nothing
+
+Three places said it (the owner's yes to the three wordings, Q323):
+
+Weekly Path's Engagement column read "On Track" beside 0 of 4 sessions for
+every student, all week, until the week was overdue. A week with sessions to
+do, none done and still open now reads "Not started". The counts in the row
+decide it, not the profile, so a goal frozen earlier is covered too. A week
+with work done, an overdue week and a week with no goal say what they said.
+
+The learning profile answered On Track when it was given no completion
+figures, which no teacher screen gives it, and when nothing was assigned. It
+now carries no engagement label then. Given figures, it judges as before. The
+badge already hides the chip for no label, and the needs-attention list names
+a student only for Needs Follow-Up, so neither changes.
+
+Students, Domain readiness: a domain with a score of 0 and nothing against it
+read "On Track". It now reads "No evidence yet".
+
+No switch: each is a fix to words that were untrue.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/on-track-never-with-nothing-done.md |  28 +++++
+ .../teacher/StudentsRoster.jsx.json           |   4 +
+ .../src/platform/path/weeklyPathGoal.js.json  |   4 +
+ .../profile/studentLearningProfile.js.json    |   5 +
+ .../src/platform/rigor/courseRigor.js.json    |   3 +
+ src/components/teacher/StudentsRoster.jsx     |   4 +-
+ src/platform/path/weeklyPathGoal.js           |   9 +-
+ .../profile/studentLearningProfile.js         |   9 +-
+ src/platform/rigor/courseRigor.js             |  11 ++
+ .../onTrackNeverWithNothingDone.test.mjs      | 115 ++++++++++++++++++
+ 10 files changed, 186 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+ create mode 100644 tests/platform/onTrackNeverWithNothingDone.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+new file mode 100644
+index 00000000..4cb9d1e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+@@ -0,0 +1,28 @@
++# "On Track" is never said of a student who has done nothing
++
++The owner's yes to Q323 (by the lead, 23 December 2026, 17:02 UTC): three
++places said "On Track" where nothing had been done. No switch: each is a fix
++to words that were untrue.
++
++| Where | It said | It now says | When |
++| --- | --- | --- | --- |
++| Weekly Path, Engagement column | On Track | Not started | the week has sessions to do, none is done, and it is not overdue |
++| The learning profile's engagement label | On Track | no label | the profile is given no completion figures |
++| Students, Domain readiness | On Track | No evidence yet | the domain's score is 0 |
++
++## One case more than the three, named for the owner
++
++The learning profile also answered "On Track" when it WAS given completion
++figures and nothing was assigned (0 of 0). It now carries no label then
++either. It is the same untruth: nothing assigned is nothing to be on track
++with. No person sees this case today, because no teacher screen gives the
++profile completion figures at all; it is stated here so that the owner's yes
++is asked for it by name and not taken as read. The lead accepted it on those
++terms (17:43 UTC).
++
++## What does not change
++
++A week with work done, an overdue week and a week with no goal read as they
++did. A profile given figures with something assigned judges as before. The
++badge already hides its chip when there is no label, and the needs-attention
++list names a student only for Needs Follow-Up, so neither changes.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 00000000..5a85234c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"18ba96865029b309","at":"+2","box":"a","what":"owner's yes to Q323, 23 December: Domain readiness reads \"No evidence yet\" for a domain with a score of 0 and nothing against it, where it read \"On Track\"; every other domain reads as before."},
++{"key":"b27b40ad1d63bfb0","at":"+306","box":"a","what":"owner's yes to Q323, 23 December: Domain readiness reads \"No evidence yet\" for a domain with a score of 0 and nothing against it, where it read \"On Track\"; every other domain reads as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+new file mode 100644
+index 00000000..5add8b4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5e99b1d8c9e9d41d","at":"+450,3","box":"a","what":"owner's yes to Q323, 23 December: Weekly Path's Engagement column reads \"Not started\" for a week with sessions to do, none done and not overdue, where it read \"On Track\"; every other row reads as before."},
++{"key":"7ee02fe91976628f","at":"+471,5","box":"a","what":"owner's yes to Q323, 23 December: Weekly Path's Engagement column reads \"Not started\" for a week with sessions to do, none done and not overdue, where it read \"On Track\"; every other row reads as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+new file mode 100644
+index 00000000..175cc504
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"c756ac1a8d579603","at":"+347,2","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."},
++{"key":"c9c6ed618fe82784","at":"+436,3","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."},
++{"key":"f17d8a73d8f04b34","at":"+465","box":"a","what":"owner's yes to Q323, 23 December: the learning profile carries no engagement label when it is given no completion figures or nothing is assigned, where it answered On Track; given figures it judges as before."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+new file mode 100644
+index 00000000..df867af1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rigor/courseRigor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a2c0069c9981e81a","at":"+348,11","box":"a","what":"owner's yes to Q323, 23 December: the words of a domain's readiness, \"No evidence yet\" at a score of 0 with nothing against it."}
++]
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b2..5b98da88 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
+-import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
++import { deriveDomainReadiness, domainReadinessWords, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
+ import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
+ import { collectStudentEvidence } from '../../masteryEngine.js';
+ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapter.js';
+@@ -303,7 +303,7 @@ export default function StudentsRoster({
+           />
+         )}
+ 
+-        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
++        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domainReadinessWords(domain)}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
+ 
+         {detailTab === 'assignments' && (
+           <div>
+diff --git a/src/platform/path/weeklyPathGoal.js b/src/platform/path/weeklyPathGoal.js
+index 8987d009..0aba2865 100644
+--- a/src/platform/path/weeklyPathGoal.js
++++ b/src/platform/path/weeklyPathGoal.js
+@@ -447,6 +447,9 @@ export const describeShortWeek = (goal = null, graded = null) => {
+   return `Graded on ${count} of ${requested} requested sessions`;
+ };
+ 
++/** A week with sessions to do, none of them done, and still open (the owner's words, Q323). */
++export const WEEKLY_NOT_STARTED = 'Not started';
++
+ export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {}) => (
+   list(entries).map(({ studentId, studentName, goal, completions = [], gradedAsOf = null }) => {
+     // Graded as the Classroom publisher grades it: the frozen goal, without
+@@ -465,7 +468,11 @@ export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {})
+       academicProfile: profile
+         ? `${profile.instructionalBandLabel} · ${profile.performanceProjectionLabel}`
+         : 'Establishing Baseline',
+-      engagement: profile?.engagementLabel || 'On Track',
++      // "On Track" is never said of a week in which nothing has been done: the counts in this very row decide
++      // that, not the profile (a goal frozen earlier carries the label the profile gave it then).
++      engagement: grade.progress.required > 0 && grade.progress.completed === 0 && !grade.progress.overdue
++        ? WEEKLY_NOT_STARTED
++        : (profile?.engagementLabel || 'On Track'),
+       overdue: grade.progress.overdue,
+       grade: grade.grade,
+       passing: grade.passing,
+diff --git a/src/platform/profile/studentLearningProfile.js b/src/platform/profile/studentLearningProfile.js
+index 9db6b0fc..229ae005 100644
+--- a/src/platform/profile/studentLearningProfile.js
++++ b/src/platform/profile/studentLearningProfile.js
+@@ -344,7 +344,8 @@ export const deriveProjection = (courseMastery) => {
+ 
+ /** Engagement, from completion — kept strictly out of the academic labels. */
+ export const deriveEngagement = ({ assigned = 0, completed = 0, overdue = 0 }) => {
+-  if (assigned <= 0) return ENGAGEMENT.ON_TRACK;
++  // Nothing assigned is nothing to be on track with: no verdict, not a good one.
++  if (assigned <= 0) return null;
+   const rate = completed / assigned;
+   if (overdue >= 3 || rate < 0.5) return ENGAGEMENT.NEEDS_FOLLOW_UP;
+   if (overdue >= 1 || rate < 0.8) return ENGAGEMENT.INCONSISTENT;
+@@ -432,7 +433,9 @@ export const buildStudentLearningProfile = ({
+   const projection = baseline.established
+     ? deriveProjection(courseMastery)
+     : PERFORMANCE_PROJECTION.BASELINE;
+-  const engagement = completion ? deriveEngagement(completion) : ENGAGEMENT.ON_TRACK;
++  // With no completion figures there is nothing to judge engagement by, so the profile says nothing about it
++  // (it used to say "On Track" for every student, whatever they had done; the owner's yes, Q323).
++  const engagement = completion ? deriveEngagement(completion) : null;
+ 
+   return {
+     courseId,
+@@ -459,7 +462,7 @@ export const buildStudentLearningProfile = ({
+     // them. A student can be Above Level and Needs Follow-Up at the same time,
+     // and a teacher needs to see both facts separately.
+     engagement,
+-    engagementLabel: ENGAGEMENT_LABEL[engagement],
++    engagementLabel: engagement ? ENGAGEMENT_LABEL[engagement] : null,
+   };
+ };
+ 
+diff --git a/src/platform/rigor/courseRigor.js b/src/platform/rigor/courseRigor.js
+index f9ebed7f..b8eb68d3 100644
+--- a/src/platform/rigor/courseRigor.js
++++ b/src/platform/rigor/courseRigor.js
+@@ -345,6 +345,17 @@ const performanceFromTeksSummary = (summary = {}) => {
+   };
+ };
+ 
++/**
++ * A domain's readiness in the words a teacher reads. A domain with no score and nothing against it has not
++ * been judged: it is not "On Track" (the owner's yes, Q323).
++ */
++export const DOMAIN_NO_EVIDENCE = 'No evidence yet';
++export const domainReadinessWords = (domain) => (domain?.readiness === 'advanced'
++  ? 'Advanced'
++  : domain?.readiness === 'developing'
++    ? 'Developing'
++    : domain?.score ? 'On Track' : DOMAIN_NO_EVIDENCE);
++
+ export const deriveDomainReadiness = (masteryProfile = {}) => {
+   const source = masteryProfile.teks || masteryProfile.profiles || {};
+   const groups = new Map();
+diff --git a/tests/platform/onTrackNeverWithNothingDone.test.mjs b/tests/platform/onTrackNeverWithNothingDone.test.mjs
+new file mode 100644
+index 00000000..a3904cb4
+--- /dev/null
++++ b/tests/platform/onTrackNeverWithNothingDone.test.mjs
+@@ -0,0 +1,115 @@
++// "ON TRACK" IS NEVER SAID OF A STUDENT WHO HAS DONE NOTHING (the owner's yes, Q323, 23 December 2026).
++//
++// Three places said it:
++//   - Weekly Path's Engagement column: every student read "On Track" beside 0 of 4 sessions, all week, until
++//     the week was overdue. Now a week with sessions to do, none done and still open reads "Not started".
++//     It is decided by the counts in the row, not by the profile: a goal frozen earlier keeps the label the
++//     profile gave it then.
++//   - the learning profile: with no completion figures (which no teacher screen passes), or with nothing
++//     assigned, it answered On Track. Now it says nothing about engagement: no label.
++//   - Students, Domain readiness: a domain with a score of 0 and nothing against it read "On Track". Now
++//     "No evidence yet".
++// And what must NOT change: a week with work done, an overdue week, a week with no goal, a profile that IS
++// given completion figures, and the "needs attention" list, which reads the profile's engagement.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
++import { WEEKLY_NOT_STARTED, buildTeacherWeeklyView, buildWeeklyGoal } from '../../src/platform/path/weeklyPathGoal.js';
++import { ENGAGEMENT, ENGAGEMENT_LABEL, buildStudentLearningProfile, deriveEngagement } from '../../src/platform/profile/studentLearningProfile.js';
++import { DOMAIN_NO_EVIDENCE, deriveDomainReadiness, domainReadinessWords } from '../../src/platform/rigor/courseRigor.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const DAY = 86_400_000;
++const MONDAY = Date.parse('2026-09-14T09:00:00Z');
++const session = (skillId) => ({ skillId, teksCode: skillId, purpose: PURPOSE.CURRENT_LEARNING, purposeLabel: 'x', dok: 2, difficultyBand: 3 });
++const SESSIONS = ['A.5A', 'A.3A', 'A.9A', 'A.2A'].map(session);
++const done = (count, at = MONDAY + DAY) => Array.from({ length: count }, () => ({ status: 'completed', completedAt: at }));
++const rowFor = ({ label = 'On Track', completions = [], now = MONDAY + DAY, sessions = SESSIONS } = {}) => {
++  const profile = label === null ? null : { instructionalBandLabel: 'On Level', performanceProjectionLabel: 'Meets', engagementLabel: label };
++  const goal = buildWeeklyGoal({ plan: { sessions, profile, suppressed: [] }, now: MONDAY });
++  return buildTeacherWeeklyView([{ studentId: 's1', studentName: 'Student A', goal, completions }], { now })[0];
++};
++
++test('Weekly Path: nothing done in an open week is "Not started", whatever label the frozen goal carries', () => {
++  assert.equal(WEEKLY_NOT_STARTED, 'Not started');
++  for (const label of ['On Track', 'Inconsistent Completion', undefined, null]) {
++    const row = rowFor({ label });
++    assert.equal(row.goal, 4);
++    assert.equal(row.complete, 0);
++    assert.equal(row.overdue, false);
++    assert.equal(row.engagement, 'Not started', `frozen label ${label}`);
++  }
++});
++
++test('Weekly Path: a week with work done, an overdue week and a week with no goal say what they said', () => {
++  for (const count of [1, 2, 3, 4]) {
++    const row = rowFor({ completions: done(count) });
++    assert.equal(row.complete, count);
++    assert.equal(row.engagement, 'On Track', `${count} of 4 done`);
++  }
++  assert.equal(rowFor({ label: 'Inconsistent Completion', completions: done(1) }).engagement, 'Inconsistent Completion', 'the profile\'s own word once work is done');
++  assert.equal(rowFor({ label: null, completions: done(1) }).engagement, 'On Track');
++  // Overdue with nothing done: the row is flagged, and the screen prints "Needs Follow-Up" for a flagged row.
++  const late = rowFor({ now: MONDAY + 30 * DAY });
++  assert.equal(late.overdue, true);
++  assert.notEqual(late.engagement, 'Not started', 'a week that is over was not merely "not started"');
++  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/WeeklyPathControls.jsx'), 'utf8'));
++  assert.match(screen, /\{row\.overdue \? 'Needs Follow-Up' : row\.engagement\}/);
++  // No sessions to do: nothing to have started.
++  const [none] = buildTeacherWeeklyView([{ studentId: 's1', studentName: 'Student A', goal: null, completions: [] }], { now: MONDAY + DAY });
++  assert.equal(none.goal, 0);
++  assert.equal(none.engagement, 'On Track');
++});
++
++test('the profile: no completion figures, or nothing assigned, is no engagement label', () => {
++  const silent = buildStudentLearningProfile({ evidenceEvents: [] });
++  assert.equal(silent.engagement, null);
++  assert.equal(silent.engagementLabel, null);
++  const nothingAssigned = buildStudentLearningProfile({ evidenceEvents: [], completion: { assigned: 0, completed: 0, overdue: 0 } });
++  assert.equal(nothingAssigned.engagement, null);
++  assert.equal(nothingAssigned.engagementLabel, null);
++  assert.equal(deriveEngagement({ assigned: 0, completed: 0 }), null);
++  assert.equal(deriveEngagement({}), null);
++});
++
++test('the profile: given completion figures it judges exactly as before', () => {
++  const judged = (completion) => buildStudentLearningProfile({ evidenceEvents: [], completion });
++  assert.equal(judged({ assigned: 10, completed: 9, overdue: 0 }).engagement, ENGAGEMENT.ON_TRACK);
++  assert.equal(judged({ assigned: 10, completed: 9, overdue: 0 }).engagementLabel, 'On Track');
++  assert.equal(judged({ assigned: 10, completed: 7, overdue: 0 }).engagement, ENGAGEMENT.INCONSISTENT);
++  assert.equal(judged({ assigned: 10, completed: 10, overdue: 1 }).engagement, ENGAGEMENT.INCONSISTENT);
++  assert.equal(judged({ assigned: 10, completed: 4, overdue: 0 }).engagement, ENGAGEMENT.NEEDS_FOLLOW_UP);
++  assert.equal(judged({ assigned: 10, completed: 10, overdue: 3 }).engagementLabel, ENGAGEMENT_LABEL[ENGAGEMENT.NEEDS_FOLLOW_UP]);
++  // Assigned and nothing done is a verdict, and not a good one.
++  assert.equal(judged({ assigned: 4, completed: 0, overdue: 0 }).engagement, ENGAGEMENT.NEEDS_FOLLOW_UP);
++});
++
++test('no reader of the profile turns "no label" into a word or an alert', () => {
++  const read = (file) => executableSource(readFileSync(path.join(repo, file), 'utf8'));
++  // The badge shows an engagement chip only for a label that is there and is not On Track.
++  assert.match(read('src/components/common/StudentPerformanceBadge.jsx'), /showEngagement && profile\.engagementLabel && profile\.engagement !== ENGAGEMENT\.ON_TRACK/);
++  // The "needs attention" list names a student only for Needs Follow-Up.
++  assert.match(read('src/platform/teacher/needsAttention.js'), /if \(profile\?\.engagement === ENGAGEMENT\.NEEDS_FOLLOW_UP\) \{/);
++});
++
++test('Domain readiness: a score of 0 with nothing against it is "No evidence yet", never "On Track"', () => {
++  assert.equal(DOMAIN_NO_EVIDENCE, 'No evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack', score: 0 }), 'No evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack' }), 'No evidence yet');
++  assert.equal(domainReadinessWords({ readiness: 'onTrack', score: 82 }), 'On Track');
++  assert.equal(domainReadinessWords({ readiness: 'advanced', score: 95 }), 'Advanced');
++  assert.equal(domainReadinessWords({ readiness: 'developing', score: 0 }), 'Developing', 'something against it is a finding, with or without a score');
++  assert.equal(domainReadinessWords({ readiness: 'developing', score: 40 }), 'Developing');
++  // As the Students screen meets it: a domain whose standards carry no score.
++  const [domain] = deriveDomainReadiness({ teks: { 'A.5A': { courseId: 'algebra1' } } });
++  assert.equal(domain.score, 0);
++  assert.equal(domainReadinessWords(domain), 'No evidence yet');
++  const screen = executableSource(readFileSync(path.join(repo, 'src/components/teacher/StudentsRoster.jsx'), 'utf8'));
++  assert.match(screen, /<strong>\{domainReadinessWords\(domain\)\}\{domain\.score \? ` · \$\{domain\.score\}%` : ''\}<\/strong>/);
++  assert.doesNotMatch(screen, /'On Track'/);
++});
+-- 
+2.43.0
+
