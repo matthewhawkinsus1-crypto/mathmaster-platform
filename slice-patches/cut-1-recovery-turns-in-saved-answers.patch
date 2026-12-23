@@ -1,24 +1,24 @@
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 new file mode 100644
-index 000000000..aa1e9f215
+index 000000000..8ccb23064
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 @@ -0,0 +1,21 @@
 +[
 +{"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
++{"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
 +{"key":"107de673a18239f6","at":"+1505,2","box":"c","what":"the row this Recovery is found by, named once"},
 +{"key":"107de673a18239f6#2","at":"+1671,2","box":"c","what":"the row this Recovery is found by, named once"},
-+{"key":"27f3f7f4266fee6a","at":"+419,182","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the turn-in itself: the grade, the row and the misconception records Submit writes; one that still waits is looked at again, so time given later counts (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"2eb1e949a620486d","at":"+602,12","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the minute job turns in the Recoveries whose time has ended, before the checkpoints and unable to stop them; the class schedule is read once for both (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
 +{"key":"69783cc783275c0c","at":"+1797,3","box":"a","what":"Q205: the replacement question puts the row back to waiting (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
 +{"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
 +{"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
++{"key":"9b250b2b1dfe8704","at":"+419,183","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the turn-in itself: the grade, the row and the misconception records Submit writes; one that still waits is looked at again, so time given later counts (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"abbd4c47675d0f75","at":"+1681","box":"c","what":"reads the row in the same transaction, only for a replacement question, so the stamp can refuse another district's"},
 +{"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
-+{"key":"d2fd46cd2ddf0526","at":"+709,27","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"db62b4a5e83c742e","at":"+1677","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
 +{"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
 +{"key":"e33268791bbd68be","at":"+1578,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
@@ -65,19 +65,19 @@ index 000000000..94b86e8de
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json
 new file mode 100644
-index 000000000..9e16cfd81
+index 000000000..21e5e3530
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"123ffc39134b0a5e","at":"+1,127 (added)","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the rule: who it applies to, when, what it leaves alone, when to look again, and the time it may use (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
++{"key":"c3f62f86e19cf576","at":"+1,131 (added)","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the rule: who it applies to, when, what it leaves alone, when to look again, and the time it may use (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/recovery-turn-in.md b/docs/plans/switch-ledger/notes/recovery-turn-in.md
 new file mode 100644
-index 000000000..2a5f948f0
+index 000000000..4764afeed
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/recovery-turn-in.md
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,79 @@
 +# Recovery turn-in: a Recovery turns its saved answers in when its time ends
 +
 +A grading rule. This note stands alone for an audit that reads grading. Design: `docs/plans/2026-12-22-recovery-turn-in-design.md` on branch `claude/lane-recovery-turn-in-build`.
@@ -124,11 +124,11 @@ index 000000000..2a5f948f0
 +
 +A close that found nothing to turn in is not the end: the page promises a turn-in again as soon as a teacher gives more time. So a row is settled for good only when its Recovery no longer waits. Until then:
 +
-+- **The lesson's dates change:** `expediteCheckpointsOnSectionClose` wakes the row at once. This covers a new date for the class, and one student's date where the lesson keeps a copy of it.
++- **The lesson's dates change:** `expediteCheckpointsOnSectionClose` wakes the row at once, one already given up on included. This covers a new date for the class, and one student's date where the lesson keeps a copy of it. The turn-in then decides everything itself, and a finished Recovery is never opened.
 +- **One student's extension is kept only in their own document:** nothing on the lesson changes. The job looks again every 1 to 1.5 hours for two days, then every 1 to 1.5 days, and stops 30 days after the first look that found the time over. Each row's exact wait comes from its name, so a class that closed together is not looked at together.
 +- An extension longer than the wait is found while it is open, and closes to the minute. A shorter one is found after it closes, and then only answers the server had by that close count.
 +
-+**Cost.** One look is 8 or 9 document reads. An unfinished Recovery is looked at 77 times at most, about 700 reads in all: at most 24 looks a day for two days (about 215 reads a day), then one a day (about 9). It stops earlier when the Recovery is finished or turned in. A Recovery on a lesson with no final date is looked at once a day for as long as it has none.
++**Cost.** One look is 8 or 9 document reads. An unfinished Recovery is looked at 77 times at most, about 700 reads in all: at most 24 looks a day for two days (about 215 reads a day), then one a day (about 9). It stops earlier when the Recovery is finished or turned in. A Recovery on a lesson with no final date gets the same looks and the same end; a date set on the lesson wakes its row at any time. A lesson saved with no date changed asks for no rows.
 +
 +## The minute job's time
 +
@@ -145,6 +145,8 @@ index 000000000..2a5f948f0
 +- **A question for the owner, not decided here.** Today an unfinished Recovery opens again when the teacher moves the date later. With this rule, one saved answer of three is turned in at the close and the Recovery is complete, so a later extension does not open it again. No score goes down, but that student loses the chance to do better, while a student who saved nothing keeps it. No teacher action resets it.
 +- The grade changes up to about a minute after the date.
 +- A teacher's extension for one student, given more than 30 days after the close and kept only in that student's own document, is not found: the page would promise a turn-in that does not come.
++- The page's five-minute sentence is not true in two rare cases: a page that has been offline since the close, whose answers were turned in; and a device whose clock is more than five minutes fast. Another wording is before the owner.
++- The page's time-up sentences say "your original score stands" also to a student who never answered the original section, who has no such score.
 +- For an extension shorter than the wait above, the page says the saved answers "were not turned in, so your original score stands for now" until the next look.
 +- A question the student's device could not show, which the server can rebuild, counts as not answered at the close. On Submit the same question goes to the teacher, because the page says so then.
 +- Two sections' Recoveries on one lesson share a saved-answers document. That matters only when the job is more than 50 minutes late: a save to one after its close would then stop the turn-in of the other.
@@ -154,7 +156,7 @@ index 000000000..2a5f948f0
 +- `tests/platform/sectionRecoveryTurnIn.test.mjs`: the rule, the saved answers, the words, the wiring.
 +- `tests/integration/sectionRecoveryTurnIn.test.mjs`: the real callables, job and triggers on the Firestore emulator, including the Classroom grade sent once, the misconception record, two records left byte for byte, time given again, and a job hours late.
 +- `tests/rules/sectionRecoveryTurnInRowRules.test.mjs`: the real rules refuse a student every change to the row.
-+- 31 mutations of the first two, each red.
++- 37 mutations of the first two, each red.
 diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 new file mode 100644
 index 000000000..cc5afe1ce
@@ -202,7 +204,7 @@ index 000000000..c66ea532f
 +{"key":"d1afad7fb03d1483","at":"+15","box":"c","what":"imports the five minutes"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index c4740eea7..4f1453917 100644
+index c4740eea7..154ab4609 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -4,7 +4,7 @@
@@ -214,7 +216,7 @@ index c4740eea7..4f1453917 100644
  const { getSharedSetting } = require("./lib/sharedSettings");
  const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
  const { onCall, HttpsError } = require("firebase-functions/v2/https");
-@@ -419,6 +419,189 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+@@ -419,6 +419,190 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
    return outcome;
  }
  
@@ -335,8 +337,9 @@ index c4740eea7..4f1453917 100644
 +      sectionModeFor: (role) => serverSectionVariantMode(assignment, role),
 +      nowValue: now,
 +    });
-+    const decision = turnIn.decideRecoveryTurnIn({ context, now });
++    const decision = turnIn.decideRecoveryTurnIn({ context });
 +    if (decision.action === "retire") return retire(decision.status, decision.reason);
++    if (decision.action === "look-later") return lookAgainLater(NOTHING_SAVED, decision.reason);
 +    if (decision.action === "look-again") {
 +      transaction.update(ref, { candidateFinalizeAt: new Date(decision.at), unsettledSince: null });
 +      return { outcome: "look-again" };
@@ -404,7 +407,7 @@ index c4740eea7..4f1453917 100644
  exports.finalizeStudentResponseCheckpoints = onSchedule(
    {
      schedule: "every 1 minutes",
-@@ -433,6 +616,18 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
+@@ -433,6 +617,18 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
      const now = Date.now();
      // With scopeJobWalks on, this district's checkpoints only (the jobs design, decision 1).
      const walkDistrict = await jobWalkDistrict();
@@ -423,7 +426,7 @@ index c4740eea7..4f1453917 100644
      const checkpoints = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
      const due = await checkpoints
        .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
-@@ -460,8 +655,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
+@@ -460,8 +656,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
        .get();
      if (due.empty && unhinted.empty) return;
  
@@ -433,7 +436,7 @@ index c4740eea7..4f1453917 100644
      // Whether records are written split (splitGradeRecords), read once per run.
      const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
      const classPeriodCache = new Map();
-@@ -516,12 +710,41 @@ const closedSectionKeys = (assignment = {}) => {
+@@ -516,12 +711,45 @@ const closedSectionKeys = (assignment = {}) => {
    return keys;
  };
  
@@ -441,8 +444,9 @@ index c4740eea7..4f1453917 100644
 + * The final date moved, or one student's dates on the assignment changed: look
 + * at those Recoveries now, not when their rows say. Only when to look moves.
 + * The turn-in works out each student's own close, and puts a row that is not
-+ * due back to it. Extra time kept in a student's own document does not come
-+ * through here (sectionRecoveryTurnIn.mjs nextUnsettledLook finds it).
++ * due back to it. A row already given up on is opened again. Extra time kept
++ * in a student's own document does not come through here
++ * (sectionRecoveryTurnIn.mjs nextUnsettledLook finds it).
 + */
 +async function expediteRecoveryTurnIns({ assignmentId, before, after }) {
 +  if (!before) return;
@@ -451,16 +455,19 @@ index c4740eea7..4f1453917 100644
 +  const [was, is] = [before.studentOverrides || {}, after.studentOverrides || {}];
 +  const studentIds = new Set([...Object.keys(was), ...Object.keys(is)].filter((id) => JSON.stringify(was[id]) !== JSON.stringify(is[id])));
 +  if (!closeMoved && !studentIds.size) return;
-+  const { RECOVERY_TURN_IN_OPEN } = await import("./shared/sectionRecoveryTurnIn.mjs");
++  const { RECOVERY_TURN_IN_OPEN, RECOVERY_TURN_IN_WAKES } = await import("./shared/sectionRecoveryTurnIn.mjs");
 +  const db = getFirestore();
 +  const rows = await db.collection(CHECKPOINT_COLLECTION)
 +    .where("assignmentId", "==", assignmentId)
-+    .where("status", "==", RECOVERY_TURN_IN_OPEN)
++    .where("status", "in", RECOVERY_TURN_IN_WAKES)
 +    .get();
 +  const now = Date.now();
 +  const writer = db.bulkWriter();
-+  rows.docs.filter((row) => (closeMoved || studentIds.has(row.data()?.studentId)) && millisOf(row.data()?.candidateFinalizeAt) > now)
-+    .forEach((row) => writer.update(row.ref, { candidateFinalizeAt: new Date(now) }));
++  rows.docs.filter((row) => closeMoved || studentIds.has(row.data()?.studentId)).forEach((row) => {
++    const settled = row.data()?.status !== RECOVERY_TURN_IN_OPEN;
++    if (!settled && !(millisOf(row.data()?.candidateFinalizeAt) > now)) return;
++    writer.update(row.ref, { candidateFinalizeAt: new Date(now), ...(settled ? { status: RECOVERY_TURN_IN_OPEN, unsettledSince: null } : {}) });
++  });
 +  await writer.close();
 +}
 +
@@ -475,7 +482,7 @@ index c4740eea7..4f1453917 100644
      const previous = closedSectionKeys(before || {});
      const current = closedSectionKeys(after);
      // Only sections that became closed, or were closed again at a new time.
-@@ -1239,6 +1462,16 @@ function serverSectionVariantMode(assignment = {}, role = "") {
+@@ -1239,6 +1467,16 @@ function serverSectionVariantMode(assignment = {}, role = "") {
    return ["shared", "personalized", "variant", "adaptive"].includes(mode) ? mode : "personalized";
  }
  
@@ -492,7 +499,7 @@ index c4740eea7..4f1453917 100644
  exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecovery", async (request) => {
    const { studentId } = requireStudent(request);
    const assignmentId = String(request.data?.assignmentId || "").trim();
-@@ -1247,7 +1480,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+@@ -1247,7 +1485,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
    if (!assignmentId || !RECOVERY_SECTION_KEYS.has(section)) {
      throw new HttpsError("invalid-argument", "A Recovery request needs an assignment and a Warm-Up or DOL section.");
    }
@@ -501,7 +508,7 @@ index c4740eea7..4f1453917 100644
    if (!Object.values(service.RECOVERY_ACTION).includes(action)) {
      throw new HttpsError("invalid-argument", "Unknown Recovery action.");
    }
-@@ -1295,16 +1528,19 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+@@ -1295,16 +1533,19 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
      : null;
    const stamp = await districtStampFor(request.auth);
  
@@ -522,7 +529,7 @@ index c4740eea7..4f1453917 100644
        ]);
        if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
        if (!gradeSnapshot.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.");
-@@ -1365,6 +1601,10 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+@@ -1365,6 +1606,10 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
            outcome.record,
          );
        }
@@ -533,7 +540,7 @@ index c4740eea7..4f1453917 100644
        // Misconception evidence from items the server legitimately graded —
        // a side effect, written apart from attempt events (so it never moves
        // mastery, Path or a Recovery score) under a key fixed by the item, so
-@@ -1442,10 +1682,11 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
+@@ -1442,10 +1687,11 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
      throw new HttpsError("invalid-argument", "A student, an assignment and a Warm-Up or DOL section are required.");
    }
    if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
@@ -546,7 +553,7 @@ index c4740eea7..4f1453917 100644
    ]);
    if (!resolution.isHeldRecoveryAction(action)) {
      throw new HttpsError("invalid-argument", "Choose how to resolve this Recovery.");
-@@ -1465,14 +1706,17 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
+@@ -1465,14 +1711,17 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
    const nowIso = new Date().toISOString();
    const stamp = await districtStampFor(request.auth);
  
@@ -565,7 +572,7 @@ index c4740eea7..4f1453917 100644
        ]);
        if (!gradeSnap.exists || !assignmentSnap.exists) throw new HttpsError("not-found", "The student or assignment was not found.");
        // The records whole (stored beside the grades document; gradeEntryStorage.mjs).
-@@ -1582,10 +1826,15 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
+@@ -1582,10 +1831,15 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
        transaction.update(
          gradeRef,
          new FieldPath("sectionRecoveryByAssignment", assignmentId, section),
@@ -1086,10 +1093,10 @@ index 9fcfc552b..31c0b3a47 100644
        rawScore,
 diff --git a/functions/shared/sectionRecoveryTurnIn.mjs b/functions/shared/sectionRecoveryTurnIn.mjs
 new file mode 100644
-index 000000000..2b273226b
+index 000000000..bdfdeb970
 --- /dev/null
 +++ b/functions/shared/sectionRecoveryTurnIn.mjs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,131 @@
 +/*
 + * A RECOVERY TURNS ITS SAVED ANSWERS IN WHEN ITS TIME ENDS (the owner, Q196).
 + *
@@ -1126,7 +1133,7 @@ index 000000000..2b273226b
 +import { recoveryAwaitsReplacementAnswer } from './sectionRecoveryEvidence.mjs';
 +
 +export const RECOVERY_TURN_IN_KIND = 'sectionRecoveryTurnIn';
-+/** Waiting for its close. Any other status: decided, and never looked at again. */
++/** Waiting for its close. The job never looks at a row with any other status. */
 +export const RECOVERY_TURN_IN_OPEN = 'recovery-open';
 +export const RECOVERY_TURN_IN_STATUS = Object.freeze({
 +  TURNED_IN: 'recovery-turned-in',
@@ -1134,7 +1141,7 @@ index 000000000..2b273226b
 +  NOT_WAITING: 'recovery-not-waiting',
 +  INVALID: 'recovery-invalid-context',
 +});
-+/** With no final date to wait for, look again this much later. A date set meanwhile is looked at then. */
++/** Started with no final date to wait for: the first look is this much later. */
 +export const RECOVERY_TURN_IN_RECHECK_MS = 24 * 60 * 60 * 1000;
 +/** Firestore answers a read as of a past moment for an hour; this keeps a margin. */
 +export const RECOVERY_READ_AS_OF_CLOSE_MS = 50 * 60 * 1000;
@@ -1173,6 +1180,9 @@ index 000000000..2b273226b
 +  return Number(now) + every + Math.floor((every / 2) * (spread / 1000));
 +};
 +
++/** Settled with its Recovery perhaps still unfinished: a date moved on the lesson opens it again. */
++export const RECOVERY_TURN_IN_WAKES = Object.freeze([RECOVERY_TURN_IN_OPEN, RECOVERY_TURN_IN_STATUS.NOTHING_SAVED, RECOVERY_TURN_IN_STATUS.INVALID]);
++
 +const part = (value) => encodeURIComponent(String(value ?? ''));
 +
 +export const recoveryTurnInRowId = ({ studentId, assignmentId, section } = {}) => (
@@ -1204,16 +1214,17 @@ index 000000000..2b273226b
 + * What to do with one row now. `context` is buildSectionRecoveryContext's.
 + *   { action: 'retire', status, reason }
 + *   { action: 'look-again', at }
++ *   { action: 'look-later', reason }   nothing to wait for yet (nextUnsettledLook)
 + *   { action: 'turn-in', closesAtMs }
 + */
-+export const decideRecoveryTurnIn = ({ context, now } = {}) => {
++export const decideRecoveryTurnIn = ({ context } = {}) => {
 +  const record = context?.record || null;
 +  const retire = (reason) => ({ action: 'retire', status: RECOVERY_TURN_IN_STATUS.NOT_WAITING, reason });
 +  if (!record) return retire('no-recovery');
 +  if (record.savedAnswersTurnIn !== true) return retire('not-enrolled');
 +  if (!isWaiting(record)) return retire(`already-${record.status}`);
 +  const endsAtMs = context.opportunity?.recoveryEndsAtMs ?? null;
-+  if (endsAtMs === null) return { action: 'look-again', at: Number(now) + RECOVERY_TURN_IN_RECHECK_MS };
++  if (endsAtMs === null) return { action: 'look-later', reason: 'no-final-date' };
 +  if (!context.opportunity.recoveryWindowEnded) return { action: 'look-again', at: endsAtMs };
 +  return { action: 'turn-in', closesAtMs: endsAtMs };
 +};
@@ -1668,10 +1679,10 @@ index 2409a54c2..06bc3aa79 100644
      },
 diff --git a/tests/integration/sectionRecoveryTurnIn.test.mjs b/tests/integration/sectionRecoveryTurnIn.test.mjs
 new file mode 100644
-index 000000000..1ae179c21
+index 000000000..5194f05da
 --- /dev/null
 +++ b/tests/integration/sectionRecoveryTurnIn.test.mjs
-@@ -0,0 +1,487 @@
+@@ -0,0 +1,539 @@
 +// A RECOVERY TURNS ITS SAVED ANSWERS IN WHEN ITS TIME ENDS, AGAINST REAL FIRESTORE.
 +//
 +// HOW TO RUN:
@@ -1721,7 +1732,7 @@ index 000000000..1ae179c21
 +const S = Object.fromEntries(names.map((name) => [name, `${P}${name}`]));
 +const HELD = `${P}heldStudent`;
 +// Each of these has a lesson of its own, so its dates move without the others'.
-+const own = ['again', 'personal', 'personalCopy', 'movedOut', 'secure', 'lateSaved', 'lateChanged', 'twoReads', 'settledMeanwhile', 'givenUp', 'silent'];
++const own = ['again', 'personal', 'personalCopy', 'movedOut', 'secure', 'lateSaved', 'lateChanged', 'twoReads', 'settledMeanwhile', 'givenUp', 'outGivenUp', 'noDate', 'silent'];
 +const O = Object.fromEntries(own.map((name) => [name, `${P}${name}`]));
 +const lessonOf = (name) => `${P}lesson-${name}`;
 +const STUDENTS = [...Object.values(S), HELD, ...Object.values(O)];
@@ -2057,8 +2068,8 @@ index 000000000..1ae179c21
 +  assert.equal((await rowOf(studentId, id)).status, 'recovery-turned-in');
 +});
 +
-+test('after thirty days of looking the row is settled for good', async () => {
-+  const { id, studentId } = await begin('givenUp');
++test('given up after thirty days, then the class gets more time: opened again and turned in at the new close', async () => {
++  const { id, studentId, save: saveFirst } = await begin('givenUp');
 +  await closeSoon(id, 300);
 +  await wait(700);
 +  await runJob();
@@ -2066,6 +2077,58 @@ index 000000000..1ae179c21
 +  await nextLook(studentId, id);
 +  const row = await rowOf(studentId, id);
 +  assert.deepEqual([row.status, row.candidateFinalizeAt], ['recovery-nothing-saved', null]);
++
++  const closes = await closeSoon(id, 2500);
++  assert.deepEqual([(await rowOf(studentId, id)).status, (await rowOf(studentId, id)).unsettledSince], ['recovery-open', null], 'thirty new days');
++  await saveFirst();
++  await wait(Math.max(0, closes + 500 - Date.now()));
++  await runJob();
++  const record = await recordOf(studentId, id);
++  assert.equal(record.status, 'completed');
++  assert.equal(record.completedAt, iso(closes));
++
++  // Finished: no date opens it again.
++  await closeSoon(id, 60_000);
++  assert.equal((await rowOf(studentId, id)).status, 'recovery-turned-in');
++});
++
++test('given up while out of the class: a new date opens it again too', async () => {
++  const { id, studentId, save: saveFirst } = await begin('outGivenUp');
++  await saveFirst();
++  await db.collection('grades').doc(studentId).update({ classId: `${P}elsewhere` });
++  await rowRef(studentId, id).update({ unsettledSince: new Date(Date.now() - 30 * DAY) });
++  await nextLook(studentId, id);
++  assert.equal((await rowOf(studentId, id)).status, 'recovery-invalid-context');
++  await db.collection('grades').doc(studentId).update({ classId: CLASS });
++  await closeSoon(id, 300);
++  await wait(700);
++  await runJob();
++  assert.equal((await recordOf(studentId, id)).status, 'completed');
++});
++
++test('a lesson with no final date: looked at less and less, and at once when it gets one', async () => {
++  const { id, studentId, save: saveFirst } = await begin('noDate');
++  await saveFirst();
++  await db.collection('assignments').doc(id).update({ dueAt: null, lateDueAt: null });
++  await nextLook(studentId, id);
++  assert.equal((await rowOf(studentId, id)).reason, 'no-final-date');
++  assert.ok((await rowOf(studentId, id)).unsettledSince, 'the thirty days have begun');
++  await closeSoon(id, 300);
++  await wait(700);
++  await runJob();
++  assert.equal((await recordOf(studentId, id)).status, 'completed');
++});
++
++test('a lesson saved with no date changed asks for no rows at all', async () => {
++  const ref = db.collection('assignments').doc(ID);
++  const previous = await ref.get();
++  await ref.update({ title: 'Renamed' });
++  const later = await ref.get();
++  const asked = [];
++  const real = db.collection;
++  db.collection = function listed(name) { asked.push(name); return real.call(this, name); };
++  try { await fns.expediteCheckpointsOnSectionClose.run({ params: { assignmentId: ID }, data: { before: previous, after: later } }); } finally { delete db.collection; }
++  assert.deepEqual(asked.filter((name) => name === 'studentResponseCheckpoints'), []);
 +});
 +
 +test('an answer changed after the close: the one saved at the close is graded', async () => {
@@ -2161,7 +2224,7 @@ index 000000000..1ae179c21
 +});
 diff --git a/tests/platform/sectionRecoveryTurnIn.test.mjs b/tests/platform/sectionRecoveryTurnIn.test.mjs
 new file mode 100644
-index 000000000..1ba8945a8
+index 000000000..45dc74d92
 --- /dev/null
 +++ b/tests/platform/sectionRecoveryTurnIn.test.mjs
 @@ -0,0 +1,175 @@
@@ -2192,7 +2255,7 @@ index 000000000..1ba8945a8
 +const CLOSE = Date.parse('2026-12-22T22:01:00.000Z');
 +const AFTER = CLOSE + 30_000;
 +const context = (record, opportunity = {}) => ({ record, opportunity: { recoveryEndsAtMs: CLOSE, recoveryWindowEnded: true, ...opportunity } });
-+const decide = (record, opportunity) => decideRecoveryTurnIn({ context: context(record, opportunity), now: AFTER });
++const decide = (record, opportunity) => decideRecoveryTurnIn({ context: context(record, opportunity) });
 +const started = enrollRecoveryTurnIn({ status: 'inProgress' });
 +const awaiting = enrollRecoveryTurnIn({ status: 'held', hold: { resolution: { action: 'issueReplacement' } } });
 +
@@ -2215,7 +2278,7 @@ index 000000000..1ba8945a8
 +
 +test('time not ended, or the date moved later: looked at again at the student\'s own close', () => {
 +  assert.deepEqual(decide(started, { recoveryWindowEnded: false, recoveryEndsAtMs: CLOSE + 1000 }), { action: 'look-again', at: CLOSE + 1000 });
-+  assert.deepEqual(decide(started, { recoveryWindowEnded: false, recoveryEndsAtMs: null }), { action: 'look-again', at: AFTER + RECOVERY_TURN_IN_RECHECK_MS });
++  assert.deepEqual(decide(started, { recoveryWindowEnded: false, recoveryEndsAtMs: null }), { action: 'look-later', reason: 'no-final-date' }, 'no date: the looks that end after thirty days');
 +});
 +
 +test('the row is not a response checkpoint: no reader of those counts it or shows it', () => {

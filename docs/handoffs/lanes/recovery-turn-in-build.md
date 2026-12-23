@@ -2,6 +2,65 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 01:31 UTC: cut 1 re-cut after the second reading; all four cuts now stand on main `5f52032a5c5c`
+
+**The owner's yes on the words of all four cuts is still not given.**
+
+| Cut | Patch, in `slice-patches/` | sha256 | Tree after, on `5f52032a5c5c` |
+|---|---|---|---|
+| **1, new** | `cut-1-recovery-turns-in-saved-answers.patch` | `ce90c58a57f5c016989052998ce3db525fe8623eecc3ea31dfb2b7b8e00ede65` | `bc3a40b586e880e44fca5a42ddd0725d769723b3` |
+| 2 | `cut-2-gradebook-recovery-rows.patch` | `1b680cc396524a794c7796fae9b64d8246b358adc95f6258e03ccea596ec668b` | `f2923e04c9b8ce5d857451144342316333e4f1f8` |
+| 3 | `cut-3-home-not-in-a-lesson.patch` | `fa5aaa71a3b92a5603e377093693bede868cf5b7a82329569dda54c3ad58dffb` | `4038fdbef0264418ea0e6a5da6fecf15a71e2d80` |
+| 4, **on top of cut 2** | `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2.patch` | `93ee4b57fe062a768c239b062016efab4468d0ae8a6fc6fd00b8d9dd290e85b4` | `b3460d3c54494b1c33d82adc58b08cd70cffb935` |
+
+All four together, in order: tree `dd590d83f9e9caabcab72b2fd7c7ede6766a700d`. Cuts 2 to 4 are the same bytes as before: they apply on this main unchanged. Cut 1 on `870b3d781`, the base the audit named: tree `b0a577d3f88b3c17d713f72b9123570805bbd16c`.
+
+**The order for the gradebook file changed** (the integrator, 01:10 UTC): cuts 2 to 4 no longer wait for A11Y-D-GRADEBOOK. Whichever lands second in a shared line is cut again by its own lane. The lines are in the 22:25 entry below; they are the same on this main.
+
+**The audit's second reading of cut 1** (00:06 UTC): take with one change.
+
+| Asked | Done |
+|---|---|
+| **After a row gives up at 30 days, a new date for the class is missed too.** | Fixed. The assignment trigger also opens rows settled as `recovery-nothing-saved` or `recovery-invalid-context`, with thirty new days. The turn-in still decides everything itself. Two tests: given up, class extended, saved, closed, turned in; and given up while out of the class. A finished Recovery is never opened. |
+| One line of test for the trigger's early return | Added: a lesson saved with no date changed asks for no rows |
+| The daily look on a lesson with no final date had no end | It now gets the same looks and the same 30-day end. A date set on the lesson wakes the row at any time. |
+| The five-minute sentence is false in two rare cases | For the owner, below |
+| Design only: the function that grants one student's extension wakes the row | `docs/plans/2026-12-23-extension-wakes-recovery-design.md`. There are three such functions, not one. |
+
+**What ran**
+
+| Check | Cut 1 alone, on `870b3d781` | All four, on `5f52032a5c5c` |
+|---|---|---|
+| Full platform suite, 4 shards | exit 0, 0, 0, 0: 5,567, 5,476, 5,608 and 5,470 pass; 2 skipped | running |
+| 12 emulator test files that touch grading, cut 1's own 23 tests included | exit 0: 151 pass | waiting |
+| `test:district-jobs:emulator` | exit 0: 15 pass | waiting |
+| `test:rules` | running | waiting |
+| `callable-isolation`, `warmup-reopen`, `callable-boundaries` | waiting | not planned: no server file differs between the two mains |
+| Lint, build, first-load budget, switch ledger | exit 0 each | exit 0 each; the ledger also for each cut alone |
+| Mutations of cut 1 | 37 of 37 red | |
+
+**First load, on `5f52032a5c5c`** (raw / gzip, names held still):
+
+| | signIn | studentHome | teacherHome |
+|---|---|---|---|
+| Cut 1 | -39 / -7 | -68 / -305 | -99 / -302 |
+| Cut 2, and cut 4 on it | 0 / 0 | 0 / 0 | 0 / 0 |
+| Cut 3 | 0 / 0 | 0 / -5 | -68 / -5 |
+| All four | -39 / -7 | -68 / -310 | -167 / -307 |
+
+### For the owner: the sentence five minutes after a Recovery closes
+
+A student saved an answer, time ran out, and no result has reached the page. This should be rare.
+
+| | Words |
+|---|---|
+| **A**, in the cut now | "Time is up. Your saved answers were not turned in, so your original score stands for now." |
+| **B**, from the audit | "Time is up. No result has reached this page yet. Your original score stands for now." |
+
+**I recommend B.** A is untrue in two rare cases: a page that lost its connection at the close, whose answers were in fact turned in; and a device whose clock is more than five minutes fast. B is true in both. A yes to B changes one sentence and the test that holds it. Pictures of A: `recovery-not-turned-in-after-...`. A picture of B follows.
+
+With either, "your original score" speaks of a score that is not there when the student never answered the original section. The same holds for the sentence shown when nothing was saved. It is listed in the note's Limits.
+
 ## 2026-12-22, 23:40 UTC: cut 1 re-cut on main `870b3d781`, every run green; cuts 3 and 4 have new hashes
 
 **The owner's yes on the words of all four cuts is still not given.**
