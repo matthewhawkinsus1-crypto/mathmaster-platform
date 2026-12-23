@@ -2,6 +2,18 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The teacher's form after a failed sign-in, re-cut: CONFIRMED (23 December 2026, 21:45 UTC)
+
+**Covers:** `teacher-form-after-failed-sign-in` (P41), `claude/lane-review-teacher-first-hour` at `ee7f21d3e`, sha256 `314d15b9a377` (replaces `77177e681e0c`, which I took), alone on main `5083a3cd6aac`. Tree from scratch `bfc08bb9b77e`; the lane gave none for this main. Ledger 0.
+
+- Only the ledger record moved: #936's row is kept beside this one. The code, the note and the test are as I read them. #936 changed the same file, and the two do not meet.
+- Its test passes. With the line taken out it is red, and with the role remembered before the password is accepted it is red. 201 sign-in tests on this main pass, none skipped.
+- **First load by content:** 9 bytes more on sign-in and on both Homes, as the note says.
+
+**For the owner, as before:** when a teacher's password is right and the server then cannot be reached, may the screen come back as the teacher's form, for 9 bytes on each first load? No words change.
+
+I did not drive it on screen on this main. **The lane's:** full suite and browser jobs.
+
 ## STAAR colours and the step solver's keyboard: both TAKE once the owner says yes; suite totals (23 December 2026, 21:42 UTC)
 
 **Covers:** `claude/lane-polish-fixes-question-screen` at `66cdfae74`, on main `5083a3cd6aac`. Every tree from scratch is the lane's; whole-stack ledger 0.
