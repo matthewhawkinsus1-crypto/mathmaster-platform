@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| QUESTION-BENCH-READS-SECTIONS `f0923eed236d…` | **TAKE WITH CHANGES** (one line), once the owner says yes |
+| QUESTION-BENCH-SUBMIT-COUNTS `66d6fa801d00…`, HONORS-MIX-READS-SECTIONS `a7bc72f2222c…` | **TAKE**, once the owner says yes |
 | LETTER-ALONE-FINISHES `35e275483f5c…` and the words after it `7764c44e2183…` | **TAKE**, once the owed suites and the owner's yes to the merge are in |
 | SOLVER-SUPPORT 5C, 5D, 5E on `5f52032a` | **TAKE**, each |
 | WORKSHEET-1-NUMBER-LINE `2852ebe6b9d3…` | **TAKE**, once the owner says yes |
@@ -48,6 +50,49 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THREE DEMO EVIDENCE PATCHES: the Question bench and the Honors mix
+
+**Covers:** `claude/lane-demo-evidence-screens` at `46aca318e6cb`. Each applied by me from scratch, ledger 0 each, first load 0 / 0 / 0 by content.
+
+| Patch | sha256 | Tree on `5f52032a5c5c` | Verdict |
+| --- | --- | --- | --- |
+| 1 `QUESTION-BENCH-READS-SECTIONS` | `f0923eed236d4abad40b0f57536db0740022f8ee22503af315b46e202d7a3b60` | `4756cfd7e553` | **TAKE WITH CHANGES** (one line), once the owner says yes |
+| 2 `QUESTION-BENCH-SUBMIT-COUNTS`, on 1 | `66d6fa801d00944f217a05e5e52b914fad773f321eeefbbf8f0ec5c6dc4fc507` | `09376669fd5e` | **TAKE**, once the owner says yes |
+| 3 `HONORS-MIX-READS-SECTIONS` | `a7bc72f2222c92a36cc426822975bb2c705d569006cc136a3a1437bf9259855c` | alone `83c8cfc416cb` | **TAKE**, once the owner says yes |
+
+All three together: `8d1eb1a30224` on that main, `8f1fde5ac70a` on `06dfdc16382a`. They also apply to today's main `44403d0d1fe9`: `d28862f8be60`.
+
+### The change to patch 1
+
+**A real lesson's questions are listed as "Solve {{equation}}".** I put the built-in lesson Solving Linear Equations into the made-up school. 11 of its 37 questions showed that on the bench's list. The patch puts numbers in for one way of making numbers (`generator`) and misses the other (`questionFamily`), which the built-in lessons use: 471 questions in 41 of the 57 lesson files. The lane's test and its made-up lessons hold only the first kind.
+
+- **`src/components/teacher/PathSimulator.jsx`, in `questionLabels`:** `item?.generator && generateQuestion(item)?.prompt` becomes `(item?.generator || item?.questionFamily) && generateQuestion(item)?.prompt`. Give `generateQuestion` nothing more: with a key of its own, the list shows other numbers than the question drawn below it.
+- **Tried:** none of the 37 shows a placeholder, and three I opened have the same numbers in the list as on the board. The lane's tests pass. It needs a test with a family question, and its ledger row written again.
+
+### What a bench Submit can reach: nothing of a real student's
+
+- **On screen:** I answered questions on the bench wrong and right, pressed Force Correct and Force Incorrect, and opened the simulated student's pages and week. Then I compared every record in the made-up school with what was there before. The only change was the "who is online" marks, which the made-up school also writes with nothing pressed.
+- **In the code:** a Submit goes to a made-up student held in the page's memory. Nothing in the bench saves a grade, a week or a class.
+- **One kind of question does call the server: a modeling lab.** It cannot write from here. The bench gives it no lesson, so the page stops before it sends (`submitModelingLab`, `src/services/modelingLabService.js`), and the server takes such work only from a signed-in student. The teacher will read that the lab was not confirmed. No built-in lesson holds one.
+- **The first lesson does not leak** into the simulated student's own pages. It counts there only once there is work on it. I planted that fault two ways, and both went red.
+- **Class lists:** the bench uses none. It lists the lessons the teacher's screen already holds.
+
+### Patch 2, on screen
+
+The lane had not opened this one, so I did. With patch 1 alone, a right and a wrong answer both read "Question 1 left unanswered". With patch 2: "attempted after 1 attempt", then "correct after 2".
+
+### Patch 3 does not change which classes or students a teacher sees
+
+The rows still come from the same list of class periods, and nothing is fetched. For an Honors class the line "Recent sequence: 100% core · 0% prerequisite · 0% CCMR" now shows where the class has lessons, and stays away where it has none. A lesson of another class does not count, and neither does a question the teacher took out.
+
+### Faults: 10 of 11 red
+
+The green one: the bench using a lesson's questions without preparing them as a student's page does. Worth a line; not a condition.
+
+**For the owner:** "The Path Simulator's Question bench now opens on the lessons a teacher has published, and keeps answers there as right or wrong. An Honors class shows the mix of its recent questions. May both go in?" No switch.
+
+**How the pages were opened:** the made-up school at 1366x768, as a teacher, in the sealed, blocked and logged browser; no outside host tried. **Run:** 80 of 80 tests on the simulator and the rigor mix. **Not run by me:** the full suite (the lane's: 22,137, 0 failed), a phone, dark theme, the new teacher view.
 
 ## THE LETTER ALONE FINISHES AN EQUATION (the solver's fix B): TAKE, both patches, once the owed suites and the owner's yes to the merge are in
 
