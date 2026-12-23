@@ -153,7 +153,7 @@ Searched across `src/`, `functions/` and `functions-path-admin/`.
 
 **These read both shapes and are fine:** `liveTeachingSession.js`, `classworkPacing.js`, `assignmentPathLaunch.js`, `latePassNotAllowed.js`, `functions/shared/latePassStore.mjs`, `functions/lib/fullAssignmentRepair.js`.
 
-One more reader, in `functions/shared/`, went to the lead by message.
+One more reader of the old list is in `functions/shared`; with the lanes lead.
 
 ### If the shared reader were changed: marking and stored records
 
