@@ -185,3 +185,52 @@ Line 246 of `gradebookTabView.jsx` is also changed by A11Y-D-GRADEBOOK and Recov
 ![Each question's text is under its number](pictures/grades-details-question-text.jpg)
 
 The plain test school, today's teacher view, 1366 by 768, through Grades, Algebra I Period 1, Slope Foundations, Details. Also opened at 390 by 844: the text is there and the page does not scroll sideways. Every address outside this machine was blocked and logged, and the block was seen to refuse six real hosts first (`docs/handoffs/lanes/polish-fixes-teacher-data/block-and-log.jsonl`).
+
+## Batch five: ready for audit
+
+A full suite of both, with `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`, is running on main `e9327740c` (tree `d791e86e4c850aad6e4f2825072bd699ec2cebdd`). Server functions: none. Each waits for the owner's yes.
+
+| Patch | Base | sha256 | Tree |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-STILL-CHECKING` | main `44403d0d1`, then `ACTION-CENTER-TABLE`, then `ACTION-CENTER-EMPTY-WORDS` | `15a53a807a15e9869dea99990944f65cd5ec3f8388553937d7413cf53697ed05` | `0ac5526e3c7ed90a015b29890b9fb54bc7edfdb3` |
+| `STUDENT-ASSIGNMENTS-OPENS` | main `e9327740c` | `7812a5ab86c8b95ed4607dc3acddcd82995f028777ef2a0e6170058a32336873` | `22bf00e8a8a466a7f5a1afb58e3bfae8687505f8` |
+
+All four also apply in that order on main `e9327740c`, ledger exit 0 each.
+
+### ACTION-CENTER-STILL-CHECKING
+
+| When | One line above the filters, with rows or without |
+| --- | --- |
+| Family follow-ups, support events, discipline rows or retests still loading | Still checking for more actions… |
+| Any of them could not be read | Some actions could not be loaded. Reload the page to try again. |
+| All four have arrived | No line |
+
+**A second change, needed for the line to be true: lost retest rows.** The page asks the server about every Test in the school's shared list. The server refuses one that is another teacher's, or that has no class yet, and on main one refusal drops every retest row. On screen, with a second teacher's Test in the made-up school: 0 retest rows without the patch, 1 with it. **So a teacher's own retest rows can appear that did not show before.** What the server allows is unchanged. A refused Test counts as missing only for a teacher with a class in it.
+
+**A district with no Discipline Tracker** has that read refused every time. It is not counted there.
+
+| Check | Result |
+| --- | --- |
+| Its own test | 25 pass: each source late, each failed, each failing while the page is open, all arrived, and with one failed the page says nothing else but "No open actions to show right now." 21 planted faults, all red |
+| Test files that read the changed code | 1,290 run, 1,290 pass |
+| First load, by content | Student home 1 compressed byte less, teacher Home 1,775 less, sign-in 0. The Test records service no longer loads with Home. The first draft added 61 for a student: the signals are now fetched on demand, and a test holds that |
+| On screen, 1366 by 768 | The line shows as the page opens and goes within a tenth of a second in the test school; with the discipline read made to fail, the second sentence stays, also at 390 by 844. No sideways scrolling |
+| `actionCenterReopenJourneys.mjs` | Passes at both sizes |
+
+**Limits:** when the lesson list changes while the page is open, retests are asked for again and the first line can show for a moment. If the code for the signals cannot load, the first line stays.
+
+![A source failed; all four arrived](pictures/action-center-still-checking.jpg)
+
+![Without the patch the retest row is missing; with it, it is there](pictures/action-center-retest-rows.jpg)
+
+The right-hand counts and rows are the made-up school's. The failure, the second teacher's Test and the retest were made in scratch copies.
+
+### STUDENT-ASSIGNMENTS-OPENS
+
+A teacher's list of one student's assignments (Students, a student; and the student drawer elsewhere). A lesson that has not opened read "Opens" followed by the day it is **due**. It now reads "Opens (opening day) · Due (due day)", as the Assignment Hub does. One line. An open, a late and a closed lesson read as before.
+
+Its own test: 3 pass; red on the old line and under three more planted faults. The 279 tests in the files that read this list pass. First load 0 on all three pages. No branch changed since 15 December (288 looked at) touches the file or has a patch that does.
+
+![Before, Opens Dec 29, the due date; after, Opens Dec 25, Due Dec 29](pictures/student-assignments-opens.jpg)
+
+The plain test school has no lesson that is still to open, so one was moved two days ahead in scratch copies of main and of the patch. Also opened at 390 by 844.

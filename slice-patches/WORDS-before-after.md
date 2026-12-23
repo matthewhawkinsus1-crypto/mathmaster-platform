@@ -235,7 +235,7 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 | The browser journey `actionCenterReopenJourneys.mjs`, which now looks for both sentences | Passes at 1366 by 768 and 390 by 844, on the plain test school's development server. With the wait taken out, it is red, and **the journey as it was on main passes**, so it had to change. Its count of grade listeners is checked only on a production build, which was not run |
 | First load, by content | 0 on all three pages |
 | Ledger and build | Exit 0, each |
-| Full platform suite | Running on this patch's own tree |
+| Full platform suite, on this patch's own tree | 22,164 run, 22,162 pass, 0 fail, 2 skipped. In 24 parts, counts added up. Lint exit 0 |
 | Network | Every outside address blocked and logged; six real hosts were refused first, on both ways the scripts open pages; nothing else tried to leave |
 
 ## Pictures

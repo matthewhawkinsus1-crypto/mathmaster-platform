@@ -73,3 +73,42 @@
 {"script": "actionCenterReopenJourneys.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
 {"script": "oldJourney.mjs", "requests_by_host": {"guardedContexts": 1, "127.0.0.1:5203": 1524}}
 {"script": "shots8.mjs", "requests_by_host": {"127.0.0.1:5202": 1125, "127.0.0.1:5204": 1125}}
+{"mark": "Action Center lines, retest rows with the patch, and the reopen journey, 2026-12-23 04:23 UTC"}
+{"at":"2026-12-23T04:23:07.526Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:07.535Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:07.559Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:07.567Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:07.573Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:07.587Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:08.959Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:08.968Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:08.982Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:08.990Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:08.997Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:09.005Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:23:09.159Z","blocked":"https://firestore.googleapis.com/","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"mark":"block proven on both paths; the app opens here"}
+{"script": "prove.mjs", "requests_by_host": {"127.0.0.1:5188": 1, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 1, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "prove-ctx.mjs", "requests_by_host": {"guardedContexts": 2, "127.0.0.1:5188": 2, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 2, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "shots9.mjs", "requests_by_host": {"127.0.0.1:5188": 1126, "127.0.0.1:5203": 2252, "127.0.0.1:5202": 1, "127.0.0.1:5204": 1126}}
+{"script": "actionCenterReopenJourneys.mjs", "requests_by_host": {"guardedContexts": 2, "127.0.0.1:5188": 3050}}
+{"script": "shots10.mjs", "requests_by_host": {"127.0.0.1:5201": 1, "127.0.0.1:5205": 2}}
+{"mark": "Retest rows without the patch, and Opens before and after, 2026-12-23 04:27 UTC"}
+{"at":"2026-12-23T04:26:01.484Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:01.506Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:01.525Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:01.529Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:01.536Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:01.545Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.301Z","blocked":"https://identitytoolkit.googleapis.com/v1/projects","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.315Z","blocked":"https://firestore.googleapis.com/v1/projects/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.335Z","blocked":"https://us-central1-none.cloudfunctions.net/none","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.344Z","blocked":"https://securetoken.googleapis.com/v1/token","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.355Z","blocked":"https://firebasestorage.googleapis.com/v0/b","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.362Z","blocked":"https://apis.google.com/js/api.js","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"at":"2026-12-23T04:26:03.552Z","blocked":"https://firestore.googleapis.com/","method":"GET","from":"http://127.0.0.1:5188/favicon.svg"}
+{"mark":"block proven on both paths; the app opens here"}
+{"script": "prove.mjs", "requests_by_host": {"127.0.0.1:5188": 1, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 1, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "prove-ctx.mjs", "requests_by_host": {"guardedContexts": 2, "127.0.0.1:5188": 2, "identitytoolkit.googleapis.com": 1, "firestore.googleapis.com": 2, "us-central1-none.cloudfunctions.net": 1, "securetoken.googleapis.com": 1, "firebasestorage.googleapis.com": 1, "apis.google.com": 1}}
+{"script": "shots9b.mjs", "requests_by_host": {"127.0.0.1:5202": 1125}}
+{"script": "shots10.mjs", "requests_by_host": {"127.0.0.1:5201": 1495, "127.0.0.1:5205": 2990}}
