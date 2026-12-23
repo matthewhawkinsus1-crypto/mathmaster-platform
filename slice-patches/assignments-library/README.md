@@ -52,6 +52,10 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
+## Read this first: every picture and every measured size below was drawn in Inter
+
+CI and many computers draw in DejaVu Sans, which is wider. Until this line says otherwise, **what fits, wraps or is in sight is not counted**: above all ASSIGNMENT-MENU-FITS ("all sixteen actions in a window 768 high") and the place of the refusal in PASTED-QUESTION-KEEPS-ITS-SECTION. They are being measured again in CI's fonts, and the owner's pictures retaken. What a screen says, and what is saved, does not depend on the font.
+
 ## On main `0d0883f236ff` (23 December), the base now
 
 **#944 moved the ledger records of six of these files, so they are re-cut. In all six, no line outside the ledger's JSON differs from the cut before.** The files here are the new cuts; the hashes in the sections below are the cuts before them.

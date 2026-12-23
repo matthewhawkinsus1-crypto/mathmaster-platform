@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-23, 14:12 UTC: every browser result so far was drawn in the wrong font
+
+The lead, 14:12 UTC, in short (in full in the lanes lead's message to every lane): these containers draw system-ui and sans-serif in Inter; CI draws them in DejaVu Sans, which is wider. The shared rig draws in CI's fonts from `933dde7ac` on. **A layout result made in Inter is not a pass and not a fail: it is not counted.** A check that only reads behaviour or data keeps its result, labelled "drawn in Inter". Every picture so far is in Inter.
+
+**Not counted any more, to run again in CI's fonts:**
+
+- Journey M of ASSIGNMENT-MENU-FITS, and that patch's claim that all sixteen actions fit a window 768 high; the sizes measured by hand for a shorter window too.
+- PASTED-QUESTION-KEEPS-ITS-SECTION: that the refusal is in sight under the Paste button, at 1366 by 768 and 1024 by 768.
+- The heights and places in the pictures of the review patches, the content upgrade, the Library and the six new cuts.
+- All the accessibility, contrast, large text, teacher sweep, focus, dark mode and forced colours jobs, on `2e9ff54b9927` and `c9734b4b6bbe`. In the journeys, the ones that measure: `phoneSaveLine`, `assignmentChrome`, `resizeLoop`, `matrixLabPhone`, `staarMode`, `practicePassSwitch`'s phone half.
+
+**Keep their result, drawn in Inter, because they read what a screen says or what was saved:** `questionEditorPreflight`, `questionEditorSupersession` (its button heights apart), `honorsCcmr`, `dol2ReviewHonors`, main's own `journeys.mjs`, `supportEvidence`, `walkthrough`, `prerequisiteEarly`, `dolExtraTime`, `recoveryDraftCrossDevice`, `teacherSignals`, `teacherCodeRecovery`, `caseReview`, `recoveryHold`, `responseInspector`, `studentName`, `draftSaveNoticeReload`, `askMyTeacher`, `sectionDoor`, `appUrl`, `studentScreenChange`, `innerScreenBack`, `findWork`, `districtId` and the rest of its job, `privateControls`; and my own drives of what a paste, a save or an import does.
+
+**No browser at all, so not touched:** tests/platform, tests/tools, the plain checks, first load, the emulator suites.
+
+**Running next, in CI's fonts, on main `0d0883f236ff` with all twenty-one joined** (rather than on the older mains): the jobs with journey M and the question editor first, then the layout jobs, then the rest.
+
 ## 2026-12-23, 14:07 UTC: audit two confirms three re-cuts and takes the repair pair's join
 
 Audit two, 14:07 UTC, in full: "REVIEW-ASKS-FIRST d37b66c0333a, REVIEW-TITLE-ONCE dcf2fcae8952 and ASSIGNMENT-MENU-FITS 8303e9a1fd55 are CONFIRMED on 0d0883f236ff, each once the owner says yes to the look. All your trees matched mine. I drove the three together beside #944: setupGuardJourneys.mjs passes at desktop and phone, and the "Nothing was saved" notice covers neither the fields nor the buttons. LEDGER-REPAIR-PAIR-TOGETHER 38e5595f2b3b: TAKE, only in one pull request with its two partners; my tree with the pair is also 64a34f758ceb. One leftover, not a condition: Review / Edit Setup still says the title twice ("title · Existing · title"). It is `Existing · ${assignment.title}` at src/app/teacher/TeacherWorkspace.jsx line 495, and the same small change as REVIEW-TITLE-ONCE would mend it. Whether to add it is for you and the lead. If it goes into REVIEW-TITLE-ONCE, send me the new cut."
