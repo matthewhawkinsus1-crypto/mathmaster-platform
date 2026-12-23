@@ -2,6 +2,39 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## How I keep a browser run away from real servers
+
+**From now on I do no emulator run, and no browser run of the app, without a block that also logs.** Until today some of my runs had none. This says which, and what I found when I ran them again.
+
+### What the rig did before
+- **The module swap was always there.** When I drove the real app, `src/firebaseApp.js` and `src/firebase.js` were rewritten as they were served: a made-up key, the project `demo-si`, and Auth, Functions and Firestore pointed at this machine. The page refused to load if the real key was still in the file. The question-screen checks use the harness's own stand-ins for Firebase.
+- **The block was not always there.**
+
+| Runs | Block and log |
+|---|---|
+| Sign-in patch, first cut: email and password, student ID | yes; no outside host was tried |
+| The same patch: Google sign-in | **no**; Google's and a style library's hosts were let through for the emulator's pop-up |
+| The four sign-in patches | **no** |
+| Question-screen patches | **no** |
+| The Test's time warning | the check blocks outside hosts itself, but keeps no log |
+
+### What I ran again, blocked and logged
+Every request to a host other than this machine is now stopped twice, in the page and by a proxy that refuses everything, and is written down with its headers and contents. The server programs go through the same proxy, and a direct connection is refused and logged. I sent one request of my own from a page and one from a program to prove it: both were refused and logged.
+
+| Run again | Requests seen | Outside hosts tried by the browser |
+|---|---:|---|
+| The four sign-in patches, and main: every sign-in and password-reset case | 9,630 | none |
+| Slow sign-in, and the second tab | 2,351 | none |
+| Three question-screen checks | more than 6,600 | none |
+| Google sign-in, up to the pop-up | 505 | `apis.google.com`, `unpkg.com`, `fonts.googleapis.com` |
+
+- **The Google requests** were five plain downloads of scripts, styles and fonts. They carried this machine's local address as the referrer and the browser's name, and no cookie, no sign-in, no account and no contents.
+- **The server programs** tried only Google's address for "am I running in the cloud?" (`169.254.169.254` and `metadata.google.internal`), four times. The Admin library asks this when it starts. It was refused.
+- **No request went to the real project, or to any Firebase address outside this machine.** The results of the checks were the same as before.
+
+### What this does not prove
+The earlier runs left no log, so I cannot show what they sent; I can only show that the same rig, run again, tries nothing else. I did not repeat every earlier drive, such as STAAR mode and the sequence card. With the block on, the emulator's Google pop-up does not open, so Google sign-in cannot be driven this way. If it must be checked again, those files have to be served from this machine first.
+
 ## Four sign-in patches (P36 re-cut, P39, P41, P42): TAKE, each once the owner says yes
 
 **Covers:** `claude/lane-review-teacher-first-hour` @ `fa9ecc5bd`. Base main `870b3d78159b`. I rebuilt each alone, and all four together in two opposite orders. Every tree is the lane's; the four together make `ab0967362d04` both ways.
