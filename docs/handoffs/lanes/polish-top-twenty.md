@@ -2,6 +2,31 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `dc8f618d28a3`: nothing recut, and the browser list moves there
+
+**The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack (P18's `MathToolsLab.jsx` and all fifteen, both recuts in it) is tree `115174fa81555cface9877052a41b32506408f02`, ledger exit 0 above the P18 commit.
+
+| Patch, alone on `dc8f618d28a3` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `bdb7990934de21d9d743d4633ac4c81975603ed9` |
+| `administration/course-table-says-what-it-does` | `86f887461766fac2deb33295845c57f82001c63f` |
+| `administration/reset-pin-looks-off` | `f069b6b2de3f1e16cebd4970f82cec77f579952d` |
+| `integrity-box-aligned` | `2b725603261139bc0af7020b290cb191102d7ce5` |
+| `no-skip-link-on-paper` | `db279fc89067425d45699cc53649888b89f6f7b4` |
+| `projector-whole-letters` | `3cec24950a2a36453a18489cf6f7a81359f1e4fc` |
+| `second-set/classes-before-repairs` | `8c4b43fea56fb0f08d79be8f2fa0926c5b5cd533` |
+| `second-set/demo-plain-words` | `c73285a5b9e503e625893b31bfc8fff3c639759b` |
+| `second-set/graded-means-finished` | `3c8a7fd8bb8c34a55613d229902de3d5305bba35` |
+| `second-set/path-coverage-words` | `ad1e091b73e76c16398a1c55928c36ce6ee39cf3` |
+| `second-set/this-week-for-a-teacher` | `5b56c10a9b936bd4a670414ec74fdf72aa456ad3` |
+| `section-shares-add-up` | `a45b8d9781b80536258a5609a1ebf83006ab3e3c` |
+| `sign-in/google-sign-in-blocked` | `05eb841625b61df45cf3d26bcf7d40395468882f` |
+| `tied-medal` | `bff84d706f35aae32408f9003c68ace4fa5f48db` |
+
+- **The browser list on `c9734b4b6bbe` was stopped** at 15:22 UTC with 6 of 80 jobs done, all six exit 0 (the large-text jobs, in the section below). Under a quarter done, so it moves here, by the lead's rule.
+- **Running here, in this order:** the full platform suite in four shards, `tests/tools`, CI's plain checks, both builds, lint, budget and first load; then all 80 browser jobs, rig `0464cf0ad`.
+- **Main's side:** its CI run 51364901775 had not finished; not cited.
+
 ## 2026-12-23: the six large-text jobs, in CI's fonts: exit 0 with both recuts
 
 CI's own jobs, by `ci.mjs`, which mounts the packages, so the math fonts are not refused there. Stack with both recuts on `c9734b4b6bbe`, tree `3652477cec5d414a92da58a553ae9359e917ab28`, rig `933dde7ac`. The withdrawn cuts alone, rig `d0076d4e5`.
