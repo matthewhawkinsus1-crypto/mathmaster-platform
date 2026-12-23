@@ -117,7 +117,7 @@ The gate numbers go to the reviewer with the patch, so the commit they were run 
 
 ## Later patches, each on its own
 
-**To land now, in this order, on main `c9734b4b6` + 7 (#940, tree `ea945049b2ea`).** Full run of the whole set going.
+**To land now, in this order, on main `c9734b4b6` + 7 (#940, tree `ea945049b2ea`).** Audit ten TAKE on all six. Full run of the final tree clean: 22,284 platform tests, 22,282 pass, 0 fail, 2 skipped; 704 of 704 emulator; Home 689.1 KB.
 
 | Patch file | Base tree | Resulting tree | sha256 | Against the audited cut |
 |---|---|---|---|---|
@@ -150,8 +150,8 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 | `10-data-model-keeps-its-family.patch` | tree `e325c89e0378` (the six patches above, then these in order) | `07fbe1f37500` | `c6ea3e34870e2e1f150904e11be32b27e453ef05d1825863c31ffa605af8b2d0` | an imported data question keeps the model, measure of fit and tolerances its author named; audit ten TAKE once the full run is clean |
 | `11-exact-form-is-right.patch` | tree `07fbe1f37500` (the six patches above, then these in order) | `177238d44835` | `d5fed15c21df86311351e73cc74241f681d853bcdc0b56923817b64ce81131f2` | a fraction or a root is right for the key it equals; audit ten TAKE once the full run is clean |
 | `12-import-keeps-the-marking-fields.patch` | tree `177238d44835` (the six patches above, then these in order) | `723c76555f60` | `46e78f945cdf1c5bb69b4d741bbe749e810365a2aa83360e3de7bb8f81d930a0` | the import keeps four marking fields; audit ten TAKE once the full run is clean |
-| `13-data-model-is-named.patch` | tree `723c76555f60` (the six patches above, then these in order) | `987e89948439` | `a3066295ef7fdcc1b21c5aba0df3899a6b075f943503dc5d7d8dc80021207aba` | Pre-Flight asks for the data model by name (Q238); second cut: it stops only a new assignment, or a question being added or changed; anything else saved gets a warning; with audit ten |
-| `14-empty-box-is-empty.patch` | tree `987e89948439` (the six patches above, then these in order) | `5a3c56104809` | `1f2faadd45e9fadea3a5b70ab76e8dfbf6837c86198587ea192931e27ccdc78c` | an answer box is empty until the student types; second cut: one test brought up to date; with audit ten |
+| `13-data-model-is-named.patch` | tree `723c76555f60` (the six patches above, then these in order) | `987e89948439` | `a3066295ef7fdcc1b21c5aba0df3899a6b075f943503dc5d7d8dc80021207aba` | Pre-Flight asks for the data model by name (Q238); second cut: it stops only a new assignment, or a question being added or changed; anything else saved gets a warning; audit ten TAKE once the full run is clean |
+| `14-empty-box-is-empty.patch` | tree `987e89948439` (the six patches above, then these in order) | `5a3c56104809` | `1f2faadd45e9fadea3a5b70ab76e8dfbf6837c86198587ea192931e27ccdc78c` | an answer box is empty until the student types; second cut: one test brought up to date; audit ten TAKE once the full run is clean |
 | `15-inverse-same-algebra.patch` | tree `5a3c56104809` (the six patches above, then these in order) | `67803533c5dc` | `4be44ebf47ec65db90e3b105d761685838a1a51d53dc743795f8755b8edd9471` | an inverse function is right however its rule is written; audit ten TAKE once the full run is clean and the owner says yes; ADDS MARKS |
 
 **For the owner: patch 15 gives marks students do not get today.** Each answer below was typed into the real grader, on main `2e9ff54b9` and with patches 2, 6 and 10 to 15 on the landing set.
