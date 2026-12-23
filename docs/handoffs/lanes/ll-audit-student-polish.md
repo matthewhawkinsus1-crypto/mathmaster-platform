@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, third cut `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e`, 2026-12-23: TAKE, once the owner says yes and CI's browser jobs are in
+
+It lands after the three sheet patches. The first two cuts are dead.
+
+- **Read as a difference from the second cut:** the two lines I asked for in its browser check, and nothing else. No product code changed. Tree `e861c29fb0b7` on `5e709c6d28ac`, `8c0b85025602` on `0d0883f236ff`, both as stated. Ledger 0 on its base. First load 0 / 0 / 0, as measured on the first cut; the one line added since is the gap, and the lane measured 0 with it.
+- **Tests:** `harnessSchoolClock` and `referenceSheetShell` 14 of 14, and its browser check 34 of 34 with those same two lines, run by me. The lane reports the full platform suite on the exact tree, 22,221 run, 22,219 passed, 0 failed, 2 skipped, `tests/tools` 2,031 of 2,031, and all 21 plain CI steps exit 0. Of 312 platform test files near it, in four parts, my first three parts exit 0 and the last is running.
+- What it does, what it costs and the faults I planted are in the earlier entry below.
+- **Not run by either of us:** Safari, a real phone, a real screen reader.
+
+*The question for the owner* is the one in that entry: on most iPhones, may the reference sheet be a strip, one formula at a time, so that the question stays in sight?
+
 ### The landing order rebuilt, and every tree on main `0d0883f236ff`, 2026-12-23
 
 **The lead's order works from end to end.** On main `0d0883f236ff`, each put on after the one before, each with the ledger at 0 against the one before it, and the first four rows at 0 against main as well:
