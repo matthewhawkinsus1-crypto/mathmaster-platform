@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-23, 18:30 UTC: every browser job runs on `716113f5d045`
+
+The lead, 18:21 to 18:24 UTC, four messages, in short: two built files differ between `6cfea1a5890e` and `716113f5d045`, `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`; first load 0 bytes. A job not started runs once on the new main. **Every finished browser job runs again once there, last in the queue, unless this page shows a search of its driver, its helpers and the pages it opens that finds none of:** step algebra, radical, systems workspace, Representation Bridge, worked example, Pre-Flight, equationWorkspacePlanner, stepAlgebraDriver. If in doubt, run it. Emulator and platform runs finished on an older main stand with it named; the top tree still owes one run on the newest main before READY.
+
+- **No finished job of mine stands.** I searched the five journey jobs' drivers and the helpers they import; each finds at least one of the words (`app-urls` only in a touch helper; `pass3-student-journeys` in fixtures and drivers; `teacher`, `question-editor` and `honors-ccmr` in a driver). The 13 layout jobs are on the lead's own list or in doubt.
+- **So all 72 run on one tree, `15934d340927` on `716113f5d045`.** The order: the five journey jobs; tests/tools and the plain checks; first load; the 38 emulator suites; tests/platform; the 54 browser jobs never run; the 13 layout jobs again.
+- The journey list on `6cfea1a5890e` was stopped at 18:29 UTC: `honors-ccmr` had passed; `teacher` and `app-urls` were running, with no result. They would have had to run again.
+- The earlier results stay below as evidence for their own mains.
+
 ## 2026-12-23, 18:26 UTC: main is `716113f5d045`; nothing clashed
 
 The lead, 18:17 UTC, in short: main moved at 18:02 UTC (#949, odd root powers in step algebra: `stepAlgebraEquivalence.mjs`, `algebraRelationFoundation.mjs`, a new test). A started list stays. Say only if a patch touches those files or their records, or the new test goes red. Jobs that mark a step-algebra or radical answer need this main.
