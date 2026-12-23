@@ -1,6 +1,6 @@
 # Gate Rider: four patches, for audit
 
-The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Nothing here is applied to this branch's tree. The full platform suite is running on this cut.
+The integrator gave its go-ahead by file on 23 December 2026, 01:10 UTC. Nothing here is applied to this branch's tree. Every check below passes on this cut.
 
 Base commit: main `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. Switch: `GATE_RIDER`, off. Landing order is the order below. Apply each with `git apply --index`; `git write-tree` then gives the tree. In `submissionIngestion.mjs` Gate Rider lands after #929, TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, the server guard 2A, Grab the Graph and Plane Space, so one more re-cut is expected.
 
@@ -17,6 +17,6 @@ Base commit: main `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. Switch: `GATE_RIDE
 - The off build is byte for byte main's (783 files). First load, by content, names held still: 0 bytes off; on, +193 student, +202 teacher, +11 sign-in.
 - Functions: 280 on main and here, every definition identical. No new server function; `ingestStudentSubmissions` marks it.
 - The emulator tests, 6 of 6, and the browser check, 828 checks at 1366 by 768, were both run in a network namespace with only the loopback address. The browser also refuses and logs every request off this machine: the page tried none.
-- Full platform suite and `tests/tools`: running.
+- Full platform suite, once, alone, with history fetched: 22,153 tests, 22,151 pass, 0 fail, 2 skipped (both need the emulator, and are main's own). `tests/tools`: 2,052 tests, 2,052 pass, 0 fail.
 
 Patch 4's step has not run on GitHub.
