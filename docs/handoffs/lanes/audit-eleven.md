@@ -10,6 +10,26 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-509, the proctor monitor offers only the buttons the server accepts (tool-sample lane) | `74f4a8f3afd033255fd2444dfdbbc64edd5ee889d41ddd5151477686cbdc938b` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `36b3d33590ca`; on `dc8f618d28a3` `af77e8971d17` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). It clashes with the polish lane's TEKS-AND-TEST-BUTTONS (the same line of the proctor monitor); no join checked. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-472, Administration checks name the next step and give plain times (tool-sample lane) | `70b2f505b9450b3e68413fe2e076187b29be0f6a1ce75fa3cc18848d4958a078` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `ec94962fcdc0`; on `dc8f618d28a3` `437a5f5eac77` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-452, a second class of one name is asked about; half-filled bell times are not saved (tool-sample lane) | `ab180192a8d84a131aeedfc234307417a9155c60efce71b12e35e82ee60ce9ad` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `fac1e7bf8260`; on `dc8f618d28a3` `aebb94dbc1b3` (the lane sent no tree per patch) | **TAKE WITH CHANGES**: one test owed, which may follow (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-450, the roster check makes a class only for a period a student is in (tool-sample lane) | `ec15be95fdf44ba730e0aab5a3185dd3968d6cad4b18a42fea58711ef26aa911` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `2b68a0763c88`; on `dc8f618d28a3` `e3fefb098a11` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy; it changes what the roster migration writes (fewer classes), for the owner to know. No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-N57, Find takes "goals" to Weekly Path (tool-sample lane) | `b446c5487093592ba75bd155373081b5b75549b700445d260670f9ea72ff26ec` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `c32b43a42afc`; on `dc8f618d28a3` `60389938a4e8` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-424, Administration says what it is for (tool-sample lane) | `f2936cee87baab807ff090d45f788d017f8c7e3dc4c8f465046b2f96ca42812c` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `83f5c1f06bf0`; on `dc8f618d28a3` `9a5c1a2ba509` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-426, Path content coverage in plain words (tool-sample lane) | `bec2be675a7a916e934a2fe521d1895d8b4e6ca21a00893e2d0293e18cfe05db` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `fc61fd0e922c`; on `dc8f618d28a3` `5280f5ce70a5` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). Needs a Functions deploy. No switch; waits for the owner's yes. First load, gzip bytes of content: -1 student, -1 teacher. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-342, the question editor's AI-repair buttons say what they do (tool-sample lane) | `62f93e66b3473c95125ccdaafb3c536224a86900cca1c5216789d87b626d8dec` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `ac49a5be4386`; on `dc8f618d28a3` `0f1d34e43702` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-418, import says when a picture or a story was left out (tool-sample lane) | `2f8ef94d22a8f1c57d2b2acd725b32f4fbdd7d8b998599dc7c5575f2b443b575` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `6869962e33c8`; on `dc8f618d28a3` `e27028b5438b` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-485, phone: the review's table fits; a live tile shows the whole lesson name (tool-sample lane) | `57bed07c02ebc831dbf015ae845e89b0e4ef01d133f1918b94f38619d68ee42f` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `bee4337d8928`; on `dc8f618d28a3` `f3a839a1a203` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+14 student, +22 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-N69, the class grid and TEKS & Mastery say what a blank question does (tool-sample lane) | `e991d7efd929aa98e639e1e28332abc74228cb7ea16275f11fce968b89365c39` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `401012e4ff50`; on `dc8f618d28a3` `35a9a806b991` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-454, the equation tool says how to cross out (tool-sample lane) | `73218b8238005e00859b0f2c67bd1fe0cca2bd49bd282f32ce4279e659e67aae` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `3a770b8a549c`; on `dc8f618d28a3` `420c49806c79` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-324, a refused change says what to do (tool-sample lane) | `db8f2b2f760aa4aa648c38c4e990227e29a927f289c2dfd0ed627d83db4d422d` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `5b4b380ddbc7`; on `dc8f618d28a3` `f26d5c1900c5` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+31 student, +31 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-231, a teacher's Spotlight request stays in view (tool-sample lane) | `9fa0fa0ee6da57a5b976dcc46d8c103d6d50df373a657ef3ee332e7d539c6b3d` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `b7f159744a16`; on `dc8f618d28a3` `36adf008a60c` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+19 student, +19 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-238, a Recovery question has one Submit (tool-sample lane) | `28d3514e54a5d8ce91e6f3bddd61d50737530354edb0dd96afe783375fe4727c` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `950b8bcf4f14`; on `dc8f618d28a3` `23762f981266` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+24 sign-in, +61 student, +61 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-237, Home says a Recovery once (tool-sample lane) | `7960f405376ffec7d2421bf93150212e8b044adbdbab4fbc0e32f24ecbb9f750` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `84cbe8dc9217`; on `dc8f618d28a3` `44f203318f09` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+103 student, +103 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-234, My Grades says which grade is on the report card (tool-sample lane) | `fb04019557e248bbd4059b3ac134ff9f4d0802663ff6f4b3d319cfa617fb618e` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `9b098511ce3e`; on `dc8f618d28a3` `d63f1f0c75cd` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-322, a closed section's answer box looks closed (tool-sample lane) | `b464622fabb053ad0a7f14e63d629d6af94ecc1aa93b1aa76ec013fc7005f3bc` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `652900a9e00b`; on `dc8f618d28a3` `45bf8d164f5c` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+49 sign-in, +92 student, +92 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-388, narrow STAAR screen: References and the calculator take turns (tool-sample lane) | `78812785f0b065da73c61096bd3ce462413d59af388122db0c82344041b3d602` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `1021d0e2d374`; on `dc8f618d28a3` `3188b05689fc` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
+| ROW-412, "Show progress" is not cut at 200% text on a phone (tool-sample lane) | `703d9dea716a2f22d6d57d9e17eb6aca2d056a59265241d2b010621ec38d7dde` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `def4075940ab`; on `dc8f618d28a3` `8f2abcf3d5da` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+3 student, +3 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-517, Assign needs a class (screens lane) | `de315e7f53ccaefd64e4501b44c6a7fdb5f2d266d0ff90165004e431f5d1076c` | main `0d0883f236ff`, alone | `29a3171f5681` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | ROW-194, the notice when a class is not linked to Google Classroom (screens lane) | `356d05cca01d654538c2f4cf813f7a04e90ff85042d01bc79c96b78d988a8465` | main `0d0883f236ff`, alone | `a196349a467c` (matches) | **TAKE when a full suite is clean**. It clashes with PUBLISHED-COMES-FIRST, as the lane says; I checked no join. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | ROW-518, Honors with no program words (screens lane) | `5b3783e1c8d23fc1647e9ff5c1e229e53eb819551f149b82082edcff201a271c` | main `0d0883f236ff`, alone | `ec5418b9f325` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The three rewritten tests are not loosened. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
@@ -1996,6 +2016,96 @@ the content patch). Full suite on the new trees: patch 1 is the lane's own run a
 **Not checked on the new cut:** my own keyboard drive and my planted faults (the lines are the same; I did not repeat
 them); the browser checks on the trees of 2 to 6 one by one; the switch-on build's bytes; the emulator suites.
 
+## Thirty-fifth round, 23 December: twenty polish-walk rows from the tool-sample lane
+
+`docs/handoffs/lanes/polish-rows-patches/` on `claude/lane-tool-sample-never-graded` at `01fe1b311`. All twenty
+checksums match the lane's. Each applies alone on main `0d0883f236ff` and alone on today's main `dc8f618d28a3`, with
+ledger exit 0 on both (40 runs). None has a switch. I read every hunk under `src/` and `functions/`.
+
+**Each patch's own tests, on its own tree, then with main's product files put back:** all twenty pass patched and
+all twenty fail on main (between 1 and 5 failures each). The existing tests that seven of them edit by a line each
+hold the new words in place of the old; I saw none loosened.
+
+**All twenty joined** on `0d0883f236ff`. No code clashes; five ledger record files do, as the README says, and I kept
+both sides. My joined tree is `7f2fe7e6cf04`, **not the lane's `bad1a1e13c9a`**; the difference can only be in how
+those five record files were joined, which I could not see (the lane's joined tree is not on its branch as a tree I
+could fetch). On mine: ledger exit 0, lint exit 0, the 31 changed test files 228 of 228, first-load budget within
+baseline.
+
+**As read, the ones the lane asked me to look hardest at.**
+
+- **509** touches the live monitor of a secure Test. I checked it against the server (`proctorExamAction`): Unlock only
+  for a locked test, Pause only for one in progress, more time only where there is a time limit. The buttons now match
+  those three rules exactly. Force-submit is untouched. No handler changes.
+- **472, 450, 426** change server code. 472 and 426 are words and how a time is written. **450 changes what the roster
+  migration plans**: a class is made only for a period that has a student with no class, where before one was made
+  for every period of the day. Fewer records written, none changed; the owner should know.
+- **452** refuses to save bell times when a period that meets has a start with no end, an end with no start, or an
+  end not after its start, and says which. A period with neither is saved as before.
+- **418** adds warnings to an import's result and opens the warnings box; nothing is refused and the lesson is stored
+  as before.
+- **238**: the button reads "Save answer" only in the Recovery that is turned in as a whole. That runner already only
+  saved there; no grading path changes.
+- **322**: the closed look is a mark on the work area and a style rule; what is locked is decided by the same
+  condition as before, moved to a name.
+
+**Driven in Chromium by keyboard, 322 only**, at 1366x768 and 390 wide, a student who answered nothing, each closed
+section opened from the Overview: on main the box is white with a solid 2 px edge and the page says "You may keep
+working" (at 1366); patched it is grey with a dashed 1 px edge and the words are gone, at both widths.
+
+**Faults planted: 23, of which 22 red** (on the joined tree, against the 31 test files).
+
+| Fault | Result |
+| --- | --- |
+| 509: Pause for any open test; +5 min on an untimed test; Unlock on a test in progress | red, red, red |
+| 472: records counted when it was not a dry run; times said in UTC | red, red |
+| 452: an end equal to the start accepted; a switched-off period refused; an archived class is a twin; a class is its own twin | red, red, red, red |
+| **452: only A Day is looked at (B Day and today's special times dropped)** | **green** |
+| 450: a class made for a period whose students all have one | red |
+| 418: a story the question kept is called left out; an empty picture field is a picture; the warning never reaches the result | red, red, red |
+| 322: "You may keep working" still said; a correct answer drawn closed too | red, red |
+| 237: a replaced question not announced on Home; the pop-up back over Home | red, red |
+| 238: the Recovery title on any result page; the button says Submit again | red, red |
+| 388: the windows close each other on a wide screen instead of a narrow one | red |
+| 234: "MathMaster work only" said with no TEAMS grade | red |
+| 231: the Spotlight request not pinned | red |
+
+**Change owed (452), which may follow:** a test that half-filled times on B Day, and in today's special times, are
+refused too. Only A Day is held.
+
+**Exact first-load bytes (gzip), hash names normalised, each patch built alone on `0d0883f236ff`** (sign-in 135,238;
+student Home 691,894; teacher Home 802,515):
+
+| Row | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| 237 | 0 | +103 | +103 |
+| 322 | +49 | +92 | +92 |
+| 238 | +24 | +61 | +61 |
+| 324 | 0 | +31 | +31 |
+| 231 | 0 | +19 | +19 |
+| 485 | 0 | +14 | +22 |
+| 412 | 0 | +3 | +3 |
+| 426 | 0 | -1 | -1 |
+| the other twelve | 0 | 0 | 0 |
+| **all twenty joined** | **+73** | **+297** | **+305** |
+
+The lane's README gives these to a tenth of a kilobyte, which hides 485, 324, 231 and 412 and the sign-in page's share
+of 238 and 322. **Seven rows add bytes and each needs the owner's yes by number.**
+
+**For landing.** Besides the five ledger files: 509 and the polish lane's TEKS-AND-TEST-BUTTONS rewrite the same line
+of the proctor monitor; 322, 324, 237 and 238 touch `assignmentWorkspaceView.jsx` and `App.jsx`, which the screens
+lane's ROW-232 and others also change. I checked none of those joins.
+
+**Verdicts: nineteen TAKE; 452 TAKE WITH CHANGES.** Full suite: the lane's own run on all twenty joined, as the lane
+reports it (22,329 tests, 0 fail, 2 skipped; emulator 708 of 708), on a tree I could not match byte for byte; none on
+`dc8f618d28a3`; I ran none.
+
+**Not checked:** a browser for nineteen of the twenty (the lane looked at eight; 454, 324, N69 and 485's live tile
+were looked at by no one with the fix in); keyboard focus after "Open one window, the other closes" in 388; 452's
+question box and 231's pinned request on a real screen; dark theme; a screen reader; the emulator suites; the
+Functions deploy the three server rows need; ROW-343-TEST-AFTER-PR-3, which waits on a content pull request; a full
+suite.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -2026,3 +2136,4 @@ Raised only; none holds a patch.
 | A question opened from the Overview by keyboard, today's view (the same before ROW-232) | After Enter on a question's button, keyboard focus is on the page itself, not on the question | thirty-first round |
 | Teacher, My Course Tests at 390 wide (the same before ROW-519) | The student table and the Live proctor monitor run off the right edge; "No secure exam sessions yet" is cut off | thirty-third round |
 | Teacher, a Test on hold (after ROW-519) | The red box still shows a tick and "The secure blueprint is published" under "Cannot be assigned while it is on hold": a passed check inside an error box | thirty-third round |
+| Student, a closed exit ticket at 1366x768 (today's view) | "Go back to Classwork Q1 (not answered)" is on the screen twice, one above the other | thirty-fifth round |
