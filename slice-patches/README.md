@@ -196,7 +196,7 @@ The check now solves **inequalities to graph in x and y**, one, two or three at 
 
 **Still not read:** a hint in other words, such as "the part nearest the origin", and any sentence with "if" in it. The screen must say that the hints still need reading.
 
-**Gates.** Tree `1d1aa130491f`. Ledger 0, lint 0; the check is in no page. 76 of 76 planted faults fail a test. Full run: going now.
+**Gates.** Tree `1d1aa130491f`. Ledger 0, lint 0; the check is in no page. 76 of 76 planted faults fail a test. Full run on that tree: 22,213 tests, 22,211 pass, 0 fail, 2 skipped.
 
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
