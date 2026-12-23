@@ -1,6 +1,6 @@
-From 171e8a917d45c4019edd9b6824d176930d0b56ce Mon Sep 17 00:00:00 2001
+From 16d167fcd0850ac9c7d510ad054234606b6f0bf8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:53:03 +0000
+Date: Wed, 23 Dec 2026 15:11:32 +0000
 Subject: [PATCH 1/2] A wrong choice on My Math Path has no tick
 
 On My Math Path the tick of a chosen option stayed when the answer was marked
@@ -14,11 +14,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  src/components/student/PathResponseFields.jsx |  16 ++-
  src/components/student/PathSessionPlayer.jsx  |  15 +++
  .../teacherWorkflow/pathMarkedChoice.html     |   3 +
- .../pathMarkedChoiceJourneys.mjs              | 105 ++++++++++++++++++
+ .../pathMarkedChoiceJourneys.mjs              | 106 ++++++++++++++++++
  .../teacherWorkflow/pathMarkedChoiceMain.jsx  |  53 +++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
  tests/platform/pathChoiceGroup.test.mjs       |  11 ++
- 9 files changed, 217 insertions(+), 4 deletions(-)
+ 9 files changed, 218 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/path-marked-choice.md
  create mode 100644 tests/browser/teacherWorkflow/pathMarkedChoice.html
  create mode 100644 tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
@@ -172,10 +172,10 @@ index 0000000000000000000000000000000000000000..60489a4a52afe7b5d7322d325573eadc
 +<body><div id="root"></div><script type="module" src="./pathMarkedChoiceMain.jsx"></script></body></html>
 diff --git a/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b81f64a7abe5c5c8d008fac1e94b2c25bdacc30c
+index 0000000000000000000000000000000000000000..42ad48b4a8ac0d3b4ec149c4db7fcc047b56ed2e
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,106 @@
 +// A CHOICE MARKED WRONG DOES NOT CARRY A TICK (polish walk, row 498), on the
 +// real My Math Path player with a made-up question (pathMarkedChoiceMain.jsx).
 +//
@@ -198,6 +198,7 @@ index 0000000000000000000000000000000000000000..b81f64a7abe5c5c8d008fac1e94b2c25
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
++import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
@@ -248,7 +249,7 @@ index 0000000000000000000000000000000000000000..b81f64a7abe5c5c8d008fac1e94b2c25
 +  await send();
 +  await says('✗--', 'closed on a miss, the ✗ stays');
 +  check(/The answer is/.test(await page.locator('body').innerText()), `${name}: over the worked solution`);
-+  await page.screenshot({ path: path.join(SHOTS, `path-marked-choice-${name}.png`), fullPage: true });
++  await screenshotKeepingTouch(page, { path: path.join(SHOTS, `path-marked-choice-${name}.png`), fullPage: true });
 +
 +  await open();
 +  await pick(1);
@@ -379,9 +380,9 @@ index 30ec4fc9df032c214867e051d2969c761bf1a8b7..539a008712624745d08b3a4b05bd0b53
 2.43.0
 
 
-From 5558c6d1e035001b50727ccb21d6a769262eb7a0 Mon Sep 17 00:00:00 2001
+From 9b013f926d61a7e96ff21588593cf917095fc051 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:53:04 +0000
+Date: Wed, 23 Dec 2026 15:11:32 +0000
 Subject: [PATCH 2/2] Ledger: A wrong choice on My Math Path has no tick, box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
