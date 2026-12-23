@@ -25,6 +25,9 @@ Secure Test questions stay out of practice and live games. Asked for by the inte
 - 6 new unit tests. 8 of 8 planted faults red on the emulator, and each red in the unit tests too.
 - Ledger 0, lint 0, build 0. First load: at most 37 bytes different.
 - Full run: clean on 23 December, with all these patches together (the fourteen, SECURE-TEST-ON-HOLD, CORRECTIONS-ON-HOLD, ODD-ROOT-POWERS, WRITE-IT-AS-A-ROOT and TEST-QUESTIONS-APART), tree `ae21f48092f3`: 22,350 tests, 22,348 pass, 0 fail, 2 skipped (the Classroom emulator).
+- Emulator suites on that tree: every integration file 714 of 714, My Math Path 25 of 25, callable isolation 5 of 5, path release 4 of 4.
+- Audit four: TAKE. Audit ten: TAKE. Nothing owed.
+- The stored coverage counts change only when the administrator rebuilds the coverage.
 
 ## TEST-QUESTIONS-APART-2 and -3
 
@@ -40,7 +43,7 @@ Secure Test questions stay out of practice and live games: the next two parts.
 
 **Nothing changes for a teacher or a student when these are released.** Two steps come after, and each needs the owner's own yes:
 
-1. Import new Test numbers, once -2 is released. The numbers never go in this repository.
+1. Import new Test numbers, once -2 and -4 are released. The numbers never go in this repository.
 2. Press the button that -3 adds in Administration, once -3 is released. It looks first and says a number. A second button does the work.
 
 **Checks**
@@ -48,6 +51,24 @@ Secure Test questions stay out of practice and live games: the next two parts.
 - The rules tests: 97 pass, 0 fail. The isolation tables have the new rows. Callable isolation for -2: 5 of 5.
 - 9 new tests on the emulator with the real functions, one with a student part way through a Test. The whole My Math Path suite with -2:
   42 of 42.
-- Planted faults for -2: 12 of 12 red. For -3: 2 of 2 red so far; seven more run on the emulator now.
+- Planted faults: 12 of 12 red for -2, 9 of 9 red for -3.
+- The two buttons were pressed in a browser on a practice copy, at 1100 and 390 wide.
 - Ledger 0, lint 0, build 0. First load: at most 39 bytes more.
-- Full run with both: going now.
+- Full run with -2, -3 and -4: going now.
+
+## TEST-QUESTIONS-APART-4
+
+The import refuses a known secure Test question that is not marked as one (`activityRole` must be `test`). It names it and stores nothing.
+
+| | |
+| --- | --- |
+| Base | -3 (tree `1ce70e9eecae`) |
+| Tree after it | `35afdb052616` |
+| sha256 | `b94dc8084763cac3195f52a92e7619e2e3742e8d94e40938bc334d2f717b947d` |
+| Switch ledger | box (d), a fix. No switch |
+| Deploy | **Functions** and **Hosting** |
+
+**Whoever imports new numbers checks the mark first.** The server knows the questions it has seen. It cannot know a new question id, so a
+new one without the mark would be stored as practice.
+
+One new test, 2 of 2 planted faults red, ledger 0, lint 0. Release it before any import.

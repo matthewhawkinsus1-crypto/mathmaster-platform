@@ -1,0 +1,96 @@
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 2e78207c2..a5b209734 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
+ {"key":"17850878d6ec0603","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+@@ -19,5 +20,6 @@
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"b1f9ba0d185ea0bb","at":"+1041,38","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"d2fae582c8e9fe58","at":"+267","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
+ {"key":"f142ea889031cb53","at":"+2379,3","box":"d","what":"Secure Test questions stay out of practice, and My Math Path looks at every question a skill has"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/test-questions-keep-their-mark.md b/docs/plans/switch-ledger/notes/test-questions-keep-their-mark.md
+new file mode 100644
+index 000000000..dbfd17a7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-questions-keep-their-mark.md
+@@ -0,0 +1,3 @@
++# Secure Test questions stay out of practice and live games: a question that lost its mark
++
++Box (d), a fix with no switch. The import refuses a known secure Test question that is not marked as one, names it, and stores nothing. Every other import is as before, with no extra read. `tests/integration/myPathJourney/secureTestQuestions.test.mjs` drives it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+index 7cb3cbbbe..6f466ae3d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"04adbfae372d851d","at":"+603,19","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"1209a80800fe07b5","at":"+128","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"440b723b4c4b62d3","at":"+79,6","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"810ae28f99bd6f6a","at":"+69","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
+ {"key":"9a375feb58198629","at":"+217,15","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"a30154011dc270f3","at":"+3","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
+ ]
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 4aa13b588..b5e06f7f6 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -266,6 +266,7 @@ exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionTo
+ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
+   const accepted = [];
+   const rejected = [];
++  const testQuestionIds = new Set(publishedSecureSeeds().map((family) => family.id));
+   // The answer-form key check, only for a package that carries an answerForm
+   // setting: then the check and the generator are loaded (a load that fails
+   // refuses the import, which has written nothing), and the bank's stored
+@@ -306,6 +307,11 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
+     });
+     if (!id) { rejected.push(describe("missing_id")); continue; }
+     if (!standards.length) { rejected.push(describe("no_alignment_keys")); continue; }
++    // A known Test question that has lost its mark would be stored as practice, and students would be given it.
++    if (testQuestionIds.has(id) && !isTestOnlyQuestion(item)) {
++      rejected.push(describe("secure_test_question_not_marked", { detail: "This is a secure Test question. Its activityRole must be \"test\"." }));
++      continue;
++    }
+ 
+     // Compile the record into the EXACT object that will be stored, and refuse
+     // it here if that object is not legal Firestore data. This used to be a
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index b573ab2f5..6f320b8e8 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -66,6 +66,7 @@ const listOrDash = (values) => (values && values.length ? values.join(', ') : '
+ 
+ const REJECTION_REASON_HELP = Object.freeze({
+   missing_id: 'The document has no stable question ID.',
++  secure_test_question_not_marked: 'This is a secure Test question, but it is not marked as one (activityRole "test").',
+   no_alignment_keys: 'The document is not aligned to a Path standard.',
+   no_gradable_definition: 'The question has no server-gradeable expected answer.',
+   no_server_grader_for_this_tool: 'The question names an interaction that the secure server does not know how to grade.',
+diff --git a/tests/integration/myPathJourney/secureTestQuestions.test.mjs b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
+index b1f7adee3..066e5e498 100644
+--- a/tests/integration/myPathJourney/secureTestQuestions.test.mjs
++++ b/tests/integration/myPathJourney/secureTestQuestions.test.mjs
+@@ -108,6 +108,15 @@ test('all or nothing: one bad question and neither collection is written', async
+   assert.deepEqual([await idsIn(CLOSED), await idsIn(BANK)], [[], []]);
+ });
+ 
++test('a Test question that has lost its mark is refused, and nothing is stored', async () => {
++  for (const role of ['practice', '', undefined, null]) {
++    // eslint-disable-next-line no-await-in-loop
++    const answer = await importing([practice, fresh[0], { ...fresh[1], activityRole: role }]);
++    assert.deepEqual([answer.imported, answer.rejected.map(({ id, reason }) => [id, reason])], [false, [[fresh[1].id, 'secure_test_question_not_marked']]], String(role));
++  }
++  assert.deepEqual([await idsIn(CLOSED), await idsIn(BANK)], [[], []]);
++});
++
+ test('only the root administrator imports', async () => {
+   for (const request of [asAdministrator, asTeacher, asStudent]) {
+     // eslint-disable-next-line no-await-in-loop
