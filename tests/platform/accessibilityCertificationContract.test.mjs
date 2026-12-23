@@ -75,6 +75,9 @@ test('an empty math box with its placeholder showing is among the audited scenes
   const scene = region(source, 'const openMathBoxPlaceholder', '\n};', 'the placeholder scene');
   assert.match(scene, /uxQuestion\('ux-simple'/, 'a question whose answer box is empty');
   assert.match(scene, /\[part="placeholder"\]/, 'and waits until the placeholder is drawn, so it audits what it names');
+  // An example is drawn above an empty box, never in it: only an author's own hint is still inside.
+  const fixture = readFileSync(new URL('../browser/studentUxPlatformMain.jsx', import.meta.url), 'utf8');
+  assert.match(region(fixture, "questionId: 'ux-simple'", '\n        },', 'the scene\u2019s question'), /placeholder: '[^']+'/, 'the box has an author\u2019s hint to draw');
 });
 
 // TT27: the teacher's screens, written out. The ratchet counts per screen id, so a
