@@ -1,0 +1,42 @@
+# The driver list on the base 630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7, one at a time, 23 December 2026 (01:50 to 03:40 UTC), on a worktree with its own npm ci
+# first half
+retroactiveAccommodationEmulator exit=1 secs=13
+accommodationReviewQa exit=1 secs=37
+algebra2RadicalStepAlgebra exit=1 secs=33
+graphFeatureRushGame exit=1 secs=441
+lineGraphGame exit=1 secs=182
+liveChallengeShellQa exit=1 secs=75
+mathEntryContract exit=0 secs=63
+questionFamilyCases exit=0 secs=836
+radicalWorkshop exit=0 secs=98
+responseFormats exit=0 secs=223
+secureAccessParity exit=0 secs=133
+systemsBackSubstitution exit=0 secs=141
+askMyTeacherJourneys exit=0 secs=145
+districtListsJourneys exit=0 secs=30
+DRIVERS DONE
+# the two that failed within 40 s of a cold dev-server start, run again; then the second half
+accommodationReviewQa exit=0 secs=15
+algebra2RadicalStepAlgebra exit=0 secs=963
+familyPinCrossDeviceJourneys exit=0 secs=49
+honorsCcmrJourneys exit=0 secs=220
+practicePassSwitchJourneys exit=0 secs=47
+prerequisiteEarlyJourneys exit=0 secs=49
+radicalServerGradingJourneys exit=0 secs=84
+recoveryHoldJourneys exit=0 secs=213
+teamsGradeJourneys exit=0 secs=103
+teamsNextStepsJourneys exit=0 secs=198
+teamsOutlookJourneys exit=0 secs=58
+warmupReopenJourneys exit=0 secs=332
+teamsReportCardPage exit=0 secs=1
+testCycleLifecycleQa exit=1 secs=132
+testCycleRichToolQa exit=124 secs=1501
+toolKeyboardDataModelingAndSystemsCss exit=0 secs=82
+test_class-rewards-browser exit=0 secs=15
+test_live-challenge-teaching-browser exit=1 secs=15
+test_live-challenge-projector-privacy-browser exit=1 secs=16
+test_test-cycle-device exit=0 secs=21
+test_draft-persistence exit=1 secs=0
+DRIVERS DONE
+# draft-persistence by itself (in the list it could not have port 5203, which the list's own dev server held)
+draft-persistence apart exit=0
