@@ -33,7 +33,7 @@ These containers draw `system-ui` in Inter; CI draws it in DejaVu Sans, which is
 | `closedVerdictInSight.mjs --laptop=stop`, C on `2e9ff54b9` | Main `0d0883f236ff`: 9 of 16 red | 16 of 16 pass |
 | `closedLineClearOfBar.mjs`, the bar patch on `0d0883f236ff` | 5 of 12 red; at 1366 by 633 the line is at 506 to 533 and the bar starts at 514, as before | 12 of 12 pass, twice |
 | `resizeLoopJourneys.mjs`, the bar patch | Not run again | Passes |
-| **The whole ruled order** (the 26, A, B, the bar patch, L; tree `d721305ac882`): laptop and phone verdict check, and the bar check | | 148 of 148 and 12 of 12 pass |
+| **The whole ruled order** (the 26, A, B, the bar patch, L; tree `d721305ac882`): laptop and phone verdict check, and the bar check | | 148 of 148 and 12 of 12 pass, with the first cut of the bar patch |
 | `actionCenterPhoneRows.mjs`, all 10 settings | Red on the landing set without the patch | Passes on the old landing set |
 | `bellSchedulePhone.mjs`, all 7 settings | Red on the landing set without the patch | Passes on the old landing set |
 | `actionCenterReopenJourneys.mjs`, with part R4, at 390 and 1440 | Not run again | Passes on the old landing set |
@@ -108,7 +108,8 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | `VERDICT-IN-SIGHT-ON-A-PHONE`, first cut `003ec383` | Take with change (`5fc9337d0`): a touch on a solution opened again threw the page up to the verdict | The audit's line is in, and the browser check now opens a closed question again and touches it, first and second time |
 | C `8f40878b` | Reads right; checks owed (student polish audit) | The three cuts above were made for its point about the shared record. It also saw Work View at 1366 by 768 come to rest at one of two places 112 pixels apart, on main and on C alike |
 | B, the re-cut `185975bf`, and B2 `a6887fdc` | **Take**, one or the other (`6692c9fcf`), on the owner's yes and the full suite. The audit would choose B | With B2 and text at 200% on a phone, the word takes a second line and the work loses 52 pixels |
-| L, the fourth cut `6d5d8b83`, and in the landing order `b51a6fc9` and `fbeff6a7` | **Read right; take** on the owner's yes and the full suite. Its 4,511 nearby platform tests pass and eight planted faults are red. Its browser runs (35 of 35, phones 4 of 4) came before the font ruling, so they wait for CI's fonts | The full suite is in: with A and B on `474dd9eef5ed`, 22,275 run, 22,273 pass, 0 fail, 2 skipped; tools 2,031 of 2,031; 22 plain checks exit 0 |
+| L, the fourth cut `6d5d8b83`, and in the landing order `b51a6fc9` and `fbeff6a7` | **Take**, on the owner's yes. Its 4,511 nearby platform tests pass and eight planted faults are red. Its browser runs (35 of 35, phones 4 of 4) came before the font ruling, and it ran them again in CI's fonts: 35 of 35 at each laptop size, 4 of 4 on each phone with B | The full suite is in: with A and B on `474dd9eef5ed`, 22,275 run, 22,273 pass, 0 fail, 2 skipped; tools 2,031 of 2,031; 22 plain checks exit 0 |
+| The bar patch, first cut `c926761f` and `8c7cb372` | **Take with change,** on the owner's yes: `listenerLifecycleGuard.test.mjs` went red, because it takes a function named `watch…` for a subscription that must be released. 4,766 of 4,767 nearby platform tests pass, that one red; its ten planted faults are red; first load 0 | **Cut again:** the function is named `keepActionBarHeight`. Nothing else changed but the ledger's records of those lines. That guard, its own test and the ledger test pass, 28 of 28, on the whole order. The first cut is withdrawn |
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
@@ -179,7 +180,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **On `474dd9eef5ed` with A and B:** `tests/tools` 2,031 of 2,031 and the other 21 plain commands, each exit 0.
 
-**What is still running:** on `474dd9eef5ed`, the full suite, plain checks, real-app check and first load with A, B and the fourth cut of L. Then the full suite and plain checks on the whole ruled order with L (tree `d721305ac8824300a05c06bc92dd511fcfa7b4cd`). Then the browser jobs below.
+**What is still running:** the full suite and plain checks on the whole ruled order with the bar patch cut again and L (tree `8d23f7e31d433871ba742ab443f326a8a5f153b7`). Then the browser jobs below. On `474dd9eef5ed` with A, B and L everything is done and passes.
 
 **Browser jobs: which run here, and which are cited.** The planner names 82 for the tree that would land: main `0d0883f236ff`, the 26, A and B, tree `262bfe43162e0c8b7853c69d6a15ccc31269da55`. The bar patch gets the jobs near it after its audit, and L after that. The student screens lane runs all 82 on its 26 alone (`ALL-26-STACKED` `e388b4fbfbe0`, tree `835fc339357f`). By the lead's ruling this lane runs only the jobs that load a file these patches change, and cites that lane for the rest, each job only once that lane has sent its result.
 
@@ -222,8 +223,8 @@ The three questions, asked of each of the 28: does any step (1) close a question
 
 | Patch file | Goes on | sha256 | Tree |
 | --- | --- | --- | --- |
-| `BAR-CLEAR-OF-THE-LAST-TRY-LINE` | main `0d0883f236ff`, or the 26, or A | `c926761feed10969a2d75f4478477bb1472cd89e31826a813befe680bf1bb303` | on main `5f7380ab6641ece87386333dfded51979cd953f7` |
-| `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | after B, on any of those; L goes on before or after it | `8c7cb3727c1b44544b0cc700d9c4e076b288628be0d6b3b4a07cf464718aefae` | on main with B `b96cfd064b6b7899578d1c6cc6b9edda4a3dd34d` |
+| `BAR-CLEAR-OF-THE-LAST-TRY-LINE` | main `0d0883f236ff`, or the 26, or A | `e8004ab9cb40c7c67995f328c12e935496488379d559ee67764600d0795fcbb5` | on main `61d4eb702c922599d77851a8c85488cfe43f9cc5` |
+| `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | after B, on any of those; L goes on before or after it | `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686` | on main with B `41f224d0470f2a3973b979566b7c0912b7fc0993` |
 
 - **What a student sees change:** on a short laptop screen the line is never under the bar. No words, no colours.
 - **How:** the bar's height is read again when what it holds changes, before the page is scrolled. A new file, `src/platform/layout/actionBarContents.js`, called from `MobileViewportContainer.jsx`. In `stickyHeightRef.js` it would have cost 78 bytes on the first load, so it is not there.
@@ -237,7 +238,7 @@ The three questions, asked of each of the 28: does any step (1) close a question
 | `resizeLoopJourneys.mjs`, which CI runs | Passes on main and with the patch |
 | Ledger, `switchLedger.test.mjs`, first load | Exit 0; exit 0; 0 bytes |
 
-**Browser jobs it gets after the audit's verdict:** at least the ones that measure the bottom bar, named by the audit: the six keyboard sweeps, focus not obscured and the student large-text jobs, on tree `2e23ed210da2` (the 26, A, B and this).
+**Browser jobs it gets after the audit's verdict:** at least the ones that measure the bottom bar, named by the audit: the six keyboard sweeps, focus not obscured and the student large-text jobs, on tree `d80a44ee35f8` (the 26, A, B and this).
 
 **How often its watcher wakes,** measured by the audit: once as a question opens, 2 in all for two points and a long drag on a graph, and none while typing, scrolling or idle.
 

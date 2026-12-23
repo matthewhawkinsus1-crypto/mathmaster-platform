@@ -1,6 +1,6 @@
-From 2d9a40b9ebb587275795c5526d825105b7ce0ef7 Mon Sep 17 00:00:00 2001
+From 33d3efaf82e76fa49c6b40448d8d2a0f2ba103b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 13:36:59 +0000
+Date: Wed, 23 Dec 2026 14:43:42 +0000
 Subject: [PATCH] The bottom bar does not cover "That was your last try"
 
 The bar's new height was sometimes published after the page was scrolled by it.
@@ -45,32 +45,32 @@ index 000000000..b0e13626b
 +Held by `tests/platform/actionBarHeightAtOnce.test.mjs`, and by `tests/browser/teacherWorkflow/closedLineClearOfBar.mjs` in the real app, which is in no workflow. That check holds the old report back, so it is red without this every time and not 4 times in 21.
 diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 new file mode 100644
-index 000000000..548be5216
+index 000000000..f0d215f57
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"560fc5d65a826240","at":"+22","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"},
-+{"key":"a3c365631fd38006","at":"+83,3","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"}
++{"key":"9087d976059c805b","at":"+83,3","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"},
++{"key":"d5f2ccb122c2e485","at":"+22","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/layout/actionBarContents.js.json b/docs/plans/switch-ledger/src/platform/layout/actionBarContents.js.json
 new file mode 100644
-index 000000000..49edf420b
+index 000000000..976e3bc8e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/layout/actionBarContents.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ef61055342280b66","at":"+1,35 (added)","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"}
++{"key":"ec9f287b8d0cb662","at":"+1,35 (added)","box":"a","what":"The bottom bar does not cover the last-try line, for the owner's yes (notes/action-bar-height-at-once.md)"}
 +]
 diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
-index 383a1719e..2f964b0c6 100644
+index 383a1719e..96780941d 100644
 --- a/src/components/student/MobileViewportContainer.jsx
 +++ b/src/components/student/MobileViewportContainer.jsx
 @@ -19,6 +19,7 @@ import { useQuestionLifecycle } from '../../platform/question/QuestionLifecycleC
  import { LANGUAGE_TOOLS } from '../../platform/student/studentWords.js';
  import { acceptsFractionEntry, applyNumberKey } from '../../platform/interaction/numberEntry.js';
  import { ACTION_BAR_HEIGHT_VAR, STICKY_TASK_HEIGHT_VAR, stickyHeightRef } from '../../platform/layout/stickyHeightRef.js';
-+import { watchActionBar } from '../../platform/layout/actionBarContents.js';
++import { keepActionBarHeight } from '../../platform/layout/actionBarContents.js';
  
  const NUMERIC_SELECTOR = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"], input[data-mathmaster-mobile-keypad="true"]';
  const KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '±', '0', '.'];
@@ -79,14 +79,14 @@ index 383a1719e..2f964b0c6 100644
  }) => {
    const rootRef = useRef(null);
 +  // The bar's height is published as soon as its second row comes, before the page is scrolled by it (actionBarContents.js).
-+  useLayoutEffect(() => { watchActionBar(rootRef.current); });
-+  useLayoutEffect(() => () => watchActionBar(null), []);
++  useLayoutEffect(() => { keepActionBarHeight(rootRef.current); });
++  useLayoutEffect(() => () => keepActionBarHeight(null), []);
    const keypadRef = useRef(null);
    // Where focus goes once the keypad has closed: the work bar's first control, from Tab off the keypad's last key
    // or Done pressed from the keyboard, or with no bar under the keys the box Done served (focusAfterKeypadDone).
 diff --git a/src/platform/layout/actionBarContents.js b/src/platform/layout/actionBarContents.js
 new file mode 100644
-index 000000000..f13e88e58
+index 000000000..2c8598a1b
 --- /dev/null
 +++ b/src/platform/layout/actionBarContents.js
 @@ -0,0 +1,35 @@
@@ -112,7 +112,7 @@ index 000000000..f13e88e58
 +let contents = null;
 +
 +/** Watches the action bar inside `root`, or lets go of the last one where there is none. Safe on every render. */
-+export const watchActionBar = (root) => {
++export const keepActionBarHeight = (root) => {
 +  const bar = root?.querySelector?.('.mathmaster-desktop-action-bar') || null;
 +  if (bar === watched) return;
 +  contents?.disconnect();
@@ -247,7 +247,7 @@ index 000000000..7ea9a4741
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/platform/actionBarHeightAtOnce.test.mjs b/tests/platform/actionBarHeightAtOnce.test.mjs
 new file mode 100644
-index 000000000..4ea4d3189
+index 000000000..d1346fba8
 --- /dev/null
 +++ b/tests/platform/actionBarHeightAtOnce.test.mjs
 @@ -0,0 +1,95 @@
@@ -259,7 +259,7 @@ index 000000000..4ea4d3189
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { watchActionBar } from '../../src/platform/layout/actionBarContents.js';
++import { keepActionBarHeight } from '../../src/platform/layout/actionBarContents.js';
 +import { ACTION_BAR_HEIGHT_VAR } from '../../src/platform/layout/stickyHeightRef.js';
 +
 +const commitWritten = () => new Promise((resolve) => queueMicrotask(resolve));
@@ -287,7 +287,7 @@ index 000000000..4ea4d3189
 +  try {
 +    await run({ values, log, bar, root, watching, change: () => watching().forEach((entry) => entry.report()) });
 +  } finally {
-+    watchActionBar(null);
++    keepActionBarHeight(null);
 +    for (const name of ['document', 'MutationObserver']) delete globalThis[name];
 +  }
 +};
@@ -295,7 +295,7 @@ index 000000000..4ea4d3189
 +test('a second row is published as the commit ends, with the commit\'s other measurements', async () => {
 +  await page(async ({ values, log, bar, root, change }) => {
 +    const element = bar();
-+    watchActionBar(root(element));
++    keepActionBarHeight(root(element));
 +    element.rows = 2;
 +    change();
 +    assert.deepEqual(log, ['read'], 'measured, and not yet written: the commit may still be measuring');
@@ -307,7 +307,7 @@ index 000000000..4ea4d3189
 +
 +test('a change that leaves the height as it was writes nothing', async () => {
 +  await page(async ({ log, bar, root, change }) => {
-+    watchActionBar(root(bar()));
++    keepActionBarHeight(root(bar()));
 +    change();
 +    await commitWritten();
 +    assert.deepEqual(log, ['read']);
@@ -316,7 +316,7 @@ index 000000000..4ea4d3189
 +
 +test('things put in and words changed are watched, at any depth; a button switched off is not', async () => {
 +  await page(async ({ bar, root, watching }) => {
-+    watchActionBar(root(bar()));
++    keepActionBarHeight(root(bar()));
 +    assert.deepEqual(watching().map((entry) => entry.options), [{ childList: true, subtree: true, characterData: true }]);
 +  });
 +});
@@ -324,17 +324,17 @@ index 000000000..4ea4d3189
 +test('every render may ask: the same bar is not watched twice, a new one takes its place, and one that goes is let go', async () => {
 +  await page(async ({ values, bar, root, watching, change }) => {
 +    const first = bar();
-+    watchActionBar(root(first));
++    keepActionBarHeight(root(first));
 +    const [observer] = watching();
-+    watchActionBar(root(first));
++    keepActionBarHeight(root(first));
 +    assert.deepEqual(watching(), [observer], 'the same observer, not a new one');
 +    const second = bar();
-+    watchActionBar(root(second));
++    keepActionBarHeight(root(second));
 +    assert.deepEqual(watching().map((entry) => entry.on), [second]);
 +    // Measured, and gone before it is written: a screen without the bar is not given its height back.
 +    second.rows = 2;
 +    change();
-+    watchActionBar(root(null));
++    keepActionBarHeight(root(null));
 +    await commitWritten();
 +    assert.equal(watching().length, 0);
 +    assert.equal(values.get(ACTION_BAR_HEIGHT_VAR), '65px');
@@ -343,8 +343,8 @@ index 000000000..4ea4d3189
 +
 +test('the question screen asks on every commit, and lets go as it leaves', () => {
 +  const screen = readFileSync(new URL('../../src/components/student/MobileViewportContainer.jsx', import.meta.url), 'utf8');
-+  assert.match(screen, /\n {2}useLayoutEffect\(\(\) => \{ watchActionBar\(rootRef\.current\); \}\);\n/);
-+  assert.match(screen, /\n {2}useLayoutEffect\(\(\) => \(\) => watchActionBar\(null\), \[\]\);\n/);
++  assert.match(screen, /\n {2}useLayoutEffect\(\(\) => \{ keepActionBarHeight\(rootRef\.current\); \}\);\n/);
++  assert.match(screen, /\n {2}useLayoutEffect\(\(\) => \(\) => keepActionBarHeight\(null\), \[\]\);\n/);
 +});
 -- 
 2.43.0
