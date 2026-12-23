@@ -10,7 +10,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | ASSIGNMENT-MENU-EDIT-QUESTIONS `fe26a2397e74…` | **TAKE, words to the owner**; two old mentions must follow it |
 | REVIEW-FIRST-BOX-QUIET `f613ec960deb…` | **TAKE**, once the owner says yes to the look |
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
-| Design page: the parent login, with the count (`92f7517cf9d8`) | **CONFIRMED**; three small corrections, none changes a decision |
+| Design page: the parent login, with the count as a file (`672fd2b43945`) | **CONFIRMED but for the count's one blind spot**: 8 questions called whole are not |
+| The same page (`92f7517cf9d8`) | CONFIRMED, with three small corrections; I missed the blind spot above |
 | Design page: the parent login, corrected (`390fbba45cc5`) | **CONFIRMED but for two sentences** |
 | The same page, first read (`ebf63a25ce1e`) | Corrections; all made but for the two above |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
@@ -47,6 +48,47 @@ Branch `claude/lane-polish-fixes-assignments-library` at `60547c5e4`, each alone
 - **REVIEW-ASKS-FIRST**, sha256 `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba`, tree `a817c4d8f6f5`: **stands. TAKE, once the owner says yes to the layout.** Against the cut I read, the product change is my heading-level change as written, with its comment. The tests change as I asked, plus the lane's own check that the panel obeys the level it is given. That check is needed: with the panel's level fixed at 3 again, it is the one that goes red. With the level not passed, two tests go red. 629 of 629 in the test files that name the changed files.
 - **OLDER-LESSON-WORDS**, sha256 `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6`, tree `db066fb5e64a`: **stands. TAKE, words to the owner.** The only change is the two comment lines in `tests/browser/accessibilityTeacherScreens.mjs`.
 
+## THE PARENT LOGIN DESIGN, last tip: CONFIRMED but for one blind spot in the count
+
+`claude/lane-parent-access-design` at `672fd2b43945`: the page, and the count as a file (`docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`). Read against main `870b3d781`. **This corrects my section below, which called the count's "whole" group fair. It has a hole that I had not seen.**
+
+### The count, run by me
+
+- **It repeats.** In a scratch checkout of `870b3d781`: the same table, every row, in 3 seconds. 454 lose choices and 352 lose only labels; 66 need a picture. It writes one temporary file into the checkout and removes it.
+- **8 questions it calls whole cannot be done.** They are the 8 "fill in from a list" questions (`responseFormats`, `inlineChoice`) in the two STAAR-format DOL 5 files. The sheet prints only "A line has the equation 4x + 7y = 10." and never asks anything. What is asked is in `sentences` and `dropdowns`, and the rule reads neither.
+- **Corrected: 764 whole (44%), 806 with parts missing (47%), 159 that cannot be done (9%).** In the table, "Tiles, choices and true-or-false tables" is 0 whole and 32 that cannot be done. Those that need only words or a table become 899, not 891. No decision changes.
+- **Two more are arguable:** in Transformations, "Below is the graph of y = −x³…" and "Below is the graph of y = |x|…" count as whole, and no graph is on the sheet. The words are enough to work from, so I leave them.
+- **How I looked for others:** for every question called whole, I listed every piece of text in it that is not on the sheet, leaving out answers, hints, titles and labels for the system. Only those 8 turned up as a real loss. I read all the one-box questions whose label the sheet drops: none loses its question.
+- **My 20 against its answers: 17 agree.** The three that do not: `fph-p-3` (it says parts missing; the labels only repeat the prompt), the dog-run tiles question (it says cannot; the words are enough), and one of the two graphs above (it says whole).
+
+**This matters more for the worksheet lane than for the owner.** That lane will use this file to prove its fix. As it stands, those 8 would pass before and after. Add `sentences` and `dropdowns` to the rule. Better, turn the rule round for every kind: any text in a question that is not on the sheet, and not named as safe to leave off, fails it. Then a field nobody thought of shows up as a failure, not a pass.
+
+### The new wording of PA17
+
+**Sound: yes, with the count repeated and a stop under 95%.** Two things to know:
+
+- **The margin is thin.** Fixing every question that needs only words gives 1,663 of 1,729, or 96.2%. That is 20 questions above the line. A few surprises and pictures are needed after all.
+- The count covers built-in lessons only. A teacher's own lesson can do worse, and the parent would read "can't be shown here yet" more often.
+
+### The safeguard: remove the provider's account only when nobody else uses that address
+
+**Right, and the platform already works this way.** `permanentlyDeleteStudent` (`functions/accountsFunctions.js`, from about line 2950) leaves an address alone when it is a teacher's, an administrator's, or another student's.
+
+**Can it be checked without reading across districts? Yes for the reading, not wholly for the answer.**
+
+- Teachers and linked students are kept under their address (`teacherDirectory/{email}`, `studentDirectory/{email}`). Asking for that one document lists nobody and opens nobody's records. Parents in another district need the same: one entry for each address, stored scrambled, that says only "in use" and names no district.
+- The answer itself, "someone else uses this address", is still a fact from outside the district. So the server uses it and never returns it or writes it in a district's log. The administrator should see "signed out" either way.
+
+**Three things to add:**
+
+1. **Keep the provider account's own id on the parent record.** The tool that deletes a district's accounts deletes only what the district's export proves is its own, and leaves everything else (`scripts/lib/districtAccountPurge.mjs`). Without the id, these accounts stay after a contract ends.
+2. **Remove it only if it also has no role and no password.** Someone may have signed in with Google and not been linked yet, so no list knows them.
+3. **"Would lock that person out" is true for a password.** A person who uses Google can sign in again, but gets a new account, without what was kept under the old one. Either way the safeguard is right.
+
+### Still open from my last pass
+
+The three small corrections below ("often", "the count below", "nothing was run").
+
 ## THE PARENT LOGIN DESIGN, with the count: CONFIRMED
 
 `docs/plans/2026-12-22-parent-access-design.md` on `claude/lane-parent-access-design` at `92f7517cf9d8`, which has both the count and the fix to my two sentences. Read against main `870b3d781`.
@@ -78,7 +120,7 @@ Both are right now. The page says the sign-in provider keeps an account of its o
 2. Under "What must be proved", item 2 says "the count below". It is above.
 3. "What was not checked" still says "For section 8: nothing was run or tried." The count was run. Say "apart from the count".
 
-**Worth doing:** keep the per-question list with the page's working files, so that L4's repeat of the count can be compared question by question.
+**Done since:** the count is kept as a file that can be run again.
 
 Not checked: that 891 need only words and 66 a picture; the 133 graphs; any printed sheet.
 
