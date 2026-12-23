@@ -10,7 +10,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | --- | --- | --- |
 | **R6** | `scopeJobWalks` on, one commit on the tip, without R5 | **GATED GREEN.** [`r6-on-630dbeb6/R6.patch`](r6-on-630dbeb6/R6.patch), sha256 `8f05990b…d4cd`, tree `4277120e…`. Record: "R6 on `630dbeb6`" below |
 | **R6-T** | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | **GATED GREEN.** [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), sha256 `05e60127…87c1`, tree `e979f806…`. Record: "R6-T on `630dbeb6`" below |
-| **Guard** | RELEASE-REFUSES-WITHOUT-READINESS: the release that turns `claimRequired` on is refused without the readiness report; readiness line 25. Tools and tests only, one commit on R6-T | **RE-CUT after audit four's TAKE WITH CHANGES; gate green, NOT YET RE-DELIVERED (00:15 UTC, 23 December).** The file in the folder is now the re-cut: sha256 `aab91903e28757d2b8b32be5fadb1003dbd379a504df19f1d7d85498b2f52ec2`, tree `9ac1cac7373daa998864cbe7aac5fcb36412c7d4`, 11 files. The first cut (sha256 `527983bd…8345`, tree `9c30a83f…`) is superseded. **The section below still describes the first cut** and is being rewritten while the earlier mutations re-run; `mutations.txt` in the folder is the first cut's. [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), sha256 `527983bd…8345`, tree `9c30a83f…`. Record: "RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`" below |
+| **Guard** | RELEASE-REFUSES-WITHOUT-READINESS: the release that turns `claimRequired` on is refused without the readiness report; readiness line 25. Tools and tests only, one commit on R6-T | **GATED GREEN (re-cut after audit four's TAKE WITH CHANGES; re-delivered 23 December).** sha256 `aab91903…2ec2`, tree `9ac1cac7…`; the first cut (`527983bd…`) is superseded. [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), sha256 `527983bd…8345`, tree `9c30a83f…`. Record: "RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`" below |
 | R5 | `claimRequired` on, one commit on R6-T (to be re-parented onto the guard) | cut (tree `5f6488ae…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** (the gap below). On that tree: platform and tools 24,165 of 24,169 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,573 of 1,573; five mutations red. No patch file is in this folder until the driver run is done on the next tip |
 | R7 | `knownDistrictsFromRecords` on, one commit on R5 | cut (tree `e36528a2…`); **GATE GREEN, JOURNEYS NOT RUN; not delivered, and it will change** with R5. On that tree: platform and tools 24,169 of 24,173 pass, 0 fail, 4 skipped; lint 700 as its parent; build byte-identical to R5's; 277 functions identical; ledger against its parent exit 0; 38 emulator suites all exit 0, 1,576 of 1,576; six mutations red. No patch file is in this folder until the driver run is done on the next tip |
 
@@ -178,61 +178,81 @@ Each file was put back after its run. The runs: [`r6t-on-630dbeb6/mutations.txt`
 - Whether the seven indexes are built in the real project: no test here can say; that is the operator's hard stop in R6's steps.
 - Anything against a real Firebase project.
 
-## RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`: the release guard, on R6-T, before R5 (GATED GREEN, 2026-12-22)
+## RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`: the release guard, on R6-T, before R5 (RE-CUT after audit four; GATED GREEN, 2026-12-23)
 
 | | |
 | --- | --- |
 | Base, said exactly | R6-T as recorded above: `630dbeb6…` + `R6.patch` + `R6-T.patch`. **Base tree `e979f806b11ec537e0508d01edfe9acca07884c3`** |
-| Patch | [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), one commit, 8 files, 563 lines added, 3 taken out |
-| sha256 of the patch | `527983bdca958ef053ab710fead5c6b3dbb29fb326b021748fb1651fecba8345` |
-| Tree after it | `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246` |
-| Commit, as `git am --committer-date-is-author-date` builds it on R6-T's `57d007d7…` | not built on that commit by this lane. Built on this lane's working commit of R6-T's tree (`01f58d7a…`) it is `ef6bb519cf31680bb3ba69ae4cd8246acf77e72d` (working commit `62d762aa…`); **the tree is the check** |
-| Must not be merged without | R6-T (and so R6 and R1 to R4): line 25 names R6's seven walks. It turns on nothing. **R5 must not be merged without it** |
+| Patch | [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), one commit, 11 files, 923 lines added, 3 taken out |
+| sha256 of the patch | `aab91903e28757d2b8b32be5fadb1003dbd379a504df19f1d7d85498b2f52ec2` |
+| Tree after it | `9ac1cac7373daa998864cbe7aac5fcb36412c7d4` |
+| Commit | built by `git am --committer-date-is-author-date` on this lane's working commit of R6-T's tree (`01f58d7a…`) it is `b03dd8e7ad7e1492d1053c84eed555275a7616e7` (working commit `cda2ee95…`); on another commit of the same tree the id differs. **The tree is the check** |
+| Must not be merged without | R6-T (and so R6 and R1 to R4): line 25 names R6's seven walks, and the new emulator case holds `scopeJobWalks` on. It turns on nothing. **R5 must not be merged without it** |
+| Supersedes | the first cut, sha256 `527983bd…8345`, tree `9c30a83f…` (audit four: TAKE WITH CHANGES, its row `45ba429f7`). Do not take that one |
 
-**To rebuild:** as R6-T above, then `git am --committer-date-is-author-date <this folder>/guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`; the tree must read `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246`. Done by this lane on R6-T's tree: that tree.
+**To rebuild:** as R6-T above, then `git am --committer-date-is-author-date <this folder>/guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`; the tree must read `9ac1cac7373daa998864cbe7aac5fcb36412c7d4`. Done by this lane on R6-T's tree: that tree.
 
 **Nothing ships.** Every file is under `scripts/` or `tests/`: the operator's release tool, the readiness tool, and their tests. No file under `src/` or `functions/` changes, so the build and the 277 functions are the parent's byte for byte, and a person in the current district sees nothing change.
 
-**What it does** (the lead's ruling of 16:10 to 16:13 UTC, row 10 and row 2):
+### What it does (the lead's ruling of 22 December, row 10 and row 2)
 
-- `scripts/lib/releaseReadinessGate.mjs` (new, pure): one question, `readinessNeededForRelease` (this checkout has `claimRequired` on, the commit released over does not, and the release ships functions), and one judge, `readinessProblemsForRelease`: the report must be the readiness tool's own, for this project and the current district, made within 24 hours, judged with `claimRequired` on, READY, with line 21 READY, line 23 READY or NOTED, and line 24 READY.
-- `scripts/release-firebase.mjs`: `--readiness <file>`. The release that turns `claimRequired` on is refused before the project is confirmed, before any gate runs and before any step deploys, with "Nothing was deployed" and the command that makes the report. The plan (without `--execute`) says so too. **No other release is asked, and none reads the option**: with the gate's two blocks taken out the tool's running code is the code it was (a test), and the district is asked of the profile module only inside those blocks.
-- `scripts/lib/districtReadiness.mjs`, `scripts/district-readiness.mjs`: the report says what it was judged with (`judgedWith.claimRequired`); **line 25**, the seven district-first indexes the scoped walks ask by, judged from the project's own list handed in with `--indexes <file>` (NOT READY for a missing or still-building index once `scopeJobWalks` is or will be on; NOTED when no list is handed in). `scripts/lib/scopedWalkIndexes.mjs` (new, pure) holds the seven and the comparison.
-- No server-side exception for the root administrator (the lead's ruling). Gap (b), the address the deployed functions let in with no staff record (`INITIAL_TEACHER_EMAILS`), is not something a tool here can read: it stays a hand check, a numbered step in R5's operator steps below.
+- **The question** (`scripts/lib/releaseReadinessGate.mjs`, new, pure): a release needs the readiness report when it ships functions from a checkout with `claimRequired` on, and the commit **the deployed functions run** is not known to have it on.
+- **The judge** (same file): the report must be the readiness tool's own, for this project and the current district, made within 24 hours, judged with `claimRequired` on, READY, with line 21 READY, line 23 READY or NOTED, and line 24 READY.
+- **The release tool** (`scripts/release-firebase.mjs`, `--readiness <file>`): refuses that release before the project is confirmed, before any gate and before any step deploys, with "Nothing was deployed" and the command that makes the report. The plan (without `--execute`) says so too, with the reason.
+- **Every other release is the tool it was.** With the switch off in the checkout, or no function shipping, nothing is asked of the operator, `--readiness` is not read, and the deployed functions are not asked anything new. The district is asked of the profile module only inside the guard's two blocks.
+- **The readiness tool** (`scripts/lib/districtReadiness.mjs`, `scripts/district-readiness.mjs`): the report says what it was judged with (`judgedWith.claimRequired`). **Line 25**: the seven district-first indexes the scoped walks ask by, judged from the project's own list handed in with `--indexes <file>`; NOT READY for a missing or still-building index once `scopeJobWalks` is or will be on; NOTED when no list is handed in. `scripts/lib/scopedWalkIndexes.mjs` (new, pure) holds the seven and the comparison.
+- No server-side exception for the root administrator (the lead's ruling). The address list the deployed functions let in with no staff record (`INITIAL_TEACHER_EMAILS`) is not something a tool here can read: it stays a hand check, a numbered step below.
 
-**A release from a checkout several commits past the live build** is covered by a test on a real git history (the lead's ask): the question is asked of the commit released over, not of the parent commit.
+### What changed from the first cut (audit four's three items)
 
-### The gate, with numbers (tree `9c30a83f9f1e36c0414c8a6a6985c0c68b37e246`)
+1. **Whose commit answers.** The first cut read the switch at the commit Hosting is on (or `--since`). The switch lives in the functions. Hosting released alone from a checkout with the switch on would have made the site name a commit with it on, and the next release that shipped functions would not have been asked. Now the tool asks `platformBuildInfo` which commit the functions run. The report is asked for unless that answer is a whole commit id, from a clean tree, that this checkout has, with the switch on. No answer, a 404, a dirty tree, a short id, or a commit not here: asked.
+2. **A test that runs the refusal.** `tests/platform/releaseReadinessToolRuns.test.mjs` (new, 6 cases, about 30 seconds) runs the tool as a program: a clone of the checkout in a temporary folder with this checkout's `scripts/` as on disk laid over it, two commits made there (switch off, then on), the tool started with `--execute` against a made-up project id behind a preload (`tests/platform/helpers/releaseToolNetworkStub.mjs`) that answers its two network questions and refuses every other address. No run gets past the tool's question for the project id. Held: site on and functions off is refused; both on is not asked; functions unknown (five ways) is asked; a good report is accepted and each kind of bad one refused; the plan alone says the report will be asked for; a switch-off or hosting-only release is asked nothing and asks the functions nothing, with or without `--readiness`.
+3. **A test that runs `--indexes` through the tool.** `tests/integration/districtReadiness/districtReadiness.test.mjs`, case 15, under the emulators: not handed in, all seven built, one missing and one building, a file that is not a list, a file that is not JSON, a file that is not there; nothing written.
+
+**A limit, stated and not fixed.** `platformBuildInfo` answers for itself. It ships with every functions release, so its commit is the newest any function was released from. A release that stopped part-way can leave another function on an older commit; the tool would then read "on" and not ask at that function's later release. The report was required to start the release that stopped.
+
+**A hand-edited report passes** (audit four: noted, nothing more asked). The guard stops a release made without running the readiness tool; it does not stop a person who forges its output.
+
+### The gate, with numbers (tree `9ac1cac7373daa998864cbe7aac5fcb36412c7d4`, every check on that tree)
 
 | Check | Result |
 | --- | --- |
-| Platform and tools tests | 24,177 tests: 24,173 pass, 0 fail, 4 skipped (15 more than R6-T: this patch's) |
+| Platform and tools tests | 24,184 tests: 24,180 pass, 0 fail, 4 skipped (22 more than R6-T: this patch's) |
 | Lint | exit 0, 700 warnings, as its parent. No new warning |
 | `npm run build` | exit 0; all 783 files of `dist/` byte-identical to R6-T's |
 | First load | exit 0; the files it measures are the parent's, byte for byte |
 | `npm run build:firebase`, functions manifest against R6-T | exit 0; 277 functions, every definition identical |
 | Switch ledger against its parent (R6-T) | exit 0 ([`guard-on-630dbeb6/ledger-against-parent.txt`](guard-on-630dbeb6/ledger-against-parent.txt)); the patch touches nothing in the ledger's scope. Against `main` exit 1, as R6's (owed at a `main` that has the stack) |
-| The 38 emulator suites, one at a time | **all 38 exit 0: 1,564 tests, 1,564 pass** ([`guard-on-630dbeb6/emulators.txt`](guard-on-630dbeb6/emulators.txt)) |
+| The 38 emulator suites, one at a time | **all 38 exit 0: 1,565 tests, 1,565 pass** (one more than R6-T: case 15 in `test:district-readiness:emulator`, 13 of 13) ([`guard-on-630dbeb6/emulators.txt`](guard-on-630dbeb6/emulators.txt)) |
 
-**The first run of this gate was red, and the patch was corrected, not the test.** On the first tree (`592756d6…`) the platform run was 24,172 pass, 1 fail: `tests/platform/districtNameGuard.test.mjs:106` (the profile data is read only through the profile module), because the release tool imported the current district from `functions/shared/districtProfileData.mjs`. It now asks `resolveDistrictProfile().id`. The whole gate was then run again on the corrected tree, 19:47 to about 21:45 UTC; the numbers above are that run. The worktree was clean and on the same head at the end.
+Two runs on this tree, each within the machine's two-hour limit: 22:07 to 23:07 UTC on 22 December (platform, lint, builds, ledger), then 23:08 to 00:11 UTC (emulators). Nothing failed and nothing was run a second time. The worktree was clean and on the same head at the end.
 
-**By hand, against a made-up project id (`demo-gate-smoke`; nothing real, no credentials on this machine), from a checkout of this tree with `claimRequired` flipped on top:** `--execute` with no report: exit 2, "no readiness report was given. Nothing was deployed". With a report that says NOT READY at line 23: exit 2, "the report says NOT READY; line 23 reads NOT READY. Nothing was deployed". With a good report: "Readiness report for "tx-desoto" accepted", and the tool went on to its usual question for the project id, where the run was stopped. From this tree alone (switch off): the plan names neither the report nor the switch.
+**This is the third tree gated.** The first (`592756d6…`) had 1 fail: `tests/platform/districtNameGuard.test.mjs:106`, because the release tool imported the district from the raw profile data; the patch was corrected, the guard test untouched. The second (`9c30a83f…`) was green and is the first cut audit four read. The numbers above are the third tree's only.
+
+**By hand, on the second tree only** (not repeated on this one; the new test does the same by program): the tool against a made-up project id with no report, a NOT READY report and a good report behaved as the test now holds.
 
 ### Mutations (on this tree)
 
 | Mutation | Tests that turn red |
 | --- | --- |
-| G-M1: no release is ever asked for the report | `releaseReadinessGate` (2) |
-| G-M2: the commit released over is not read | `releaseReadinessGate` (2) |
-| G-M3: a stale report is let through | `releaseReadinessGate` (1) |
-| G-M4: another project's report is let through | `releaseReadinessGate` (2) |
-| G-M5: another district's report is let through | `releaseReadinessGate` (1) |
-| G-M6: a report not judged with `claimRequired` on is let through | `releaseReadinessGate` (2) |
-| G-M7: a NOT READY report is let through | `releaseReadinessGate` (2) |
-| G-M8: line 23 is not asked for | `releaseReadinessGate` (2) |
+| A-M1 (audit four's): the problems are found and the release goes on (`if (false)`) | `releaseReadinessToolRuns` (3) |
+| A-M2: Hosting's commit or `--since` answers for the functions (the first cut) | `releaseReadinessToolRuns` (2), `releaseReadinessGate` (1) |
+| A-M3: the functions are asked their commit by every release | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (1) |
+| A-M4: a dirty tree's commit is believed | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (1) |
+| A-M5: unknown functions are read as on | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (3) |
+| A-M6: the refusal block is skipped | `releaseReadinessToolRuns` (3), `releaseReadinessGate` (1) |
+| A-M7 (audit four's): `--indexes` is read and not handed on | `test:district-readiness:emulator`: 12 pass, 1 fail (case 15) |
+| G-M1: no release is ever asked | `releaseReadinessToolRuns` (5), `releaseReadinessGate` (3) |
+| G-M2: the functions' commit is not read | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (2) |
+| G-M3: a stale report is let through | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (1) |
+| G-M4: another project's report is let through | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (2) |
+| G-M5: another district's report is let through | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (1) |
+| G-M6: a report not judged with `claimRequired` on is let through | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (2) |
+| G-M7: a NOT READY report is let through | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (2) |
+| G-M8: line 23 is not asked for | `releaseReadinessToolRuns` (1), `releaseReadinessGate` (2) |
 | G-M9: line 24 may be only noted | `releaseReadinessGate` (1) |
-| G-M10: the tool says the problems and goes on | `releaseReadinessGate` (1) |
-| G-M11b: the project is confirmed before the tool asks for the report | `releaseReadinessGate` (1) |
+| G-M10: the tool says the problems and goes on | `releaseReadinessToolRuns` (3), `releaseReadinessGate` (1) |
+| G-M11b: the project is confirmed before the tool asks for the report | `releaseReadinessGate` (1), which reads the tool's text. The run test does not see this one: a refused run ends before either order shows |
 | G-M12: the report always says it was judged with `claimRequired` on | `districtReadiness` (1) |
 | G-M13: line 25 never reads NOT READY for a missing index | `districtReadiness` (1) |
 | G-M14: an index still building counts as built | `scopedWalkIndexes` (1) |
@@ -241,12 +261,14 @@ Each file was put back after its run. The runs: [`r6t-on-630dbeb6/mutations.txt`
 | G-M17: the release tool reads the district from the raw profile data | `releaseReadinessGate` (1), `districtNameGuard` (1) |
 | G-M18: the district is asked for every release, outside the question | `releaseReadinessGate` (1) |
 
-G-M11 as first written is withdrawn: it added a line after the refusal and moved nothing, so it changed no behaviour and no test was owed; G-M11b is the real one. Each file was put back after its run. The runs: [`guard-on-630dbeb6/mutations.txt`](guard-on-630dbeb6/mutations.txt).
+25 mutations, all red. G-M11 as first written (first cut) is withdrawn: it changed no behaviour. Each file was put back after its run. The runs: [`guard-on-630dbeb6/mutations.txt`](guard-on-630dbeb6/mutations.txt).
 
 ### NOT RUN
 
-- **Line 25 against a real project's index list.** The shape it reads (`gcloud firestore indexes composite list --format=json`: `name`, `queryScope`, `state`, `fields[].fieldPath`, `fields[].order`) is written from memory of Google's Index resource and tested only against made-up lists. Nothing was run against any real project. The first real list should be read by a person beside the tool's verdict before line 25 is trusted.
-- The release tool beyond its question for the project id: no deploy was run, to anything.
+- **Line 25 against a real project's index list.** The shape it reads (`gcloud firestore indexes composite list --format=json`: `name`, `queryScope`, `state`, `fields[].fieldPath`, `fields[].order`) is written from memory of Google's Index resource and tested only against made-up lists. A person should read the first real list beside the tool's verdict before line 25 is trusted.
+- **`platformBuildInfo` against a real project.** The answer's shape (`result.gitSha`, `result.treeClean`) is read as the release tool already reads it elsewhere; no real call was made.
+- The release tool beyond its question for the project id: no deploy was run, to anything. Nothing was run against any real project.
+- The new run test where the checkout is a shallow clone or has no `functions/node_modules`: run only on this machine's full checkout.
 - The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
 - The ledger against `main`: owed at a `main` that has the stack.
 
@@ -254,9 +276,9 @@ G-M11 as first written is withdrawn: it added a line after the refusal and moved
 
 For R5's release, before the release command:
 
-1. **Make the readiness report** (`scripts/lib/releaseReadinessGate.mjs:90`): `node scripts/district-readiness.mjs --district tx-desoto --project <project> --expect claimRequired=true --json > readiness.json`. It must say READY, with line 21 READY, line 23 READY (or NOTED only in the case that line names), line 24 READY.
+1. **Make the readiness report** (`scripts/lib/releaseReadinessGate.mjs:121`): `node scripts/district-readiness.mjs --district tx-desoto --project <project> --expect claimRequired=true --json > readiness.json`. It must say READY, with line 21 READY, line 23 READY (or NOTED only in the case that line names), line 24 READY.
 2. **By hand, because no tool here can read it** (`scripts/lib/districtReadiness.mjs:780`): open the deployed functions' configuration and read `INITIAL_TEACHER_EMAILS`. It is read at `functions/lib/auth.js:154`. The operator must see that every address in it has a staff record that carries `tx-desoto` (line 24 reads only accounts labelled a teacher, not this list), and that the root administrator has a staff record that carries `tx-desoto` even if they have never signed in (line 23). An address let in today with no such record is refused after R5: stop, and write the record first.
-3. **Release with the report** (`scripts/release-firebase.mjs:396`, refusal at `:407`): add `--readiness readiness.json` to R5's release command. Without it, or with a report that is older than a day, for another project or district, NOT READY, or not judged with `claimRequired` on, the tool stops before anything deploys.
+3. **Release with the report** (`scripts/release-firebase.mjs:405`, refusal at `:416`; the functions are asked their commit at `:382`): add `--readiness readiness.json` to R5's release command. Without it, or with a report that is older than a day, for another project or district, NOT READY, or not judged with `claimRequired` on, the tool stops before anything deploys. If the tool says the functions' commit could not be read, that is expected to ask for the report, not a fault.
 
 For R6's Sunday step, in addition to the two by-hand console readings: `gcloud firestore indexes composite list --format=json > indexes.json`, then `node scripts/district-readiness.mjs --district tx-desoto --project <project> --indexes indexes.json` (`scripts/district-readiness.mjs:78`); line 25 must read READY. This does not replace the seven-index hard stop; it is a second reading of the same thing, and see NOT RUN above.
 
