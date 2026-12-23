@@ -1,0 +1,302 @@
+From fb500261a8fa2a494d1aefeaaefa6d6626075e9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:16:27 +0000
+Subject: [PATCH] The bell schedule's times are on the screen on a phone
+
+On a screen narrower than 768 each period is a card, with its times in reach
+and at least 44px to touch. They were off the right edge. Nothing changes
+from 768 up, or in print.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/bell-schedule-phone.md              | 11 +++
+ .../teacher/ClassScheduleSettings.jsx.json    |  9 ++
+ .../teacher/ClassScheduleSettings.jsx         | 45 ++++++---
+ .../teacherWorkflow/bellSchedulePhone.mjs     | 94 +++++++++++++++++++
+ tests/platform/bellSchedulePhone.test.mjs     | 57 +++++++++++
+ 5 files changed, 202 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/bell-schedule-phone.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+ create mode 100644 tests/browser/teacherWorkflow/bellSchedulePhone.mjs
+ create mode 100644 tests/platform/bellSchedulePhone.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/bell-schedule-phone.md b/docs/plans/switch-ledger/notes/bell-schedule-phone.md
+new file mode 100644
+index 000000000..794f5ede9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bell-schedule-phone.md
+@@ -0,0 +1,11 @@
++# The bell schedule's times are on the screen on a phone (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** on a phone each period's start and end times were off the right edge, and nothing said the table scrolls.
++
++**What changes, on a screen narrower than 768 only:** each period is a card, with its box and times under their headings' own words (Meets, Start, End) and at least 44px to touch. Both tables: a normal day, and today's special times.
++
++**What does not:** 768 and wider, print, every word, what is saved, the order Tab goes in, and what a screen reader calls each part.
++
++Held by `tests/platform/bellSchedulePhone.test.mjs` and `tests/browser/teacherWorkflow/bellSchedulePhone.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+new file mode 100644
+index 000000000..e51811749
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"0833c885567390c3","at":"+164","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"589286819985aac0","at":"+28,16","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"6368d927a857197e","at":"+72","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"87f3bc1319bd608a","at":"+75","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"95615cdb8644b245","at":"+61,3","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"abd914c8040eb302","at":"+47,8","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"},
++{"key":"bd0bfbd2d68a8559","at":"+57","box":"a","what":"The bell schedule's times are on the screen on a phone, for the owner's yes (notes/bell-schedule-phone.md)"}
++]
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 085ed30ed..bfaf1e7ca 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -25,26 +25,42 @@ const inputStyle = {
+   background: 'var(--mm-surface)',
+ };
+ 
++// On a phone each period is a card, so its times are on the screen: the table kept 560px and they were off the edge.
++// On screen only, and here rather than in a stylesheet, so print and the first load are unchanged. The table keeps its
++// roles by name, because a browser may drop them once a table is not drawn as one.
++const PHONE_PERIODS_CSS = `@media screen and (max-width: 767.98px) {
++.bell-periods { position: relative; }
++.bell-periods table { min-width: 0 !important; }
++.bell-periods :is(table, tbody, td) { display: block; }
++.bell-periods thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
++.bell-periods tbody tr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; }
++.bell-periods td { flex: 1 1 40%; padding: 0 !important; text-align: left !important; }
++.bell-periods td[data-label]::before { content: attr(data-label) ' '; content: attr(data-label) ' ' / ''; color: var(--mm-text-muted); }
++.bell-periods input { min-height: 44px !important; max-width: 100%; box-sizing: border-box; vertical-align: middle; }
++.bell-periods input[type='checkbox'] { width: 44px !important; height: 44px !important; }
++.bell-periods input[type='time'] { display: block; padding: 6px 4px !important; outline-offset: -3px !important; }
++}`;
++
+ const clonePeriods = (periods = {}) => JSON.parse(JSON.stringify(periods));
+ 
+ const PeriodTable = ({ periods, classPeriods, onChange }) => (
+-  <div role="region" aria-label="Class period schedule" tabIndex={0} style={{ overflowX: 'auto' }}>
+-    <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
+-      <thead>
+-        <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+-          <th style={{ padding: 11, textAlign: 'left' }}>Period</th>
+-          <th>Meets</th>
+-          <th>Start</th>
+-          <th>End</th>
++  <div role="region" aria-label="Class period schedule" tabIndex={0} className="bell-periods" style={{ overflowX: 'auto' }}>
++    <table role="table" style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
++      <thead role="rowgroup">
++        <tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}>
++          <th role="columnheader" style={{ padding: 11, textAlign: 'left' }}>Period</th>
++          <th role="columnheader">Meets</th>
++          <th role="columnheader">Start</th>
++          <th role="columnheader">End</th>
+         </tr>
+       </thead>
+-      <tbody>
++      <tbody role="rowgroup">
+         {classPeriods.map((period) => {
+           const item = periods?.[period] || {};
+           return (
+-            <tr key={period} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
+-              <td style={{ padding: 11, fontWeight: 800 }}>{period}</td>
+-              <td style={{ textAlign: 'center' }}>
++            <tr key={period} role="row" style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
++              <td role="cell" style={{ padding: 11, fontWeight: 800 }}>{period}</td>
++              <td role="cell" data-label="Meets" style={{ textAlign: 'center' }}>
+                 <input
+                   type="checkbox"
+                   checked={Boolean(item.enabled)}
+@@ -53,10 +69,10 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
+                   style={{ width: 20, height: 20 }}
+                 />
+               </td>
+-              <td style={{ textAlign: 'center' }}>
++              <td role="cell" data-label="Start" style={{ textAlign: 'center' }}>
+                 <input type="time" value={item.start || ''} onChange={(event) => onChange(period, 'start', event.target.value)} style={inputStyle} aria-label={`${period} start time`} />
+               </td>
+-              <td style={{ textAlign: 'center' }}>
++              <td role="cell" data-label="End" style={{ textAlign: 'center' }}>
+                 <input type="time" value={item.end || ''} onChange={(event) => onChange(period, 'end', event.target.value)} style={inputStyle} aria-label={`${period} end time`} />
+               </td>
+             </tr>
+@@ -145,6 +161,7 @@ export default function ClassScheduleSettings({
+ 
+   return (
+     <section style={{ marginTop: 22, border: '1px solid var(--mm-tint-border)', borderRadius: 12, background: 'var(--mm-surface)', overflow: 'hidden' }}>
++      <style>{PHONE_PERIODS_CSS}</style>
+       <div style={{ padding: '17px 18px', background: 'var(--mm-surface-tint)', borderBottom: '1px solid var(--mm-tint-border)' }}>
+         <h3 style={{ margin: 0, color: 'var(--mm-text-strong)' }}>A/B Bell Schedule</h3>
+         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
+diff --git a/tests/browser/teacherWorkflow/bellSchedulePhone.mjs b/tests/browser/teacherWorkflow/bellSchedulePhone.mjs
+new file mode 100644
+index 000000000..47246c451
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/bellSchedulePhone.mjs
+@@ -0,0 +1,94 @@
++// THE BELL SCHEDULE ON A PHONE: every period's box and times are on the screen, big enough to touch, and work.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/bellSchedulePhone.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as in actionCenterReopenJourneys.mjs.)
++//
++// The real app on the made-up school, Class & Bell Schedule, both of its tables (a normal day, and today's changed
++// day), at 390 and 360, light, dark and with the browser's text at 200%. At 768 and 1366 it is still the table.
++// Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const launchOptions = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const PHONE = { isMobile: true, hasTouch: true };
++const SETTINGS = [
++  { id: 'phone-390', width: 390, height: 844, ...PHONE },
++  { id: 'phone-360', width: 360, height: 740, ...PHONE },
++  { id: 'phone-390-dark', width: 390, height: 844, ...PHONE, colorScheme: 'dark' },
++  { id: 'phone-390-text-200', width: 390, height: 844, ...PHONE, textScale: 2 },
++  { id: 'phone-360-text-200', width: 360, height: 740, ...PHONE, textScale: 2 },
++  { id: 'wide-768', width: 768, height: 1024, wide: true },
++  { id: 'wide-1366', width: 1366, height: 768, wide: true },
++];
++const findings = [];
++const passed = [];
++
++const run = async ({ id, width, height, wide, textScale = 1, ...options }) => {
++  const expect = (condition, detail) => { if (!condition) findings.push(`[${id}] ${detail}`); };
++  const context = await newSchoolContext(browser, { viewport: { width, height }, ...options });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push(`[${id}] page error: ${error.message}`));
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded' });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
++    if (textScale !== 1) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: 13 * textScale } });
++    await page.locator('nav, aside').getByRole('button', { name: /Class & Bell Schedule$/ }).first().click();
++    await page.getByText('Special bell schedule for today (optional)').click();
++    const tables = page.locator('[aria-label="Class period schedule"]');
++    await tables.nth(1).waitFor({ timeout: 30000 });
++    expect(await tables.count() === 2, `${await tables.count()} tables, not 2`);
++    const seen = await tables.evaluateAll((regions) => regions.map((region) => {
++      region.scrollLeft = 0;
++      const box = region.getBoundingClientRect();
++      const rows = [...region.querySelectorAll('tbody tr')];
++      return {
++        scrolls: region.scrollWidth - region.clientWidth,
++        rows: rows.length,
++        sideBySide: rows.every((row) => new Set([...row.children].map((cell) => Math.round(cell.getBoundingClientRect().top))).size === 1),
++        labels: [...region.querySelectorAll('td')].filter((cell) => !['none', 'normal'].includes(getComputedStyle(cell, '::before').content)).length,
++        controls: [...region.querySelectorAll('input')].map((input) => {
++          input.scrollIntoView({ block: 'center' });
++          region.scrollLeft = 0;
++          const rect = input.getBoundingClientRect();
++          // Narrower than it asks to be, a time box cuts off its AM or PM.
++          const { width: drawn } = rect;
++          input.style.setProperty('max-width', 'none');
++          input.style.setProperty('width', 'max-content');
++          const whole = drawn >= input.getBoundingClientRect().width - 0.5 || input.type !== 'time';
++          input.style.removeProperty('max-width');
++          input.style.removeProperty('width');
++          if (input.type !== 'time') input.style.width = '20px';
++          return { whole, name: input.getAttribute('aria-label'), width: rect.width, height: rect.height, inside: rect.left >= box.left - 0.5 && rect.right <= Math.min(box.right, document.documentElement.clientWidth) + 0.5, hit: document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === input };
++        }),
++      };
++    }));
++    for (const [index, table] of seen.entries()) {
++      expect(table.rows > 0 && table.controls.length === table.rows * 3, `table ${index + 1}: ${table.controls.length} boxes for ${table.rows} periods`);
++      if (wide) { expect(table.sideBySide && !table.labels, `table ${index + 1}: not drawn as the table`); continue; }
++      expect(table.scrolls <= 0, `table ${index + 1} scrolls sideways by ${table.scrolls}px`);
++      expect(table.labels === table.rows * 3, `table ${index + 1}: ${table.labels} labels for ${table.rows} periods`);
++      for (const control of table.controls) expect(control.inside && control.hit && control.whole && control.width >= 44 && control.height >= 44, `table ${index + 1}: "${control.name}" ${control.inside ? '' : 'is off the screen, '}${control.whole ? '' : 'cuts off its time, '}${control.hit ? '' : 'is not what a finger there touches, '}${Math.round(control.width)} by ${Math.round(control.height)}`);
++    }
++    // A screen reader still meets a table, and a time can be set.
++    const heads = await tables.first().getByRole('columnheader').allTextContents();
++    expect(heads.join('|') === 'Period|Meets|Start|End' && await tables.first().getByRole('cell').count() === seen[0].rows * 4, `headings for a screen reader: ${heads.join(', ')}`);
++    const start = tables.first().getByLabel('Period 2 start time');
++    await start.fill('09:05');
++    expect(await start.inputValue() === '09:05', 'a start time could not be set');
++    if (process.env.SHOTS) { await tables.first().scrollIntoViewIfNeeded(); await tables.first().evaluate((region) => region.scrollIntoView({ block: 'start' })); await page.screenshot({ path: `${process.env.SHOTS}/${id}.png` }); }
++  } catch (error) { findings.push(`[${id}] stopped: ${error.message.split('\n')[0]}`); }
++  if (!findings.some((finding) => finding.startsWith(`[${id}] `))) passed.push(id);
++  await context.close();
++};
++const only = (process.env.SETTINGS || '').split(',').filter(Boolean);
++const waiting = SETTINGS.filter(({ id }) => !only.length || only.includes(id));
++await Promise.all([0, 1, 2].map(async () => { while (waiting.length) await run(waiting.shift()); }));
++await browser.close();
++console.log(`passed: ${passed.join(', ') || 'none'}`);
++if (findings.length) { console.log(`${findings.length} finding(s):\n${findings.join('\n')}`); process.exit(1); }
+diff --git a/tests/platform/bellSchedulePhone.test.mjs b/tests/platform/bellSchedulePhone.test.mjs
+new file mode 100644
+index 000000000..647e84a30
+--- /dev/null
++++ b/tests/platform/bellSchedulePhone.test.mjs
+@@ -0,0 +1,57 @@
++// THE BELL SCHEDULE ON A PHONE: EACH PERIOD IS A CARD, STILL A TABLE TO A SCREEN READER, AND NOTHING CHANGES FROM 768 UP.
++//
++// What it looks like is checked in a browser (tests/browser/teacherWorkflow/bellSchedulePhone.mjs). Here: what the page is given.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let table;
++let css;
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++before(async () => {
++  loader = await startRerenderingLoader();
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const Settings = (await loader.ssrLoadModule('/src/components/teacher/ClassScheduleSettings.jsx')).default;
++  const { output } = mount(Settings, { schedule: {}, classPeriods: ['Period 1', 'Period 2'], onChange: () => {}, onSave: () => {}, nowValue: Date.parse('2026-12-16T17:00:00Z') });
++  const styles = all(output, (element) => element.type === 'style');
++  assert.equal(styles.length, 1);
++  css = words(styles[0]).trim();
++  const [periods] = all(output, (element) => typeof element.type === 'function' && element.props.periods);
++  table = periods.type(periods.props);
++});
++after(async () => { await loader?.close(); });
++
++test('every part of the table says what it is, and each box is labelled in its heading\'s own word', () => {
++  const PARTS = { table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', th: 'columnheader', td: 'cell' };
++  for (const [type, role] of Object.entries(PARTS)) {
++    const parts = all(table, (element) => element.type === type);
++    assert.ok(parts.length, type);
++    for (const part of parts) assert.equal(part.props.role, role, type);
++  }
++  const headings = all(table, (element) => element.type === 'th').map(words);
++  assert.deepEqual(headings, ['Period', 'Meets', 'Start', 'End']);
++  const rows = all(table, (element) => element.type === 'tr').slice(1);
++  assert.equal(rows.length, 2);
++  for (const row of rows) assert.deepEqual(all(row, (element) => element.type === 'td').map((cell) => cell.props['data-label']), [undefined, ...headings.slice(1)]);
++});
++
++test('the phone\'s rules are for this table, on a screen narrower than 768, and for nothing else', () => {
++  const [, inside] = css.match(/^@media screen and \(max-width: 767\.98px\) \{\n([\s\S]*)\n\}$/) || [];
++  assert.ok(inside, 'one block, for a screen narrower than 768');
++  const rules = inside.split('\n').map((line) => line.match(/^([^{}]+) \{ ([^{}]+) \}$/));
++  assert.ok(rules.length > 5 && rules.every(Boolean), 'one rule to a line, none that closes the block early');
++  for (const [, selector] of rules) assert.ok(selector.startsWith(`.${table.props.className}`), selector);
++  const of = (selector) => rules.find((rule) => rule[1] === selector)?.[2] || '';
++  assert.match(of('.bell-periods table'), /min-width: 0 !important;/, 'the table asks for 560px');
++  assert.match(of('.bell-periods input'), /min-height: 44px !important;/);
++});
+-- 
+2.43.0
+

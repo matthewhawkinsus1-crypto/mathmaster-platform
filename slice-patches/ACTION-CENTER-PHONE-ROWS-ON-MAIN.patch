@@ -1,6 +1,6 @@
-From 53f833abb82c28de885b03b25ec52bdb129b3ec2 Mon Sep 17 00:00:00 2001
+From d15fc425eddc843b8b9c6f4027e96ea7328550d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:54:32 +0000
+Date: Wed, 23 Dec 2026 06:21:58 +0000
 Subject: [PATCH] The Action Center's rows are whole on a phone
 
 On a screen narrower than 768 each row is a card: its words wrap and its
@@ -13,13 +13,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
  .../notes/action-center-phone-rows.md         |  13 ++
  .../teacher/TeacherActionCenter.jsx.json      |   5 +
- .../teacher/TeacherActionCenter.jsx           |  30 +++-
- .../teacherWorkflow/actionCenterPhoneRows.mjs | 148 ++++++++++++++++
+ .../teacher/TeacherActionCenter.jsx           |  30 ++-
+ .../teacherWorkflow/actionCenterPhoneRows.mjs | 149 +++++++++++++++
  .../actionCenterReopenJourneys.mjs            |  15 ++
- .../actionCenterRowsFixture.mjs               | 164 ++++++++++++++++++
+ .../actionCenterRowsFixture.mjs               | 173 ++++++++++++++++++
  .../teacherWorkflow/fakeTestCycleService.js   |  10 +-
- tests/platform/actionCenterPhoneRows.test.mjs |  70 ++++++++
- 8 files changed, 447 insertions(+), 8 deletions(-)
+ tests/platform/actionCenterPhoneRows.test.mjs |  70 +++++++
+ 8 files changed, 457 insertions(+), 8 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/action-center-phone-rows.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
  create mode 100644 tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
@@ -113,10 +113,10 @@ index c165d29e5..1692639d5 100644
    </section>;
 diff --git a/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
 new file mode 100644
-index 000000000..4d3b05139
+index 000000000..93c3d4a94
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,149 @@
 +// THE ACTION CENTER ON A PHONE (polish row 167): every kind of row it can show is read whole and used without
 +// scrolling sideways.
 +//
@@ -126,7 +126,7 @@ index 000000000..4d3b05139
 +//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as in actionCenterReopenJourneys.mjs.)
 +//
 +// The real app on the made-up school, with every kind of row (actionCenterRowsFixture.mjs), open and completed, at
-+// 390x844 and 360x740, light, dark and with the browser's text at 200%:
++// 390x844 and 360x740, light, dark and with the browser's text at 200%, and at 480, 600 and 700:
 +//
 +//   P1  Every kind of row is there.
 +//   P2  Every word of every row is inside the screen, and none is cut by the box round it.
@@ -141,7 +141,7 @@ index 000000000..4d3b05139
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
 +
-+import { COMPLETED_ROWS, OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults } from './actionCenterRowsFixture.mjs';
++import { COMPLETED_ROWS, OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults, waitForActionCenterRows } from './actionCenterRowsFixture.mjs';
 +import { watchUnimplementedCallables } from './journeyChecks.mjs';
 +import { newSchoolContext } from './schoolClock.mjs';
 +
@@ -157,6 +157,10 @@ index 000000000..4d3b05139
 +  { id: 'phone-390-dark', viewport: { width: 390, height: 844 }, ...PHONE, colorScheme: 'dark' },
 +  { id: 'phone-390-text-200', viewport: { width: 390, height: 844 }, ...PHONE, textScale: 2 },
 +  { id: 'phone-360-text-200', viewport: { width: 360, height: 740 }, ...PHONE, textScale: 2 },
++  // Between a phone and a tablet: the button was off the edge there too.
++  { id: 'narrow-480', viewport: { width: 480, height: 800 } },
++  { id: 'narrow-600', viewport: { width: 600, height: 960 } },
++  { id: 'narrow-700', viewport: { width: 700, height: 960 } },
 +  { id: 'wide-768', viewport: { width: 768, height: 1024 }, wide: true },
 +  { id: 'wide-1366', viewport: { width: 1366, height: 768 }, wide: true },
 +];
@@ -193,13 +197,12 @@ index 000000000..4d3b05139
 +};
 +
 +const runSetting = async (setting) => {
-+  const { id, viewport, textScale = 1, wide, ...context } = setting;
++  const { id, viewport, textScale = 1, wide: _wide, ...context } = setting;
 +  const school = await newSchoolContext(browser, { viewport, colorScheme: 'light', ...context });
 +  const page = await school.newPage();
 +  const expect = (rule, condition, detail) => { if (!condition) findings.push({ at: id, rule, detail }); };
 +  page.on('pageerror', (error) => findings.push({ at: id, rule: 'page error', detail: error.message }));
 +  const unimplemented = watchUnimplementedCallables(page);
-+  const before = findings.length;
 +  try {
 +    // The browser's own text size, as a teacher sets it: applied again after each load, which can drop it.
 +    const cdp = await school.newCDPSession(page);
@@ -210,9 +213,7 @@ index 000000000..4d3b05139
 +      await scaleText();
 +      await addActionCenterRows(page, options);
 +      await page.locator('nav, aside').getByRole('button', { name: /Action Center(\s*\(\d+\))?$/ }).first().click();
-+      await page.locator('#teacher-action-heading').waitFor({ timeout: 30000 });
-+      await page.waitForFunction(() => !document.querySelector('[data-action-grade-exports-loading]'), null, { timeout: 60000 });
-+      await page.getByText('Retest / recovery follow-up').first().waitFor({ timeout: 30000 });
++      await waitForActionCenterRows(page);
 +      await page.waitForTimeout(300);
 +    };
 +    await open();
@@ -232,7 +233,7 @@ index 000000000..4d3b05139
 +    // Resolving a check-in takes its row away, by a tap on a phone.
 +    const resolve = page.getByRole('button', { name: 'Resolve check-in' });
 +    const waiting = await resolve.count();
-+    if (wide) await resolve.first().click(); else await resolve.first().tap();
++    if (context.hasTouch) await resolve.first().tap(); else await resolve.first().click();
 +    await page.waitForFunction((count) => [...document.querySelectorAll('[aria-label="Teacher actions"] button')].filter((button) => button.textContent === 'Resolve check-in').length === count - 1, waiting, { timeout: 10000 });
 +    const first = page.locator('[aria-label="Teacher actions"] button', { hasText: 'Open Grade Transfer' }).first();
 +    await first.focus();
@@ -248,7 +249,7 @@ index 000000000..4d3b05139
 +    findings.push({ at: id, rule: 'stopped', detail: error.message.split('\n')[0] });
 +    await page.screenshot({ path: path.join(ARTIFACTS, `${id}-stopped.png`) }).catch(() => {});
 +  }
-+  if (findings.length === before) passed.push(id);
++  if (!findings.some((finding) => finding.at.split(' ')[0] === id)) passed.push(id);
 +  await school.close();
 +};
 +
@@ -266,7 +267,7 @@ index 000000000..4d3b05139
 +}
 +console.log('Every Action Center row is whole and usable on a phone, and the table is unchanged on a wide screen.');
 diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
-index 46c47c2a0..7953ab5e2 100644
+index 46c47c2a0..7e20044c7 100644
 --- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
 @@ -30,6 +30,9 @@
@@ -283,7 +284,7 @@ index 46c47c2a0..7953ab5e2 100644
  import path from 'node:path';
  import { fileURLToPath } from 'node:url';
  
-+import { OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults } from './actionCenterRowsFixture.mjs';
++import { OPEN_ROWS, addActionCenterRows, measureActionRows, phoneRowFaults, waitForActionCenterRows } from './actionCenterRowsFixture.mjs';
  import { watchUnimplementedCallables } from './journeyChecks.mjs';
  import { newSchoolContext } from './schoolClock.mjs';
  
@@ -296,7 +297,7 @@ index 46c47c2a0..7953ab5e2 100644
 +  if (page.viewportSize().width >= 768) return;
 +  await addActionCenterRows(page);
 +  await openActionCenter(page);
-+  await page.getByText('Retest / recovery follow-up').first().waitFor({ timeout: 30000 });
++  await waitForActionCenterRows(page);
 +  const phone = await measureActionRows(page);
 +  const kinds = Object.values(OPEN_ROWS).flat();
 +  expect('R4', kinds.every((title) => phone.rows.some((row) => row.title === title)), `every kind of row is there (missing: ${kinds.filter((title) => !phone.rows.some((row) => row.title === title)).join(', ')})`);
@@ -307,10 +308,10 @@ index 46c47c2a0..7953ab5e2 100644
  for (const viewport of VIEWPORTS) {
 diff --git a/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs b/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs
 new file mode 100644
-index 000000000..a3d98e9f2
+index 000000000..0165f482c
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/actionCenterRowsFixture.mjs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,173 @@
 +// EVERY KIND OF ROW THE ACTION CENTER CAN SHOW, in the made-up school (actionCenterPhoneRows.mjs). All invented.
 +//
 +// The page is open and signed in; the records go into the school's in-memory store, and the app's own code turns
@@ -397,6 +398,15 @@ index 000000000..a3d98e9f2
 +    entries.forEach(([path, value]) => store.set(path, value));
 +    store.update('assignments/a-yesterday', { studentOverrides: { [extended]: { lateDueAt: until, extension: { dateKey: until.slice(0, 10), grantedAt: Date.now() } } } });
 +  }, { entries: Object.entries(records), extended: p3[3].id, until: at(now + 5 * DAY) });
++};
++
++/** Every source of rows has answered: each arrives on its own, so a row of each is waited for (grade exports say when they are in). */
++export const waitForActionCenterRows = async (page) => {
++  await page.waitForFunction(() => document.querySelector('#teacher-action-heading') && !document.querySelector('[data-action-grade-exports-loading]'), null, { timeout: 60000 });
++  // Of the retests, the Discipline Tracker, and the support events and family contacts.
++  for (const title of ['Retest / recovery follow-up', 'Family message not sent', 'Parent follow-up', 'Returned after absence']) {
++    await page.locator('[aria-label="Teacher actions"] tbody').getByText(title, { exact: true }).first().waitFor({ timeout: 30000 });
++  }
 +};
 +
 +/** What each row on the screen says, and where its words and buttons are drawn. */

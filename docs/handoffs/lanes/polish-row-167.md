@@ -1,55 +1,65 @@
-# Polish row 167: the Action Center on a phone
+# Polish row 167: the Action Center on a phone, and the bell schedule
 
-**HELD: it changes what a teacher sees on a phone, so it needs the owner's yes, by number.** Not delivered until the full platform suite, still running, is written below.
+**HELD: each patch changes what a teacher sees on a phone, so each needs the owner's yes, by number.** The full platform suite on both together is running; its result will be written below.
 
-**Cause:** `src/App.css:389` gives every teacher table 640px at any width. Row 167 is on main `e9327740c`, and still there with the teacher data lane's three Action Center patches.
+**Cause:** `src/App.css:389` gives every teacher table 640px at any width. **These patches do not touch that rule.** Each overrides it for its own table only, below 768 only. The other tables it reaches are rows in the Polish notes.
 
-**What a teacher sees change**, on a screen narrower than 768 only: each row is a card. Its words wrap, and its buttons are as wide as the card and at least 44px high. From 768 up, and in print, nothing changes.
-
-**Words:** no new ones. "Class / period", "Date / due" and "Status" are today's headings; on a phone they stand on each card.
-
-![At 390](polish-row-167/action-center-390.jpg)
-
-![At 360](polish-row-167/action-center-360.jpg)
-
-## The patch, in two cuts: take one
+## Ready
 
 | Patch file in `slice-patches/` | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `ACTION-CENTER-PHONE-ROWS` | main `e9327740c`, then the teacher data lane's `ACTION-CENTER-TABLE`, `ACTION-CENTER-EMPTY-WORDS`, `ACTION-CENTER-STILL-CHECKING`, in that order. All three are needed | `a65e796487b147d933b2b9211835099ff9574de1912bcfc33fe9227453a90245` | `6edc8216e16ac4c7647047ffadf5cfe9df0ffd96` |
-| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | plain main `e9327740c`, if this is taken before those | `ab7a3fc6349dae0739ba4aa92358fe293ce8afeda3ae286f15ab6b67acdf0819` | `463af3321d61c4416db98f3b09e4a547a938b1a7` |
+| `ACTION-CENTER-PHONE-ROWS` | main `2e9ff54b9`, then the teacher data lane's `ACTION-CENTER-TABLE` (`5cc2b7d3`), `ACTION-CENTER-EMPTY-WORDS` (`2e02a295`), `ACTION-CENTER-STILL-CHECKING` (`4a9b612b`), in that order. All three are needed | `a801cfef4a80caf78fd956c73e7131e3ba500334fd18a5e2a044cb57ad64c027` | `232b03644dd6175d55829b3d960f971058ebba28` |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | plain main `2e9ff54b9`. Only instead of the one above, never both: none of the teacher data lane's Action Center patches applies after it | `153c59792a9b918a1714bda3fb07c926ccdb5e3824b6bfbbc31c8670027d4e2f` | `2a05094fbc3ac4830b7de0c215d33820ce3d933b` |
+| `BELL-SCHEDULE-PHONE` | plain main `2e9ff54b9`, or after the first patch (tree `b66b2f2665e7c55969b76f08d8bd09caffcdf0aa`) | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` |
 
-Both were applied with `git am` to a fresh checkout and gave these trees. Server functions: none. No rules, nothing under `.github/`. No open pull request changes `TeacherActionCenter.jsx`.
+All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964` and `ab7a3fc6`. Server functions: none. No rules, nothing under `.github/`.
 
-`ACTION-CENTER-NAMES-THE-LESSON` and `ACTION-CENTER-WORDS` change the same lines and need a re-cut by their lane. The lesson line was added by hand on top of this patch, and the browser check passed with it.
+## What a teacher sees change, on a screen narrower than 768 only
+
+- **Action Center:** each row is a card. Its words wrap, and its buttons are as wide as the card and at least 44px high.
+- **Class & Bell Schedule, both bell-time tables:** each period is a card, with its box and its start and end times on the screen, at least 44px to touch.
+- **Words:** no new ones. Today's headings stand on each card.
+- **For the owner to know:** a card is taller than a row. The audit measured 34 rows at 390 as about four more screens to scroll.
+
+![Action Center at 390](polish-row-167/action-center-390.jpg)
+
+![Action Center at 360](polish-row-167/action-center-360.jpg)
+
+![Bell schedule: main at 360, then with the patch at 360, 390 and 390 dark](polish-row-167/bell-schedule.jpg)
 
 ## What ran
 
-| Check | On the three patches | On plain main |
+| Check | Action Center, both cuts | Bell schedule |
 | --- | --- | --- |
-| Browser check without the patch, at 390 and 360, light, dark and text at 200% | Red | Red |
-| Browser check with it, plus 768 and 1366 | Passes, all 7 settings | Passes, all 7 settings |
-| `actionCenterReopenJourneys.mjs`, 390 by 844, with its new part R4 | Passes; red without the patch | Passes |
-| The same at 1440 by 900 | Passes | Not run |
-| Every layout box and colour of the page (382 boxes) at 768, 1024 and 1366, text at 100% and 200% | The same, light and dark | The same, light |
-| New platform test and the other Action Center tests | 42 pass | 45 pass (two more files) |
+| Browser check without the patch | Red at every phone size | Red at every phone size |
+| Browser check with it: 390 and 360, light, 390 dark, both with text at 200%, then 768 and 1366 | Passes | Passes |
+| The same at 480, 600 and 700 | Passes | Not run |
+| `actionCenterReopenJourneys.mjs` with its new part R4, at 390 and 1440 | Passes; R4 is red without the patch | Not touched |
+| Layout boxes and colours at 768, 1024 and 1366, text at 100% and 200% | The same: 382 boxes, light and dark (plain main: light) | The same: 138 boxes, light and dark; the time boxes were left out |
+| Its new platform test, and planted faults | Passes. Of 16 faults the browser check catches 14; the other 2 left the date whole, so there was nothing to catch | Passes. All 6 faults caught |
 | Switch ledger against its parent | Exit 0 | Exit 0 |
-| Build and first-load check | Exit 0 | Exit 0 |
+| Build, first-load check | Exit 0 | Exit 0 |
 | First load by content, names held still | 0 bytes on sign-in, Student home and Teacher home; no file changed | The same |
-| Lint | Exit 0 | Not run |
-| Full platform suite | Running | Not run |
+| Lint | Exit 0, whole repository, on the first cut; the changed files again after | The changed files: no error |
+| Full platform suite | Running, on both patches together (tree `b66b2f26`) | The same run |
+
+The layout, build and first-load checks ran on main `e9327740c`; since then main changed no file these patches touch, and the Action Center re-cut changed only browser tests.
 
 - **The rows** are every kind the page can show: 12 titles over the 8 action types, open, and 3 completed. All invented.
-- **Planted faults:** 16. The browser check is red on 14. One it passed was no fault: a 6px gap before the date still leaves it whole, and a 16px gap is red. One, the list reaching 768, is red at 768.
-- **In the layout pictures,** the edge of the side menu's fold button differs by smoothing in a few. It is outside the Action Center, and its box is the same.
-- **CI** runs the reopen journey already, so R4 is covered there. The new driver `actionCenterPhoneRows.mjs` is in no workflow.
-- **Ledger against main, all four together:** exit 1, because patches on the same lines join into new hunks. The three without this one also exit 1. Whoever joins them boxes those once.
+- **CI** runs the reopen journey already, so R4 is covered there. The two new drivers, `actionCenterPhoneRows.mjs` and `bellSchedulePhone.mjs`, are in no workflow.
+- **Ledger against main, the four Action Center patches together:** exit 1, because patches on the same lines join into new hunks. The three without this one also exit 1. Whoever joins them boxes those once.
+- **`ACTION-CENTER-NAMES-THE-LESSON` and `ACTION-CENTER-WORDS`** go after this one; their lane re-cuts them. The lesson line, added by hand on top, passed the browser check.
+- **`BELL-SCHEDULE-PHONE`** changes `ClassScheduleSettings.jsx`. No open pull request and no lane's patch file I could find changes it.
 
-**Limits:** Chromium only; no real iPhone and no Safari. The three lists above the rows are still under 44px high.
+**Limits:** Chromium only; no real iPhone and no Safari, whose time boxes are drawn differently. The three lists above the Action Center's rows are still under 44px high.
 
 ## Verdicts received
 
-None yet.
+| Patch | Verdict | What was done |
+| --- | --- | --- |
+| Action Center, first cuts `a65e7964` and `ab7a3fc6` | Take with changes, tests only (`claude/lane-ll-audit-row-167` at `98e37026`): two browser checks did not wait for the discipline rows | They now wait for a row of each source. With that answer 2.5 seconds late, the old cut is red and the new one passes. 480, 600 and 700 added. The driver's "passed" list was also wrong when settings ran side by side; its exit code was right |
+| Action Center, the re-cuts | Waiting | |
+| `BELL-SCHEDULE-PHONE` | Waiting | |
 
 ## Polish notes
 
@@ -59,7 +69,8 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Class & Bell Schedule, on a phone | Each class's course level and its start and end times are off the right edge. Nothing says the tables scroll | yes | teacher | `ClassCourseSettings.jsx`, `ClassScheduleSettings.jsx`; `src/App.css:389` | the plain test school |
+| Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
+| Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |
 | Students, on a phone | Mastery is cut, and Supports, Math Path and Open are off the edge. The student's name opens the same page and is in reach | yes | teacher | `StudentsRoster.jsx` (held by pull request #925 and the teacher data lane) | the plain test school |
 | Weekly Path, on a phone | The weekly goals table is cut after "Complete" | yes | teacher | `src/App.css:389` | the plain test school |
 | TEKS & Mastery, on a phone | The matrix shows only the students' names; every figure is off the edge | yes | teacher | `TexasStandardsDashboard.jsx` (held by the teacher data lane) | the plain test school |
