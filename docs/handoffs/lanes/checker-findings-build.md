@@ -103,9 +103,9 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
-### 23 December, 16:05 UTC: one test more in each of the seven
+### 23 December, 15:37 UTC: one test more in each of the seven
 
-**The files of the 15:45 entry are replaced: A1, A2, A4 and B2 to B5 have new sha256s.** Only tests were added. No product line, ledger record or note differs from that cut, so its sweep and its other results stand. The joins and A3, B1, B6 are the same files.
+**The files of the 15:31 entry are replaced: A1, A2, A4 and B2 to B5 have new sha256s.** Only tests were added. No product line, ledger record or note differs from that cut, so its sweep and its other results stand. The joins and A3, B1, B6 are the same files.
 
 | What ran | Result |
 |---|---|
@@ -117,7 +117,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **Found on the way, on main without my patches:** `5<f(-x)` is refused for the key `f(-x)>5`, though `5<f(-2)` is taken for `f(-2)>5`. Not mine to change here.
 - **No hash is ready yet.** The full platform suite started again on these files, then the rest in the list below.
 
-### 23 December, 15:45 UTC: re-cut on `dc8f618d28a3`
+### 23 December, 15:31 UTC: re-cut on `dc8f618d28a3`
 
 **Seven patches clashed with #946 and are cut again: A1, A2, A4 and B2 to B5.** A3, B1 and B6 are the same files. Both ledger joins are made again. sha256 and trees: `slice-patches/wip/README.md`. **Every earlier verdict and result on the seven is for the older mains.**
 
