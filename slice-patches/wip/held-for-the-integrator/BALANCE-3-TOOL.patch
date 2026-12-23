@@ -70,12 +70,12 @@ index 000000000..2c99b9c0e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 new file mode 100644
-index 000000000..87f887214
+index 000000000..7439f19ae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/preflight/balanceScalePreflight.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7e9b95017ed227bd","at":"+1,110 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"439cfc80e5e1bde8","at":"+1,110 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
@@ -376,7 +376,7 @@ index 66d2342a6..391436f5e 100644
      .filter((group) => group.severity === 'blocking')
 diff --git a/src/platform/preflight/balanceScalePreflight.js b/src/platform/preflight/balanceScalePreflight.js
 new file mode 100644
-index 000000000..37c038bf2
+index 000000000..6a7305b95
 --- /dev/null
 +++ b/src/platform/preflight/balanceScalePreflight.js
 @@ -0,0 +1,110 @@
@@ -422,7 +422,7 @@ index 000000000..37c038bf2
 +export const BALANCE_ROLES = /* @__PURE__ */ Object.freeze(['warmup', 'classwork', 'practice']);
 +const GIVEN_ON = 'Warm-Up, Classwork and Practice sections only';
 +const SECTION_WORDS = /* @__PURE__ */ Object.freeze({ dol: 'an Exit Ticket', quiz: 'a Quiz', test: 'a Test' });
-+const sectionWords = (role) => SECTION_WORDS[role] || (Object.hasOwn(ACTIVITY_POLICIES, role) ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
++const sectionWords = (role) => (Object.hasOwn(SECTION_WORDS, role) && SECTION_WORDS[role]) || (Object.hasOwn(ACTIVITY_POLICIES, role) ? `a ${ACTIVITY_POLICIES[role].name}` : `a "${role}"`);
 +
 +const GIVEN_PURPOSES = /* @__PURE__ */ Object.freeze({
 +  instructionalPurpose: ['lesson', 'review', 'intervention', 'warmup', 'classwork', 'practice'],
@@ -1867,10 +1867,10 @@ index 000000000..bcafe0dd7
 +});
 diff --git a/tests/platform/balanceScaleKeptOutOfTests.test.mjs b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
 new file mode 100644
-index 000000000..138382f11
+index 000000000..0f194c7a0
 --- /dev/null
 +++ b/tests/platform/balanceScaleKeptOutOfTests.test.mjs
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,192 @@
 +/*
 + * THE BALANCE CANNOT BE ADDED TO AN EXIT TICKET, A QUIZ OR A TEST, WITH THE
 + * SWITCH ON (the owner, Q257, 23 December 2026: practice and classwork first).
@@ -1909,6 +1909,11 @@ index 000000000..138382f11
 +  const model = buildAssignmentV5PreflightModel(assignment);
 +  const found = model.errors.filter((error) => /Balance item/.test(error));
 +  if (found.length) assert.equal(model.isValid, false, 'a refusal blocks');
++  // Every refusal is read as well as counted: a whole sentence a teacher can act on, with nothing of the code in it.
++  for (const error of found) {
++    assert.match(error, /^Question \d+ is a Balance item (?:on a secure test|in (?:an? [^.]+ section|a section titled "[^"]+"|an assignment (?:titled|set up as) "[^"]+"))\. /);
++    assert.doesNotMatch(error, /undefined|null|\[object|native code|function|=>/);
++  }
 +  return found;
 +};
 +const changed = (change, role = 'classwork') => { const assignment = stored(role); change(assignment, assignment.sections[0], assignment.sections[0].questions[0]); return assignment; };
@@ -1920,7 +1925,11 @@ index 000000000..138382f11
 +});
 +
 +test('it is refused in an Exit Ticket, a Quiz, a Test, and every other role there is', () => {
-+  for (const role of Object.keys(ACTIVITY_POLICIES).filter((name) => !BALANCE_ROLES.includes(name))) assert.equal(balanceScaleQuestionErrors({ ...ITEM, activityRole: role }).length, 1, role);
++  for (const role of Object.keys(ACTIVITY_POLICIES).filter((name) => !BALANCE_ROLES.includes(name))) {
++    const found = balanceScaleQuestionErrors({ ...ITEM, activityRole: role });
++    assert.equal(found.length, 1, role);
++    assert.ok(KEPT_OUT.includes(role) || found[0].includes(`in a ${ACTIVITY_POLICIES[role].name} section.`), found[0]);
++  }
 +  for (const [role, words] of [['dol', 'an Exit Ticket'], ['quiz', 'a Quiz'], ['test', 'a Test']]) {
 +    assert.deepEqual(refusals(stored(role)), [`Question 1 is a Balance item in ${words} section. The scale breaks when a step is wrong, which tells the student so. The Balance is given on Warm-Up, Classwork and Practice sections only. Move the question, or ask it another way.`]);
 +  }
@@ -1951,8 +1960,13 @@ index 000000000..138382f11
 +
 +test('a section role the platform does not know is refused, not read as classwork', () => {
 +  for (const role of ['exitTicket', 'exit-ticket', 'Exit Ticket', 'exam', 'assessment', 'unitTest', 'retest', 'DOL', ' Quiz ', 'constructor']) {
-+    assert.equal(refusals(changed((_, section, question) => { section.role = role; question.activityRole = role; })).length, 1, role);
-+    assert.equal(refusals(changed((_, section) => { section.role = role; })).length, 1, `${role}, the question says classwork`);
++    // Named to the teacher as it was written, or as the section it is.
++    const words = new Map([['dol', 'an Exit Ticket'], ['quiz', 'a Quiz']]).get(role.trim().toLowerCase()) || `a "${role.toLowerCase()}"`;
++    for (const own of [role, 'classwork']) {
++      const found = refusals(changed((_, section, question) => { section.role = role; question.activityRole = own; }));
++      assert.equal(found.length, 1, `${role}, the question says ${own}`);
++      assert.ok(found[0].startsWith(`Question 1 is a Balance item in ${words} section. `), found[0]);
++    }
 +  }
 +});
 +
@@ -1966,7 +1980,8 @@ index 000000000..138382f11
 +});
 +
 +test('a section or an assignment titled as an Exit Ticket, a Quiz or a Test is refused, and an ordinary title is not', () => {
-+  const refused = ['Exit Ticket', 'exit-ticket', 'exitTicket', 'Exit slip', 'DOL', 'DOL — Draining Tank', 'Demonstration of Learning', 'Quiz', 'Quiz 3', 'Unit Test', 'Unit 2 Test', 'TEST', 'Chapter Quiz: Equations', 'Final Exam', 'Assessment'];
++  // The same titles as Gate Rider's test (gateRiderKeptOutOfTests.test.mjs): change both together.
++  const refused = ['Exit Ticket', 'exit-ticket', 'exitTicket', 'Exit slip', 'DOL', 'DOL — Draining Tank', 'DOL / Exit Ticket', 'Demonstration of Learning', 'Quiz', 'Quiz 3', 'Unit Test', 'Unit 2 Test', 'TEST', 'Chapter Quiz: Equations', 'Final Exam', 'Assessment'];
 +  const allowed = ['Classwork', 'Quiz review', 'Test review', 'Practice for the unit test', 'Practice — Divide, Test, Factor', 'Test point', 'Vertical line test', 'Contest', 'Dollars and cents', 'Exit and entry speeds'];
 +  for (const title of refused) {
 +    assert.equal(refusals(changed((_, section) => { section.title = title; })).length, 1, `section: ${title}`);
@@ -2003,7 +2018,7 @@ index 000000000..138382f11
 +  const seen = new Set();
 +  for (const field of ['instructionalPurpose', 'gradingPurpose']) {
 +    assert.ok(offered(field).length >= 4, field);
-+    for (const purpose of [...offered(field), ' Test ', 'exitTicket', 'benchmark']) {
++    for (const purpose of [...offered(field), 'exam', ' Test ', 'exitTicket', 'benchmark']) {
 +      const refused = kept.includes(purpose) || !offered(field).includes(purpose);
 +      assert.equal(refusals(changed((assignment) => { assignment.assignment[field] = purpose; })).length, refused ? 1 : 0, `${field}: ${purpose}`);
 +      if (refused) seen.add(purpose);
