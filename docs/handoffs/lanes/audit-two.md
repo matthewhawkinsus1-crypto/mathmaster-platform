@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
+| PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **Read right. No verdict yet:** it waits for the lane's full suite and CI's browser jobs, and needs the owner's yes (it marks more strictly) |
 | WHOLE-BANK-CHECKER `d3d76b7b7b8c…` on the newest main `c31cb695c453` | **NOT YET there.** It applies, but its own test is red: 132 answers are new or changed since its record |
 | COMBINED-NINETEEN, third re-cut `d2a546340d01…`, and ONE-SUBMIT-IN-WORK-VIEW, re-cut `f74d7552c546…` | **Read right. No verdict yet:** it waits for CI's browser jobs on the new main |
 | LETTER-ALONE-FINISHES re-cut and its words, WHOLE-BANK-CHECKER, on `dc8f618d28a3` | Both hold on the new main, whose marking changed |
@@ -103,9 +103,11 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
 
-## PATH-BANK-REGRESSION-TOLERANCE: TAKE, once the owner says yes and CI's browser jobs are in
+## PATH-BANK-REGRESSION-TOLERANCE: read right, the verdict held
 
-**Covers:** `claude/lane-answer-checker-survey` at `c4af914a8`, `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch`, sha256 `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5`, on main `c31cb695c453` with SIMILAR-PROBLEM (`11dff8c75780…`) under it. My trees are `b70155c8cbf2` before and `2a6b321e23dd` after, both the lane's. I did not audit SIMILAR-PROBLEM here. An earlier cut had another audit's TAKE; I have no record of that one, so I read this one whole. The cut before it, `456f3e8d400a…` on `dc8f618d28a3`, differs only in the release identity and the ledger rows, and part of what follows ran on that one, as marked.
+I first wrote TAKE here. The lanes lead asked for no verdict word until the lane's full suite is clean on this cut: ten tests of one file failed there under load and are being run again alone.
+
+**Covers:** `claude/lane-answer-checker-survey` at `c4af914a8`, `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-similar-problem.patch`, sha256 `4992ef0dcf002f7128c82ea68fd54689b448d75d8754b18d39e7691330c8e4c5`, on main `c31cb695c453` with SIMILAR-PROBLEM (`11dff8c75780…`) under it. My trees are `b70155c8cbf2` before and `2a6b321e23dd` after, both the lane's. I did not audit SIMILAR-PROBLEM here. An earlier cut had another audit's TAKE; I have no record of that one, so I read this one whole. The cut before it, `456f3e8d400a…` on `dc8f618d28a3`, differs only in the release identity (two files) and the bank's ledger rows, and in nothing that marks an answer; part of what follows ran on that one, as marked.
 
 **The fault is real.** Four Algebra I questions say "use ALL the data" for a regression line. I had the server mark every version of them, 572 in all. On main it marks the line through only the first and last points right on 472 of the 476 five-point versions, though that is the very mistake one of the questions is about.
 
@@ -130,6 +132,10 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 
 On `c31cb695c453` it applies (tree `70459882ba2f`, after the two SECURE-TEST patches), the ledger is 0, and no new fault shows: 148 known. But `wholeBankCheck.test.mjs` is red, 1 of 40, and the checker ends at 1: main's content fixes added or changed 132 questions whose answer no rule can work out. That is the tool doing its job. Somebody has to read those 132 answers and record them (`--accept-keys`, on a person's computer), and the patch needs a new cut. I have not read them.
 
+## The newest main, `6cfea1a5890e`
+
+It changes one server file, how a lesson is deleted (#952), and no patch of mine touches that. All of my open patches apply there as they are: the same list as below. All I did there was build the trees. For the two that come next: COMBINED-NINETEEN `bcf9723ed23c`, ONE-SUBMIT `046de57507c6`; the regression patch on SIMILAR-PROBLEM, `3720c0b7c027`.
+
 ## My open patches on `c31cb695c453`
 
 All apply as they are. Rebuilt, and nothing run there but what is said above:
@@ -146,7 +152,7 @@ All apply as they are. Rebuilt, and nothing run there but what is said above:
 | CASE-REVIEW; RECEIVED-COUNTS | `91989f217487`; `e9edcec3d33d` |
 | LETTER-ALONE and its words; the goal lane's four | `c5cdd030f375`; `41665b8aa026` |
 
-PATH-A and PATH-B read the bank, whose questions changed, so their emulator journey should run again there before they land.
+PATH-A and PATH-B read the bank, whose questions changed, so I ran their emulator journey again on that main, with both on: 10 of 10. The fullest skill still holds 102 questions, and the same 72 skills are blocked without them.
 
 ## COMBINED-NINETEEN and ONE-SUBMIT, the next re-cuts: read right, the verdict held
 
