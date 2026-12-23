@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 16:18 UTC: every check without a browser is green on main `dc8f618d28a3`; the 80 browser jobs are running
+
+Tree `634e01a55a760fa0c6d5aad56ea97857b97e62ae`, all thirteen patches. Each exit code was read at once; **all are 0:**
+
+- **Platform suite, four shards:** 22,368 tests, 22,366 pass, 0 fail, 2 skipped. **tests/tools:** 2,031 of 2,031.
+- **Plain checks:** path release, seeds, authority, DOK, quality, coverage, SAT, ACT, TSIA2 (two), CCMR; V5 validator, authoring boundary, legacy source, theme colours, answer acceptance; build, first-load budget, `build:firebase`, lint.
+- **`test:rules`:** 483. **Emulator suites, one at a time:** the Recovery, answer draft, misconception and grade-write files 42; grade authority 14; Test Cycle certification 41; district jobs 15; callable isolation 5; callable boundaries 108.
+- **First load, stack against main, by content with file names held still, compressed:** sign-in 6 bytes smaller (39 raw), student Home 311 smaller (77 raw), teacher Home 309 smaller (160 raw). Nothing is added; the baseline is not touched.
+
+**Exit 1, as before:** the switch ledger of the whole stack as one change; each patch on its parent is 0.
+
+**Running:** all 80 browser jobs on this tree, in CI's fonts, rig `0464cf0ad`, two at a time, started 16:17 UTC. Then nightly.
+
 ## 2026-12-23, 15:58 UTC: cut 3's wrap is needed in CI's fonts too; the full platform suite is green on the new main
 
 **Cut 3 stands, unchanged** (sha256 `13c096d7…`). Its live tile on teacher Home, base `dc8f618d28a3`, tree `634e01a55a76`, text drawn in Liberation Sans as on CI, math fonts served:
