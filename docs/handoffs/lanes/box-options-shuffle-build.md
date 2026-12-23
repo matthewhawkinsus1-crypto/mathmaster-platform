@@ -5,6 +5,14 @@
 
 ## Latest, newest first
 
+### 2026-12-23 18:30 UTC: the whole browser list runs on main `716113f5d045`
+
+**By the lanes lead's ruling** a job not yet started runs on `716113f5d045`, and a finished one runs there again if it opens the step solver, the systems workspace, the Representation Bridge or the question editor's Pre-Flight, or marks a step. Read driver by driver, **all 17 jobs with a pass so far reach at least one of these,** so all 81 now run on that main, on 1 + 2C, tree `9a1d04fbf47a3cc3e95882146e7b10e61cfd3e21`, rig `5b720c821`. The jobs with no pass go first, the 17 repeats last. For the teacher sweeps split in three, which third holds Pre-Flight was not looked up, so all three run again.
+
+**The 17,** which stand with their own main and tree until the repeat is in: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-keyboard-and-names`, `browser-accessibility-ratchet`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`, `secured-tool-browser-contract`, `pass3-student-screens`, `student-runtime-2`, `student-runtime-3`. The first 13 in time order passed on `c31cb695c453` (tree `87ee8d37…`); `student-runtime-2`, `student-runtime-3`, `secured-tool-browser-contract` and `pass3-student-screens` passed on `dc8f618d28a3` (tree `bbbf252d…`). `student-runtime`, `student-runtime-4` and `pass3-student-screens-2` also passed on `dc8f618d28a3` and were already to run again.
+
+**No browser job has been red since the list moved to `dc8f618d28a3`.** The run on `c31cb695c453` was stopped with two jobs unfinished; they have no result there.
+
 ### 2026-12-23 18:25 UTC: the patches hold on main `716113f5d045`; what is left of the browser list moves there
 
 **Main moved to `716113f5d0452951832e8eec3ae37fb07db82e22` (#949, odd root powers).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256, no file in common. Trees: 1 + 2C-MIN `e8bd5adbfd56ce2beb3e8df181b9116b9c4bd7e3`; 1 + 2C `9a1d04fbf47a3cc3e95882146e7b10e61cfd3e21`. Ledger against this main: exit 0 for patch 1 and for each pair; exit 1 for the second patch on patch 1 alone, as before. The new test `stepAlgebraOddRootPowers` passes on 1 + 2C, 8 of 8.
