@@ -3116,6 +3116,26 @@ classModel.mjs, App.css, App.jsx, AssignmentIntakeBase.jsx, QuestionEngine.jsx, 
 tree by anyone. The lane's full run is starting, on this tree with three more rows on top, so it will not be a run
 of this exact tree either. I ran no test, build or browser check on it.
 
+### Replaced: the join onto main with #926 and #958 (`JOIN-954-ON-958.patch`)
+
+#958 now lands before #954, so the lane cut the join again; the one above is withdrawn. sha256
+`563c4c1b4a73d60ca0c40cf0b6d5a411647419ed2a7509927f73db96e1eafbd1`, lane branch at `e9815b748947`.
+
+Rebuilt by me: the base `272a602a8726` (main with #926 and #958, built in the forty-fifth round) merged into #954's
+head `96ae078d0775` stops at 14 files, all ledger records. Main's side of those, then the patch: tree
+**`29a1c4f6fc05`**, as the lane says. The patch touches exactly those 14. In each record every entry either side
+added is present once, word for word (14 files, 0 with a problem; the new one is `saveStatusModel.js.json`, 1 from
+#954 and 7 from main's side, 8 in the result). Ledger exit 0 against the base; lint exit 0; no workflow file differs
+from the base's side, and against #954's side the workflows parse with no job lost.
+
+With `ROW-533-534.patch` and `ROW-546.patch` on top I get tree `a4829086506c`, as the lane says, ledger exit 0 for
+the whole against the base. **I have not audited those two row patches**; I only applied them to confirm the tree
+the lane's full run is on.
+
+**Confirmed, as a join of records.** As before it does not show the merged code is right: git merged 20 product
+files that both sides had changed without stopping, and I ran no test on it. The lane's full run is on
+`a4829086506c`.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
