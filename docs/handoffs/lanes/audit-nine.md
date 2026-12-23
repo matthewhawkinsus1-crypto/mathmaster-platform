@@ -62,7 +62,20 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `dc8f618d28a3` (#936 and #946 are in). These are the trees that count now:**
+**Newest: main `c31cb695c453` (#948 and #941 are in). My trees, for the teacher view lane to compare:**
+
+| Step | Tree |
+| --- | --- |
+| #901 (`9e624b78bb60`) | `19bbfef0b7b0` |
+| then the wording pull request | `37fdb1c9ebe5` |
+| then #925 | `cc953a3ec665` |
+| then #926, with the roster fix | `1e853bb3abd5` |
+
+- Each is the step on `dc8f618d28a3` below carried to the new main; nothing stops, and #901 is also git's own merge. The joins and their two diffs are unchanged.
+- The two new merges change none of the files listed for the waiting pull requests, and not `firestore.rules`. **The verdicts stand.**
+- **Ran:** ledger exit 0 at each step; on the last, lint and build exit 0 and 858 related tests pass, 0 fail. No full suite and no browser journey on these trees.
+
+**Before that, main `dc8f618d28a3` (#936 and #946 in). Void as trees:**
 
 | Step | Tree | What stops | Checks |
 | --- | --- | --- | --- |
