@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 2df2c0bf0faeec94f9f000803d0c0c2f6ea43036..1089c8b96b3888b7536ee341f3a483ce1df50c24 100644
+index b5cdf92522bd430c01f55b92a1db42eb6fec7afe..d06c298a723f81a02ce1c28ab2b9f1a23e1ee721 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -68,3 +68,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 9, the key in a reader's words** (on top of patch 8). Every hunk is box (d) and **waits for the owner's yes**.
+@@ -76,3 +76,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  - `answerLineWords.js` (new): sets an answer line for the page. A power is typeset, a minus is a minus, a label that ends in "?", ":", "=" or "…" takes no second colon, a table or matrix of a question that works in decimals is in decimals (62.5, not 125/2), and an answer asked to the nearest thousandth has that many places. The lines themselves, which the graders are tested on, are not touched. Held by `tests/platform/answerLineWords.test.mjs`.
  - `assignmentWorksheetPdfModel.js`: an inequality to solve was printed twice under "Given", once as an equation; it is printed once, as an inequality. Held by `worksheetPrintsNoAnswer.test.mjs`.
+ - `assignmentAnswerKeyLines.js`: a sort's answers name the figures as the sheet and the screen do, "figures 1, 4", not "cards 1, 4". A sentence's full stop gives way to the colon after it: "The slope of the graph is 9: False". `assignmentWorksheetPdf.js`: "≥" where an author typed ">=".
 +
 +**Patch 10, any lesson of a teacher's own** (on top of patch 9). Every hunk is box (d) and **waits for the owner's yes**. `worksheetLongContent.js` (new) divides long words, long formulas and wide tables, and says of a picture that it is not on the sheet; `worksheetPageFlow.js` cuts a piece of a piece; `assignmentWorksheetVisuals.js` prints the captions of graphs and matrices and the names of a matrix's sides. Held by `tests/platform/worksheetLongContent.test.mjs` and `worksheetPageFlow.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
@@ -18,44 +18,48 @@ index a9e00fe008aba0e8254f9ada31441432449c5806..c5964c8c2f45c146103ea982d8872d12
  {"key":"3b290261429c4c94","at":"+1,159 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 9898545c2b95ce97be46adc33f56354f8d1312c3..84eeda7e8f3e545a0b39d9a6ad271e653b6e2ce4 100644
+index 41e3731ac109d8f23566b007b1dfcbb86022ea9e..6aeb29bd706bba896e51ccb5516096a4a6e6945c 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -1,9 +1,13 @@
+@@ -1,13 +1,18 @@
  [
-+{"key":"01228e8666398942","at":"+125","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"01228e8666398942","at":"+127","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"056f6a47bd693fc7","at":"+120","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
- {"key":"07746fe14c049cec","at":"+9","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
-+{"key":"08b76144b57b1f0c","at":"+228,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"058eb507c981cc1e","at":"+258,38","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"07746fe14c049cec","at":"+9","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
++{"key":"08b76144b57b1f0c","at":"+230,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"0be66ec36d727baf","at":"+17,3","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
  {"key":"0da64941fc16de07","at":"+180","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
-+{"key":"10a156ca7ca264bf","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"10a156ca7ca264bf","at":"+547","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"185acb3576609468","at":"+105","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1d4258ec21df79e1","at":"+341,8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"1d6f27214114be29","at":"+364,0","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"1fa4bf94a8872b58","at":"+363","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
 +{"key":"1ff1fc3f47696cf9","at":"+9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"208b3f1488156764","at":"+100","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
-@@ -16,6 +20,7 @@
- {"key":"406e15fa387a6a9d","at":"+164,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -23,6 +28,7 @@
+ {"key":"40c1ab6f8e92b18b","at":"+230,18","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"41ab8ac4e5d3c5ca","at":"+163,13","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"4709947e93199c18","at":"+307","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"4709947e93199c18","at":"+364","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"658c6c2e4961bf2b","at":"+374","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"6d75bbf5ae622760","at":"+115","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
- {"key":"6ebadd0772989bd3","at":"+307","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
-@@ -24,20 +29,26 @@
- {"key":"7a1cddc36ecd62e1","at":"+167,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
- {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"917afc547e9af201","at":"+103","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -37,20 +43,25 @@
+ {"key":"868415eba2a287c0","at":"+369","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"9584150c1a16dccf","at":"+213,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"9e4fd0c36bb1adaf","at":"+65,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+328,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c5345073d9ab46e9","at":"+61,3","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
 +{"key":"cdd5f4b9d63aa8da","at":"+29,34","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
- {"key":"d1591a77fd8586a4","at":"+328,7","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
+ {"key":"d1591a77fd8586a4","at":"+390,7","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"d1ee7b511700b2c9","at":"+8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"daf127509155fdd5","at":"+90,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
@@ -71,7 +75,7 @@ index 9898545c2b95ce97be46adc33f56354f8d1312c3..84eeda7e8f3e545a0b39d9a6ad271e65
  {"key":"fcc97debc628a57e","at":"+79","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
-index a5662e46f02671d7c499165d18df94eb6f84606c..e7f4cb987228a4aa43b6c179072df9d69da5d7f7 100644
+index 11e4061e5f122a6993e102e105a32d772429e7e5..36bf021bc1448cf1710aaa6a7509db4971382ed2 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 @@ -15,6 +15,7 @@
@@ -83,10 +87,10 @@ index a5662e46f02671d7c499165d18df94eb6f84606c..e7f4cb987228a4aa43b6c179072df9d6
  {"key":"6d699bce17c26eeb","at":"+471","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-index c678ac94cd010e4b8e56f593e1a5897e25d0765b..7b8e6b478722b22606513bd4c6df7726d34757d9 100644
+index b3a91ea3bbe84d4d3e8f1f97bf8fe589aa000c94..02271de45158b5fb05dc795ee6d05e8b62a3311f 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
-@@ -1,31 +1,54 @@
+@@ -1,33 +1,56 @@
  [
  {"key":"1029f673789a747d","at":"+155","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
@@ -111,8 +115,8 @@ index c678ac94cd010e4b8e56f593e1a5897e25d0765b..7b8e6b478722b22606513bd4c6df7726
  {"key":"63f27981c02d58cd","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
-+{"key":"6ebbd583ac483388","at":"+662","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"7247cee4f699392a","at":"+675","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"6ebbd583ac483388","at":"+665","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"7247cee4f699392a","at":"+678","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 +{"key":"74852d2ae0b71b70","at":"+400","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 +{"key":"75549551d63d5206","at":"+390,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"8569b882e95214ab","at":"+510","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
@@ -120,6 +124,7 @@ index c678ac94cd010e4b8e56f593e1a5897e25d0765b..7b8e6b478722b22606513bd4c6df7726
 +{"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
 +{"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"a3d4348cf9bb0125","at":"+553,3","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
 +{"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
 +{"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
@@ -138,6 +143,7 @@ index c678ac94cd010e4b8e56f593e1a5897e25d0765b..7b8e6b478722b22606513bd4c6df7726
  {"key":"f44b4cd2f28c5685","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"f55da9ca5caf1606","at":"+177","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"f607565afb6622e1","at":"+9,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
 +{"key":"fdd21bfa5dd245f4","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"ff11ce4147c213f1","at":"+217,14","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
  ]
@@ -162,20 +168,21 @@ index 0000000000000000000000000000000000000000..af81c4e34c15e0c286b194dd1831b4c3
 +{"key":"63410c125bc6e5a2","at":"+1,104 (added)","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
-index 1d50cc09d8e41390ea93fa719dec0afd24afa6dc..134216ec9586cc15e3965431fe24db6a81e52883 100644
+index 4d020e248e3d48ddf72dff806f16a533af7c2239..80a5582618c2ce7a157a25b855f372d82e6217ad 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
-@@ -1,4 +1,10 @@
+@@ -1,7 +1,12 @@
  [
-+{"key":"020b9880adaadaf3","at":"+38,23","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"0478cd101ade50ea","at":"+96,18","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
--{"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
-+{"key":"578e07a7f59cc349","at":"+30","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"85c0e63180900331","at":"+20,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"8c0d0b0367a2fc2f","at":"+27","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"bd8294fee9d14f63","at":"+25","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"e80c11407628e430","at":"+35","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."}
++{"key":"05003f13c62a3917","at":"+57","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"476dda2b7cd4d8eb","at":"+44,9","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"70637190f62c20c9","at":"+19,22","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"8e955a6b576b4fa0","at":"+54","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"a06fd70dee21132e","at":"+53,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"b036c759d0c3241f","at":"+61","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"d53d01de9ea6138a","at":"+47,0","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e6d601fe54095a36","at":"+26,16","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetCards.js b/src/platform/resources/assignmentWorksheetCards.js
 index 9c747c00aa5857782f2a7fad494050dbf80561fc..9d149f10f8e9c8d6961ca6b1f82ce57fe8a1a847 100644
@@ -192,13 +199,13 @@ index 9c747c00aa5857782f2a7fad494050dbf80561fc..9d149f10f8e9c8d6961ca6b1f82ce57f
    if (model.mode === 'multiselect') return [{ label: words(`Select ${countWord(model.selectCount)} answers.`), choices: lettered(inOrder(model.options, order.options).map(({ label }) => label), words), several: true }];
    if (model.mode === 'matchTable') return [{ grid: { header: words(model.rowHeader), columns: model.columns.map(({ label }) => words(label)), rows: model.rows.map(({ label }) => words(label)) } }];
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index e1d2e8311e3825b180da179ac665098524dce7a9..1c7a447ecc3d3e7edbddd4970b18fc9f161eb9c0 100644
+index f1e4c6bcea55c4d6f56f077a92c2c7a9ba7d668f..1e8a6fadbb8276c026dceaaa2082dc577d92ccd9 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
  import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
  import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
- import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+ import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
 +import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
  import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
  import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
@@ -272,15 +279,15 @@ index e1d2e8311e3825b180da179ac665098524dce7a9..1c7a447ecc3d3e7edbddd4970b18fc9f
        });
        return;
      }
-@@ -59,6 +100,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
-       verticalAlign: 'middle',
-     });
-     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(math.value, 'latex')));
-+    span.dataset.formula = math.value;
+@@ -61,6 +102,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+     // A sign typed as a key types it: ">=" for ≥.
+     const formula = math.value.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ');
+     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(formula, 'latex')));
++    span.dataset.formula = formula;
      line.appendChild(span);
    });
    parent.appendChild(line);
-@@ -80,6 +122,7 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
+@@ -82,6 +124,7 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
  const choiceList = (list, several = false) => {
    const short = list.every((choice) => String(choice.text).length <= 34);
    const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
@@ -288,7 +295,7 @@ index e1d2e8311e3825b180da179ac665098524dce7a9..1c7a447ecc3d3e7edbddd4970b18fc9f
    list.forEach((choice) => {
      const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
      row.appendChild(el('div', {
-@@ -182,6 +225,8 @@ const partNode = (part) => {
+@@ -184,6 +227,8 @@ const partNode = (part) => {
    const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline', ...(part.indent ? { paddingLeft: '22px' } : {}) });
    if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
    const body = el('div', { flex: '1 1 auto', minWidth: '0' });
@@ -297,7 +304,7 @@ index e1d2e8311e3825b180da179ac665098524dce7a9..1c7a447ecc3d3e7edbddd4970b18fc9f
    const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
    if (part.graph) body.appendChild(renderWorksheetVisual({ kind: 'graph', graph: part.graph }));
    if (part.label) {
-@@ -259,9 +304,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+@@ -316,9 +361,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
  
    if (question.directions) appendRichText(card, question.directions, { size: 12, weight: 650 });
    if (question.scenario) {
@@ -308,7 +315,7 @@ index e1d2e8311e3825b180da179ac665098524dce7a9..1c7a447ecc3d3e7edbddd4970b18fc9f
    }
    appendRichText(card, question.prompt || 'Complete this question.', { size: 16, weight: 650 });
  
-@@ -439,7 +482,7 @@ const buildPages = async (model) => {
+@@ -501,7 +544,7 @@ const buildPages = async (model) => {
          await waitForPaint();
          // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
          if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
@@ -331,7 +338,7 @@ index 506225d2f0fbd532710a8a4e0704f51ee5ee1c33..faf38723d0e299aba9b81b577ae2bc41
    // question carrying `matrices`), drawn with their brackets and labels.
    const matrixItems = readDisplayMatrices(question);
 diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
-index 3aa19f0ba8e5ded648048898a3a238632863bba7..8d599a63c1e015d611cb411077878b5cd82b7188 100644
+index 6018e7769028582be0b7f843da12710882e555be..f34e329f9772f1d9f04b1f635298851e6cae0b99 100644
 --- a/src/platform/resources/assignmentWorksheetVisuals.js
 +++ b/src/platform/resources/assignmentWorksheetVisuals.js
 @@ -12,6 +12,7 @@ import { placeCurveLabels, sampleFunctionRuns } from '../graph/curveLabels.js';
@@ -512,7 +519,7 @@ index 3aa19f0ba8e5ded648048898a3a238632863bba7..8d599a63c1e015d611cb411077878b5c
  const numberLineVisual = (visual = {}) => {
    let min = finite(visual.min, -10);
    let max = finite(visual.max, 10);
-@@ -592,6 +659,7 @@ export const renderWorksheetVisual = (visual = {}) => {
+@@ -595,6 +662,7 @@ export const renderWorksheetVisual = (visual = {}) => {
    if (visual.kind === 'mapping') return mappingVisual(visual);
    if (visual.kind === 'graphChoices') return graphChoicesVisual(visual);
    if (visual.kind === 'matrices') return matricesVisual(visual);
@@ -520,7 +527,7 @@ index 3aa19f0ba8e5ded648048898a3a238632863bba7..8d599a63c1e015d611cb411077878b5c
    return null;
  };
  
-@@ -604,4 +672,5 @@ export const SUPPORTED_WORKSHEET_VISUAL_KINDS = Object.freeze([
+@@ -607,4 +675,5 @@ export const SUPPORTED_WORKSHEET_VISUAL_KINDS = Object.freeze([
    'mapping',
    'graphChoices',
    'matrices',
@@ -657,66 +664,75 @@ index 0000000000000000000000000000000000000000..058bad53766d8709cd7ddef4d67a511c
 +  ].map((line) => `${line}. Ask your teacher for ${line.startsWith('The') ? 'them' : 'it'}.`);
 +};
 diff --git a/src/platform/resources/worksheetPageFlow.js b/src/platform/resources/worksheetPageFlow.js
-index 52078ffee14c0ac58daf8a31f147fe7a843e7757..aaf310de9f305da2af6d2471225632fb7bdf7d21 100644
+index 4b526839d4a11896513c57b8cef227582b1fdffb..1e73c352a3fe5ac4239535b7637bcdd7d25603ea 100644
 --- a/src/platform/resources/worksheetPageFlow.js
 +++ b/src/platform/resources/worksheetPageFlow.js
-@@ -17,29 +17,47 @@
+@@ -16,6 +16,28 @@
+  */
  const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number(block.dataset.flowLead));
  
- /**
-- * Move what does not fit off the end of `card` into `rest`, in order. False
-- * when even the first piece of the first block is too tall, with nothing lost.
++/**
 + * Cut `block` where it says it may be: what does not fit goes, in order, into
 + * a second block put in `rest` before `next`. Where only one piece is left and
 + * is still too tall (a table's row group, one part's choices), it is cut in
 + * its turn. False, with nothing moved, when no cut is enough.
-  */
--const carryOver = async (card, rest, overflows) => {
--  const after = rest.children.length;
--  const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
--  // The first child is the question's own number and title.
--  while (card.children.length > 2) {
--    rest.insertBefore(card.lastElementChild, rest.children[after] ?? null);
--    if (!(await overflows())) return true;
--  }
--  const block = card.lastElementChild;
++ */
 +const cutBlock = async (block, rest, next, overflows) => {
-   const lead = leadOf(block);
--  if (lead === null) { putBack(); return false; }
++  const lead = leadOf(block);
 +  if (lead === null || block.children.length <= lead) return false;
-   const more = block.cloneNode(false);
-   for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
--  rest.insertBefore(more, rest.children[after] ?? null);
++  const more = block.cloneNode(false);
++  for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
 +  rest.insertBefore(more, next);
-   while (block.children.length > lead + 1) {
-     more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
-     if (!(await overflows())) return true;
-   }
++  while (block.children.length > lead + 1) {
++    more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
++    if (!(await overflows())) return true;
++  }
 +  if (await cutBlock(block.lastElementChild, more, more.children[lead] ?? null, overflows)) return true;
-   while (more.children.length > lead) block.appendChild(more.children[lead]);
-   more.remove();
++  while (more.children.length > lead) block.appendChild(more.children[lead]);
++  more.remove();
 +  return false;
 +};
 +
-+/**
-+ * Move what does not fit off the end of `card` into `rest`, in order. False
-+ * when even the first piece of the first block is too tall, with nothing lost.
-+ */
-+const carryOver = async (card, rest, overflows) => {
-+  const after = rest.children.length;
-+  const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
-+  // The first child is the question's own number and title.
-+  while (card.children.length > 2) {
-+    const moved = card.lastElementChild;
-+    rest.insertBefore(moved, rest.children[after] ?? null);
-+    if (await overflows()) continue;
-+    // Not the question's words alone on a page: a table or a list under them starts here if a piece of it fits.
-+    if (card.children.length === 2 && leadOf(moved) !== null) {
-+      card.appendChild(moved);
+ /**
+  * Move what does not fit off the end of `card` into `rest`, in order. False
+  * when even the first piece of the first block is too tall, with nothing lost.
+@@ -23,35 +45,20 @@ const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number
+ const carryOver = async (card, rest, overflows) => {
+   const after = rest.children.length;
+   const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
+-  // The last block, cut where it says it may be. False, with nothing moved, when even one piece of it is too tall.
+-  const cutLast = async () => {
+-    const block = card.lastElementChild;
+-    const lead = leadOf(block);
+-    if (lead === null) return false;
+-    const more = block.cloneNode(false);
+-    for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
+-    rest.insertBefore(more, rest.children[after] ?? null);
+-    while (block.children.length > lead + 1) {
+-      more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
+-      if (!(await overflows())) return true;
+-    }
+-    while (more.children.length > lead) block.appendChild(more.children[lead]);
+-    more.remove();
+-    return false;
+-  };
+   // The first child is the question's own number and title.
+   while (card.children.length > 2) {
+     const moved = card.lastElementChild;
+     rest.insertBefore(moved, rest.children[after] ?? null);
+     if (await overflows()) continue;
+-    // A graph with the parts asked about it (`data-flow-start`) starts under the question's words if a piece of it fits.
+-    if (moved.dataset?.flowStart) {
++    // Not the question's words alone on a page: a table or a list under them, or its graph with the parts asked about it
++    // (`data-flow-start`), starts here if a piece of it fits.
++    if ((card.children.length === 2 || moved.dataset?.flowStart) && leadOf(moved) !== null) {
+       card.appendChild(moved);
+-      if (!(await cutLast())) rest.insertBefore(moved, rest.children[after] ?? null);
 +      if (!(await cutBlock(moved, rest, rest.children[after] ?? null, overflows))) rest.insertBefore(moved, rest.children[after] ?? null);
-+    }
-+    return true;
-+  }
+     }
+     return true;
+   }
+-  if (await cutLast()) return true;
 +  if (await cutBlock(card.lastElementChild, rest, rest.children[after] ?? null, overflows)) return true;
    putBack();
    return false;

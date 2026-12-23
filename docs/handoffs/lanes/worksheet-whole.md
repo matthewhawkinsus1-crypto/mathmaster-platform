@@ -2,6 +2,13 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): the stack stands on the new `main`, each fault mended in the patch that brought it
+
+- **By the lead's ruling, the patch 14 described below is split.** The limit at the page's foot is in 11, which broke it. The graph beside its parts is **7G**, new, before 8. The empty box under a printed answer, which `main` has too, is 14, by itself. 15, the system "graphed for you", stands on it. Everything from 8 on is cut again on `main` `c9734b4b6bbe`; 1 to 7 and 4D apply as they were.
+- **From the rest of the paper walk.** An answer on a later page without its question: 7G keeps the answer with the graph, and any question that goes on to a further page now says there how it begins. The key's "cards 1, 4" where the sheet says "Figure 1": 2 wrote it and 7 brought the figures; mended in 9. "9.: False" and ">=": `main`'s; mended in 9.
+- **Still open from that walk:** packet questions 40 to 45 ask for a graph and the key's number line is empty; four range questions of the graphs lesson cannot be read off an axis numbered in fifties, and the screen's axis is not compared yet; "Function or not: Functions: …" on the key; how much of the long packet's 50 pages is waste.
+- **None of it is ready.** What runs and what has not run is at the end of `slice-patches/README.md`.
+
 ## 2026-12-23 (UTC): patch 14, what a walk over the paper found
 
 - **The stack to 12 was not fit to show on paper, and two of the three reasons were this lane's.** A question's box crossed the line above the page's foot on 245 pages (patch 11), and long questions left their graph on the page before (3 and 4). An empty box under a printed answer is on `main` too.

@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 8f5c94cfff843c7bb8e1d61a7e249507c0eb22e2..a9617946d346369af6d0031b7f69afdbd3fd74be 100644
+index 1ff733b225eab710e5dbebf54e9f4df9af004fb1..d39d8eff7223493b512b52f308fc7da89e71f694 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -82,3 +82,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- - `assignmentWorksheetPdf.js`: no empty working box where the answer is printed. "≥" and "≤" where an author typed ">=" and "<=". `assignmentWorksheetVisuals.js`: three, five or six small graphs stand three to a row.
- - `answerLineWords.js`: "The slope of the graph is 9: False", not "9.: False".
- - Held by `tests/platform/worksheetPagesAsRead.test.mjs`, which reads finished pages, and `tests/platform/answerLineWords.test.mjs`.
+@@ -85,3 +85,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ 
+ **Patch 14, no empty box under a printed answer** (on top of patch 12). By itself, for the owner to take or leave: `main` prints the box too. Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js` leaves the room for the work out of a copy that prints the answer. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 +
 +**Patch 15, a system already graphed** (on top of patch 14). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetWorkspaces.js`: where a system of inequalities is graphed for the student and no step of the graph is left to them, the sheet prints its lines, both shaded sides and the marked point, from the inequalities the question states, never from its key. It printed an empty plane. Two built-in questions change. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
