@@ -1,0 +1,278 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..c4a483e2e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Paper is dark ink on white from either theme
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/printFromDarkTheme.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/print-from-dark-theme.md b/docs/plans/switch-ledger/notes/print-from-dark-theme.md
+new file mode 100644
+index 000000000..62b43e273
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/print-from-dark-theme.md
+@@ -0,0 +1,14 @@
++# Paper is dark ink on white from either theme (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** with the device in the dark theme, a worksheet, teacher copy or answer key came out with its title almost white on white paper. Printing a screen from the browser had the same fault in places: student names and filter buttons on a teacher's Home, and the pale colors of My Rewards.
++
++**What changes, for a teacher or a student in the dark theme:**
++
++- The title of the PDF is dark ink. Every page is the same picture as from the light theme.
++- Printing a screen uses the light colors throughout.
++
++**What does not:** anything on the screen, in either theme, and anything printed from the light theme.
++
++Held by `tests/browser/teacherWorkflow/printFromDarkTheme.mjs` in the real app.
+diff --git a/docs/plans/switch-ledger/src/components/rewards/rewards.css.json b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+new file mode 100644
+index 000000000..55db797ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0768b632ea50316a","at":"+43,0","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
++{"key":"744517363786d3dd","at":"+28,4","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
++{"key":"e5b68091d47f0fb3","at":"+50,0","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+new file mode 100644
+index 000000000..cdd57b0a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1db59817e241210d","at":"+192","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
+new file mode 100644
+index 000000000..de949b02c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c36f4031dce05514","at":"+139,7","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++]
+diff --git a/src/components/rewards/rewards.css b/src/components/rewards/rewards.css
+index 3dc81f889..66f08d923 100644
+--- a/src/components/rewards/rewards.css
++++ b/src/components/rewards/rewards.css
+@@ -25,8 +25,10 @@
+   --rw-on-action: #ffffff;
+ }
+ 
+-@media (prefers-color-scheme: dark) {
+-  :root:not([data-theme='light']) {
++/* The app marks the theme before it paints (index.html), as theme/tokens.css
++   expects; paper takes the light set above. */
++@media screen {
++  :root[data-theme='dark'] {
+     --rw-pass: #e2b8ff;
+     --rw-pass-soft: #2b1d36;
+     --rw-pass-border: #6b4a85;
+@@ -39,7 +41,6 @@
+     --rw-warn-soft: #2e2711;
+     --rw-bad: #f28b82;
+     --rw-bad-soft: #351b19;
+-  --rw-on-bad: #1b1e25;
+     --rw-on-bad: #1b1e25;
+     --rw-muted-soft: #242832;
+     --rw-action: #d7aefb;
+@@ -47,24 +48,6 @@
+   }
+ }
+ 
+-:root[data-theme='dark'] {
+-  --rw-pass: #e2b8ff;
+-  --rw-pass-soft: #2b1d36;
+-  --rw-pass-border: #6b4a85;
+-  --rw-points: #f6d27a;
+-  --rw-points-soft: #2c2614;
+-  --rw-points-border: #806a2c;
+-  --rw-ok: #81c995;
+-  --rw-ok-soft: #17291d;
+-  --rw-warn: #fdd663;
+-  --rw-warn-soft: #2e2711;
+-  --rw-bad: #f28b82;
+-  --rw-bad-soft: #351b19;
+-  --rw-muted-soft: #242832;
+-  --rw-action: #d7aefb;
+-  --rw-on-action: #1b1e25;
+-}
+-
+ .rw-page {
+   min-height: 100vh;
+   background: var(--mm-page-bg, #f0f2f5);
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index b5ec77a40..b2c06c9fe 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -189,7 +189,7 @@ const pageNode = ({ model, firstPage }) => {
+   const content = el('div', { width: `${CONTENT_WIDTH}px` });
+   if (firstPage) {
+     content.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', letterSpacing: '.09em', textTransform: 'uppercase' }, `MathMaster ${model.documentLabel || 'Printable Assignment'}`));
+-    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15' }, model.title));
++    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', color: '#202124' }, model.title));
+     const meta = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 18px', fontSize: '12.5px', color: '#3c4043', paddingBottom: '12px', marginBottom: '14px', borderBottom: '2px solid #1a73e8' });
+     if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
+       meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index 9d17e04c0..83abe2ce0 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -136,6 +136,13 @@
+   --mm-tap: 44px;
+ }
+ 
++/* Paper is light whatever the screen is. The theme scripts also set
++   color-scheme on <html> itself, so a button or box with no colour of its own
++   printed the browser's white dark-theme text on white. */
++@media print {
++  :root { color-scheme: light !important; }
++}
++
+ @media screen {
+   :root[data-theme='dark'] {
+     color-scheme: dark;
+diff --git a/tests/browser/teacherWorkflow/printFromDarkTheme.mjs b/tests/browser/teacherWorkflow/printFromDarkTheme.mjs
+new file mode 100644
+index 000000000..6ca6b5bad
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/printFromDarkTheme.mjs
+@@ -0,0 +1,113 @@
++// Paper does not follow the screen's theme: what prints from the dark theme is
++// what prints from the light one, dark ink on white.
++//
++//   - Print / Answer Key: the pages in the downloaded PDF are the same picture
++//     in both themes, and the title is dark ink
++//   - a screen printed from the browser (a teacher's home and students; a
++//     student's home, Math Path and rewards) has the same text and background
++//     colors in both themes
++//
++// In the real App, on a laptop. HOW TO RUN: as liveTileMath.mjs, with
++// TEACHER_HARNESS_ORIGIN on the teacherWorkflow server.
++// SCREENSHOTS=<folder> writes pictures.
++import { readFile, writeFile } from 'node:fs/promises';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const APP = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=`;
++const findings = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) findings.push(label);
++};
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] } : { args: ['--no-sandbox'] });
++const open = async (as, colorScheme) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 900 }, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
++  await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  await page.goto(APP + as, { timeout: 180_000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++  await page.waitForTimeout(1500);
++  return page;
++};
++const press = async (page, name) => {
++  await page.getByText(name, { exact: true }).first().evaluate((node) => node.click());
++  await page.waitForTimeout(2500);
++};
++
++// The pages of a PDF this app writes: each is one JPEG.
++const pdfPages = (bytes) => {
++  const text = bytes.toString('latin1');
++  return [...text.matchAll(/\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/g)].map((match) => {
++    const start = match.index + match[0].length;
++    return bytes.subarray(start, start + Number(match[1]));
++  });
++};
++const answerKey = async (theme) => {
++  const page = await open('teacher', theme);
++  await press(page, 'Assignments');
++  await page.getByRole('button', { name: /^More actions for/ }).first().click();
++  await page.getByRole('menuitem', { name: 'Print / Answer Key' }).first().click();
++  const dialog = page.getByRole('dialog').last();
++  await dialog.getByText('Answer Key', { exact: true }).first().click();
++  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), dialog.getByRole('button', { name: 'Export Answer Key' }).click()]);
++  const pages = pdfPages(await readFile(await download.path()));
++  if (process.env.SCREENSHOTS) await writeFile(`${process.env.SCREENSHOTS}/worksheet-${theme}.jpg`, pages[0]);
++  // The title's band (68 to 96 px down a page 816 px wide): its darkest ink.
++  const ink = await page.evaluate(async (base64) => {
++    const image = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${base64}`)).blob());
++    const canvas = new OffscreenCanvas(image.width, image.height);
++    const context = canvas.getContext('2d');
++    context.drawImage(image, 0, 0);
++    const scale = image.width / 816;
++    const { data } = context.getImageData(50 * scale, 68 * scale, 700 * scale, 28 * scale);
++    let darkest = 255;
++    for (let i = 0; i < data.length; i += 4) darkest = Math.min(darkest, Math.max(data[i], data[i + 1], data[i + 2]));
++    return darkest;
++  }, pages[0].toString('base64'));
++  await page.context().close();
++  return { pages, ink };
++};
++const dark = await answerKey('dark');
++const light = await answerKey('light');
++check(dark.pages.length > 0 && light.ink < 90, 'the answer key downloads, and its title is found', `${dark.pages.length} page(s), darkest ink ${light.ink}`);
++check(dark.ink < 90, 'from the dark theme, the printed title is dark ink', `darkest ink ${dark.ink} of 255`);
++check(dark.pages.length === light.pages.length && dark.pages.every((bytes, index) => bytes.equals(light.pages[index])), 'every page is the same picture in both themes');
++
++const REWARDS = 'Open My Rewards';
++
++// A screen, as its print would color it. Digits are left out: a clock moves.
++const printed = async (as, steps, theme) => {
++  const page = await open(as, theme);
++  // A Practice Pass, so that this student's Home has My Rewards on it.
++  if (steps.includes(REWARDS)) {
++    await page.evaluate(() => window.__mmHarnessStore.set('rewardGrants/print-pass', {
++      studentId: '910002', classId: 'c-alg2-p3', rewardCode: 'practicePass', status: 'available', awardedAt: Date.now(),
++    }));
++    await page.getByText(REWARDS, { exact: true }).first().waitFor({ timeout: 30_000 });
++  }
++  for (const step of steps) await press(page, step);
++  await page.emulateMedia({ media: 'print', colorScheme: theme, reducedMotion: 'reduce' });
++  await page.waitForTimeout(1500);
++  const seen = await page.evaluate(() => [...document.querySelectorAll('*')].filter((node) => node.offsetWidth).map((node) => {
++    const style = getComputedStyle(node);
++    const own = [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.data).join(' ').replace(/\d+/g, '#').trim().slice(0, 40);
++    return `${node.tagName} "${own}" ${style.color} on ${style.backgroundColor}`;
++  }));
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/${as.slice(0, 7)}-${steps.join('') || 'home'}-${theme}.png` });
++  const shown = await page.evaluate(() => document.documentElement.dataset.theme);
++  await page.context().close();
++  return { seen, theme: shown };
++};
++const STUDENT = 'student&studentId=910002';
++for (const [as, steps, name] of [['teacher', [], "a teacher's home"], ['teacher', ['Students'], "a teacher's students"], [STUDENT, [], "a student's home"], [STUDENT, ['My Math Path'], "a student's Math Path"], [STUDENT, [REWARDS], "a student's rewards"]]) {
++  const inDark = await printed(as, steps, 'dark');
++  const inLight = await printed(as, steps, 'light');
++  const paper = new Set(inLight.seen);
++  const own = [...new Set(inDark.seen.filter((line) => !paper.has(line)))];
++  check(inDark.theme === 'dark' && inLight.theme === 'light' && inDark.seen.length > 30 && own.length === 0, `${name} prints in the same colors from both themes`, own.slice(0, 3).join('; '));
++}
++await browser.close();
++if (findings.length) { console.log(`\n${findings.length} finding(s)`); process.exit(1); }
++console.log('\nPaper is dark ink on white from either theme.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..f0541707b 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // What prints from the dark theme is what prints from the light one: the worksheet PDF, pixel for pixel, and five screens' text and background colors.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/printFromDarkTheme']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],

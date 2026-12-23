@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/notes/game-over-prize-line.md b/docs/plans/switch-ledger/notes/game-over-prize-line.md
+new file mode 100644
+index 000000000..6eadd8060
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/game-over-prize-line.md
+@@ -0,0 +1,11 @@
++# After a game, the line that names the rewards can be read (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** when a Live Challenge ended, the student's "Rewards earned" card said "This game's rewards: Class Points for finishing, accuracy and comebacks." in near-white on white. The contrast was 1.12 to 1, so nobody could read it. The card is white but took its words' color from the dark game page.
++
++**What changes:** the line is dark gray, 10.47 to 1. The same card in a Warm-Up game and in My Rewards sets its own color too, and looks as it did.
++
++**What does not:** the words, the rewards, and who gets them.
++
++Held by the `lobbyInvite` journey of `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which now finishes the game.
+diff --git a/docs/plans/switch-ledger/src/components/rewards/rewards.css.json b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+new file mode 100644
+index 000000000..3f5eab0d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6c4c1ff68a2809b0","at":"+89,2","box":"a","what":"The rewards card sets its own words' color, for the owner's yes (notes/game-over-prize-line.md)"}
++]
+diff --git a/src/components/rewards/rewards.css b/src/components/rewards/rewards.css
+index 3dc81f889..d2e67f19d 100644
+--- a/src/components/rewards/rewards.css
++++ b/src/components/rewards/rewards.css
+@@ -86,6 +86,8 @@
+ 
+ .rw-card {
+   background: var(--mm-surface, #fff);
++  /* Its own words' colour too: on a finished game's dark page it took the page's near-white. */
++  color: var(--mm-text, #3f4652);
+   border: 1px solid var(--mm-border, #d7dde7);
+   border-radius: 14px;
+   padding: 18px 20px;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..4a6fb05e1 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -40,7 +40,8 @@
+ //               inside the lesson, away from Home: a Chromebook shows the
+ //               invite banner, a phone's status chip says "Challenge lobby
+ //               open"; either way "Enter Challenge Lobby" takes the student
+-//               to the lobby (NAV-25). The game's screen reads snapshot
++//               to the lobby (NAV-25). When the game is over, the line that
++//               names its rewards can be read on its card. The game's screen reads snapshot
+ //               metadata the plain harness does not fake, so this journey
+ //               runs on the accessibility App harness (the same App and
+ //               fixture, metadata filled in):
+@@ -561,6 +562,31 @@ if (wanted('lobbyInvite')) {
+     check(await page.getByRole('button', { name: 'Back to your assignment' }).count() > 0, `${device.name}: the lobby's way out goes back to the assignment`);
+   };
+ 
++  // The game over, as the server leaves the room: what it put up is said on
++  // the white rewards card, in words that can be read on it (4.5 to 1). They
++  // took the dark game page's near-white, so the prize line was invisible.
++  const readsThePrizes = async (page, device) => {
++    await page.evaluate(() => window.__mmHarnessStore.update('liveChallengeRooms/chrome-lobby-room', {
++      status: 'finished', phase: 'finished', currentRound: 1, finishedAt: Date.now(), rewardSummary: { placement: [], classPoints: true },
++    }));
++    const offer = page.locator('[data-rw-offer]');
++    const shown = await offer.waitFor({ timeout: 30000 }).then(() => true, () => false);
++    if (!check(shown, `${device.name}: the finished game says what its rewards were`)) return;
++    const contrast = await offer.evaluate((node) => {
++      const light = (color) => {
++        const [r, g, b] = color.match(/[\d.]+/g).map(Number).map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
++        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
++      };
++      const pair = [getComputedStyle(node).color, getComputedStyle(node.closest('.rw-card')).backgroundColor].map(light).sort((a, b) => b - a);
++      return (pair[0] + 0.05) / (pair[1] + 0.05);
++    });
++    check(contrast >= 4.5, `${device.name}: the line that names the rewards can be read on its card`, `${contrast.toFixed(2)} to 1`);
++    if (process.env.SCREENSHOTS) {
++      await offer.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++      await page.screenshot({ path: `${process.env.SCREENSHOTS}/game-over-${device === PHONE ? 'phone' : 'chromebook'}.png` });
++    }
++  };
++
+   const desktop = await openLesson(CHROMEBOOK, { origin: LIVE_CHALLENGE_ORIGIN });
+   check(!(await desktop.page.locator('[data-live-challenge-invite]').count()), `${CHROMEBOOK.name}: no lobby invite before the lobby opens`);
+   await desktop.page.evaluate(openLobby, { student: STUDENT });
+@@ -573,6 +599,7 @@ if (wanted('lobbyInvite')) {
+   check(enterBox && enterBox.height >= 44, `${CHROMEBOOK.name}: "Enter Challenge Lobby" is at least 44px tall`, JSON.stringify(enterBox && Math.round(enterBox.height)));
+   if (process.env.SCREENSHOTS) await desktop.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-chromebook.png` });
+   if (enterBox) await entersLobby(desktop.page, CHROMEBOOK, enter);
++  if (enterBox) await readsThePrizes(desktop.page, CHROMEBOOK);
+   await desktop.context.close();
+ 
+   const phone = await openLesson(PHONE, { origin: LIVE_CHALLENGE_ORIGIN });
+@@ -590,7 +617,10 @@ if (wanted('lobbyInvite')) {
+   check(/Your teacher opened the Live Challenge lobby/.test(await panel.innerText().catch(() => '')), `${PHONE.name}: the chip opens the invite line`);
+   if (process.env.SCREENSHOTS) await phone.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-phone.png` });
+   const phoneEnter = panel.getByRole('button', { name: 'Enter Challenge Lobby' });
+-  if (check(await phoneEnter.count() > 0, `${PHONE.name}: the invite line offers "Enter Challenge Lobby"`)) await entersLobby(phone.page, PHONE, phoneEnter);
++  if (check(await phoneEnter.count() > 0, `${PHONE.name}: the invite line offers "Enter Challenge Lobby"`)) {
++    await entersLobby(phone.page, PHONE, phoneEnter);
++    await readsThePrizes(phone.page, PHONE);
++  }
+   await phone.context.close();
+ }
+ 

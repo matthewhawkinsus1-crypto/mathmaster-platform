@@ -1,0 +1,220 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..9684fa53a0cb99cd002e68fa2ffd887ea9b732a2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Home and the class page speak to a teacher
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/plain-home-words.md b/docs/plans/switch-ledger/notes/plain-home-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a17dfe2a0ccc617ebf5bedd65f6faa8f20afbfe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/plain-home-words.md
+@@ -0,0 +1,13 @@
++# Home and the class page speak to a teacher (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the foot of Home, the page every teacher opens first, read "Live classroom ready. Home is using the lightweight live roster so it does not keep every student's historical grade record in memory…". The class page had a box like it. Both explain how the program loads, not what a teacher can do.
++
++**What changes, on today's teacher view:**
++- Home: "Needs your attention. No alerts right now. Students who are falling behind are not checked on Home: open Students to see them." When there are alerts, that last sentence stands above them. The new teacher view already uses the same words.
++- The class page: "Class right now. This page shows who is here now. For grades, gaps and past work, open the full Gradebook."
++
++**What does not:** what each page loads, checks or lists.
++
++Held by `tests/platform/teacherMemoryFootprint.test.mjs` and `tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0762ec9f2da18a06fac0fda928d81d6e99e65e50
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a1574e5edadfc54cb19d544056287a724d7464f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"0cc4267d7bf6d422","at":"+72,3","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"cfc87a7ba49f2240","at":"+157","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 4a7d3ecfc00dac7b41600a9f65f32ede03fb9ff5..8122f74fc447fa5dc456466c352462d07f70ccc0 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -156,10 +156,9 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+         />
+       ) : (
+         <section style={{ border: '1px solid var(--mm-border)', borderRadius: 11, background: 'var(--mm-surface-sunken)', marginBottom: 20, padding: '14px 16px' }}>
+-          <strong>Live class mode</strong>
++          <strong>Class right now</strong>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+-            This screen stays lightweight during class and does not keep every student&apos;s historical grade record in memory.
+-            Live presence and class controls are current. Open the full Gradebook for academic-history analysis.
++            This page shows who is here now. For grades, gaps and past work, open the full Gradebook.
+           </p>
+         </section>
+       )}
+diff --git a/src/components/teacher/NeedsAttentionQueue.jsx b/src/components/teacher/NeedsAttentionQueue.jsx
+index 6c2b6c806df35a0211a7ca5053341436180957ca..c918132d8333c205b8751f13d8387cfafb4e8e6b 100644
+--- a/src/components/teacher/NeedsAttentionQueue.jsx
++++ b/src/components/teacher/NeedsAttentionQueue.jsx
+@@ -69,6 +69,9 @@ const filterButton = (active) => ({
+   cursor: 'pointer',
+ });
+ 
++// Home reads who is in class, not each student's grades. The new view's words (homeModel.js).
++const NOT_CHECKED_ON_HOME = 'Students who are falling behind are not checked on Home: open Students to see them.';
++
+ export default function NeedsAttentionQueue({
+   queue = [],
+   onOpenStudent = null,
+@@ -105,12 +108,12 @@ export default function NeedsAttentionQueue({
+     return (
+       <section style={{ padding: '16px 18px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22 }}>
+         <h2 style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))' }}>
+-          {academicCoverage ? 'Nothing needs your attention right now' : 'Live classroom ready'}
++          {academicCoverage ? 'Nothing needs your attention right now' : 'Needs your attention'}
+         </h2>
+         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
+           {academicCoverage
+-            ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold. This panel stays quiet on purpose — a queue that always has something in it stops meaning anything.</>
+-            : <>Home is using the lightweight live roster so it does not keep every student&apos;s historical grade record in memory. Open Students, Weekly Path, Grades, TEKS &amp; Mastery, Analytics, or Exams when you need full academic-history analysis.</>}
++            ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
++            : `No alerts right now. ${NOT_CHECKED_ON_HOME}`}
+           {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
+         </p>
+       </section>
+@@ -151,7 +154,7 @@ export default function NeedsAttentionQueue({
+         {(!completionCoverage || !academicCoverage) && (
+           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+             {!academicCoverage
+-              ? 'Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens.'
++              ? NOT_CHECKED_ON_HOME
+               : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
+           </p>
+         )}
+diff --git a/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..78cfd45400490334ac4a95eae0bd7caa4f4d9d8b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+@@ -0,0 +1,62 @@
++// HOME AND THE CLASS PAGE SAY WHAT A TEACHER CAN USE, NOT HOW THE APP LOADS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The foot of Home, the first page a teacher opens, explained the program's
++// memory; the class page did too. On a laptop and a phone: neither does, Home
++// says what it does not check and where to look, and the class page says where
++// the grades are.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const INSIDES = /lightweight|in memory|live roster|academic-history/gi;
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1200);
++  const words = () => page.locator('body').innerText();
++  const insides = async () => ((await words()).match(INSIDES) || []).join(', ');
++  check(!(await insides()), `${device.name}: Home does not explain the program`, await insides());
++  const line = page.getByText('Students who are falling behind are not checked on Home: open Students to see them.');
++  check(await line.count() === 1, `${device.name}: Home says what it does not check, and where to look`);
++  if (SHOTS) {
++    await page.evaluate(() => { [...document.querySelectorAll('h2')].find((node) => /Needs your attention|Live classroom ready/.test(node.textContent))?.scrollIntoView({ block: 'center' }); });
++    await page.screenshot({ path: path.join(SHOTS, `home-${device.name}.png`) });
++  }
++  const open = page.locator('nav, aside').getByRole('button', { name: /Classes$/ }).first();
++  if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await open.click();
++  await page.getByRole('button', { name: /active assignment/ }).first().click();
++  await page.getByText('Students active now').waitFor({ timeout: 30000 });
++  check(!(await insides()), `${device.name}: the class page does not explain the program`, await insides());
++  check(/open the full Gradebook/.test(await words()), `${device.name}: the class page says where the grades are`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `class-${device.name}.png`) });
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nHome and the class page speak to a teacher.');
+diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+index eb774dd4ccfb8f55e97c2502e8d2c109ad503da8..9d79eb0f1a72c802065ba12de535892bf13e640c 100644
+--- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+@@ -320,7 +320,7 @@ const expectStoredNameIsNotAnId = (journey, where, record, studentId) => {
+ const journeys = {
+   async N1(page) {
+     const J = 'N1';
+-    expect(J, /lightweight live roster/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
++    expect(J, /not checked on Home: open Students/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
+     await chooseLab(page);
+     const live = page.locator('#home-live-class');
+     await live.waitFor();
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..bcff2fe7b9852c03d71e4a7a0b2fa9c4c48c8f3f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Home and the class page do not explain the program.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/teacherMemoryFootprint.test.mjs b/tests/platform/teacherMemoryFootprint.test.mjs
+index e40bbb0b6e41c5aa9c7508cb07a77d7c127c269a..8e9650c162d6bf88193c9d1e2ba3e68d309aed3b 100644
+--- a/tests/platform/teacherMemoryFootprint.test.mjs
++++ b/tests/platform/teacherMemoryFootprint.test.mjs
+@@ -200,7 +200,7 @@ test('Classes Workspace stays on live lightweight data instead of silently showi
+   assert.match(classesWorkspace, /academicDataLoaded = true/);
+   assert.match(classesWorkspace, /activeOnAssignmentCount/);
+   assert.match(classesWorkspace, /active now/);
+-  assert.match(classesWorkspace, /This screen stays lightweight during class/);
++  assert.match(classesWorkspace, /This page shows who is here now\. For grades, gaps and past work, open the full Gradebook/);
+ });
+ 
+ test('Parent Contacts opts into complete academic detail only while that tab is open', () => {

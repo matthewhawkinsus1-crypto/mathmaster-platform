@@ -1,0 +1,180 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..4c58bb39d 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A student's work comes before the integrity box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/integrityBoxAfterWork.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/integrity-box-after-work.md b/docs/plans/switch-ledger/notes/integrity-box-after-work.md
+new file mode 100644
+index 000000000..022f45bcb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/integrity-box-after-work.md
+@@ -0,0 +1,11 @@
++# A student's work comes before the integrity box (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner said yes to the move on 2026-12-22 (Q240). It still waits for the owner's yes to merge.
++
++**What was wrong:** opening Grades, then Details for a student, showed a penalty first: "Academic integrity consequence" with "Apply 0%". The student's work was below it.
++
++**What changes, for a teacher:** that box is now below the last question. If a 0% was already applied, "Teacher assignment override" shows beside the score at the top, so the 0% is still explained there.
++
++**What does not:** the box itself, its choices, the confirm step, both buttons, who may use it, and the grade it gives. Extra time and the other controls stay at the top.
++
++Held by `tests/browser/teacherWorkflow/integrityBoxAfterWork.mjs` (6 findings on the old code), on a laptop, a tablet and a phone.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+new file mode 100644
+index 000000000..1600d7c54
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bf57586be67cf01b","at":"+246","box":"a","what":"The 0% consequence box moves below the student's questions, for the owner's yes (notes/integrity-box-after-work.md)"}
++]
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index bf0fda6a9..ea9aeb90b 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -243,7 +243,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {assignmentOverride && <span style={{ marginLeft: 7, color: 'var(--mm-error-text)', fontWeight: 800 }}>Teacher assignment override</span>} {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={() => setGradebookFilter((current) => ({ ...current, student: null }))} /></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/tests/browser/teacherWorkflow/integrityBoxAfterWork.mjs b/tests/browser/teacherWorkflow/integrityBoxAfterWork.mjs
+new file mode 100644
+index 000000000..dc517b0cd
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/integrityBoxAfterWork.mjs
+@@ -0,0 +1,91 @@
++// Grades, Details for one student: the student's work comes first and the
++// "Academic integrity consequence" box after it (the owner's yes, Q240).
++//
++//   - the box is below the last question, with the same choices and buttons
++//   - its two buttons still wait for "I personally confirm this incident"
++//   - Extra time stays at the head, above the questions
++//   - a 0% already applied is still explained beside the score, at the top
++//   - nothing runs off the side
++//
++// On a laptop, a tablet and a phone. HOW TO RUN: as liveTileMath.mjs, with
++// TEACHER_HARNESS_ORIGIN on the teacherWorkflow server. SCREENSHOTS=<folder>
++// writes pictures.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const STUDENT = '910002';
++const LESSON = 'a-today';
++const findings = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) findings.push(label);
++};
++
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] } : { args: ['--no-sandbox'] });
++for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 1000 } }], ['tablet', { viewport: { width: 768, height: 1024 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
++  const context = await newSchoolContext(browser, { ...options, deviceScaleFactor: 2 });
++  await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  const press = (locator) => locator.first().evaluate((button) => button.click());
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { timeout: 180_000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 180_000 });
++  const openDetails = async () => {
++    await press(page.locator('nav button, aside button').filter({ hasText: /Classes$/ }));
++    await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().waitFor({ timeout: 30_000 });
++    await press(page.getByRole('button', { name: /Algebra II — Period 3/ }));
++    await page.locator('[data-lesson-group="today"]').first().waitFor({ timeout: 30_000 });
++    await press(page.locator('[data-lesson-group="today"]').first().getByRole('button', { name: 'Details' }));
++    const hub = page.locator('[data-assignment-hub]');
++    await hub.waitFor({ timeout: 30_000 });
++    await press(hub.getByRole('button', { name: /^Grades/ }));
++    const row = page.locator('table tbody tr').filter({ hasText: `ID ${STUDENT}` }).first();
++    await row.waitFor({ timeout: 30_000 });
++    await press(row.getByRole('button', { name: 'Details' }));
++    await page.getByText('Academic integrity consequence').first().waitFor({ timeout: 30_000 });
++    await page.waitForTimeout(800);
++  };
++  await openDetails();
++
++  const order = await page.evaluate(() => {
++    const top = (node) => Math.round(node.getBoundingClientRect().top + window.scrollY);
++    const title = [...document.querySelectorAll('div')].find((node) => node.childElementCount === 0 && node.textContent === 'Academic integrity consequence');
++    const box = title.parentElement;
++    const work = [...document.querySelectorAll('article')].filter((node) => /View Student Work|Not required for this student/.test(node.textContent));
++    const extra = [...document.querySelectorAll('button')].find((node) => /extra time/i.test(node.textContent));
++    return {
++      questions: work.length, lastQuestionEnds: Math.max(...work.map((node) => Math.round(node.getBoundingClientRect().bottom + window.scrollY))), firstQuestion: Math.min(...work.map(top)),
++      box: top(box), extra: extra ? top(extra) : null,
++      choices: box.querySelectorAll('select').length, buttons: [...box.querySelectorAll('button')].map((button) => `${button.textContent}${button.disabled ? ' (waits)' : ''}`),
++      fits: document.documentElement.scrollWidth <= window.innerWidth + 1,
++    };
++  });
++  check(order.questions > 1 && order.box >= order.lastQuestionEnds, `${name}: the box is below the student's work`, JSON.stringify([order.questions, order.lastQuestionEnds, order.box]));
++  check(order.extra !== null && order.extra < order.firstQuestion, `${name}: Extra time stays above the questions`);
++  check(order.choices === 3 && order.buttons.join('|') === 'Apply 0% Integrity Consequence (waits)|Restore assignment (waits)', `${name}: the same choices and buttons, waiting for the teacher to confirm`, order.buttons.join('|'));
++  check(order.fits, `${name}: nothing runs off the side`);
++  if (process.env.SCREENSHOTS) {
++    await page.getByText(`Student ID ${STUDENT}`).first().evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 160));
++    await page.waitForTimeout(300);
++    await page.screenshot({ path: `${process.env.SCREENSHOTS}/details-${name}.png` });
++  }
++  await page.getByText('I personally confirm this incident').first().click();
++  check(await page.getByRole('button', { name: 'Apply 0% Integrity Consequence' }).isEnabled(), `${name}: once confirmed, the button works as before`);
++
++  // A 0% the server already recorded (overrideStudentAssignmentGrade's shape).
++  await page.evaluate(({ student, lesson }) => {
++    const store = window.__mmHarnessStore;
++    const now = store.get(`grades/${student}`) || {};
++    store.update(`grades/${student}`, { teacherGradeOverridesByAssignment: { ...now.teacherGradeOverridesByAssignment, [lesson]: { ...now.teacherGradeOverridesByAssignment?.[lesson], __assignment: { active: true, score: 0, reasonCode: 'cellPhoneUse' } } } });
++  }, { student: STUDENT, lesson: LESSON });
++  await page.waitForTimeout(1500);
++  const said = await page.evaluate(() => {
++    const line = [...document.querySelectorAll('div')].filter((node) => /^Score: 0%/.test(node.textContent)).pop();
++    return line?.textContent || '';
++  });
++  check(/Teacher assignment override/.test(said), `${name}: a 0% already applied is explained beside the score`, said);
++  await context.close();
++}
++await browser.close();
++if (findings.length) { console.log(`\n${findings.length} finding(s)`); process.exit(1); }
++console.log('\nThe student\'s work comes first.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..63dc38190 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Grades, Details for one student: the questions first, the 0% consequence after them, and a 0% already applied explained beside the score.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/integrityBoxAfterWork']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/teacherExtraTime.test.mjs b/tests/platform/teacherExtraTime.test.mjs
+index 66bbbfe2e..fad5be4b7 100644
+--- a/tests/platform/teacherExtraTime.test.mjs
++++ b/tests/platform/teacherExtraTime.test.mjs
+@@ -164,7 +164,9 @@ test('the gradebook\'s student detail draws the control, which loads with the gr
+     assert.doesNotMatch(read(file), /StudentExtraTimeControl/, file);
+   }
+   const gradebook = executableSource(read('src/app/teacher/gradebookTabView.jsx'));
+-  assert.match(gradebook, /<AssignmentGradeOverrideControls [\s\S]*?\/><StudentExtraTimeControl assignment=\{selectedAssignment\} student=\{student\} classId=\{student\.classId \|\| activeClass\?\.classId \|\| null\} studentName=\{formatStudentName\(student\)\} \/>/);
++  // At the head of the student's detail, before their questions; the 0% consequence comes after them.
++  assert.match(gradebook, /<StudentExtraTimeControl [\s\S]*View Student Work<\/button>[\s\S]*<AssignmentGradeOverrideControls /);
++  assert.match(gradebook, /<StudentExtraTimeControl assignment=\{selectedAssignment\} student=\{student\} classId=\{student\.classId \|\| activeClass\?\.classId \|\| null\} studentName=\{formatStudentName\(student\)\} \/>/);
+   const control = executableSource(read('src/components/teacher/StudentExtraTimeControl.jsx'));
+   assert.match(control, /await httpsCallable\(functions, 'setStudentAssignmentControls'\)\(extraTimeRequest\(\{/);
+   assert.match(control, /extraTimeProblem\(\{ proposedMs, currentCutoffMs, nowMs: now\(\) \}\)/, 'checked again at save time, with a fresh clock');

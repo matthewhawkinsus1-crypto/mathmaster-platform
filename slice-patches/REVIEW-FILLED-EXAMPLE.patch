@@ -1,0 +1,344 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 22806cb5779b0b50b62d8453bf04d6dd09cd3722..6d9c435fc6afd62d8ed55c3de7dadc33af90cea4 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -828,6 +828,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
++      - name: Review shows each question with its numbers in
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/review-filled-example.md b/docs/plans/switch-ledger/notes/review-filled-example.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..57106985ac9af223b8f9d463a7baa523d97c6b63
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-filled-example.md
+@@ -0,0 +1,11 @@
++# The review before assigning shows a question with its numbers in, and counts them one way (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** reviewing Solving Linear Equations, a teacher read "Solve {{equation}}." eleven times on the Delivery step. The same review said in one place that eight questions differ for each student and in another that eleven do.
++
++**What changes:** on the Delivery step each of those questions shows an example with its equation written as mathematics: "For example: Solve 4x + 3 = −13." A long question is cut between words, never inside an equation. The note on the Check step now counts eight, and says that three more could differ but are in a section set to the same questions for all students.
++
++**What does not:** which questions any student receives, their numbers, or any setting.
++
++Held by `tests/platform/adaptivePreview.test.mjs` and `tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+index 49bbbb2134f657f092571a1388e3e206f319fcf8..9a8bb83a79af97112fcf1e11ed64f56714c88b83 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"1650ed4139983e3f","at":"+3","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
+ {"key":"24c767413460d38b","at":"+80","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+-{"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"}
++{"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"533d5b74ca31d107","at":"+92","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json b/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
+index 16a4934e7d62011deba73f7ba9564c678c496325..f1dc3c6884e804a87744cf7c7b2f044e24f7353b 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
+@@ -2,6 +2,9 @@
+ {"key":"0d3fa43f6c747e10","at":"+92,20","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+ {"key":"3424626dc3fd4006","at":"+177","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+ {"key":"3d14053c487624b9","at":"+6","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"635102f761157fd4","at":"+191","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
++{"key":"72dffe8f4b4bb42f","at":"+7,2","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
++{"key":"a7c6cfe29f7635ac","at":"+114,33","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
+ {"key":"b70b0aee10c7ff6c","at":"+185","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+ {"key":"e332dfa9a89ac856","at":"+168,4","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+ {"key":"ed3f2808dcdf8eaa","at":"+188","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"}
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..35f8d9c3a9d4dcea6e90b02ca5fe05e868f1dd13
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"41801eaf6482ddc3","at":"+664,9","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..b7b32cf686c369196c75619d91bfdb1ac5b37c22 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -47,6 +47,7 @@ export const DRIVER_LESSONS = [
+   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
+   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
+   'teacher-import-jsons/algebra1-module2-topic2/**',
++  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
+   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
+   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
+   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 2209920c560db2710b581348f2251646d682ecfd..fd0d9c18aeea93f1818edd9b367711b5e18d22a7 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -1,5 +1,6 @@
+ import { Fragment, useMemo, useState } from 'react';
+ import { buildAdaptivePreview } from '../../platform/assignments/adaptivePreview.js';
++import MathText from '../common/MathText.jsx';
+ 
+ /*
+  * WHAT THREE DIFFERENT STUDENTS WOULD ACTUALLY RECEIVE.
+@@ -88,7 +89,7 @@ export default function AdaptivePreview({
+                       <div style={{ fontWeight: 800 }}>
+                         Q{row.index + 1} · {row.activityRole}
+                       </div>
+-                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.prompt || '—'}</div>
++                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.example && 'For example: '}<MathText>{row.prompt || '—'}</MathText></div>
+                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
+                         {row.varies ? 'VARIES' : row.ownVersion ? 'DIFFERENT VERSIONS' : 'SAME FOR ALL'}
+                       </span>
+diff --git a/src/platform/assignments/adaptivePreview.js b/src/platform/assignments/adaptivePreview.js
+index b90b97b4fc4b18338bbe2cb33d790baa43cb44c6..cd8f4f227eff1890502eefdcc19fe7044e3575cb 100644
+--- a/src/platform/assignments/adaptivePreview.js
++++ b/src/platform/assignments/adaptivePreview.js
+@@ -4,6 +4,8 @@ import {
+ } from './assignmentAdaptation.js';
+ import { getSectionVariantMode } from '../../assignmentLifecycle.js';
+ import { canGenerateDistinctVariants } from '../../../functions/shared/questionVariability.mjs';
++import { generateQuestion } from '../../problemGenerator.js';
++import { isMathSegment, splitMathSegments } from '../../components/common/mathSegments.js';
+ 
+ /*
+  * "THE PREVIEW MUST USE THE REAL ADAPTATION ENGINE. DO NOT HARD-CODE A
+@@ -109,6 +111,39 @@ const previewHeadline = ({ questions, varying, versioned }) => {
+   return 'Every student would receive identical questions. Nothing in this assignment adapts.';
+ };
+ 
++const PROMPT_LENGTH = 160;
++
++// The opening of a prompt, cut between words and never inside its mathematics.
++const promptOpening = (text) => {
++  if (text.length <= PROMPT_LENGTH) return text;
++  let opening = '';
++  for (const segment of splitMathSegments(text)) {
++    const room = PROMPT_LENGTH - opening.length;
++    if (segment.length > room) {
++      if (!isMathSegment(segment)) opening += segment.slice(0, room).replace(/\S*$/, '');
++      break;
++    }
++    opening += segment;
++  }
++  return `${opening.trimEnd()}…`;
++};
++
++/**
++ * The question a teacher reads in the preview. One written with blanks
++ * ("Solve {{equation}}.") is read as a student would get it, its blanks filled
++ * by the generator that fills them for the class, and is marked an example.
++ */
++const previewPrompt = (question, index) => {
++  const written = String(question?.prompt || question?.title || '');
++  if (!/\{\{[^{}]*\}\}/.test(written)) return { prompt: promptOpening(written), example: false };
++  const built = canGenerateDistinctVariants(question) ? generateQuestion(question, `preview|preview|${index}`) : null;
++  const filled = built?.type !== 'platformQuestionError' && String(built?.prompt || '');
++  // A question that cannot be made is Pre-Flight's to report; here its blanks
++  // are blanks, never the names the author gave them.
++  if (!filled || /\{\{/.test(filled)) return { prompt: promptOpening(written.replace(/\{\{[^{}]*\}\}/g, '____')), example: false };
++  return { prompt: promptOpening(filled), example: true };
++};
++
+ /**
+  * What each simulated student would actually receive, question by question.
+  *
+@@ -153,7 +188,7 @@ export const buildAdaptivePreview = ({
+       return {
+         index,
+         questionId: String(question?.questionId || question?.id || `question-${index + 1}`),
+-        prompt: String(question?.prompt || question?.title || '').slice(0, 160),
++        ...previewPrompt(question, index),
+         activityRole,
+         variationMode,
+         assignedDok: policy.assignedDok,
+diff --git a/src/platform/preflight/questionGenerationPreflight.js b/src/platform/preflight/questionGenerationPreflight.js
+index f4f2f3bdb7c21d3a647b639511c0a966d1f9dbfd..cd8e53ebfb7b24bfaa57b8af1246e9c0a8292a21 100644
+--- a/src/platform/preflight/questionGenerationPreflight.js
++++ b/src/platform/preflight/questionGenerationPreflight.js
+@@ -661,7 +661,15 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+ 
+   const familySlots = slots.filter((slot) => slot.familyBacked && !slot.error);
+   if (familySlots.length) {
+-    notes.unshift(`${familySlots.length} question${familySlots.length === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${knownClassSize ? ` (checked against a class of ${knownClassSize})` : ''}.`);
++    // A section set to "Same questions for all students" shows everyone one
++    // version, so its questions are not counted among those that differ.
++    const own = familySlots.filter((slot) => slot.mode !== 'shared').length;
++    const shared = familySlots.length - own;
++    const checked = knownClassSize ? ` (checked against a class of ${knownClassSize})` : '';
++    const sentences = [];
++    if (own) sentences.push(`${own} question${own === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${checked}.`);
++    if (shared) sentences.push(`${shared} ${own ? 'more could' : `question${shared === 1 ? ' comes' : 's come'} from a Question Family`}, but ${shared === 1 ? 'is' : 'are'} in a section set to the same questions for all students, so everyone sees one version.`);
++    notes.unshift(sentences.join(' '));
+   }
+ 
+   // "Fully recovery-ready": every Warm-Up and DOL section this assignment has
+diff --git a/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs b/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a99e009c25ea9a41abfd51d7efbd84d6e1b876e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
+@@ -0,0 +1,76 @@
++// REVIEW: A QUESTION IS READ WITH ITS NUMBERS IN, AND COUNTED ONE WAY.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Reviewing the Algebra I lesson "Solving Linear Equations", a teacher was shown
++// "Solve {{equation}}." eleven times, and read in one place that eleven questions
++// differ for each student and in another that eight do. On a laptop and a phone:
++//
++//   - no question shows the name of its blank; each one written with blanks shows
++//     an example, with its equation typeset;
++//   - the preview and the note on the Check step give the same number.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const LESSON = path.join(import.meta.dirname, '../../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json');
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height }, deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const open = page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first();
++  if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await open.click();
++  const creator = page.locator('details', { has: page.locator('summary', { hasText: 'Create and Assign' }) }).first();
++  await creator.locator('summary').first().waitFor({ timeout: 20000 });
++  if (!(await creator.evaluate((node) => node.open))) await creator.locator('summary').first().click();
++  await creator.locator('input[type="file"]').first().setInputFiles(LESSON);
++  const steps = page.getByRole('navigation', { name: 'Review steps' });
++  await steps.waitFor({ timeout: 60000 });
++
++  await steps.getByRole('button', { name: /Delivery/ }).click();
++  const table = page.getByRole('region', { name: 'Adaptive preview by question' });
++  await table.waitFor({ timeout: 20000 });
++  const cells = await table.locator('tbody tr td:first-child').allInnerTexts();
++  const raw = cells.filter((text) => /\{\{|\}\}/.test(text));
++  check(cells.length > 20 && !raw.length, `${device.name}: no question shows the name of its blank`, `${raw.length} of ${cells.length}: ${raw[0]}`);
++  const examples = table.locator('tbody tr td:first-child', { hasText: 'For example:' });
++  check(await examples.count() === 11, `${device.name}: each question written with blanks shows an example`, String(await examples.count()));
++  if (await examples.count()) check(await examples.first().locator('math-span, math-field, math-div').count() > 0, `${device.name}: its equation is typeset`);
++  const headline = await page.locator('section', { has: table }).last().locator('header p').first().innerText();
++  if (SHOTS) { await table.evaluate((node) => node.previousElementSibling.scrollIntoView()); await page.screenshot({ path: path.join(SHOTS, `delivery-${device.name}.png`) }); }
++
++  await steps.getByRole('button', { name: /Check/ }).click();
++  const note = page.getByText(/a different version for each student from a Question Family/).first();
++  await note.waitFor({ state: 'attached', timeout: 20000 });
++  const words = await note.innerText();
++  const [said, noted] = [headline.match(/^(\d+) of \d+ questions would come in different versions/)?.[1], words.match(/(\d+) questions generate a different version/)?.[1]];
++  check(said && said === noted, `${device.name}: the preview and the note give one number`, `"${headline}" / "${words}"`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nReview shows each question with its numbers in, and counts them one way.');
+diff --git a/tests/platform/adaptivePreview.test.mjs b/tests/platform/adaptivePreview.test.mjs
+index 8e0edcfddf7156ef60be600e7454ab94ac8abd2c..a2b734ad2be8a906b4a085af89ad654384b4def8 100644
+--- a/tests/platform/adaptivePreview.test.mjs
++++ b/tests/platform/adaptivePreview.test.mjs
+@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+ import { buildAdaptivePreview, previewProfiles, PREVIEW_STUDENTS } from '../../src/platform/assignments/adaptivePreview.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
+ import { resolveAdaptedTarget } from '../../src/platform/assignments/assignmentAdaptation.js';
+ import { generateQuestion } from '../../src/problemGenerator.js';
+ import { INSTRUCTIONAL_BAND } from '../../src/platform/profile/studentLearningProfile.js';
+@@ -219,3 +220,53 @@ test('the preview roster is frozen so a caller cannot quietly reshape it', () =>
+   assert.ok(Object.isFrozen(PREVIEW_STUDENTS));
+   PREVIEW_STUDENTS.forEach((student) => assert.ok(Object.isFrozen(student)));
+ });
++
++// --- the question a teacher reads ------------------------------------------------
++
++const solvingLinearEquations = () => {
++  const lesson = JSON.parse(readFileSync('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', 'utf8'));
++  return buildAssignmentV5PreflightModel(lesson, {});
++};
++
++test('a question written with blanks is previewed as a student would get it, and marked an example', () => {
++  const { questions } = solvingLinearEquations();
++  const { rows } = buildAdaptivePreview({ assignment: null, questions });
++  const blanks = rows.filter((row) => /\{\{/.test(questions[row.index].prompt));
++  assert.equal(blanks.length, 11);
++  blanks.forEach((row) => {
++    assert.equal(row.example, true, row.prompt);
++    assert.match(row.prompt, /=/, 'an equation stands where the blank was');
++    // The teacher's own words around the blanks are kept.
++    questions[row.index].prompt.split(/\{\{[^{}]*\}\}/).forEach((words) => assert.ok(row.prompt.includes(words.slice(0, 20)), words));
++  });
++  rows.forEach((row) => assert.doesNotMatch(row.prompt, /[{]{2}|[}]{2}[^}]*$/, 'no blank is shown by its name'));
++  rows.filter((row) => !blanks.includes(row)).forEach((row) => assert.equal(row.example, false));
++});
++
++test('a blank that cannot be filled is a blank, never its name', () => {
++  const { rows } = buildAdaptivePreview({
++    questions: [question({ prompt: 'Solve {{equation}}.', type: 'stepAlgebra' }), question({ prompt: 'Solve {{equation}}.', type: 'stepAlgebra', questionFamily: { id: 'no.such.family' } })],
++  });
++  rows.forEach((row) => assert.deepEqual([row.prompt, row.example], ['Solve ____.', false]));
++});
++
++test('a long prompt is cut between words, and never inside its mathematics', () => {
++  const words = `${'Read this first. '.repeat(9)}Then solve`;
++  const [prose, math] = buildAdaptivePreview({
++    questions: [question({ prompt: `${words} the equation for x.` }), question({ prompt: `${'Read this now. '.repeat(10)}$3x + 12 = 45 - 8x$ for x.` })],
++  }).rows;
++  assert.ok(prose.prompt.length <= 161 && prose.prompt.endsWith('…'));
++  assert.ok(`${words} the equation for x.`.startsWith(`${prose.prompt.slice(0, -1)} `), 'whole words');
++  assert.doesNotMatch(math.prompt, /\$/, 'no half of an equation');
++});
++
++test('the preview and the Pre-Flight note count the same questions as different for each student', () => {
++  const { questions, questionGeneration } = solvingLinearEquations();
++  const lesson = JSON.parse(readFileSync('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', 'utf8'));
++  assert.equal(lesson.variantPolicy.sectionModes.warmup, 'shared');
++  const { summary } = buildAdaptivePreview({ assignment: lesson, questions });
++  const note = questionGeneration.notes[0];
++  assert.match(note, /^8 questions generate a different version for each student from a Question Family\. 3 more could, but are in a section set to the same questions for all students, so everyone sees one version\.$/);
++  assert.equal(summary.versioned, 8);
++  assert.match(summary.headline, /^8 of \d+ questions would come in different versions/);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..ec8781982cef35a3bd58ea1f60001072b3127aa7 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -92,6 +92,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
++  // Review shows each question with its numbers in, and counts them one way.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reviewFilledExampleJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // The calculator's number keys, read where they are on the screen, in every mode.

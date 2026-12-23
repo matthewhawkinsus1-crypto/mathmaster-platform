@@ -2,6 +2,121 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch four
+
+Twelve patches.
+
+| Patch | What a person sees change | Who sees it |
+| --- | --- | --- |
+| `NO-STAMP-OVER-ANSWER` | A right answer no longer has a large tilted "CORRECT" drawn across it. | Students, laptop and phone |
+| `REVIEW-FILLED-EXAMPLE` | Reviewing a lesson before assigning, each question is read with its numbers in ("For example: Solve 4x + 3 = −13"), not as "Solve {{equation}}", and the review counts the questions that differ one way. | Teachers, both views, laptop and phone |
+| `WEEKLY-PATH-WEEK` | Weekly Path says "Not started yet", "In progress" or "On Track" from the week's sessions; before, everyone read "On Track" beside 0 done and 0%. | Teachers, both views, laptop and phone |
+| `PLAIN-HOME-WORDS` | The foot of Home and the class page say what a teacher can do, not how the program loads. | Teachers, today's view, laptop and phone |
+| `LIVE-TILE-MATH` | A live tile reads "√20 = 10", not its code, and gives a question one number. "Inspect answer" typesets the question. | Teachers, both views, laptop and phone |
+| `GAME-OVER-PRIZE-LINE` | At the end of a Live Challenge, the line about the rewards can be read; it was near-white on white. | Students, laptop and phone |
+| `SIGN-CHART-WORDS` | A sign chart names its expression and says once how to choose an interval; before, it said "-2 · expression = 0" and repeated the directions on every interval. | Students, laptop and phone |
+| `REGRESSION-HEADER` | In classwork, the regression tool no longer says "Assessment Mode", its header is light, and Submit is on one line. | Students, laptop and phone |
+| `INTEGRITY-BOX-AFTER-WORK` | In a student's grade details, the student's work comes first and the box that gives a 0% comes after it. | Teachers, both views, laptop and phone |
+| `WEEKLY-PATH-READY` | My Math Path offers Start only for a skill that has practice. A session without any says it is being prepared. | Students, laptop and phone |
+| `PRINT-FROM-DARK-THEME` | From the dark theme, a worksheet and a printed screen have dark ink; before, the title was almost white on white paper. | Teachers and students in the dark theme, on paper only |
+| `QUESTION-OPENS-IN-PLACE` | On a slow computer, a question opens on its work; before, the page could scroll past it, and the turning planes opened with their top above the screen. | Students, laptop |
+
+| Patch | sha256 | Cut on | Tree it gives |
+| --- | --- | --- | --- |
+| `NO-STAMP-OVER-ANSWER` | `59c3babfa76ae3502f83bbbd1427b705be8262e764123f167a250b32b9cca9e4` | `32a5b9bb4` | `db0861efcfecd0afa18e66df17a21d880b1d065a` |
+| `REVIEW-FILLED-EXAMPLE` | `dbdd30f679a1c9eb65f63ea91b6127db37ee6bde5b93e296dfc437b59bb57da0` | the fourteen (`63a1f35add8d`) | `5ad412b0161b26fd87ebae15a37fa701fd0a4348` |
+| `WEEKLY-PATH-WEEK` | `c0412f64e661629091439e1960191f298447dd6d1046e34876c2469edbdb8694` | `870b3d781` | `7a343388f65aa305e04212370a96c619b2c2891a` |
+| `PLAIN-HOME-WORDS` | `f6840348f7239002af736f664469fc1dce037e73b91f7de0f9ccccb1cd0759f1` | `870b3d781` | `99a42654c2992ba4106a2240b497dc63da163700` |
+| `LIVE-TILE-MATH` | `1d9591b26ca5ffea4b20f9be0cd901a8ec48da482232779b2f5dfc2d74895e5d` | `870b3d781` | `95fbdb0fe059bc459acb6cf45ec7962f766c4540` |
+| `GAME-OVER-PRIZE-LINE` | `13d29cf329397ef106a1d0bd3655c6e0b79fa9b3a58b926c11fa9d51811a0fe0` | `870b3d781` | `c29db6ad726a5fadf0f3349516671e5c8c4a8c69` |
+| `SIGN-CHART-WORDS` | `7b59f650e0d6bc4686a04154e71ff8e39d577c0762667174e6c301ece44b5118` | `870b3d781` | `de0b280fdb87322991f815d187cfb0980703c409` |
+| `REGRESSION-HEADER` | `571af19472cde46b4df70b188f5624357203c938d1701d28896a2a1064618730` | `870b3d781` | `05e97626079ab01041119b396af48781abcc793d` |
+| `INTEGRITY-BOX-AFTER-WORK` | `38f7f453e6191a302e2c3704a50288e82b6e48b623625d26519b05458a8bff20` | `870b3d781` | `2e541a84d88ba0116d31df0b32ff6c8930190723` |
+| `WEEKLY-PATH-READY` | `073c3d9efe22ddf432b901ff077c52aaa8bdc1dfec46ca9cb6ab485ab18bb75c` | `870b3d781` | `fd2b4396ecb35a037278190c9afc8889e1c7272b` |
+| `PRINT-FROM-DARK-THEME` | `2b35d3573a92053daf079f80a605c52f0308333ae8e326d8237fd68cb316aafa` | `870b3d781` | `351213652efa252582713c52a938ad61e655ebfb` |
+| `QUESTION-OPENS-IN-PLACE` | `b9f67071af7989392d080893f847484fb1330a45b990500fdfe838a300c4c3c7` | `5f52032a5` | `d96c540e45e5f9d1a88b0a790c4ab14997c5cacf` |
+
+Each applies alone on main `5f52032a5`, except `REVIEW-FILLED-EXAMPLE`, which needs `COMBINED-FOURTEEN` first: it carries on from `DIFFERENT-VERSIONS-SAID`.
+
+`LIVE-TILE-MATH` and `VIEW-STUDENT-WORK` (batch three) each add a name to one list in `src/app/teacher/teacherPanelPrefetch.js`. Whichever lands second joins the two lists by hand.
+
+`QUESTION-OPENS-IN-PLACE` changes one line of `src/app/student/assignmentWorkspaceView.jsx`, "Loading this question…", which gains a class name. Alone, it adds 187 bytes as written and 67 downloaded to the student home.
+
+| Check, on main `5f52032a5` with the fourteen, batch three and these twelve (tree `ab270a0959f4`) | Result |
+| --- | --- |
+| Platform tests | Running now |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Shared walks | Running now |
+
+**First load, fourteen and batches three and four together, against main:** downloaded, sign-in +80 bytes, student home +302, teacher home +520. As written: +363, +724 and +1,522. No baseline was raised.
+
+| Patch | Browser check |
+| --- | --- |
+| `NO-STAMP-OVER-ANSWER` | `submitAndFinishJourneys.mjs` |
+| `REVIEW-FILLED-EXAMPLE` | `reviewFilledExampleJourneys.mjs` |
+| `WEEKLY-PATH-WEEK` | `weeklyPathThisWeekJourneys.mjs` |
+| `PLAIN-HOME-WORDS` | `plainHomeWordsJourneys.mjs` |
+| `LIVE-TILE-MATH` | `liveTileMathJourneys.mjs` |
+| `GAME-OVER-PRIZE-LINE` | `assignmentChromeJourneys.mjs` |
+| `SIGN-CHART-WORDS` | `signChartWords.mjs` |
+| `REGRESSION-HEADER` | `regressionHeader.mjs` |
+| `INTEGRITY-BOX-AFTER-WORK` | `integrityBoxAfterWork.mjs` |
+| `WEEKLY-PATH-READY` | `weeklyPathReadySkills.mjs` |
+| `PRINT-FROM-DARK-THEME` | `printFromDarkTheme.mjs` |
+| `QUESTION-OPENS-IN-PLACE` | `questionOpensInPlace.mjs` |
+
+**NO-STAMP-OVER-ANSWER**
+
+![A right answer no longer has a large tilted "CORRECT" drawn across it](pictures/no-stamp-over-answer.jpg)
+
+**REVIEW-FILLED-EXAMPLE**
+
+![Reviewing a lesson before assigning, each question is read with its numbers in ("For example: Solve 4x + 3 = −13"), not as "Solve {{equation}}", and the review counts the questions that differ one way](pictures/review-filled-example.jpg)
+
+**WEEKLY-PATH-WEEK**
+
+![Weekly Path says "Not started yet", "In progress" or "On Track" from the week's sessions; before, everyone read "On Track" beside 0 done and 0%](pictures/weekly-path-week.jpg)
+
+**PLAIN-HOME-WORDS**
+
+![The foot of Home and the class page say what a teacher can do, not how the program loads](pictures/plain-home-words.jpg)
+
+![The foot of Home and the class page say what a teacher can do, not how the program loads](pictures/plain-class-words.jpg)
+
+**LIVE-TILE-MATH**
+
+![A live tile reads "√20 = 10", not its code, and gives a question one number. "Inspect answer" typesets the question](pictures/live-tile-math.jpg)
+
+![A live tile reads "√20 = 10", not its code, and gives a question one number. "Inspect answer" typesets the question](pictures/inspector-math.jpg)
+
+**GAME-OVER-PRIZE-LINE**
+
+![At the end of a Live Challenge, the line about the rewards can be read; it was near-white on white](pictures/game-over-prize-line.jpg)
+
+**SIGN-CHART-WORDS**
+
+![A sign chart names its expression and says once how to choose an interval; before, it said "-2 · expression = 0" and repeated the directions on every interval](pictures/sign-chart-words.jpg)
+
+**REGRESSION-HEADER**
+
+![In classwork, the regression tool no longer says "Assessment Mode", its header is light, and Submit is on one line](pictures/regression-header.jpg)
+
+**INTEGRITY-BOX-AFTER-WORK**
+
+![In a student's grade details, the student's work comes first and the box that gives a 0% comes after it](pictures/integrity-box-after-work.jpg)
+
+**WEEKLY-PATH-READY**
+
+![My Math Path offers Start only for a skill that has practice. A session without any says it is being prepared](pictures/weekly-path-ready-skills.jpg)
+
+**PRINT-FROM-DARK-THEME**
+
+![From the dark theme, a worksheet and a printed screen have dark ink; before, the title was almost white on white paper](pictures/print-from-dark-theme.jpg)
+
+**QUESTION-OPENS-IN-PLACE**
+
+![On a slow computer, a question opens on its work; before, the page could scroll past it, and the turning planes opened with their top above the screen](pictures/question-opens-in-place.jpg)
+
 ## Batch three
 
 **Changed after the audit (2026-12-23).** All seven apply on main `5f52032a5`; the table below gives the main each was cut on.

@@ -1,0 +1,311 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..19c351c459a55ae8f5dd00d6ccc87b7036829209 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Weekly Path's table says what the week says
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-week.md b/docs/plans/switch-ledger/notes/weekly-path-week.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3f1a620aba6ad885463866ab423e50d8cd1d7de
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-week.md
+@@ -0,0 +1,14 @@
++# Weekly Path, "This week": the Engagement column says what the week says (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** every student read "On Track", beside 0 sessions done and 0%. The screen was never told what a student completed, so it always fell back to that word. When the week's sessions could not be read at all, it still showed zeros and "On Track".
++
++**What changes, for a teacher on Weekly Path:**
++- Engagement reads "Not started yet", "In progress", or "On Track" once the week's sessions are done. "Needs Follow-Up" after the due day stays as it was.
++- If the week's sessions cannot be read, the count, the grade and the word are a dash, and a line says: "This week's Path sessions could not be read just now, so what each student completed is not shown."
++- The paragraph over the table is two sentences instead of three long ones.
++
++**What does not:** no grade, goal, rule or stored record. The goal, the count and the weekly grade are worked out exactly as before.
++
++Held by `tests/platform/weeklyPathGoal.test.mjs` and `tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..04ea2764552fb24738952d4c61eaaad7e7781d6c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"947062cca635f993","at":"+1175","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e549b58024075678f4c9a4caba088a9c2552c67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"0e3edfd44429ef7c","at":"+248,2","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"1b016dc6fd8bd3fe","at":"+316,2","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"432af0fdc89e226b","at":"+313,2","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"45eff7e13723fa00","at":"+82","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"6fae7848eae530d8","at":"+251,6","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"c03abaafb3cdc818","at":"+76,2","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"c9affa73d6b6c091","at":"+301,2","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"},
++{"key":"e7acf08b68e17441","at":"+6","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/weeklyEngagement.js.json b/docs/plans/switch-ledger/src/platform/teacher/weeklyEngagement.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc3d9bb3bd66244955775da67d2b54e093e74890
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/weeklyEngagement.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7d4f6624338795d4","at":"+1,17 (added)","box":"a","what":"Weekly Path's Engagement column says what the week says, for the owner's yes (notes/weekly-path-week.md)"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957762e4285a605b0205199f5bcf62bf1b..975ef5af4574cff133f3a880e8fee6405df7003c 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1172,7 +1172,7 @@ export default function TeacherWorkspace({
+               goalsByStudentId={teacherWeeklyGoalsByStudent}
+               completionsByStudentId={weeklyPathCompletionsByStudent}
+               learningProfilesByStudentId={teacherLearningProfiles}
+-              progressLoading={weeklyPathProgressLoading}
++              progressState={weeklyPathProgressLoadedFor === (activeClass.classId || classes[0]?.classId) ? 'loaded' : weeklyPathProgressLoading ? 'loading' : 'unavailable'}
+               progressTruncated={weeklyPathTruncated}
+               onChange={handleSaveWeeklyGoal}
+               onOpenStudent={setProfileDrawerStudentId}
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 3ace89d854747baa4553480a8029dcf0e014052e..8ef1e2b4e389ee62286ecddc12099196a2f0a5bd 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -3,6 +3,7 @@ import {
+   CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
+   buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
+ } from '../../platform/path/weeklyPathGoal.js';
++import { weeklyEngagement } from '../../platform/teacher/weeklyEngagement.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ import { formatStudentName } from '../../platform/studentName.js';
+@@ -72,11 +73,13 @@ export default function WeeklyPathControls({
+   onChange = null,
+   onOpenStudent = null,
+   saving = false,
+-  progressLoading = false,
++  // 'loaded' | 'loading' | 'unavailable': a week that could not be read is not a week of zeros.
++  progressState = 'loaded',
+   progressTruncated = false,
+   now = Date.now(),
+ }) {
+   const [dirty, setDirty] = useState(null);
++  const progressKnown = progressState === 'loaded';
+ 
+   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
+   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
+@@ -242,12 +245,15 @@ export default function WeeklyPathControls({
+       <section style={panel}>
+         <h3 aria-level={2} style={heading}>This week</h3>
+         <p style={note}>
+-          Completion and academic profile are separate columns on purpose. A student can be
+-          above level and still not doing the work, and a student can be doing every session
+-          and still need help — collapsing the two into one number hides both facts. The weekly
+-          grade is 80% completion and 20% quality by default; mastery remains separate.
++          The weekly grade is 80% completion and 20% quality by default. Academic profile stands apart:
++          a student can be above level and still not be doing the sessions.
+         </p>
+-        {progressLoading && <div style={{ margin: '-4px 0 10px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Loading completed Path sessions…</div>}
++        {progressState === 'loading' && <div style={{ margin: '-4px 0 10px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Loading completed Path sessions…</div>}
++        {progressState === 'unavailable' && (
++          <p role="status" style={{ ...note, color: 'var(--mm-warning-text)', fontWeight: 700 }}>
++            This week&apos;s Path sessions could not be read just now, so what each student completed is not shown.
++          </p>
++        )}
+         {progressTruncated && (
+           <div style={{ margin: '-4px 0 10px', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>
+             This week&apos;s Path activity was too large to read in full, so the completion counts and grades below may be low. Do not publish these grades until this is resolved.
+@@ -292,8 +298,8 @@ export default function WeeklyPathControls({
+                       )}
+                     </td>
+                     <td style={{ padding: 10, textAlign: 'right' }}>{row.goal}</td>
+-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text-strong)' }}>
+-                      {row.complete}
++                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: progressKnown && row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text-strong)' }}>
++                      {progressKnown ? row.complete : '—'}
+                     </td>
+                     <td style={{ padding: 10 }}>
+                       <StudentPerformanceBadge
+@@ -304,11 +310,11 @@ export default function WeeklyPathControls({
+                         onClick={onOpenStudent ? () => onOpenStudent(row.studentId) : null}
+                       />
+                     </td>
+-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
+-                      {progressLoading ? '…' : `${Math.round(row.grade)}%`}
++                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: !progressKnown ? 'var(--mm-text-muted)' : row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
++                      {progressKnown ? `${Math.round(row.grade)}%` : '—'}
+                     </td>
+-                    <td style={{ padding: 10, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
+-                      {row.overdue ? 'Needs Follow-Up' : row.engagement}
++                    <td style={{ padding: 10, color: progressKnown && row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
++                      {progressKnown ? weeklyEngagement(row) : '—'}
+                     </td>
+                   </tr>
+                 ))}
+diff --git a/src/platform/teacher/weeklyEngagement.js b/src/platform/teacher/weeklyEngagement.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7a0672bbd1647d80dffbec49d9fb0184cdcc0e0
+--- /dev/null
++++ b/src/platform/teacher/weeklyEngagement.js
+@@ -0,0 +1,17 @@
++/**
++ * Weekly Path's Engagement column (components/teacher/WeeklyPathControls.jsx):
++ * what this week's sessions say. `row` is one of buildTeacherWeeklyView's.
++ *
++ * The column read the learning profile's label alone, and no profile is told
++ * what a student completed (`completion`), so its default, "On Track", stood
++ * beside "0" and "0%" for every student. A profile that was told, and found
++ * something to follow up, still speaks first; otherwise the count beside the
++ * column does. Here, not in weeklyPathGoal.js, which a student's page loads.
++ */
++export const weeklyEngagement = ({ goal, complete, overdue, engagement }) => {
++  if (overdue) return 'Needs Follow-Up';
++  if (engagement && engagement !== 'On Track') return engagement;
++  if (!goal) return '—';
++  if (complete >= goal) return 'On Track';
++  return complete > 0 ? 'In progress' : 'Not started yet';
++};
+diff --git a/tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs b/tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f84ba8a4beeadd2fb561817be92d4a5549de9630
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs
+@@ -0,0 +1,72 @@
++// WEEKLY PATH, "THIS WEEK": THE ENGAGEMENT COLUMN SAYS WHAT THE WEEK SAYS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/weeklyPathThisWeekJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Every student read "On Track", beside "0" sessions and "0%": the screen's
++// profiles are never told what a student completed. On a laptop and a phone:
++// a student with nothing done is never "On Track"; and when the week's
++// sessions cannot be read, the screen says so and shows no count, grade or
++// engagement word, rather than zeros.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  for (const readable of [true, false]) {
++    const at = `${device.name}, sessions ${readable ? 'read' : 'not readable'}`;
++    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1${readable ? '&weeklyPath=ok' : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    const open = page.locator('nav, aside').getByRole('button', { name: /Weekly Path$/ }).first();
++    if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await open.click();
++    const table = page.getByRole('region', { name: 'Weekly path goals by student' });
++    await table.locator('tbody tr').first().waitFor({ timeout: 30000 });
++    await page.getByText('Loading completed Path sessions…').waitFor({ state: 'detached', timeout: 30000 });
++    await page.waitForTimeout(500);
++    const rows = await table.locator('tbody tr').evaluateAll((all) => all.map((row) => {
++      const cells = [...row.cells].map((cell) => cell.innerText.trim());
++      return { goal: cells[1], complete: cells[2], grade: cells[4], engagement: cells[5] };
++    }));
++    check(rows.length > 0, `${at}: the class is listed`);
++    const seen = JSON.stringify(rows.slice(0, 3));
++    if (readable) {
++      check(rows.every((row) => /^\d+$/.test(row.complete) && /^\d+%$/.test(row.grade)), `${at}: every row has its count and its grade`, seen);
++      check(rows.some((row) => row.complete === '0'), `${at}: someone has done nothing yet`, seen);
++      check(rows.every((row) => row.engagement !== 'On Track' || Number(row.complete) >= Number(row.goal)), `${at}: "On Track" only beside a finished week`, seen);
++    } else {
++      check(rows.every((row) => row.complete === '—' && row.grade === '—' && row.engagement === '—'), `${at}: no zeros and no words about a week nobody read`, seen);
++      check(await page.getByText(/could not be read just now/).isVisible(), `${at}: the screen says so`);
++    }
++    if (SHOTS) {
++      await page.getByRole('heading', { name: 'This week' }).evaluate((node) => node.scrollIntoView({ block: 'start' }));
++      await page.screenshot({ path: path.join(SHOTS, `week-${device.name}-${readable ? 'read' : 'unread'}.png`) });
++    }
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe Weekly Path table says what the week says.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..7e45611c0fee3bf14de3951f416845a6887ad8e3 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Weekly Path, This week: a student with nothing done is never "On Track".
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyPathThisWeekJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/weeklyPathGoal.test.mjs b/tests/platform/weeklyPathGoal.test.mjs
+index f7eb3c33946636fb4a123c17a3f2131a660dd4b6..291b6e36c0a7eabe043269313d7af09e20be700b 100644
+--- a/tests/platform/weeklyPathGoal.test.mjs
++++ b/tests/platform/weeklyPathGoal.test.mjs
+@@ -5,6 +5,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
++import { weeklyEngagement } from '../../src/platform/teacher/weeklyEngagement.js';
++import { buildStudentLearningProfile } from '../../src/platform/profile/studentLearningProfile.js';
+ import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
+ import {
+   CCMR_EXPECTATION, FRAMEWORK, GRADING_POLICY, SELECTION_MODE, WEEKLY_GOAL,
+@@ -276,6 +278,25 @@ test('the class table reads labels off the profile rather than inventing them',
+   assert.equal(rowA.engagement, 'On Track');
+ });
+ 
++test('the engagement column says what this week says: nothing done is never "On Track"', () => {
++  // What the screen really passes: a profile built without any completion, whose label is the default.
++  const profile = buildStudentLearningProfile({ courseId: 'algebra1' });
++  assert.equal(profile.engagementLabel, 'On Track');
++  const goal = buildWeeklyGoal({ plan: { ...planOf(session('A.5A'), session('A.3A'), session('A.9A'), session('A.2A')), profile }, now: MONDAY });
++  const said = (done, now = MONDAY + DAY, extra = {}) => buildTeacherWeeklyView([{ studentId: 's1', goal: { ...goal, ...extra }, completions: completions(done) }], { now }).map(weeklyEngagement)[0];
++  assert.equal(said(0), 'Not started yet');
++  assert.equal(said(2), 'In progress');
++  assert.equal(said(4), 'On Track');
++  assert.equal(said(1, goal.dueAt + DAY), 'Needs Follow-Up');
++  // A profile that was told what the student completed still speaks first.
++  assert.equal(said(0, MONDAY + DAY, { profile: { ...profile, engagementLabel: 'Inconsistent Completion' } }), 'Inconsistent Completion');
++  // A student whose plan is not built yet: the row the screen makes for them.
++  const [unbuilt] = buildTeacherWeeklyView([{ studentId: 's2', goal: { goalSessions: 4, profile: null }, completions: [] }], { now: MONDAY });
++  assert.equal(weeklyEngagement(unbuilt), 'Not started yet');
++  const [none] = buildTeacherWeeklyView([{ studentId: 's3', goal: { goalSessions: 0, profile: null }, completions: [] }], { now: MONDAY });
++  assert.equal(weeklyEngagement(none), '—');
++});
++
+ test('a student with no baseline is shown as such, not guessed at', () => {
+   const goal = buildWeeklyGoal({ plan: planOf(session('A.5A')), now: MONDAY });
+   const [row] = buildTeacherWeeklyView([{ studentId: 's2', goal, completions: [] }], { now: MONDAY + DAY });
