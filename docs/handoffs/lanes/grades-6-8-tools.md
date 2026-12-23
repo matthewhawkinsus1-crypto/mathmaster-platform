@@ -14,6 +14,46 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
 | 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
+| 7 | Gate Rider, the remainder and factor tool (Algebra II) | Built, off (`GATE_RIDER`); cut on main `5f52032a5c5c`, on its own; its last full test run is under way, not at audit yet | The three patches are added here once that run is clean |
+
+## Gate Rider
+
+Algebra II, A2.7C and A2.7D. The question gives facts: "(x + 4) is a factor of p(x)" or "Dividing p(x) by x leaves remainder 12". The student builds the graph of p(x) as a track: pegs on the ground for the roots, and a stretch. On Submit, a cart rides the track and stops at the first gate it misses.
+
+- **No answer key.** Any track that makes every fact true is right. The server tests each fact against the track, in whole numbers.
+- **No drag is needed.** Pegs and the stretch also move with the arrow keys, or with − and + buttons.
+- **Exit tickets, quizzes and tests:** the gates and the live heights are hidden, because reading a fact as a place on the graph is then the question. It cannot be put on a secure test yet; that needs its own contract.
+- **No lesson uses it.** To try it: set `GATE_RIDER` to `true` in `functions/shared/gateRiderSwitch.mjs`, then deploy Functions and Hosting together.
+
+### A Live Challenge round, thought through, not built
+
+I read "click to compute" as: clicks only, and the class does the calculating before anything moves.
+
+1. The projector shows the facts and an empty track. Each student sees the same facts and the peg buttons.
+2. The heights are hidden. A student clicks a gate to compute it: the screen sets out p(c) with the student's own pegs in place, for example "p(0) = 1 · (0 + 4)(0 − 1)(0 − 2)". The student types the value.
+3. A correct value lights that gate's height for that student for the rest of the round. A wrong one stays open to try again.
+4. "Lock in" sends the track. The server scores it with the marking built here: the share of facts made true, then speed.
+5. At the end, the projector rides three different right tracks, if the class found three. Many right answers is the point of the round.
+
+It needs one new round type in the challenge server. A round with several facts is slow, so two facts and two pegs would suit a 60-second round. Question for the owner: should computing a gate earn points, or only help?
+
+### Sentences for the owner to approve
+
+**A student reads:**
+
+- Directions: "Build a track that makes every fact true." "A factor (x − c) puts the track on the ground at c." "The remainder of dividing by (x − c) is how high the track is at c." "Drag a peg along the ground, or use its − and + buttons." "Drag the track up or down to stretch it, or use the stretch buttons."
+- Facts: "(x + 4) is a factor of p(x)." "(x − 2) is a factor of p(x) exactly twice." "Dividing p(x) by x leaves remainder 12."
+- Heading and buttons: "Make every fact true", "Peg 1", "Stretch", "Check and ride", "Ride again".
+- After Submit: "Every fact is true." "Not every fact is true yet."
+- What to fix: "(x − 3) must be a factor, so p(3) must be 0." "Dividing by x should leave 12, so p(0) must be 12." "(x − 2) must be a factor exactly twice, so the track touches the ground at 2 and turns back."
+- Nothing moved yet: "Move a peg or change the stretch first."
+- Hints: "If (x − c) is a factor, the track is on the ground at c." "The remainder of dividing p(x) by (x − c) is p(c): how high the track is at c." "Put the pegs for the factors first. Then use a remainder to find the stretch or the last peg."
+- About the tool: "Shape a track with factors and remainders."
+- A broken question: "This Gate Rider question cannot be shown. Tell your teacher."
+
+**A screen reader says:** "The track meets the ground at −4, 1 and 3. It is below the ground left of −4, above it from −4 to 1, …" "Your polynomial: p of x equals x plus 4, times x minus 1, times x minus 3." "Left and right arrow keys move the peg. Up and down arrow keys stretch the track."
+
+**A question's author reads**, when a question cannot be given: for example "gateRider.start already makes fact 1 true. Start the pegs somewhere else." and "No track the student can build makes every fact true." All of them are in `gateRiderProblems` (`gateRiderMath.mjs`).
 
 ## How to turn on data displays or place a point
 
@@ -76,3 +116,5 @@ Things I passed that fall short of a commercial product. I changed none of them.
 9. **6.7A is titled "Order of operations"** even when the question is about prime factors.
 10. **An unfinished answer uses up a try.** In place a point, "Submit" with a point missing says "Place every point first" and still counts. Other tools do the same. The blank-submit lane is fixing this for every tool.
 11. **Number Line and Intervals can praise a graph no one asked for.** When a question asks only for the notation or the inequality, a wrong answer still says "The graph is right but…" (`IntervalNumberLine.jsx`, `message`). The blank-submit lane found this.
+12. **After Submit the page scrolls to the verdict, and the picture can leave the screen.** It happened on Gate Rider's first layout at 1366x768, and I moved its verdict under the picture. Any tool whose verdict sits below a tall panel may do the same. I have not checked the others.
+13. **"Submit — uses 1 of 3 tries" goes back to the tool's own button words** once the question is finished, on a button that no longer works.
