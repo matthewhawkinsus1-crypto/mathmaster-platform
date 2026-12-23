@@ -2,7 +2,28 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026: the twelve on the new `main` `c9734b4b6bbe`
+## 23 December 2026: `main` moved again, to `5e709c6d28ac`
+
+**All twelve apply unchanged, alone and together; every hash stays.** Four files moved (`functionOperationsMath.mjs`, its ledger file, a note, a tools test). None is one these patches touch. All twelve together: tree `6edf3786e16dc178fdd0ed7605faae6fe1c05abe`, ledger 0.
+
+| Patch | Tree after, alone on `5e709c6d28ac` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `a66a7c594fb3` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `304c8bf66aca` |
+| `HONORS-MIX-READS-SECTIONS` | `19ae738f3115` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `a0751d4c3244` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `d623d770e124` |
+| `RECEIVED-COUNTS-QUESTIONS` | `ed5ae31d62a3` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `8e204975e84b` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `7743995be951` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `aad5f6b07331` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `766b0571e5b9` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `cec7a2dcc665` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `5cede3a57c27` |
+
+**Queued there, no result yet:** the tool tests, CI's plain checks, `switchLedger.test.mjs`. The browser run on `c9734b4b6bbe` goes on, on the lanes lead's ruling, and its results are for that base.
+
+## 23 December 2026: the twelve on `main` `c9734b4b6bbe`
 
 **All twelve apply unchanged, each alone and all together. No re-cut; every hash stays.** The merges changed 137 files and none that these patches touch. All twelve together: tree `b7a33254f470f45f849d82349b91c6c821ab6b5e`, ledger 0, and the 14 test files they add or edit: 63 run, 63 pass.
 
