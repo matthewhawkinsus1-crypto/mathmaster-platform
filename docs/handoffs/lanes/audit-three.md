@@ -2,6 +2,107 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Four top-twenty patches: two CONFIRMED, two TAKE WITH CHANGES
+
+**Covers:** `claude/lane-polish-top-twenty` @ `ba9bfabab`. The first three on main `44403d0d1fe9`; row 162 on `06dfdc16382a` with the `MathToolsLab.jsx` part of the P18 patch (`07973e339358`). Every sha256 and every tree I rebuilt is the lane's. Browser runs were behind my network block, at 1366 by 768.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `demo-plain-words` (143) | `f189fbb909dc` | `d503f762bce3` | **CONFIRMED** |
+| `this-week-for-a-teacher` (321) | `f58546d7bf9d` | `65db79d09285` | **CONFIRMED** |
+| `classes-before-repairs` (159) | `93cd9b087ab1` | `a642f7f431a0` | **TAKE WITH ONE CHANGE**, and I missed it last time |
+| Row 162, Math Tools opens on its list | `38024e87c259` | `5de083439b77` | **TAKE WITH TWO CHANGES**, then once the owner says yes |
+
+### Row 162: a check outside the patch goes red
+You asked whether anything lost its check. **The accessibility scene kept its check. Another one breaks.** `tests/browser/workViewOpenerCover.mjs` (the work-view browser workflow) also relied on the Transformations Lab opening by itself: its scene for that tool only closes the full-screen view.
+
+| The Lab part, a Chromebook and a phone | Openers read | Result |
+|---|---|---|
+| Before the patch | 26 | pass |
+| With the patch | 25 | **fails at both sizes:** "no opener to read on transformationsLab" |
+| With change 1 | 26 | pass |
+
+**Change 1, `tests/browser/workViewOpenerCover.mjs:222-223`.** The scene chooses the tool:
+```js
+// The Lab opens on its list. The Transformations Lab, which no scene of MATH_TOOLS_LAB_SCREEN has, is chosen here
+// (and its Work View closed, where it opens on its own).
+const openFirstTool = async () => {
+  await page.locator('aside.mm-tools-lab-list').getByRole('button', { name: 'Transformations Lab', exact: true }).evaluate((button) => button.click());
+  await settled(page, 1200);
+  await closeWorkView();
+};
+const scenes = [{ id: 'transformationsLab', run: openFirstTool }, ...MATH_TOOLS_LAB_SCREEN.scenes];
+```
+
+**Change 2, `tests/browser/accessibilityTeacherScreens.mjs`, at the end of `openMathToolsLab`.** The program code is now folded away, and the accessibility check does not read what is folded. No scene opens the fold, so those two boxes would lose their check. Open it in this scene:
+```js
+await page.locator('.mm-tools-lab-tool details > summary', { hasText: /^Technical details$/ }).evaluate((summary) => summary.click());
+await page.getByRole('heading', { name: 'Capability Contract' }).waitFor({ timeout: 10_000 });
+```
+Tried: `teacher-math-tools` passes at both sizes with the fold open, with 0 findings.
+
+**The rest is sound.**
+- **No expectation moved.** One comment changed and one assertion was added.
+- **On screen, today's view:** main opens a full-screen tool over the page. The patch opens on 27 list buttons and "Choose a tool from the list to try it." The fold opens with the keyboard.
+- **My breaks:** a tool that opens itself, a fold that starts open, and a scene that does not choose its tool each turn a test red.
+- **First load by content: 0**, no file on it changed. The ledger passes.
+
+### classes-before-repairs: a failed read is now out of sight
+My earlier change is in as I wrote it. The alert is at 248 px and "Create a class" at 352 px. `textAlign: 'left'` is right.
+
+The lane's flag is a **condition, not a row**, because the patch causes it. I made the read of the crash counts fail:
+
+| | Where the error shows | The page also says |
+|---|---|---|
+| Main | 536 px, in view | "No failures have been reported." |
+| The patch | **4,348 px**, out of view | the same, just above it |
+| With the change | 233 px, in view | nothing false |
+
+An owner who sees no alert at the top takes it that nothing failed.
+
+**The change, `src/components/admin/PlatformHealth.jsx`:**
+1. Just before `{children}`: `{error && mode === null ? <p role="alert" style={{ ...muted, margin: '0 0 14px', textAlign: 'left', color: 'var(--mm-error-text)' }}>Crash counts could not be read: {error}</p> : null}`
+2. The "No failures" line: `!summary.issues.length && busy === '' && mode !== null`
+3. The error in the Crash reporting box: `error && mode !== null`, so it is not said twice.
+4. `tests/platform/adminClassesBeforeRepairs.test.mjs`: put `'error && mode === null'` in the `order` list between the alert and `{children}`.
+5. The ledger records for those lines.
+
+Tried 1 to 4: both tests pass, and the page is as in the last row. "Crash counts could not be read:" is new wording, for the owner's yes with the rest.
+
+### The two confirmed
+- **`demo-plain-words`:** only "Graded assignments" became "Graded results".
+- **`this-week-for-a-teacher`:** only the note changed, and it is true: the sentence no longer names the test, and the line above still shows the test's code name.
+
+**Not finished:** the whole platform suite on row 162. My own time limit stopped it before it reported anything, so I claim nothing from it; that run stays the lane's.
+
+**For the owner:** "Math Tools would open on its list of tools, not on a full-screen tool, and the program code would be folded under *Technical details*. Yes?" And: "If the crash counts cannot be read, may the top of Administration say *Crash counts could not be read:* and the reason?"
+
+## Late Test answers, the re-cut: all four CONFIRMED
+
+**Covers:** `claude/lane-review-student-chromebook-day` @ `b2ba064d3`, `slice-patches/on-5f52032a5/`. The files are the same at the lane's newer trees.
+
+| Slice | sha256 | Tree on `5f52032a5c5c` | Tree on `e9327740c` | Verdict |
+|---|---|---|---|---|
+| 1 CALLABLE | `3728e49e06d1` | `14b5a35ee612` | `a1989951f7b5` | **CONFIRMED** |
+| 2 TEACHER-ROW | `96d89d89963f` | `fa7740dab5a4` | `b9d51e99279d` | **CONFIRMED**, once the owner says yes to its new words |
+| 3 DEVICE-COPY | `4e89439640cb` | `cdd9433b93a7` | `4b478e8c0fd5` | **CONFIRMED** |
+| 4 STUDENT-WORDS | `c481ff1728cb` | `6a649c0e4ad5` | `6a1f5f545dcf` | **CONFIRMED**; its words still wait for the owner |
+
+Every tree is the lane's. I compared every changed line with the set I read before.
+
+- **Slice 1:** no code changed; the note is shorter.
+- **Slice 2** settles the point I raised. The teacher sees the answer saved in time, then the late one. It does not say which is right. It reads only that student's own sitting.
+- **Slice 3** goes further than my change, and rightly: the device's copy no longer looks at the end time at all, so nothing the server says later can replace it. The new browser check pauses the Test after its end, the case I asked for.
+- **What that costs, and the note says so:** if a teacher adds time and the student goes offline again before any save gets through, the teacher sees the answer as it stood at the first end. It is not graded either way.
+
+**Your four questions:** a late answer still cannot be graded or replace one saved in time; the first one stays; nobody else sees it; with the switch off nothing changes. The code for all four is what I tested before, but for the lines above.
+
+**I ran:** 402 related tests on the `e9327740c` tree; the late-answer emulator suite, 5 of 5, and all 17 browser checks, on `06dfdc16382a`. The ledger passes on each slice. First load by content on `e9327740c`: 0, no file changed. Four breaks of the new lines each turn a test red: the copy replaced; the answer saved in time never sent; the late answer shown as the graded one; a question left blank counted as answered. **Not run:** the whole suite, a Retest.
+
+**The storage-refusing browser:** a follow-up is right. A late answer is not kept there, as on main today, so nothing gets worse. It should land before the switch goes on for anyone.
+
+**For the owner:** "Beside a late answer, may the teacher's row say *Saved in time, and already graded:* or *No answer to this question was saved in time.*, and *Arrived late, not graded:*?"
+
 ## An exit ticket put back while its timing is off
 
 | Patch | sha256 | Tree | Verdict |
