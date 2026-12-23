@@ -163,7 +163,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## The exponential and log bridge: a small value matched by 0
 
-`ROW-BRIDGE-SMALL-VALUES.patch` (`14aeb2f39c43`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `a8e51f213d2c`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
+`ROW-BRIDGE-SMALL-VALUES.patch` (`038f3d21efdc`), its own patch, on #954's join (tree `6d49b3ce52b6`): tree `9c37dcfb4876`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 5^-3 (0.008) both "0" and "0.01" are marked right; "0" also for 10^-3 and 2^-7. A decimal was right within 0.01, however small the value.
 - **Now** a decimal is right within 0.01 or a twentieth of the value, whichever is less. Nothing changes from 0.2 up. An answer that is zero still takes 0. Fractions are read as before.

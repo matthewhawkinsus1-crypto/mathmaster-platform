@@ -346,17 +346,23 @@ index 149f9015eba637e0414ab478c2f3142aafd59e4b..1124bf5c7dca3a1176a98fb326dba8ec
    const solve = q({ mode: 'solveExponential', equation: { base: 3, m: 2, c: 1, rhs: 81 } });
 diff --git a/tests/tools/exponentialLogBridgeSmallValues.test.mjs b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..abf368766beb4e70fd958d797ddd0344fca53f6c
+index 0000000000000000000000000000000000000000..1ff2c3d9968dcc57eb560c304b90555fe13ac1a4
 --- /dev/null
 +++ b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,121 @@
 +// The bridge allowed 0.01 either way however small the value, so 0 was right for 5^-3.
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
 +import exponentialLogGrader from '../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
 +import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
 +import { decimalTolerance, roundForScreen } from '../../functions/shared/toolMath/shared/toolMath.mjs';
 +
++const marksOf = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader: exponentialLogGrader, question: { type: 'exponentialLogBridge', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
 +const mark = (question, work) => gradeWorkWithGrader({ grader: exponentialLogGrader, question: { type: 'exponentialLogBridge', ...question }, work }).isCorrect;
 +const power = (base, exponent, typed) => mark({ mode: 'equivalentForms', base, exponent }, { logAnswer: String(exponent), expAnswer: typed });
 +
@@ -427,5 +433,41 @@ index 0000000000000000000000000000000000000000..abf368766beb4e70fd958d797ddd0344
 +      const composed = { mode: 'composition', function: { a: 1, base: 2, h: 0, k: 0 }, x: 1, y: value };
 +      assert.equal(mark(composed, { inverseAfterForward: '1', forwardAfterInverse: String(roundForScreen(value)) }), true, `y = ${value}`);
 +    }
++  }
++});
++
++test('a key the question fixes exactly is never matched by 0, and a zero left by arithmetic still is', () => {
++  // log base 10 of x = -10: the argument is 1e-10, under what a computed key may call zero.
++  const argument = { mode: 'solveLogarithmic', equation: { base: 10, m: 1, c: 0, result: -10 } };
++  assert.deepEqual(marksOf(argument, { argumentAnswer: '0', xAnswer: '5' }), { argument: false, x: false });
++  assert.equal(marksOf(argument, { argumentAnswer: '0.0000000001', xAnswer: '5' }).argument, true);
++  const f = { a: 1, base: 2, h: 0, k: 0 };
++  assert.equal(marksOf({ mode: 'inverse', function: f, x: 1e-10 }, { inverseAnswer: '0', asymptote: '0', domainSide: 'greater' })['inverse-value'], false);
++  assert.equal(marksOf({ mode: 'composition', function: f, x: 1e-10, y: 1 }, { inverseAfterForward: '0', forwardAfterInverse: '1' })['inverse-after-forward'], false);
++  // y = 3 * 1.1^2 - 3.63 is meant as 0; the machine leaves 9e-16.
++  const zero = { mode: 'composition', function: { a: 3, base: 1.1, h: 0, k: -3.63 }, x: 1 };
++  assert.notEqual(3 * 1.1 ** 2 - 3.63, 0);
++  assert.equal(marksOf(zero, { inverseAfterForward: '1', forwardAfterInverse: '0' })['forward-after-inverse'], true);
++});
++
++test('the tool itself prints these numbers, in plain digits, and marks a copied one right', async () => {
++  const server = await createServer({
++    root: process.cwd(), configFile: false, appType: 'custom', logLevel: 'error',
++    cacheDir: join(tmpdir(), 'mathmaster-vite-ssr'), server: { middlewareMode: true, hmr: false, ws: false },
++  });
++  try {
++    const { default: Bridge } = await server.ssrLoadModule('/src/tools/exponentialLog/ExponentialLogBridge.jsx');
++    const text = (question) => renderToStaticMarkup(React.createElement(Bridge, { questionData: { type: 'exponentialLogBridge', ...question } }))
++      .replace(/<sup>([^<]*)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '');
++    for (const [base, exponent, printed] of [[3, -7, '0.0004572'], [2, -14, '0.00006104'], [10, -7, '0.0000001'], [5, -3, '0.008'], [2, -3, '0.125'], [3, -1, '0.3333'], [2, 3, '8']]) {
++      const page = text({ mode: 'equivalentForms', base, exponent });
++      const shown = page.match(/\^-?\d+ = ([\d.e-]+)/)?.[1].replace(/\.$/, '');
++      assert.equal(shown, printed, `${base}^${exponent}`);
++      assert.equal(power(base, exponent, shown), true, `${base}^${exponent} copied from the screen`);
++    }
++    const page = text({ mode: 'composition', function: { a: 1, base: 2, h: 0, k: 0 }, x: 1, y: 0.00055 });
++    assert.ok(page.includes('y = 0.00055'), page.slice(0, 400));
++  } finally {
++    await server.close();
 +  }
 +});
