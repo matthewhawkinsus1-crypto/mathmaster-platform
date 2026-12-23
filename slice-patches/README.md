@@ -2,23 +2,27 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** The owner accepted EV1 to EV4 and CR1 on 23 December 2026. That is a yes to build, not to merge or to turn anything on.
 
-**For `main` at `0d0883f236ff`** (tree `1eceb491a920edc4ce6dc1cf94ad81f366c38628`; cut on `474dd9eef5ed`, and they apply on both). Apply with `git apply --index`.
+**For `main` at `0d0883f236ff`** (tree `1eceb491a920edc4ce6dc1cf94ad81f366c38628`). Apply with `git apply --index`.
 
 | Patch | sha256 | Tree after it | Since the cuts audit three confirmed on `c9734b4b6bbe` |
 | --- | --- | --- | --- |
 | `EV-1` | `36a0fefdb5e9e1677a79ec9a4130f4fc8d5d6dca2e2bfa9e8bba6fbd85759d30` | `0700e10c10547ba278ffef8e647e5699b9293f6a` | **Changed**, fifth cut, below |
 | `EV-1-VITE`, on `EV-1` | `fe997039248ad9598c721a3a0add3d8aa099784acdd03ab42ba97ae63930d6ce` | `11145feabf9fa19ce5636302874fbf8c4a1f5d1a` | Moved only: import lines changed place in `vite.config.js` |
 | `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `66c70163ddbdfed3e69922ab65f6d02a4afd8c7b` | Same bytes |
-| `CR-1` | `1f3f11faaf2248d9a6efe14cf67dea29359cdf793e49b3dc3843dd60eda01f61` | `75228a9d7a8a4a04d9c35c889231580d179b2b32` | Moved beside a changed row in the register of switches, and the tighter test the audit asked for is in. No file under `src/` changed |
-| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `8c96152b3369ed1b7ca918aeb2d81e7146bc6ae1` | Moved only, as `EV-1-VITE` |
+| `CR-1` | `cfb4a9a6fe2a39b368496c27040ac9f1400d46378c22502652a6de9db74ded45` | `e83d89f4de5b020611fc3222b96649548936ddc2` | Moved beside a changed row in the register of switches, and the tighter test the audit asked for is in. **Then changed again**, below |
+| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `77df1431b4574f8b42e7a5a3e39bfdbcd76e9b2f` | Moved only, as `EV-1-VITE` |
 
-All five together: `96780d555fa8319b0e907a1c8cf97c35e75fb0ce`, in the order above. On `474dd9eef5ed`: `9a1274800f1754c9055898c8095391c9c5b5d0a7`.
+All five together: `2791b17b85282ecd733428895f3e01d32c884314`, in the order above.
 
-**Fonts.** Every picture and every measured size below was drawn in Inter; CI draws in the wider DejaVu Sans. By the lanes lead's ruling of 14:12 UTC, a layout result in Inter does not count. They are being run again in CI's fonts, with the shared rig at `933dde7ac`.
+**Fonts.** CI draws in DejaVu Sans; these containers drew in the narrower Inter until the lanes lead's ruling of 14:12 UTC. What follows was run again in CI's fonts on `0d0883f236ff`, with the shared rig at `933dde7ac`. Pictures drawn in CI's fonts: the two of the learning profile, [the District tab](pictures/cr-1-district-chromebook.jpg) and [the tab on a phone at 200% text, before and after](pictures/cr-1-district-large-text-phone.jpg). **Every other picture here is drawn in Inter.**
 
-**Fifth cut of `EV-1`, 23 December. Audit three confirmed all five on `0d0883f236ff`, held off, at 14:00 UTC.** The scroll box around the Depth of Knowledge table is drawn only when there is a table in it. Before, a student with no counted work had a box around one line of words: a stop for the keyboard 20 pixels tall, under the 24 the target-size check asks for. `browser-teacher-large-text/1` went red on it with the switch on; on this cut it passes (run on `474dd9eef5ed`). A unit test holds it, red with the change taken out. The browser check now reaches the box with the Tab key, as the audit suggested, and is red if the box leaves the Tab order.
+**`CR-1` changed, 23 December. Audit three has not read this cut yet.** At 200% text on a phone, which I had not tried before, the six-week chart, the campus table and the words in the day cards ran past their space; on a Chromebook at 200%, "Wednesday" did. Now the chart is two rows of three, the day cards widen with the text, long words break, and the campus table scrolls in its own box. At the usual text size it looks as it did. Held by `tests/browser/sampleDistrictFits.mjs`: nine sizes, both teacher views, light and dark; exit 0 on this cut, exit 1 on the last one and with each of the five changes taken out. **No CI job runs it yet.**
 
-On `0d0883f236ff`: the switch ledger and `switchLedger.test.mjs`, exit 0 for each patch and all five; 57 tests of mine and near them pass; switched off, the build is `main`'s byte for byte, 784 files; first load switched on, sign-in 0, Student Home +15 bytes, Teacher Home 22 fewer. **Running:** `tests/tools`, CI's plain checks, the full suite, the rules tests, and CI's browser jobs with the switches on and off.
+**`EV-1` in CI's fonts:** `lessonWorkProfile.mjs` exit 0 on this cut and 1 on the second cut; `contrastReview.mjs` on the learning profile exit 0, light and dark, on `main` alone, switched off and switched on; the new line is 5.74 to 1 in light and 9.37 in dark. Switched off, the page's four pictures are the same files as `main`'s.
+
+**Fifth cut of `EV-1`, 23 December. Audit three confirmed it on `0d0883f236ff`, held off, at 14:00 UTC.** The scroll box around the Depth of Knowledge table is drawn only when there is a table in it. Before, a student with no counted work had a box around one line of words: a stop for the keyboard 20 pixels tall, under the 24 the target-size check asks for. `browser-teacher-large-text/1` went red on it with the switch on; on this cut it passes (run on `474dd9eef5ed`). A unit test holds it, red with the change taken out. The browser check now reaches the box with the Tab key, as the audit suggested, and is red if the box leaves the Tab order.
+
+On `0d0883f236ff`: the switch ledger and `switchLedger.test.mjs`, exit 0 for each patch and all five; 57 tests of mine and near them pass; switched off, the build is `main`'s byte for byte, 784 files; first load switched on, sign-in 0, Student Home +15 bytes, Teacher Home 22 fewer. **Also passed there, before `CR-1`'s last change:** the full suite, 22,329 tests, 22,327 passed, 0 failed, 2 skipped; `tests/tools`, CI's plain checks and the rules tests, each exit 0. Since that change: 57 tests of mine and near them, ledger, lint and the builds. **Running:** CI's browser jobs, switches on, then off.
 
 **Fourth cut of `EV-1`, 23 December:** the third cut below, moved to this `main`, with one browser check added: `tests/browser/lessonWorkProfile.mjs`. A server of its own has the switch on. It opens the learning profile at 390 and 360 wide, at 360 with 200% text, and at 1366 by 768 at both text sizes: no card or line passes the edge; the Depth of Knowledge table keeps its 640 pixels and **scrolls inside its card**, by the arrow keys too; the new sentence is there. Exit 0 on this cut, exit 1 on the second cut and with each half of the layout fix taken out. **No CI job runs it yet:** that needs a line in `.github/`, the integrator's.
 

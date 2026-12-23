@@ -38,7 +38,14 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The words, numbers and levels read on screen | Kept, drawn in Inter: they read data, not size |
 | Suites, plain checks, builds, first load | Not affected: no browser |
 
-**Every picture on this branch up to now is drawn in Inter.** The two of the learning profile are being taken again.
+**Run again in CI's fonts, 14:20 to 14:51 UTC, on `0d0883f236ff`:**
+
+- `EV-1` holds: `lessonWorkProfile.mjs` exit 0 on the current cut, 1 on the second; `contrastReview.mjs` on that page exit 0 on `main` alone, off and on; 5.74 and 9.37 stand; off, the page is `main`'s picture for picture.
+- **One red, and it is `CR-1`'s:** the District tab at 200% text. I had never tried that size, so it is my gap, not the font's. `CR-1` is cut again: sha256 `cfb4a9a6fe2a`, tree `e83d89f4de5b`; `CR-1-VITE` is the same bytes; all five `2791b17b8528`. What changed is in [the patch notes](../../../slice-patches/README.md). `CR-1` `1f3f11faaf22` is withdrawn.
+- **The full suite passed on `0d0883f236ff`** before that change: 22,329 tests, 22,327 passed, 0 failed, 2 skipped.
+- CI's browser jobs, switches on and then off, started at 14:51 UTC on the new cut.
+
+**Pictures:** four in `slice-patches/pictures` are now in CI's fonts, named in the notes. Every other picture on this branch is drawn in Inter.
 
 ### Audit three on the cuts for `0d0883f236ff`, 14:00 UTC
 

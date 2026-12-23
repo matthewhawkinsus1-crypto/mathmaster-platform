@@ -12,10 +12,10 @@ index 68b37079f..b898311c9 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/sample-district-view.md b/docs/plans/switch-ledger/notes/sample-district-view.md
 new file mode 100644
-index 000000000..8b5fdcb50
+index 000000000..1b1570f79
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/sample-district-view.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# A sample district report in the free demonstration (lane: coordinator reports)
 +
 +Every hunk is box **b**: behind `SAMPLE_DISTRICT_VIEW` (`src/platform/demo/sampleDistrictViewSwitch.js`), **false**.
@@ -31,6 +31,8 @@ index 000000000..8b5fdcb50
 +**Where it differs from the drawing:** there is no Print button and no link to the questions students met; the weeks are labelled by how long ago they were.
 +
 +Held by `coordinatorReport.test.mjs`, `coordinatorReportPrintingRule.test.mjs` and `sampleDistrictView.test.mjs`.
++
++In a browser, `tests/browser/sampleDistrictFits.mjs` holds the tab at nine sizes, in both teacher views and at 200% text, with the switch on in a server of its own. No CI job runs it yet: that is a line in `.github/`.
 diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 new file mode 100644
 index 000000000..fa3ea0b9a
@@ -45,21 +47,21 @@ index 000000000..fa3ea0b9a
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 new file mode 100644
-index 000000000..2df0d1d57
+index 000000000..3476b0217
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"48c6d5076b50ace2","at":"+1,154 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"97cd8b4f0de47c57","at":"+1,156 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 new file mode 100644
-index 000000000..a787694fe
+index 000000000..e6db7d998
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4b146fcc63a83d94","at":"+1,40 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"b44bb2bc20fc9730","at":"+1,44 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json b/docs/plans/switch-ledger/src/demo/sampleDistrict.js.json
 new file mode 100644
@@ -127,10 +129,10 @@ index bec00508b..cafda1b7a 100644
  }
 diff --git a/src/components/demo/SampleDistrictView.jsx b/src/components/demo/SampleDistrictView.jsx
 new file mode 100644
-index 000000000..206a7924a
+index 000000000..857c46287
 --- /dev/null
 +++ b/src/components/demo/SampleDistrictView.jsx
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,156 @@
 +import { useMemo, useState } from 'react';
 +import { buildCoordinatorReport } from '../../platform/coordinator/coordinatorReport.js';
 +import { SAMPLE_COURSES, buildSampleDistrict, contentStandards } from '../../demo/sampleDistrict.js';
@@ -180,14 +182,16 @@ index 000000000..206a7924a
 +          </li>
 +        ))}
 +      </ol>
-+      <table>
-+        <thead><tr><th scope="col">Campus</th><th scope="col">Active last week</th><th scope="col">Assigned work finished</th></tr></thead>
-+        <tbody>
-+          {[...(one ? [] : [[ALL, last.all, report.finished.all]]), ...report.shown.map((name) => [name, last.byCampus[name], report.finished.byCampus[name]])].map(([name, active, finished]) => (
-+            <tr key={name}><th scope="row">{name}</th><Cell figure={active} /><td><strong>{share(finished)}</strong></td></tr>
-+          ))}
-+        </tbody>
-+      </table>
++      <div className="sdv-scroll sdv-fits" role="region" aria-label="Students doing the work, by campus" tabIndex={0}>
++        <table>
++          <thead><tr><th scope="col">Campus</th><th scope="col">Active last week</th><th scope="col">Assigned work finished</th></tr></thead>
++          <tbody>
++            {[...(one ? [] : [[ALL, last.all, report.finished.all]]), ...report.shown.map((name) => [name, last.byCampus[name], report.finished.byCampus[name]])].map(([name, active, finished]) => (
++              <tr key={name}><th scope="row">{name}</th><Cell figure={active} /><td><strong>{share(finished)}</strong></td></tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
 +    </Panel>
 +  );
 +}
@@ -287,10 +291,10 @@ index 000000000..206a7924a
 +}
 diff --git a/src/components/demo/sampleDistrictView.css b/src/components/demo/sampleDistrictView.css
 new file mode 100644
-index 000000000..185470584
+index 000000000..806bac668
 --- /dev/null
 +++ b/src/components/demo/sampleDistrictView.css
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,44 @@
 +/* The sample District view (SampleDistrictView.jsx). Colours are the theme's own, so the dark theme needs nothing more. */
 +.sdv { color: var(--mm-text); text-align: left; font-size: calc(14 * var(--mm-px)); line-height: 1.45; }
 +.sdv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
@@ -308,6 +312,8 @@ index 000000000..185470584
 +/* The dashboard gives every table a least width of 640px (App.css), wider than a panel here. Only the scrolling one keeps one. */
 +.sdv .sdv-panel table { width: 100%; min-width: 0; border-collapse: collapse; }
 +.sdv .sdv-panel .sdv-scroll table { min-width: 560px; }
++/* The campus table fits its card, and scrolls only on a phone with large text. */
++.sdv .sdv-panel .sdv-fits table { min-width: 0; }
 +.sdv th, .sdv td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--mm-border-soft); text-align: left; vertical-align: top; }
 +.sdv thead th { color: var(--mm-text-muted); font-size: calc(12.5 * var(--mm-px)); }
 +.sdv tbody th .sdv-note { display: block; }
@@ -315,6 +321,8 @@ index 000000000..185470584
 +.sdv-bar { display: block; height: 7px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: var(--mm-surface-control); }
 +.sdv-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--mm-primary); }
 +.sdv-weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; padding: 0; list-style: none; text-align: center; }
++/* Two rows of three on a narrow phone, or a wider one with large text: "weeks" does not fit a sixth of it. */
++@media (max-width: 24em) { .sdv-weeks { grid-template-columns: repeat(3, 1fr); } }
 +.sdv-weeks li { display: grid; gap: 3px; align-content: end; }
 +.sdv-column { display: flex; align-items: flex-end; height: 72px; border-bottom: 1px solid var(--mm-border); }
 +.sdv-column > span { width: 70%; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--mm-primary); }
@@ -323,11 +331,11 @@ index 000000000..185470584
 +.sdv-groups li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; margin-top: 7px; }
 +.sdv-groups .sdv-bar { grid-column: 1 / -1; }
 +.sdv-list { max-height: 260px; overflow-y: auto; }
-+.sdv-list li { padding: 5px 0; border-bottom: 1px solid var(--mm-border-soft); }
++.sdv-list li { padding: 5px 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--mm-border-soft); }
 +.sdv-list em { color: var(--mm-text-muted); }
 +.sdv summary { min-height: 24px; color: var(--mm-primary-text); font-weight: 700; cursor: pointer; }
 +.sdv-empty { padding: 9px 11px; border: 1px dashed var(--mm-border); border-radius: 8px; background: var(--mm-surface-sunken); }
-+.sdv-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
++.sdv-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
 +.sdv-days li { display: grid; padding: 8px 10px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface-sunken); }
 +.sdv button { min-height: 36px; padding: 7px 13px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-primary-text); font: inherit; font-weight: 700; cursor: pointer; }
 +.sdv footer { margin-top: 10px; }
@@ -589,6 +597,150 @@ index 000000000..f1f097f9e
 + * tests/platform/sampleDistrictView.test.mjs holds it false.
 + */
 +export const SAMPLE_DISTRICT_VIEW = false;
+diff --git a/tests/browser/sampleDistrictFits.mjs b/tests/browser/sampleDistrictFits.mjs
+new file mode 100644
+index 000000000..e978a5ba3
+--- /dev/null
++++ b/tests/browser/sampleDistrictFits.mjs
+@@ -0,0 +1,113 @@
++// THE SAMPLE DISTRICT TAB FITS THE SCREEN, AT EVERY WIDTH AND TEXT SIZE A VISITOR MAY HAVE.
++//
++//   TEACHER_HARNESS_PORT=5186 npx vite --config tests/browser/sampleDistrictFits.vite.config.mjs &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5186 node tests/browser/sampleDistrictFits.mjs
++//
++// The switch is on in that server and nowhere else. Demo Experience, District, at each size below, first as it opens and
++// then with one course and one campus chosen:
++//
++//   no card passes the edge of the screen, nothing in a card passes the card, no list entry's words pass the entry;
++//   a table wider than its card scrolls in its own box, reached by the Tab key; the campus table is, only at 200% text.
++//
++// Run it in CI's fonts (FONTCONFIG_FILE, tests/browser/support/ciFonts.conf): Inter is narrower.
++// Exits non-zero on any failure. Pictures: tests/browser/artifacts/sampleDistrictFits.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { openNewTeacherView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
++
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/sampleDistrictFits');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const PHONE = { isMobile: true, hasTouch: true };
++const SIZES = [
++  { name: 'Chromebook', viewport: { width: 1366, height: 768 } },
++  { name: 'Chromebook, 200% text', viewport: { width: 1366, height: 768 }, textScale: 2 },
++  { name: 'Chromebook, new teacher view', viewport: { width: 1366, height: 768 }, newView: true },
++  { name: 'Chromebook, new teacher view, dark', viewport: { width: 1366, height: 768 }, newView: true, colorScheme: 'dark' },
++  { name: 'projector', viewport: { width: 1920, height: 1080 } },
++  { name: 'phone 390', viewport: { width: 390, height: 844 }, ...PHONE },
++  { name: 'phone 390, 200% text', viewport: { width: 390, height: 844 }, ...PHONE, textScale: 2 },
++  { name: 'phone 360', viewport: { width: 360, height: 740 }, ...PHONE },
++  { name: 'phone 360, 200% text', viewport: { width: 360, height: 740 }, ...PHONE, textScale: 2 },
++];
++
++// RUNS IN THE PAGE.
++const measure = () => {
++  const past = [];
++  const screen = document.documentElement.clientWidth;
++  const panels = [...document.querySelectorAll('.sdv-panel')];
++  for (const panel of panels) {
++    const name = panel.querySelector('h3')?.textContent;
++    const edge = panel.getBoundingClientRect().right;
++    if (edge > screen + 1) past.push(`"${name}" ends at ${Math.round(edge)} on a ${screen} screen`);
++    for (const element of panel.querySelectorAll('*')) {
++      if (element.closest('.sdv-scroll') && !element.classList.contains('sdv-scroll')) continue;
++      if (element.getBoundingClientRect().right > edge + 1) past.push(`${element.tagName} "${element.textContent.slice(0, 20)}" in "${name}"`);
++      if (element.tagName === 'LI' && element.scrollWidth > element.clientWidth + 1) past.push(`the words of "${element.textContent.slice(0, 20)}" in "${name}"`);
++    }
++  }
++  const boxes = [...document.querySelectorAll('.sdv-scroll')].map((box) => ({ name: box.getAttribute('aria-label'), wider: box.scrollWidth > box.clientWidth }));
++  return { panels: panels.length, past, boxes, pageScrolls: document.documentElement.scrollWidth > screen, rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize) };
++};
++
++for (const { name, textScale = 1, newView = false, ...options } of SIZES) {
++  const context = await browser.newContext(options);
++  const page = await context.newPage();
++  const cdp = await context.newCDPSession(page);
++  // The browser's own text-size setting. A page load can drop it, so it is set again before measuring.
++  const textSize = () => cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: Math.round(13 * textScale) } });
++  const press = (label) => page.getByRole('button', { name: label }).or(page.getByRole('tab', { name: label })).or(page.getByRole('link', { name: label })).first().evaluate((button) => button.click());
++  await textSize();
++  if (newView) {
++    await openNewTeacherView(page, { app: ORIGIN });
++    await press(/^Setup$/);
++    await page.waitForTimeout(800);
++    await press(/^Demo$/);
++  } else {
++    await openTeacherApp(page, { app: ORIGIN });
++    await press(/Demo Experience/);
++  }
++  await page.waitForTimeout(1500);
++  await press(/^\W*District$/);
++  await page.locator('.sdv-panel').first().waitFor({ timeout: 30_000 });
++  await textSize();
++  await page.waitForTimeout(500);
++  for (const chosen of ['as it opens', 'one course, one campus']) {
++    if (chosen !== 'as it opens') {
++      for (const index of [0, 1]) await page.locator('.sdv select').nth(index).selectOption({ index: 1 });
++      await page.waitForTimeout(400);
++    }
++    const seen = await page.evaluate(measure);
++    check(seen.panels === 5 && seen.rootFont >= 16 * textScale, `${name}, ${chosen}: five cards, text at ${textScale * 100}%`);
++    check(seen.past.length === 0, `${name}, ${chosen}: nothing passes its edge`, seen.past.slice(0, 4).join('; '));
++    check(!seen.pageScrolls, `${name}, ${chosen}: the page does not scroll sideways`);
++    if (chosen === 'as it opens') {
++      check(seen.boxes.length === 2 && (textScale > 1 || !seen.boxes[0].wider), `${name}: the campus table needs no scrolling at the usual text size`);
++      await page.locator('.sdv select').last().focus();
++      const reached = new Set();
++      for (let tries = 0; tries < 12; tries += 1) {
++        await page.keyboard.press('Tab');
++        reached.add(await page.evaluate(() => (document.activeElement?.classList.contains('sdv-scroll') ? document.activeElement.getAttribute('aria-label') : '')));
++      }
++      const missed = seen.boxes.filter((box) => box.wider && !reached.has(box.name));
++      check(missed.length === 0, `${name}: the Tab key reaches each table that scrolls`, missed.map((box) => box.name).join('; '));
++      await page.evaluate(() => { document.activeElement?.blur(); });
++    }
++  }
++  await page.locator('.sdv').screenshot({ path: path.join(ARTIFACTS, `${name.replace(/[^\w]+/g, '-')}.png`) });
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} failure(s)` : '\nEvery check passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/sampleDistrictFits.vite.config.mjs b/tests/browser/sampleDistrictFits.vite.config.mjs
+new file mode 100644
+index 000000000..6fba04eef
+--- /dev/null
++++ b/tests/browser/sampleDistrictFits.vite.config.mjs
+@@ -0,0 +1,19 @@
++/*
++ * The made-up school's own Vite config with ONE change: SAMPLE_DISTRICT_VIEW on
++ * (globalThis.__SAMPLE_DISTRICT_VIEW__ = true), as a build would be after the owner flips
++ * src/platform/demo/sampleDistrictViewSwitch.js. Used only by tests/browser/sampleDistrictFits.mjs; the shipped constant is
++ * not touched.
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import teacherHarness from './teacherWorkflow/vite.config.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig({
++  ...teacherHarness,
++  // Its own dependency cache: the switch changes what the app's modules contain.
++  cacheDir: path.join(root, 'node_modules/.vite-sample-district-on'),
++  define: { ...teacherHarness.define, 'globalThis.__SAMPLE_DISTRICT_VIEW__': 'true' },
++});
 diff --git a/tests/platform/coordinatorReport.test.mjs b/tests/platform/coordinatorReport.test.mjs
 new file mode 100644
 index 000000000..0a98d0fa5
@@ -806,10 +958,10 @@ index 000000000..28b1505c3
 +});
 diff --git a/tests/platform/sampleDistrictView.test.mjs b/tests/platform/sampleDistrictView.test.mjs
 new file mode 100644
-index 000000000..e5f355ff6
+index 000000000..48b0017c5
 --- /dev/null
 +++ b/tests/platform/sampleDistrictView.test.mjs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,149 @@
 +// THE SAMPLE DISTRICT VIEW: OFF AS SHIPPED, LABELLED AS MADE UP, AND WITH NO WAY TO A REAL RECORD
 +// (the owner's CR1, 23 December 2026; docs/plans/2026-12-22-coordinator-reports-design.md, slice 1).
 +import test, { after, before } from 'node:test';
@@ -923,6 +1075,13 @@ index 000000000..e5f355ff6
 +  const read = (file) => readFileSync(new URL(file, root), 'utf8');
 +  assert.match(read('src/App.css'), /\.mm-dashboard-content table \{\s*min-width: 640px;/, 'the rule this view answers');
 +  assert.match(read('src/components/demo/sampleDistrictView.css'), /\.sdv \.sdv-panel table \{[^}]*min-width: 0;/);
++  // Large text on a phone, measured by tests/browser/sampleDistrictFits.mjs: every table is in a box that can scroll and
++  // that the keyboard reaches, and no column of the chart or the week has a width that ignores the text's size.
++  const view = read('src/components/demo/SampleDistrictView.jsx');
++  assert.equal(view.match(/<div className="sdv-scroll[^>]*role="region" aria-label="[^"]+" tabIndex=\{0\}>\s*<table>/g).length, view.match(/<table>/g).length);
++  const css = read('src/components/demo/sampleDistrictView.css');
++  assert.match(css, /@media \(max-width: 24em\) \{ \.sdv-weeks \{ grid-template-columns: repeat\(3, 1fr\); \} \}/);
++  assert.match(css, /\.sdv-days \{[^}]*minmax\(min\(100%, 8\.5em\), 1fr\)/);
 +});
 +
 +test('with one campus chosen, no figure of its own stands under "All campuses"', async () => {
