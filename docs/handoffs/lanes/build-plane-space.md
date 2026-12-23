@@ -137,6 +137,10 @@ Every gate below makes the same comparison against main.
 
 A fourth fault came from a full run on the final tree: the move log put a label on a bare paragraph, which a screen reader does not read (`rolelessLabels.test.mjs`). The log is now a named group (patch 3).
 
+### On patch 5
+
+The first full run on patch 5's final tree failed 1 of 22,137 tests (22,134 pass, 2 skipped). It was real, and mine: `switchLedger.test.mjs` finds every true-or-false constant the code ships and wants a row for it among the switches, and `PLANE_SPACE_FIT_FOR_GRADED_CHECKS`, added when Pre-Flight stopped importing the capability file, had none. It is a switch in all but name (the owner's Q226; it ships off), so it now has its row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: what it lets through when on, and the tests that hold it off. No test was changed. Only that document differs from the tree that failed.
+
 ### The browser checks, on each patch's own tree
 
 Every browser check that exists at a patch was run against a dev server built from that patch's tree, at 1366×768: Build it (keyboard alone, mouse alone) on patches 2 to 7; Turn the planes (keyboard alone, mouse alone) on 3 to 7; the fit, themes, forced colours, reduced motion and sound check on 4 to 7; the screen check (focus, a drag, the dot, what is sent) on 4 to 7; the real lesson on 7. All passed.

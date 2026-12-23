@@ -1,8 +1,8 @@
-From e3d25370666ec38404dd2079b85054564fa7a3e0 Mon Sep 17 00:00:00 2001
+From 2b92e81752a9f483d4ecb990bf3822bdaf5d1d03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
-Subject: [PATCH 1/9] PLANE-SPACE-5-TEACHER: review before assigning, and View
- Student Work
+Subject: [PATCH 01/10] PLANE-SPACE-5-TEACHER: review before assigning, and
+ View Student Work
 
 Review before assigning. A lesson question that carries a planeSpace
 block is compiled to the tool, with the block's own words and nothing of
@@ -825,10 +825,10 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From bf20903592939e689bac3d5a64ce5236ada9870e Mon Sep 17 00:00:00 2001
+From b68a903abd45182c90f1aebe6fae1649464a69c5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
-Subject: [PATCH 2/9] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+Subject: [PATCH 02/10] PLANE-SPACE-5-TEACHER: switch-ledger records and the
  lane's notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -1035,10 +1035,10 @@ index 3d647dce2..9ad640c19 100644
 2.43.0
 
 
-From 10b06aaaa64cbaeec3ce238d8cccba709516c374 Mon Sep 17 00:00:00 2001
+From 73b00202a0c8226a6808ba9fdcf3262efce2b9d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:15:28 +0000
-Subject: [PATCH 3/9] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
+Subject: [PATCH 03/10] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
  and reviews from the block, not from the multiple-choice form
 
 A hint such as "hide and show one plane at a time", or a review of the
@@ -1101,11 +1101,11 @@ index 7fc5adc71..8e69b5f85 100644
 2.43.0
 
 
-From 1a5f440bbbd3599de1f210fc7776a4a69cd47822 Mon Sep 17 00:00:00 2001
+From 023bdac8f4ac1d1a8adda031ea7ad4ddc9d60b28 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:21:39 +0000
-Subject: [PATCH 4/9] PLANE-SPACE-5-TEACHER: Plane Space is refused in an Exit
- Ticket, a Quiz or a Test
+Subject: [PATCH 04/10] PLANE-SPACE-5-TEACHER: Plane Space is refused in an
+ Exit Ticket, a Quiz or a Test
 
 The owner's decision (Q226): keep the tool out of exit tickets, and any
 other graded check with one try, until its screen-reader words describe
@@ -1239,10 +1239,10 @@ index 8e69b5f85..802da6873 100644
 2.43.0
 
 
-From 343b8f46ae1138c1bbdcd16aaaac0987fd732947 Mon Sep 17 00:00:00 2001
+From 08c06c61060b9dbede0c7bbd8780270c0cb95f02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:36:50 +0000
-Subject: [PATCH 5/9] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
+Subject: [PATCH 05/10] PLANE-SPACE-5-TEACHER: Pre-Flight gives no Turn the
  planes system unless a way to finish it is known
 
 Asked for by the grading auditor: an answer holds 40 moves with
@@ -1466,10 +1466,10 @@ index 000000000..90f5c1c3f
 2.43.0
 
 
-From 784cd9877294dbe5cb8c807dd9fb0299a6411570 Mon Sep 17 00:00:00 2001
+From 224eb189132e17d7b9c4e4d9d1fa568cab3d5286 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:43:08 +0000
-Subject: [PATCH 6/9] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
+Subject: [PATCH 06/10] PLANE-SPACE-5-TEACHER: the one-try refusal reads every
  variant, the role as the app reads it, and the tool's capability
 
 Found by the screen auditor, who ran both ways round the rule:
@@ -1673,10 +1673,10 @@ index 802da6873..64bc2fa9e 100644
 2.43.0
 
 
-From 4141e6b05921e23446daa7610120e9ba2c54b66e Mon Sep 17 00:00:00 2001
+From ca246853063f12a378185a6eb9e08563c7346207 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:28:05 +0000
-Subject: [PATCH 7/9] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
+Subject: [PATCH 07/10] PLANE-SPACE-5-TEACHER: Section Recovery counts as a
  one-try section
 
 The owner's decision (Q237). A Warm-Up a student missed can come back
@@ -1794,10 +1794,10 @@ index 64bc2fa9e..001b68724 100644
 2.43.0
 
 
-From 8b18c1814c6e46bad5b6f79b66352265aa341bca Mon Sep 17 00:00:00 2001
+From f597e6bf5b0553098c8807aa9a0952b59bf2e599 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:43:27 +0000
-Subject: [PATCH 8/9] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
+Subject: [PATCH 08/10] PLANE-SPACE-5-TEACHER: Pre-Flight no longer pulls the
  capability file into the switch-off build; a system may not open with a
  letter alone
 
@@ -1944,10 +1944,43 @@ index 90f5c1c3f..dbbfe5037 100644
 2.43.0
 
 
-From 5e5f3cf63cb68ba3de3e167513d8399e3bb7ec78 Mon Sep 17 00:00:00 2001
+From 4f73a3be56cc109f29aa4fa5dcac81e1ba2c8904 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:52:02 +0000
-Subject: [PATCH 9/9] PLANE-SPACE-5-TEACHER: ledger records keyed against the
+Date: Wed, 23 Dec 2026 06:14:17 +0000
+Subject: [PATCH 09/10] PLANE-SPACE-5-TEACHER: the graded-check constant has
+ its row among the switches
+
+The full suite on patch 5's tree failed one test of 22,137: the switch
+ledger found PLANE_SPACE_FIT_FOR_GRADED_CHECKS, a true-or-false constant
+that ships off, with no row. It is a switch in all but name (the
+owner's Q226), so it has a row: what it lets through when on, and the
+tests that hold it off.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 147ff75a1..58037f31a 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
++| `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+-- 
+2.43.0
+
+
+From 30eb5ff9baa3ab3d6585f68a0b4a4c00dd781bdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:14:28 +0000
+Subject: [PATCH 10/10] PLANE-SPACE-5-TEACHER: ledger records keyed against the
  patch it lands on
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
