@@ -914,7 +914,7 @@ export default function MathInput({
         // Enter routing (QuestionEngine) never takes the key from it.
         data-mm-enter-owner={onSubmit ? 'field' : undefined}
         aria-label={fieldName}
-        aria-invalid={ariaInvalid ? 'true' : undefined}
+        aria-invalid={ariaInvalid || inputStatus === 'incorrect' ? 'true' : undefined}
         aria-describedby={ariaDescribedBy || undefined}
         math-virtual-keyboard-policy="manual"
         inputmode={shouldSuppressNativeKeyboard ? 'none' : undefined}

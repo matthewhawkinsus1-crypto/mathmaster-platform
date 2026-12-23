@@ -650,7 +650,7 @@ export function ChallengeRound({
               fontVariantNumeric: 'tabular-nums',
               // Redrawn every second: crisp offsets only, no blur.
               textShadow: urgent ? '2px 2px 0 rgba(255,63,209,.4)' : '2px 2px 0 rgba(53,227,255,.45)',
-              animation: urgent ? 'challengePulse .9s ease-in-out infinite' : 'none',
+              animation: urgent ? 'challengePulse .9s ease-in-out 5' : 'none',
             }}
           >
             {roundStarted ? (paceMode ? `Elapsed: ${formatClock(elapsedMs)}` : formatClock(remainingMs)) : `Starts in ${Math.ceil(startsInMs / 1000)}`}

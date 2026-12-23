@@ -74,6 +74,14 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/accessibilityKeyboardReachSelfTest.mjs
+      # Gaps the accessibility report named, or missed, each closed and held by what a person meets.
+      - name: Names as shown, marks that stop blinking, wrong cells in words (WCAG 2.5.3, 2.2.2, 1.4.1)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+        run: node tests/browser/accessibilityReportGaps.mjs
       - name: Keep the report and screenshots
         if: always()
         uses: actions/upload-artifact@v4
