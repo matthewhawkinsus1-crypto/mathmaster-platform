@@ -1,0 +1,6 @@
+import { chromium } from './guarded.mjs';
+const real = await import('/opt/node22/lib/node_modules/playwright/index.mjs');
+const hosts = ['https://firestore.googleapis.com/', 'https://identitytoolkit.googleapis.com/', 'https://securetoken.googleapis.com/', 'https://us-central1-mathmaster-example.cloudfunctions.net/x', 'https://firebaseinstallations.googleapis.com/'];
+const tryAll = (p) => p.evaluate(async (hs) => { const out = []; for (const h of hs) out.push([h, await fetch(h, { mode: 'no-cors' }).then(() => 'REACHED', (e) => 'refused: ' + e.message)]); out.push(['wss firestore', await new Promise((r) => { const w = new WebSocket('wss://firestore.googleapis.com/'); w.onopen = () => r('REACHED'); w.onclose = (e) => r('refused'); })]); return out; }, hosts);
+const b = await chromium.launch({ args: ['--no-sandbox'] }); const p = await (await b.newContext()).newPage(); console.log('both layers', await tryAll(p)); await p.goto('https://firestore.googleapis.com/').then(() => console.log('REACHED'), (e) => console.log('page open refused', e.message.split('\n')[0])); await b.close();
+const c = await real.chromium.launch({ args: ['--no-sandbox'] }); console.log('namespace alone', await tryAll(await c.newPage())); await c.close();

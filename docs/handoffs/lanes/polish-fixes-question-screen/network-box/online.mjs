@@ -1,0 +1,1 @@
+import { chromium } from './guarded.mjs'; const b=await chromium.launch({args:['--no-sandbox']}); const p=await (await b.newContext()).newPage(); await p.goto('data:text/html,x'); console.log('onLine', await p.evaluate(()=>navigator.onLine)); await b.close();
