@@ -1,0 +1,110 @@
+From b848610f8266c87d4c1de3b4438a7cebdfa48079 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:38:36 +0000
+Subject: [PATCH] Practice History: no answers yet is not 0% correct
+
+Second walk of the student's day. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-no-answers-yet.md           | 11 +++++++++++
+ .../student/StudentPracticeHistory.jsx.json           |  5 +++++
+ src/components/student/StudentPracticeHistory.jsx     |  6 +++---
+ tests/browser/myMathPathProgress.mjs                  |  7 +++++++
+ tests/browser/myMathPathProgressMain.jsx              |  1 +
+ 5 files changed, 27 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md b/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+new file mode 100644
+index 000000000..a84a43f9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+@@ -0,0 +1,11 @@
++# Practice History with no answers yet (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, Practice History, for a student who has checked no answer.
++
++**Today:** "Correct 0%", and "No answers match this view yet. New answers appear here automatically." though no skill was chosen. **Proposed:** "Correct —", and "No answers yet. Each answer you check appears here." With a skill chosen: "No answers for this skill yet."
++
++**What does not change:** a student with answers sees what they see today.
++
++Held by `tests/browser/myMathPathProgress.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+new file mode 100644
+index 000000000..8f3faf0d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"e9954d8fb03a8720","at":"+134","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
++{"key":"f363b1fcfb6ab90e","at":"+102","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
++{"key":"f6a3921d6cc25c26","at":"+169","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"}
++]
+diff --git a/src/components/student/StudentPracticeHistory.jsx b/src/components/student/StudentPracticeHistory.jsx
+index 448484326..5dd49e1da 100644
+--- a/src/components/student/StudentPracticeHistory.jsx
++++ b/src/components/student/StudentPracticeHistory.jsx
+@@ -99,7 +99,7 @@ export const StudentPracticeHistory = ({
+     () => buildStudentEvidenceTimeline(evidenceEvents, teksFilter === 'all' ? null : teksFilter),
+     [evidenceEvents, teksFilter],
+   );
+-  const accuracy = report.totalEvents ? Math.round((report.correctEvents / report.totalEvents) * 100) : 0;
++  const accuracy = report.totalEvents ? `${Math.round((report.correctEvents / report.totalEvents) * 100)}%` : '—';
+   const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit });
+   const weeks = useMemo(
+     () => summarizePracticeByWeek(report.timeline, { loadedEvents: evidenceEvents, limit: eventLimit }),
+@@ -131,7 +131,7 @@ export const StudentPracticeHistory = ({
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '10px', marginBottom: '24px' }}>
+         {[
+           ['Answers', report.totalEvents],
+-          ['Correct', `${accuracy}%`],
++          ['Correct', accuracy],
+           ['Independent', report.independentEvents],
+         ].map(([label, value]) => (
+           <div key={label} style={{ padding: '14px 16px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)' }}>
+@@ -166,7 +166,7 @@ export const StudentPracticeHistory = ({
+ 
+       {!report.totalEvents ? (
+         <div style={{ padding: '34px', border: '1px dashed var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)', color: 'var(--mm-text-muted)', textAlign: 'center' }}>
+-          No answers match this view yet. New answers appear here automatically.
++          {teksFilter === 'all' ? 'No answers yet. Each answer you check appears here.' : 'No answers for this skill yet.'}
+         </div>
+       ) : Object.entries(report.groupedByDate).map(([dateLabel, items]) => (
+         <div key={dateLabel} style={{ marginBottom: '26px' }}>
+diff --git a/tests/browser/myMathPathProgress.mjs b/tests/browser/myMathPathProgress.mjs
+index 38ca3a1b0..dd29987ae 100644
+--- a/tests/browser/myMathPathProgress.mjs
++++ b/tests/browser/myMathPathProgress.mjs
+@@ -76,6 +76,13 @@ const SCENES = [
+     ],
+     mustNotContain: ['textToSpeech', 'text-to-speech', 'modification', 'workedExample', 'largeText', 'mathScaffold', 'Evidence events', 'None recorded'],
+   },
++  {
++    // No answers yet is not "0% correct", and nothing is filtered.
++    name: 'practiceHistoryEmpty',
++    ready: 'No answers',
++    mustContain: ['Practice History', 'CORRECT —', 'No answers yet. Each answer you check appears here.'],
++    mustNotContain: ['0%', 'match this view'],
++  },
+   {
+     name: 'shell',
+     ready: 'The simulator keeps no weekly mastery snapshots',
+diff --git a/tests/browser/myMathPathProgressMain.jsx b/tests/browser/myMathPathProgressMain.jsx
+index b04fd214a..3262b925d 100644
+--- a/tests/browser/myMathPathProgressMain.jsx
++++ b/tests/browser/myMathPathProgressMain.jsx
+@@ -161,6 +161,7 @@ const SCENES = {
+     />
+   ),
+   progressOutage: () => <MyMathPathProgress now={NOW} loadMasteryHistory={loaders.failing} loadWeeklyHistory={loaders.weekly} />,
++  practiceHistoryEmpty: () => <StudentPracticeHistory evidenceEvents={[]} availableTeks={TEKS} eventLimit={300} />,
+   practiceHistory: () => <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={TEKS} eventLimit={300} />,
+   shell: () => <ShellScene />,
+ };
+-- 
+2.43.0
+

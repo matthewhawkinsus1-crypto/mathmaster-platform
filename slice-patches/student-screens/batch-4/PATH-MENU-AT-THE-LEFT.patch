@@ -1,0 +1,91 @@
+From 52f13b8ef8cd818ca602dad2eca13f5952b716a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:38:38 +0000
+Subject: [PATCH] My Math Path on a phone: the menu starts at the left
+
+Second walk of the student's day. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-path-menu-left.md           | 11 +++++++++++
+ .../src/components/student/MyMathPathApp.jsx.json     |  4 ++++
+ src/components/student/MyMathPathApp.jsx              |  4 ++--
+ tests/browser/myMathPathLandmarks.mjs                 | 11 +++++++++++
+ 4 files changed, 28 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+new file mode 100644
+index 000000000..3b64446cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+@@ -0,0 +1,11 @@
++# My Math Path on a phone: the menu starts at the left (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, on a phone.
++
++**Today:** the title is tight under the name bar, and Home, Assignments and the rest are pushed to the right, where every other screen has them at the left. **Proposed:** 8px above the title, and the menu starts at the left.
++
++**What does not change:** laptops look the same; every button and its order.
++
++Held by `tests/browser/myMathPathLandmarks.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 000000000..9282483a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1a6e32639bb84e30","at":"+811","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
++{"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"}
++]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d..27eabbff3 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -786,7 +786,7 @@ export const MyMathPathExperience = ({
+     <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
+       {activeTab !== 'session' && (
+         <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
++          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 0' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
+             ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
+             : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
+           {/*
+@@ -808,7 +808,7 @@ export const MyMathPathExperience = ({
+                 // The same name as on every other student screen ("Student
+                 // navigation", the component's default): the skip link finds
+                 // the nav by that name, and lands on the first heading after it.
+-                style={{ justifyContent: 'flex-end', padding: '8px 0 0' }}
++                style={{ padding: '8px 0 0' }}
+               />
+             )}
+             <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
+index 2328778a6..e579d87b6 100644
+--- a/tests/browser/myMathPathLandmarks.mjs
++++ b/tests/browser/myMathPathLandmarks.mjs
+@@ -65,6 +65,17 @@ try {
+       check(viewport.id, navNames.filter((name) => name === 'Student navigation').length === 1, `one "Student navigation" (navs: ${JSON.stringify(navNames)})`);
+       check(viewport.id, !navNames.includes('MathMaster navigation'), 'no "MathMaster navigation"');
+ 
++      // The title has room above it, and on a phone the menu starts under it,
++      // at the left, as on every other student screen.
++      const head = await page.locator('header').filter({ hasText: 'My Math Path' }).first().evaluate((header) => {
++        const box = (node) => node.getBoundingClientRect();
++        const title = [...header.querySelectorAll('h1, strong')].find((node) => node.textContent.trim() === 'My Math Path');
++        const first = header.querySelector('nav[aria-label="Student navigation"] a, nav[aria-label="Student navigation"] button');
++        return { above: Math.round(box(title).top - box(header).top), left: Math.round(box(first).left - box(header).left), wide: box(header).width > 700 };
++      });
++      check(viewport.id, head.above >= 8, `the title has room above it (${head.above}px)`);
++      if (!head.wide) check(viewport.id, head.left <= 24, `the menu starts at the left (${head.left}px in)`);
++
+       // 3. The skip link, from the keyboard.
+       await page.locator('a.mm-skip-link').focus();
+       await page.keyboard.press('Enter');
+-- 
+2.43.0
+
