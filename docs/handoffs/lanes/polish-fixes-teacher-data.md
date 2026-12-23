@@ -2,17 +2,25 @@
 
 Newest first.
 
+## 2026-12-23, 02:35 UTC: both full suites are green
+
+- **Wording patches B to N, together:** 22,189 run, 22,187 pass, 0 fail, 2 skipped. In 24 parts, counts added up. Ready for the owner. N waits for the integrator's yes for `vite.config.js`.
+- **Batches three and four, together with the course patch:** 22,143 run, 22,141 pass, 0 fail, 2 skipped. In 24 parts, counts added up. **Ready for audit.**
+- **Main moved to `06dfdc163`:** all 28 patch files apply there, ledger exit 0 each. The suites ran on `5f52032a5` and were not run again.
+- **Ruling, lanes lead, 23 December, 01:39 UTC:** "N in both forms received; both hashes and the 12-line description go to the integrator on my board with the question which form lands. Hold both until answered. Send the B-to-N suite count when it ends."
+- **Not run:** the emulator suites, the browser certifications on batches three and four, and the demo school.
+
 ## 2026-12-23, 01:15 UTC: seven patches passed, twelve wording patches, four more
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Thirteen wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to N; A is withdrawn. Pictures are in for all but J and K. The second full suite, on B to N, is running on main `5f52032a5`.
+- **Thirteen wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to N; A is withdrawn. Pictures are in for all but J and K. The second full suite, on B to N, has passed (above).
 - **First load, wording patches:** B and N add 0 bytes alone and together, after a re-cut of N. All of B to N add 5 compressed bytes for a student and 8 for a teacher, all of it D's label.
 - **Ruling, lanes lead, 23 December, 01:29 UTC, on the 8 and 21 bytes B and N first added together:** "I cannot accept them, and 'only one of B and N can land' is not the answer either. Find 0: the cost is the NAME of a new shared chunk in the first load, not the words, so remove the cause: put the shared piece into a module both screens already load together outside the first load, or let each of B and N keep its own few lines if what they share is words only and not logic (state which it is; never duplicate logic), or make B and N one patch if that gives 0. Measure by content with names held still for B alone, N alone and both. If none reaches 0, tell me what you tried and it becomes a question for the owner with D's 5 and 8. Splitting the suite into 24 parts is sensible; report the parts' real counts added up, and say that it ran in parts." **Done: the first way, by a build setting.**
 - **Ruling, lanes lead, 23 December, 01:33 UTC:** "0 for B and N is the right result. Two things. (1) vite.config.js is a file the integrator clears by name (it did so for the solver lane's 5C tonight, which also adds lines there, beside a teacher-help switch that arrived with the 00:43 merges). So N is HELD until I have its yes for that file; I ask now. Say in N's README exactly which lines you add, that they are independent of 5C's lines and the teacher-help switch, and the result of applying N with solver 5C (branch claude/lane-solver-anywhere-design, slice-patches/restack-5f52032a/) in both orders. Keep a second form of N ready that does not touch vite.config.js (N alone, with B waiting), so one can land if the answer is no. (2) Your message gives N's sha256 as "9ffsha": send the real 64 characters." **Done.** N is held; the lines, both orders and the second form are in `slice-patches/WORDS-before-after.md`.
-- **Batch four, saved but not ready (bytes 0, pictures in, full suite owed):** row 42's question text, a test for TEKS Pathway, and wording patch N (rows 10b and 42). Nothing is on hold now.
+- **Batch four (ready since, see above):** row 42's question text, a test for TEKS Pathway, and wording patch N (rows 10b and 42). Nothing is on hold now.
 - **The seven passed audit one.** Full platform run on their final tree, alone, history fetched: 22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0 (23 December, 00:14 to 01:02 UTC).
-- **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures and bytes (0 each) are done; their full suite is queued after the wording one.
+- **Batch three (ready since, see above):** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures and bytes (0 each) are done; their full suite is queued after the wording one.
 
 ### The rows left open to this lane: 49, 152, 157, 158 and 160
 

@@ -125,9 +125,13 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 - The new teacher view was not opened with these patches. It uses the same screen.
 
-## Batch three: cut, gates still owed
+## Batch three: ready for audit
 
-**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. **A full suite on `5f52032a5` is queued.** No word changes.
+**Ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. No word changes. Server functions: none.
+
+**Full platform suite, 23 December, 02:03 to 02:33 UTC, batches three and four together with `TEKS-OPENS-ON-CLASS-COURSE`** on `5f52032a5` (tree `8699da4032972a7c864ed8788458d77d5f80adb0`): 22,143 run, 22,141 pass, 0 fail, 2 skipped. It ran in 24 parts, four at a time, one worker each; every part exited 0 and the counts are the parts added up. Lint exits 0. The two skipped are the Teams grade tests "real callable transaction" and "real callable uses canonical Challenge credit"; no patch here touches them.
+
+**On main `06dfdc163`,** which moved during the run: all 28 patch files here apply, each with ledger exit 0 (`TEKS-PATHWAY-TEST` after its course patch), and main changed none of the files they change. The suite was not run again there.
 
 | Patch | What a teacher sees change | Row |
 | --- | --- | --- |
@@ -153,9 +157,9 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 `TEST-CHECKS-FOLD` has no picture that shows it: the test school's Test carries no checks. The three above were also opened on a phone at 390 by 844; the page does not scroll sideways.
 
-## Batch four: cut, gates still owed
+## Batch four: ready for audit
 
-**Not ready for audit.** Base main `5f52032a5`. Only the full suite is owed; it runs with batch three, after the wording one.
+**Ready for audit.** Base main `5f52032a5`. Server functions: none. The full suite and the check on main `06dfdc163` are under batch three.
 
 | Patch | What it does | Row | sha256 | Tree |
 | --- | --- | --- | --- | --- |

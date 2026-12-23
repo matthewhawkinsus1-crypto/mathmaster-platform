@@ -91,7 +91,7 @@ The same label is on every teacher screen that shows a student's level, so all o
 | All 12 secure questions can render using their required MathMaster tools | All 12 questions can be shown with the tools they need |
 | Every secure question can render using its required MathMaster tool | Every question can be shown with the tool it needs |
 
-The words of the checks come from the server, so this one needs a functions deploy. The error message that quotes the heading changes with it.
+The words of the checks come from the server, so this one needs a functions deploy. The functions that send them: `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms` and `publishAssignmentToClassroom`. The error message that quotes the heading changes with it.
 
 ## K. Grade Export, students left out (row teacher first hour P11)
 
@@ -151,7 +151,7 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in D, I, J and K |
 | Switch ledger | Exit 0 for each, and for B to M together |
 | Build and first-load check: B to M together, N alone, B to N together | Exit 0 |
-| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **The second run, on B to N together on `5f52032a5` (tree `4da7d044c140b0236127af63b4a0d58dbab8f028`), is going now.** It runs in 24 parts, each test file once. Two earlier starts do not count: one was lost to a container restart, one was stopped when N was re-cut |
+| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **The second run, on B to N together on `5f52032a5` (tree `4da7d044c140b0236127af63b4a0d58dbab8f028`), 23 December, 01:33 to 02:03 UTC: 22,189 run, 22,187 pass, 0 fail, 2 skipped.** It ran in 24 parts, four at a time, one worker each; every part exited 0 and the counts are the parts added up. N is in it with the `vite.config.js` lines; the second form of N is not. Main then moved to `06dfdc163`: every wording patch applies there, ledger exit 0, and main changed none of their files. The suite was not run again there. Lint exits 0 |
 | Pictures | B to I, L, M and N are below. J has none: the test school's Test carries no checks. K has none: nobody is held back there |
 
 **First load, by content, names held still.** B to M, N alone, and B to N were built on `5f52032a5`; D alone on `870b3d781`.
