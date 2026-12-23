@@ -2,7 +2,7 @@
 # ONE RIG FOR EVERY LANE: the real app on the emulators, sealed in, and proved sealed before anything is opened.
 #   bash start.sh            builds, starts, seeds, proves; leaves it running and returns. bash start.sh stop   stops it.
 #   PREVIEW=1 also runs the coordinators' preview by its OWN command (5430), from RIG_SCHOOL_TREE.
-#   SCHOOL=1 also builds and serves the demo school (5420), WITHOUT the preview's stand-ins; DRIVERS=1 also starts the dev servers the drivers use (5188, 5199).
+#   SCHOOL=1 also builds and serves the demo school (5420), WITHOUT the preview's stand-ins; DRIVERS=1 also starts the dev servers the drivers use (5188, 5199 plain, 5197 stubbed).
 # Needs: root (unshare), java, npm ci at the root and in functions/, and the Firestore emulator already downloaded
 # (npx firebase setup:emulators:firestore). Writes $RIG_WORK (default /tmp/mathmaster-rig) and, in the checkout,
 # only firebase.local-rig.json, removed again by "stop".

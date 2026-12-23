@@ -12,7 +12,7 @@ bash in.sh node my-driver.mjs      # your script, inside the sealed network
 bash start.sh stop
 ```
 
-In your script, instead of Playwright: `import { chromium } from '<this folder>/engine.mjs'`. For a repository driver: `PLAYWRIGHT_MODULE=<this folder>/engine.mjs`. The app is at `http://127.0.0.1:5410/`; `school.json` in `$RIG_WORK` has the made-up teacher and the class code. `RIG_TREE=<checkout>` tests another checkout. `SCHOOL=1 RIG_SCHOOL_TREE=<checkout with the demo school's files>` also serves the demo school on 5420. `PREVIEW=1 RIG_SCHOOL_TREE=<checkout of claude/preview-new-student-view>` runs the preview by its own command, unchanged, behind the same seal, on 5430; the first start waits for its build. `DRIVERS=1` also starts the dev servers the drivers use, on 5188 and 5199.
+In your script, instead of Playwright: `import { chromium } from '<this folder>/engine.mjs'`. For a repository driver: `PLAYWRIGHT_MODULE=<this folder>/engine.mjs`. The app is at `http://127.0.0.1:5410/`; `school.json` in `$RIG_WORK` has the made-up teacher and the class code. `RIG_TREE=<checkout>` tests another checkout. `SCHOOL=1 RIG_SCHOOL_TREE=<checkout with the demo school's files>` also serves the demo school on 5420. `PREVIEW=1 RIG_SCHOOL_TREE=<checkout of claude/preview-new-student-view>` runs the preview by its own command, unchanged, behind the same seal, on 5430; the first start waits for its build. `DRIVERS=1` also starts the dev servers the drivers use: 5188, 5199 (plain) and 5197 (the repository's stubbed one, which CI puts on 5199 for the accessibility jobs).
 
 ## Running CI's browser checks on your patch
 

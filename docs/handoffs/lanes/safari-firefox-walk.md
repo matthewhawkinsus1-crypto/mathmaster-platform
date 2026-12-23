@@ -2,7 +2,15 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
-## 2026-12-23, 10:00 UTC: the rig's clock
+## 2026-12-23, 10:02 UTC: "could not reach the scene, secure-exam/start"
+
+Two lanes saw `studentShellLargeText.mjs` time out on that one screen. **It is the rig's server, not the app and not a known red.** On port 5199 CI has a different server for each kind of job: the plain one, or for the accessibility jobs the repository's stubbed one (`tests/browser/emulator/vite.config.mjs`). `DRIVERS=1` had only the plain one.
+
+- On `main` `2e9ff54b9927` alone, same command, only the server changed: with CI's it passes, with the plain one it times out on that screen at both sizes, with the lanes' exact message.
+- `ci.mjs` starts CI's own server and needed no change: every accessibility job that opens the screen passed on `main`.
+- The rig now has the stubbed server too, on 5197. `drivers.mjs` sends each driver to the one its CI job starts, and `in.sh` says so when you run a driver by hand.
+
+## 2026-12-23, 09:51 UTC: the rig's clock
 
 The student screens lane found `warmupReopenDraft.mjs` red on `main` alone in the rig. The cause was mine: `in.sh` ran everything on Chicago time, and that driver needs CI's UTC. `ci.mjs` was already on UTC and passes it.
 
@@ -10,7 +18,7 @@ The student screens lane found `warmupReopenDraft.mjs` red on `main` alone in th
 - **Checked:** the driver passes both ways as CI runs it, and goes red when a scratch copy of the workflow sets `TZ: America/Chicago`. A job on a machine other than Ubuntu is refused.
 - **Also cured:** a stopped `ci.mjs` could leave its job running. Now the job ends with it.
 - **The Chromium control below is not whole on this clock.** About 175 of its commands passed on Chicago time. All the other browser jobs of `main` are being run again on UTC with `ci.mjs`.
-- **Not done:** the rig itself (`start.sh`, now with its emulators on UTC) has not been started since this change.
+- The rig itself (`start.sh`), with its emulators on UTC, was started after this change and proved.
 
 ## 2026-12-23, 09:35 UTC: one more check that is red here and green on CI
 
