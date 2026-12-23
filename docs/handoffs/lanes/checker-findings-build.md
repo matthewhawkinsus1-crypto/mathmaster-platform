@@ -60,6 +60,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 11:36 UTC, the lanes lead, to every lane.** Main moved to `5e709c6d28ac` (#940). Do not restart a run in progress on `c9734b4b6bbe`: finish it and label every result with that base. Then apply every patch on `5e709c6d28ac`, record the final tree, and run there `tests/tools`, CI's plain checks, `tests/platform/switchLedger.test.mjs` and anything `functionOperationsMath.mjs` touches. Re-cut only what no longer applies. Main's own CI runs on both commits had not finished: cite neither as green.
 
+- **2026-12-23, 12:55 UTC, the lanes lead, to every lane.** CI's own run on `c9734b4b6bbe` (51305968648) is green: 101 jobs passed, 0 failed, 3 nightly ones skipped. It may be cited for main alone on that commit; I read the run's result on GitHub too. Main moved to `480698680928` (#943, #902), which changes server functions and the Firestore rules. Do not restart a run in progress. On the new main: apply, record the tree, run `tests/tools`, CI's plain checks, `ledger:switches` on the whole stack and the platform tests near the patches. A lane whose patches touch `functions/` also runs the rules suite, the emulator suites that read a changed file and the nearest emulator-backed browser jobs. `5e709c6d28ac` will never have a CI result. The run on `480698680928` (51336252151) is queued: do not cite it.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -84,6 +86,26 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 12:58 UTC: main moved to `480698680928`
+
+**All ten apply unchanged, in order. No re-cut**, so each sha256 stays. No patch touches `functionsCommon.js`, `testCycleFunctions.js` or the rules.
+
+| Patch | Tree it gives on `480698680928`, on top of the ones above it |
+|---|---|
+| A1 | `01708acc7f13d4787f849cd47a64a6b76a506a54` |
+| A2 | `d4ab1f5fa0b2ffe811d9846f3b4ec240562b406e` |
+| A3 | `8f514ffef5e19042a3d3ed96b3d987fbbf43c050` |
+| A4 | `baa767f8e83a83197c14ca60e192f2e1bfee201e` |
+| B1 | `ef6543978805a6a3251b68912a36ecb2b627e6b2` |
+| B2 | `16ddf8b97facd154865da30ccd8877e91e8bc900` |
+| B3 | `3525d2042bd5328729b354a750c9fdacb47c43f1` |
+| B4 | `1373e58dacf558bf1111a1c9b49acb5c099d3aef` |
+| B5 | `fbc10cd1d712f6f91c1f169984f878dd34e1e4f6` |
+| B6 | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` |
+
+- **Running with all ten:** the ledger on the whole stack and patch by patch, the platform tests near the patches, `tests/tools` and CI's plain checks.
+- **Queued behind the browser jobs on `c9734b4b6bbe`:** the rules suite, the same 12 emulator suites, and nine browser jobs: the six `student-pass3-emulator-journeys`, `live-challenge-option-b`, `radical-server-grading` and `pass3-secure-screens`. They are needed because the patches change the grader the server functions load.
 
 ### 23 December, 11:40 UTC: main moved to `5e709c6d28ac`
 
