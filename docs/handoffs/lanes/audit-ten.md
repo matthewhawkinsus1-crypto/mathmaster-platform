@@ -15,7 +15,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
-| STEP-CREDIT-FOR-PROGRESS `e6dede758ba4…`, on SERVER-DECIDES-EVERY-MARK | **TAKE WITH CHANGES**: some correct work, completing the square among it, now ends with less step credit. The rest is with the lane by message |
+| STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
@@ -1067,6 +1067,16 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
+
+## STEP-CREDIT-FOR-PROGRESS, second cut (`87446024a70f…`, on SERVER-DECIDES-EVERY-MARK, tree `98e7abe9227f`): TAKE
+
+All four points owed on the first cut, below, are met.
+
+- **My 76 solves again:** every one ends with the step credit it had before the rule. Seven are a step or so behind partway.
+- **2,426 random honest solves of linear equations:** none ends lower. 36 are behind partway. On the first cut 775 were, and 136 ended lower. Nothing ever earns more than today.
+- **For the owner:** a student who stops in the middle of one of those few can have less step credit than today. The lane's note says "the same at every step"; that sentence is owed a change. One known way still ends lower, and the note names it: x + 2x = 9 with 1x + 2x written first, 67 where it was 83. A solved question is marked as before.
+- **Damaged saved progress and odd text:** eight kinds of the first and four of the second. None throws.
+- **15 of 15 faults red**, the three allowances among them. 126 of 126 tests of these steps pass, ledger 0 on its base, lint 0. A student's Home is within its limit. **Not run by me:** the full suite, the emulator, a browser. The lane reports the first two clean; it did not repeat the browser.
 
 ## STEP-CREDIT-FOR-PROGRESS (`e6dede758ba4…`, tree `573e6279ef52`): TAKE WITH CHANGES
 
