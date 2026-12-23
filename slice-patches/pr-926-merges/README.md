@@ -1,6 +1,27 @@
 # Bringing main into pull request 926
 
-**Read this part first: main `e9327740c` (it holds #913, #914 and #924).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+**Read this part first: main `2e9ff54b9` (it holds #929).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+
+## On main `2e9ff54b9`, 23 December
+
+Same heads and same resolutions as on `e9327740c` below. #929 changes five files that none of these pull requests touch, and **each of the first seven merges makes exactly the change it made on `e9327740c`** (the two diffs against main are the same, byte for byte). So the checks listed below for `e9327740c` count for these trees too.
+
+| Merge | Git stops at | Resulting tree |
+|---|---|---|
+| **main into #901** (`42522b455`) | the ledger record of `App.jsx` | `b41ea6b087eb7caaafa8519e28d3b50ad0188f7b` |
+| **main into #925** (`9daec8848`) | the ledger record of `App.jsx` | `66b5048d24ca5ab2f080599f45bff46cd3b8bcd9` |
+| **main into #926** (`f22aa60c6`) | the ledger record of `LessonPreflightModal.jsx` | `891e101c2dffb237439020c12c698d04c58eb829` |
+| #901 lands, then into #925 | three ledger records and `student-teacher-journeys.yml` | `3966c590e1eb19d70f18a77e25008da1462b2b24` |
+| #925 lands, then into #901 | the same four | `3c9b32fefbfc77135b93e192c7357b733606551f` |
+| #901 lands, then into #926, **with the roster fix** | four ledger records and `fixture.js` | `d6356fa6169e639614968edb52df4139b406eb31` |
+| #925 lands, then into #926 | four ledger records and `student-teacher-journeys.yml` | `332bc341a89b3ff6aa670c828258ffa2b61157ef` |
+| #901 and #925 land, then into #926, **with the roster fix** | five ledger records, `fixture.js` and `student-teacher-journeys.yml` | `c1f607676c97703030f26396eb0732664a1f5ed7` |
+
+main into #923 (`978199603`) does not stop: tree `540ca45d392ad57f3a12c14528a59660452321f7`.
+
+**Checked on these trees:** ledger exit 0 on all; #929's own platform test and every test that reads the file it changed pass on the eight in the table (541 to 545, 0 fail); the journeys workflow still reads as a workflow, with every step of both sides. **Not run:** #929's emulator test, and the full platform suite.
+
+**Main `e9327740c` (it holds #913, #914 and #924).** 
 
 ## On main `e9327740c`, 23 December
 

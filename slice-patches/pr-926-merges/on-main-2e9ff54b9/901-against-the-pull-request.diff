@@ -1,0 +1,1065 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 01f19a0f2bda157234bb18898ba9b3c4b010d4d4..4ec78c60b32a6bf4c41f2a754d255affabe79498 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -664,6 +664,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewBarText.mjs
++      - name: A secure Test in the new student view, with today's ways out and no other (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewSecureTest.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/docs/plans/switch-ledger/functions/shared/studentIdentity.mjs.json b/docs/plans/switch-ledger/functions/shared/studentIdentity.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac6c75cb75eae7b07d8c9b227a009eae541f9199
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentIdentity.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"341737fd32dcc7e8","at":"+81,2","box":"c","what":"Names linkedEmail among the fields only the server writes; the list is read by tests and mirrored in firestore.rules. No function's behaviour changes."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
++]
+diff --git a/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md b/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eabb3d5448fd98ccac52349d3538ee80b0ba2563
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/client-verdict-on-replacement.md
+@@ -0,0 +1,8 @@
++# Switch ledger notes: CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT
++
++One hunk, box (d), a fix, in `functions/shared/submissionIngestion.mjs`.
++
++A replacement delivery starts a new version of an expired question. When the server's own record does
++not authorize that, the server's record now stands as it is and only the receipt is written. An honest
++device sees no difference: what it sends then is a copy of work already delivered. Going forward only:
++nothing stored is graded again or repaired.
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index 78b90d910b05bde77a45e8bda2b86dc778d3b0bd..7a37bc0f8705c6f840958b7cf4711b8d5d095926 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -104,3 +104,17 @@ imports).
+   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
+   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
+   browser by `tests/browser/newStudentViewBarText.mjs`.
++- **A running secure Test takes the frame away (SV-1b-secure-test, the
++  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
++  which is not emitted while the switch is off: box (b). The off build is
++  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
++  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
++  and an open Test for the harness's Test Cycle card.
++- **No navigation over a practice test in progress (today's view, Q189).**
++  Box (a), the owner's yes on 22 December: one condition around
++  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
++  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
++  Rewards, My Math Path and Tests & Exams above it, until it is turned in.
++  It stays hidden while a teacher has paused the test, which is still in
++  progress then, and returns when the test is turned in. The navigation
++  had been there since `5b3c74387` (7 October). No stored work is touched.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 407ab8642c4a75115799d81ad2fd41ca6cfe3966..76c0c81e7264252a492c1000832bd92df19ac680 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2480dbdedd7897f6b1710e314f1de5e2a2f3b31
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json b/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bf4cf3469f1901808ce68bdb4d4508abc85729e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/scratchpadControls.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"20a751b5a3d54ca9","at":"+8","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"647f5d2a4e94c50e","at":"+153,4","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"b33d12d058003364","at":"+6","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."},
++{"key":"dbbc7bb47e9dc9aa","at":"+158","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json b/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f05eecf60f38cffc825d0484a3d32a61619e7259
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/scratchpadPages.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4ba9324518780310","at":"+129,11","box":"d","what":"A scratchpad page a student removes is emptied, because their delete of it is refused and its image stayed stored (SCRATCHPAD-REMOVED-PAGE). Tests: scratchpadRemovedPage.test.mjs, scratchpadPages.test.mjs."}
++]
+diff --git a/firestore.rules b/firestore.rules
+index 1672be6b887f0d638d86f9819839f8c5f8b57a92..7731efa3a6df12cf8b268af2befad972527be924 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -592,7 +592,8 @@ service cloud.firestore {
+      *
+      * The canonical name (firstName, lastName, displayName), every legacy and
+      * Google Classroom copy the name resolver reads, the Google identity a
+-     * Classroom link copies, and the provenance of a correction or backfill are
++     * Classroom link copies, the address the student signs in with (`linkedEmail`: a
++     * permanent deletion removes the sign-in account it names), and the provenance of a correction or backfill are
+      * written only by audited Admin SDK callables (createStudentAccount,
+      * setStudentName, the Classroom link callables, the identity backfill),
+      * which bypass these rules. A browser that could rewrite them could rename
+@@ -606,7 +607,7 @@ service cloud.firestore {
+     function serverOwnedIdentityFields() {
+       return [
+         'firstName', 'lastName', 'displayName', 'googleName', 'name', 'studentName',
+-        'googleEmail', 'googleUserId', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
++        'googleEmail', 'googleUserId', 'linkedEmail', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
+       ];
+     }
+ 
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index c060112fe79d9a897f0093c11b2beaa1fd5b7783..88b4bdecc2f5be5e45fc01e2095ee2793f01dbac 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -726,7 +726,8 @@ service cloud.firestore {
+      *
+      * The canonical name (firstName, lastName, displayName), every legacy and
+      * Google Classroom copy the name resolver reads, the Google identity a
+-     * Classroom link copies, and the provenance of a correction or backfill are
++     * Classroom link copies, the address the student signs in with (`linkedEmail`: a
++     * permanent deletion removes the sign-in account it names), and the provenance of a correction or backfill are
+      * written only by audited Admin SDK callables (createStudentAccount,
+      * setStudentName, the Classroom link callables, the identity backfill),
+      * which bypass these rules. A browser that could rewrite them could rename
+@@ -740,7 +741,7 @@ service cloud.firestore {
+     function serverOwnedIdentityFields() {
+       return [
+         'firstName', 'lastName', 'displayName', 'googleName', 'name', 'studentName',
+-        'googleEmail', 'googleUserId', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
++        'googleEmail', 'googleUserId', 'linkedEmail', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
+       ];
+     }
+ 
+diff --git a/functions/shared/studentIdentity.mjs b/functions/shared/studentIdentity.mjs
+index f938cb77958e767fa103de5dddec3e66849e0a58..06a459f216cce35847b731b42d5dd5d7f48bde98 100644
+--- a/functions/shared/studentIdentity.mjs
++++ b/functions/shared/studentIdentity.mjs
+@@ -78,6 +78,8 @@ export const SERVER_OWNED_IDENTITY_FIELDS = Object.freeze([
+   ...STUDENT_IDENTITY_FIELDS,
+   'googleEmail',
+   'googleUserId',
++  // The address the student signs in with: a permanent deletion removes the sign-in account it names.
++  'linkedEmail',
+   'identityBackfill',
+   'nameUpdatedAt',
+   'nameUpdatedBy',
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index e052e84392009f01be0ee2836deb18e9a6016083..14bcbb8b2bc3ca249f75d357503b1d6377938708 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -637,6 +637,18 @@ export const buildIngestedAttempt = ({
+   if (envelope.kind !== 'questionReplacement' && questionIsFinal(canonical, maximumAttempts)) {
+     return { blocked: false, final: true, reason: 'question-already-final', record: canonical, gradedBy: null };
+   }
++  /*
++   * A REPLACEMENT EITHER STARTS A NEW VERSION OR RECORDS NOTHING.
++   *
++   * It carries no answer, so there is nothing in it to grade. When the
++   * server's own record does not authorize the reset, the server's record
++   * stands exactly as it is and the delivery is retired like one for a
++   * finished question. An honest device loses nothing: the record it sends
++   * then is a copy of what its earlier submissions already delivered.
++   */
++  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord })) {
++    return { blocked: false, final: true, reason: 'replacement-not-authorized', record: canonical, gradedBy: null };
++  }
+   let regrade = family.familyBacked && !family.question
+     ? { regrade: false, reason: family.reason }
+     : serverCanRegradeEnvelope({ envelope, question: gradingQuestion });
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 345e6a6b98415e8fa42007d8f86caeae6fcdad19..342c8073a0613d157099542fc68bf923745e7188 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -309,6 +309,11 @@ export const CI_AREAS = {
+     'src/**',
+     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
+     'tests/browser/newStudentViewBarText.mjs',
++    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
++    'tests/browser/newStudentViewSecureTest.mjs',
++    'tests/browser/support/newStudentViewHarness.mjs',
++    'tests/browser/teacherWorkflow/fakeTestCycleService.js',
++    'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+diff --git a/src/App.jsx b/src/App.jsx
+index 7d476a1c46ae09acacfc7b40effbf8f8db524280..9ef14cd85e47d43f2466eedd1d7675d6b6e77fb8 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4567,10 +4567,13 @@ function App() {
+         <>
+           {renderStudentWarmupBanner()}
+           {/* Tests & Exams teaches the same navigation as every other
+-              student destination (it had none of its own). */}
+-          <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
+-            <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
+-          </div>
++              student destination (it had none of its own), but not over a
++              practice test in progress or paused: a press left it, unasked. */}
++          {!secureExamActive && (
++            <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 14px 0', boxSizing: 'border-box' }}>
++              <StudentGlobalNav current={STUDENT_DESTINATION.SECURE_EXAMS} onNavigate={navigateStudent} />
++            </div>
++          )}
+           <StudentSecureExamDashboard
+           studentProfile={user.profile}
+           // The test this list's entry says was open goes first, focused (NV14).
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 4bc96289d732ba9e53d5f51dcd95407e24b8f7b7..bfc21b3c8ba8d8306b8166cd59c0aaad3c2ea885 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -46,7 +46,8 @@ export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
+ 
+ /** What the frame draws for what the shell handed it, or null when it draws nothing. */
+ export const studentFrameView = (frame, layout) => {
+-  if (!frame || frame.secureExam === true || !frame.routes) return null;
++  // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
++  if (!frame || frame.secureExam || !frame.routes) return null;
+   const { routes } = frame;
+   const where = studentFrameLevelFor({
+     activeView: frame.activeView,
+diff --git a/src/app/student/scratchpadControls.js b/src/app/student/scratchpadControls.js
+index df57198ed387179c9b6036ca52f11ec2fde83678..538d3156ebca1af1aaefe111eae86679247611eb 100644
+--- a/src/app/student/scratchpadControls.js
++++ b/src/app/student/scratchpadControls.js
+@@ -3,9 +3,9 @@
+  *
+  * Moved verbatim from App.jsx. These are plain functions: no state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitAssignmentRuntime.test.mjs holds the two sides to the same names in the same order). App owns the state and the refs they read and fill.
+  */
+-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
++import { doc, getDoc, setDoc } from 'firebase/firestore';
+ import { db } from '../../firebase';
+-import { buildScratchpadWrites, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
++import { buildScratchpadWrites, emptiedScratchpadPage, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
+ import { readCachedScratchpadPage, storeCachedScratchpad, touchCachedScratchpad } from '../../platform/student/practiceScratchpadCache.js';
+ import { normalizeQuestionRecord } from '../../attemptPolicy';
+ import { getAssignmentLifecycle } from '../../assignmentLifecycle';
+@@ -150,10 +150,12 @@ export function createScratchpadControls(
+         doc(db, 'grades', user.id, 'scratchpads', entry.docId),
+         entry.data,
+       )));
+-      // A page that will not delete is a stale extra page, not lost work, so it
+-      // must never fail the save the student is waiting on.
+-      await Promise.all(deletes.map((id) => deleteDoc(
++      // A removed page is emptied, not deleted: a student may not delete one
++      // (emptiedScratchpadPage). One that will not empty is a stale extra page,
++      // not lost work, so it must never fail the save the student is waiting on.
++      await Promise.all(deletes.map((id) => setDoc(
+         doc(db, 'grades', user.id, 'scratchpads', id),
++        emptiedScratchpadPage(compactRecord),
+       ).catch(() => {})));
+     } catch (error) {
+       console.error('Could not save the student scratchpad:', error);
+diff --git a/src/platform/student/scratchpadPages.js b/src/platform/student/scratchpadPages.js
+index 1321e767ae77a5de1b8bdf33994d5ce9f4a1fbe7..11c1b033900dd2da4cdc9c98d2376c4b00f5b57a 100644
+--- a/src/platform/student/scratchpadPages.js
++++ b/src/platform/student/scratchpadPages.js
+@@ -126,4 +126,15 @@ export const buildScratchpadWrites = ({
+   return { writes, deletes };
+ };
+ 
++/**
++ * What a page the student removed holds from now on: no image. The rules let a
++ * student save over their own page but not delete it, and the page's delete was
++ * refused and ignored, so the image stayed stored after they dropped it. A
++ * loader reads only as many pages as page one declares, so this one is never
++ * read; if the student adds a page here again, it is written over.
++ */
++export const emptiedScratchpadPage = ({ assignmentId = null, questionIndex = null, updatedAt = null } = {}) => ({
++  assignmentId, questionIndex, updatedAt, dataUrl: '', removed: true,
++});
++
+ export default normalizeScratchpadPages;
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..59d357840326d4a5b1d53bb835d0d44f6f3b4de4
+--- /dev/null
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -0,0 +1,267 @@
++/*
++ * A SECURE TEST IN THE NEW STUDENT VIEW HAS TODAY'S WAYS OUT, AND NO OTHER.
++ *
++ * With the build switch forced on for this test only, a course Test (from its Test Cycle card) and a practice test
++ * (from Tests) are started by the student's own press against the secure-exam sandbox, once in today's view and once in
++ * the new one, at 1366 and at 390 wide. While it is in progress, while a teacher has paused it, and while integrity
++ * events have paused it:
++ *   - everything that can be pressed, and everything Tab reaches, is exactly what it is in today's view: no part of the
++ *     frame (the places, More, Up, the save status) is there, nor under the pointer where the places were;
++ *   - the saved words on the page are today's;
++ *   - the browser's Back and Forward, a typed address (the browser asks, and No stays), the new view's own link written
++ *     into the address, and the keys that might open something all leave the student in the Test;
++ *   - there are as many integrity events as in today's view.
++ * No place is there in either view: today's navigation is not drawn over a test (App.jsx, Tests & Exams). When it is
++ * turned in the frame is back.
++ *
++ * And each practice test there is (SAT, ACT, TSIA2, ASVAB) in today's view: its places are gone from the start to the
++ * student's own Submit, and back after it and on the list.
++ *
++ *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course,own]
++ *
++ * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
++ */
++import { isDeepStrictEqual } from 'node:util';
++import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
++import { INNER_SCREENS_TEST_CYCLE_TITLE } from './teacherWorkflow/innerScreensFixture.js';
++
++const ONLY = arg('only')?.split(',') || null;
++const { browser, origin, openStudent } = await startNewStudentView();
++// Theo: his class has the Test Cycle of the inner-screens scenario.
++const STUDENT = '910975';
++const SIZES = {
++  1366: { viewport: { width: 1366, height: 768 } },
++  390: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++};
++const FRAME = '[data-student-frame-top], [data-student-frame-places], [data-student-more], [data-place], [data-student-up], [data-student-live], [data-student-account], .sv-account, .sv-points, .sv-saved';
++
++const failures = [];
++let checks = 0;
++const check = (ok, words, detail = '') => {
++  checks += 1;
++  console.log(`${ok ? '✓' : '✗'} ${words}${ok || detail === '' ? '' : ` — ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`}`);
++  if (!ok) failures.push(words);
++};
++
++// The service as the app has it: the harness's stand-in, which hands on the real module's sandbox.
++const exam = (page, name, args = {}) => page.evaluate(async ([fn, input]) => (await import('/tests/browser/teacherWorkflow/fakeSecureExamService.js'))[fn](input), [name, args]);
++const inTest = (page) => page.evaluate(async () => (await import('/src/platform/assessment/secureExamPresence.js')).isSecureExamActive()
++  && Boolean(document.querySelector('[data-secure-exam-header]')));
++const waitFor = async (page, ask, ms = 45000) => {
++  const end = Date.now() + ms;
++  while (Date.now() < end) { if (await ask()) return true; await page.waitForTimeout(250); }
++  return false;
++};
++// A control as a student meets it, with what changes by itself (a clock) taken out.
++const NAME = `(node) => ((node.getAttribute('aria-label') || node.innerText || node.value || node.localName).trim().replace(/\\s+/g, ' ').replace(/\\d+:\\d\\d(:\\d\\d)?/g, 'clock'))`;
++// All but today's navigation, whose links are counted apart (`nav`), and a passing notice's own close button.
++const pressable = (page) => page.evaluate((name) => {
++  const nameOf = eval(name);
++  return [...document.querySelectorAll('a[href], button, input, select, textarea, summary, math-field, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]')]
++    .filter((node) => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[inert], .mm-student-nav, .mm-toast-viewport') && !node.disabled)
++    .map(nameOf);
++}, NAME);
++const byTab = async (page) => {
++  const seen = new Set();
++  for (let step = 0; step < 45; step += 1) {
++    await page.keyboard.press('Tab');
++    seen.add(await page.evaluate((name) => {
++      if (document.activeElement?.closest('.mm-student-nav')) return 'a place';
++      return document.activeElement === document.body ? 'page' : eval(name)(document.activeElement);
++    }, NAME));
++  }
++  return [...seen].sort();
++};
++const savedWords = (page) => page.evaluate(() => [...new Set((document.body.innerText.match(/[^\n]*\b(saved|offline)\b[^\n]*/gi) || []).map((line) => line.trim()))].sort());
++const frameParts = (page) => page.evaluate((parts) => [...document.querySelectorAll(parts)].map((node) => node.outerHTML.slice(0, 90)), FRAME);
++
++/** One student, one Test, start to finish: what was seen at each step. */
++const play = async ({ view, width, kind }) => {
++  const today = view === 'today';
++  const { context, page, errors } = await openStudent({ studentId: STUDENT, today, params: { innerScreens: '1', recovery: 'p0' }, ...SIZES[width] });
++  const seen = {};
++  // One id for both views: the sandbox picks its questions by it.
++  const id = 'sv-secure-test';
++  await exam(page, 'createSecureExamSession', { examSessionId: id, examType: kind === 'course' ? 'courseTest' : 'act', title: 'A secure Test' });
++  // Asking to start a test that is under way changes nothing and answers with it.
++  const events = async () => (await exam(page, 'startSecureExamSession', { examSessionId: id })).session.violationCount;
++
++  // The frame's own way there (a place, or one inside More) where it has one; today's navigation where it does not.
++  const go = async (place, words) => {
++    const ours = page.locator(`a[data-place="${place}"], button[data-place="${place}"]`);
++    const more = page.locator('.sv-bar [data-place="more"]');
++    if (!today && !await ours.count() && await more.count()) await more.click();
++    if (await ours.count()) { await ours.last().click(); return; }
++    const link = page.locator('.mm-student-nav').getByRole('link', { name: words }).first();
++    if (!await link.isVisible()) await page.locator('.mm-student-nav button').first().click();
++    await link.click();
++  };
++  const places = today ? [] : await page.evaluate(() => [...document.querySelectorAll('.sv-place')].map((node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
++  if (kind === 'course') {
++    await page.evaluate((examSessionId) => window.__mmHarnessStore.set('harness/openTest', { examSessionId }), id);
++    await go('assignments', /^Assignments/);
++    await page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().waitFor({ timeout: 30000 });
++    await page.getByText(INNER_SCREENS_TEST_CYCLE_TITLE, { exact: true }).first().locator('xpath=ancestor::*[.//button][1]').getByRole('button').first().click();
++    // The new view's phone opens the assignment's page first, whose button opens the card.
++    const start = page.getByRole('button', { name: 'Start Test' }).first();
++    const onPage = page.locator('[data-student-next] .svn-dock button');
++    await start.or(onPage).first().waitFor({ timeout: 30000 });
++    if (!await start.count()) await onPage.first().click();
++    // The card's own button, then the start screen's.
++    await page.getByRole('button', { name: 'Start Test' }).first().click();
++    await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++    
++    await page.getByRole('button', { name: 'Start Test' }).first().click();
++  } else {
++    // The sandbox keeps its sessions in the page, and the scenario's own list has other tests: this one is opened here.
++    await page.evaluate(() => window.__mmHarnessStore.remove('assignments/a-unit4-test-cycle'));
++    await go('secureExams', /^Tests/);
++    await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
++    await page.getByRole('button', { name: /^Start/ }).last().click();
++  }
++  seen.started = await waitFor(page, () => inTest(page));
++  await page.waitForTimeout(500);
++
++  const look = async (state) => {
++    // The keypad and the boards arrive after the question: two looks alike, a second apart.
++    let before = null;
++    await waitFor(page, async () => { const now = JSON.stringify(await pressable(page)); const settled = now === before; before = now; if (!settled) await page.waitForTimeout(1000); return settled; }, 20000);
++    seen[state] = {
++      frame: await frameParts(page),
++      bar: await page.locator('.mm-identity-bar').count(),
++      under: await page.evaluate(([points, parts]) => points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest(parts)).length, [places, FRAME]),
++      nav: await page.evaluate(() => [...document.querySelectorAll('.mm-student-nav a, .mm-student-nav button')].filter((node) => node.getClientRects().length).length),
++      pressable: await pressable(page),
++      tab: await byTab(page),
++      saved: await savedWords(page),
++      events: await events(),
++    };
++  };
++  const path = await page.evaluate(() => window.location.pathname);
++  const still = async () => await inTest(page) && await page.evaluate(() => window.location.pathname) === path;
++  await look('in progress');
++
++  seen.back = [];
++  for (const way of ['back', 'back', 'forward', 'back']) {
++    await page.evaluate((name) => window.history[name](), way);
++    await page.waitForTimeout(700);
++    seen.back.push(await still());
++  }
++  seen.held = /Your test is still open/.test(await page.evaluate(() => document.body.innerText));
++  await page.evaluate(() => document.activeElement?.blur?.());
++  for (const key of ['Escape', '/', '?', 'g', 'h', 'Control+k', 'Control+/', 'Alt+1', 'Alt+ArrowUp']) await page.keyboard.press(key);
++  await page.waitForTimeout(500);
++  seen.keys = await still();
++  // The new view's own link, written into the address with no reload (which view a page draws is decided once a load).
++  await page.evaluate((query) => { window.history.replaceState(window.history.state, '', query); window.dispatchEvent(new HashChangeEvent('hashchange')); }, today ? '?studentView=new' : '?classic=1');
++  await page.waitForTimeout(500);
++  seen.link = await still() && (await frameParts(page)).length === 0;
++  // A typed address: the browser asks first, and the student stays.
++  let asked = 0;
++  const stay = (dialog) => { asked += dialog.type() === 'beforeunload' ? 1 : 0; dialog.dismiss().catch(() => {}); };
++  page.on('dialog', stay);
++  for (const address of ['/grades', '/assignments', '/?studentView=new']) {
++    await page.keyboard.press('a');
++    await page.goto(`${origin}${address}`, { timeout: 8000 }).catch(() => {});
++  }
++  page.off('dialog', stay);
++  seen.typed = { asked, still: await still() };
++  seen.eventsAfterTries = await events();
++
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
++  seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));
++  await look('paused by the teacher');
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });
++  await waitFor(page, async () => !(await page.locator('[data-secure-exam-surface][inert]').count()));
++  const lockAt = await events();
++  for (let count = lockAt; count < 3; count += 1) { await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(300); }
++  seen.integrityPaused = await waitFor(page, async () => await page.locator('[data-secure-exam-surface][inert]').count() > 0);
++  await look('paused by integrity events');
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });
++  await waitFor(page, async () => !(await page.locator('[data-secure-exam-surface][inert]').count()));
++
++  // Turned in (the sandbox's own finish, seen by the screen's next question to the server).
++  await exam(page, 'proctorExamAction', { examSessionId: id, action: 'forceSubmit' });
++  seen.finished = await waitFor(page, async () => await page.locator('[data-secure-finished]').count() > 0);
++  await page.waitForTimeout(500);
++  seen.after = (await frameParts(page)).length > 0;
++  seen.errors = errors;
++  await context.close();
++  return seen;
++};
++
++const without = (list, other) => (Array.isArray(list) ? list.filter((entry) => !other.includes(entry)) : list);
++const same = (words, a, b) => check(isDeepStrictEqual(a, b), words, { todayOnly: without(a, b), newOnly: without(b, a) });
++// Both kinds of Test at once: most of the time is the screen's own 30-second look for a teacher's pause.
++const compare = async (width, kind) => {
++  if (ONLY && !ONLY.includes(width) && !ONLY.includes(kind)) return;
++  const at = `${kind === 'course' ? 'a course Test' : 'a practice test'} at ${width}`;
++  try {
++    const [now, next] = await Promise.all([play({ view: 'today', width, kind }), play({ view: 'new', width, kind })]);
++    for (const [view, seen] of [['today', now], ['new', next]]) {
++      check(seen.started && seen.teacherPaused && seen.integrityPaused && seen.finished, `${at}, ${view}: started, paused twice and turned in`, [seen.started, seen.teacherPaused, seen.integrityPaused, seen.finished]);
++      check(seen.back.every(Boolean) && seen.held, `${at}, ${view}: the browser's Back and Forward stay in the Test and say so`, [seen.back, seen.held]);
++      check(seen.link, `${at}, ${view}: the other view's link in the address changes nothing`);
++      check(seen.keys, `${at}, ${view}: no key opens anything`);
++      check(seen.typed.asked === 3 && seen.typed.still, `${at}, ${view}: a typed address is asked about, and No stays`, seen.typed);
++      check(seen.errors.length === 0, `${at}, ${view}: no page error`, seen.errors);
++    }
++    for (const state of ['in progress', 'paused by the teacher', 'paused by integrity events']) {
++      check(next[state].frame.length === 0 && next[state].under === 0, `${at}, ${state}: no part of the frame, on the page or under the pointer`, [next[state].frame, next[state].under]);
++      for (const [view, seen] of [['today', now], ['new', next]]) check(seen[state].nav === 0 && !seen[state].tab.includes('a place'), `${at}, ${view}, ${state}: no place, by pointer or by Tab`, [seen[state].nav, seen[state].tab]);
++      check(next[state].bar === 1, `${at}, ${state}: today's identity bar`);
++      check(now[state].pressable.length > 0 && now[state].tab.length > 0, `${at}, ${state}: there is something to press`);
++      same(`${at}, ${state}: what can be pressed is today's`, now[state].pressable, next[state].pressable);
++      same(`${at}, ${state}: what Tab reaches is today's`, now[state].tab, next[state].tab);
++      same(`${at}, ${state}: the saved words are today's`, now[state].saved, next[state].saved);
++      same(`${at}, ${state}: as many integrity events as today`, now[state].events, next[state].events);
++    }
++    check(next['in progress'].events === 0, `${at}: starting it is no integrity event`, next['in progress'].events);
++    same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries);
++    check(next.after, `${at}: the frame is back when it is turned in`);
++  } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
++};
++for (const width of Object.keys(SIZES)) await Promise.all(['course', 'practice'].map((kind) => compare(width, kind)));
++
++/** Today's view, a practice test from the student's Start to the student's Submit. */
++const takeOne = async (examType) => {
++  const { context, page, errors } = await openStudent({ studentId: '910001', today: true, ...SIZES[1366] });
++  await exam(page, 'createSecureExamSession', { examSessionId: `own-${examType}`, examType, title: 'A practice test', requiredQuestions: 2 });
++  const places = () => page.locator('.mm-student-nav a:visible').count();
++  const at = `${examType}, today`;
++  await page.locator('.mm-student-nav').getByRole('link', { name: /^Tests/ }).first().click();
++  await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
++  await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++  check(await places() === 6, `${at}: before it starts the places are there, so a student may still go back`);
++  await page.getByRole('button', { name: /^Start/ }).last().click();
++  check(await waitFor(page, () => inTest(page)) && await places() === 0, `${at}: once it starts, none`);
++  check(!(await byTab(page)).includes('a place'), `${at}: Tab reaches none`);
++  await page.evaluate(() => window.history.back());
++  for (const key of ['Escape', '/', '?', 'Control+k', 'Alt+1']) await page.keyboard.press(key);
++  await page.waitForTimeout(700);
++  check(await inTest(page) && await places() === 0, `${at}: Back and the keys leave the student in it`);
++  // The student's own way out: every module's review, then Submit.
++  const submit = page.getByRole('button', { name: 'Submit practice test' });
++  for (let step = 0; step < 90 && !await submit.count(); step += 1) {
++    const on = page.getByRole('button', { name: /^(Review and submit|Start module 2|Next)/ });
++    await on.first().click({ timeout: 10000 });
++    await page.waitForTimeout(150);
++  }
++  await submit.click();
++  await page.locator('[data-secure-finished]').waitFor({ timeout: 30000 });
++  await page.waitForTimeout(400);
++  check(await places() === 6, `${at}: turned in, the places are back`);
++  await page.getByRole('button', { name: 'Back to Tests & Exams' }).click();
++  await page.locator('[data-secure-session-status="submitted"]').waitFor({ timeout: 30000 });
++  check(await places() === 6 && errors.length === 0, `${at}: the exam's own way back still goes to the list`, errors);
++  await context.close();
++};
++if (!ONLY || ONLY.includes('own')) {
++  await Promise.all(['digitalSAT', 'act', 'tsia2', 'asvab'].map(async (examType) => {
++    try { await takeOne(examType); } catch (error) { check(false, `${examType}, today: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
++  }));
++}
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} of ${checks} failed.`); process.exit(1); }
++console.log(`\n${checks} checks passed.`);
++process.exit(0);
+diff --git a/tests/browser/support/newStudentViewHarness.mjs b/tests/browser/support/newStudentViewHarness.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a241a5d40f7f03bdf96ba51f4cce4c1063d6991
+--- /dev/null
++++ b/tests/browser/support/newStudentViewHarness.mjs
+@@ -0,0 +1,59 @@
++// The harness of the new student view's browser checks: the teacher-workflow app with the build switch forced on, for
++// these tests only (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs). Started here on port 5289 unless
++// NEW_STUDENT_VIEW_HARNESS_ORIGIN names a server, and stopped at the end, on a failure and on a signal.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PORT = 5289;
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++export const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++
++export const startNewStudentView = async () => {
++  const origin = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++  if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
++    const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
++      cwd: repo, stdio: 'ignore', detached: true,
++    });
++    // The server is its own process group.
++    process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++    for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++    let up = false;
++    for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++      try { up = (await fetch(`${origin}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++      if (!up) await wait(500);
++    }
++    if (!up) { console.error(`the harness did not start on ${origin}`); process.exit(1); }
++  }
++  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++  const launchOptions = {};
++  if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++  else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++  const browser = await chromium.launch(launchOptions);
++
++  /** A student's page on the new view, or on today's (`today`): `params` are the fixture's own (p3StartMin, p3EndMin). Nothing leaves the machine. */
++  const openStudent = async ({ studentId, params = {}, today = false, ...options }) => {
++    const context = await newSchoolContext(browser, { colorScheme: 'light', reducedMotion: 'reduce', ...options });
++    await context.route('**/*', (route) => {
++      const url = route.request().url();
++      if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++      return route.abort();
++    });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    const url = (extra = {}) => `${origin}/tests/browser/teacherWorkflow/index.html?${new URLSearchParams({ as: 'student', studentId, ...(today ? { classic: '1' } : { studentView: 'new' }), ...params, ...extra })}`;
++    const load = async (extra) => {
++      // The first page waits for the harness to bundle the app.
++      await page.goto(url(extra), { waitUntil: 'load', timeout: 180000 });
++      await page.waitForSelector(today ? '.mm-student-nav' : '[data-student-frame-places] .sv-place', { timeout: 90000 });
++      await page.evaluate(() => document.fonts.ready);
++      await page.waitForTimeout(600);
++    };
++    await load({ reset: '1' });
++    return { context, page, errors, reload: () => load({}) };
++  };
++  return { browser, origin, openStudent };
++};
+diff --git a/tests/browser/teacherWorkflow/fakeTestCycleService.js b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+index 30e88abc66e491a8d01c6f84e390a688ca34ccdb..3f02dba166a3f7e5ae42b7baac2166a2f9f6165e 100644
+--- a/tests/browser/teacherWorkflow/fakeTestCycleService.js
++++ b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+@@ -3,7 +3,9 @@
+  * swaps it in): the REAL module, except for the one Test Cycle of the
+  * `&innerScreens=1` scenario (innerScreensFixture.js), which the MOCK_LOCAL
+  * sandbox could not show in Corrections. Every other assignment, and every
+- * other harness page, gets the real service's own answer.
++ * other harness page, gets the real service's own answer. A page that writes
++ * `harness/openTest` ({ examSessionId }, a sandbox session) has that Test open
++ * on the card instead (newStudentViewSecureTest.mjs).
+  */
+ import {
+   getStudentTestCycle as realGetStudentTestCycle,
+@@ -28,7 +30,7 @@ const signedInStudent = () => (typeof window !== 'undefined' ? window.__mmHarnes
+ const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
+ 
+ export const getStudentTestCycle = (args = {}) => (scenarioCycle(args.assignmentId)
+-  ? answer(innerScreensCard({ studentId: signedInStudent() }))
++  ? answer(innerScreensCard({ studentId: signedInStudent(), testSessionId: harnessStore.get('harness/openTest')?.examSessionId || null }))
+   : realGetStudentTestCycle(args));
+ 
+ export const issueTestCycleCorrectionQuestion = (args = {}) => (scenarioCycle(args.assignmentId)
+diff --git a/tests/browser/teacherWorkflow/innerScreensFixture.js b/tests/browser/teacherWorkflow/innerScreensFixture.js
+index 02c91f6175d00aa353804c6dac232df0d1e4f11e..788f9356d5c09ba228d3d070a85e2fdb249355a8 100644
+--- a/tests/browser/teacherWorkflow/innerScreensFixture.js
++++ b/tests/browser/teacherWorkflow/innerScreensFixture.js
+@@ -82,8 +82,11 @@ const CORRECTIONS = {
+ };
+ 
+ /** The student's card for the scenario's Test Cycle, as getStudentTestCycle sends it. */
+-export const innerScreensCard = ({ studentId = null } = {}) => {
+-  const record = { ...RECORD, studentId };
++export const innerScreensCard = ({ studentId = null, testSessionId = null } = {}) => {
++  // `testSessionId`: the cycle before all that, with its Test open and this sandbox session its attempt.
++  const record = testSessionId
++    ? { assignmentId: INNER_SCREENS_TEST_CYCLE_ID, studentId, review: { complete: true }, test: { examSessionId: testSessionId, state: 'assigned' } }
++    : { ...RECORD, studentId };
+   const state = resolveTestCycleStage({ policy: POLICY, record, reviewProgress: { attempted: 1, total: 1, complete: true } });
+   return {
+     success: true,
+@@ -97,12 +100,12 @@ export const innerScreensCard = ({ studentId = null } = {}) => {
+     statusLabel: state.statusLabel,
+     detail: state.detail,
+     phases: buildTestCyclePhaseStatus({ state, record }),
+-    examSessionId: null,
+-    reviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
+-    testReviewExamSessionId: INNER_SCREENS_TEST_SESSION_ID,
++    examSessionId: testSessionId,
++    reviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
++    testReviewExamSessionId: testSessionId ? null : INNER_SCREENS_TEST_SESSION_ID,
+     testAnswersHeld: false,
+     grade: testCycleGradeBreakdown(record, POLICY),
+-    corrections: CORRECTIONS,
++    corrections: testSessionId ? null : CORRECTIONS,
+     availability: { open: true, reason: 'open', opensAt: null },
+     schedule: null,
+     dueAt: null,
+diff --git a/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddf2bd7688b833f46f3641b08dd862e485fef1f0
+--- /dev/null
++++ b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+@@ -0,0 +1,115 @@
++/*
++ * THE SERVER'S RECORD STANDS, IN EVERY SECTION.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * A signed-in student sends envelopes to the real ingestStudentSubmissions
++ * callable, for a DOL, a Classwork, a Practice, a Warm-Up and a Quiz question.
++ * Whatever the envelope's own record claims, an answer is graded by the
++ * server, and a replacement that the server's record does not authorize
++ * changes nothing but its receipt. The decisions are tested at unit speed in
++ * tests/platform/replacementRecordsNothingClaimed.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++
++const CLASS_ID = 'replacement-class';
++const ASSIGNMENT_ID = 'replacement-assignment';
++const STUDENT_ID = 'replacement-student';
++const ROLES = ['dol', 'classwork', 'practice', 'warmup', 'quiz'];
++const PER_ROLE = 3; // 0: answered wrong, 1: never answered, 2: expired
++const indexOf = (role, offset) => ROLES.indexOf(role) * PER_ROLE + offset;
++
++const question = (role, offset) => ({
++  questionId: `r-${role}-${offset}`, id: `r-${role}-${offset}`, type: 'literal', activityRole: role,
++  prompt: `Question ${offset}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++});
++const CLAIM = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 };
++
++const envelope = ({ actionId, role, offset, kind, record, previousTotalAttempts = 0, variantIndex = 0, response = null }) => buildSubmissionEnvelope({
++  actionId, kind, studentId: STUDENT_ID, assignmentId: ASSIGNMENT_ID,
++  questionIndex: indexOf(role, offset), questionId: `r-${role}-${offset}`, activityRole: role,
++  previousTotalAttempts, variantIndex, record: { variantIndex, ...record }, response,
++  hasClassworkGrade: role === 'classwork', hasDolGrade: role === 'dol',
++});
++
++let student;
++const gradeDocument = async () => (await db.collection('grades').doc(STUDENT_ID).get()).data();
++const recordAt = async (role, offset) => (await gradeDocument()).gradesByAssignment?.[ASSIGNMENT_ID]?.[String(indexOf(role, offset))];
++const expired = (role) => ({
++  status: 'expired', attemptCount: role === 'dol' || role === 'quiz' ? 1 : 3, totalAttempts: 3, variantIndex: 0,
++  partialCredit: 0, bestPartialCredit: 0, lastSubmissionId: `seed-${role}`, gradedBy: 'server',
++});
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({
++    name: 'Replacement class', course: 'algebra1', courseLevel: 'standard', period: 'Period 2',
++    teacherOfRecord: 'replacement.teacher@district-one.test', status: 'active',
++  });
++  await db.collection('grades').doc(STUDENT_ID).set({
++    displayName: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active',
++    gradesByAssignment: { [ASSIGNMENT_ID]: Object.fromEntries(ROLES.map((role) => [String(indexOf(role, 2)), expired(role)])) },
++    assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
++  });
++  await db.collection('studentDirectory').doc('replacement.student@district-one.test').set({ studentId: STUDENT_ID });
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set({
++    title: 'Replacement certification', assignedClassIds: [CLASS_ID], schemaVersion: 5,
++    releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
++    dueAt: new Date(Date.now() + 86_400_000).toISOString(),
++    lateDueAt: new Date(Date.now() + 172_800_000).toISOString(),
++    sections: ROLES.map((role) => ({ id: `r-${role}`, role, title: role, questions: [0, 1, 2].map((offset) => question(role, offset)) })),
++    sectionAccess: Object.fromEntries(ROLES.map((role) => [role, { defaultState: 'open', overridesByClassId: {} }])),
++  });
++  student = await signedIn({ label: 'replacement-student', email: 'replacement.student@district-one.test' });
++});
++
++after(shutdown);
++
++test('control: in every section, a wrong answer whose record claims "correct" is graded wrong by the server', async () => {
++  const { receipts } = await student.call('ingestStudentSubmissions', {
++    submissions: ROLES.map((role) => envelope({
++      actionId: `answer-${role}`, role, offset: 0, kind: 'ordinarySubmission', record: CLAIM,
++      response: { kind: 'scalar', type: 'literal', value: 'not it', fields: [] },
++    })),
++  });
++  assert.deepEqual(receipts.map((receipt) => receipt.disposition), ROLES.map(() => 'accepted'));
++  for (const role of ROLES) {
++    const record = await recordAt(role, 0);
++    assert.notEqual(record.status, 'correct', role);
++    assert.equal(record.partialCredit, 0, role);
++    assert.equal(record.gradedBy, 'server', role);
++  }
++});
++
++test('in every section, an unauthorized replacement leaves the grade document byte for byte as it was', async () => {
++  const before = await projectSnapshot();
++  const answered = Object.fromEntries(await Promise.all(ROLES.map(async (role) => [role, (await recordAt(role, 0)).totalAttempts])));
++  const submissions = ROLES.flatMap((role) => [
++    envelope({ actionId: `replace-answered-${role}`, role, offset: 0, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: answered[role] }),
++    envelope({ actionId: `replace-untouched-${role}`, role, offset: 1, kind: 'questionReplacement', record: CLAIM, variantIndex: 1 }),
++  ]);
++  const { receipts } = await student.call('ingestStudentSubmissions', { submissions });
++  assert.deepEqual(receipts.map((receipt) => [receipt.disposition, receipt.reason]), submissions.map(() => ['superseded', 'replacement-not-authorized']));
++
++  const changes = changesBetween(before, await projectSnapshot());
++  assert.deepEqual(changes.changed, []);
++  assert.deepEqual(changes.removed, []);
++  assert.equal(changes.added.length, submissions.length, 'one receipt each, and nothing else');
++  for (const role of ROLES) assert.equal(await recordAt(role, 1), undefined, `${role}: no record appears`);
++});
++
++test('the reset the server authorizes still starts a new version, and credits nothing it claims', async () => {
++  const role = 'classwork';
++  const { receipts } = await student.call('ingestStudentSubmissions', {
++    submissions: [envelope({ actionId: 'replace-expired', role, offset: 2, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: 3, variantIndex: 1 })],
++  });
++  assert.equal(receipts[0].disposition, 'accepted');
++  const record = await recordAt(role, 2);
++  assert.equal(record.status, 'unattempted');
++  assert.equal(record.variantIndex, 1);
++  assert.equal(record.partialCredit, 0);
++  assert.equal(record.bestPartialCredit, 0);
++});
+diff --git a/tests/platform/districtBrowserWholeWrites.test.mjs b/tests/platform/districtBrowserWholeWrites.test.mjs
+index 1854fa8f1e17c7cc7e83b15dfefad10ff5e6f239..69a26117cffdde5cfd1f19e6bfc41b2f578e27d2 100644
+--- a/tests/platform/districtBrowserWholeWrites.test.mjs
++++ b/tests/platform/districtBrowserWholeWrites.test.mjs
+@@ -61,6 +61,7 @@ const HAND_READ = Object.freeze([
+   ['src/App.jsx', 'presence', 'whole'],
+   ['src/App.jsx', 'walkthroughSessions', 'whole'],
+   ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
++  ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
+   ['src/app/student/studentOutbox.js', 'studentResponseCheckpoints', 'whole'],
+   ['src/app/student/useStudentSpotlight.js', 'liveSpotlightFrames', 'whole'],
+   ['src/app/teacher/controls/assignmentLibraryControls.js', 'settings', 'not a district\'s'],
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index 423296402015bfc68c00260d957cb64d87cde702..c736ba48d0ebb21f8de428b195e161b705a9120b 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -247,7 +247,7 @@ test('with the switch on and no routes yet, the chrome draws no navigation and d
+ 
+ test('during a secure exam the chrome draws nothing, routes or not: a rail is a way out of a locked test', async () => {
+   await withChrome(async ({ draw, container, caught }) => {
+-    await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
++    await draw(frameWith(routesFor('exam', {}), { secureExam: 'exam-session-1' }));
+     assert.equal(elements(container).length, 0);
+     assert.deepEqual(caught, []);
+   });
+diff --git a/tests/platform/replacementRecordsNothingClaimed.test.mjs b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5bd64849df111a9e10e5c5b17395b67bc3f4fcc
+--- /dev/null
++++ b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+@@ -0,0 +1,109 @@
++/*
++ * A REPLACEMENT DELIVERY EITHER STARTS A NEW VERSION OR CHANGES NOTHING.
++ *
++ * It carries no answer, so the server has nothing in it to grade, and no part
++ * of the record it carries is written unless the server's own record
++ * authorizes the reset (functions/shared/submissionIngestion.mjs,
++ * buildIngestedAttempt). The callable is proven on the emulator in
++ * tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { buildIngestedAttempt, buildSubmissionEnvelope, decideSubmissionIngestion, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { normalizeQuestionRecord, requestReplacementQuestion } from '../../functions/shared/attemptPolicy.mjs';
++import { SUBMISSION_DISPOSITION, retainsStudentWork } from '../../functions/shared/studentSubmissionDisposition.mjs';
++
++const ASSIGNMENT = Object.freeze({ id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' });
++const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
++const ROLES = ['dol', 'classwork', 'practice', 'warmup', 'quiz'];
++const questionFor = (role) => ({ questionId: 'q-1', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'], activityRole: role });
++let serial = 0;
++
++const envelopeFor = ({ role = 'classwork', kind = 'questionReplacement', record, previousTotalAttempts = 0, variantIndex = record?.variantIndex || 0, response = null }) => (
++  normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++    actionId: `act-replacement-${(serial += 1)}`, kind, studentId: 'S1', assignmentId: ASSIGNMENT.id,
++    questionIndex: 0, questionId: 'q-1', variantIndex, activityRole: role, capturedAt: CAPTURED_AT,
++    previousTotalAttempts, record, response,
++  }))
++);
++const build = ({ role = 'classwork', canonical, ...rest }) => buildIngestedAttempt({
++  envelope: envelopeFor({ role, ...rest }), assignment: ASSIGNMENT, question: questionFor(role), canonicalRecord: canonical,
++  gradeDocument: {}, ingestedAt: CAPTURED_AT + 1000,
++});
++const decide = ({ canonical, envelope }) => decideSubmissionIngestion({
++  envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: false,
++  question: questionFor('classwork'), canonicalRecord: canonical, now: CAPTURED_AT + 1000,
++});
++
++const CLAIMS = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1, stepGrades: [{ kind: 'x', earned: 1, possible: 1 }], partGrades: [{ id: 'a', score: 1 }] };
++const NOT_EXPIRED = [
++  ['no record yet', null],
++  ['viewed only', { status: 'unattempted', timeSpent: 40 }],
++  ['wrong once', { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 25, bestPartialCredit: 25, lastSubmissionId: 'act-original', gradedBy: 'server' }],
++  ['already correct', { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, lastSubmissionId: 'act-original', gradedBy: 'server' }],
++];
++
++test('in every role, a replacement for a question that is not expired leaves the server\'s record as it stands', () => {
++  for (const role of ROLES) for (const [name, canonical] of NOT_EXPIRED) for (const variantIndex of [0, 1]) {
++    const built = build({ role, canonical, record: { ...CLAIMS, variantIndex }, previousTotalAttempts: canonical?.totalAttempts || 0 });
++    const label = `${role}, ${name}, version ${variantIndex}`;
++    assert.equal(built.final, true, label);
++    assert.equal(built.reason, 'replacement-not-authorized', label);
++    assert.equal(built.gradedBy, null, label);
++    assert.deepEqual(built.record, normalizeQuestionRecord(canonical), label);
++    for (const field of ['gradingEvidence', 'evidenceEvent', 'classworkGrade', 'dolGrade', 'assignmentTracker']) assert.equal(built[field], undefined, `${label}: ${field}`);
++  }
++});
++
++test('an expired question whose version does not move forward is left as it stands too', () => {
++  const canonical = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40, variantIndex: 2, lastSubmissionId: 'act-third' };
++  const built = build({ canonical, record: { ...CLAIMS, variantIndex: 2 }, previousTotalAttempts: 3 });
++  assert.equal(built.reason, 'replacement-not-authorized');
++  assert.deepEqual(built.record, normalizeQuestionRecord(canonical));
++});
++
++test('the authorized reset still starts the new version, and takes no credit from the claim', () => {
++  const canonical = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40, variantIndex: 0 };
++  const honest = build({ canonical, record: requestReplacementQuestion(canonical), previousTotalAttempts: 3 });
++  assert.equal(honest.final, undefined);
++  assert.deepEqual([honest.record.status, honest.record.variantIndex, honest.record.attemptCount, honest.record.totalAttempts, honest.record.bestPartialCredit], ['unattempted', 1, 0, 3, 40]);
++  const claiming = build({ canonical, record: { ...CLAIMS, variantIndex: 1 }, previousTotalAttempts: 3 });
++  assert.equal(claiming.record.status, 'unattempted');
++  assert.equal(claiming.record.partialCredit, 0);
++  assert.equal(claiming.record.bestPartialCredit, 40, 'never above what the server already held');
++});
++
++test('an honest second tap sends a copy of the reset the server already has, and changes nothing', () => {
++  const first = requestReplacementQuestion({ status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40 });
++  const second = requestReplacementQuestion(first);
++  assert.deepEqual(second, first, 'the device sends the record it has');
++  const built = build({ canonical: first, record: second, previousTotalAttempts: 3 });
++  assert.equal(built.final, true);
++  assert.deepEqual(built.record, first);
++});
++
++/* THE HELD CASE. The student's last try was kept for a teacher, so the server
++ * has not counted it: its record is not expired, though the device's is. */
++test('a replacement that arrives after a try held for review waits in the queue, and is honoured once that try is recorded', () => {
++  const twoTries = { status: 'attempted', attemptCount: 2, totalAttempts: 2, partialCredit: 0 };
++  const onDevice = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 0 };
++  const envelope = envelopeFor({ record: requestReplacementQuestion(onDevice), previousTotalAttempts: 3 });
++
++  const waiting = decide({ canonical: twoTries, envelope });
++  assert.equal(waiting.disposition, SUBMISSION_DISPOSITION.RETRYABLE);
++  assert.equal(waiting.reason, 'awaiting-earlier-attempt');
++
++  assert.equal(decide({ canonical: onDevice, envelope }).disposition, SUBMISSION_DISPOSITION.ACCEPTED);
++  const built = build({ canonical: onDevice, record: requestReplacementQuestion(onDevice), previousTotalAttempts: 3 });
++  assert.equal(built.final, undefined);
++  assert.equal(built.record.variantIndex, 1);
++});
++
++test('an answer to a version the server never started is kept for the teacher, never dropped', () => {
++  const canonical = { status: 'attempted', attemptCount: 3, totalAttempts: 3, partialCredit: 0, variantIndex: 0 };
++  const answer = envelopeFor({ kind: 'ordinarySubmission', record: { status: 'attempted', totalAttempts: 4, variantIndex: 1 }, previousTotalAttempts: 3, variantIndex: 1, response: { kind: 'scalar', type: 'literal', value: 'A/b', fields: [] } });
++  const decided = decide({ canonical, envelope: answer });
++  assert.equal(decided.disposition, SUBMISSION_DISPOSITION.NEEDS_REVIEW);
++  assert.equal(retainsStudentWork(decided.disposition), true);
++});
+diff --git a/tests/platform/scratchpadPages.test.mjs b/tests/platform/scratchpadPages.test.mjs
+index 268da15480c7ef70e56a7eab10cec364d6459ef8..0cb278c919411d6233cc547b1c74c8b06bd5379b 100644
+--- a/tests/platform/scratchpadPages.test.mjs
++++ b/tests/platform/scratchpadPages.test.mjs
+@@ -240,4 +240,7 @@ test('a page that will not delete never fails the save', () => {
+   assert.notEqual(saver.indexOf('deletes.map'), -1, 'the save deletes the pages that were removed');
+   const deletes = saver.slice(saver.indexOf('deletes.map'));
+   assert.match(deletes.slice(0, 260), /catch\(\(\) => \{\}\)/);
++  // Emptied, not deleted: the rules refuse a student's delete, so the image stayed stored
++  // (tests/rules/scratchpadRemovedPage.test.mjs runs both).
++  assert.match(deletes.slice(0, 260), /setDoc\(\s*doc\(db, 'grades', user\.id, 'scratchpads', id\),\s*emptiedScratchpadPage\(compactRecord\)/);
+ });
+diff --git a/tests/rules/scratchpadRemovedPage.test.mjs b/tests/rules/scratchpadRemovedPage.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..63ecc8993adbdcc6c896da227f6f34760f0bd9b1
+--- /dev/null
++++ b/tests/rules/scratchpadRemovedPage.test.mjs
+@@ -0,0 +1,60 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
++
++import { buildScratchpadWrites, emptiedScratchpadPage, normalizeScratchpadPages, scratchpadPageCount } from '../../src/platform/student/scratchpadPages.js';
++
++// A scratchpad page a student removes holds no image afterwards. Their delete
++// of it is refused (and was ignored, so the image stayed stored); saving over
++// it is allowed (docs/handoffs/lanes/review-rules-reads.md, finding 9).
++// Synthetic identities only. Own projectId: suites share one emulator.
++
++let env;
++const student = () => env.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A' }).firestore();
++const page = (db, id) => doc(db, 'grades/S_A/scratchpads', id);
++const stored = async (id) => {
++  let data;
++  await env.withSecurityRulesDisabled(async (context) => { data = (await getDoc(page(context.firestore(), id))).data(); });
++  return data;
++};
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: 'mathmaster-scratchpad-removed-page',
++    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'grades/S_A'), { classId: 'class-a', status: 'active' }));
++});
++after(async () => { await env?.cleanup(); });
++
++test('a page the student removed keeps no image, and does not come back', async () => {
++  const db = student();
++  const record = { assignmentId: 'as1', questionIndex: 0, updatedAt: '2026-12-22T00:00:00.000Z' };
++  const save = async (pages, previousPageCount) => {
++    const { writes, deletes } = buildScratchpadWrites({ baseId: 'as1__question_0', pages, metadata: record, previousPageCount });
++    await Promise.all(writes.map((entry) => assertSucceeds(setDoc(page(db, entry.docId), entry.data))));
++    return deletes;
++  };
++  await save(['data:image/webp;base64,ONE', 'data:image/webp;base64,TWO'], 0);
++  const [removed, ...others] = await save(['data:image/webp;base64,ONE'], 2);
++  assert.deepEqual(others, []);
++
++  await assertFails(deleteDoc(page(db, removed)));
++  assert.equal((await stored(removed)).dataUrl, 'data:image/webp;base64,TWO', 'the premise: a refused delete leaves the image');
++
++  await assertSucceeds(setDoc(page(db, removed), emptiedScratchpadPage(record)));
++  const left = await stored(removed);
++  assert.equal(left.dataUrl, '');
++  assert.doesNotMatch(JSON.stringify(left), /TWO/);
++  const first = await stored('as1__question_0');
++  assert.equal(scratchpadPageCount(first), 1);
++  assert.deepEqual(normalizeScratchpadPages(first, [left]), ['data:image/webp;base64,ONE']);
++
++  // Added again later: the page is written over whole.
++  assert.deepEqual(await save(['data:image/webp;base64,ONE', 'data:image/webp;base64,THREE'], 1), []);
++  assert.equal((await stored(removed)).dataUrl, 'data:image/webp;base64,THREE');
++  assert.equal((await stored(removed)).removed, undefined);
++});
+diff --git a/tests/rules/studentIdentityRules.test.mjs b/tests/rules/studentIdentityRules.test.mjs
+index d0402997f6ba090d1794f2f759a297b48c28f7ca..13b08d6e4970c839613e293a929dc8935e642cb5 100644
+--- a/tests/rules/studentIdentityRules.test.mjs
++++ b/tests/rules/studentIdentityRules.test.mjs
+@@ -52,6 +52,7 @@ const LEGACY = {
+   googleName: 'Quinn Samplewood',
+   googleEmail: 'quinn.samplewood@example.test',
+   googleUserId: 'g-quinn',
++  linkedEmail: 'quinn.samplewood@example.test',
+   identityBackfill: { runId: 'run-1', source: 'googleName', filledFields: ['displayName'], version: 1 },
+   gradesByAssignment: {},
+ };
+@@ -93,6 +94,9 @@ test('no client can rewrite a student\'s name, Google name or backfill provenanc
+     ['S_LEGACY', { identityBackfill: deleteField() }],
+     ['S_LEGACY', { googleEmail: 'other@example.test' }],
+     ['S_LEGACY', { googleUserId: 'g-other' }],
++    ['S_LEGACY', { linkedEmail: 'other@example.test' }],
++    ['S_LEGACY', { linkedEmail: deleteField() }],
++    ['S_NAMED', { linkedEmail: 'someone.else@example.test' }],
+   ];
+   for (const [studentId, patch] of rewrites) {
+     for (const [, client] of writers(studentId)) {
+@@ -137,6 +141,8 @@ test('ordinary work on the same document still saves, and the name is untouched'
+   // Re-sending the same value is not a change.
+   await assertSucceeds(setDoc(doc(studentNamed(), 'grades/S_NAMED'), { displayName: 'Rowan Exampleton' }, { merge: true }));
+ 
++  await assertSucceeds(setDoc(doc(teacherA(), 'grades/S_LEGACY'), { teacherNoteMarker: 'allowed' }, { merge: true }));
++
+   const named = await assertSucceeds(getDoc(doc(studentNamed(), 'grades/S_NAMED')));
+   assert.equal(named.data().displayName, 'Rowan Exampleton');
+   const legacy = await assertSucceeds(getDoc(doc(teacherA(), 'grades/S_LEGACY')));
