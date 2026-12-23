@@ -62,8 +62,10 @@ file, or withdraw it again after the import.
 - Full run on the cut before (tree `a65577dccb19`), clean: 22,233 tests, 22,231 pass, 0 fail, 2 skipped (the Classroom emulator). Every
   integration file 714 of 714, My Math Path 49 of 49, callable isolation 5 of 5, rules 453 of 453, callable boundaries 108 of 108.
 - Audit ten: one change asked for on -2, made in this cut. The code is the same in the cut for #957; only the
-  ledger files moved. A full run on it (tree `65a372ddbb53`) is going now.
-- Audit four on all three, the withdrawal fix included: TAKE, once the full run is clean.
+  ledger files moved. **A full run on it (tree `65a372ddbb53`) is clean:** 22,333 tests, 22,331 pass, 0 fail,
+  2 skipped (the Classroom emulator). Every integration file 710 of 710, My Math Path 53 of 53, callable isolation 5 of 5, rules 481 of
+  481, callable boundaries 108 of 108. On main `6cfea1a5890e` all apply cleanly (tree `acbbdb097690`), and My Math Path is 53 of 53.
+- Audit four and audit ten on all three, the withdrawal fix included: TAKE, once the full run is clean. It is.
 
 ## TEST-QUESTIONS-APART-4
 
