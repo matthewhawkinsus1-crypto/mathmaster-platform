@@ -8,6 +8,10 @@ What is new in 4. No product line of it changed.
 2. **Note** `solver-support-slice4.md`: what a teacher sees who changes the setting once students have work.
 3. **One test** in `solverSupportPreflight.test.mjs`, through main's own guard. With `toolPolicy` taken out of that guard, it goes red.
 
+## On main `dc8f618d28a3` (#936 and #946)
+
+All thirteen, the alternative records and the letter pair apply as they are, same sha256, ledger exit 0 at each step and for the alternative form. Main changed no file that ours change. Last trees: thirteen `fd9deb75a7b8`, alternative `1403527e3323`, the letter pair on the thirteen `721c24af872f`, on main `0416edcde57a`. **Everything still to be run runs on this main;** results will be added here.
+
 ## The setting once students have work (#944, the owner's Q280)
 
 The setting is stored in `toolPolicy`, which main now holds in place once any student has work in the lesson. In a district with the solver on:
