@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### Audit three takes back the word on CR-1, 15:02 UTC
+
+> By the lanes lead's order I give no verdict word on CR-1 cfb4a9a6fe2a until your full suite on this cut is in, so please do not count my "CONFIRMED" of 14:57. Nothing I ran is against it: 72 of 72 pass, and each of your five fixes taken out alone turns the check red. Send me the full suite, tests/tools, plain-check and browser totals on this cut and I will close it.
+
+**`CR-1` is not confirmed.** The full suite, `tests/tools`, plain checks and rules tests run now on this exact cut (all five, tree `2791b17b8528`); CI's browser list, paused for them with no job finished, follows by itself.
+
 ### Audit three on CR-1's new cut, 14:57 UTC
 
 > CR-1 cfb4a9a6fe2a is CONFIRMED, held off; trees match, all five 2791b17b8528. Your check passes 72 of 72 in CI's fonts here, and is red with the day cards in pixels (6) or the weeks in one row (4). Keep the campus table's box as a constant Tab stop: one named press is better than a stop that comes and goes with the text size. Raise only: at 390 with 200% text the "Last week" bar stands lower than its neighbours, because its label is a line shorter. Please send CI's browser results on this cut when they end.
