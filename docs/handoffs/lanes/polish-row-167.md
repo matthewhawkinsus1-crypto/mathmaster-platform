@@ -39,18 +39,18 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | Bell schedule | `d301cdb1caf3` |
 | Action Center, `-ON-MAIN` | `85526ced6271` |
 
-**On the student screens lane's new cut of the 26** (`ALL-26-STACKED` `a44690d43dc5`, tree `a2e28c1c0acf`, not yet confirmed by the audit), in the ruled order. **None of my cuts for after the 26 had to change:** same sha256, ledger 0 at each step, `switchLedger` and `listenerLifecycleGuard` pass, 23 of 23.
+**On the student screens lane's new cut of the 26** (`ALL-26-STACKED` `65a9933c70c3`, tree `a9f7a54f7263`; the cut before it, `a44690d43dc5`, is withdrawn), in the ruled order. **None of my cuts for after the 26 had to change:** same sha256, ledger 0 at each step, `switchLedger` and `listenerLifecycleGuard` pass, 23 of 23.
 
 | After each step | Tree |
 | --- | --- |
-| The 26, A | `1377f08a0a27` |
-| and B | `c7df2cb48671` |
-| and the bar patch | `b2b47686ba07` |
-| and L | `6ea03e75df04` |
+| The 26, A | `2aa9aac2d580` |
+| and B | `a3fc6f0a0f3b` |
+| and the bar patch | `18494568e1eb` |
+| and L | `20d09d1732c8` |
 
-**The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `6ea03e75df04`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. The 26 are being cut once more for one string in `tests/browser/liveChallengeChoiceKeyboard.mjs`; no built file changes, so this run goes on. When the new cut comes I check that this file is the only difference, and run again only the jobs that run that driver. None has run yet.
+**The 51 browser jobs run once, on the whole ruled order** (the 26, A, B, the bar patch, L; tree `20d09d1732c8`), by the lead's ruling of 15:29, which replaces the one of 15:27 to run them without the 26. Rig `0464cf0ad`, two at a time. The last cut of the 26 came before any job had started, so they run on it from the first job and nothing has to run twice. None has run yet.
 
-**Running first, on the same tree:** the nearby platform tests, `tests/tools`, the plain checks and the first load.
+**Running first, on `6ea03e75df04`, which differs from that tree by one line of one browser check, `liveChallengeChoiceKeyboard.mjs`:** the nearby platform tests, `tests/tools`, the plain checks and the first load.
 
 **Finished on the main before it, `0d0883f236ff`: the whole ruled order** (the 26, A, B, the bar patch, L; tree `8d23f7e31d43`). Platform suite 22,323 run, 22,321 pass, 0 fail, 2 skipped. `tests/tools` 2,031 of 2,031. The 22 plain checks exit 0. Bar check 12 of 12. First load of the bar patch 0 bytes, no file changed.
 
