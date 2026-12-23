@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 15:01 UTC: the math fonts were right
+
+The lead, 14:58 UTC, in short: a tree whose `node_modules` is a symlink can make the harness's dev server refuse the math fonts (403), so formulas are drawn in another size; a layout result made that way is not counted; answer if you use symlinks.
+
+My trees use symlinks. **No result waits.** `ci.mjs` binds a real copy into each job, and no log of mine has a 403 on a font. The rig's own dev server, asked on a symlinked tree, answers 200 for the KaTeX files, and the page reports KaTeX_Main loaded. The built pages, which all the pictures come from, carry the fonts.
+
 ## 2026-12-23, 14:53 UTC: the measured claims hold in CI's fonts
 
 The lead, 14:36 UTC, in short: `ciFonts.conf` draws what CI draws (checked against CI's own pictures); layout results through the rig at `933dde7ac` or later stand; a red seen in Inter may be false, so whatever was changed or held for one is run again; a first-page timeout on a cold server is not a verdict; `480698680928` has a green CI run too (51336252151).
