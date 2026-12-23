@@ -2,6 +2,11 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-23 UTC: the count can be repeated
+
+- **From the lanes lead:** a build lane for the printed worksheet is open (`claude/lane-worksheet-whole`). It reads this count and reproduces it before it cuts anything. PA17's condition goes on the lead's board.
+- **Added:** `docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`, the whole count in one file. Run on a fresh checkout of `870b3d781`: the same table, every row.
+
 ## 2026-12-23 UTC: audit two's last points are in
 
 - **Verdict received** on `390fbba45cc5`: "**CONFIRMED but for two sentences**" (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `9f7218ce69cd`). It covers the page before the count was added.

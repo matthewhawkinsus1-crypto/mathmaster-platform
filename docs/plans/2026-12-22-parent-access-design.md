@@ -479,6 +479,7 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 
 - **What:** the 57 lesson files in `teacher-import-jsons/`, on `main` at `870b3d781`. Made-up viewer, no student data, no live system, no product code changed.
 - **Steps:** each file went through the platform's own importer, then its own student worksheet builder. A rule for each of the 27 kinds compared what the question holds with what the sheet's words, choices and pictures hold.
+- **To repeat it:** `docs/plans/2026-12-22-parent-access-design/whole-question-count.mjs.txt`. It takes seconds and holds every rule. Run on a fresh checkout, it gave the same table. **It measures today's sheet:** after a fix, its rules must be taught the new fields, or the count will not move.
 - **Checks:** a second made-up viewer gave the same totals. I read 60 results by hand, 20 from each group. That led to one change: a single box labelled "Answer" or "n =" no longer counts as a missing part.
 
 **What the count does not say**
