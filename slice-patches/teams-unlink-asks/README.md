@@ -11,3 +11,7 @@
 **Checks.** Faults planted: 4 of 4 made a test fail, by unit test and walk. `teamsRemovalJourneys.mjs` step T1 covers it; the other TEAMS walks pass. First load: 0 bytes. The TEAMS screen's file: +136 compressed. The switch ledger exits 0.
 
 **Full test run:** 22,127 tests, 22,125 passed, 0 failed, 2 skipped.
+
+**Audit nine: TAKE**, with the owner's yes on the words.
+
+**Landing.** With #926, one ledger record stops the merge: keep both sides. If this patch is cut again, the comment in `teamsUnlinkAsks.test.mjs` should name `teamsRemovalJourneys.mjs`.

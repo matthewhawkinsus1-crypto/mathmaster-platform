@@ -11,3 +11,7 @@
 **Checks.** Faults planted: 2 of 2 made a test fail, by unit test and walk. `studentNameJourneys.mjs` has a new step, N5, and passes. One line of `newTeacherViewStudentPage.test.mjs` that quoted the old code now quotes the new code. First load: 0 bytes. The new Home: +7 compressed; the student page: +26. The switch ledger exits 0.
 
 **Full test run:** 22,127 tests, 22,125 passed, 0 failed, 2 skipped.
+
+**Audit nine: TAKE.**
+
+**Landing.** #925 also adds a journey called N5 to `studentNameJourneys.mjs`: keep both, and the second to land becomes N6. With #926, one ledger record stops the merge: keep both sides.

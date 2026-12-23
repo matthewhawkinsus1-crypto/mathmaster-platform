@@ -11,3 +11,7 @@
 **Checks.** Faults planted: 4 of 4 made a test fail (one by unit test only, three by unit test and walk). The new walk `proctorSubmitJourneys.mjs` passes and is in the workflow. `secureResults` stops with 40 findings in this container, the same list with and without the patch: outside requests are blocked here. First load: 0 bytes. The monitor's own file: +205 compressed. The switch ledger exits 0.
 
 **Full test run:** 22,128 tests, 22,126 passed, 0 failed, 2 skipped.
+
+**Audit nine: TAKE**, with the owner's yes on the words. `secureResults` runs cleanly there with this patch in: 350 pass, 0 fail.
+
+**Landing.** The polish landing set changes the same Submit button in `ProctorLiveMonitor.jsx` (it stands apart, in the danger colour). If that set lands first, this patch needs a new cut that keeps both changes. It also meets #925 in `student-teacher-journeys.yml`: keep both steps.
