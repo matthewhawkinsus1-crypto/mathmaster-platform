@@ -1,0 +1,197 @@
+From ce8235ad5da6eb9914f7577c6476515f50ffe520 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:22:26 +0000
+Subject: [PATCH 1/2] Clearing the Library filter keeps the keyboard's place
+
+The button goes away with the filter, and took the keyboard's place with it. The
+place is now the list's heading. Polish walk, row 511. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/clear-filter-keeps-place.md         | 11 +++
+ src/app/teacher/assignmentsTabView.jsx        |  5 +-
+ .../clearFilterKeepsPlaceJourneys.mjs         | 71 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 92 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/clear-filter-keeps-place.md
+ create mode 100644 tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..33fa1d137f2363b1f3880e19ea084c86ec351cb8 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Clear filter keeps the keyboard's place
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/clear-filter-keeps-place.md b/docs/plans/switch-ledger/notes/clear-filter-keeps-place.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..08012ead26efcf30954c6b828c4c00784821336c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/clear-filter-keeps-place.md
+@@ -0,0 +1,11 @@
++# Clearing the Library filter keeps the keyboard's place (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Assignments, opened from the Library, pressing "Clear filter" by keyboard left the keyboard nowhere, because the button goes away with the filter (polish walk, row 511).
++
++**What changes, for a teacher who works by keyboard or with a screen reader:** after "Clear filter" the keyboard is on the heading "Assignments", which shows its outline, and a screen reader says how many lessons are listed. With a mouse nothing looks different.
++
++**What does not:** the filter, the list and every other button.
++
++Held by `tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs`.
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index 140c77aaffd82eae9da3e048e19a9dca057bd7e0..c01f360b46b3234e0e2b8e8ce10a9cd7ac641ece 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -124,7 +124,7 @@ export function renderAssignmentsTab(scope) {
+               </details>
+ 
+               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginTop: '30px', marginBottom: '14px' }}>
+-                <h2 style={{ margin: 0 }}>
++                <h2 id="assignments-list-heading" tabIndex={-1} style={{ margin: 0 }}>
+                   Assignments
+                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
+                     {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
+@@ -181,7 +181,8 @@ export function renderAssignmentsTab(scope) {
+               {libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
+                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 14px', marginBottom: '14px', background: 'var(--mm-primary-soft)', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', color: 'var(--mm-primary-text)', fontWeight: 'bold', fontSize: 'calc(13 * var(--mm-px))' }}>
+                   <span>Filtered from Library{libraryNavigation.folder ? ` · ${libraryNavigation.folder}` : ''}{libraryNavigation.smartView ? ` · ${SMART_VIEWS.find((view) => view.id === libraryNavigation.smartView)?.label || libraryNavigation.smartView}` : ''}</span>
+-                  <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
++                  {/* The button goes with the filter: the keyboard's place is kept on the list's heading. */}
++                  <button type="button" onClick={() => { setLibraryNavigation(null); document.getElementById('assignments-list-heading')?.focus(); }} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
+                 </div>
+               )}
+               {shownAssignments.length === 0 && (
+diff --git a/tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d4e8486e238ef69ca0cbe5c356f280a5a5eddfc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs
+@@ -0,0 +1,71 @@
++// CLEARING THE LIBRARY FILTER KEEPS THE KEYBOARD'S PLACE (polish walk, row 511).
++// In the real App (in-memory Firebase, synthetic school), as its teacher.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/clearFilterKeepsPlaceJourneys.mjs
++//
++//   Library, a view, "Assignments": the list is filtered. "Clear filter", by
++//   keyboard: the filter goes, the keyboard is on the list's heading, and the
++//   next Tab is the search box beside it.
++//
++// Laptop and phone. Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const open = async (page, tab) => {
++  const button = page.getByRole('button', { name: new RegExp(`${tab}$`) }).filter({ visible: true });
++  // A phone keeps the sidebar behind its menu button.
++  const menu = page.locator('button[aria-expanded="false"]').filter({ hasText: /☰|Menu/i, visible: true });
++  await button.or(menu).first().waitFor({ timeout: 30_000 });
++  if (!await button.count()) await menu.first().click();
++  await button.first().click();
++};
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 768 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const context = await newSchoolContext(browser, device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(page, 'Library');
++  const toList = page.getByRole('button', { name: /^View \d+ in Assignments/ });
++  await toList.waitFor({ timeout: 60000 });
++  await page.getByRole('button', { name: 'Active', exact: true }).first().click();
++  await toList.click();
++  const clear = page.getByRole('button', { name: 'Clear filter' });
++  await clear.waitFor({ timeout: 60000 });
++  await clear.focus();
++  await page.keyboard.press('Enter');
++  await clear.waitFor({ state: 'detached', timeout: 10000 });
++  check(await page.getByText('Filtered from Library').count() === 0, `${name}: the filter is gone`);
++  const at = () => page.evaluate(() => { const e = document.activeElement; return { tag: e.tagName, text: (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60) }; });
++  const place = await at();
++  check(place.tag === 'H2' && /^Assignments ?\d+ /.test(place.text), `${name}: the keyboard is on the list's heading`, JSON.stringify(place));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `clear-filter-${name}.png`) });
++  await page.keyboard.press('Tab');
++  const next = await at();
++  check(next.text === 'Search assignments', `${name}: the next Tab goes on from there`, JSON.stringify(next));
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }
++console.log('\nClearing the filter: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..2c0a45e14113f9fb744b9c931cac2a98eb062738 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 511: Clear filter on Assignments leaves the keyboard on the list's heading.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/clearFilterKeepsPlaceJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 1aa8ea6b1ecfb6e68bcd37a999ebc6cf7c1a49be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:22:27 +0000
+Subject: [PATCH 2/2] Ledger: Clearing the Library filter keeps the keyboard's
+ place, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/app/teacher/assignmentsTabView.jsx.json | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 484948b45b8982b48937e685205871a2351268c3..fd27a0c0e9f69957c7620cd9297ba44aa51d7422 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"8f4358befb973359","at":"+127","box":"a","what":"Clearing the Library filter keeps the keyboard's place, for the owner's yes (notes/clear-filter-keeps-place.md)"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+-{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
++{"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"dae3dbd5c6f25fd3","at":"+184,2","box":"a","what":"Clearing the Library filter keeps the keyboard's place, for the owner's yes (notes/clear-filter-keeps-place.md)"}
+ ]
+-- 
+2.43.0
+

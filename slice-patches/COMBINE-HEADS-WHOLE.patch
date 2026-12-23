@@ -1,0 +1,188 @@
+From baf3092cd9934bcd6aac04c73c1666c0f2006860 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:23:53 +0000
+Subject: [PATCH 1/2] Combine accounts: the table's headings are whole words
+
+On a phone the headings of the assignments table broke inside words. They now
+break only between words. Polish walk, row 490, first half. Waits for the
+owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/combine-heads-whole.md              | 11 +++
+ .../admin/CombineAccountsDialog.jsx           |  2 +-
+ .../combineHeadsWholeJourneys.mjs             | 75 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 94 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/combine-heads-whole.md
+ create mode 100644 tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..53275e3a416bbc0ec43e23a010d17c8c72472059 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -810,6 +810,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Combine accounts' headings are whole
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/combine-heads-whole.md b/docs/plans/switch-ledger/notes/combine-heads-whole.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..898dec41101c30a0d2e80e348dac673949f6d749
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/combine-heads-whole.md
+@@ -0,0 +1,11 @@
++# Combine accounts: the table's headings are whole words (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a phone, the table of assignments in Combine accounts broke its headings inside words: "Retir / ed acco / unt" (polish walk, row 490).
++
++**What changes, for a root administrator who combines two accounts on a phone:** headings and cells break only between words. On a very narrow phone (320 pixels) the table is wider than the window, so its last column, "What happens", is reached by a sideways swipe.
++
++**What does not:** what combining does, the words, and the table on a laptop. The other half of row 490, the red box under "locked" on the reset page, is not touched.
++
++Held by `tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs`.
+diff --git a/src/components/admin/CombineAccountsDialog.jsx b/src/components/admin/CombineAccountsDialog.jsx
+index e2e77c260c69c886bba8ca4fbff6ec1137d6bdae..72916a90478c2ad2830051152b9148a17f9dc226 100644
+--- a/src/components/admin/CombineAccountsDialog.jsx
++++ b/src/components/admin/CombineAccountsDialog.jsx
+@@ -43,7 +43,7 @@ export const GoalWordsNotice = ({ retireLabel, count }) => (count > 0 ? (
+     {retireLabel} has words the student typed on {count} goal{count === 1 ? '' : 's'}. Combining deletes those words, and they do not come back, even if the combine is undone later.
+   </p>
+ ) : null);
+-const cell = { padding: '7px 8px', textAlign: 'left', verticalAlign: 'top', borderBottom: '1px solid var(--mm-border-soft)' };
++const cell = { padding: '7px 8px', overflowWrap: 'normal', textAlign: 'left', verticalAlign: 'top', borderBottom: '1px solid var(--mm-border-soft)' };
+ 
+ const gradeText = (grade) => (typeof grade === 'number' && Number.isFinite(grade) ? String(Math.round(grade)) : 'No grade');
+ const digitsOnly = (value) => /^\d{1,20}$/.test(String(value || ''));
+diff --git a/tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs b/tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e4e8d58491d7458613487758813dd062b9ba647
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs
+@@ -0,0 +1,75 @@
++// COMBINING ACCOUNTS: THE TABLE'S HEADINGS ARE WHOLE WORDS (polish walk, row 490).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/combineHeadsWholeJourneys.mjs
++//
++// Sign-in Access, "Combine with another account", the table of assignments: on
++// a phone "Assignment" was broken in two. The server's dry run is answered by
++// the check: the harness has none. Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = `export const combineStudentAccounts = async () => ({});
++export const previewStudentAccountMerge = async ({ districtId }) => ({ ok: true, blocking: [], warnings: [], assignments: [{ assignmentId: 'a1', title: 'Systems of Equations — Lesson 2: Substitution', holders: 'both', keepGrade: 80, retireGrade: 70, copied: false, reason: 'The kept account has more work on it.' }], districtId: { from: '1234567', to: districtId } });`;
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844], ['small phone', 320, 640]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.route('**/src/platform/admin/studentAccountMergeStore.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: STORE }));
++  await page.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
++  await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 60000 });
++  await page.getByRole('button', { name: 'Accounts & sign-in' }).or(page.getByRole('tab', { name: 'Accounts & sign-in' })).first().click();
++  const button = page.getByRole('button', { name: /^Combine .* with another account$/ }).first();
++  await button.waitFor({ timeout: 60000 });
++  await button.click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Account to retire').selectOption({ index: 1 });
++  const plan = dialog.getByRole('region', { name: 'What would change' });
++  const ask = async (number) => {
++    await dialog.getByRole('textbox').first().fill(number);
++    await dialog.getByRole('button', { name: 'Show what would change' }).click();
++    await plan.waitFor({ timeout: 10000 });
++    return (await plan.getByText('District ID:', { exact: true }).locator('xpath=..').innerText()).trim();
++  };
++  await ask('7654321');
++  const table = plan.locator('table');
++  await table.scrollIntoViewIfNeeded();
++  const heads = await table.locator('th').evaluateAll((cells) => cells.map((cell) => {
++    // Each word on how many lines: a word broken inside itself is on two.
++    const node = cell.firstChild;
++    const broken = [...node.textContent.matchAll(/\S+/g)].filter((word) => {
++      const range = document.createRange();
++      range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
++      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
++    }).map((word) => word[0]);
++    return { head: cell.textContent, broken };
++  }));
++  check(heads.length === 4 && heads.every((entry) => entry.broken.length === 0), `${label}: no heading breaks inside a word`, JSON.stringify(heads));
++  await shot(page, `combine-heads-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe headings are whole.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..689e3aed1dd600bc876b4e4c41fb413f03133b62 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 490: the headings of the Combine accounts table never break inside a word.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/combineHeadsWholeJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From f48ed5501f846a700cac3ff6557a73bc39722951 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:23:54 +0000
+Subject: [PATCH 2/2] Ledger: Combine accounts: the table's headings are whole
+ words, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/admin/CombineAccountsDialog.jsx.json          | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+index 148a55f451410f69b7cd4a920ff9c175d270f68f..da7817ad9cb5b743cdb949debce180b3e8b7e483 100644
+--- a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"22e4e0834ef04b86","at":"+46","box":"a","what":"Combine accounts: the table's headings are whole words, for the owner's yes (notes/combine-heads-whole.md)"},
+ {"key":"6b4ee18318ff7931","at":"+217","box":"a","what":"Q76 (the owner's condition): the dialog draws the sentence after the unfinished-answers warning and before the confirm, from the same plan (studentGoalsCombineNotice.test.mjs)"},
+ {"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"}
+ ]
+-- 
+2.43.0
+

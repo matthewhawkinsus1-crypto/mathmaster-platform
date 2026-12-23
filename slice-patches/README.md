@@ -8,6 +8,44 @@
 
 This is the third cut: the second broke one existing test. Its full run is still to do.
 
+## Batch seventeen
+
+On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. No new words.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `CLEAR-FILTER-KEEPS-PLACE` | 511 | Assignments, opened from the Library: after "Clear filter" by keyboard, the keyboard is on the heading "Assignments", which shows its outline. It was nowhere before. With a mouse nothing looks different. | Teachers, laptop and phone |
+| `COMBINE-HEADS-WHOLE` | 490, first half | Combine accounts: the table's headings break only between words. They read "Retir / ed acco / unt". At 320 pixels wide the last column is now reached by a sideways swipe. | Root administrators, phone |
+| `PROJECTOR-TITLE-WHOLE` | 290 | The Live Challenge projector shows its whole title, on a line of its own. The buttons sit a little higher. Before, the title was cut at 150% text, its letters lost their tails at any size, and a long title pushed "Exit Projector View" off the screen. | Teachers and classes, projector, all widths |
+| `PROJECTOR-LOBBY-START` | none, found beside 290 | At large text, "Start Challenge" is always there, and the words above it scroll. Before, it was cut off and could not be reached: at 150% text on a laptop, and at 150% and 200% on a phone. At normal text size nothing looks different. | Teachers, projector, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `0d0883f236ff` |
+| --- | --- | --- |
+| `CLEAR-FILTER-KEEPS-PLACE` | `cfda074225458b3d1bc26d36fd511eec735abce21bfa5a723f26e6dc160075dd` | `450f2910836719151640f02a45fe6b213661ba30` |
+| `COMBINE-HEADS-WHOLE` | `0c94dbb61d443fad5bb7311be3bc9f5a6fd9a457922fcbf514342f9d9a2bb43a` | `39412ae42013a4aff37a51d5d423e9155c450ce1` |
+| `PROJECTOR-TITLE-WHOLE` | `c891c313889263ef1cf4c9cd6c5de960fb8bbf182120c84c90c688dd57ad304a` | `875d99598cfcedd84d1027651102a6f78c5646e7` |
+| `PROJECTOR-LOBBY-START` | `ec72adf3535e2d1a32b7447e55c64ee1182ca169eb5f34b5712cb8abd2e848d0` | `f5f5e7165eb18a856a33079164e7b4cc6e49ad23` |
+
+First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Main's own code is the fault each check was tried on. Ledger exit 0 and lint clean on each. No existing test was changed.
+
+The full run and the shared walks on a tree with every batch from five to seventeen (`c97f751b267b`) are still to do.
+
+**A very long projector title** still ends in "…" on a wide screen, so that the round below keeps its height.
+
+**Row 116 waits.** The notice "Choose the class and dates" belongs in the form it covers, in the same words. `A11Y-W-ASSIGN-FROM-LIBRARY` and `assign-to-class-focus` (two other lanes) change that form, and one checks the notice. It is to be built once they land.
+
+**Row 124 goes back to the walk.** The short hyphen is in the lesson's own stored text. A fix belongs to the text or to how every screen draws maths, not to the projector.
+
+**Row 490, second half** (the red box on the reset page once it is locked) needs a decision on what to show there, so it is not in this patch.
+
+![After Clear filter: the heading holds the keyboard](pictures/clear-filter.jpg)
+
+![Combine accounts on a phone, before and after](pictures/combine-heads.jpg)
+
+![The projector's title at 150% text, before and after](pictures/projector-title.jpg)
+
+![The projector's lobby at 150% text, before and after](pictures/projector-lobby.jpg)
+
 ## Batch sixteen: words the owner chose
 
 On main `0d0883f236ff`. The owner said yes to these three sentences on 23 December (questions 292, 293 and 294). Each patch stands alone.
@@ -28,7 +66,7 @@ First load as written is the same as main for each. Each has its own browser che
 
 **Two existing tests hold the old sentences.** `disciplineTrackerScreen.test.mjs` and `gradeExportDistrict.test.mjs` each have one line changed to the owner's new words. They match as strictly as before.
 
-**An empty class.** With one empty class chosen at the top, Students shows the same sentence, "No students yet...", even when the teacher has students in other classes. The owner's words were for the empty page. If he wants other words there, that is a small change.
+**An empty class.** With one empty class chosen at the top, Students shows the same sentence, "No students yet...", even when the teacher has students in other classes. The owner's words were for the empty page. If they want other words there, that is a small change.
 
 ![The Discipline Tracker's opening sentence before and after](pictures/conduct-form.jpg)
 
