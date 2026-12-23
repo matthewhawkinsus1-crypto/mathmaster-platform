@@ -8,7 +8,7 @@
 
 1. **MathMaster has not been through the state's review.** Nothing here says it is approved, and nothing here is a score. Only trained state reviewers score materials [R1].
 2. **Nothing here is a rating of a teacher.** Only an appraiser rates. No screen named below meets a dimension, and no number below converts to a level.
-3. **Student goals in MathMaster are the teacher's to use as evidence.** Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser. This is the owner's ruling. *Words pending his answer to question group 11.*
+3. **Student goals in MathMaster are the teacher's to use as evidence.** Administration does not set, require or collect them through MathMaster. They are separate from the T-TESS goal plan a teacher sends to an appraiser. These are the owner's words (question group 11).
 4. **The state test is changing.** STAAR is given through 2027, then the Student Success Tool (SST) [R2]. T-TESS 2 is recommended for 2027–28 and statewide in 2028–29, and its pilot rubric may still change [R3].
 
 ## How each row is marked

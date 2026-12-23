@@ -695,6 +695,18 @@
     "test": "tests/platform/gradeTransfer.test.mjs"
    },
    {
+    "id": "F15",
+    "says": "MathMaster does not sell student information.",
+    "mark": "on main",
+    "text": [
+     {
+      "file": "docs/commercial/2026-12-11-site-claims-ledger.md",
+      "has": "**CANNOT BE SHOWN** (sale)"
+     }
+    ],
+    "documentOnly": true
+   },
+   {
     "id": "F13",
     "says": "Students do not chat with AI in MathMaster, and AI does not grade their work.",
     "mark": "on main",

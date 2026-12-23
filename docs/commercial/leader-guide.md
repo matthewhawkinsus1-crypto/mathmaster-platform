@@ -41,7 +41,7 @@ Ask the teacher to open **TEKS & Mastery**, choose one class, and stay on **Stud
 
 - **Read the word, not only the number.** In the picture a student shows 100% and the word **Insufficient**. That means too little work to tell.
 - **Look at confidence.** High confidence needs at least 8 questions, at more than one depth. [L8]
-- **These are estimates.** The screen says they are not official STAAR scores. [L9] The state test is STAAR through 2027, then the Student Success Tool (SST).
+- **These are estimates.** The screen says they are not official STAAR scores. [L9] The state test is STAAR through 2027, then the Student Success Tool.
 
 ## Day 3: look at one question together
 

@@ -24,9 +24,9 @@ You could ask your child: "Show me one you got right after a mistake."
 
 **What is kept about my child?** Name, school ID number, class and teacher. Their math work: answers, steps, tries, scores and grades. If the school has entered them, learning supports such as extra time or read aloud.
 
-**Who can see it?** Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. Other students cannot open your child's grades.
+**Who can see it?** Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district.
 
-**Are there ads?** No. MathMaster shows no advertising.
+**Are there ads?** No. MathMaster shows no advertising. MathMaster does not sell student information.
 
 **Does my child talk to an AI?** No. Students do not chat with AI in MathMaster, and AI does not grade their work.
 
@@ -60,6 +60,7 @@ You could ask your child: "Show me one you got right after a mistake."
 | F11 | Your child, your child's math teacher or teachers, and the person who runs MathMaster for the school district. | On main | `docs/commercial/privacy-at-a-glance-draft.md:34`; `docs/commercial/privacy-at-a-glance-draft.md:35` | `tests/platform/rolePolicy.test.mjs` |
 | F12 | MathMaster shows no advertising. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | `tests/platform/siteClaimsNoTracking.test.mjs` |
 | F14 | The teacher may send scores from MathMaster to the school's gradebook. | On main | `functions/shared/districtFeatures.mjs:25` | `tests/platform/gradeTransfer.test.mjs` |
+| F15 | MathMaster does not sell student information. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:93` | **A document only. No screen or test was found.** |
 | F13 | Students do not chat with AI in MathMaster, and AI does not grade their work. | On main | `docs/commercial/2026-12-11-site-claims-ledger.md:100`; `docs/commercial/2026-12-11-site-claims-ledger.md:99` | **A document only. No screen or test was found.** |
 
 ## Left out on purpose
@@ -67,14 +68,15 @@ You could ask your child: "Show me one you got right after a mistake."
 - **Student goal setting.** It is switched off. The page promises nothing about it.
 - **The new student screens.** They are switched off.
 - **Class games, Class Points and showing work to the class.** True today, and each needs more words than one page has. The Privacy draft covers them.
-- **"We do not sell student information."** It is the owner's promise to make, not something the code shows.
 - **How long records are kept, and where.** Not decided or not recorded.
 - **Any law by name.**
 - **A way to reach MathMaster.** The district hands out the page, so every question goes to the teacher or the school. The earlier blank is gone.
 
 ## Not verified
 
-- "Other students cannot open your child's grades" is the older privacy draft's sentence. In a class game a classmate can see a score, and a teacher can show a student's work to the class if the student agrees. The page says "grades" only, and leaves the rest to the Privacy draft. **The owner should weigh this sentence.**
+- **A sentence about classmates is left out** until the owner chooses its words. In a class game a classmate can see a score, and a teacher can show a student's work to the class if the student agrees.
+- **"MathMaster does not sell student information"** is the owner's promise (question group 13). The code cannot show it. The page says nothing about renting or the future.
+- **The page does not say that a former teacher has no access.** That rule is not built.
 - A teacher a child had before may still be able to open some records (`docs/commercial/data-map.md:150`). The page says "teacher or teachers" and does not say "only".
 - No family has read this page. No reading-level check was run.
 - The Spanish page is a draft by a writer who is not a checked fluent reader. See its own note.

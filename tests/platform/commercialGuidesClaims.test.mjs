@@ -112,7 +112,7 @@ test('the owner\'s rulings on who gets each guide are at the top of it', () => {
 });
 
 test('every listed sentence is in its guide, and names its mark and its proof', () => {
-  assert.ok(allClaims.length >= 52, 'the list has lost claims');
+  assert.ok(allClaims.length >= 53, 'the list has lost claims');
   const ids = new Set();
   for (const claim of allClaims) {
     assert.ok(!ids.has(claim.id), `${claim.id} is listed twice`);
@@ -227,8 +227,12 @@ test('the Spanish family page matches the English one, question for question', (
   }
 });
 
-test('the family pages promise nothing that is switched off', () => {
+test('the family pages promise nothing that is switched off, and nothing the owner has not chosen', () => {
   for (const path of [`${DIR}family-guide.md`, SPANISH]) {
+    // The owner allows "does not sell student information" and no more: nothing about renting or the future.
+    assert.doesNotMatch(visitorPart(read(path)), /\brent|never sell|will not sell|will never|alquil|nunca vender/i, path);
+    // No sentence about classmates until he chooses one, and none about former teachers until that rule is built.
+    assert.doesNotMatch(visitorPart(read(path)), /other students|classmate|former teacher|otros estudiantes|compañeros/i, path);
     assert.doesNotMatch(visitorPart(read(path)), /\bgoal|\bmeta\b|\bmetas\b|parent (account|login|portal)|new student view/i, path);
   }
   for (const claim of guides['family-guide.md']) assert.equal(claim.mark, 'on main', `${claim.id} is not on main`);
