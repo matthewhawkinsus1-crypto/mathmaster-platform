@@ -1,7 +1,7 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). All **wait for the owner's yes**.
-- **Newest (13:45 UTC):** main is `0d0883f236ff`. All seven patches apply unchanged; runs already going are labelled with their own base. The seventh, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, is cut on top of the three sheet patches and **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). A fourth cut keeps the student's place; its full suite is still to run. **Results and pictures 01 to 16 were drawn in the wrong font**: see the README, "Which font". Trees and results: the patches' README, "On the newest main".
+- **Newest (16:10 UTC):** main is `dc8f618d28a3`; every patch applies. **New: `ASSIGNMENT-SHEET-FORMULAS-FIT`.** With large text the reference sheet cut formulas at its edge, on main and worse with this lane's phone patch held sideways. The three sheet patches now land only with it. `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` is cut again on top, **held for the owner's choice**: [the sheet and the strip side by side](secure-test-squeeze/shots/17-short-phone-strip.jpg). Full suite and CI's browser jobs for both are still to run. Results before 14:28 UTC and pictures 01 to 16 were drawn in the wrong font. All of it: the patches' README, "On the newest main" and "Which font".
 - **Main measured:** `5f52032a5c5c`. Made-up students only, Firebase emulators, inside a network with no way out.
 
 ## Deliveries

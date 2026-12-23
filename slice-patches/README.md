@@ -1,6 +1,6 @@
 # Secure Test squeeze lane: patches
 
-A safeguard with two forms of one change (below), and five separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of all three, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
+A safeguard with two forms of one change (below), and six separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-FORMULAS-FIT` on top of all three, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
 Main has moved since most were cut. [Where each stands on the newest main](#on-the-newest-main).
 
@@ -220,19 +220,51 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 - **With the question-screen lane's waiting patches** (`ONE-SUBMIT-IN-WORK-VIEW`, the landing group 7, `COMBINED-NINETEEN`): no conflict, and the same product code in either order. With `ONE-SUBMIT-IN-WORK-VIEW` merged in, all 16 Work View cases pass too. With form 2 the product code is also the same in either order, and the clash is the one ledger record already named.
 - **Not checked:** a real phone, Safari, Firefox.
 
+# `ASSIGNMENT-SHEET-FORMULAS-FIT`
+
+**Waits for the owner's yes. The three sheet patches land only together with this one** (the audit's condition on `ASSIGNMENT-SHEET-ON-A-PHONE`, 15:09 UTC).
+
+| | |
+| --- | --- |
+| sha256 | `9722ae5fed551e0822f08e0eadc39e2ebf61cbdca49a261c321b795406f8f0a1` |
+| base | main `dc8f618d28a3`, then the three sheet patches (tree `a2043cbbcc5a`) |
+| tree after | `3fd46b4a27086dda5f97b25bef47a6974777a3fd` |
+| server functions touched | none |
+| first load, by content | 0 bytes on all three pages; no file changed |
+
+**What was wrong.** With large text a formula ran past the edge of its card, so "(a + b)²" lost its end and nothing said so. At 200% text:
+
+| Screen | main today | with the three sheet patches | with this one |
+| --- | --- | --- | --- |
+| 390 by 844, upright | 3 of 16 cut | 3 | none |
+| 360 by 640, upright | 3 cut | 3 past the sheet, 6 past their card | none |
+| 667 by 375, held sideways | none | **8 cut: this lane's own phone patch did that**, by halving the sheet there | none |
+
+The audit found it in the strip; this lane then found it in the sheet itself.
+
+**What changes.** A formula too wide for its card is drawn smaller, to fit, and never under its ordinary 18 pixels. It is measured when it is drawn, and again when the text size or the screen changes. At ordinary text the screen is the same to the pixel at 390 by 844, 768 by 1024, 1366 by 768 and 667 by 375. No new words.
+
+**What ran,** in CI's fonts, with the math fonts loaded (asked of the browser):
+
+- `assignmentReferenceSheetRoom.mjs`: 58 of 58. 22 are new: upright, sideways and docked, each at 100%, 150% and 200%; 125% at 360 wide; and text enlarged, or the phone turned, while the sheet is open.
+- Red without the patch (6 cases), when a formula is measured only at the start (2), and with no lower limit on the size (240 wide).
+- `referenceSheetShell.test.mjs`: pass. Ledger on its base: exit 0. No existing expectation edited.
+
+**Not checked:** under 240 pixels of sheet, where 18 pixels may still be too wide.
+
 # `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`
 
 **HELD. It waits for the owner's yes,** and the owner chooses between it and the sheet as audited.
 
 | | |
 | --- | --- |
-| sha256 | `6a685f7f8d12b0f84b72c47a51878124d5a87709914ecb7c47b7b14714c02581` |
-| base | main `5e709c6d28ac`, then the three sheet patches (tree `64307424b1cc`) |
-| tree after | `8ef2a8380862c1996356f09f10d031400fbc99d1` |
+| sha256 | `8543a60dc9f3dcd0012cff2f10257dbb54e3bbce121deb551b025f4310a3c284` |
+| base | main `dc8f618d28a3`, the three sheet patches, then `ASSIGNMENT-SHEET-FORMULAS-FIT` (tree `3fd46b4a2708`) |
+| tree after | `6d2552d01fcf518134b75b8890c96051fb06a18f` |
 | server functions touched | none |
 | first load, by content | 0 bytes on all three pages; no file changed |
 
-Three earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both, and took the third cut, `23a65101`. This lane then found a fault in that one: **closed and opened again, the strip went back to formula 1.** This cut keeps the place. The audit has not seen it yet.
+Four earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `a4c127df`: its new browser check did not use the school clock, and the platform test for that went red. The audit found both, and took the third cut, `23a65101`. This lane then found a fault in that one: **closed and opened again, the strip went back to formula 1.** The fourth, `6a685f7f`, kept the place, and the audit found formulas cut at the edge with large text, from 125% at 360 wide. This cut has the fitting patch under it. The audit has not seen it yet.
 
 **Who gets it: most iPhones, not only small phones.** With Safari's own bars showing, the iPhones from 12 to 17 are 629 to 746 high, except the 16 and 17 Pro Max (763). Most larger Android phones are taller and keep the sheet. The audit pointed this out; the sizes are from Playwright's device list.
 
@@ -242,7 +274,7 @@ Three earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `
 
 **Words a student sees or hears, all new:** "3 of 16" (the number changes), "Previous formula", "Next formula".
 
-**How each formula is reached:** a swipe, the arrows, Up and Down, Page Up and Page Down, Home and End, or a screen reader moving to it. A formula wider than the strip goes sideways by touch or with Left and Right: 8 of the 16 at 200% text, 390 wide.
+**How each formula is reached:** a swipe, the arrows, Up and Down, Page Up and Page Down, Home and End, or a screen reader moving to it. A formula too wide for the strip is drawn smaller, by the patch under it. Where 18 pixels is still too wide it goes sideways, by touch or with Left and Right: 8 of the 16 on a phone 320 wide at 200% text, none at 360 or wider.
 
 ## What ran
 
@@ -251,8 +283,8 @@ Three earlier cuts are dead. `1192af6a`: a fraction touched the name above it. `
 - Added for the audit: every formula stands at least 4 pixels clear of its name (red without the change: 0 on all 16), and the platform test now holds the strip's marks and that an arrow goes one formula.
 - Eight mutations on the first cut, each red: browser anchoring back on, swipe passed to the page, sideways swipe passed on, headings hidden from a screen reader too, no stop on a whole formula with reduced motion, text size ignored, switch point moved, and the patch left out.
 - Closed on formula 7 and opened again: formula 7. Red without the change (formula 1).
-- In CI's fonts, all of it: the strip's check 35 of 35, `assignmentReferenceSheetRoom.mjs` 36 of 36, 390 by 844 the same picture.
-- `tests/platform/referenceSheetShell.test.mjs`: 11 pass. Ledger against the three sheet patches: exit 0.
+- **This cut,** in CI's fonts with the math fonts loaded: the strip's check 53 of 53, `assignmentReferenceSheetRoom.mjs` 58 of 58, `referenceSheetShell.test.mjs` and the school clock 15 of 15, ledger exit 0.
+- **A check that could not fail, mended:** the one for "nothing of a formula is under the strip's edge" looked for parts that do not exist. It now reads the letters themselves and goes red when the name's lines are loosened.
 - Full suite, the tools tests, CI's plain checks and CI's browser jobs: see [the newest main](#on-the-newest-main).
 
 ## Expectations edited
@@ -342,7 +374,7 @@ Save-retry V5 alone: the same product code both ways, and the same clash in the 
 
 # Landing them
 
-The ledger's record is written for one step at a time. Each sheet patch exits 0 on the one before it. **Two or more of the four sheet patches in one pull request exit 1**, and the record must be redone for the sum: `node scripts/switch-ledger.mjs --base <main> --write-pending --prune`, then a box for each entry. Done that way for a test tree, all seven patches together exit 0 against main. The audit found this for the sheet patches.
+The ledger's record is written for one step at a time. Each sheet patch exits 0 on the one before it. **Two or more of the five sheet patches in one pull request exit 1**, and the record must be redone for the sum: `node scripts/switch-ledger.mjs --base <main> --write-pending --prune`, then a box for each entry. Done that way for a test tree, all seven patches together exit 0 against main. The audit found this for the sheet patches.
 
 **The strip and form 2 together:** `secureExamToolRoom.mjs`, form 2's hand-run check, goes red at one line, "assignment, 700x700". At that size the sheet is now a strip, which scrolls its list and not the panel the check reads. The strip's own check holds the same promise. **The patch that lands second carries this edit** to `tests/browser/secureExamToolRoom.mjs`, in the audit's shape. The size stays; the check reads whichever element scrolls. Line numbers are form 2's.
 
@@ -355,33 +387,30 @@ Tried in CI's fonts, the assignment half: 28 of 28 with all seven patches, 28 of
 
 # Which font
 
-These containers draw text in Inter; CI draws it in the wider DejaVu Sans (`tests/browser/support/ciFonts.conf`). The lead's ruling of 14:12 UTC: a layout result made in Inter is not counted.
+These containers draw text in Inter; CI draws it in other fonts (`tests/browser/support/ciFonts.conf`). The lead's ruling of 14:12 UTC: a layout result made in Inter is not counted. A second fault, math fonts that do not load through a linked `node_modules`, **does not touch this lane's hand-run checks**: the packages are bound into the folder, and the browser reports KaTeX loaded.
 
-Run again in CI's fonts, on `0d0883f236ff`:
-
-| Check | with the patches | main alone |
-| --- | --- | --- |
-| `referenceSheetStrip.mjs` | 35 of 35 | red (shown in Inter) |
-| `assignmentReferenceSheetRoom.mjs` | 36 of 36 | red (shown in Inter) |
-| `secureExamWideTool.mjs` | 12 of 12 | red (shown in Inter) |
-| `secureExamScratchpad.mjs` | 20 of 20; behaviour, not layout | red (shown in Inter) |
-| `secureExamToolRoom.mjs` | 379 right, 1 miss (above) | 32 misses |
-
-The first two ran on `5e709c6d28ac`; the files they open are the same on both mains. **Not counted until run again:** the layout parts of CI's browser jobs below, and this lane's own walks of a teacher's Test. **Pictures 01 to 16 are in Inter.** Picture 17 is in CI's fonts.
+All five hand-run checks were run again in CI's fonts, with all eight patches, and pass. **Not counted until run again:** the layout parts of CI's browser jobs run before 14:28 UTC, and this lane's own walks of a teacher's Test. **Pictures 01 to 16 are in Inter.** Picture 17 is in CI's fonts.
 
 # On the newest main
 
-Main moved five times since `2e9ff54b9927`: `c9734b4b6bbe`, `5e709c6d28ac`, `480698680928`, `474dd9eef5ed` and `0d0883f236ff`. No file these patches touch changed. These patches are `src/` and tests only, and none touches `src/App.jsx`, the lazy screens or `vite.config.js`. **All apply unchanged, with the same sha256.**
+Main is `dc8f618d28a3`. No file these patches touch changed since they were cut. **The first six apply unchanged, with the same sha256.** These patches are `src/` and tests only.
 
-| Patch | tree after on `5e709c6d28ac` | tree after on `0d0883f236ff` |
-| --- | --- | --- |
-| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` | `738c94861a14` |
-| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` | `8ae27497ad90` |
-| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` | `7b05b8ad084e` |
-| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` | `aa5a496f6775` |
-| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` | `3e59f2b601fa` |
-| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` | `562f577c9000` |
-| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `8ef2a8380862` | `27c175e941bd` |
+| Patch | tree after on `dc8f618d28a3` |
+| --- | --- |
+| `TEST-TOOLS-ROOM-REMEASURED` | `470b3ab4c71f` |
+| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `8acfb927b8dd` |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `64ce5447e27f` |
+| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `d081612432df` |
+| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `59460c20c40e` |
+| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `a2043cbbcc5a` |
+| `ASSIGNMENT-SHEET-FORMULAS-FIT`, on the three above | `3fd46b4a2708` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the four above | `6d2552d01fcf` |
+
+**All eight together** (tree `458b8924ecb7`, with form 2's one edit and the ledger redone): ledger exit 0; the five hand-run browser checks all pass, form 2's 380 of 380 among them; 39 platform tests nearest the patches pass. The scratchpad patch goes in after the first two only with `git apply --3way`: both add a scenario to the test page `secureExamNavigationMain.jsx`. Nothing is left to resolve by hand.
+
+**Still to run on `dc8f618d28a3`:** the full suite, the tools tests, the plain checks and CI's browser jobs.
+
+Earlier results, each on the main it names:
 
 **The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
 

@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
 new file mode 100644
-index 000000000..9b255613d
+index 000000000..652788aaf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-strip.md
 @@ -0,0 +1,22 @@
 +# On a short phone the reference sheet is a strip (lane: secure Test squeeze)
 +
-+`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches. It changes what students see, so it **waits for the owner's yes**, and the owner chooses between it and the sheet as it was. There is no switch: it acts at once.
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches and the formulas-fit patch. It changes what students see, so it **waits for the owner's yes**, and the owner chooses between it and the sheet as it was. There is no switch: it acts at once.
 +
 +**What was wrong.** On an upright phone the sheet takes the lower 42%. On a short one the page's header and the task take nearly all the rest: 16 pixels were left for the work at 360 by 640.
 +
@@ -21,57 +21,61 @@ index 000000000..9b255613d
 +- The title and the group headings are not drawn. A screen reader still reads them, in order.
 +- A swipe never moves the page behind, nor goes back in the browser.
 +- With reduced motion nothing glides.
-+- A formula wider than the strip goes sideways by touch, or with the left and right arrow keys: 8 of the 16 at 200% text on a phone 390 wide.
++- The patch below it draws a formula too wide for its room smaller, never under 18 pixels. The strip has less room, so it does so sooner, and does the same for a name with a word too long. Where 18 pixels is still too wide the formula goes sideways, by touch or with the left and right arrow keys: 8 of the 16 on a phone 320 wide with 200% text, none at 360 or wider.
 +
 +**What it costs:** a student cannot see two formulas together, nor the group headings.
 +
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/referenceSheetStrip.mjs`, on the real app in memory.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-index 338316aa5..14c21a3b1 100644
+index 59b97e522..6bf3f4e0a 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-@@ -1,22 +1,39 @@
+@@ -1,26 +1,43 @@
  [
-+{"key":"036cb7a02ad3a4f6","at":"+266","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"036cb7a02ad3a4f6","at":"+300","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"0511556c5752a196","at":"+151","box":"d","what":"what a student sees, waits for the owner's yes: with large text a formula too wide for the reference sheet is drawn smaller, not cut (assignment-reference-sheet-formulas-fit)"},
  {"key":"0df865d63402436d","at":"+58,21","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
  {"key":"0f2140f448d746a7","at":"+224","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
  {"key":"27912a5734d300ba","at":"+196,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"32f584affa28722d","at":"+257,4","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"3bd341ae63bb1cdd","at":"+90,76","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"32f584affa28722d","at":"+291,4","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"4655daf92e062a61","at":"+233","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"4b4ab0cf5ddbaa6e","at":"+100,0","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
 +{"key":"4b68fa30353bb89c","at":"+51,5","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"4f354f016c8f9f44","at":"+367,3","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"4f694004868ab5be","at":"+166","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"4f354f016c8f9f44","at":"+402,3","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"4f694004868ab5be","at":"+199","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"4faefe55d0b83250","at":"+40,41","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight, and it never covers the number keypad (assignment-reference-sheet-phone)"},
  {"key":"50a1dd493380d7f3","at":"+28,6","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
 +{"key":"575cc05e1d9282ae","at":"+78,3","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"5a26a72cb0728a5f","at":"+145","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"666c55c3bd97f51a","at":"+34,4","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
-+{"key":"6dfa1ccd4c4ecd28","at":"+271","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"6f10cc7ce4b5c43c","at":"+349,2","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"78f8a8fdce138799","at":"+328","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"7e204f6f6c7c7f1c","at":"+371","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"6dfa1ccd4c4ecd28","at":"+305","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"6f10cc7ce4b5c43c","at":"+383,2","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"78f8a8fdce138799","at":"+362","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"7e204f6f6c7c7f1c","at":"+406","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"9095c4f31caa2b37","at":"+192","box":"d","what":"what a student sees, waits for the owner's yes: with large text a formula too wide for the reference sheet is drawn smaller, not cut (assignment-reference-sheet-formulas-fit)"},
  {"key":"a0f27cc0aa06dd95","at":"+227","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
  {"key":"a12a0676c8cdb678","at":"+141,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"b7f2d90e9a435897","at":"+148,5","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"bae1632354e2d971","at":"+1","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"bb1a8aec0bdf1cbe","at":"+156","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"bb9f252e8eb5a1d2","at":"+314","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"bb9f252e8eb5a1d2","at":"+348","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
  {"key":"c5e687f7a85d7a12","at":"+259","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
  {"key":"ccf088d8c34151ca","at":"+240","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"cdb4b67bd24f6913","at":"+235,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"d16b48e43051099a","at":"+180","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"d25fe3527ef63436","at":"+170","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"dbd3d41275ffbcd6","at":"+352","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
-+{"key":"e18e26569916f449","at":"+354,6","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"d16b48e43051099a","at":"+213","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"d25fe3527ef63436","at":"+203","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"d853ba507d49e4ce","at":"+283","box":"d","what":"what a student sees, waits for the owner's yes: with large text a formula too wide for the reference sheet is drawn smaller, not cut (assignment-reference-sheet-formulas-fit)"},
++{"key":"dbd3d41275ffbcd6","at":"+387","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
++{"key":"e18e26569916f449","at":"+389,6","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
 +{"key":"e3477b4582c2840d","at":"+38,6","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
- {"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
++{"key":"e5e35b0bae9733a3","at":"+112,85","box":"d","what":"what a student sees, waits for the owner's yes: on a short phone an assignment's reference sheet is a strip one formula tall (assignment-reference-sheet-strip)"},
+ {"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"f462b05196bd67e5","at":"+79,22","box":"d","what":"what a student sees, waits for the owner's yes: with large text a formula too wide for the reference sheet is drawn smaller, not cut (assignment-reference-sheet-formulas-fit)"}
  ]
 diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
-index 6c6ed969a..07de530d2 100644
+index 54aaa4199..893941fb8 100644
 --- a/src/components/assessment/AssignmentReferenceSheet.jsx
 +++ b/src/components/assessment/AssignmentReferenceSheet.jsx
 @@ -35,6 +35,12 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
@@ -112,9 +116,9 @@ index 6c6ed969a..07de530d2 100644
  const ROOM_BESIDE = `
  ${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
  @media (orientation: landscape) and (max-height: 500px) {
-@@ -76,13 +87,89 @@ ${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
-   ${VIEW} :is(.mathmaster-tool-split, .mathmaster-tool-grid) { grid-template-columns: minmax(0, 1fr) !important; }
- }`;
+@@ -98,13 +109,98 @@ const useFormulasFit = (panelRef, open) => {
+   }, [panelRef, open]);
+ };
  
 +// The strip. The content is the same list; only its drawing changes. A swipe stays in
 +// it: not passed to the page, nor sideways to the browser's own "back". A formula is
@@ -133,6 +137,7 @@ index 6c6ed969a..07de530d2 100644
 +[data-reference-strip-list] section, [data-reference-strip-list] ul { margin: 0 !important; gap: 0 !important; }
 +[data-reference-strip-list] :is(${STOPS}) { box-sizing: border-box; min-height: ${STRIP}; display: grid !important; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; row-gap: 4px; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: none !important; scroll-snap-align: start; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
 +[data-reference-strip-list] [data-reference-sheet-item] > div { line-height: 1.2; }
++[data-reference-strip-list] [data-reference-sheet-item] > div:first-child { font-size: calc(12.5 * var(--mm-px) * var(--mm-strip-name, 1)) !important; }
 +[data-reference-strip] > header button:not(:first-of-type) { font-size: 26px; line-height: 1; }
 +@media (prefers-reduced-motion: reduce) { [data-reference-strip-list] { scroll-snap-type: none; } }`;
 +
@@ -164,7 +169,15 @@ index 6c6ed969a..07de530d2 100644
 +    if (!on) return undefined;
 +    go(kept.current);
 +    show();
-+    return () => window.clearTimeout(settle.current);
++    // A name with a word wider than the strip's room is drawn smaller, to fit, as formulas are (useFormulasFit).
++    const names = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((changes) => changes.forEach(({ target: item }) => {
++      const name = item.firstElementChild;
++      item.style.removeProperty('--mm-strip-name');
++      const share = item.clientWidth / name.scrollWidth;
++      if (share < 1) item.style.setProperty('--mm-strip-name', String(Math.floor(share * 1000) / 1000));
++    }));
++    listRef.current?.querySelectorAll('[data-reference-sheet-item]').forEach((item) => names?.observe(item));
++    return () => { window.clearTimeout(settle.current); names?.disconnect(); };
 +  }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
 +  if (!on) return { place, go, list: null };
 +  return {
@@ -204,7 +217,7 @@ index 6c6ed969a..07de530d2 100644
        return Object.keys(next).every((key) => now[key] === next[key]) ? now : next;
      });
      read();
-@@ -92,7 +179,7 @@ const usePhoneShape = (open) => {
+@@ -114,7 +210,7 @@ const usePhoneShape = (open) => {
      document.addEventListener('focusin', focusMoved);
      document.addEventListener('focusout', focusMoved);
      const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
@@ -213,8 +226,8 @@ index 6c6ed969a..07de530d2 100644
      return () => {
        window.removeEventListener('resize', read);
        document.removeEventListener('focusin', focusMoved);
-@@ -169,17 +256,21 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
-   const phone = usePhoneShape(open);
+@@ -192,17 +288,21 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+   useFormulasFit(panelRef, open);
    const room = useExamToolRoom(roomRef || NO_ROOM, { referenceSheetOpen: open });
    const phoneSide = open && narrow ? (phone.sideways ? 'right' : 'bottom') : null;
 +  const strip = phoneSide === 'bottom' && phone.short;
@@ -237,7 +250,7 @@ index 6c6ed969a..07de530d2 100644
  
    // Opening: take focus into the panel, say so to the other tool, and remember
    // what opened it. Closing: hand focus back there, unless another tool just
-@@ -222,7 +313,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -245,7 +345,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
        zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,
        ...(phone.sideways
          ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : '50vw', borderLeft: '1px solid var(--mm-border)' }
@@ -246,7 +259,7 @@ index 6c6ed969a..07de530d2 100644
      }
      : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
  
-@@ -236,6 +327,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -259,6 +359,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
        tabIndex={-1}
        data-reference-sheet={narrow ? 'sheet' : 'drawer'}
        data-reference-sheet-id={sheet.id}
@@ -254,13 +267,14 @@ index 6c6ed969a..07de530d2 100644
        onKeyDown={(event) => {
          if (event.key !== 'Escape') return;
          event.preventDefault();
-@@ -256,9 +348,17 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -279,10 +380,18 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          ...placement,
        }}
      >
 -      <style>{phoneSide === 'bottom' ? ROOM_ABOVE : ROOM_BESIDE}</style>
 +      <style>{phoneSide === 'bottom' ? roomAbove(share) : ROOM_BESIDE}</style>
 +      {strip ? <style>{STRIP_CSS}</style> : null}
+       <style>{FIT_CSS}</style>
        <header style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: narrow ? '4px 8px 4px 16px' : '12px 16px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)' }}>
 +        {/* In the strip this is the count, and beside it Close, the arrow back and the arrow on. */}
          <div style={{ minWidth: 0 }}>
@@ -273,7 +287,7 @@ index 6c6ed969a..07de530d2 100644
            {/* On a phone the heading keeps to one line, whatever the text size, and Close to its mark: the room is the formulas'. */}
            <h2 id={titleId} style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)', ...(narrow ? { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.3 } : null) }}>{sheet.title}</h2>
            {sheet.subtitle && !narrow ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{sheet.subtitle}</div> : null}
-@@ -266,8 +366,11 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -290,8 +399,11 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          <button type="button" onClick={() => onOpenChangeRef.current?.(false)} aria-label="Close reference sheet" style={CLOSE}>
            <span aria-hidden="true">✕</span>{narrow ? null : <span style={{ marginLeft: 6 }}>Close</span>}
          </button>
@@ -288,10 +302,10 @@ index 6c6ed969a..07de530d2 100644
      </section>,
 diff --git a/tests/browser/referenceSheetStrip.mjs b/tests/browser/referenceSheetStrip.mjs
 new file mode 100644
-index 000000000..4a730057b
+index 000000000..35737e13b
 --- /dev/null
 +++ b/tests/browser/referenceSheetStrip.mjs
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,240 @@
 +/*
 + * ON A SHORT PHONE THE REFERENCE SHEET IS A STRIP, ONE FORMULA AT A TIME
 + * (src/components/assessment/AssignmentReferenceSheet.jsx).
@@ -305,7 +319,8 @@ index 000000000..4a730057b
 + * sizes: the taller sheet left the work 16 to 42 pixels. Every formula is
 + * reached by swipe, by the arrows, by the arrow keys and by focus alone; the
 + * strip says which of how many; a swipe moves neither the page nor the browser's
-+ * history; the hidden title and group headings are still read, in order; with
++ * history; no formula is cut at the edge where it would read as another one, at
++ * 150% and 200% text; the hidden title and group headings are still read, in order; with
 + * reduced motion nothing glides. It switches at 750 high times the text size,
 + * and a taller phone keeps the sheet it had.
 + * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
@@ -477,26 +492,43 @@ index 000000000..4a730057b
 +  await context.close();
 +};
 +
-+// At 200% a formula can be wider than the strip: it goes sideways, by the arrow keys and by touch.
-+const large = async () => {
-+  const { context, page } = await open(390, 844);
-+  await enlarge(page, 2); await page.waitForTimeout(500);
++// A formula cut at the edge reads as another formula, so with larger text it is drawn smaller, to fit,
++// but never under its ordinary 18 pixels. Where even that is too wide it goes sideways, by the arrow keys and by touch.
++// MathLive draws in a shadow root, so its letters are looked for there; none found is a miss.
++const whole = (item) => {
++  const box = document.querySelector('[data-reference-sheet]').getBoundingClientRect();
++  const letters = [];
++  const walk = document.createTreeWalker(item.querySelector('math-span').shadowRoot.querySelector('.ML__latex'), NodeFilter.SHOW_TEXT);
++  while (walk.nextNode()) if (/[\w=+()−]/.test(walk.currentNode.data)) { const range = document.createRange(); range.selectNodeContents(walk.currentNode); letters.push(range.getBoundingClientRect()); }
++  const name = item.firstElementChild;
++  return letters.length >= 3 && letters.every((letter) => letter.top >= name.getBoundingClientRect().top && letter.bottom <= box.bottom) && name.scrollWidth <= item.clientWidth;
++};
++const large = async ([width, height, text, fits]) => {
++  const at = `${width}x${height} at ${text * 100}% text`;
++  const { context, page } = await open(width, height);
++  await enlarge(page, text); await page.waitForTimeout(500);
 +  await page.locator('[data-reference-strip-list]').focus();
 +  await page.keyboard.press('Home'); await page.waitForTimeout(150);
-+  const seen = []; const wide = [];
-+  for (let at = 1; at <= 16; at += 1) {
-+    const shown = await showing(page);
++  const seen = []; const wide = []; const ends = []; const sizes = [];
++  for (let one = 1; one <= 16; one += 1) {
++    await page.waitForTimeout(150);
++    const item = page.locator('[data-reference-sheet-item]').nth(one - 1);
 +    // Whole, and nothing of it under the edge or cut from its name.
-+    seen.push(on(shown, at) && await page.locator('[data-reference-sheet-item]').nth(at - 1).evaluate((node) => { const box = node.getBoundingClientRect(); return [...node.querySelectorAll('.katex-html, .katex-html *')].every((one) => one.getBoundingClientRect().height > box.height || one.getBoundingClientRect().bottom <= box.bottom + 1) && node.firstElementChild.scrollWidth <= node.clientWidth; }));
-+    const item = page.locator('[data-reference-sheet-item]').nth(at - 1);
++    seen.push(on(await showing(page), one) && await item.evaluate(whole));
++    sizes.push(await item.locator('math-span').evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize)));
 +    if (await item.evaluate((node) => node.scrollWidth > node.clientWidth + 1)) {
++      wide.push(one);
 +      for (let press = 0; press < 20; press += 1) await page.keyboard.press('ArrowRight');
-+      wide.push(await item.evaluate((node) => node.scrollLeft + node.clientWidth >= node.scrollWidth - 1));
++      ends.push(await item.evaluate((node) => node.scrollLeft + node.clientWidth >= node.scrollWidth - 1));
 +    }
-+    await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150);
++    await page.keyboard.press('ArrowDown');
 +  }
-+  check(seen.every(Boolean), '390x844 at 200% text: each of the 16, whole and counted', seen.map((ok, at) => (ok ? '' : at + 1)).filter(Boolean).join(' '));
-+  check(wide.length > 0 && wide.every(Boolean), `390x844 at 200% text: the ${wide.length} wider than the strip are read to their end`, wide.join(' '));
++  check(seen.every(Boolean), `${at}: each of the 16, whole and counted`, seen.map((ok, i) => (ok ? '' : i + 1)).filter(Boolean).join(' '));
++  check(sizes.every((size) => size >= 17.99 && size <= 18 * text + 0.01), `${at}: drawn between 18 pixels and the student's own size`, sizes.join(' '));
++  if (fits) check(wide.length === 0, `${at}: no formula is wider than its room`, wide.join(' '));
++  else check(wide.length > 0 && wide.every((one) => sizes[one - 1] < 18.01) && ends.every(Boolean), `${at}: the ${wide.length} still too wide at 18 pixels are read to their end`, `${wide.join(' ')} at ${sizes.join(' ')}`);
++  // The text made larger while it is open: measured again.
++  if (text === 1.5) { await page.keyboard.press('Home'); await enlarge(page, 2); await page.waitForTimeout(600); check(await page.locator('[data-reference-sheet-item]').first().evaluate((node) => node.scrollWidth <= node.clientWidth + 1), `${at}, then 200%: the first formula fits again`); }
 +  await context.close();
 +};
 +
@@ -509,13 +541,13 @@ index 000000000..4a730057b
 +  await context.close();
 +};
 +
-+const jobs = [() => room([360, 640]), moves, switchPoint, () => room([375, 667]), calm, () => room([360, 740]), large, () => room([390, 844, 2])];
++const jobs = [() => room([360, 640]), moves, switchPoint, () => room([375, 667]), calm, () => room([360, 740]), () => large([320, 568, 1, true]), () => large([390, 664, 1.5, true]), () => large([360, 640, 1.5, true]), () => large([390, 844, 2, true]), () => large([360, 640, 2, true]), () => large([320, 568, 2, false]), () => room([390, 844, 2])];
 +const lane = async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (error) { check(false, `${job.name || 'a size'}: ran to the end`, error.message.split('\n')[0]); } } };
 +await Promise.all([lane(), lane(), lane()]);
 +await browser.close();
 +process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
-index ad494b452..011ed0eae 100644
+index ff25d6a26..00b73d421 100644
 --- a/tests/platform/referenceSheetShell.test.mjs
 +++ b/tests/platform/referenceSheetShell.test.mjs
 @@ -23,6 +23,7 @@ import assert from 'node:assert/strict';
@@ -558,9 +590,9 @@ index ad494b452..011ed0eae 100644
    // A short sideways screen puts a tool in two columns; beside the sheet its boxes were 42px wide.
    assert.match(read('student/MathToolMobileLayout.css'), /mode-landscape \.mathmaster-tool-split,\s*\.mathmaster-question-container\.mode-landscape \.mathmaster-tool-grid \{[^}]*grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\) !important;/, 'the rule this answers');
    assert.match(sheet, /:is\(\.mathmaster-tool-split, \.mathmaster-tool-grid\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
-@@ -287,3 +289,33 @@ test('an open Work View ends where the sheet begins, and gets its window back',
-   const rail = Number(css.match(/\[data-layout="mobile"\]\[data-controls="side"\] > \.mathmaster-work-view-body \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(124px, (\d+)px\);/)[1]);
-   assert.ok(Number(sheet.match(/const WORK_VIEW_KEEPS = (\d+);/)?.[1]) >= rail + 230);
+@@ -297,3 +299,34 @@ test('a formula too wide for its room is drawn smaller, not cut where it reads a
+   assert.match(sheet, /new ResizeObserver\(/, 'measured again when it is drawn, and when the text or the screen changes');
+   assert.match(sheet, /<style>\{FIT_CSS\}<\/style>/);
  });
 +
 +test('on a short phone the sheet is a strip one formula tall, with the same content, and every formula has a way to it', () => {
@@ -577,6 +609,7 @@ index ad494b452..011ed0eae 100644
 +  assert.equal((css.match(/\$\{UNSEEN\}/g) || []).length, 2, 'the title and the group headings');
 +  assert.doesNotMatch(css, /display: none|visibility: hidden/);
 +  assert.match(css, /justify-items: start; row-gap: 4px;/, 'a fraction does not touch the name above it');
++  assert.match(sheet, /const share = item\.clientWidth \/ name\.scrollWidth;/, 'a name with a word too long is drawn smaller too');
 +  // The marks every rule above is written on, and one formula at a time.
 +  assert.match(sheet, /data-reference-strip=\{strip \? '' : undefined\}/);
 +  assert.match(sheet, /'data-reference-strip-list': '',/);
