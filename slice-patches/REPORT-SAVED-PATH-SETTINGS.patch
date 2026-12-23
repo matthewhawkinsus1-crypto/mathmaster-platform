@@ -1,6 +1,6 @@
 diff --git a/docs/plans/report-saved-path-settings.md b/docs/plans/report-saved-path-settings.md
 new file mode 100644
-index 000000000..18eb18d19
+index 000000000..989a00220
 --- /dev/null
 +++ b/docs/plans/report-saved-path-settings.md
 @@ -0,0 +1,35 @@
@@ -23,7 +23,7 @@ index 000000000..18eb18d19
 +
 +```
 +Classes: 4. With something saved: 3, of which archived: 0. With nothing saved: 1.
-+Classes whose weekly goal locks students out of each new week today: 1.
++Classes whose weekly settings lock students out of each new week today: 1.
 +
 +Class position (grade8)
 +  position: window 5 of 8. Would start to work.
@@ -41,10 +41,10 @@ index 000000000..18eb18d19
 +**To clear one:** the teacher, or an administrator, opens that class. In Curriculum Pacing, press "Return to automatic", or press an override again. In Weekly Path, press the goal wanted.
 diff --git a/scripts/lib/savedPathSettings.mjs b/scripts/lib/savedPathSettings.mjs
 new file mode 100644
-index 000000000..da6a979d4
+index 000000000..6378a3512
 --- /dev/null
 +++ b/scripts/lib/savedPathSettings.mjs
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,141 @@
 +// WHAT TEACHERS SAVED FOR MY MATH PATH, CLASS BY CLASS. READ ONLY.
 +//
 +// The student's app has never read these three settings, so a position, a
@@ -56,7 +56,7 @@ index 000000000..da6a979d4
 +// tests/platform/savedPathSettingsReport.test.mjs fails if one is added.
 +import { normalizeClassPacing } from '../../src/platform/path/curriculumPacing.js';
 +import { hasDistrictUnits } from '../../src/platform/path/districtUnits.js';
-+import { WEEKLY_GOAL, normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
++import { SELECTION_MODE, WEEKLY_GOAL, normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
 +
 +export const SETTINGS_DOCUMENTS = Object.freeze({
 +  pacing: 'settings/classPacing',
@@ -117,9 +117,11 @@ index 000000000..da6a979d4
 +  return {
 +    sessions: saved.sessions,
 +    usual,
-+    locksOutToday: saved.sessions > usual,
++    // The server takes a shorter week when the teacher selects every session, and refuses any week on another start day.
++    locksOutToday: (saved.sessions > usual && saved.selectionMode !== SELECTION_MODE.TEACHER_SELECTED) || saved.weekStartsOn !== plain.weekStartsOn,
++    anotherWeekStart: saved.weekStartsOn !== plain.weekStartsOn,
 +    chosenSkills: saved.pinnedSkills.length,
-+    otherChoices: ['selectionMode', 'ccmrExpectation', 'framework'].filter((name) => saved[name] !== plain[name]).length,
++    otherChoices: ['selectionMode', 'ccmrExpectation', 'framework', 'dueDayOfWeek', 'weekStartsOn', 'interventionMode'].filter((name) => saved[name] !== plain[name]).length,
 +  };
 +};
 +
@@ -168,7 +170,7 @@ index 000000000..da6a979d4
 +  const active = report.rows.filter((row) => !row.archived);
 +  const lines = [
 +    `Classes: ${report.classCount}. With something saved: ${report.rows.length}, of which archived: ${report.rows.length - active.length}. With nothing saved: ${report.nothingSaved}.`,
-+    `Classes whose weekly goal locks students out of each new week today: ${active.filter((row) => row.goal?.locksOutToday).length}.`,
++    `Classes whose weekly settings lock students out of each new week today: ${active.filter((row) => row.goal?.locksOutToday).length}.`,
 +  ];
 +  if (report.forEveryClass) lines.push(`Saved for EVERY class: ${overrideWords(report.forEveryClass)}.`);
 +  if (report.strayCount) lines.push(`Saved under a class or period that no longer exists: ${report.strayCount}. No class uses it.`);
@@ -179,7 +181,7 @@ index 000000000..da6a979d4
 +    if (row.overrides) lines.push(`  ${overrideWords(row.overrides)}. Would start to work.`);
 +    if (row.goal) {
 +      const more = [row.goal.chosenSkills && `${row.goal.chosenSkills} skills chosen by the teacher`, row.goal.otherChoices && `${row.goal.otherChoices} other choices changed`].filter(Boolean).join(', ');
-+      lines.push(`  weekly goal: ${row.goal.sessions}, where the default is ${row.goal.usual}. ${row.goal.locksOutToday ? 'LOCKS STUDENTS OUT of each new week today.' : 'Already in use.'}${more ? ` Also ${more}: would start to work.` : ''}`);
++      lines.push(`  weekly goal: ${row.goal.sessions}, where the default is ${row.goal.usual}. ${row.goal.locksOutToday ? `LOCKS STUDENTS OUT of each new week today${row.goal.anotherWeekStart ? ', because its week does not start on Monday' : ''}.` : 'Already in use.'}${more ? ` Also ${more}: would start to work.` : ''}`);
 +    }
 +  }
 +  return lines;
@@ -314,10 +316,10 @@ index 201729e7e..688586d09 100644
    'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
 diff --git a/tests/platform/savedPathSettingsReport.test.mjs b/tests/platform/savedPathSettingsReport.test.mjs
 new file mode 100644
-index 000000000..27925b89c
+index 000000000..a2dd0a7f4
 --- /dev/null
 +++ b/tests/platform/savedPathSettingsReport.test.mjs
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,127 @@
 +// THE REPORT OF SAVED MY MATH PATH SETTINGS ONLY READS
 +// (scripts/report-saved-path-settings.mjs, scripts/lib/savedPathSettings.mjs).
 +// The real command against the emulator is in
@@ -407,8 +409,25 @@ index 000000000..27925b89c
 +  assert.match(lines, /Class lowered \(grade8\)\n {2}weekly goal: 3, where the default is 4\. Already in use\. Also 2 skills chosen by the teacher/);
 +  assert.match(lines, /Saved for EVERY class: skills: 1 opened, oldest from 2026-10-05\./);
 +  assert.match(lines, /no longer exists: 1\./);
-+  assert.match(lines, /locks students out of each new week today: 0\./, 'an archived class is not counted');
++  assert.match(lines, /lock students out of each new week today: 0\./, 'an archived class is not counted');
 +  assert.doesNotMatch(lines, /Class nothing/);
++});
++
++test('every weekly choice the teacher\'s screen saves is counted, and a lock is said only where there is one', () => {
++  const made = (id) => ({ id, period: `P ${id}`, course: 'grade8' });
++  const goals = { due: { dueDayOfWeek: 5 }, intervention: { interventionMode: true }, chosen: { sessions: 6, selectionMode: 'teacherSelected' }, sunday: { weekStartsOn: 0 } };
++  const { rows } = summarizeSavedPathSettings({ pacing: {}, overrides: [], goals, classes: Object.keys(goals).map(made) }, { now: NOW });
++  assert.deepEqual(rows.map((row) => [row.id, row.goal.otherChoices, row.goal.locksOutToday]), [['due', 1, false], ['intervention', 1, false], ['chosen', 1, false], ['sunday', 1, true]]);
++  assert.match(reportLines({ classCount: 4, nothingSaved: 0, strayCount: 0, forEveryClass: null, rows }).join('\n'), /Class sunday .*\n {2}weekly goal: 4, where the default is 4\. LOCKS STUDENTS OUT of each new week today, because its week does not start on Monday\./);
++});
++
++test('a class\'s own setting wins over its period\'s, and an override kept under its period is its own', () => {
++  const { rows: [row] } = summarizeSavedPathSettings({
++    pacing: { one: { currentWindow: 5 }, 'Period 1': { currentWindow: 2 } }, goals: {},
++    overrides: [{ classId: 'Period 1', skillId: 'teks:8.2A', action: 'hide' }], classes: [{ id: 'one', period: 'Period 1', course: 'grade8' }],
++  }, { now: NOW });
++  assert.equal(row.pacing.currentWindow, 5);
++  assert.deepEqual(row.overrides.counts, { hide: 1 });
 +});
 +
 +test('names are shown only when asked for, and a teacher\'s note never', async () => {

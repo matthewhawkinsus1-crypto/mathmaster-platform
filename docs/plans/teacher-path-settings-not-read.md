@@ -13,6 +13,10 @@
 | Goal lowered to 3 | 3, once the server answers | accepts 3 | yes |
 | **Goal raised to 5** | 4 | "needs 5 sessions and only 4 could be planned" | **no** |
 | **Goal raised to 6** | 4 | "needs 6 sessions and only 4 could be planned" | **no** |
+| Goal of 6, and the teacher chooses every session | 4 | accepts 4 | yes, but it is 4, not 6 |
+| **Week starts on another day** (no screen sets this) | 4 | "A valid weekly Path weekKey is required." | **no** |
+
+The last two rows came from audit two. They were run against the server's function in the emulator, not on screen.
 
 **2. The Monday after.** A student whose week of 4 was stored before the raise keeps that week, and it works. When the next week is made, they are locked out like the rest. This was driven by moving the student's stored week back seven days, not by moving the clock.
 

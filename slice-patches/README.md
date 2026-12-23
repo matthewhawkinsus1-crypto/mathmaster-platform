@@ -4,7 +4,7 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 | Patch | Base (tree) | Tree after | sha256 | State |
 |---|---|---|---|---|
-| `WHOLE-BANK-CHECKER.patch` | main, then SECURE-TEST-FACTORED-FORM-ACCEPTED, then SECURE-TEST-FACTOR-BOX-KEY (`e191eccd2695`) | `1dc3770afa9b` | `d3d76b7b7b8c03fe3289e6470241b02f83731f9024b5dc5ed32936bab425a63f` | **Cut again on `c9734b4b6`**, for the grade 6 question that has landed: one line out of the known faults, one answer recorded again. No code changed since `236c7528e8dd…`. audit two read it twice: TAKE WITH CHANGES, two each time. All four are made here. Nothing visible changes. **It adds five names to a safety test's list, so it needs a yes that is not this lane's** |
+| `WHOLE-BANK-CHECKER.patch` | main, then SECURE-TEST-FACTORED-FORM-ACCEPTED, then SECURE-TEST-FACTOR-BOX-KEY (`e191eccd2695`) | `1dc3770afa9b` | `d3d76b7b7b8c03fe3289e6470241b02f83731f9024b5dc5ed32936bab425a63f` | **Cut again on `c9734b4b6`**, for the grade 6 question that has landed: one line out of the known faults, one answer recorded again. No code changed since `236c7528e8dd…`. **Audit two: CONFIRMED, TAKE.** audit two read it twice: TAKE WITH CHANGES, two each time. All four are made here. Nothing visible changes. **It adds five names to a safety test's list, so it needs a yes that is not this lane's** |
 | `ASVAB-1-ACROSS-A-BRACKET.patch` | main (`d66b9a01062e`) | `dd2569aee814` | `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7` | audit two: TAKE, on the owner's yes |
 | `ASVAB-2-SECOND-DRUM.patch` | on ASVAB-1 | `3bed4319d67c` | `66ace9a426a9c30a2eb3eeeec105082e3a9c6ae297aac2bee077f4f4075bc4a0` | audit two: TAKE, on the owner's yes |
 | `ASVAB-3-FRACTION-QUOTIENT.patch` | on ASVAB-2 | `04ffd1ffa446` | `c03350d075084adc9f3929596e322090fe7fde31f3aa7fc14a35b485a933540a` | audit two: TAKE, on the owner's yes |
@@ -28,13 +28,19 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 ### HELD: the report of saved My Math Path settings
 
-`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `b8afdd3c003ba1bae16dc85b5934a064a681d88d177a6c3b78d11d19f26ad449`, base `main` `5e709c6d2`, tree after `93845abb9b9b`. It waits for the integrator's word, by file: `scripts/report-saved-path-settings.mjs` and `scripts/lib/savedPathSettings.mjs`.
+`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `284027e227e18b107d5bedf68adccc9645368ee9b7b3a6013507b0800d1e8d26`, base `main` `474dd9eef`, tree after `12f2afa8c5d5`. **Cut again with audit two's three changes** (its reading of `b8afdd3c003b…`: TAKE WITH CHANGES):
+
+- The due day, Intervention mode and the day a week starts are now counted.
+- A class where the teacher chooses every session is no longer called locked out.
+- A class whose week does not start on Monday now is.
+
+Each was checked against the server's own function in the emulator. It waits for the integrator's word, by file: `scripts/report-saved-path-settings.mjs` and `scripts/lib/savedPathSettings.mjs`.
 
 - **Only the owner runs it on the live project. It can change nothing.** No lane has run it on anything but the emulator with made-up classes.
 - It refuses unless the project is typed twice, and says what it will read before it reads.
 - Classes are shown by id and counts. `--names` adds names. It prints to the screen only.
-- **Ran:** the real command in the emulator on four made-up classes (a saved position, an override, a raised goal, nothing saved), and every document was the same afterwards. Its five tests, the operator tools' own tests, lint, the writing check and the ledger are clean.
-- **Seen red:** a write added, a write by a computed name, a field added to what is read, names shown unasked, and the lockout missed.
+- **Ran:** the real command in the emulator on four made-up classes (a saved position, an override, a raised goal, nothing saved), and every document was the same afterwards. Its seven tests, the operator tools' own tests, lint, the writing check and the ledger are clean.
+- **Seen red:** a write added, a write by a computed name, a field added to what is read, names shown unasked, a lockout missed or wrongly said, a choice left out, and a period's setting winning over the class's own.
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
@@ -48,14 +54,14 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 | ASVAB-FIVE-ON-MAIN | `b60de3b4a765` |
 | The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `fbc1f8b33e99` |
 | PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `3d8ec9e404e2`, `40a2931f36b1`, `5db45d6603de` |
-| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `15e34af2abdf`; `bf103ec19652` |
-| All of them together, with the answer record written again | `b656ef1740df`. The switch ledger is clean |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `15e34af2abdf`; `12f2afa8c5d5` |
+| All of them together, with the answer record written again | `56042ca224c2`. The switch ledger is clean |
 
 The run on this last tree is queued: tests/tools, the plain checks, the tests near these patches, the My Math Path and Test Cycle emulator suites, the rules suite, and CI's emulator-backed browser jobs nearest them.
 
 ### HELD: My Math Path practice that will not open
 
-All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`. In order on `5e709c6d2` they apply too. [The design](../docs/plans/path-practice-refused.md).
+**Audit two: TAKE each, B only after A** (`1e4a098e5` on `claude/lane-audit-two`). All wait for the integrator's word and the owner's yes. Base `main` `c9734b4b6`. In order on `5e709c6d2` they apply too. [The design](../docs/plans/path-practice-refused.md).
 
 | Patch | Base (tree) | Tree after | sha256 |
 |---|---|---|---|
