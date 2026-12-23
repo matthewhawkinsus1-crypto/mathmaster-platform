@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 19:46 UTC: the browser list in two parts, each job once: 32 on `7ce89961f5ce`, 48 on `5083a3cd6aac`
+
+By the lanes lead's rulings of 19:45 and 19:48. Chosen by reading what each job's own drivers open.
+
+- **32 student jobs on `7ce89961f5ce`, tree `e4a6e0aae7cf`, running now:** `keyboard-sweep/chromebook-1`, `keyboard-sweep/chromebook-2`, `keyboard-sweep/chromebook-3`, `keyboard-sweep/phone-1`, `keyboard-sweep/phone-2`, `keyboard-sweep/phone-3`, `capabilities`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-step-algebra/misses`, `radical-workshop`, `response-formats`, `journeys/teams-family-emails`, `journeys/student`, `journeys/student-teaching`, `journeys/student-replays`, `journeys/every-question-renders`, `journeys/student-representations`, `work-view-browser-matrix/work-view-matrix`, `work-view-stage-4/chromebook`, `work-view-stage-4/laptop`, `work-view-stage-4/tablet-portrait`, `work-view-stage-4/tablet-landscape`, `work-view-stage-4/iphone-portrait`, `work-view-stage-4/iphone-landscape`, `work-view-stage-4/android-narrow`, `work-view-stage-4/android-landscape`. None of their own drivers opens the teacher test school, a teacher screen, Pre-Flight or the student profile drawer, or starts an emulator. (`capabilities` once passed in Inter; it runs again here with the rest.)
+- **48 jobs on `5083a3cd6aac`, tree `021d1c3c210f`, after them:** every job on the teacher test school (accessibility, theme, the Work View opener, the teacher journeys, `pass3-student-screens-2`, `pass3-secure-screens`), and the jobs that run the real server functions, since `classModel.mjs` is shared with them (Live Challenge, the six Pass 3 emulator journeys, `accommodation-review`). CI's new command, `colleagueClassJourneys.mjs`, is in the list the rig reads from that main. If main has moved by then, I follow the lead's word.
+- **To make the split I stopped my runner** at 19:46 with two jobs in hand (`contrast-and-targets`, `contrast-dark`). Both are teacher-side and were due again on the newest main, so nothing that counts was lost. `ratchet` had passed on `e4a6e0aae7cf`; it runs again too.
+- **I had paused a runner once,** at 19:22, before the lead's warning. It did no harm: both jobs in hand finished and were recorded.
+- **First load is to be measured again on `5083a3cd6aac`:** main itself grew there. My last figures are for `6cfea1a5890e`.
+
 ## 2026-12-23, 19:45 UTC: main is now `5083a3cd6aac`: cuts 2, 4 and 5 are re-cut, for one ledger record
 
 `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (#901, a teacher sees their own classes). It changes `src/app/teacher/gradebookTabView.jsx`, as cuts 2, 4 and 5 do. **The code merges by itself. The clash is in that file's ledger record,** which main did not have before and #901 adds with two rows. I started from main's record and added my rows (2, then 4, then 2) in key order; both of main's rows are there at every step. **None of my lines in that file touches #901's lines or names a class list or a class picker.**
