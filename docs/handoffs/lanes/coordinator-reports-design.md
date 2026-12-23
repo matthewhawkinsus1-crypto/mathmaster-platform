@@ -32,6 +32,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### An addition on which finished jobs run again, 18:27 UTC
+
+> These FINISHED jobs open the step solver, the systems workspace, the Representation Bridge or Pre-Flight, so they fall under point 2 and run again once on 716113f5d045: the accessibility jobs: ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text/1 to /3, teacher-large-text/1 and /2, forced colours [...]; the Lab's jobs; Work View stage 4 and the Work View matrix; [...] student-runtime [...]; student-teaching. [...] A job you cannot place: run it again, do not guess. Earlier results stay in your file as evidence for their own mains.
+
+**`browser-large-text/2` and `browser-teacher-large-text/2` are on that list. I run all five that I had let stand again,** with the last switched-on group, now 41 jobs. So the whole list of 79 runs both ways on `716113f5d045`; the 14 results on `c31cb695c453`, all exit 0, stay as evidence for that main.
+
 ### Which jobs need `716113f5d045`, 18:25 UTC
 
 > exactly TWO built files differ, assets/stepAlgebraEquationVerdict.js and assets/editorPreflightWorker.js [...]. 1. A job NOT YET STARTED runs once on 716113f5d045. [...] 2. A FINISHED browser job keeps its result on its tree UNLESS it [...] marks a step-algebra or radical step [...]; opens the step solver, multi-relation algebra, the systems workspace, the Representation Bridge, the worked-example player or the checkpoint words of step algebra; or runs the question editor's check or Pre-Flight. [...] Such a finished job runs again once on 716113f5d045. 3. A finished job that only opens a question screen [...] stands. [...] 4. [...] the top tree of your landing order still owes one run on the newest main before READY. [...] No reply needed unless a finished job of yours falls under 2: then say which.
