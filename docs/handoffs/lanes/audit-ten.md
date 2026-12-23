@@ -40,13 +40,16 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cb4d9daacbb…`, `6555d45b1f9d…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3, 4 and 5 are final** (5: 22,137 tests, 0 fail, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `66a7e73b4ef2…`, `9e6c64590247…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2, 3, 4 and 5 are final** (5: 22,137 tests, 0 fail, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `66a7e73b4ef2…` |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. It mends the step solver fault on main. Live on deploy: Functions and the site |
-| ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, once its full run is clean. Both things owed are paid. Nothing loads it. Replaces `18d1d22a5c78…` |
+| ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
+| CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions |
+| The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
@@ -1176,6 +1179,25 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): TAKE, once a full run holds it
+
+- While a Test is on hold, a student who never began it gets no Corrections question, a question already open included. A student who began goes on as before.
+- "Began" is read from the start time that only the student's own start writes, on the server, or from an answer on the Test. A device cannot claim it.
+- 254 of 254 in the 23 emulator files on Tests, exams and Corrections. Ledger 0, lint 0. 7 of 8 faults of mine red. The eighth takes out a shortcut only: the search after it finds the same session.
+- **To know:** a student who never began and already has such a question on the screen can still send an answer to it. The lane says so too.
+- **For the owner:** Corrections go on for students who did take the Test. This patch does not change that.
+- **Not run:** the full suite, by the lane or by me.
+
+## The built-in AI patches on the new main
+
+All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each of the ten new cuts I compared every added and removed line with the cut named on this page: outside the ledger's lists, nothing differs. Ledger 0, lint 0, the 129 tests they add or change pass. SECURE-TEST-ON-HOLD and ODD-ROOT-POWERS apply on top.
+
+## PLANE-SPACE-6 and 7, cut again
+
+- **What I missed:** the earlier cuts of 6 carried old copies of the lane's own patches and its page. I passed them without saying so. The lane found it.
+- Now 6 (`66a7e73b4ef2…`, tree `08a95d83a6`) is the five files of the tool and two ledger files, each the same as before. 7 (`9e6c64590247…`) has the same lines as before; its tree is `97b522f080`, on 6 and the content lane's lesson patch.
+- The verdict on the marking stands for both, once the full run is clean.
 
 ## ODD-ROOT-POWERS (`e774ac45d8c0…`, on main `c9734b4b6bbe`, tree `3ecf2e515adf`): TAKE, once its full run is clean
 
