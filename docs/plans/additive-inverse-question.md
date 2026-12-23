@@ -31,4 +31,7 @@ No stored answer is marked again. An answer already marked keeps its mark, and `
 
 ## Gates
 
-Not yet gated: the full run is going. The switch ledger exits 0, and 255 tests of the question banks and the release identity pass.
+- `npm run -s test:platform`: 22,112 tests, 22,110 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
+- `npm run lint` and `npm run build` exit 0.
+- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
+- `node scripts/switch-ledger.mjs --base 870b3d781 --head HEAD` exits 0.

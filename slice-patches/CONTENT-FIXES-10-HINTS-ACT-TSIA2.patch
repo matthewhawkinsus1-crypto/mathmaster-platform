@@ -7176,7 +7176,7 @@ index 149eeb370..85d34e538 100644
          copy.choices = (copy.choices || []).map((choice) => { const rest = { ...choice }; delete rest.label; return rest; });
          if (copy.generator) { delete copy.generator.derived; delete copy.generator.constraints; }
 diff --git a/tests/platform/fixtures/ccmrContentFixPins.json b/tests/platform/fixtures/ccmrContentFixPins.json
-index ef865e0d8..1fb11cad3 100644
+index a86b823f9..0ba4a0b2c 100644
 --- a/tests/platform/fixtures/ccmrContentFixPins.json
 +++ b/tests/platform/fixtures/ccmrContentFixPins.json
 @@ -668,94 +668,94 @@
@@ -7530,7 +7530,7 @@ index ef865e0d8..1fb11cad3 100644
     "mm_tsia2_qr_rpv_2_v21": "ad0790cabf4c700ea6dad9cc56d3297be80b41537a0d5c875b2e3344065beac2",
     "mm_tsia2_qr_rpv_3_v21": "2f11f33ace1b13de23cfdbf24a8e563a3c11b9ba962231c61ea951accdb5b1b2",
 diff --git a/tests/platform/fixtures/ccmrSolutionReviewPins.json b/tests/platform/fixtures/ccmrSolutionReviewPins.json
-index ac631650d..a6962e625 100644
+index 4780ef25e..e599f7e19 100644
 --- a/tests/platform/fixtures/ccmrSolutionReviewPins.json
 +++ b/tests/platform/fixtures/ccmrSolutionReviewPins.json
 @@ -469,94 +469,94 @@

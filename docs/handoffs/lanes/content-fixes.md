@@ -10,7 +10,7 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 
 | Patch | What it fixes | State |
 |---|---|---|
-| ADDITIVE-INVERSE-QUESTION | a Grade 6 question with no right choice, live today (polish walk row 351) | to audit ten; its full run is going |
+| ADDITIVE-INVERSE-QUESTION | a Grade 6 question with no right choice, live today (polish walk row 351) | gated; passed by audit ten |
 | CONTENT-FIXES-1-MARKING-COMBINED | the next three as one patch on `main` `3c11bfcef`, with one set of ledger records | for the integrator; not a new audit |
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | passed by audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | passed by audit six |
@@ -19,14 +19,14 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | passed by audit eight; re-import needs the owner's yes |
 | SYSTEMS-3X3-LESSON-TEST | that lesson's test checks every worked line, as audits ten and eight asked | pushed 22 December; test file only |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | passed by audit ten for its keys |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | cut again with audit eight's findings fixed; back with audit eight; its full run is going |
-| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | cut again with the line changed; back with audit eight; its full run is going |
-| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | keys passed by audit ten; cut again on the new patch 3, with a test that works the keys out; its full run is going |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | gated; 2-EXAM to audit ten, 3-TO-5-EXAM to audits ten and eight |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | passed by audits seven, eight and ten; its full run is going |
+| CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | passed by audits seven and eight; its full run is going |
+| CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | passed by audits eight and ten; cut again with one more test and no question changed; its full run is going |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; back with audits seven, eight and ten; the two land together; not yet gated |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
-| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 32 course questions, and audit ten's two wording points | not yet gated |
+| CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 32 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | not yet gated |
 | CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | not yet gated |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
 
@@ -117,6 +117,9 @@ Audit eight found a key that marked a right answer wrong after 22,267 tests had 
 
 Raised only.
 
+- `mm_gen_7_7_13E` writes "1102.5 to the nearest cent"; "1102.50" reads better (audit eight).
+- The inverse box refuses `x^2-6x+6` for `(x-3)^2-3`, `1+2/x` for `2/x+1` and `(x-3)^(1/2)+2` for the root form (audit ten). That is checker code.
+- `mm_A_3C_v2_multi-feature-intercepts`, version 2, holds a choice box on `main` that the grader never marks. Patch 3 removes it.
 - Row 42 asks for braces round a set. Whether to require them is the owner's rule.
 - M83: the right verdict is "keep" in every draw. Some exam families also have a right option that never changes (SAT 422, TSIA2 442, A2 8C 348).
 - SAT asymptote families are tagged A2.6G; A2.6K fits better (Path row 378).

@@ -9,6 +9,8 @@
 
 `contentFixesOneAnswerExams` grades every changed question with the server's own grader. A separate check of all 86, on 4 draws each, marked the right answer right 344 times and refused 1,032 wrong options.
 
+**Land it with `CONTENT-FIXES-3-TO-5-EXAM`.** Two ASVAB questions in this patch still have a second right answer: `mm_asvab_mk_8_5F_is_this_situation_proportional` and `mm_asvab_mk_8_6B_thirding_the_radius`. The next patch replaces those options.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 86 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -27,12 +29,7 @@ A test already given is left alone: no stored attempt, score or review is marked
 
 ## Gates
 
-One run covered both exam patches together, on tree `51f801c67`, which is the two in order. The ledger was run for this patch alone, on its own base.
-
-- `npm run -s test:platform`: 22,360 tests, 22,358 pass, 0 fail, 2 skipped. The two skipped run only against an emulator, and are skipped on `main` too.
-- `npm run lint` and `npm run build` exit 0.
-- First load is within the baseline: sign-in 133.7 KB, student home 691.0 KB, teacher home 802.1 KB.
-- `node scripts/switch-ledger.mjs --base 4b94b26e7 --head HEAD` exits 0.
+Not yet gated: its full run on the new stack is still to come. The switch ledger exits 0.
 
 ## Before and after
 

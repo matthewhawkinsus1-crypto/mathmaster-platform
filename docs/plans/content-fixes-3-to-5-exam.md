@@ -13,8 +13,34 @@ All 585 changed questions were also issued and marked by the server's own grader
 
 ## What changed in this cut
 
-- `mm_asvab_mk_7_11C_larger_angle_from_a_ratio_and_a_third` wrote its working as "180 − 15 = 5+6 shares of 15°". It now says the two angles total 165 degrees, and that this is 5 + 6 = 11 equal shares of 15°. This is one family more than the 585 counted above; its key is the same.
-- The arithmetic test from patch 4 (`pathExplanationArithmetic.test.mjs`) now covers all nine banks, and passes.
+Audits seven, eight and ten read the last cut and found these faults. All are fixed here. Where a question is also in the long table below, this table is the newer one.
+
+| Question | What was wrong | Now |
+|---|---|---|
+| `mm_sat_A_10A_challenge_2_equivalent-sum-parameter_v21` | The prompt lost a bracket: "(7x+ 7)+ 4x+ 5)=kx+ 12" | "(7x+ 7)+(4x+ 5)=kx+ 12" |
+| `mm_asvab_mk_8_5F_is_this_situation_proportional` | Two right answers. "The cost per copy changes as more are printed" is true | That option says the cost goes up by a different amount for each copy, which is false |
+| `mm_asvab_mk_8_6B_thirding_the_radius` | Two right answers. Dividing the height by three also gives the right volume. The keyed option also read as if the right method gave the wrong volume | The other option multiplies the radius by three, which is false. The keyed one says "The volume is 864π, not 288π" |
+| `mm_asvab_mk_A_12A_a_relation_described_in_words` | Hint: "Which distance around is the relation being read?" | "Which is the input here, the locker or the student?" |
+| `mm_asvab_mk_A_2D_constant_taken_upside_down` | The solution said the wrong rule gives x back, which is false | It says the wrong rule does not give y |
+| `mm_asvab_mk_7_11C_larger_angle_from_a_ratio_and_a_third` | "180 − 15 = 5+6 shares of 15°" | "180 − 15 = 165 degrees. That is 5 + 6 = 11 equal shares of 15°" |
+| `mm_sat_A2_7E_challenge_quartic_complete_factor_v21` | The common error spoke of "the cubes"; two wrong options were equal | It names the step where a student stops too soon; the two options differ |
+| `mm_asvab_mk_7_7_what_the_constant_stands_for` | "The extra $90 is there whatever 3 is" | "The extra $90 is the same for any number of days" |
+| `mm_asvab_mk_8_8A_inequality_from_a_balance` | Some draws showed "1x" or "+ 0" | Those draws are left out |
+| `mm_asvab_mk_8_8D_why_the_angles_total_180` | A wrong option was true but beside the point | It is false |
+| `mm_asvab_ar_6_4E_largest_of_mixed_forms` | "the last two are", but the options are shuffled | "the other two are" |
+| Three A2.3D SAT questions on counting intersections | "So there are 1." | "So the answer is 1." |
+
+No key changed. `2-EXAM` still holds the two questions with two right answers, so **the two patches have to land together**.
+
+**The ASVAB source files were behind.** The 7.11C line had been fixed in the bank but not in `scripts/author-asvab-mk-challenge.mjs`, which writes it. The next run of that script would have brought the old line back. All of the ASVAB fixes above are now in the scripts.
+
+## New tests
+
+- `pathQuestionChecker.test.mjs`, new in patch 5 for the course banks, now covers all nine banks. It marks every option of every choice box through the server's grader: exactly one is right, it is the keyed one, and no two read the same. It also fails on a lost bracket or on LaTeX left showing.
+- `pathExplanationArithmetic.test.mjs`, from patch 4, now covers all nine banks. It works out the arithmetic in every explanation.
+- `asvabAuthorScripts.test.mjs` runs the four ASVAB author scripts on a copy and fails if a draft differs from what they write. It fails on the last cut.
+
+No test can see a wrong option that happens to be true. A person has to read for that, as the audits did.
 
 ## familyVersion and a student's stored mastery
 
@@ -40,7 +66,7 @@ A test already given is left alone: no stored attempt, score or review is marked
 
 ## Gates
 
-Not yet gated: this patch was cut again on the new patch 3, and its full run is still to come. The switch ledger exits 0.
+Not yet gated: its full run is still to come. The switch ledger exits 0.
 
 ## Before and after
 

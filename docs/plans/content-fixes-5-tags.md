@@ -27,6 +27,10 @@ Each was issued and marked by the server's own grader on 12 draws. The right ans
 
 New test `pathRewrittenQuestionKeys.test.mjs`, as audit ten suggested. For the eight rewritten questions it works out the answer from the finished question, its prompt and its table, and not from the generator that wrote the key. The server's grader then has to take that answer and refuse the others, on 25 draws of each. No question or key changed from the cut audit ten passed (`8adae35af667`); only the patches below it did.
 
+## A checker over every course question
+
+New test `pathQuestionChecker.test.mjs`, asked for by the integrator. On 25 draws of every version of every course question it fails on a lost bracket or on LaTeX left showing. On 4 draws of each it marks every option of every choice box through the server's grader: exactly one is right, it is the keyed one, and no two read the same. On all seven versions of the five graph questions that ask for an inverse, it types the inverse and three wrong ones. No question changed from the last cut (`1adaa33aafc0`); this test is the only addition.
+
 ## familyVersion and a student's stored mastery
 
 `familyVersion` goes up in the 10 families whose questions change. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId` (`functions/shared/masteryScoring.mjs`), never by version. One place reads the version: the session recap (`functions/shared/pathRecapWithheld.mjs`), to decide whether it may show the answer.
@@ -43,7 +47,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-The full run is going. Lint of the new tests is clean, the switch ledger exits 0, and 344 tests of the banks, the explanations and the release identity pass.
+Not yet gated: its full run, together with patches 3 and 4, is going. The switch ledger exits 0.
 
 ## Before and after
 

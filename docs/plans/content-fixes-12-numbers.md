@@ -8,6 +8,14 @@
 - **`m3t2l2-cw-9` and `m3t2l2h-cw-9`:** two labels named "the money equation" and "the two equations", but the student now writes expressions. The labels now tell the student to set each expression equal to its number first.
 - **No key changes and no grader changes.** Both copies of each bank are equal.
 
+## Five Grade 8 explanations that named the wrong option
+
+Audit seven found these. Each explanation said "the first equation" or "the second list", but the options are shuffled, so in about half the draws it named the wrong one. Each now writes out the option it means. The keys are the same.
+
+`mm_gen_8_8_5A_compare-representations`, `mm_gen_8_8_5B_contrast-proportional`, `mm_gen_8_8_5C_difference-pattern`, `mm_gen_8_8_5G_ordered-pair-check`, `mm_gen_8_8_5H_context-proportional`.
+
+`pathQuestionChecker.test.mjs` now fails, in all nine banks, when an explanation names a shuffled option by its place. It finds these five and no others. Five questions are listed by name because they mean a row, an interval, a time or a survey option in the question itself.
+
 ## Proof
 
 - Each version of every course question was drawn 60 times, 83,820 draws. No prompt or tool equation prints "1x", "1i", "+ 0" or "+ -". One choice prints "4 + 0 = 4" on purpose: it shows the identity property. Some worked solutions still subtract a real 0, such as "22 - 0 = 22".
@@ -16,7 +24,7 @@
 
 ## familyVersion and a student's stored mastery
 
-`familyVersion` goes up by one in the 32 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
+`familyVersion` goes up by one in the 37 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
 
 ## Release identity
 
@@ -24,7 +32,7 @@ The last commit rebuilds the committed Path release identity with `npm run relea
 
 ## Gates
 
-Not yet gated: this patch was cut again on the new patch 3, and its full run is still to come. The switch ledger exits 0.
+Not yet gated: its full run is still to come. The switch ledger exits 0.
 
 ## Before and after
 

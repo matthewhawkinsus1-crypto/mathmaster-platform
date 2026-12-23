@@ -514,10 +514,18 @@ index 21d27946b..038da1d9a 100644
  {"key":"f08e4fa881ac033a","at":"+9648","box":"d","what":"mm_gen_7_7_9D_net-method: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"f0e4af4f657c0eae","at":"+12497","box":"d","what":"mm_gen_7_7_12B_reverse-population: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
-index 690d17fc4..0a161ca9c 100644
+index 690d17fc4..593221190 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
-@@ -77,6 +77,7 @@
+@@ -16,6 +16,7 @@
+ {"key":"10522de7c07c4e7b#2","at":"+580,2","box":"d","what":"mm_gen_8_8_2B_number-line-order: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"1113177630c77de6","at":"+2154","box":"d","what":"mm_gen_8_8_3B_reverse-factor: a fix from the content review: tags match the standard asked. No grader changes."},
+ {"key":"11913dba8814415e","at":"+11839","box":"d","what":"mm_gen_8_8_10A_reverse-translation: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
++{"key":"15e3446640a457db","at":"+4481,2","box":"d","what":"mm_gen_8_8_5B_contrast-proportional: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"165cd3246cb78eb8","at":"+6491","box":"d","what":"mm_gen_8_8_5H_table-classify: the prompt printed the number it asks for; the table now has more rows and holds it."},
+ {"key":"18194c94187a6a6a","at":"+533","box":"d","what":"mm_gen_8_8_2B_number-line-order: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"1946e55f38560938","at":"+1076","box":"d","what":"mm_gen_8_8_2C_compare-magnitudes: a fix from the content review: explanations that match the question. No grader changes."},
+@@ -77,6 +78,7 @@
  {"key":"4a2562ab07e64af0","at":"+12203","box":"d","what":"mm_gen_8_8_10B_table-sort: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"4a7ac750022723f7","at":"+11880","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"4bbb8eb6a0e62c2f","at":"+1211","box":"d","what":"mm_gen_8_8_2D_context-temperatures: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -525,7 +533,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"4c28ae9b443fda3e","at":"+721","box":"d","what":"mm_gen_8_8_2B_pi-comparison: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"4d542c32a40b6d68","at":"+11882,2","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"4dd295da5e5605da","at":"+13272","box":"d","what":"mm_gen_8_8_11A_table-pattern: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -88,6 +89,7 @@
+@@ -88,6 +90,7 @@
  {"key":"53ee331bee9af392","at":"+7090","box":"d","what":"mm_gen_8_8_5I_error-model: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"541b0675ea04b0bb","at":"+3376","box":"d","what":"mm_gen_8_8_4C_table-slope-intercept: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"5580f6581cff0b13","at":"+10600","box":"d","what":"mm_gen_8_8_8C_table-check: the prompt printed the number it asks for; the table now has more rows and holds it."},
@@ -533,7 +541,15 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"5650ad0446db9cbe","at":"+15885","box":"d","what":"mm_gen_8_8_12G_compare-programs: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"576151585ba53986","at":"+12715","box":"d","what":"mm_gen_8_8_10C_error-dilation: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"57990341d74d063b","at":"+12127","box":"d","what":"mm_gen_8_8_10B_dilation-factor: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -120,6 +122,7 @@
+@@ -96,6 +99,7 @@
+ {"key":"58b034a39c768611","at":"+107","box":"d","what":"mm_gen_8_8_2A_integer-subset: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"58b8a2d36bd0652e","at":"+1428,4","box":"d","what":"mm_gen_8_8_2D_reverse-select: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"59361a63a9b46beb","at":"+8993,6","box":"d","what":"mm_gen_8_8_7C_ladder-context: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
++{"key":"59868f9a29e878c2","at":"+4550,2","box":"d","what":"mm_gen_8_8_5C_difference-pattern: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"59bc87d860971946","at":"+1389","box":"d","what":"mm_gen_8_8_2D_reverse-select: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"59d551f164ee1166","at":"+7278","box":"d","what":"mm_gen_8_8_6A_table-missing-height: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"5a97708a97568d88","at":"+1901","box":"d","what":"mm_gen_8_8_3B_coordinate-image: a fix from the content review: tags match the standard asked. No grader changes."},
+@@ -120,6 +124,7 @@
  {"key":"65099cf826fda37c","at":"+11553,3","box":"d","what":"mm_gen_8_8_9_verify-point: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"654751a75daa57d9","at":"+12572","box":"d","what":"mm_gen_8_8_10C_reverse-rule: the prompt asks for a number and the key is that number."},
  {"key":"6561f1a70e770e97","at":"+13715","box":"d","what":"mm_gen_8_8_11B_compare-spread: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -541,7 +557,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"666720b34fe49c32","at":"+3332","box":"d","what":"mm_gen_8_8_4B_proportional-check: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"6699ba3313c7c548","at":"+5712","box":"d","what":"mm_gen_8_8_5F_table-intercept: the prompt printed the number it asks for; the table now has more rows and holds it."},
  {"key":"6835f4ec2742ab26","at":"+12585,2","box":"d","what":"mm_gen_8_8_10C_reverse-rule: the prompt asks for a number and the key is that number."},
-@@ -159,8 +162,10 @@
+@@ -159,8 +164,10 @@
  {"key":"7bfd8a0f2839a62d","at":"+16382","box":"d","what":"mm_gen_8_8_8C_find-the-flawed-step: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"7e726b2792205038","at":"+6065","box":"d","what":"mm_gen_8_8_5G_ordered-pair-check: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"80175ef5ccac4d36","at":"+273","box":"d","what":"mm_gen_8_8_2A_subset-counterexample: a fix from the content review: explanations that match the question. No grader changes."},
@@ -552,7 +568,15 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"84bd3bcebb6422ee","at":"+6345","box":"d","what":"mm_gen_8_8_5G_vertical-line: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"84bd8bedc9233cb1","at":"+11874,3","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"84c731f662b890e2","at":"+8987,2","box":"d","what":"mm_gen_8_8_7C_ladder-context: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -209,6 +214,7 @@
+@@ -182,6 +189,7 @@
+ {"key":"8b4674c5859a6095","at":"+11671","box":"d","what":"mm_gen_8_8_10A_translate-point: a fix from the content review: tags match the standard asked. No grader changes."},
+ {"key":"8c54986ea84ee713","at":"+2145,2","box":"d","what":"mm_gen_8_8_3B_reverse-factor: a fix from the content review: tags match the standard asked. No grader changes."},
+ {"key":"8c7886743bb69388","at":"+7871","box":"d","what":"mm_gen_8_8_6C_square-area-model: a fix from the content review: explanations that match the question. No grader changes."},
++{"key":"8d5468c59319e632","at":"+6080,2","box":"d","what":"mm_gen_8_8_5G_ordered-pair-check: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"8e69a9b57ebe2095","at":"+4535","box":"d","what":"mm_gen_8_8_5C_difference-pattern: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"8edcc960361f3a93","at":"+1185,2","box":"d","what":"mm_gen_8_8_2D_root-decimal-order: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"8f204b2936125600","at":"+13154","box":"d","what":"mm_gen_8_8_11A_trend-predict: a fix from the content review: tags match the standard asked. No grader changes."},
+@@ -209,6 +217,7 @@
  {"key":"a312c982b0774b3e","at":"+15466,2","box":"d","what":"mm_gen_8_8_12D_reverse-rate: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"a42a814918ae12ef","at":"+2670","box":"d","what":"mm_gen_8_8_4A_ramp-context: the prompt now says which equation, letters, form or rounding its box takes, so a right answer is not refused."},
  {"key":"a55930041632dd70","at":"+2068,2","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
@@ -560,7 +584,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"a789f56f09260547","at":"+618,2","box":"d","what":"mm_gen_8_8_2B_reverse-radicand: any of up to 26 numbers fitted the words and one was marked right; one option now fits."},
  {"key":"a7b57206c9b0550f","at":"+643,5","box":"d","what":"mm_gen_8_8_2B_reverse-radicand: any of up to 26 numbers fitted the words and one was marked right; one option now fits."},
  {"key":"a9b8e505b65e8a9a","at":"+12250","box":"d","what":"mm_gen_8_8_10B_reverse-classify: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -217,6 +223,7 @@
+@@ -217,6 +226,7 @@
  {"key":"abd80ccb479cba32","at":"+10449","box":"d","what":"mm_gen_8_8_8B_error-story: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"ac3a5dfa4c47fff0","at":"+11895","box":"d","what":"mm_gen_8_8_10A_reverse-translation: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ad0478d493aefd66","at":"+3736","box":"d","what":"mm_gen_8_8_4C_error-rate: a fix from the content review: explanations that match the question. No grader changes."},
@@ -568,7 +592,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"ae80b90042aaf70d","at":"+11668,2","box":"d","what":"mm_gen_8_8_10A_translate-point: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ae905ccc40193169","at":"+4543","box":"d","what":"mm_gen_8_8_5C_difference-pattern: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"af1f2b1a3470475e","at":"+15230","box":"d","what":"mm_gen_8_8_12D_simple-interest: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -240,7 +247,7 @@
+@@ -240,7 +250,7 @@
  {"key":"c23e427309c81b7a","at":"+2056","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"c2cab1d27ba6aa7b","at":"+2059","box":"d","what":"mm_gen_8_8_3B_table-coordinate: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"c32ae67033527f93","at":"+11337","box":"d","what":"mm_gen_8_8_9_context-catchup: a fix from the content review: explanations that match the question. No grader changes."},
@@ -577,7 +601,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"c35a771ac647593a#10","at":"+1198","box":"d","what":"mm_gen_8_8_2D_context-temperatures: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#11","at":"+1364","box":"d","what":"mm_gen_8_8_2D_reverse-select: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#12","at":"+1446","box":"d","what":"mm_gen_8_8_2D_error-order: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -251,7 +258,7 @@
+@@ -251,7 +261,7 @@
  {"key":"c35a771ac647593a#17","at":"+4294","box":"d","what":"mm_gen_8_8_5B_graph-line: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#18","at":"+4453","box":"d","what":"mm_gen_8_8_5B_contrast-proportional: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#19","at":"+4522","box":"d","what":"mm_gen_8_8_5C_difference-pattern: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -586,7 +610,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"c35a771ac647593a#20","at":"+4667","box":"d","what":"mm_gen_8_8_5C_scatter-description: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#21","at":"+5583","box":"d","what":"mm_gen_8_8_5F_equation-sort: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"c35a771ac647593a#22","at":"+5963","box":"d","what":"mm_gen_8_8_5G_mapping-function: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -323,6 +330,7 @@
+@@ -323,6 +333,7 @@
  {"key":"d9d1704e4f592792","at":"+11424,10","box":"d","what":"mm_gen_8_8_9_table-intersection: the prompt printed the number it asks for; the table now has more rows and holds it."},
  {"key":"da822684ff33f877","at":"+57","box":"d","what":"mm_gen_8_8_2A_irrational-region: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"da822684ff33f877#2","at":"+357","box":"d","what":"mm_gen_8_8_2A_classify-pi-scale: a fix from the content review: explanations that match the question. No grader changes."},
@@ -594,7 +618,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"dc436cd7cfb2734a","at":"+12489","box":"d","what":"mm_gen_8_8_10C_reflection-name: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"dc8d45eae5193ea5","at":"+3594","box":"d","what":"mm_gen_8_8_4C_graph-slope: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"dd0f592ff9cab557","at":"+6266","box":"d","what":"mm_gen_8_8_5G_reverse-add-pair: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -333,7 +341,7 @@
+@@ -333,7 +344,7 @@
  {"key":"de36456071e4aa5a","at":"+1913","box":"d","what":"mm_gen_8_8_3B_coordinate-image: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"dee6a1a1d50d67e3","at":"+11728","box":"d","what":"mm_gen_8_8_10A_reflection-orientation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"df22dc6b3b1f0d29","at":"+7127,3","box":"d","what":"mm_gen_8_8_5I_error-model: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -603,7 +627,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"dfa9da5d5154c4e7#10","at":"+5158","box":"d","what":"mm_gen_8_8_5D_extrapolation-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#11","at":"+5514","box":"d","what":"mm_gen_8_8_5E_error-intercept: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#12","at":"+5894","box":"d","what":"mm_gen_8_8_5F_compare-models: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -344,7 +352,7 @@
+@@ -344,7 +355,7 @@
  {"key":"dfa9da5d5154c4e7#17","at":"+7764","box":"d","what":"mm_gen_8_8_6B_formula-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#18","at":"+8457","box":"d","what":"mm_gen_8_8_7A_compare-solids: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#19","at":"+9505","box":"d","what":"mm_gen_8_8_7D_reverse-coordinate: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -612,7 +636,7 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"dfa9da5d5154c4e7#20","at":"+9589","box":"d","what":"mm_gen_8_8_7D_error-manhattan: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#21","at":"+9738","box":"d","what":"mm_gen_8_8_8A_verbal-match: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#22","at":"+9987","box":"d","what":"mm_gen_8_8_8A_error-sign: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -355,7 +363,7 @@
+@@ -355,7 +366,7 @@
  {"key":"dfa9da5d5154c4e7#27","at":"+11174","box":"d","what":"mm_gen_8_8_8D_error-vertical: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#28","at":"+11311","box":"d","what":"mm_gen_8_8_9_context-catchup: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#29","at":"+12089","box":"d","what":"mm_gen_8_8_10B_dilation-factor: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -621,14 +645,30 @@ index 690d17fc4..0a161ca9c 100644
  {"key":"dfa9da5d5154c4e7#30","at":"+12314","box":"d","what":"mm_gen_8_8_10B_error-all-transformations: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#31","at":"+12677","box":"d","what":"mm_gen_8_8_10C_error-dilation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"dfa9da5d5154c4e7#32","at":"+13013","box":"d","what":"mm_gen_8_8_10D_error-area-factor: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -420,6 +428,7 @@
+@@ -409,6 +420,7 @@
+ {"key":"e19ec0126cacedf4","at":"+12162","box":"d","what":"mm_gen_8_8_10B_table-sort: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e1a78946df89f2e5","at":"+16047,4","box":"d","what":"mm_gen_8_8_4C_intercept-not-first-row: the draw in which the mistake shown is correct is gone."},
+ {"key":"e25aa3c1caa14384","at":"+11825,21","box":"d","what":"mm_gen_8_8_10A_rotation-table: a fix from the content review: tags match the standard asked. No grader changes."},
++{"key":"e2e418b8bc68ef3e","at":"+6399,2","box":"d","what":"mm_gen_8_8_5H_context-proportional: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"e3339d3118ef54c3","at":"+10104","box":"d","what":"mm_gen_8_8_8B_match-story: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"e4f4aa2cd735ad04","at":"+12028","box":"d","what":"mm_gen_8_8_10B_identify-rigid: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"e4f8d21439d21d75","at":"+14394","box":"d","what":"mm_gen_8_8_12A_reverse-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+@@ -419,8 +431,15 @@
+ {"key":"e82ecacf54236749","at":"+15873","box":"d","what":"mm_gen_8_8_12G_compare-programs: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e89a9ed3ae124531","at":"+15298","box":"d","what":"mm_gen_8_8_12D_compound-two-years: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"e9584a149b88f729","at":"+2231","box":"d","what":"mm_gen_8_8_3B_compare-attributes: a fix from the content review: explanations that match the question. No grader changes."},
++{"key":"ea0bfef99396e009","at":"+4057","box":"d","what":"mm_gen_8_8_5A_compare-representations: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"ea0bfef99396e009#2","at":"+4446","box":"d","what":"mm_gen_8_8_5B_contrast-proportional: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"ea0bfef99396e009#3","at":"+4515","box":"d","what":"mm_gen_8_8_5C_difference-pattern: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"ea0bfef99396e009#4","at":"+6045","box":"d","what":"mm_gen_8_8_5G_ordered-pair-check: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"ea0bfef99396e009#5","at":"+6364","box":"d","what":"mm_gen_8_8_5H_context-proportional: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"eb61c2ec7a67403b","at":"+11937","box":"d","what":"mm_gen_8_8_10A_dilation-contrast: the prompt names one question, and its options answer that question."},
 +{"key":"eb953447a7da03b6","at":"+16191","box":"d","what":"mm_gen_8_8_5I_equation-fits-one-point: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
  {"key":"ec6385efca30ee9c","at":"+11800","box":"d","what":"mm_gen_8_8_10A_rotation-table: a fix from the content review: tags match the standard asked. No grader changes."},
++{"key":"ec669186bfb1cd40","at":"+4092,2","box":"d","what":"mm_gen_8_8_5A_compare-representations: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
  {"key":"ecf09c393862d19b","at":"+1904","box":"d","what":"mm_gen_8_8_3B_coordinate-image: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"edb13b9d2a5f46d4","at":"+11796","box":"d","what":"mm_gen_8_8_10A_rotation-table: a fix from the content review: tags match the standard asked. No grader changes."},
+ {"key":"ede0fc6d5df3b9b1","at":"+7086","box":"d","what":"mm_gen_8_8_5I_error-model: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
 diff --git a/docs/plans/switch-ledger/notes/content-fixes-12.md b/docs/plans/switch-ledger/notes/content-fixes-12.md
 new file mode 100644
 index 000000000..f79c23a75
@@ -641,19 +681,25 @@ index 000000000..f79c23a75
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published. The lesson labels change when a teacher re-imports the lesson.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index 5038e6ae3..5933afed2 100644
+index 5038e6ae3..62df9d436 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -1,7 +1,9 @@
- [
-+{"key":"01fecfda54f489cc","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"030c9fbd4b039806","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -3,6 +3,7 @@
  {"key":"0a956da1d578f444","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"4bfea3dd3140d951","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"66e700688486960d","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"683f52e8ecc8cab2","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"7134e55504866c7d","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"768c549c74cf4a6a","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"87487fecc325ee11","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"8d298287fdc8fa55","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+@@ -12,5 +13,6 @@
+ {"key":"e6aef3f1208f0490","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"ed192c6545bbe2c6","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"eff11032f7d8a696","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"f075c4ae8c8ba6fd","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"f075c4ae8c8ba6fd","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"f41ccc533db5885e","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+ ]
 diff --git a/drafts/algebra1.json b/drafts/algebra1.json
 index 1c04b5f00..7fc4799a8 100644
 --- a/drafts/algebra1.json
@@ -2086,9 +2132,109 @@ index dcbbf16b9..58c7b97f5 100644
            ]
          }
 diff --git a/drafts/grade8.json b/drafts/grade8.json
-index b15fec530..bfeb19bc7 100644
+index b15fec530..60dc22dfe 100644
 --- a/drafts/grade8.json
 +++ b/drafts/grade8.json
+@@ -4050,7 +4050,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5A:gen-compare-representations",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4085,8 +4085,8 @@
+       "solutionReview": {
+         "headline": "All proportional representations share a zero starting value.",
+         "reasoning": [
+-          "The first equation gives $y=0$ at $x=0$.",
+-          "The second begins at {{b}}, so it is not proportional."
++          "$y={{k}}x$ gives $y=0$ at $x=0$, so it is proportional.",
++          "$y={{k}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not."
+         ],
+         "answerSummary": "$y={{k}}x$"
+       },
+@@ -4439,7 +4439,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4474,8 +4474,8 @@
+       "solutionReview": {
+         "headline": "A nonzero intercept distinguishes non-proportional linear relationships.",
+         "reasoning": [
+-          "The first equation has starting value {{b}}.",
+-          "The second passes through the origin."
++          "$y={{m}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not proportional.",
++          "$y={{m}}x$ passes through the origin, so it is proportional."
+         ],
+         "answerSummary": "$y={{m}}x+{{b}}$"
+       },
+@@ -4508,7 +4508,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5C:gen-difference-pattern",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -4543,8 +4543,8 @@
+       "solutionReview": {
+         "headline": "Equal input steps with constant output differences indicate linear data.",
+         "reasoning": [
+-          "The first list changes by {{d}} each step.",
+-          "The second list has changing differences."
++          "{{a}}, {{a2}}, {{a3}}, {{a4}} goes up by {{d}} each step.",
++          "{{a}}, {{b2}}, {{b3}}, {{b4}} goes up by a different amount each step."
+         ],
+         "answerSummary": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
+       },
+@@ -6038,7 +6038,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6073,8 +6073,8 @@
+       "solutionReview": {
+         "headline": "A repeated input with different outputs violates the function rule.",
+         "reasoning": [
+-          "The first relation sends input {{x}} to two outputs.",
+-          "The second relation may repeat an output, which is allowed."
++          "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$ sends the input {{x}} to two outputs, {{y1}} and {{y2}}.",
++          "The other relation repeats an output. A function may do that."
+         ],
+         "answerSummary": "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$"
+       },
+@@ -6357,7 +6357,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5H:gen-context-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6392,8 +6392,8 @@
+       "solutionReview": {
+         "headline": "Proportional functions begin at zero.",
+         "reasoning": [
+-          "With zero items, the first cost is zero.",
+-          "The second situation still costs {{fee}} at zero items."
++          "With no fee, zero items cost 0 dollars.",
++          "With the fee, zero items still cost {{fee}} dollars."
+         ],
+         "answerSummary": "Cost is {{r}} dollars per item with no fee."
+       },
 @@ -6784,7 +6784,7 @@
        ],
        "courseId": "grade8",
@@ -2181,7 +2327,7 @@ index b15fec530..bfeb19bc7 100644
          {
            "id": "answer",
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index bdb969c34..c612e03af 100644
+index bdb969c34..d4abc24e8 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
@@ -2190,8 +2336,8 @@ index bdb969c34..c612e03af 100644
    "releaseLine": "course",
 -  "releaseId": "course-path-v2-99f4fb1fd54b753c",
 -  "contentHash": "99f4fb1fd54b753c7e48132d4be74959abe9b787c4a279728807c3b54304d6db",
-+  "releaseId": "course-path-v2-a962f54be5ff40e2",
-+  "contentHash": "a962f54be5ff40e2d50549b9827b4584e6fa9a83402669bb8d69a05d744ffc5f",
++  "releaseId": "course-path-v2-751bd75b7cd55579",
++  "contentHash": "751bd75b7cd55579efbfb68670a2341c00d46fab7caf8408d1ce3913d6e5ba31",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -2217,8 +2363,8 @@ index bdb969c34..c612e03af 100644
        "file": "grade8_pathQuestionBank_seed.json",
 -      "sha256": "d34529dad85656a9971a473f85c6867aab80216ecbeef247570d9b284a066658",
 -      "bytes": 485760
-+      "sha256": "52a832c23193efb594352893f02bd3c5a34173b561930e97107af5f5b052d7bf",
-+      "bytes": 485934
++      "sha256": "84cb36a64474ddf36646bc113876447336020a7888ba1fce9488ea655fd26ff6",
++      "bytes": 486083
      },
      {
        "courseId": "algebra1",
@@ -2473,6 +2619,51 @@ index bdb969c34..c612e03af 100644
        "samples": 12
      },
      {
+@@ -7400,7 +7400,7 @@
+       "id": "mm_gen_8_8_5A_compare-representations",
+       "familyId": "mathmaster:8.5A:gen-compare-representations",
+       "courseId": "grade8",
+-      "contentHash": "d0cb7b8138fd2954c85fa0bd466f276064c219a86f695091c9f777ed1a8b405a",
++      "contentHash": "f36280debc0874b08517f0987f9f3a8f2c9c5eb9293db6f8eccabed33e61d8b6",
+       "samples": 12
+     },
+     {
+@@ -7442,7 +7442,7 @@
+       "id": "mm_gen_8_8_5B_contrast-proportional",
+       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
+       "courseId": "grade8",
+-      "contentHash": "f0b165f35fb5576c94c36da42720b9d42a3b6f820fee068281cf79ef2f092850",
++      "contentHash": "480b0fba13058b26b2af40443a685335fcbbc532fc16c79f949c6022ba7d9a83",
+       "samples": 12
+     },
+     {
+@@ -7484,7 +7484,7 @@
+       "id": "mm_gen_8_8_5C_difference-pattern",
+       "familyId": "mathmaster:8.5C:gen-difference-pattern",
+       "courseId": "grade8",
+-      "contentHash": "ab88f153703cca38ea94952041f79072084f28df8e3cc9420f752926be32f01b",
++      "contentHash": "e44c597d4a8e104625849b12e5c35e3d9fbb90a29f77781d77a49928da48d4ec",
+       "samples": 12
+     },
+     {
+@@ -7631,7 +7631,7 @@
+       "id": "mm_gen_8_8_5G_ordered-pair-check",
+       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
+       "courseId": "grade8",
+-      "contentHash": "2ccd309e28e5085aeb054c2b700f004dbf2c1b5f1a72a6dadf5543a7f72450ac",
++      "contentHash": "cf8a092eb7e478d5474f9cb08630f3648147028a86575a1a00245d6237f1e402",
+       "samples": 12
+     },
+     {
+@@ -7659,7 +7659,7 @@
+       "id": "mm_gen_8_8_5H_context-proportional",
+       "familyId": "mathmaster:8.5H:gen-context-proportional",
+       "courseId": "grade8",
+-      "contentHash": "c5cf9ebc46d3e2ba9713e353b3ee8206941ca7ade908167a389ee5d24ab5ee3c",
++      "contentHash": "75ffa96b5ac5d1a56aa5927c55bb188c0085b020a3729baec985fa5d6d2b7fe1",
+       "samples": 12
+     },
+     {
 @@ -7694,7 +7694,7 @@
        "id": "mm_gen_8_8_5I_equation-fits-one-point",
        "familyId": "mathmaster:8.5I:gen-equation-fits-one-point",
@@ -2523,13 +2714,13 @@ index bdb969c34..c612e03af 100644
    ],
    "build": {
 -    "builtAt": "2026-12-23T00:29:27.354Z",
-+    "builtAt": "2026-12-23T00:39:32.101Z",
++    "builtAt": "2026-12-23T01:47:06.252Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
 -    "gitCommit": "b0f82b486f1f333a45e101dda248be000fa87204",
-+    "gitCommit": "40a84f4fefc7aa15faf56ca49a3106c709f5eddc",
++    "gitCommit": "e430bddfc55603795027da2a45ef4a75ad0d0da0",
      "nodeVersion": "v22.24.0",
 -    "certificationMs": 1421
-+    "certificationMs": 1398
++    "certificationMs": 1960
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
@@ -3369,9 +3560,109 @@ index 8b46374dd..d02527514 100644
          ],
          "answerSummary": "No — the value that works is {{x}}"
 diff --git a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
-index 9265362d2..73c162a31 100644
+index 9265362d2..20f98fccf 100644
 --- a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -4054,7 +4054,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5A:gen-compare-representations",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4089,8 +4089,8 @@
+       "solutionReview": {
+         "headline": "All proportional representations share a zero starting value.",
+         "reasoning": [
+-          "The first equation gives $y=0$ at $x=0$.",
+-          "The second begins at {{b}}, so it is not proportional."
++          "$y={{k}}x$ gives $y=0$ at $x=0$, so it is proportional.",
++          "$y={{k}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not."
+         ],
+         "answerSummary": "$y={{k}}x$"
+       },
+@@ -4443,7 +4443,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4478,8 +4478,8 @@
+       "solutionReview": {
+         "headline": "A nonzero intercept distinguishes non-proportional linear relationships.",
+         "reasoning": [
+-          "The first equation has starting value {{b}}.",
+-          "The second passes through the origin."
++          "$y={{m}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not proportional.",
++          "$y={{m}}x$ passes through the origin, so it is proportional."
+         ],
+         "answerSummary": "$y={{m}}x+{{b}}$"
+       },
+@@ -4512,7 +4512,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5C:gen-difference-pattern",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -4547,8 +4547,8 @@
+       "solutionReview": {
+         "headline": "Equal input steps with constant output differences indicate linear data.",
+         "reasoning": [
+-          "The first list changes by {{d}} each step.",
+-          "The second list has changing differences."
++          "{{a}}, {{a2}}, {{a3}}, {{a4}} goes up by {{d}} each step.",
++          "{{a}}, {{b2}}, {{b3}}, {{b4}} goes up by a different amount each step."
+         ],
+         "answerSummary": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
+       },
+@@ -6042,7 +6042,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6077,8 +6077,8 @@
+       "solutionReview": {
+         "headline": "A repeated input with different outputs violates the function rule.",
+         "reasoning": [
+-          "The first relation sends input {{x}} to two outputs.",
+-          "The second relation may repeat an output, which is allowed."
++          "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$ sends the input {{x}} to two outputs, {{y1}} and {{y2}}.",
++          "The other relation repeats an output. A function may do that."
+         ],
+         "answerSummary": "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$"
+       },
+@@ -6361,7 +6361,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5H:gen-context-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6396,8 +6396,8 @@
+       "solutionReview": {
+         "headline": "Proportional functions begin at zero.",
+         "reasoning": [
+-          "With zero items, the first cost is zero.",
+-          "The second situation still costs {{fee}} at zero items."
++          "With no fee, zero items cost 0 dollars.",
++          "With the fee, zero items still cost {{fee}} dollars."
+         ],
+         "answerSummary": "Cost is {{r}} dollars per item with no fee."
+       },
 @@ -6788,7 +6788,7 @@
        ],
        "courseId": "grade8",
@@ -4332,9 +4623,109 @@ index 8b46374dd..d02527514 100644
          ],
          "answerSummary": "No — the value that works is {{x}}"
 diff --git a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
-index 9265362d2..73c162a31 100644
+index 9265362d2..20f98fccf 100644
 --- a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -4054,7 +4054,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5A:gen-compare-representations",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4089,8 +4089,8 @@
+       "solutionReview": {
+         "headline": "All proportional representations share a zero starting value.",
+         "reasoning": [
+-          "The first equation gives $y=0$ at $x=0$.",
+-          "The second begins at {{b}}, so it is not proportional."
++          "$y={{k}}x$ gives $y=0$ at $x=0$, so it is proportional.",
++          "$y={{k}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not."
+         ],
+         "answerSummary": "$y={{k}}x$"
+       },
+@@ -4443,7 +4443,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -4478,8 +4478,8 @@
+       "solutionReview": {
+         "headline": "A nonzero intercept distinguishes non-proportional linear relationships.",
+         "reasoning": [
+-          "The first equation has starting value {{b}}.",
+-          "The second passes through the origin."
++          "$y={{m}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not proportional.",
++          "$y={{m}}x$ passes through the origin, so it is proportional."
+         ],
+         "answerSummary": "$y={{m}}x+{{b}}$"
+       },
+@@ -4512,7 +4512,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5C:gen-difference-pattern",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -4547,8 +4547,8 @@
+       "solutionReview": {
+         "headline": "Equal input steps with constant output differences indicate linear data.",
+         "reasoning": [
+-          "The first list changes by {{d}} each step.",
+-          "The second list has changing differences."
++          "{{a}}, {{a2}}, {{a3}}, {{a4}} goes up by {{d}} each step.",
++          "{{a}}, {{b2}}, {{b3}}, {{b4}} goes up by a different amount each step."
+         ],
+         "answerSummary": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
+       },
+@@ -6042,7 +6042,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -6077,8 +6077,8 @@
+       "solutionReview": {
+         "headline": "A repeated input with different outputs violates the function rule.",
+         "reasoning": [
+-          "The first relation sends input {{x}} to two outputs.",
+-          "The second relation may repeat an output, which is allowed."
++          "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$ sends the input {{x}} to two outputs, {{y1}} and {{y2}}.",
++          "The other relation repeats an output. A function may do that."
+         ],
+         "answerSummary": "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$"
+       },
+@@ -6361,7 +6361,7 @@
+       ],
+       "courseId": "grade8",
+       "familyId": "mathmaster:8.5H:gen-context-proportional",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -6396,8 +6396,8 @@
+       "solutionReview": {
+         "headline": "Proportional functions begin at zero.",
+         "reasoning": [
+-          "With zero items, the first cost is zero.",
+-          "The second situation still costs {{fee}} at zero items."
++          "With no fee, zero items cost 0 dollars.",
++          "With the fee, zero items still cost {{fee}} dollars."
+         ],
+         "answerSummary": "Cost is {{r}} dollars per item with no fee."
+       },
 @@ -6788,7 +6788,7 @@
        ],
        "courseId": "grade8",
@@ -4459,7 +4850,7 @@ index 9265362d2..73c162a31 100644
        "generator": {
          "parameters": {
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index caaa73151..05b3721f4 100644
+index caaa73151..655774733 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
@@ -4468,15 +4859,15 @@ index caaa73151..05b3721f4 100644
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
 -  releaseId: "course-path-v2-99f4fb1fd54b753c",
 -  contentHash: "99f4fb1fd54b753c7e48132d4be74959abe9b787c4a279728807c3b54304d6db",
-+  releaseId: "course-path-v2-a962f54be5ff40e2",
-+  contentHash: "a962f54be5ff40e2d50549b9827b4584e6fa9a83402669bb8d69a05d744ffc5f",
++  releaseId: "course-path-v2-751bd75b7cd55579",
++  contentHash: "751bd75b7cd55579efbfb68670a2341c00d46fab7caf8408d1ce3913d6e5ba31",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
 -  builtAt: "2026-12-23T00:29:27.354Z",
-+  builtAt: "2026-12-23T00:39:32.101Z",
++  builtAt: "2026-12-23T01:47:06.252Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
@@ -4520,3 +4911,53 @@ index b92e99dbb..bb911abc9 100644
                "type": "choice",
                "options": [
                  "They describe the same line, so there are infinitely many solutions.",
+diff --git a/tests/platform/pathQuestionChecker.test.mjs b/tests/platform/pathQuestionChecker.test.mjs
+index 67e1c218e..daeee1a0a 100644
+--- a/tests/platform/pathQuestionChecker.test.mjs
++++ b/tests/platform/pathQuestionChecker.test.mjs
+@@ -7,7 +7,9 @@
+  *     Exactly one is right, it is the keyed one, and no two read the same.
+  *  2. Brackets pair up, and the page's own reader finds no LaTeX outside the
+  *     mathematics and no sentence inside it.
+- *  3. The graph questions that ask for an inverse are marked on the inverse a
++ *  3. The choices are shuffled, so no explanation calls one "the first" or
++ *     "choice B" when the question asks "Which equation ...?".
++ *  4. The graph questions that ask for an inverse are marked on the inverse a
+  *     student types, worked out here from the graphed function, never from the key.
+  */
+ import test from 'node:test';
+@@ -114,6 +116,34 @@ test('every option of every choice box, marked by the grader: one is right, it i
+   assert.ok(marked > 20000, `${marked} options marked`);
+ });
+ 
++/** "Which list ...?" explained by "the first list", or an option named by its letter. */
++const namesAnOptionByPlace = (question, text) => {
++  const asked = [...String(question.prompt).matchAll(/\bwhich ([a-z]+)/gi)].map((match) => match[1].toLowerCase());
++  const place = /\b(?:first|second|third|fourth|last) ([a-z]+)/gi;
++  return [...text.matchAll(place)].some((match) => asked.includes(match[1].toLowerCase())) || /\b(?:choice|option) [A-D]\b/.test(text);
++};
++// These name a row, an interval, a time or a survey option in the question itself,
++// which keeps its place.
++const PLACE_IS_IN_THE_QUESTION = new Set([
++  'mm_asvab_ar_6_5C_which_two_match',
++  'mm_asvab_mk_8_2C_which_of_two_is_larger',
++  'mm_sat_A_3B_psda_ch3_interval-departure-from-trend_v21',
++  'mm_sat_A2_8C_ch2_exponential-capacity-decision_v21',
++  'mm_tsia2_psr_prob_5_v21',
++]);
++
++test('no explanation names a shuffled option by its place', () => {
++  assert.equal(namesAnOptionByPlace({ prompt: 'Which list shows a linear pattern?' }, 'The first list changes by 3 each step.'), true);
++  assert.equal(namesAnOptionByPlace({ prompt: 'Which equation fits every row?' }, 'The first row gives 4.'), false);
++  const found = new Set();
++  documents.forEach((document) => effectivePathVariants(document).forEach(({ template }) => {
++    if (!(template.responseFields || []).some((field) => field.inputProfile === 'choice')) return;
++    textsOf([template.solutionReview, template.supportHints, template.attemptFeedback])
++      .filter((text) => namesAnOptionByPlace(template, text)).forEach((text) => found.add(`${document.id} | ${text}`));
++  }));
++  assert.deepEqual([...found].filter((row) => !PLACE_IS_IN_THE_QUESTION.has(row.split(' | ')[0])), []);
++});
++
+ const plus = (value) => (value === 0 ? '' : `${value < 0 ? '-' : '+'}${Math.abs(value)}`);
+ /** The inverse of the function a question graphs, typed the plain way, and three wrong ones. */
+ const typedInverse = ({ type, m, b, a = 1, h = 0, k = 0 }) => {
