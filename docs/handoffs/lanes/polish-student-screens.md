@@ -212,6 +212,13 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
+## Main moved to `7ce89961f5ce` (19:18 UTC, 23 December)
+
+#951, step credit is for progress toward the answer. It changes the step solver, multi-relation algebra, linear intercepts and the server's marking of a step. **None of its files is mine; all 26 apply unchanged, same sha256.** Stacked: tree `cc74c092faba`, `npm run ledger:switches` exit 0.
+
+- **The browser jobs stay on `716113f5d045`: 10 of the 75 finished, 10 pass, 0 red** (19:18 UTC).
+- **After them, on the newest main:** the full platform suite, the plain checks, `tests/tools`, `build:firebase`, all 38 emulator suites, and again the browser jobs that open or mark a step, by the lanes lead's 18:31 and 19:20 rules. I name those jobs here when the list ends.
+
 ## Main moved to `716113f5d045` (18:18 UTC, 23 December)
 
 #949, odd root powers in Step Algebra: six files, none mine. **All 26 apply unchanged, same sha256.** Stacked: tree `f46272cc1fdf`, `npm run ledger:switches` exit 0. Its new test and `switchLedger.test.mjs` on the stack: 22 of 22.
