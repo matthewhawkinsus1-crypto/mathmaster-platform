@@ -4,12 +4,13 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WHOLE-BANK-CHECKER, last cut `236c7528e8dd…` | **CONFIRMED: TAKE** |
 | TEST-SCRATCHPAD-KEEPS-DRAWING `3b2dc93ef8b0…` | **TAKE**, once the owner says yes and the lane's full suite is in |
 | CCMR-COUNTS-LESSON-EXAM-QUESTIONS, re-cut `73f6db796908…` | **CONFIRMED: TAKE**, once the owner says yes; best after EV-1C |
 | The same patch, first cut `8f80f5aca99a…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
-| WHOLE-BANK-CHECKER, re-cut `26d70388881e…` | **TAKE WITH CHANGES** (two lines, tried); my two earlier changes are made |
-| WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
+| WHOLE-BANK-CHECKER, second cut `26d70388881e…` | TAKE WITH CHANGES (two lines); replaced by the last cut |
+| WHOLE-BANK-CHECKER, first cut `1ec5a6f52ad0…` | TAKE WITH CHANGES (two); replaced by the last cut |
 | ASVAB-1, 2, 3, 5, 6 (`cd2942f8bb35…` to `8ff0a56f818b…`) and ASVAB-FIVE-OVER-CONTENT-FIXES `606283a70be3…` | **TAKE**, each, once the owner says yes |
 | Does CONTENT-FIXES-4-EXPLANATIONS `fe6c079eb7ba…` still make a right solution wrong? | **Yes.** The draft fix `bf038aec29b3…` cures it |
 | WORKSHEET-3-PAGE-FLOW `a9c934d1bdd8…`, on patches 1 and 2 | **TAKE**, once the owner says yes; one test recommended. Read whole before it moved to the worksheet audit |
@@ -62,6 +63,23 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## WHOLE-BANK-CHECKER, the last cut: CONFIRMED, TAKE
+
+**Covers:** `claude/lane-whole-bank-checker` at `6f1fd7cb3`, sha256 `236c7528e8ddca27f98ddae563b85f9201cc1b76276a278ea2627985484fb551`, difference file `1259c8c02577dc4f9582acb73b5235f77dcb88a39a50321310e18874caee4d23`. It goes on SECURE-TEST-FACTORED-FORM-ACCEPTED and SECURE-TEST-FACTOR-BOX-KEY, which I did not audit here.
+
+| Main | My tree | Ledger | Checker and safety tests | The five ASVAB patches on top |
+| --- | --- | --- | --- | --- |
+| `e9327740ce0d` | `9487ffe1c9a9`, the lane's | 0 | 54 of 54 | apply, `b5dbb3beddeb` |
+| `2e9ff54b9927` (newest) | `fbc9ac98ccf8` | 0 | 54 of 54 | apply, `4d1201bd5117` |
+
+The difference file is exactly the difference between the two cuts. Both of my lines are in: `--accept-keys` stops with exit 2 where `CI` is set, with or without `--secure-read`, and the platform test names neither Test nor question.
+
+**The part I had not seen is right.** With secure questions changed, mis-keyed and broken in both Tests, a run in CI says "a secure Test question" and no more. The same run on a person's own computer adds ": open", the file's path, "and read it", so they can still find it. Neither prints a Test's internal name, a question's name or any of its words.
+
+**Landing order:** the two secure-Test patches, then this. When the five ASVAB patches are beside it, run `node scripts/check-whole-bank.mjs --accept-keys` on a person's computer, read what it prints, and commit the record.
+
+The safety test's longer list still needs its yes from whoever holds that rule. The lane's full suite, with the five on (tree `074b0b7ae0d7`): 22,213 run, 22,211 pass, 0 fail, 2 skipped. I did not run it again.
 
 ## TEST-SCRATCHPAD-KEEPS-DRAWING: TAKE, once the owner says yes and the lane's suite is in
 
