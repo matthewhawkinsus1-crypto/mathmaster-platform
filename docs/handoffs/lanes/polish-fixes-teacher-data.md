@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-23, 05:02 UTC: nothing is running
+
+- **Waiting for:** audit three on batch five and on the re-cuts; the integrator on `GRADES-DETAILS-WORDS` (`vite.config.js`); the owner's yes on the rest.
+- **TEKS & Mastery, another lane:** the accessibility review lane (04:53 UTC) will cut three small patches in `src/TexasStandardsDashboard.jsx`: `TEKS-COURSE-CHOSEN-SAID`, `TEKS-PATHWAY-KEEPS-PLACE` and `TEKS-PATHWAY-WORDS`. Told them: the second probably meets `TEKS-OPENS-ON-CLASS-COURSE` near line 228, and to try theirs with `TEKS-ROW-4-BOTH` too.
+
 ## 2026-12-23, 04:30 UTC: rig rule
 
 - **Rule, lanes lead, 04:23 UTC:** "after ANY container restart, run 'bash start.sh' in the shared rig again and see "proved" before using in.sh. The rig's audit found in.sh trusts a saved process number and after a restart can run your command on the real network; a fix is being made on claude/lane-safari-firefox-walk. A clean browser log alone is not proof. Rule is on docs/handoffs/lanes/lane-rules.md, claude/lanes-lead at 02fae3b98. If you used in.sh after a restart without start.sh, tell me by message what ran. No reply needed otherwise."
@@ -13,7 +18,7 @@ Newest first.
 - **`STUDENT-ASSIGNMENTS-OPENS`:** seen on screen on main, cut, ready.
 - **`ACTION-CENTER-STILL-CHECKING`:** its browser check has run, ready. **The lost retest rows are now seen on screen:** 0 rows without the patch, 1 with it.
 - **Patch O, full suite on its own tree:** 22,164 run, 22,162 pass, 0 fail, 2 skipped, in 24 parts, counts added up.
-- **Running:** a full suite of the three Action Center patches and `STUDENT-ASSIGNMENTS-OPENS` on main `e9327740c`.
+- **Full suite** of the three Action Center patches and `STUDENT-ASSIGNMENTS-OPENS` on main `e9327740c`: 22,192 run, 22,190 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0.
 - Hashes, trees and what ran: `slice-patches/README.md`, batch five.
 - **For the owner:** 1. May the Action Center say "Still checking for more actions…" and "Some actions could not be loaded. Reload the page to try again."? 2. May a teacher's own retest rows show there when another teacher has a Test too? 3. May a lesson that has not opened say when it opens, and when it is due? **Recommended: yes to all three.** 1 and 2 are one patch.
 

@@ -188,7 +188,7 @@ The plain test school, today's teacher view, 1366 by 768, through Grades, Algebr
 
 ## Batch five: ready for audit
 
-A full suite of both, with `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`, is running on main `e9327740c` (tree `d791e86e4c850aad6e4f2825072bd699ec2cebdd`). Server functions: none. Each waits for the owner's yes.
+**Full platform suite of both, with `ACTION-CENTER-TABLE` and `ACTION-CENTER-EMPTY-WORDS`, on main `e9327740c`** (tree `d791e86e4c850aad6e4f2825072bd699ec2cebdd`), 23 December, 04:30 to 05:00 UTC: 22,192 run, 22,190 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0. Server functions: none. Each waits for the owner's yes.
 
 | Patch | Base | sha256 | Tree |
 | --- | --- | --- | --- |
