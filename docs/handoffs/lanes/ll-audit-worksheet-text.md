@@ -6,7 +6,7 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| The PDF writer and its fonts, called by nothing (commits `0e11584`, `723433d`; no patch file yet) | `723433dfe721` | no patch file yet | `main` `e9327740ce0d` | `567778b6bcb159fafa7ec01d142ab5190e98f65a` | **TAKE WITH CHANGES,** subject to the full suite, still running |
+| The PDF writer and its fonts, called by nothing (commits `0e11584`, `723433d`; no patch file yet) | `723433dfe721` | no patch file yet | `main` `e9327740ce0d` | `567778b6bcb159fafa7ec01d142ab5190e98f65a` | **TAKE WITH CHANGES** |
 | Design, version 3, same file | `85280679dab8` | `4515eb321df8d32b8e2eecc1fa478a45f6cdf7671a9dfdd550f517fb71f045c2` | `main` `e9327740ce0d` | not a patch | **CONFIRMED,** with four things the patches must show |
 | Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
 | Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
@@ -26,7 +26,7 @@ Smaller: every font carries the same tag (`WSHEET+`), where the PDF standard ask
 | Ran here, on its tree | Result |
 | --- | --- |
 | Its own two test files | 22 of 22 |
-| Full platform suite, four shards | **still running; no result yet** |
+| Full platform suite, four shards | 22,181 tests, 22,177 pass, 0 fail, 4 skipped; all four shards exit 0. (Shard 1: 5,522. Shard 2: 5,607. Shard 3: 5,239 and 3 skipped. Shard 4: 5,809 and 1 skipped.) Two of the skipped need the database emulator, and two need old commits that this copy of the repository does not hold |
 | `node scripts/switch-ledger.mjs --base e9327740ce0d` | exit 0 |
 | `oxlint` on its files | clean |
 | Build and first-load budget | within the baseline |
