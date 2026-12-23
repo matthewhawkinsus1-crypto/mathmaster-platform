@@ -23,7 +23,7 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 **The lanes lead's ruling, 18:25 UTC, and what it moves here.** A job not started runs once on `716113f5d045`; a finished one that marks or opens step algebra, the systems workspace or the Representation Bridge runs again there. So, on the newer tree `66fc479d43021e904ba737338c47260489afb435` (the twenty with `main` `716113f5d045`):
 - **Once:** systems-substitution-browser, question-family-cases-browser, interactive-capability-certification, student-runtime-browser-gates (12). Two of these had just begun on the older tree and were stopped.
 - **Again:** pass3-test-cycle-rich-tools (a step algebra answer), path-tool-browser-contract (the Representation Bridge), work-view-stage-4-certification (8; `workViewCertification.mjs` opens the step solver).
-- **Stand on `f1fab3376ebe`:** the other five of student-pass3-emulator-journeys, and live-challenge-option-b.
+- **Again as well, so that all 31 are on one tree:** the other five of student-pass3-emulator-journeys, and live-challenge-option-b. The lead's 18:27 word is "A job you cannot place: run it again, do not guess", and the audit does the same with its jobs. The 16 passes on `f1fab3376ebe` stay as evidence for `main` `c31cb695c453` only.
 
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
