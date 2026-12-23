@@ -1,0 +1,412 @@
+BELL-OFFLINE-ANSWER-WORDS, cut again on main 0d0883f236ff: ledger rows only, no other added or removed line differs. Resulting tree: 15c7a8955632.
+
+diff --git a/docs/plans/switch-ledger/notes/bell-offline-answer-words.md b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
+new file mode 100644
+index 000000000..86130650f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bell-offline-answer-words.md
+@@ -0,0 +1,87 @@
++# Lane review of a student's Chromebook day (finding 2, BELL-OFFLINE-ANSWER-WORDS): why the box
++
++Words only. Box a: the owner's yes, by number, **Q155** (the server's rule is kept; the student is told). No behaviour,
++server or rules change.
++
++The rule, unchanged: work the server first hears of after the close "cannot change a grade"
++(`functions/shared/responseCheckpointFinalizer.mjs:283-289`); an answer the student submitted, even offline, before the
++close is taken when it arrives.
++
++## Nothing is added to the first load
++
++The words live in a new file, `src/platform/assessment/offlineAtCloseCopy.js`, that only `src/QuestionEngine.jsx` reads.
++The question engine loads when a question opens, not with Home. `dolCloseCopy.js` (which loads with Home) and everything
++under `src/app/student` are not touched. Of the build's 679 script and style files one differs from main's by content,
++`QuestionEngine.js`. The others differ at most in the hashed file names they hold.
++
++## Every string
++
++**1. An open exit ticket**, in the line that already stands above the question.
++
++- Before: "Exit ticket · this question counts toward today's exit ticket grade."
++- After: the same, then "If you are offline when time ends, only an answer you pressed Submit for is sure to count."
++
++**2. An open Warm-Up**, in the same place, where there was no line.
++
++- After: "If you are offline when time ends, only an answer you pressed Submit for is sure to count."
++
++Both go once the question is answered or has no tries left.
++
++**3. An exit ticket that closed while the student was offline**, in the pill above the question, when the question was not
++completed. The existing sentence is unchanged, whoever closed it ("Time is up for this exit ticket. ..." or "Your teacher
++closed this exit ticket. ...").
++
++- After: the same, then "You were offline when it closed, so an answer you had not submitted may not have been turned in."
++
++**Who sees it:** a student whose question was on screen when the exit ticket closed, with the browser saying it was offline.
++It stays when the connection comes back. **Who does not:** after a refresh, on a later visit, on another question of the
++same exit ticket, or on Wi-Fi that is connected but dead (the browser says it is online). Only the server's record would
++tell them, and the screen that reads it loads with Home.
++
++Two more who do not see it:
++
++- **The teacher closes the exit ticket early while the student is offline.** The device learns of that close only once it is
++  back online, so it never sees the close while offline. In practice the sentence is for a close by the clock.
++- **The assignment is due when the exit ticket ends, or soon after.** Passing the due time draws the question afresh, and the
++  sentence goes with the old one.
++
++Such a student sees the closed sentence as it is today, so nothing untrue is shown; what is missing is the extra line.
++
++**Room on the screen**, at 1366 by 768, as the page opens (it scrolls itself to the answer): on an exit ticket the line
++grows from one row to two, about 26 pixels. On a Warm-Up it is a new line of about 50.
++
++**The Warm-Up's line is a choice for the owner.** With it (left) and without it (right), on the lane's branch
++(`claude/lane-review-student-chromebook-day`), in `docs/handoffs/lanes/review-student-chromebook-day/shots/`:
++`words3-warmup-with-and-without.png` (no supports) and `words3-warmup-large-text-with-and-without.png`. With the line the
++task, the answer box, the toolbar and Submit are all in view, for a student with no supports, with large text, and marked
++inclusion, at 768 and at 633 pixels high. Without the Warm-Up line, one line of
++`src/QuestionEngine.jsx` goes (`!dolMode && offlineAtClose.openNotice`).
++
++**Not changed:** the small gray line under the question ("When time ends, your latest completed answers are turned in. An
++answer you have not finished is not."), and a closed Warm-Up, whose words come from `src/app/student`.
++
++They show only where the host saves the answer for the close (`onResponseCheckpoint`): not in a teacher's preview, a retry of
++a missed section, a Live Challenge or My Math Path. So View as Student does not show them.
++
++## Why "sure to count" and "may"
++
++The question does not know which answer the server had at the close: one that reached it before the connection dropped is
++turned in, so the closed line says "may". "Sure to count" was driven on the emulators: an answer submitted offline before
++the close and sent after it was recorded, on an exit ticket and on a Warm-Up.
++
++## View as Student
++
++It shows neither line, as it already does not show "this question counts toward today's exit ticket grade." A teacher's
++preview turns nothing in, so the promise would be untrue there. The engine knows a preview by the host not saving for the
++close.
++
++## Which lines of `src/QuestionEngine.jsx`
++
++On `main` `53cb8403`, five places, none of them in the submit path, the answer's state or what is sent: the import (about
++line 172), the name the `assignmentLockedMessage` prop arrives under (340), five lines after `locked` is worked out (1011),
++and the line above the question (3593, two places). It reads `isCorrect`, `isExpired`, `assignmentLocked` and whether
++`onResponseCheckpoint` was given. `claude/lane-blank-submit` works in the same file: the only thing to watch there is the
++line after `locked`. This patch adds its rows to the ledger record the Submit fix made.
++
++Proof: `tests/platform/offlineAtCloseCopy.test.mjs`, new, renders the real question. `tests/browser/dolCloseCopy.mjs` gains a
++close in front of the student, offline and online, at two sizes; its other cases are unchanged.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index eea6d80e9..bb9414599 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,9 +1,13 @@
+ [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
++{"key":"120c251049b37fc1","at":"+1011,5","box":"a","what":"The owner's yes Q155, words only: what being offline when an exit ticket or Warm-Up closes means for an unsubmitted answer (bell-offline-answer-words)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
++{"key":"512af6af61c0db7d","at":"+3593,3","box":"a","what":"The owner's yes Q155, words only: what being offline when an exit ticket or Warm-Up closes means for an unsubmitted answer (bell-offline-answer-words)"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"9df0fc59f5f8fb86","at":"+172","box":"a","what":"The owner's yes Q155, words only: what being offline when an exit ticket or Warm-Up closes means for an unsubmitted answer (bell-offline-answer-words)"},
++{"key":"9eb21fbc8bdf6017","at":"+340","box":"a","what":"The owner's yes Q155, words only: what being offline when an exit ticket or Warm-Up closes means for an unsubmitted answer (bell-offline-answer-words)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/offlineAtCloseCopy.js.json b/docs/plans/switch-ledger/src/platform/assessment/offlineAtCloseCopy.js.json
+new file mode 100644
+index 000000000..80f52037f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/offlineAtCloseCopy.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9fbe57b21113553c","at":"+1,47 (added)","box":"a","what":"The owner's yes Q155, words only: what being offline when an exit ticket or Warm-Up closes means for an unsubmitted answer (bell-offline-answer-words)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 743d586d3..b2004376d 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -169,6 +169,7 @@ import { seenHelpText } from './platform/language/seenHelpText.js';
+ import { useFocusReturnAfterLock } from './components/common/useFocusReturnAfterLock.js';
+ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
+ import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
++import { closeSeen, offlineAtCloseCopy } from './platform/assessment/offlineAtCloseCopy.js';
+ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
+ import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
+ import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
+@@ -342,7 +343,7 @@ function QuestionEngineBody({
+   // Classwork's note cards: { lines, draftKey, generation }, on Classwork and Practice only (classworkNotesFor), or null.
+   classworkNotes = null,
+   assignmentLocked = false,
+-  assignmentLockedMessage = '',
++  assignmentLockedMessage: hostLockedMessage = '',
+   replacementWarning = '',
+   dolMode = false,
+   activityRole = 'practice',
+@@ -1013,6 +1014,11 @@ function QuestionEngineBody({
+   // same preserved record becomes editable again without deleting its history.
+   const isExpired = remainingAttempts <= 0 && (record.status === 'expired' || feedback?.expired);
+   const locked = Boolean(isCorrect || isExpired || assignmentLocked);
++  const [sectionClose, setSectionClose] = useState({ locked: assignmentLocked, offline: false });
++  const closeNow = closeSeen(sectionClose, { locked: assignmentLocked, online: typeof navigator === 'undefined' || navigator.onLine !== false });
++  if (closeNow !== sectionClose) setSectionClose(closeNow);
++  const offlineAtClose = offlineAtCloseCopy({ activityRole, turnsInAtClose: Boolean(onResponseCheckpoint), assignmentLocked, answered: isCorrect || isExpired, offlineAtClose: closeNow.offline });
++  const assignmentLockedMessage = hostLockedMessage && offlineAtClose.closedNotice ? `${hostLockedMessage} ${offlineAtClose.closedNotice}` : hostLockedMessage;
+   // TEACHER SIGNALS. Facts for the teacher's "worth a conversation", raised
+   // beside the attempt and never inside it (useAttemptSignals.js).
+   // Answered in boxes and nothing else, by the module drawn (a literal
+@@ -3598,7 +3604,9 @@ function QuestionEngineBody({
+       {/* One quiet line in the student's words. It was a full-weight banner in
+           grading vocabulary ("records the daily DOL grade during the active
+           class window"), louder than the task it sat under. */}
+-      {dolMode && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800 }}>Exit ticket · this question counts toward today&apos;s exit ticket grade.</div>}
++      {dolMode && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800 }}>Exit ticket · this question counts toward today&apos;s exit ticket grade.{offlineAtClose.openNotice && <span style={{ fontWeight: 400 }}> {offlineAtClose.openNotice}</span>}</div>}
++      {/* An open Warm-Up is turned in at the close the same way. */}
++      {!dolMode && offlineAtClose.openNotice && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 }}>{offlineAtClose.openNotice}</div>}
+       {/* The question's grade weight is not drawn above the work (2026-12-02):
+           nothing a student does on the question changes with it. The
+           assignment says it in its overview and in the phone's status panel
+diff --git a/src/platform/assessment/offlineAtCloseCopy.js b/src/platform/assessment/offlineAtCloseCopy.js
+new file mode 100644
+index 000000000..6fedc88aa
+--- /dev/null
++++ b/src/platform/assessment/offlineAtCloseCopy.js
+@@ -0,0 +1,47 @@
++/*
++ * WHAT BEING OFFLINE WHEN TIME ENDS MEANS, IN THE STUDENT'S WORDS (Q155).
++ *
++ * An exit ticket or Warm-Up turns in, at the close, the latest completed answer
++ * the server had received (responseCheckpointFinalizer.mjs). An answer typed
++ * with the Wi-Fi down and never submitted is not one of them; an answer the
++ * student submitted is, even when it was submitted offline. The rule stays; the
++ * student is told.
++ *
++ * Only the question engine reads this file, so none of it loads before a
++ * question opens. dolCloseCopy.js, which loads with Home, stays as it was.
++ */
++
++const OPEN_NOTICE = 'If you are offline when time ends, only an answer you pressed Submit for is sure to count.';
++// Said only on a screen that saw the close while offline (closeSeen). An answer
++// may have reached the server before the connection dropped, so it says "may".
++const CLOSED_NOTICE = 'You were offline when it closed, so an answer you had not submitted may not have been turned in.';
++
++/**
++ * What a question on screen saw of its section's close: { locked, offline }.
++ * `offline` is true only when the section closed in front of it with the device
++ * offline. A question opened after the close (a refresh, another question, a
++ * later visit) saw nothing, and `online` is the browser's word, which a
++ * connection that is up but dead also gets.
++ */
++export const closeSeen = (seen, { locked, online }) => (
++  seen.locked === locked ? seen : { locked, offline: locked && !online }
++);
++
++/**
++ * activityRole     the section's role, as the assignment runs it
++ * turnsInAtClose   the host saves this answer for the close (onResponseCheckpoint);
++ *                  a preview, a retry of a missed section or a Live Challenge does not
++ * assignmentLocked the section is not open (closed, or not open yet)
++ * answered         the question takes no more answers: complete, or no tries left
++ * offlineAtClose   closeSeen's `offline`
++ *
++ * Returns { openNotice, closedNotice }, each '' when it should not show. A
++ * locked Warm-Up gets neither: it may not have opened yet.
++ */
++export const offlineAtCloseCopy = ({ activityRole, turnsInAtClose = false, assignmentLocked = false, answered = false, offlineAtClose = false } = {}) => {
++  const timed = turnsInAtClose === true && ['dol', 'warmup'].includes(activityRole);
++  return {
++    openNotice: timed && !assignmentLocked && !answered ? OPEN_NOTICE : '',
++    closedNotice: timed && assignmentLocked && offlineAtClose && activityRole === 'dol' ? CLOSED_NOTICE : '',
++  };
++};
+diff --git a/tests/browser/dolCloseCopy.mjs b/tests/browser/dolCloseCopy.mjs
+index 99fe8dbc6..3b166f84c 100644
+--- a/tests/browser/dolCloseCopy.mjs
++++ b/tests/browser/dolCloseCopy.mjs
+@@ -29,6 +29,11 @@
+ //   - extra-time-classmate: the same moment, no accommodation: time is up,
+ //     and no extra-time line.
+ //
++// Q155 (offline at the close): `closes-offline` and `closes-online` open the DOL,
++// then close it in front of the student. Offline, the closed line adds that an
++// answer not submitted may not have been turned in, and still says it once the
++// connection is back; online, it adds nothing.
++//
+ // Exits non-zero on any failure.
+ import { mkdirSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+@@ -65,6 +70,7 @@ const CASES = [
+   { id: 'extra-time-student', extra: 'student', status: 'active', teacher: false, outcome: null },
+   { id: 'extra-time-classmate', extra: 'classmate', status: 'ended', teacher: false, outcome: null },
+ ];
++const OFFLINE_AT_CLOSE = 'You were offline when it closed, so an answer you had not submitted may not have been turned in.';
+ const EXTRA_TIME_LINE = /Your exit ticket closes at (\d{1,2}):(\d{2}) — extra time\./;
+ const VIEWPORTS = [{ width: 1366, height: 768 }, { width: 390, height: 844 }];
+ const run = Date.now();
+@@ -148,6 +154,22 @@ try {
+       await page.screenshot({ path: path.join(ARTIFACTS, `${viewport.width}-${kase.id}${LEGACY ? '-legacy' : ''}.png`), fullPage: true });
+       await page.close();
+     }
++    for (const offline of LEGACY ? [] : [true, false]) {
++      const label = `${viewport.width}x${viewport.height} closes-${offline ? 'offline' : 'online'}`;
++      const page = await context.newPage();
++      await page.goto(`${ORIGIN}/tests/browser/dolCloseCopy.html?closes=1&run=${run}-${offline}`);
++      await page.waitForFunction(() => document.body.innerText.includes('Find its slope'), null, { timeout: 30000 });
++      const said = async () => (await page.evaluate(() => document.body.innerText)).split(OFFLINE_AT_CLOSE).length - 1;
++      check(await said() === 0, `${label}: nothing about the close while it is open`);
++      await context.setOffline(offline);
++      await page.evaluate(() => window.__mmClose());
++      await page.getByText('no new submission is allowed').first().waitFor({ timeout: 10000 });
++      check(await said() === (offline ? 1 : 0), `${label}: ${offline ? 'says once what being offline then may have cost' : 'adds nothing'}`);
++      await context.setOffline(false);
++      await page.waitForTimeout(300);
++      check(await said() === (offline ? 1 : 0), `${label}: the same once the connection is back`);
++      await page.close();
++    }
+     await context.close();
+   }
+ } finally {
+diff --git a/tests/browser/dolCloseCopyMain.jsx b/tests/browser/dolCloseCopyMain.jsx
+index 526c1daae..3054648aa 100644
+--- a/tests/browser/dolCloseCopyMain.jsx
++++ b/tests/browser/dolCloseCopyMain.jsx
+@@ -56,7 +56,9 @@ const studentDolState = () => {
+ };
+ const dolState = extra ? studentDolState() : null;
+ window.__mmDol = dolState ? { status: dolState.status, endsAt: dolState.endsAt?.getTime() ?? null, classEndsAt: dolState.classEndsAt?.getTime() ?? null, extendedTime: dolState.extendedTime === true } : null;
+-const status = dolState ? dolState.status : params.get('status') || 'ended';
++// ?closes=1: open first; window.__mmClose() then closes it in front of the student.
++const closes = params.get('closes') === '1';
++const statusAtOpen = dolState ? dolState.status : closes ? 'active' : params.get('status') || 'ended';
+ const teacherClosed = dolState ? dolState.teacherClosed === true : params.get('teacher') === '1';
+ const legacy = params.get('copy') === 'legacy';
+ const run = params.get('run') || 'manual';
+@@ -72,25 +74,28 @@ const question = {
+ 
+ // The copy App.jsx rendered before the fix: the lock message on any ended DOL,
+ // and the "when time ends" line whenever no receipt had arrived.
+-const legacyCopy = () => ({
++const legacyCopy = (status) => ({
+   lockMessage: status === 'ended' ? 'The DOL timer has ended. Your saved response is available for review, but no new submission is allowed.' : '',
+   openNotice: !outcome || status === 'active' ? 'Your latest completed response will be submitted automatically when time ends.' : '',
+   closeReceipt: outcome && status !== 'active' ? 'Time ended. Your latest completed response was submitted automatically.' : '',
+ });
+ 
+-const copy = legacy
+-  ? legacyCopy()
+-  : describeDolClose({ status, teacherClosed, outcome, extendedTime: dolState?.extendedTime === true, endsAt: dolState?.endsAt || null });
++const copyFor = (status) => (legacy
++  ? legacyCopy(status)
++  : describeDolClose({ status, teacherClosed, outcome, extendedTime: dolState?.extendedTime === true, endsAt: dolState?.endsAt || null }));
+ const assignmentId = `dol-close-copy-${run}`;
+ const draftKey = buildQuestionDraftKey({ studentId: 'dol-close-copy-student', assignmentId, questionIndex: 0, variantIndex: 0, sessionMode: 'graded' });
+ window.__mmGraded = [];
+-window.__mmCopy = copy;
+ 
+ function Harness() {
++  const [status, setStatus] = React.useState(statusAtOpen);
++  const copy = copyFor(status);
++  window.__mmCopy = copy;
++  window.__mmClose = () => setStatus('ended');
+   return (
+     <main className="mathmaster-question-stage" data-dol-copy-ready="1" style={{ maxWidth: 1360, margin: '0 auto', padding: 10, fontFamily: 'system-ui' }}>
+       <QuestionEngine
+-        key={`${status}-${teacherClosed}-${outcome}-${run}`}
++        key={`${statusAtOpen}-${teacherClosed}-${outcome}-${run}`}
+         question={question}
+         questionRecord={{ status: 'attempted', attemptCount: 1 }}
+         generationKey={`${assignmentId}|slope`}
+@@ -102,6 +107,7 @@ function Harness() {
+         draftKey={draftKey}
+         assignmentId={assignmentId}
+         executionScope="student"
++        onResponseCheckpoint={closes ? () => {} : null}
+         studentProfile={{}}
+         onGrade={async (isCorrect) => { window.__mmGraded.push({ isCorrect }); return { isCorrect, status: 'attempted', attemptCount: 2, remainingAttempts: 0 }; }}
+       />
+diff --git a/tests/platform/offlineAtCloseCopy.test.mjs b/tests/platform/offlineAtCloseCopy.test.mjs
+new file mode 100644
+index 000000000..598d36011
+--- /dev/null
++++ b/tests/platform/offlineAtCloseCopy.test.mjs
+@@ -0,0 +1,82 @@
++/*
++ * AN EXIT TICKET SAYS WHAT BEING OFFLINE WHEN TIME ENDS DOES (Q155).
++ *
++ * An answer typed with the Wi-Fi down at the bell is not turned in; one the
++ * student submitted is. The server's rule stays, and the question says so, while
++ * the section is open and, to a student who was offline then, once it has closed.
++ * The words belong to the question, so nothing is added to the first load.
++ * The close itself, seen in a browser: tests/browser/dolCloseCopy.mjs (`closes-`).
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { closeEngine, decode, renderEngine } from './helpers/actionBarRender.mjs';
++import { closeSeen, offlineAtCloseCopy } from '../../src/platform/assessment/offlineAtCloseCopy.js';
++import { DOL_OPEN_NOTICE, describeDolClose } from '../../src/platform/assessment/dolCloseCopy.js';
++
++after(closeEngine);
++
++const OPEN = 'If you are offline when time ends, only an answer you pressed Submit for is sure to count.';
++const CLOSED = 'You were offline when it closed, so an answer you had not submitted may not have been turned in.';
++const words = async (role, props, record) => {
++  const { html, errors } = await renderEngine({ role, record, props: { onResponseCheckpoint: () => {}, ...props } });
++  assert.deepEqual(errors, []);
++  return decode(html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ''));
++};
++const times = (text, sentence) => text.split(sentence).length - 1;
++
++test('an open exit ticket and an open Warm-Up say it once', async () => {
++  const dol = await words('dol', { dolMode: true });
++  assert.equal(times(dol, `Exit ticket · this question counts toward today's exit ticket grade. ${OPEN}`), 1);
++  const warmup = await words('warmup');
++  assert.equal(times(warmup, OPEN), 1);
++  assert.equal(times(warmup, 'Exit ticket'), 0);
++  for (const text of [dol, warmup]) assert.equal(times(text, CLOSED), 0);
++});
++
++test('a closed exit ticket says it only where the close was seen offline, and never claims to know', () => {
++  const closed = { activityRole: 'dol', turnsInAtClose: true, assignmentLocked: true };
++  assert.equal(offlineAtCloseCopy({ ...closed, offlineAtClose: true }).closedNotice, CLOSED);
++  assert.equal(offlineAtCloseCopy(closed).closedNotice, '');
++  assert.equal(offlineAtCloseCopy({ ...closed, offlineAtClose: true, turnsInAtClose: false }).closedNotice, '');
++  assert.equal(offlineAtCloseCopy({ ...closed, offlineAtClose: true, activityRole: 'warmup' }).closedNotice, '');
++});
++
++test('a close is seen once, by the question that was open', () => {
++  const open = { locked: false, offline: false };
++  const offline = closeSeen(open, { locked: true, online: false });
++  assert.deepEqual(offline, { locked: true, offline: true });
++  assert.equal(closeSeen(offline, { locked: true, online: true }), offline, 'back online, it is still said');
++  assert.equal(closeSeen(open, { locked: true, online: true }).offline, false);
++  assert.equal(closeSeen(open, { locked: false, online: false }), open, 'offline while open is not a close');
++  assert.equal(closeSeen({ locked: true, offline: false }, { locked: true, online: false }).offline, false, 'opened after the close');
++  assert.equal(closeSeen(offline, { locked: false, online: true }).offline, false, 'reopened');
++});
++
++test('opened after the close, the screen says who closed it and nothing more', async () => {
++  const { lockMessage } = describeDolClose({ status: 'ended', teacherClosed: true });
++  const text = await words('dol', { assignmentLocked: true, assignmentLockedMessage: lockMessage });
++  assert.equal(times(text, lockMessage), 1);
++  assert.equal(times(text, CLOSED), 0);
++  assert.equal(times(text, OPEN), 0);
++});
++
++test('nothing is said where nothing is turned in at a close', async () => {
++  const silent = (text) => { assert.equal(times(text, OPEN), 0); assert.equal(times(text, CLOSED), 0); };
++  silent(await words('classwork'));
++  silent(await words('practice'));
++  // A teacher's preview, or a retry of a missed section: nothing is saved for the close.
++  silent(await words('warmup', { onResponseCheckpoint: null }));
++  silent(await words('dol', { onResponseCheckpoint: null, assignmentLocked: true, assignmentLockedMessage: 'Closed.' }));
++  // A Warm-Up that is locked may not have opened yet.
++  silent(await words('warmup', { assignmentLocked: true, assignmentLockedMessage: 'The Warm-Up opens 5 minutes before your class begins.' }));
++  // Answered: there is nothing left to submit.
++  silent(await words('dol', { dolMode: true }, { status: 'correct', attemptCount: 1, totalAttempts: 1 }));
++});
++
++test('the words load with the question, never with Home', () => {
++  assert.doesNotMatch(DOL_OPEN_NOTICE, /offline/);
++  for (const file of ['src/platform/assessment/dolCloseCopy.js', 'src/app/student/assignmentWorkspaceView.jsx']) {
++    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /offlineAtCloseCopy/, file);
++  }
++});
