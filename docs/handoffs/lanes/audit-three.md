@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Grade Export's "Select all" words: TAKE WITH ONE CHANGE
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `c39c86850`, `GRADE-EXPORT-SELECT-WORDS`, `b81d64493ecc`, on main `e9327740c`. My tree is the lane's: `e3902195520d`.
+
+**Nothing about what is selected or exported changes.** One line changes, and only its words. The button, when it is enabled and the list it selects are main's.
+
+**The change: "already exported" can be said of a lesson that never went out.** The patch says it whenever no lesson is under "To export". One other kind can still be selected: a lesson "Not due yet" that already has a final grade for a student. By reading, that takes a lesson with no due date and a student whose own deadline has passed. I gave the page's own status code such a lesson: "Not due yet", never exported, can be exported. The patch calls it "already exported".
+
+In `src/components/teacher/GradeTransferCenter.jsx:967`, say it only when every one was exported:
+
+`exportable.every((unit) => groupOf(summaries.get(unit.key)?.status) === 'exported') ? 'already exported' : 'exportable'`
+
+and in `tests/platform/gradeExportSelectWords.test.mjs` add `assert.equal(says(EXPORT_STATUS.NOT_DUE), 'Select all 1 exportable');`. Tried: that line fails on the patch and passes with the change, and so do the other 125 related tests.
+
+The ledger passes. First load by content: 0. **Not run:** the page on a screen, and the whole suite, which the lane is running.
+
+**For the owner, after the change:** "When every lesson in a class has already been exported, may the button say *Select all 1 already exported* in place of *Select all 1 exportable*?"
+
 ## Trying a lost secure Test answer again, version 4: NOT YET
 
 **Covers:** `claude/lane-review-student-chromebook-day` @ `10dbfca3a`, on main `e9327740c`. My trees: `HELD-RETRY-V4-ALONE` (`1ac090c96e74`) gives `1f7cdeed487d`; `HELD-RETRY-V4-AFTER-LATE-ANSWERS` (`734a7e34bb0b`), over late answers 1 to 4, gives `57275feff527`. The lead's message named earlier files; the code differs by one comment. The forms marked "only after the yes" differ only in the note and two ledger files.
