@@ -12,7 +12,7 @@ Cut on `main` `c9734b4b6bbe`, which has `FL-1` (#937). Plain `git apply --index`
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
 - **On the end tree** (`86cdc22228d8`, all nine groups): full platform suite 22,386 tests, 22,384 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser checks.
 - **Audit eleven confirmed groups 1 to 8 on this cut,** `SV-M` included. **Land them one by one:** over several groups at once the ledger exits 1.
-- **Group 9:** `SV-4-4` as read is `1bff40b81537`. Audit eleven: TAKE WITH CHANGES, switch off; one test owed by the screens lane, which may follow.
+- **Group 9:** `SV-4-4` as read is `1bff40b81537`. Audit eleven: TAKE WITH CHANGES, switch off; one test owed. That test is `92-SV-4-5`: one test file, no build change. Checked here: the auditor's fault goes red 3 times of 3, and with eight copies running at once the file passes 32 times of 32. Audit eleven has it; until it says take, land `91` alone or wait.
 - **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
 
 | Group | What | Patches | Size | Tree after |
@@ -25,7 +25,7 @@ Cut on `main` `c9734b4b6bbe`, which has `FL-1` (#937). Plain `git apply --index`
 | 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `ac1aea526f23a0212a1a384f7737e418cefbb2cf` |
 | 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1425 added, 32 removed | `4c5cde7549c3b5a12b5a1f335de43d61fb855233` |
 | 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `661dd5dc0d09095a1131211e8046d8e287df7dfc` |
-| 9 | The new Home under the first-load limit | 1 | 44 files, 809 added, 228 removed | `86cdc22228d876cefae1d0b06936638490a0907d` |
+| 9 | The new Home under the first-load limit | 2 | 44 files, 839 added, 228 removed | `b65914de8d586d12e013cd180b47a9233304b6a3` |
 
 ## Group 1: Room in two lists; Assignments list and the assignment page
 
@@ -103,3 +103,4 @@ Cut on `main` `c9734b4b6bbe`, which has `FL-1` (#937). Plain `git apply --index`
 | File | sha256 | Compared with the patch as read | Tree after |
 | --- | --- | --- | --- |
 | `91-SV-4-4-first-load.patch` | `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f` | records cut again; as read: `1bff40b81537` | `86cdc22228d8` |
+| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | as its lane wrote it | `b65914de8d58` |
