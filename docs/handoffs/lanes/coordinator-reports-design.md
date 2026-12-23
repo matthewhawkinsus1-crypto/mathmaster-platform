@@ -32,6 +32,13 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The base changed again, 18:20 UTC
+
+> MAIN MOVED AGAIN at 18:02 UTC (#949, odd root powers in step algebra). [...] it begins 716113f5d045 [...]. nothing moves. A started browser list stays where it is. Check that your patches apply [...] and write it in your status file. Tell me ONLY if a patch of yours touches one of those two files or their ledger records, or the new test goes red on your stack. [...] GREEN CI [...]: c9734b4b6bbe, 480698680928, 0d0883f236ff, dc8f618d28a3. [...]
+
+- **All five apply unchanged on `716113f5d045`; `main` changed no file of mine.** Trees there: `EV-1` `83c73ba0d7ab`; with `EV-1-VITE` `ec8a1861f371`; `EV-1` with `EV-1C` `02c0769bfdec`; `CR-1` `54564e392ba4`; with `CR-1-VITE` `526d370bec76`; all five `5fe516071ed7b8e8a04c32d0dcacf8e5fe3f8bb5`. Ledger and its order test: exit 0 for each and for all five. The new test: 8 of 8 on all five.
+- **Browser jobs on `c31cb695c453`, switches on, so far: 13 of 43, all passed.** Among them the two that were red on earlier cuts, `contrast-and-targets` and `teacher-large-text/1`.
+
 ### The base changed again, 17:20 UTC, and a check for a short list
 
 > MAIN MOVED AGAIN at 17:09 UTC (#952, delete sees moved students). [...] it begins 6cfea1a5890e [...]. nothing moves. A running or started browser list stays where it is. Check that your patches apply on the new main [...] and write it in your status file; tell me ONLY if a patch of yours touches functions/authoringFunctions.js or its ledger record, or one of those three tests goes red on your stack. [...] MAINS WITH FINISHED GREEN CI [...]: c9734b4b6bbe, 480698680928, 0d0883f236ff, and now dc8f618d28a3 [...]. c31cb695c453 will never have one (its run was cancelled). [...] "all of CI's browser jobs" means the list the rig gives with NO filter [...] and no --only. [...] Compare yours now, and tell me if yours was short; nothing is ready on a short list.
