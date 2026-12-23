@@ -113,6 +113,17 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### Edit Setup says the title once (`SETUP-TITLE-ONCE`, no switch)
+
+sha256 `5681f7a34826`, tree `d4ee682500d7`, on main `716113f5d045` with the open pull request #901 merged (tree `e5071da8307f`, rebuilt by me). **No verdict yet: the lane's full platform suite and tool tests on it are still running, and it asked me to wait for them. I have found nothing wrong.** It will need the owner's yes.
+
+- In Assignments, a lesson's menu, "Review / Edit Setup", the line under the heading reads "title · Existing" instead of "title · Existing · title". On a phone a long title fills that line and is cut short either way, so there the change shows only with short titles.
+- One line of the program. The text goes to two places: that line, and the key that tells one open review from another. The key still holds the title. Nothing saved holds it.
+- One built file differs, `TeacherWorkspace`, and Vite's own list. Ledger 0, lint 0.
+- In GitHub's font: its browser check and `setupGuardJourneys` pass on a laptop and a phone. With the old line back, its browser check finds the fault at both sizes and its platform test is red; with the word "Existing" left out the platform test is red too.
+- The 141 platform test files that read what it touches: 1,602 tests, 1,602 pass.
+- **Order:** it needs #901 first. Against the eight landing files on main it clashes at one ledger record only, `TeacherWorkspace.jsx.json`, and at no program line, so whichever comes second needs that record joined.
+
 ### New courses: the Unit Circle's fixes (`PRECALCULUS-F2-UNIT-CIRCLE-FIXES`, switch off)
 
 sha256 `d5f767485681`, on `eba5131be4ee` (the head of `NEW-COURSES-LIVE-TITLES`), tree `5627e75442f4`. **TAKE.** The four things I asked for on `PRECALCULUS-F-UNIT-CIRCLE` before the switch goes on are done, and nothing else is owed on the screen. All browser work here was drawn in GitHub's font.
