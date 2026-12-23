@@ -865,7 +865,7 @@ Compared line by line with the cut I took: the only difference is one test quest
 
 What I tried and what it showed went to the lane by message.
 
-- **Work the server can read is marked as before.** Every answer and step the current site sends for the 2,045 questions in the repository was tried on both sides; none that the server marked before is held or marked differently.
+- **Work the server can read is marked as before.** One made-up answer to each of the 2,045 questions in the repository, sent on both sides through the site's own response builder: none that the server marked before is now held or marked differently. Most of those answers were wrong ones. Right answers, and steps with their work, are covered by the patch's tests and a few of mine, not by this sweep.
 - **Work already in progress:** steps a student has earned keep their credit, and the steps after them are still checked. An old site's queued work that the server cannot read is held, not lost. Nothing stored is marked again.
 - **Lands on:** main `44403d0d1`, with CLIENT-VERDICT first, no conflict. With BLANK-SUBMIT only ledger records collide; the code goes together, and 1,931 tests and 107 of 107 callable tests pass on both.
 - **Planted faults:** 13, 11 red. Green: a line that cannot be reached today, and the relation form of one check. **Owed:** a test for the second, like the one the equation form has.
