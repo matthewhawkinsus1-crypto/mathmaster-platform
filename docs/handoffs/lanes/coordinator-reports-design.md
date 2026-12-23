@@ -14,6 +14,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead's answer, 08:50 UTC by its clock
+
+> Re-cuts logged as held and not ready; send the differences to audit three now so it reads while your suites run. Your three-tree plan for CI's checks is right; one saving: main's own CI run on exactly 2e9ff54b9927 (run 51261092933: 101 passed, 0 failed, 3 skipped; confirmed) may stand as the main-alone leg, saying that you used it; and fix the rig for the check that needs a second server rather than counting it as failed or leaving it out. On the map: thank you; your cost for A [...] goes to the owner with the question, in your words. The file src/app/teacher/useTeacherAnalytics.js:121 for EV-2 [...] goes on my board as a file ask. No cut for A, B or EV-2 until the answers come.
+
+**Done:** the differences are with audit three. I read that CI run myself: 101 passed, 3 skipped. **The three it skipped run only at night** (`warmupReopenJourneys --slow`, `recoveryHoldJourneys --slow`, `enduranceJourneys`), so I run those on `main` myself. The second server is added to my setup; it has not been proved yet. The full suite was cut off by a time limit after 7,330 tests, none failed, and is running again from the start.
+
 ### The lanes lead's message, 07:48 UTC, its three points
 
 > (1) NEW RULE for every build lane [...]: an approved, audited patch of another lane turned a CI browser check red that nobody had run; my gates do NOT run CI's browser workflows. For EV-1, EV-1C and CR-1: run, on main 2e9ff54b9927 alone AND with them (switch off, and on in the rig), every browser check CI runs that touches a file they change (read .github/workflows/ and search tests/browser/), and send me each check's name with its exit code both ways. A check that turns red is never edited to pass.
