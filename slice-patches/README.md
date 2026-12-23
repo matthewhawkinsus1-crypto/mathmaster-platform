@@ -17,7 +17,9 @@ Apply with `git am`, in order, straight onto the joined tree. This replaces the 
 | 7, after the content fixes lane's lesson patch `968f4b89…` | `0b78e0074698…` unchanged | `a8a1423eb3c7cad2af9a3aaacba2ec41ecf1840c` |
 | 8 | `169034dd8a62…` unchanged | `5d9404240ce76b70d8eebe056b36a1cb419fe98e` |
 
-Checked on these trees: the ledger check passes patch to patch, and for the whole branch against the joined tree it exits 0 after patch 8; its test passes 14 of 14. Not run on these trees: the build, the full suite, the browser checks, the emulator. The earlier patch 1 file (`e184ca11…`) is superseded and does not apply here.
+Checked on these trees: the ledger check passes patch to patch, and for the whole branch against the joined tree it exits 0 after patch 8; its test passes 14 of 14.
+
+Run on the final tree `5d9404240ce7` (the joined tree, the eight and the lesson patch), the first full run on the joined tree by anyone: lint 0; tests/tools 2,103 of 2,103; the switch-off build 797 files with no line different from the joined tree's own build; first load within baseline, off (sign-in 133.9 KB in 19 files, student Home 690.8 in 193, teacher Home 802.9 in 233) and on (133.9 in 19, 691.4 in 194, 803.5 in 234); the firebase build 0; all 281 functions' definitions identical; the writing and theme checks pass; the emulator 26 of 26; the five browser checks pass at 1366 by 768, by keyboard alone and by mouse alone. The full platform suite: 22,728 tests, 22,725 pass, **1 fail**, 2 skipped. The one failure is not this lane's: `tests/platform/administrationPlainWords.test.mjs` (from pull request 954) fails on the joined tree with none of these patches applied and passes on pull request 954 alone. It finds a heading in `src/SignInAccess.jsx` by its exact text, and main has since changed that line; the sentence it guards is still there. It is the tool-sample lane's to mend in the join; this lane did not touch it. Patches 1 to 7 were not run one by one on these trees. The earlier patch 1 file (`e184ca11…`) is superseded and does not apply here.
 
 ## How the seven land: one pull request (23 December, latest)
 
