@@ -268,7 +268,7 @@ Two runs on this tree, each within the machine's two-hour limit: 22:07 to 23:07 
 - **Line 25 against a real project's index list.** The shape it reads (`gcloud firestore indexes composite list --format=json`: `name`, `queryScope`, `state`, `fields[].fieldPath`, `fields[].order`) is written from memory of Google's Index resource and tested only against made-up lists. A person should read the first real list beside the tool's verdict before line 25 is trusted.
 - **`platformBuildInfo` against a real project.** The answer's shape (`result.gitSha`, `result.treeClean`) is read as the release tool already reads it elsewhere; no real call was made.
 - The release tool beyond its question for the project id: no deploy was run, to anything. Nothing was run against any real project.
-- The new run test where the checkout is a shallow clone or has no `functions/node_modules`: run only on this machine's full checkout.
+- The new run test in CI itself. `full-platform-suite.yml` checks out with `actions/checkout@v6` and no `fetch-depth`, so depth 1, and runs `npm --prefix functions ci` first (lines 39 to 51). Tried here in a depth-1 clone of this tree with `node_modules` and `functions/node_modules` present and no `functions-path-admin/node_modules`: 6 of 6 pass (00:20 UTC, 23 December). So no workflow change is needed; the workflow itself was not run.
 - The browser drivers and the journeys workflow's emulator test (the gap above). This patch touches none of their files.
 - The ledger against `main`: owed at a `main` that has the stack.
 
