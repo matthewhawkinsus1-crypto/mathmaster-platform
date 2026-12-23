@@ -4,6 +4,44 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Batch 3, five patches, read 2026-12-23: all TAKE, once the owner says yes
+
+Read at `claude/lane-polish-student-screens` @ `5e4504be7`, rebuilt on main `2e9ff54b9`. Trees as the lane states. For each: ledger 0, lint 0, **0 bytes by content on sign-in and both Homes**, no server function, no grade, no words changed.
+
+| Patch | sha256 read | Tree | Verdict |
+| --- | --- | --- | --- |
+| PHONE-TASK-FRACTION | `da50cbf9746b895ba650793d5199868a3e164e6c557e67eed1b290e898b28c7b` | `ce5d2269ec9744a24d5a5305897b4c3adb209bce` | **TAKE**, once the owner says yes |
+| GRADES-BOXES-APART | `74da28d671f46539bfd01cef34a3fa27b624be936126502bf3e8e6e574583134` | `8d75dd459d5fef866bc0785e09df095b98bb616b` | **TAKE**, once the owner says yes |
+| WORDS-START-AT-THE-LEFT | `283dccb7ef4f3b9dd150cd6b8f34ffb9d2796791bdca4a2b8e355af668e28181` | `3381a001027ad81ce511911d582e8d1b83674272` | **TAKE**, once the owner says yes |
+| F57-TAB-WHILE-LOADING | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | `c29154341f650e11f789d27104c923625db270db` | **TAKE**, once the owner says yes |
+| BLANK-POWER-RAISED | `1b405074d6461c59aae9deaba35924dfc965d153f8f8f82ce345d9bad99e1228` | `3a9c62d86ee8062c96aa33b800b13b7ea451ba97` | **TAKE**, once the owner says yes |
+
+**What I saw**, main beside all five together, at 1366 by 768 light and dark, 390 by 844, and 390 by 844 at 200% text. Nothing scrolls sideways.
+
+- **Phone fraction.** On main the 8 reaches 3px past the top of the Vocabulary button; with the patch it ends 5px above. The answer box starts 8px lower. This holds for any phone task with mathematics in it, not only a fraction. The laptop does not move.
+- **Grades.** The gap goes from 0 to 18px, and the page is 18px taller. "Nothing new" gets the same room. [Phone, before and after](ll-audit-student-polish-pictures/batch-3-phone-fraction-and-grades.png).
+- **Words at the left.** My Math Path goes from 34 centred lines to 1, with the page the same height. [Laptop, before and after](ll-audit-student-polish-pictures/batch-3-path-left.png). Still centred, and outside what the note claims: one line lower down, "Open whenever you want. Your 4 weekly sessions above…" (`MyMathPathApp.jsx:759`), the yellow notice when a session cannot start, and the red line on Tests & Exams when tests cannot load.
+- **Tab while loading.** I compared where the cursor lands on main and with the patch, opening a question seven ways: Home's Continue by Enter and by mouse, Recovery by Enter, Next by Space, Next pressed with no key or mouse heard, and a practice test resumed by Enter at both sizes. Six are the same. **The one that differs:** after Tab to Next, a press that sends neither a key nor a mouse press leaves the student on Next, where main puts them in the answer box. I made that press by script. Some screen readers and switch devices may press this way; I could not try a real one. Main's own rule listens for the same events, so I do not hold the patch for it. A small later change would be to count a click too.
+- **Raised question mark.** Measured level with the power beside it, at both sizes. LaTeX labels are untouched, and the wording read aloud is unchanged.
+
+**Tests and faults**
+
+- 1,525 of 1,526 tests in the files that touch these five pass (some files count for more than one patch). The one that does not is `testCycleCertification`, which needs the emulator and stops the same way on main.
+- In the browser, all pass with the patches: `sides` 10, `loading`, every other scene of the focus race (window, echo, tab, quiet, press, keys, newer, typing, switch, workview, and `repeat`, which the lane had not run), the phone keyboard walk, `mathSpeech`, `studentGradesRaise`. On main `sides`, `loading` and the phone keyboard walk fail as they should. With their fix taken out, `mathSpeech` and `studentGradesRaise` fail too.
+- Faults planted: 13, and 12 went red (11 in the platform tests, 1 only in the browser's `loading`). The one that did not: raising only the first question mark when a label has two.
+- No test is looser. `studentGradesRaise` is stricter: it now draws the real "What changed" list, where a stand-in with its own margin hid the fault.
+- The lane reports the whole suite on all 21 patches together: 22,184 run, 22,182 passed, 0 failed, 2 skipped. I did not run it again.
+
+**Not run:** the rules suite, build:firebase, Firefox, Safari, a real screen reader, a Test question in the phone card (the practice test I could open does not use that card), a My Math Path session's first question (the made-up school has none ready), the Rational Exponents lesson itself (the label was seen on a test page).
+
+**The questions to put to the owner**
+
+1. On a phone, may a task with mathematics in it have a little more room under it, so the bottom of a fraction is not cut?
+2. On Grades, may there be a gap between "What changed" and "Ways to raise your grade", which touch today?
+3. On My Math Path and Tests & Exams, may the headings and lines start at the left, as on Home and Grades, where some are centred today?
+4. If a student presses Tab to reach a button while a question is loading, may they stay on that button, where today the cursor jumps into the answer box?
+5. In a label such as "x⁵ · x³ = x?", may the question mark be raised, to show that the power is what is asked for?
+
 ### NOT TO BE TAKEN, THE LANE WITHDREW THIS CUT: STUDENT-PAGES-FILL-THE-WINDOW `a25556cb…4030` (question screen lane, row 33, student half), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
 
 **The lane is making a new cut** with the rule moved to `src/App.css`. Its message reached me after I had finished this one. What follows is about the withdrawn cut; the new one gets its own reading.
