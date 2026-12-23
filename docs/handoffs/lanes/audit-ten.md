@@ -40,9 +40,12 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
 | ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only |
 | ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
+| ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
+| ROW-555 `8367c20feed4…`, fractions in three more list boxes | **TAKE WITH CHANGES**: "N/A" where nothing is excluded turns from right to wrong; one condition mends it. Functions with or before Hosting |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
-| ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, once the lane's full run on that tree is clean. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
+| ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
+| ANSWER-CHECK-10 `c6c0364ecce2…`, last of seventeen on main `5083a3cd6`, tree `7d7e52669825` | **TAKE**, once the lane's full run on that tree is clean; it covers part 9 too |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -128,7 +131,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 - **Set rules as a key in an assignment:** for the key `{x|x>1}` a boxes question refuses what the answer box writes for it. My Math Path marks it right, because its fields say `setBuilder`. I found no such key in the lesson files, so it matters only for a question a teacher makes.
 
-- **On main, marking:** in the polynomial workshop's `division` view, `3/2, -1/4` for the quotient is marked wrong and `1.5, -0.25` right, for (3x² + x + 1) ÷ (2x + 1); the remainder box is the same. Its lists are read with `Number()`. Found by the built-in AI lane; I ran it on `5083a3cd6`. I found no question in the lesson files that uses this view. No lane has it.
+- **On main, marking:** in the polynomial workshop's `division` view, `3/2, -1/4` for the quotient is marked wrong and `1.5, -0.25` right, for (3x² + x + 1) ÷ (2x + 1); the remainder box is the same. Its lists are read with `Number()`. Found by the built-in AI lane; I ran it on `5083a3cd6`. I found no question in the lesson files that uses this view. ROW-554 mends it.
 
 - **On main, marking:** a key with bars over a number, such as `|x-3|/2` or `y=|x|/2`, does not take the fraction the answer box makes, so a right answer is marked wrong. `(x-3)/2` is fine, and so is the key `(|x-3|)/2`. `|x|*|y|` does not take |x||y|. No key in the question files has either shape; a teacher's own can.
 
@@ -1278,6 +1281,25 @@ A test compares what four server calls answer, read and write with a recording m
 
 Records only: of its 45 files, two ledger records differ from the patch I passed, and no other line. My verdicts on 1 to 7 stand. I have not built the new base.
 
+## ROW-554 (`363033d4161d…`): TAKE
+
+- `3/2, -1/4` is read as `1.5, -0.25`. I tried 55 ways to type a list: besides fractions and mixed numbers, nothing reads differently from main.
+- One change from right to wrong, and it is right: `1, 1/2, 2` for x + 2. The fraction was skipped before.
+- `1, 3/0, 2` still passes, as on main. I would not cut the patch again for that.
+- 118 of 118 workshop tests; my fault is red.
+
+## ROW-555 (`8367c20feed4…`): TAKE WITH CHANGES
+
+- Fractions and mixed numbers are read in all three boxes. With 1/3 excluded, `1/3` was wrong on main and is right now.
+- **Owed:** where nothing is excluded, "N/A" is right on main and wrong with the patch, because any piece with a slash that is no number refuses the list. "none" stays right. Refuse only a piece that also has a digit. I tried it: "N/A" is right again, `2, 1/2` stays wrong where only 2 is excluded, and the tests I ran pass. Please pin it.
+- **The two edited tests, for the owner:**
+  1. Intercepts, `-1, 6/2` for -1 and 3. The old line was the fault itself: it expected a right answer to be marked wrong, since 6/2 is 3. The new line is **not stricter**: it accepts an answer that was refused. It accepts nothing that is false, and `-1, 5/2` is pinned beside it as wrong.
+  2. Excluded values, `2, -1/2` where only 2 is excluded. The old line was the fault itself: it expected a wrong answer to be marked right. The new one is **stricter**. The skipped piece it was there to test is kept, with `x` in its place.
+- 2,031 of 2,031 tool tests and 1,725 related ones; lint 0. 5 of 7 faults red; the two pasted-minus lines have no test of their own.
+- The number reader it now imports was already loaded with the Path's contract on main. I did not measure the bytes.
+
+For both rows I did not build the join, run the ledger there or run the full suite.
+
 ## ROW-546, third cut (`530dd48db109…`): TAKE
 
 - 1,432 typed answers, on main and with the pair of patches: **none goes from right to wrong**. In the two lists with bars, 21 more come right than with the second cut.
@@ -1310,6 +1332,12 @@ Five lines of test are new and no code. The test is red without the filter.
 
 - **Cause, reproduced:** #959 rewords one question, and `composedStageReasonAllowlist.test.mjs` found it by the old words. 16 of 17 pass before, 17 of 17 after. The whole tool-test job: 2,031 tests, 0 fail. Ledger 0.
 - **It still guards:** with the reason shown on a graph-feature step, and then on a point step, four tests go red each time, this one among them.
+
+## ANSWER-CHECK-10 (`c6c0364ecce2…`): TAKE
+
+- My four points from part 9 are done. Of my 15 wrong hints that part 9 passed, 7 now go to the teacher. The other 8 are "checked", each with a line telling the teacher to read the hints, which I accept.
+- Problems shown already factored go to the teacher. 348 of 1,729 checked: two packet questions now go to the teacher for their title, none is refused.
+- 10 of 10 planted faults red, my three owed tests among them. Ledger 0, lint 0, 211 of 211 nearby tests.
 
 ## ANSWER-CHECK-9 (`946e4a7e7612…`, the polynomial workshop): TAKE
 
