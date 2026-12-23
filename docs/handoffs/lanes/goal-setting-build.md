@@ -40,6 +40,26 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 17:18 UTC: main moved an eighth time, to `6cfea1a5890e` (#952); every held patch applies; the run stays on `c31cb695c453`
+
+Six files differ, none of them touched by these patches: `functions/authoringFunctions.js`, its ledger record, a ledger note and three platform tests. Same six patch files, same sha256. No job of the list needs this main.
+
+| patch | tree on `6cfea1a5890e` |
+| --- | --- |
+| given week | `07dc531839deec00e5248d8a23a1fb0050f7969b` |
+| teacher heading, on top of given week | `f5dc4b65f401f97e898c54ebd5776f536cc13d41` |
+| planned list | `9a6d7f9fe4f668c0efbfda51d0ca4e8aeec81cd4` |
+| settings stay with their class | `476f689d0eaf36d8291e19f07c18179b361c847d` |
+| no empty choice | `83816ae91f781eb8e5905a43488e7dfcd1f09012` |
+| practice exists (Q253) | `667b1b0dc3113b3d496f2e68b1a047dfcaae9323` |
+| all six joined, ledger exit 0 | `7551a1cac794e69d6754b282f3c9be5fbe3840c4` |
+
+The three changed tests run on this joined tree once the whole platform suite has ended, so nothing runs beside it.
+
+**On `c31cb695c453`, six joined:** the first 22 of the 61 commands exit 0 (tests/tools, the 16 plain checks, build, budget, build:firebase, lint, ledger). The whole of tests/platform is running.
+
+**The last two jobs on `dc8f618d28a3` have no result.** They reached their end, but I stopped the runner before it wrote a result for them: `teacher-large-text/3` (its one command exit 0) and `teacher-a11y-sweep/1` (its log ends "356 passing check(s), 0 finding(s), 0 error(s)", no exit code kept). Neither is counted. So 9 jobs passed on that tree, not 11. All 11 run again on `c31cb695c453`.
+
 ## 2026-12-23 16:56 UTC: CORRECTION, the browser list was 57 jobs and CI would run 80; what is not yet started moves to `c31cb695c453`
 
 **The mistake.** This page and my messages called my list of 57 "all" of CI's browser jobs. It was not. Asked with no filter, the shared runner says CI would run **80** browser jobs (246 commands) for the six joined patches. The 23 left out: `accessibility-certification/browser-accessibility-math-tools-lab`, `accessibility-certification/browser-accessibility-math-tools-lab-contrast`, `accessibility-certification/browser-accessibility-math-tools-lab-contrast-dark`, `interactive-capability-certification/certify/capabilities`, `live-challenge-option-b/browser`, `student-pass3-emulator-journeys/pass3-test-cycle-rich-tools`, `student-pass3-emulator-journeys/pass3-test-cycle-lifecycle`, `student-pass3-emulator-journeys/pass3-live-challenge-shell`, `student-pass3-emulator-journeys/pass3-graph-feature-rush`, `student-pass3-emulator-journeys/pass3-systems-rush-screens`, `student-pass3-emulator-journeys/pass3-graph-the-line`, `student-runtime-browser-gates/radical-step-algebra/solves`, `student-runtime-browser-gates/radical-step-algebra/versions`, `student-runtime-browser-gates/radical-step-algebra/misses`, `student-runtime-browser-gates/radical-workshop`, `student-runtime-browser-gates/response-formats`, `student-teacher-journeys/accommodation-review`, `student-teacher-journeys/question-editor`, `student-teacher-journeys/every-question-renders`, `theme-certification/forced-colours-lab/desktop`, `theme-certification/forced-colours-lab/phone`, `work-view-browser-matrix/work-view-matrix`, `work-view-browser-matrix/work-view-opener-cover`. The same is true of the node side: six emulator suites were run, and CI's `full-platform-suite.yml` runs many more. No verdict rested on the wrong number, because nothing here was called ready.
