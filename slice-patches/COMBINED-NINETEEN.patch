@@ -1,4 +1,4 @@
-From 6114ba6f7f644006adbcebbff95202ae40c1f833 Mon Sep 17 00:00:00 2001
+From 09688adff7cb39a523463fb94ce2d167fc6d64cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/18] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From 7b31aae35f9f86c5e23b5cf80f355aee5c0c2850 Mon Sep 17 00:00:00 2001
+From 94eb5fa89920984bc665ef5d045239a984e08a8e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/18] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From 3ab13f114ebc5f95fe57f134b08621bbfd340eaf Mon Sep 17 00:00:00 2001
+From 4e967168b4f2288866a3ed3e1a7444fcbf8e81a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/18] No empty box when a question to solve has no formula
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From 4faa85158e78ef19fcd3267b51b9088f6bd0d957 Mon Sep 17 00:00:00 2001
+From 0234d8b9b6b2286ece82c784ab824ab999f9a9f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/18] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From 8a72c0663149f4c47ba212dc3b3671bcdc8e52b8 Mon Sep 17 00:00:00 2001
+From 568d9ba058532caa1eba917cabcab7344571cf7e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/18] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -461,7 +461,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 8e4721e93df265b25b5c4686435a4be80968e5b9 Mon Sep 17 00:00:00 2001
+From 598dd7eb9e09aa5ad95ff7e2095abc758a86e8fb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -496,7 +496,7 @@ index 000000000..8e671d617
 2.43.0
 
 
-From cfd770aba62cc7f894ae515e7a51e31565d1cd3d Mon Sep 17 00:00:00 2001
+From 1da7e19cc9fec036fde4d02fea7501cb877e5bdf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/18] Function Operations: whole sample words, four cards two
@@ -593,7 +593,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From 68064d05f7f988b78511405c20f15fdcadbacbf8 Mon Sep 17 00:00:00 2001
+From 3a05b6d865036acee1ff13dd306f38b54d868d79 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/18] Ledger: Function Operations: whole sample words, four
@@ -619,7 +619,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From 84345ed91b50a08214d9880f61949c0dcede4f86 Mon Sep 17 00:00:00 2001
+From 741fcf04991e7dd00a8963decf70882852e4bcd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/18] Compare the Sequences: Submit stays beside the plotting
@@ -745,7 +745,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From 094001f100e3d43fceede723e52371cb3291ecd7 Mon Sep 17 00:00:00 2001
+From 8a1eaf89b4ca32bf15f84a255964d3746c30e876 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/18] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +783,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From db0de8fce9a8f072d7a935d4c7a332de35cce3a6 Mon Sep 17 00:00:00 2001
+From 00f805ca6de601df1c00570138b72f354376c26c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/18] Modeling Lab: Submit is in Work View's side list
@@ -888,7 +888,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From 420a940ab9ea0aab5a42f337067485b94c346855 Mon Sep 17 00:00:00 2001
+From 6db416d3dcec83264356cc3605f060faf5246592 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/18] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +915,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From 1e7808b3bf76a21ccc243b84b438ac8e12804a4e Mon Sep 17 00:00:00 2001
+From b27a01cd42dcd7b37f1012ab24eae0d35bc26a51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/18] Modeling Lab: a student is not told "No TEKS alignment"
@@ -987,7 +987,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From 005a9b4c239d58c8f69d1aad6fe2a2f5f52ebd45 Mon Sep 17 00:00:00 2001
+From 3804873c19f7232313580e66ffb28b20a073170e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/18] Ledger: Modeling Lab: a student is not told "No TEKS
@@ -1012,7 +1012,7 @@ index 563d5ee84..b73428075 100644
 2.43.0
 
 
-From a3128ade3b7a4f635a5e0201bfbeb1197d81a5c5 Mon Sep 17 00:00:00 2001
+From 1ff8f81b5ac81528fd136c62b08a16b1c0bb120b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 15/18] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1125,7 +1125,7 @@ index da3f20c24..cd147f6ed 100644
 2.43.0
 
 
-From 5dead57a44da4568e4643adaa62ddc57284473df Mon Sep 17 00:00:00 2001
+From fe49f44339f495593e3ddd0ba4837b0e14e5e688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 16/18] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1160,9 +1160,9 @@ index 8e671d617..0942da645 100644
 2.43.0
 
 
-From 7da56a68b19776db620460afbacccc8aec573a0c Mon Sep 17 00:00:00 2001
+From 64ea895cd8783a5697b2bad1caa39322539351d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:48:14 +0000
+Date: Wed, 23 Dec 2026 08:34:31 +0000
 Subject: [PATCH 17/18] Question screen polish: the powers notation, the empty
  answer box, the work kept after a correct answer, and nine rows of the walk
 
@@ -1203,13 +1203,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SubstitutionReductionMode.jsx             |   2 +-
  .../systemsWorkspace/SystemsWorkspace.jsx     |   5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |   2 +-
+ .../transformations/TransformationsLab.jsx    |   4 +-
  tests/browser/accessibilityCertification.mjs  |  10 +-
  tests/browser/draftEditTime.mjs               |   2 +-
  tests/browser/draftPersistence.mjs            |   2 +-
  tests/browser/everyQuestionRenders.mjs        |   4 +-
  tests/browser/familyPinContainment.mjs        |   2 +-
  tests/browser/studentAccessibleNames.mjs      |  16 +-
- .../assignmentChromeJourneys.mjs              | 372 +++++++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 373 +++++++++++++++++-
  .../teacherWorkflow/warmupReopenJourneys.mjs  |   6 +-
  tests/browser/warmupReopenDraft.mjs           |   2 +-
  tests/browser/workViewMatrix.mjs              |   6 +-
@@ -1227,11 +1228,11 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/platform/mathFieldDescription.test.mjs  |   4 +-
  tests/platform/phoneOpenerLane.test.mjs       |   2 +-
  .../questionEngineUniversalWorkView.test.mjs  |   3 +-
- tests/platform/statedTaskX.test.mjs           |   5 +-
+ tests/platform/statedTaskX.test.mjs           |  18 +-
  tests/platform/submitAndFinish.test.mjs       |   3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
  .../platform/workViewMatrixFindings.test.mjs  |   6 +-
- 63 files changed, 875 insertions(+), 106 deletions(-)
+ 64 files changed, 891 insertions(+), 108 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
  create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
  create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -1385,7 +1386,7 @@ index 000000000..706d22986
 +Held by `sampleIsPaleInDark` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..c8fbbf529
+index 000000000..20c8d5a6b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,21 @@
@@ -1401,7 +1402,7 @@ index 000000000..c8fbbf529
 +
 +**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it.
 +
-+**Nine tool files change by one attribute** on their Submit, `data-submit-in-side-list`, because nothing marked it before.
++**Ten tool files change by one attribute** on their Submit, `data-submit-in-side-list`, because nothing marked it before.
 +
 +**What does not:** the page with Work View closed, a tool with no Submit in the side list, marking, tries.
 +
@@ -1468,7 +1469,7 @@ index 000000000..492c98dd0
 +
 +Held by `staarTaskPinned` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
-index 4c49f10e2..952afd8b6 100644
+index 4c49f10e2..1d65256b6 100644
 --- a/src/InteractiveGraphWorkspace.jsx
 +++ b/src/InteractiveGraphWorkspace.jsx
 @@ -1,4 +1,4 @@
@@ -1482,7 +1483,7 @@ index 4c49f10e2..952afd8b6 100644
  import { START_OVER } from './platform/student/studentWords.js';
  
 +// "Plot the point where x = 2" already says it: the card does not add ": x = 2".
-+const labelStatesX = (task) => new RegExp(`\\bx\\s*=\\s*${String(task.x).trim().replace('.', '\\.')}(?![\\d.])`).test(toPlainMath(task.label).replace(/−/g, '-'));
++const labelStatesX = (task) => new RegExp(`\\bx\\s*=\\s*${String(task.x).trim().replace('.', '\\.')}(?!\\.?\\d)`).test(toPlainMath(task.label).replace(/−/g, '-'));
 +
  // Matched to CoordinatePlane's zoom buttons so the two planes a student meets
  // in one assignment do not have different-looking controls for the same act.
@@ -1765,7 +1766,7 @@ index 7fd2e43b6..aacc42389 100644
   * ONE ROW OF WORK VIEW CONTROLS ON A PHONE.
   *
 diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
-index 15beac01e..5f92c138c 100644
+index 15beac01e..3334d6e1d 100644
 --- a/src/components/staar/StaarShell.css
 +++ b/src/components/staar/StaarShell.css
 @@ -295,6 +295,13 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
@@ -1773,8 +1774,8 @@ index 15beac01e..5f92c138c 100644
    -webkit-overflow-scrolling: touch;
  }
 +/* The question's pinned things (the task card, a comparison that follows the
-+   scroll) sit right under the question's header, which is 54px tall at every
-+   text size and is pinned at the top of this scroller. They left the 99px that
++   scroll) sit right under the question's header, which is 54px tall (60px
++   at 200% text, where it covers 6px of the card's empty top edge) and is pinned at the top of this scroller. They left the 99px that
 +   the ordinary screen's bars take, and the work scrolled past in the gap. */
 +@media (min-width: 769px) {
 +  .staar-question { --mm-sticky-task-top: 54px; }
@@ -2126,6 +2127,27 @@ index baeec65be..c561f8411 100644
              <SubmitText>Check my answer</SubmitText>
            </button>
            {feedback ? (
+diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
+index a76eea882..188e409d1 100644
+--- a/src/tools/transformations/TransformationsLab.jsx
++++ b/src/tools/transformations/TransformationsLab.jsx
+@@ -341,14 +341,14 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+             <span><svg width="26" height="8" style={{ verticalAlign: 'middle', marginRight: 5 }} aria-hidden="true" data-mm-plane-key=""><line x1="0" y1="4" x2="26" y2="4" stroke="#1a73e8" strokeWidth="3" /></svg><strong>Your graph</strong> — solid blue</span>
+             <span><svg width="26" height="8" style={{ verticalAlign: 'middle', marginRight: 5 }} aria-hidden="true" data-mm-plane-key=""><line x1="0" y1="4" x2="26" y2="4" stroke="#d93025" strokeWidth="3" strokeDasharray="8 5" /></svg><strong>Target</strong> — dashed red</span>
+           </div>
+-          <button type="button" onClick={check} style={{ ...buttonStyle, marginTop: 12 }}><SubmitText>Check transformation</SubmitText></button>
++          <button type="button" data-submit-in-side-list="" onClick={check} style={{ ...buttonStyle, marginTop: 12 }}><SubmitText>Check transformation</SubmitText></button>
+         </> : null}
+ 
+         {mode === 'identify' ? <>
+           <p>Read the transformed graph and recover its <strong>{parameterKeys.join(', ')}</strong> parameters.</p>
+           {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
+           <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
+-          <button type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
++          <button type="button" data-submit-in-side-list="" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
+           {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
+         </> : null}
+ 
 diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
 index d8a60831a..cd3fece26 100644
 --- a/tests/browser/accessibilityCertification.mjs
@@ -2265,7 +2287,7 @@ index c8730a3b0..bccee113f 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cd147f6ed..ccf16f191 100644
+index cd147f6ed..a31893282 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -49,6 +49,7 @@
@@ -2291,7 +2313,7 @@ index cd147f6ed..ccf16f191 100644
    await context.close();
  }
  
-@@ -740,6 +747,369 @@ if (wanted('dolTimer')) {
+@@ -740,6 +747,370 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -2585,6 +2607,7 @@ index cd147f6ed..ccf16f191 100644
 +    'representationBridge', 'matrixLab', 'radicalWorkshop', 'responseFormats', 'transformationsLab', 'constraintFunctionBuilder', 'sequenceExplorer', 'functionInvestigation2', 'stepAlgebra2', 'modelingLab'].map((type) => ({ type })),
 +  { type: 'systemsWorkspace', name: 'inequalities', spec: { mode: 'inequalities', inequalities: [{ m: 1, b: 1, relation: '>=' }, { m: -0.5, b: 6, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true } } },
 +  { type: 'systemsWorkspace', name: 'matrix', spec: { mode: 'matrix', matrix: { a11: 2, a12: 1, b1: 7, a21: 1, a22: -1, b2: -1 } } },
++  ...['match', 'identify'].map((mode) => ({ type: 'transformationsLab', name: mode, spec: { mode, family: 'absolute', target: { a: 1, h: 2, k: -1 }, function: { type: 'absolute', a: 1, h: 2, k: -1 } } })),
 +  { type: 'systemsWorkspace', name: 'three planes', spec: { mode: 'spatial', ...three, answerFields: [{ id: 'c', type: 'choice', inputProfile: 'choice', label: 'What does the model confirm?', answer: 'One point', options: ['One point', 'No point'] }] } }];
 +  const read = (page) => page.evaluate(() => {
 +    const seen = (element) => { const box = element.getBoundingClientRect(); return box.width > 2 && box.height > 2 && getComputedStyle(element).visibility !== 'hidden'; };
@@ -3101,7 +3124,7 @@ index 42346154d..5cfe3d5df 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/statedTaskX.test.mjs b/tests/platform/statedTaskX.test.mjs
-index 4b3172d62..14d3a3980 100644
+index 4b3172d62..95ed1b94b 100644
 --- a/tests/platform/statedTaskX.test.mjs
 +++ b/tests/platform/statedTaskX.test.mjs
 @@ -55,7 +55,10 @@ test('an x the student chooses, or no x at all, is never held', () => {
@@ -3116,6 +3139,26 @@ index 4b3172d62..14d3a3980 100644
    // placeTask is the funnel for click, drag, keyboard and typed coordinates.
    const place = region(workspace, 'const placeTask = ', 'const nearestEndpoint', 'placeTask');
    const held = place.indexOf('const point = withStatedTaskX(task, rawPoint);');
+@@ -68,6 +71,19 @@ test('the card prints x exactly when the plane holds it, and every placement rou
+   assert.match(guide, /return \{ point: withStatedTaskX\(task, magnetic\?\.point \|\| latticePoint\), magnetic \};/);
+ });
+ 
++test('a card that says its x says THIS x: "x = 20" does not say "x = 2"', async () => {
++  const { toPlainMath } = await import('../../src/components/common/mathSegments.js');
++  const source = readFileSync('src/InteractiveGraphWorkspace.jsx', 'utf8').match(/^const labelStatesX = (.*);$/m)[1];
++  const says = new Function('toPlainMath', `return ${source};`)(toPlainMath);
++  assert.equal(says({ label: 'Plot the point where x = 2', x: 2 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 2.', x: 2 }), true, 'at the end of a sentence');
++  assert.equal(says({ label: 'Plot the point where x = −2', x: -2 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 0.5', x: 0.5 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 20', x: 2 }), false);
++  assert.equal(says({ label: 'Plot the point where x = 2.5', x: 2 }), false);
++  assert.equal(says({ label: 'Plot the next point', x: 2 }), false);
++});
++
+ // A relation with two outputs at one input: two cards both read "x = 2", and
+ // nothing but their order tells them apart.
+ const relationTasks = [
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
 index 44bc0b292..90ef51bb3 100644
 --- a/tests/platform/submitAndFinish.test.mjs
@@ -3172,9 +3215,9 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From f0d17078043a016109bdb1dfd67e0a4fa754bdd9 Mon Sep 17 00:00:00 2001
+From a1bddc95b514efd05c529a5cea1373dbb6e23e84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:48:15 +0000
+Date: Wed, 23 Dec 2026 08:34:33 +0000
 Subject: [PATCH 18/18] Ledger: question screen polish, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -3204,7 +3247,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SubstitutionReductionMode.jsx.json                |  3 +++
  .../tools/systemsWorkspace/SystemsWorkspace.jsx.json  |  5 +++++
  .../systemsWorkspace/ThreePlaneWorkspace.jsx.json     |  3 +++
- 25 files changed, 107 insertions(+), 9 deletions(-)
+ .../tools/transformations/TransformationsLab.jsx.json |  4 ++++
+ 26 files changed, 111 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
@@ -3227,14 +3271,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 new file mode 100644
-index 000000000..f2c53261b
+index 000000000..12161d791
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 @@ -0,0 +1,11 @@
 +[
++{"key":"06d6360f0e312ee7","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
 +{"key":"0a183890c9a0a943","at":"+1591","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
 +{"key":"0eba3b106337d6cf","at":"+277,2","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
 +{"key":"27d11bf0ccea7756","at":"+1699","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
@@ -3242,7 +3288,6 @@ index 000000000..f2c53261b
 +{"key":"70928755f6eb62cd","at":"+1662","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
 +{"key":"9e4e3da1de00810c","at":"+1656,3","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
 +{"key":"b1eda8e4b7d1e8a1","at":"+1","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"},
-+{"key":"c44f1ba4021e4c0d","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
 +{"key":"e5adc9496091a6d2","at":"+368","box":"a","what":"The example is said once, above the box, and heard when focus lands in the box; the box is empty (waits for the owner's yes: reverses an earlier choice) (notes/empty-answer-box.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
@@ -3318,13 +3363,13 @@ index 1d13a2103..948270e73 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 new file mode 100644
-index 000000000..b9dfe3338
+index 000000000..822d59a38
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
-+{"key":"8dba8c90275590b3","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
++{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
 new file mode 100644
@@ -3503,6 +3548,16 @@ index 000000000..a9a9d408c
 @@ -0,0 +1,3 @@
 +[
 +{"key":"fad825b546452f11","at":"+623","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+new file mode 100644
+index 000000000..902c3d9b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"00027e54fcc1ffad","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 -- 
 2.43.0

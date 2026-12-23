@@ -1,6 +1,6 @@
-From 789af7d203d89d55efb1c6725a720515f88ccf32 Mon Sep 17 00:00:00 2001
+From 06237a90ff478c034c5b3717de872fb4b928b73d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:48:07 +0000
+Date: Wed, 23 Dec 2026 08:34:26 +0000
 Subject: [PATCH 1/2] A point card says its x once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -8,8 +8,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../notes/point-card-says-x-once.md           | 13 ++++++++
  src/InteractiveGraphWorkspace.jsx             |  7 +++--
  .../assignmentChromeJourneys.mjs              | 31 +++++++++++++++++++
- tests/platform/statedTaskX.test.mjs           |  5 ++-
- 4 files changed, 53 insertions(+), 3 deletions(-)
+ tests/platform/statedTaskX.test.mjs           | 18 ++++++++++-
+ 4 files changed, 66 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/point-card-says-x-once.md
 
 diff --git a/docs/plans/switch-ledger/notes/point-card-says-x-once.md b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
@@ -32,7 +32,7 @@ index 000000000..0c4a40bcb
 +
 +Held by `pointCardSaysXOnce` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
-index 4c49f10e2..d13986da8 100644
+index 4c49f10e2..b937ad9c5 100644
 --- a/src/InteractiveGraphWorkspace.jsx
 +++ b/src/InteractiveGraphWorkspace.jsx
 @@ -64,6 +64,9 @@ import { useDrawnUnit } from './platform/graph/useDrawnUnit.js';
@@ -40,7 +40,7 @@ index 4c49f10e2..d13986da8 100644
  import { START_OVER } from './platform/student/studentWords.js';
  
 +// "Plot the point where x = 2" already says it: the card does not add ": x = 2".
-+const labelStatesX = (task) => new RegExp(`\\bx\\s*=\\s*${String(task.x).trim().replace('.', '\\.')}(?![\\d.])`).test(toPlainMath(task.label).replace(/−/g, '-'));
++const labelStatesX = (task) => new RegExp(`\\bx\\s*=\\s*${String(task.x).trim().replace('.', '\\.')}(?!\\.?\\d)`).test(toPlainMath(task.label).replace(/−/g, '-'));
 +
  // Matched to CoordinatePlane's zoom buttons so the two planes a student meets
  // in one assignment do not have different-looking controls for the same act.
@@ -113,7 +113,7 @@ index 1996c4fa9..ca662cb59 100644
  if (wanted('lobbyInvite')) {
    // What the teacher's "Open lobby" writes for this student (as the
 diff --git a/tests/platform/statedTaskX.test.mjs b/tests/platform/statedTaskX.test.mjs
-index 4b3172d62..14d3a3980 100644
+index 4b3172d62..95ed1b94b 100644
 --- a/tests/platform/statedTaskX.test.mjs
 +++ b/tests/platform/statedTaskX.test.mjs
 @@ -55,7 +55,10 @@ test('an x the student chooses, or no x at all, is never held', () => {
@@ -128,13 +128,33 @@ index 4b3172d62..14d3a3980 100644
    // placeTask is the funnel for click, drag, keyboard and typed coordinates.
    const place = region(workspace, 'const placeTask = ', 'const nearestEndpoint', 'placeTask');
    const held = place.indexOf('const point = withStatedTaskX(task, rawPoint);');
+@@ -68,6 +71,19 @@ test('the card prints x exactly when the plane holds it, and every placement rou
+   assert.match(guide, /return \{ point: withStatedTaskX\(task, magnetic\?\.point \|\| latticePoint\), magnetic \};/);
+ });
+ 
++test('a card that says its x says THIS x: "x = 20" does not say "x = 2"', async () => {
++  const { toPlainMath } = await import('../../src/components/common/mathSegments.js');
++  const source = readFileSync('src/InteractiveGraphWorkspace.jsx', 'utf8').match(/^const labelStatesX = (.*);$/m)[1];
++  const says = new Function('toPlainMath', `return ${source};`)(toPlainMath);
++  assert.equal(says({ label: 'Plot the point where x = 2', x: 2 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 2.', x: 2 }), true, 'at the end of a sentence');
++  assert.equal(says({ label: 'Plot the point where x = −2', x: -2 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 0.5', x: 0.5 }), true);
++  assert.equal(says({ label: 'Plot the point where x = 20', x: 2 }), false);
++  assert.equal(says({ label: 'Plot the point where x = 2.5', x: 2 }), false);
++  assert.equal(says({ label: 'Plot the next point', x: 2 }), false);
++});
++
+ // A relation with two outputs at one input: two cards both read "x = 2", and
+ // nothing but their order tells them apart.
+ const relationTasks = [
 -- 
 2.43.0
 
 
-From 2daab9159db845225b0471ed29f6affe0feccfb1 Mon Sep 17 00:00:00 2001
+From e3b1bc7a283aac2cb3a766893158a2b2c1c38d29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:48:08 +0000
+Date: Wed, 23 Dec 2026 08:34:27 +0000
 Subject: [PATCH 2/2] Ledger: A point card says its x once, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -145,14 +165,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 new file mode 100644
-index 000000000..52b64d4d9
+index 000000000..f29aeec7f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 @@ -0,0 +1,5 @@
 +[
++{"key":"06d6360f0e312ee7","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
 +{"key":"0a183890c9a0a943","at":"+1589","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
-+{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
-+{"key":"c44f1ba4021e4c0d","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"}
++{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"}
 +]
 -- 
 2.43.0

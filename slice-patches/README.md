@@ -67,16 +67,24 @@ Every one is cut on main `761c10b81bf7` (tree `b31ee12713ad`) and also applies t
 | --- | --- | --- | --- | --- |
 | `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | 13 | The answer box is empty where the line above gives the example. A screen reader still hears the example. | `405cbffd3c910a53cc544ad94fc62aaee77c41afc0fdcdbf64ce0a32c2a04367` | `2ac3896b71d6284f0f9ed30e96483d0ec9c3e88e` |
 | `CORRECT-KEEPS-THE-WORK` | added by the walk | After a correct answer the page stops at the tool's own "Correct", so the finished graph stays on the screen. | `2b894445c360995da3b9f2987225ef15d9e6a93bf6d8b08b85abc764040dca19` | `5cd4db84088c5c3eaa7f3a0b6b83192cc46ce0de` |
-| `STAAR-TASK-CARD-PINNED` | 285 | In STAAR view the task card is pinned right under the question's header, not 45 pixels below it. | `51d82a0b9d87bd49883ea59066b1336a2e800228313dd8f3ad7389d4aa711e44` | `f956ca9f8b2ff38b1c8adfdeeecab2bb7b3c1836` |
+| `STAAR-TASK-CARD-PINNED` | 285 | In STAAR view the task card is pinned right under the question's header, not 45 pixels below it. | `3cbf633177884601fda89a5db8b765a6bae25801fe0284e4f1894d9b416c5b40` | `b900437a3d4c629158a6a53c0dede9eeaed7600f` |
 | `MAPPING-CIRCLES-IN-THE-OVAL` | 295 | The mapping diagram's circles sit in the middle of the oval. | `c30bea02705f88a6765dd4f8a3f760f666afdfc90619569862cdfa8b440cfdd6` | `2af78704d05d0e362a77e317ae32899ff2f4c14e` |
 | `REGRESSION-TABLE-DRAWN` | 148 | The linear regression table has the page's own boxes and button. | `5a57a842ab4ba941ede2d454d3e808daff4f60b4a83833da54eeb51da3204491` | `0db64225eba06cd47d82c76e5f1136e4fc6e4116` |
 | `CALCULATOR-POINT-HINT` | 326 | The calculator says "Tap a point", not "Tap a gray point". | `89da455a3fc46cd51a1770b4542067db5a426b47f2d70bcc1f207f1a79775e5e` | `30bcdbc2ad84904fac222ef21ded6a49b37b21e8` |
-| `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `292995bed9baf0f180f4bb50298c836f21e9af7b432f3ffb1bbbed2910327b73` | `1569e81094912db2885753aa2c0d6c188fedd1e3` |
+| `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `2ae343eab43771a9e582494ff9e6031dec701307af0b7de12de40534a8dd6fe0` | `7a4bc539004950b722911dc05a0d44a608f59ba6` |
 | `LOADING-THE-TOOL` | 356 | A tool that is loading says "Loading the tool…". | `62c422071892b8bd26f53a935e0034ad7e999ff4eef43d7356c95ef2ee178916` | `e9b3bd2d7121f35c444d267346cd79e600790d67` |
 | `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `70435f03cc4203a8d25f80083e840e2502b7bb14354756903d0b91fb25c5064e` | `7ab6f31ea334756a1e77292fe5a57aa1a9d01fda` |
-| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `40f4b45a279fbe724706280082885bbaf58f5d1e91d5d21210ebb8bc9578f1ec` | `24b68d997782b09fa46ce07e703cd7abf14ae65e` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `e16dd83925d3ab47ca19673ac5e81e0d6de732c305260525c10eff32e8fc6dbb` | `381fde27ab35f0b23f5a48978aa98521d3468709` |
 | `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `446db9f2680124c069f5fce4ebe17251e39095c7f23d49bc9b72e795163280e9` | `5637ebf068ffbe6176e8ed3f9648ce691ee28035` |
-| **`COMBINED-NINETEEN`** | | All of the above | `39db6ce5765e08444e580181666581de9797a0f4bc2b6fdf63c786806cbf8d85` | `c955c9a90d008289fa0c07271aca84eb4a413c6a` |
+| **`COMBINED-NINETEEN`** | | All of the above | `a5dd4c57e5d8b6a91e22ba20125e11cdfe642d5d977f558cde8cbbc199f375b9` | `d509649b2ebba43359a05b209de9c5a1bc64ad38` |
+
+**Audit two, 23 December: ten TAKE, `ONE-SUBMIT-IN-WORK-VIEW` TAKE WITH ONE CHANGE.** These are the re-cuts. Four hashes are new: that one, `STAAR-TASK-CARD-PINNED`, `POINT-CARD-SAYS-X-ONCE` and `COMBINED-NINETEEN`. What changed:
+
+- **`ONE-SUBMIT-IN-WORK-VIEW`:** Transformations Lab still showed two Submits in its match and identify modes. Both are marked now, and the browser case covers both modes.
+- **`STAAR-TASK-CARD-PINNED`:** a comment only. The header is 60px tall at 200% text, not 54.
+- **`POINT-CARD-SAYS-X-ONCE`:** a test now holds that "x = 20" does not count as "x = 2". Writing it found a slip: a card that ends "x = 2." had ": x = 2" added after the full stop. Mended.
+
+**The table below ran on the cut before these changes, unless it says otherwise.** The three cases they touch, and the full suite, are still to run again.
 
 ### What ran on the combined tree
 
