@@ -2,6 +2,23 @@
 
 Branch `claude/lane-ll-audit-browser-walk`. Newest first. Findings only; nothing in the product was changed.
 
+## 2026-12-23, R6 checked again: FIXED
+
+`differences.mjs` at `162ee41b0` (the fix is in `517cb7392`). I planted the faults of the third verdict again, in one saved Chromium walk at 1366x768, with `plant-comparison-faults.py`.
+
+| Planted | Before the fix | Now |
+|---|---|---|
+| Nothing | 0 | 0 |
+| Wrong times in 12 control names | 0 reported | all 12 |
+| Morning and evening swapped in the same 12 | not tried | all 12 |
+| The same 12, two minutes out | not tried | 0, by design: these class buttons may differ by up to 3 minutes |
+| Wrong times in 3 steps' answers, the date-and-time boxes among them | 0 reported | all 3 |
+| Three made files cut to 40 bytes | 0 reported | all 3 |
+
+The comparison can be used for the other two engines. A pop-up message that only one engine shows is still not reported, as its README says.
+
+**The notice's second check is right:** with `Object.hasOwn` missing and no notice, the app does fail for student and teacher (fourth verdict, section 3).
+
 ## 2026-12-23, fourth verdict: the held cure for look-behind, and the notice
 
 **Read:** `claude/lane-safari-firefox-walk` at `c3980bd13` (the cut I was sent, `d1bce0e6…`), then `162ee41b0`, because the lane replaced the patch while I worked. **This verdict is for the current cut:** `open-on-older-safari.patch`, sha256 `4680a496…`, tree `55b642b4f4f7`. Base `main` `e9327740c`. Hashes and trees match the lane's page. Nothing was seen in Safari.
