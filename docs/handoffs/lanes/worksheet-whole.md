@@ -50,7 +50,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 **The draft** is now `slice-patches/WORKSHEET-2-ANSWER-KEY.patch`, on top of patch 1. Every built-in question has an answer on the key. Its own 6 tests pass:
 
 - every answer to a question in parts (965 questions, two viewers) is marked right by the server's own marking;
-- every card sort is marked right by the shared grader, with cards numbered as on the student's screen, which shuffles them;
+- every card sort is marked right by the shared grader, with cards numbered as on the student's screen;
 - every solved equation and inequality is true exactly where the key says, by the shared algebra engine.
 
 **Not yet done on the draft:** a printed page looked at, the mutations, the build, the first-load measure, the switch ledger and the full suite. For the kinds not named above, the answer is what the platform's own review states; this test does not mark it again. **It is not delivered.**
@@ -104,9 +104,9 @@ Top left: questions 5 and 7 print the inequality the student is to work out. Top
 
 Confirmed, exactly five: `m3l3-cw-5`, `m3l3-cw-7`, `m3l3h-cw-3`, `m3l3h-cw-4`, `m3l3h-cw-14`. All are number line questions in the lesson on modeling and solving inequalities, regular and honors. **The student's screen does not show that inequality;** only paper does. No other "Given" line states something the question's own words leave for the student.
 
-### A trap for the later slices
+### Order
 
-Authors often write the right choice first. The screen shuffles choices for that reason. **Printing them in stored order would give the key away.** Every slice that prints choices or cards must use the screen's own order, and the test must check order as well as words.
+Paper prints in the screen's order.
 
 ### How it was done
 

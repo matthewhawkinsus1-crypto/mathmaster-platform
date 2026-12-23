@@ -8,13 +8,13 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-2-ANSWER-KEY.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** Land it right behind patch 1. | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
 | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | **Not delivered yet: the full platform suite is running on 1+2+2B+3.** | `main` `44403d0d1fe9` with patches 1 and 2 (tree `04079a05d889317c293a8de0e535558cac7d5bad`) | `1e29373d09a2a1b810fe5d405be24618450aeb5a` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
 | `WORKSHEET-3-PAGE-FLOW.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | patch 2 (tree `9c378c26e7161774a58e30f38c9cd52bbe83e1ce`) | `3cdc347f5bad266198b8c31b5be15aee5acfa215` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
-| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite was stopped when 2B came in below it, and runs next.** | patch 3 (tree `3cdc347f5bad266198b8c31b5be15aee5acfa215`) | `f53f81f58beecbbacc0832fc9d2a17be18415fa4` | `78db1e11bc64a79c0ecb1444dcf553a02596fd4e305530de6979907c28dd7cb0` |
+| `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `3d5ae263a25f4232b9a2d12cfb3d990934bfcebe` | `ebe28ba5cdb7311a34b978fc2902a8dfd46acb1e091885b85b38bc02db8f67cf` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
 On `main` at `44403d0d1fe9`, the newest when this was written, all three apply unchanged, one after the other: `5fed6a00442c735ba079c6420429d23ab8519dcb`, then `04079a05d889317c293a8de0e535558cac7d5bad`, then `4b079599dc563dbc670e237ca2c25d137388bce8`. No suite was run there.
 
-**The stack, in order: 1, 2, 2B, 3, 4,** on `main` at `44403d0d1fe9`. Each file applies unchanged; patches 3 and 4 were cut before 2B existed, so only the trees after them have new names:
+**The stack, in order: 1, 2, 2B, 3, 4,** on `main` at `44403d0d1fe9`. Each file applies unchanged. Patch 3 was cut before 2B existed, so only the tree after it has a new name:
 
 | After | Tree on `main` `44403d0d1fe9` |
 | --- | --- |
@@ -22,7 +22,7 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 | 2 | `04079a05d889317c293a8de0e535558cac7d5bad` |
 | 2B | `1e29373d09a2a1b810fe5d405be24618450aeb5a` |
 | 3 | `d6c8c5283c5703bc36a414463e5b9a537026d8cb` |
-| 4 | `d75978ce21e0fdc7b68c2f0f41cf35b6d422a79f` |
+| 4 | `3d5ae263a25f4232b9a2d12cfb3d990934bfcebe` |
 
 **Worksheet 1.** A number line question no longer prints the inequality the student is to work out (five built-in questions).
 
@@ -117,10 +117,10 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 
 - **The count.** 965 built-in questions are answered in parts; 780 lost some of it on paper, and now none does. Questions whose words are all on the sheet go from 754 to **1,534 of 1,729**. Counting what a graph still loses as well, truly whole goes from 566 to **1,318**.
 - **How the count reads after patch 1.** The parent access lane's script, taught the new parts, says 1,526, not 1,534. The other 8 are number line questions it now marks as missing their inequality. In 5 that inequality is the answer patch 1 took off on purpose; 3 say it in LaTeX, which the script does not match.
-- **Order.** Choices print in the order the student's screen shows them, by the screen's own function, never as stored: authors often write the right one first. Tests hold that the sheet's order is the screen's, that the right one is not printed first because it was stored first, and that the order does not change when the key is taken out.
+- **Order.** Paper prints in the screen's order, by calling the screen's own function. A test holds that paper and screen agree for the same viewer: a change to either one alone turns it red, and a change to the shared function carries to both.
 - **Letters.** Parts are lettered a, b, c, except in the 48 questions whose author already lettered or numbered them.
 - Never printed: an answer, a hint, a rationale or an example of an answer.
 - **Longer sheets.** The 57 student sheets go from 760 to 1,002 pages in all. None stops, no page runs over its foot; 35 cards go on over a second page.
 - Server functions touched: none. First load by content: 0 bytes. Site on disk: 3,998 bytes more than patch 3.
-- Run so far: its own 5 tests; six mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
+- Run so far: its own 6 tests; eight mutations, all red (one passed at first, and a test was added for it); 101 related tests; lint, build, budget and ledger exit 0. Pages looked at: three lessons as student sheets (`docs/handoffs/lanes/worksheet-whole/2026-12-23-parts.png`, taken before the letters were left off question 11's kind).
 - Existing tests: four files call the sheet's builder by its new name, `assignmentWorksheetModel`; no assertion changed.

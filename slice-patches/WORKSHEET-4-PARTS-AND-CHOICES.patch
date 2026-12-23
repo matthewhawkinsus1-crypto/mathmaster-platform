@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 031ab1167..4ce4b13fd 100644
+index 6620dd9f0..3bceea440 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -20,3 +20,10 @@ No server function is touched. Nothing loads these files until someone asks for
+@@ -22,3 +22,10 @@ No server function is touched. Nothing loads these files until someone asks for
  - `worksheetPageFlow.js` (new): lays the cards onto pages. A card taller than a page goes on over the next, block by block; a question that cannot be drawn or fitted leaves a notice. Held by `tests/platform/worksheetPageFlow.test.mjs`.
  - `assignmentWorksheetPdf.js`: hands its cards to that flow, where it used to stop the whole export.
  - `assignmentWorksheetVisuals.js`: says a set of graphs may be parted between graphs.
@@ -347,7 +347,7 @@ index f52d78e57..1fc9c8da1 100644
 +  return buildAssignmentWorksheetModel(sheetOf(resolved, options, (question) => lines[questions.indexOf(question)]));
  };
 diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
-index 2e346bfc7..950f315a2 100644
+index 8e6c250d9..26486ebd6 100644
 --- a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
 +++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
 @@ -10,7 +10,7 @@ import test from 'node:test';
@@ -474,10 +474,10 @@ index 9cf55d22a..b6598c90a 100644
  });
 diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
 new file mode 100644
-index 000000000..804c05f5d
+index 000000000..123d2c4c0
 --- /dev/null
 +++ b/tests/platform/worksheetPrintsWhole.test.mjs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,105 @@
 +/*
 + * A QUESTION PRINTS WHOLE.
 + *
@@ -487,17 +487,32 @@ index 000000000..804c05f5d
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 +import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
 +import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
-+import { choiceOptionsForField, multiAnswerChoiceSeed } from '../../src/platform/interaction/choiceOptions.js';
++import { choiceOptionsForField, choiceSeed } from '../../src/platform/interaction/choiceOptions.js';
++import { executableSource } from './helpers/sourceContract.mjs';
 +import { fileURLToPath } from 'node:url';
 +import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 +
 +const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
 +const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 +
-+test('a question answered in parts prints every part: its label, and its choices in the screen\'s order', () => {
++// What the student's screen shows for one part. MultiAnswerGrader.jsx cannot be
++// loaded outside a browser build, so its own line is written out here, and the
++// first test holds that it is still that line. When the screen's order changes,
++// that test goes red until the sheet is shown to follow it.
++const choicesOnScreen = (question, field) => choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));
++
++test('the screen still orders a part\'s choices by the line the sheet is compared with', () => {
++  const screen = executableSource(readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8'));
++  const orders = screen.match(/choiceOptionsForField\(field, [^\n]*/g);
++  assert.deepEqual(orders, ['choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));']);
++  assert.match(screen, /\{choiceOptions \? \(\s*<ChoiceFieldOptions[\s\S]*?options=\{choiceOptions\}/);
++});
++
++test('a question answered in parts prints every part: its label, and its choices as the same viewer\'s screen orders them', () => {
 +  const asked = ofKind('multiAnswer');
 +  assert.ok(asked.length >= 2 * 965, `${asked.length} questions in parts`);
 +  let choices = 0;
@@ -509,7 +524,7 @@ index 000000000..804c05f5d
 +      assert.ok(part.label.text, where);
 +      assert.doesNotMatch(part.label.text, /\{[a-z]\w*\}(?![^$]*\$)/i, `${where}: a name in braces`);
 +      if (!field.followThrough) assert.equal(part.label.text, String(field.label).trim(), where);
-+      const onScreen = choiceOptionsForField(field, multiAnswerChoiceSeed(question, field));
++      const onScreen = choicesOnScreen(question, field);
 +      assert.deepEqual(part.choices?.map((choice) => choice.text), onScreen?.map(String), where);
 +      assert.deepEqual(part.choices?.map((choice) => choice.label), onScreen?.map((_, place) => 'ABCDEFGH'[place]), where);
 +      if (part.choices) choices += 1;
