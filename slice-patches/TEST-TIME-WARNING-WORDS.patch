@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/test-time-warning-words.md b/docs/plans/switch-ledger/notes/test-time-warning-words.md
 new file mode 100644
-index 000000000..2e5307698
+index 000000000..e4514086c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-time-warning-words.md
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +# The secure Test's time warning: the answers it has saved
 +
 +One sentence, `src/platform/student/timeLeftAlerts.js:71`. Box a: a visible change. The owner said yes (Q215, 22 December 2026).
@@ -19,25 +19,40 @@ index 000000000..2e5307698
 +the whole sentence, not part of it.
 +
 +**First load:** this file is on the student's and the teacher's first load. It is the only file
-+there whose content changes: 1,317 to 1,313 bytes as written, 767 to 768 compressed.
++there whose content changes, and it is smaller than on `main`: 1,303 to 1,274 bytes as written, 723 to 722 with gzip, 645 to 644 with
++brotli (hashes in names blanked). The new sentence alone made it 2 bytes larger with gzip, so two checks that both return nothing, one
++after the other in `takeDueTimeAlert`, became one (box c): the same answers, compared with `main`'s on 25,735 calls.
 +
 +**Proof:** that test, and `tests/browser/secureTimeWarning.mjs`: the real Test screen at 1366x768, its clock moved on, shows the sentence at 2
 +minutes and at 30 seconds, and not before. Broken on
-+purpose, three ways, each red: the old words, no warning at 30 seconds, the sentence left out of the Test's header.
++purpose, five ways, each red: each half of the joined check, the old words, no warning at 30 seconds, the sentence left out of the Test's header.
 diff --git a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
 new file mode 100644
-index 000000000..0b2e768bc
+index 000000000..0a81750d4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"}
++{"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
++{"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
++{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
 +]
 diff --git a/src/platform/student/timeLeftAlerts.js b/src/platform/student/timeLeftAlerts.js
-index e2b100f2c..373be9894 100644
+index e2b100f2c..fabf0e015 100644
 --- a/src/platform/student/timeLeftAlerts.js
 +++ b/src/platform/student/timeLeftAlerts.js
-@@ -68,5 +68,5 @@ export const formatTimeLeft = (remainingMs) => {
+@@ -37,9 +37,8 @@ export const takeDueTimeAlert = ({ key, remainingMs, previousRemainingMs = null
+   announcedByWindow.set(key, said);
+   // The most urgent mark already passed.
+   const passed = TIME_ALERT_THRESHOLDS.filter((threshold) => remaining <= threshold.ms);
+-  if (!passed.length) return null;
+   const due = passed[passed.length - 1];
+-  if (said.has(due.ms)) return null;
++  if (!due || said.has(due.ms)) return null;
+   passed.forEach((threshold) => said.add(threshold.ms));
+   const previous = Number(previousRemainingMs);
+   const crossedWhileWatching = Number.isFinite(previous) && previous > due.ms;
+@@ -68,5 +67,5 @@ export const formatTimeLeft = (remainingMs) => {
   */
  export const UNFINISHED_WORK_LINE = Object.freeze({
    section: 'When time ends, only completed answers are turned in. An answer you have not finished is not.',

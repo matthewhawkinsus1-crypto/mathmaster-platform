@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 00:21 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 00:28 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -70,11 +70,15 @@ waits for the full suites. NOT OFFERED YET.
 | 2, on 1 | `ae6be49586cf5023ac2bb82db1bf28a99e833d1171f36e6a158f1c6cdc7a5ed8` | `42074991340b` |
 | 3, on 2 | `52f8009b78ade3f8651c1ec683668e91c99272fd6a377789810d767f777ec103` | `b20cf10df968` |
 | 4, on 3 | `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435` (unchanged) | `a4aa18f06c4b` |
-| `TEST-TIME-WARNING-WORDS` | `9e09b7f05197bc6c2f09d352d50a5f5b74b87d0afe62efb59463f4cdf229fccb` (unchanged) | `ec8d14fb88cc` |
+| `TEST-TIME-WARNING-WORDS`, re-cut | `5ab63357e4758324d4aff59d0fadb2e9fe02de3c27d6887729d64e18ef24adc1` (the same file on `32a5b9bb`) | `0ff97d190a9b` |
 
 **Full platform suites on `32a5b9bb`,** each exit 0, 0 failed, 2 skipped: slice 4 (all four together), tree `37f4e40f6777`, 22,123 tests, 22,121
 pass; Q215, tree `091442b6e4c8`, 22,101 and 22,099; slice 1, tree `4c90f702c312`, 22,109 and 22,107. Slice 3 is running, slice 2 follows.
-**`TEST-TIME-WARNING-WORDS` was sent to the lead for the audit at 00:20 UTC, 23 December.** The four slices are not offered yet.
+**`TEST-TIME-WARNING-WORDS` was sent to the lead for the audit at 00:20 UTC, 23 December,** and the lead asked for its first-load byte back. Found
+and re-cut: two checks in the same function that both return nothing, joined; no words and no behaviour changed. The file is now smaller
+than on `main`: 1,303 to 1,274 bytes, 723 to 722 gzip, 645 to 644 brotli, hashes in names blanked. (The sentence alone added 2 by that
+measure; the "767 to 768" below was taken with the hashes in.) Tree `cd0cf7668f4b` on `32a5b9bb`. Its browser check and full suite
+run again after the late-answer suites. The four slices are not offered yet.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 
