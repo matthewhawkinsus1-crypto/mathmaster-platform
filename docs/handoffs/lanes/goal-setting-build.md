@@ -18,7 +18,9 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Teacher: a class, Weekly Path, "Who selects the standards", choose "You select every session" | Nothing on any screen lets the teacher pick the skills, and nothing says so. Each student whose week is not frozen yet then gets no sessions: "MathMaster could not build any weekly Path sessions for this week" is the server's answer | yes | teacher; student | `src/components/teacher/WeeklyPathControls.jsx:173`, `src/platform/path/weeklyPathGoal.js:301` (main `e9327740ce0d`). Raised: not this lane's file | made-up students run through the real planner and freeze; not clicked through in a browser |
+| Teacher: Weekly Path, "Sessions per week", choose 5 or 6 for a regular class; then a student opens My Math Path and presses Start session 1 | The student reads "This skill could not start. This weekly commitment has not been assigned yet." and can start none of the week. The teacher sees 0% for everyone, and no reason | yes | teacher; student | `src/App.jsx:2282` (main `e9327740ce0d`). Raised to the integrator | made-up school on the emulators, in the browser |
+| Teacher: Weekly Path, change something for one class, then move to another class | The second class shows the FIRST class's settings, and the next click saves them all onto it: due day, readiness, intervention mode | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:79`. This lane's held patch `WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS` | made-up school on the emulators, in the browser |
+| Teacher: Weekly Path, "Who selects the standards", choose "You select every session" | No screen lets the teacher pick the skills, and nothing says so. MathMaster goes on choosing. (This row first said the class gets no sessions; that was wrong) | yes | teacher | `src/components/teacher/WeeklyPathControls.jsx:173`. This lane's held patch `WEEKLY-PATH-NO-EMPTY-CHOICE` | made-up school on the emulators, in the browser |
 | Student, My Math Path, "Start session 1 of 4" (both student views; polish walk row 26) | The skill marked "Recommended for you" is refused when pressed: "does not have enough published course practice". Every skill in the made-up school; with the seeded bank, 12 personal finance skills in grades 6 to 8, where it can also cost weekly grade points | yes | student, visitor | `src/platform/path/weeklyPathPlan.js` (`buildWeeklyPathPlan`), `src/components/student/MyMathPathApp.jsx:668` | harness school |
 | New teacher view (or today's), Grading, Mastery (phone and laptop) | Seven small grey browser buttons, four more for exports, centred paragraphs and two class choosers: an older-looking product inside the new frame | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:324`, `:346` | harness school |
 | The same Mastery screen | "Active Texas course registry" and "0% TEKS + DOK metadata coverage": the builders' words, not a teacher's | yes | teacher, visitor | `src/TexasStandardsDashboard.jsx:354`, `:375` | harness school |
@@ -35,7 +37,40 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 05:21 UTC: FAULT ON MAIN, a student's app never reads the class's Weekly Path settings (raised to the integrator)
+
+**A teacher who sets 5 or 6 sessions a week for a regular class stops the week for every student whose week is not set yet.** Seen in the browser on the emulators: real functions and rules, made-up school, main `e9327740ce0d`.
+
+| Class setting | What a student who opens My Math Path gets |
+| --- | --- |
+| nothing stored | 4 sessions, set |
+| 3 | 3, set |
+| 5, and 6 | the screen shows 4; the server refuses the week: "This week's Path needs 5 sessions and only 4 could be planned. Reload My Math Path to try again." "Start session 1" then says "This skill could not start. This weekly commitment has not been assigned yet." |
+| "You select every session", 4 | MathMaster's own 4, set |
+
+The teacher's table shows Goal 5, 0 complete and 0% for everyone, with no reason. Reloading cannot help. Picture: `slice-patches/weekly-path-settings/pictures/five-sessions-student.png`.
+
+**Why.** `fetchPathSettings` (`src/App.jsx:1704`) is called once, at `src/App.jsx:2282`, in the teacher's branch of sign-in. In a student's app `weeklyGoalsByClass`, `pacingByClass` and `skillOverrides` stay empty, so the app plans the default count while the server asks for the teacher's.
+
+**From the code only, not run:**
+- Curriculum Pacing and class-wide skill overrides do not reach a student's app either. A student's own intervention does; it is read another way.
+- An Honors student's app plans 5, so 6 would stop their week in the same way.
+- The Classroom publisher skips a student with no set week, so no zero is sent.
+
+**Not known:** whether a real class has 5 or 6 stored, and when this began. No production data was read, and this clone's history is cut short.
+
+**Until it is fixed:** 3 or 4 sessions for a regular class.
+
+**The cure, in one landing** (the integrator's: `src/App.jsx` is its file, and nothing was cut there):
+1. A student's sign-in reads the settings too. That is first-load code and very likely changes the app-hook ledger.
+2. The student's week must WAIT for that read, as it waits for the college-readiness plan (`ccmrPlanSettled`, `MyMathPathApp.jsx:326`). Otherwise the first try goes out with 4, is refused, and is not tried again for a minute (`weeklyFreezeAttempts.js:22`).
+3. `src/platform/path/weeklyPathGoal.js:297` must treat "You select every session" with no skill picked as "MathMaster selects". Without that guard, the setting would start to work and such a class would get no sessions.
+
+**A red run is ready:** `slice-patches/weekly-path-settings/drive/sessions-per-week.mjs`. It fails at 5 and 6 on main today. It is a browser script on the emulators, not a test in the suite, and it is not offered for main.
+
 ## 2026-12-23 05:05 UTC: Q253 re-cut to the lanes lead's two rulings; it replaces the cut below
+
+**Weeks that come up short: with every skill of the course practised in the last three days (216 made-up weeks), 18 were short before and 34 are now.** With up to 24 skills practised in three days, none of 1,080 is short, before or after.
 
 **For the owner to accept: 61 bytes more in a student's first load and 101 in a teacher's** (gzip, on main `e9327740ce0d`: 708,750 and 822,902, from 708,689 and 822,801). The cut below added 683 and 691. About 15 bytes are code; the rest is the names of two later files in the lists of what each
 screen fetches, and content hashes (same hashes: 45 and 79). Sign-in is unchanged. **How:** the rule is now a step after the planner, in a file fetched later. The generated list of skills was not needed: the index was never in the first load, only the code that reads it.
@@ -71,13 +106,11 @@ course practised in three days (216 weeks), 18 were short before and 34 are now.
 **The two limits, and what the teacher is told:**
 1. A week already frozen keeps its blocked session until it closes. The teacher is told nothing new about it: the sentence does not name a skill a student still has in a week already set.
 2. A teacher who selects every session, none with practice, gets no week. They read after the sentence above: "You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select."
-   **Nobody can reach that today,** because of the fault next.
+   **Nobody can reach that today:** no screen lets a teacher pick skills, and a student's app does not read the choice (the section above).
 
-### FAULT FOUND, already on main, not from this patch: "You select every session" gives a class no Weekly Path
+### CORRECTED: "You select every session" does not empty a week today
 
-On Weekly Path, "Who selects the standards" offers "You select every session". **No screen lets a teacher choose the skills** (`pinnedSkills` is read by the planner and set by nothing in `src/` or `functions/`). Choosing it empties the week of every student whose week is not frozen yet: 0 sessions, and the server refuses it ("MathMaster could not
-build any weekly Path sessions for this week"). The teacher is not told. Checked with the real planner and freeze, not in a real class. Files: `src/components/teacher/WeeklyPathControls.jsx`, `src/platform/path/weeklyPathGoal.js:301`.
-Smallest fix: take the choice off the list until there is a way to choose. Not this lane's to cut without a ruling. A polish row is added.
+This section said that choice leaves a class with no Weekly Path. **That was wrong.** It was checked by giving the planner the setting directly; the real student's app never reads the setting, so students get MathMaster's 4 sessions. The section above has what was then seen in the browser, and the worse fault behind it.
 
 **With the other lanes' patches,** both orders give the same tree each time; no code clashes. Where both box the same source file, the ledger rows are joined.
 

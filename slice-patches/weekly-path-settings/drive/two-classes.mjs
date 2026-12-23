@@ -1,0 +1,15 @@
+import { teacher, student, shot, body, browser, school, goals, db, stored } from './school.mjs';
+const grading = { completionWeight: 0.8, qualityWeight: 0.2, passingGrade: 70, fullCompletionFloor: 80 };
+const cfg = (x) => ({ sessions: 4, honors: false, selectionMode: 'automatic', ccmrExpectation: 'none', framework: 'auto', pinnedSkills: [], dueDayOfWeek: 0, weekStartsOn: 1, interventionMode: false, grading, ...x });
+const p1 = (await db.collection('classes').get()).docs.find((d) => d.data().period === 'Period 1').id; const p2 = school.classId2;
+const say = async () => { const b = await stored(); const one = (c) => (b?.[c] ? `${b[c].sessions} sessions, due day ${b[c].dueDayOfWeek}, readiness ${b[c].ccmrExpectation}, intervention ${b[c].interventionMode}` : 'nothing'); return `P1 = ${one(p1)}  ||  P2 = ${one(p2)}`; };
+await db.doc('settings/weeklyPathGoals').set({ byClass: { [p1]: cfg({ sessions: 3, dueDayOfWeek: 5, ccmrExpectation: 'required' }), [p2]: cfg() } });
+const t = await teacher(); await t.getByRole('button', { name: /Weekly Path$/ }).first().click(); const ready = t.getByLabel(/Due day/); await ready.waitFor(); await t.waitForTimeout(2000);
+const T = process.env.TAG; const shown = async () => `sessions ${(await t.locator('button[aria-pressed=true]').allInnerTexts()).join()}, due ${await ready.evaluate((e) => e.selectedOptions[0].text)}, readiness ${await t.getByLabel(/career readiness/).inputValue()}, intervention ${await t.getByLabel(/Intervention mode/).isChecked()}`;
+const go = async (from, to) => { await t.getByRole('button', { name: new RegExp(from) }).first().click(); await t.waitForTimeout(600); await t.getByText(new RegExp(to)).last().click(); await t.waitForTimeout(2000); };
+console.log(T, 'start stored:', await say()); console.log('  P2 shows', await shown());
+await t.getByLabel(/Intervention mode/).check(); await t.waitForTimeout(2000); console.log('  1. intervention on for P2. stored:', await say());
+await go('Period 2', 'Period 1'); console.log('  2. switched to P1. It shows', await shown()); await shot(t, `${T}-switch`);
+await t.getByRole('button', { name: '4', exact: true }).click(); await t.waitForTimeout(2500); console.log('  3. clicked "4 sessions" on P1. stored:', await say()); 
+await go('Period 1', 'Period 2'); console.log('  4. back to P2. It shows', await shown());
+console.log('  errors', t.problems.length); await browser.close(); process.exit(0);
