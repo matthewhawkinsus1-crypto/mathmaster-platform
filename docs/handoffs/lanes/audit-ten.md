@@ -42,7 +42,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADES-6-8-5-circle-graphs, fourth cut `b8d54e3ab7b5…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
-| TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off, if my full run is clean (running). The gap I asked for is closed |
+| TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off; full run clean. The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
 | BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. The lane's full run is clean; mine is still to come. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, after the one above. Same lines as the cuts I audited |
@@ -608,7 +608,9 @@ This patch adds the switch, the tool's place in each list, and the arithmetic. I
 - **With the other patches:** both Geometry patches go on the ten patches with small clashes that keep both sides: two test fixtures, one import list in `pathToolContracts.mjs`, one plan page and three ledger pages. Merged so, lint 0 and 237 of 237 nearby tests pass.
 - **Not run by me:** the full suite on this patch (the lane reports 22,124 passed, 0 failed, 2 skipped), the browser test, the emulator, and the wording of the 106 standards against the state's text.
 
-## TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af` (patch sha256 `ba00b6810b10…`, base `3c11bfcef`, tree `2b0e83a0ca0e`): TAKE, switch off, if my full run is clean
+## TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af` (patch sha256 `ba00b6810b10…`, base `3c11bfcef`, tree `2b0e83a0ca0e`): TAKE, switch off
+
+**Full platform suite, mine, on that tree:** 22,266 tests, 22,264 pass, 0 fail, 2 skipped, exit 0.
 
 Only the list of what a tool needs (`toolQuestionData.mjs`) and its tests changed since `7bee369ae`, apart from the ledger and the docs. I ran the checks of the next section again on what changed.
 
