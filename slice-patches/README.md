@@ -6,15 +6,22 @@ Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `EV-1` | `751998dcba84a9ffdba3cde3bfe4660177fbee891c2b6fe0c34e78cdf2f93f6c` | `635fbb9234beed712eedfb3a171ff7827e82019b` |
-| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `33f66fa33f31caceb909cdb961960b3f1a8f0b3d` |
-| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `6387c26e2db5e632ae484875ae70bf40fd48a477` |
-| `CR-1` | `3d722455ade542d146e17118aac0b552088e4086444711466999b78a8f5e2d1f` | `1df814cd54494a1f05a9c0a9b6bfe121f7c3f1cc` |
-| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `f1395a20bc0ce9a1696091a04344a7fefe1647a0` |
+| `EV-1` | `a090a58c1e0d22635749d778d7e5d219c09b3f1a49dac5600ab126cdbdd700e8` | `9447dd7d160dd883b1c158a4735130e44983df6d` |
+| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `1ea692ca45d1347bb9b242f04d1b50589dd84dac` |
+| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `889f296d7633e7c64e254556709cef53f68d6c35` |
+| `CR-1` | `3456ece18e76be3e8ab9529d248b574108a4700d2396fd3e10f27d84d874a9ca` | `368844ae6fe873d6db0a65138d2f33311f76d352` |
+| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `5db877c25e995ea7de4247ad080fb700d639a2da` |
 
-`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `957c67e47aa20761f1e98de35f21027131b1b95a`.
+`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `d26ab74d090a386cc08b458d3c3ab8455ee76e35`.
 
-The four without `EV-1C` give tree `6ca2f9631e00e08f89850549acf70bc9cb77ae08`, whichever pair goes first.
+**Second cut, 23 December, after audit three (page at `claude/lane-audit-three`).** `EV-1` and `CR-1` changed; `EV-1C` and both `-VITE` files are the same bytes as before.
+
+| What changed | Why | Test |
+| --- | --- | --- |
+| `EV-1`, `StudentsRoster.jsx`, `pathLabel`: always the levels My Math Path uses. The line is `main`'s again | With the switch on, a student who missed everything read "Scaffold / repair" over a Path still establishing a baseline. A teacher would think support had started | `lessonWorkLeavesPathAlone.test.mjs`: the words are the same on and off, on the list, Overview and the Path tab |
+| `CR-1`, `SampleDistrictView.jsx`: with one campus chosen, no "All campuses" row or column | It showed that campus's own figure: 82% where the district's is 79% | `sampleDistrictView.test.mjs` |
+
+Each test goes red with its change taken out. Both switches off, the build is still `main`'s byte for byte, 784 files; first load with all switched on is 0, +6 and -8 bytes, as before.
 
 **Each `-VITE` patch must land with its main patch.** It is apart only so that the rest can be read without `vite.config.js`, which is the integrator's. Without it the switch is still off and the screens behave as today, but the build is not `main`'s byte for byte, because nothing folds the new code away.
 
@@ -35,6 +42,10 @@ Switch `LESSON_WORK_ON_TEACHER_SCREENS`, off. What a teacher sees with it on is 
 **The student panel will disagree with the list until EV-2:** a student can read "On Level" on Students and "Establishing Baseline" in the panel. That is why the switch waits.
 
 **It changes one shared test helper I did not write**, `tests/platform/helpers/rerenderingHookShim.mjs`: it gains `use()`. Nothing in it is taken away.
+
+### For the owner: what should the page say beside the plan?
+
+With the switch on, a student can read "Below Level" above a week planned at the middle difficulty, on one page. That follows from your EV3 answer: My Math Path does not count lessons. But the page does not say why. **Recommendation:** one line under the week's plan, for teachers only: "This week is planned from My Math Path's own work, not from lessons." Not built.
 
 ### For the owner
 
@@ -62,6 +73,8 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 
 ## What ran
 
+**These totals are for the first cut. The second cut's suite, the rules tests and the emulator suites are running.**
+
 **Full platform suite, `npm run test:platform`'s own command, on both cuts together:** passed on the exact final tree (`6ca2f9631e00`): 22,196 tests, 22,194 passed, 0 failed, 2 skipped. The two skipped are grade tests on `main` that need the database emulator; neither is mine.
 
 The first full run found two failures, 22,191 of 22,195 passing:
@@ -73,9 +86,9 @@ The first full run found two failures, 22,191 of 22,195 passing:
 
 | What | Result |
 | --- | --- |
-| New tests, EV-1 | 14, and 1 for its build line |
-| New tests, CR-1 | 20, and 2 for its build lines |
-| Each new test shown red with its change taken out | Yes: 18 changes for EV-1, 28 for CR-1, and the build lines |
+| New tests, EV-1 | 15, and 1 for its build line |
+| New tests, CR-1 | 21, and 2 for its build lines |
+| Each new test shown red with its change taken out | Yes: 19 changes for EV-1, 31 for CR-1, and the build lines |
 | `npm run lint` | Exit 0 on each. The first cut of EV-1 had one error, fixed |
 | Switch ledger check | Exit 0 on each |
 | In Chromium at 1366 by 768, both switches on | Students, a student's panel, Demand & Complexity, Analytics and the District tab: no page error. The District tab also at 1920 by 1080 and 390 by 844: nothing outside its card. On a phone the standards table scrolls sideways |

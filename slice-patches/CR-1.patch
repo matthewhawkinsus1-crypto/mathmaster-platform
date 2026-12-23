@@ -12,7 +12,7 @@ index 3dd4620db..745a9675b 100644
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
 diff --git a/docs/plans/switch-ledger/notes/sample-district-view.md b/docs/plans/switch-ledger/notes/sample-district-view.md
 new file mode 100644
-index 000000000..b51108ac6
+index 000000000..8b5fdcb50
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/sample-district-view.md
 @@ -0,0 +1,15 @@
@@ -26,7 +26,7 @@ index 000000000..b51108ac6
 +
 +**What it reads:** nothing but a made-up district written in `src/demo/sampleDistrict.js`. No student record, no server, no account; it stores nothing. It opens no real report and gives no one access to anything. CR2 to CR7 are not built.
 +
-+**The printing rule it keeps** (`src/platform/coordinator/coordinatorReport.js`): a figure is printed only with ten or more students and two or more teachers behind it, is rounded to the nearest 5, and never says that none or all of a group did something. A district total is the sum of the printed campus figures, so taking one from another gives nothing away.
++**The printing rule it keeps** (`src/platform/coordinator/coordinatorReport.js`): a figure is printed only with ten or more students and two or more teachers behind it, is rounded to the nearest 5, and never says that none or all of a group did something. A district total is the sum of the printed campus figures, so taking one from another gives nothing away. With one campus chosen, the "All campuses" row and column are not drawn.
 +
 +**Where it differs from the drawing:** there is no Print button and no link to the questions students met; the weeks are labelled by how long ago they were.
 +
@@ -45,12 +45,12 @@ index 000000000..fa3ea0b9a
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 new file mode 100644
-index 000000000..3d1068c9f
+index 000000000..2df0d1d57
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/SampleDistrictView.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"60a5b77cf459f44b","at":"+1,153 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
++{"key":"48c6d5076b50ace2","at":"+1,154 (added)","box":"b","what":"for the owner, off: a sample district report in the free demonstration (notes/sample-district-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json b/docs/plans/switch-ledger/src/components/demo/sampleDistrictView.css.json
 new file mode 100644
@@ -127,10 +127,10 @@ index bec00508b..cafda1b7a 100644
  }
 diff --git a/src/components/demo/SampleDistrictView.jsx b/src/components/demo/SampleDistrictView.jsx
 new file mode 100644
-index 000000000..369573029
+index 000000000..206a7924a
 --- /dev/null
 +++ b/src/components/demo/SampleDistrictView.jsx
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,154 @@
 +import { useMemo, useState } from 'react';
 +import { buildCoordinatorReport } from '../../platform/coordinator/coordinatorReport.js';
 +import { SAMPLE_COURSES, buildSampleDistrict, contentStandards } from '../../demo/sampleDistrict.js';
@@ -166,7 +166,8 @@ index 000000000..369573029
 +  return <td><strong>{figure.percent}%</strong> <span className="sdv-note">{figure.count} of {figure.of}</span><Bar percent={figure.percent} /></td>;
 +}
 +
-+function DoingTheWork({ report }) {
++// `one`: a campus is chosen, so its own row is the whole answer. A figure under "All campuses" would be that campus's.
++function DoingTheWork({ report, one }) {
 +  const last = report.weekly[report.weekly.length - 1];
 +  return (
 +    <Panel wide title="Are students doing the work?" note="Students who answered at least one question that week">
@@ -182,7 +183,7 @@ index 000000000..369573029
 +      <table>
 +        <thead><tr><th scope="col">Campus</th><th scope="col">Active last week</th><th scope="col">Assigned work finished</th></tr></thead>
 +        <tbody>
-+          {[[ALL, last.all, report.finished.all], ...report.shown.map((name) => [name, last.byCampus[name], report.finished.byCampus[name]])].map(([name, active, finished]) => (
++          {[...(one ? [] : [[ALL, last.all, report.finished.all]]), ...report.shown.map((name) => [name, last.byCampus[name], report.finished.byCampus[name]])].map(([name, active, finished]) => (
 +            <tr key={name}><th scope="row">{name}</th><Cell figure={active} /><td><strong>{share(finished)}</strong></td></tr>
 +          ))}
 +        </tbody>
@@ -191,17 +192,17 @@ index 000000000..369573029
 +  );
 +}
 +
-+function Standards({ report }) {
++function Standards({ report, one }) {
 +  return (
 +    <Panel wide title="Which standards need another look?" note="Students who are Secure or Mastered, of those with enough work to judge. Lowest first.">
 +      <div className="sdv-scroll" role="region" aria-label="Standards that need another look, by campus" tabIndex={0}>
 +        <table>
-+          <thead><tr><th scope="col">Standard</th><th scope="col">{ALL}</th>{report.shown.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
++          <thead><tr><th scope="col">Standard</th>{!one && <th scope="col">{ALL}</th>}{report.shown.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
 +          <tbody>
 +            {report.standards.slice(0, 4).map((row) => (
 +              <tr key={row.code}>
 +                <th scope="row">{row.code}<span className="sdv-note">{row.description}</span></th>
-+                <Cell figure={row.all} />
++                {!one && <Cell figure={row.all} />}
 +                {report.shown.map((name) => <Cell key={name} figure={row.byCampus[name]} />)}
 +              </tr>
 +            ))}
@@ -261,8 +262,8 @@ index 000000000..369573029
 +      </header>
 +
 +      <div className="sdv-grid">
-+        <DoingTheWork report={report} />
-+        <Standards report={report} />
++        <DoingTheWork report={report} one={Boolean(campus)} />
++        <Standards report={report} one={Boolean(campus)} />
 +        <Content content={report.content} courseLabel={courseLabel} />
 +        <Panel title="What evidence of growth is there?">
 +          <p className="sdv-empty"><strong>None yet.</strong> Growth is shown only from a start check and an end check on the same standards. No check has been given.</p>
@@ -805,10 +806,10 @@ index 000000000..28b1505c3
 +});
 diff --git a/tests/platform/sampleDistrictView.test.mjs b/tests/platform/sampleDistrictView.test.mjs
 new file mode 100644
-index 000000000..43740e280
+index 000000000..1e30ce376
 --- /dev/null
 +++ b/tests/platform/sampleDistrictView.test.mjs
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,130 @@
 +// THE SAMPLE DISTRICT VIEW: OFF AS SHIPPED, LABELLED AS MADE UP, AND WITH NO WAY TO A REAL RECORD
 +// (the owner's CR1, 23 December 2026; docs/plans/2026-12-22-coordinator-reports-design.md, slice 1).
 +import test, { after, before } from 'node:test';
@@ -922,4 +923,20 @@ index 000000000..43740e280
 +  const read = (file) => readFileSync(new URL(file, root), 'utf8');
 +  assert.match(read('src/App.css'), /\.mm-dashboard-content table \{\s*min-width: 640px;/, 'the rule this view answers');
 +  assert.match(read('src/components/demo/sampleDistrictView.css'), /\.sdv \.sdv-panel table \{[^}]*min-width: 0;/);
++});
++
++test('with one campus chosen, no figure of its own stands under "All campuses"', async () => {
++  const View = (await shim.ssrLoadModule('/src/components/demo/SampleDistrictView.jsx')).default;
++  // The panels hold no state, so calling each one draws it.
++  const text = (node) => (Array.isArray(node) ? node.map(text).join(' ') : node && typeof node === 'object'
++    ? text(typeof node.type === 'function' ? node.type(node.props) : node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++  const screen = mount(View, {});
++  const panels = () => ['DoingTheWork', 'Standards'].map((name) => text(findElement(screen.output, (element) => element.type?.name === name)).replace(/\s+/g, ' '));
++  const [north, all] = [reportOn('algebra1', { campus: 'North' }), reportOn('algebra1')].map((report) => report.weekly.at(-1).all.percent);
++  assert.notEqual(north, all, 'or this could not tell them apart');
++  panels().forEach((panel) => assert.match(panel, /All campuses/));
++  assert.match(panels()[0], new RegExp(`All campuses ${all} ?%`));
++  findElement(screen.output, (element) => element.type === 'select' && element.props.value === '').props.onChange({ target: { value: 'North' } });
++  panels().forEach((panel) => { assert.doesNotMatch(panel, /All campuses|South/); assert.match(panel, /North/); });
++  assert.match(panels()[0], new RegExp(`North ${north} ?%`));
 +});

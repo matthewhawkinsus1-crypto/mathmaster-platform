@@ -12,10 +12,10 @@ index 3dd4620db..a65716589 100644
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 new file mode 100644
-index 000000000..cb2cecd9c
+index 000000000..bf23f8a84
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,26 @@
 +# Teachers' screens count today's lessons (lane: coordinator reports)
 +
 +Every hunk is box **b**: behind `LESSON_WORK_ON_TEACHER_SCREENS` (`src/platform/mastery/lessonWorkSwitch.js`), **false**.
@@ -31,13 +31,15 @@ index 000000000..cb2cecd9c
 +| Analytics: SAT, ACT and TSIA2 cards | A figure, once there is enough work | A dash, for every class, and "Lesson work does not count toward this." |
 +| The level beside a name, everywhere it is drawn | "On Level" and "Masters" | "On Level" only |
 +
-+**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons.
++**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons. **The words about My Math Path stay too** (the "Math Path" column, "Adaptive path" and "Current adaptive posture"): it does not count lessons, and the words say what it is doing.
 +
 +**Analytics, Weekly Path, the Gradebook and the student panel** are handed the counted levels by a later patch (EV-2), because their callers are the teacher workspace and the gradebook.
 +
 +**The join with TEKS-COUNTS-SUBMITTED-WORK** (demo evidence lane): one line, `studentAsTeksDashboardReads` in `lessonEvidenceProfiles.js`. When that patch lands, it hands the student through `teksDashboardStudents`, or these screens will count questions only started.
 +
 +**A question for the owner:** how many exam-style answers should fill an exam card? If one were enough, the ACT card would go straight back to 100%, because its figure is worked out from lesson work. Until he says, the three cards stay blank for everyone.
++
++**A second question for the owner:** a student can read "Below Level" above a week planned at the middle difficulty, because My Math Path does not count lessons. What should the page say there?
 +
 +Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
@@ -72,20 +74,19 @@ index 000000000..047c68273
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 new file mode 100644
-index 000000000..4499c8c77
+index 000000000..c29345acc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,10 @@
 +[
 +{"key":"47c72ff72c1f8b76","at":"+302","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"49529a1ea3b3b2d2","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"4dc128e7b53d5c44","at":"+243","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"4c7d2e2639fc4be0","at":"+228,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"55ec5f2207480289","at":"+297","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"5fbe478df6941dc0","at":"+24,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"6fe99754ac3dd462","at":"+362","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"cbf838a979cb9630","at":"+316","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"d2c196246e003818","at":"+249,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"e3e098cf22174e9c","at":"+228,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
++{"key":"d2c196246e003818","at":"+249,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 new file mode 100644
@@ -172,7 +173,7 @@ index d03f62d85..7a4e21a83 100644
            {profile.performanceProjectionLabel}
          </span>
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index e24758b24..3fa4ee566 100644
+index e24758b24..a3c6ff915 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -1,4 +1,4 @@
@@ -192,25 +193,19 @@ index e24758b24..3fa4ee566 100644
  const tabButton = (active) => ({
    padding: '8px 11px', border: active ? '1px solid #1a73e8' : '1px solid var(--mm-border)', borderRadius: 8,
    background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 800, cursor: 'pointer',
-@@ -221,6 +225,10 @@ export default function StudentsRoster({
+@@ -221,6 +225,11 @@ export default function StudentsRoster({
      return byId;
    }, [students, assignments, masteryProfilesByStudentId, courseProfiles, classesById]);
  
 +  // WHAT IS SHOWN, AND WHAT PLANS. With the switch on, a level drawn here counts today's lessons, as TEKS & Mastery does
 +  // (EV1). `learningProfiles` and `masterySummary` stay as they were: the week's plan below is built from them, and must
-+  // be the plan the student gets (EV3).
++  // be the plan the student gets (EV3). So do the words about My Math Path (`pathLabel`): it does not count lessons, and
++  // "Scaffold / repair" there would tell a teacher that support had started when it had not.
 +  const counted = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? use(lessonWork)?.({ students, assignments, courseIdOf: (student) => courseContextFor(student).courseId }) : null;
    const masterySummary = (student) => masteryProfilesByStudentId[student.id] || {};
    // ONE VERDICT PER STUDENT.
    //
-@@ -232,12 +240,14 @@ export default function StudentsRoster({
-   // Profile the badge does; only the class level is still a class fact.
-   const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
-     courseLevel: courseContextFor(student).courseLevel,
--    profile: learningProfiles[student.id],
-+    profile: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id],
-   }).label;
- 
+@@ -238,6 +247,8 @@ export default function StudentsRoster({
    if (selected) {
      const mastery = masterySummary(selected);
      const domains = deriveDomainReadiness(mastery);
@@ -219,7 +214,7 @@ index e24758b24..3fa4ee566 100644
      const classRecord = classesById[selected.classId] || null;
      // The resolver answers from the class when there is one and falls back to
      // the period-keyed legacy profile only for a student who has not been
-@@ -284,12 +294,12 @@ export default function StudentsRoster({
+@@ -284,12 +295,12 @@ export default function StudentsRoster({
          <StudentDetailTabs active={detailTab} onSelect={setDetailTab} />
  
          <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
@@ -234,7 +229,7 @@ index e24758b24..3fa4ee566 100644
              // The SAME plan the student's own screen is built from. If the two
              // ever disagree, a teacher is being shown a recommendation the
              // student never received, which is worse than showing nothing.
-@@ -303,7 +313,7 @@ export default function StudentsRoster({
+@@ -303,7 +314,7 @@ export default function StudentsRoster({
            />
          )}
  
@@ -243,7 +238,7 @@ index e24758b24..3fa4ee566 100644
  
          {detailTab === 'assignments' && (
            <div>
-@@ -349,7 +359,7 @@ export default function StudentsRoster({
+@@ -349,7 +360,7 @@ export default function StudentsRoster({
            </select>
          </label>
        </div></div>
@@ -479,10 +474,10 @@ index 000000000..2369a5fc4
 +});
 diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
 new file mode 100644
-index 000000000..067f498ac
+index 000000000..6feb0606f
 --- /dev/null
 +++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,138 @@
 +// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
 +//
 +// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
@@ -582,6 +577,35 @@ index 000000000..067f498ac
 +  assert.ok(path, 'the student\'s own Path is drawn');
 +  assert.deepEqual(path.props.assignments, [LESSON], 'handed the lessons as the student\'s app holds them');
 +  assert.deepEqual(path.props.pathOptions.mastered, [], 'and options that count nothing more than the student\'s do');
++});
++
++// The words a teacher reads about My Math Path say what it is doing, and it does not count lessons. Counted, the student who
++// missed everything read "Scaffold / repair" over a Path still establishing a baseline.
++test('the words about My Math Path are the same with the switch on, on the list, Overview and the Path tab', async (t) => {
++  t.after(() => { delete globalThis[SWITCH]; });
++  const props = { students: STUDENTS, classes: [CLASS], assignments: [LESSON], courseProfiles: {}, masteryProfilesByStudentId: {}, onChangeClassPeriod() {}, onOpenAdministration() {}, onGenerateIEPReport() {} };
++  const text = (node) => (Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++  const wordsOn = async (on) => {
++    if (on) globalThis[SWITCH] = true; else delete globalThis[SWITCH];
++    let screen;
++    for (let turn = 0; !screen; turn += 1) {
++      try { screen = mount(Roster, props); } catch (error) {
++        if (turn > 200 || !/has not settled/.test(error.message)) throw error;
++        await new Promise((resolve) => { setTimeout(resolve, 5); });
++      }
++    }
++    const row = findElement(screen.output, (element) => element.type === 'tr' && text(element).includes('9002'));
++    const list = text(row.props.children.at(-2));
++    findElement(row, (element) => element.type === 'button' && text(element) === 'Open').props.onClick();
++    const overview = findElement(screen.output, (element) => element.type === 'div' && Array.isArray(element.props.children) && text(element.props.children[0]) === 'Adaptive path');
++    const tabs = findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentDetailTabs');
++    tabs.props.onSelect('path');
++    const posture = findElement(screen.output, (element) => element.type === 'p' && text(element).startsWith('Current adaptive posture: '));
++    return [list, text(overview.props.children[1]), text(posture).split('. ')[0]];
++  };
++  const off = await wordsOn(false);
++  assert.deepEqual(off, ['Establishing baseline', 'Establishing baseline', 'Current adaptive posture: Establishing baseline']);
++  assert.deepEqual(await wordsOn(true), off);
 +});
 +
 +test('the plan on that page is built from the levels it was always built from', () => {

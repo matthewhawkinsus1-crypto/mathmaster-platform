@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 23 December 2026: EV-1 and CR-1 re-cut after audit three; the last suites are running
+
+**Changed:** two lines of behaviour, each with a test. Table in [`slice-patches/README.md`](../../../slice-patches/README.md). **Running, one after another:** browser journeys, the full platform suite, the rules tests, the emulator suites.
+
+**New question for the owner:** what should a student's page say when "Below Level" stands above a week planned at the middle difficulty? In the README, with a recommendation.
+
+### Audit three's verdicts, as the lanes lead sent them, 05:46 UTC
+
+> EV-1 with its -VITE: TAKE WITH ONE CHANGE, off. With EV-1 on, a student who missed everything reads "My Math Path, current adaptive posture: Scaffold / repair" while My Math Path is still establishing a baseline and offers Difficulty 3; a teacher would think support had started. One line, on the audit's page; your tests still pass with it, so it needs a test of its own. CR-1 with its -VITE: TAKE WITH ONE CHANGE, off: choose one campus and "All campuses" shows that campus's own figure (82% where the true one is 79%); the fix leaves that row and column out when one campus is chosen (tried on screen). EV-1C 1d096b28: TAKE on the owner's yes, off; you are right to want a dash (two right answers read 100% beside "Establishing Baseline"). OFF means off was confirmed by its own builds (784 files identical); no student who is not the teacher's and no name in the district view was found; every district figure recomputed and matched. Re-cut EV-1 and CR-1 with tests for both changes; run the full suite and the rules and emulator suites the audit did not; differences to audit three; hashes to me. One more for the owner from the audit, which you should word: even then "Below Level" stands above a week planned at Difficulty 3 on one page, which follows from his EV3 answer, but the page does not say why.
+
 ## 23 December 2026: EV-1C is cut, held; both teacher views and the dark theme looked at
 
 **Done:** `EV-1C` (CCMR Readiness's course column) and the look at both views and themes. Details in [`slice-patches/README.md`](../../../slice-patches/README.md). **Running:** the repository's browser journeys with the switches off, then the full suite with `EV-1C`.
