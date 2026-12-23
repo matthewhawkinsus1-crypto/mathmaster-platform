@@ -73,7 +73,7 @@ In the tables, "Check" gives the first letters of the fix's fingerprint and the 
 | 143 | Demo Experience is the most technical page: "Everything below is synthetic and isolated from production student data", "Live JSON assignments", "Seeded results backed by answers". | "Demo: every person, class and grade below is made up. No real student is shown.", "Assignments", "Graded results", and about 12 more like these. | `f189fbb909dc`, audit three (note 1) |
 | 160 | Path content coverage lists tools by code name, "systemsWorkspace", with "Unsafe here". | "Systems Workspace", "Left out on purpose". The table is called "Supports each kind of question offers". | `8be2387f0bda`, audit three |
 | 152 | The same page reads as a list of failures: red "Needs work" and "Support gaps 48". | "Not available yet" and "Supports not available yet". Still red, and still counted. | The same fix as row 160 |
-| 144 | When the AI is not set up, a teacher reads "Set OPENAI_API_KEY in Firebase Secret Manager and redeploy…". | "MathMaster's built-in AI is not set up yet. Ask your MathMaster administrator to set it up." | `f1264da670ec`, audit eight. **Two more steps:** it no longer fits today's `main` and must be cut again, and most of the words need a deploy of the server functions |
+| 144 | When the AI is not set up, a teacher reads "Set OPENAI_API_KEY in Firebase Secret Manager and redeploy…". | "MathMaster's built-in AI is not set up yet. Ask your MathMaster administrator to set it up." | `f1264da670ec`, audit eight. **Two more steps:** its record files must be joined by hand with today's `main` (the program itself fits), and most of the words need a deploy of the server functions |
 
 ## Group 6: Sign-in
 
@@ -128,7 +128,7 @@ No row was left out for want of a written verdict.
 ## Notes
 
 1. **Cut again after the audit read it (rows 12, 340, 143, 321, 365).** I compared each with the cut the audit read. For rows 12, 340 and 321, every line of the program is the same. Row 365 differs only in a comment. Row 143 differs in one word, "Graded results", which the audit had asked for.
-2. **Do they still fit?** I tried each patch alone on `main` as it stood at 04:07 UTC on 23 December (`e9327740c`). All fit but two: row 144, above, and row 379, which goes in after row 169's first patch, as planned. I ran no tests; the full test runs are the lanes' and the integrator's.
-3. **Rows 1, 2, 25 and 141: one check is still open.** Audit eight took them on the condition that its own full test run on these fixes comes out clean, and I found no result written down. The lane's own full run was clean (22,114 passed, none failed), but on the first cuts of these four. Your yes can come first; the merge should wait for that run.
+2. **Do they still fit?** I tried each patch alone on `main` as it stood at 04:07 UTC on 23 December (`e9327740c`). All fit but two: row 144, which clashes only in two record files, and row 379, which goes in after row 169's first patch, as planned. I ran no tests; the full test runs are the lanes' and the integrator's.
+3. **Rows 1, 2, 25 and 141: one check is still open.** Audit eight took them on the condition that its own full test run on these fixes comes out clean, and I found no result written down. The lane says its own newest full run, with this batch in, is clean (22,159 passed, none failed). Your yes can come first; the merge should wait for that run.
 4. **Two patches that touch the same screen** can each need a small join in a record file. The lanes' pages say where.
 5. **Bytes** are the lanes' and audits' own measurements, after compression. Groups 2, 3, 5, 6 and 8 include small savings in places, which are not counted here.
