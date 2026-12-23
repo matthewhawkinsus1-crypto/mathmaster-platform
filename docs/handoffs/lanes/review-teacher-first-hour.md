@@ -662,6 +662,10 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **Main moved again, to `dc8f618d28a3` (#936, #946).** The nine and `step-keeps-the-cursor` apply unchanged together, tree `bdeaa83c73d3`; `ledger:switches` 0; the unit files they change 219 pass; no file in common. `teacher-form-after-failed-sign-in` clashed on its ledger record only and is re-cut, `314d15b9a377`. CI's browser list moves to this main, on all ten together.
 
+**And to `c31cb695c453` (#948, #941), 16:32 UTC.** The ten apply unchanged, tree `7bb79cee1c6d`; `ledger:switches` 0 on that main and on the stack; the unit files they change 219 pass; no file in common. The two other waiting sign-in patches apply too. The browser list now running stays on `dc8f618d28a3`. After it, only jobs that load a changed file run again: those on the made-up school (`fakeServer.js`, and the three deadline and submission files it uses). The Path manifest is read by the administrator's Path release panel only, and no patch here touches that.
+
+**The list on `dc8f618d28a3`, all ten together, CI's fonts, so far (16:41 UTC):** PASS `browser-accessibility-keyboard-and-names` (the calculator check with it), both Test Cycle jobs, `pass3-student-screens-2`. `tests/tools` and the plain checks 0; unit shard 1 of 4: 0.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
