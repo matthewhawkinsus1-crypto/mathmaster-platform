@@ -98,21 +98,22 @@
 | 453 | COMBINE-SAME-NUMBER | Batch twelve: audited, TAKE; full run and walks clean |
 | 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: audited, TAKE; full run and walks clean |
 | 469, N78 | | Left: the accessibility review lane has patches |
-| 460, 462 | | Left: other lanes have patches on those files |
+| 460 | | Left: other lanes have patches on those files |
 | 451, 452 | | Left: they need words from the owner |
 | 248 | | Left: hiding a 100% leaves an empty list with a sentence that would be wrong |
 | 277 | | Left: it needs a sentence from the owner |
 | N73 | | Left: the help panel it names is not on main |
-| 442 | | Left: one of the landing patches and another lane change that file |
-| 157 | | Left: five lanes have patches on that file |
 | 415 | ONE-NEXT-BUTTON | Batch thirteen: with audit nine |
 | 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: with audit nine. Later idea, needs the owner's yes: mark the right choice too once the question is closed; that would send the right choice to the browser after close |
-| 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | Batch thirteen: with audit eight |
+| 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | Batch thirteen: audited, TAKE once a full run is clean |
 | 493 | none | Withdrawn: the goal setting lane has it (WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK) |
 | 499 | SUBMIT-STAYS-READY | Batch thirteen: with audits eleven and ten |
 | 439 | GRADES-OPENS-ON-WORK | Batch thirteen: with audit nine |
-| 442, 482, 462, 157 | none yet | Next, each its own patch |
-| 378 | none yet | Next: wording proposed for the owner, nothing visible built without a yes |
+| 157 | STUDENT-ACCESS-READS-LEFT | Batch fourteen: with audit eleven. Explaining the whole way of getting students in needs words from the owner |
+| 482 | REFERENCE-CLOSE-FITS | Batch fourteen: with audit eleven |
+| 442 | ONE-UNIQUE-STUDENT | Batch fourteen: with audit eleven. The table is in landing group 1. The program words need the owner |
+| 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: with audit eleven |
+| 378 | none | For the owner: wording proposed in `slice-patches/README.md`, batch fourteen. Nothing built |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook

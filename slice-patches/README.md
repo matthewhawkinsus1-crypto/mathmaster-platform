@@ -6,6 +6,54 @@
 
 `landing-five-to-twelve/` holds one file for each batch, on main `c9734b4b6bbe`. They wait for the owner's yes.
 
+## Batch fourteen
+
+On main `480698680`. No new words. Each patch is one row, stands alone, and waits for the owner's yes.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `STUDENT-ACCESS-READS-LEFT` | 157 | Student Access: the opening words start at the left, "none yet" is not in the large letters of a real code, a period is said once, and a row no longer repeats the teacher's own email. The page still lists every student, so it is still long. | Teachers, laptop and phone |
+| `REFERENCE-CLOSE-FITS` | 482 | The Close button on the reference sheet is as wide as its words. Before, "Close" ran past its edge. | Students, laptop, tablet and phone, and with 200% text |
+| `ONE-UNIQUE-STUDENT` | 442 | Analytics says "1 unique student", not "1 unique students". The table in the same row, with rows centered under headings at the left, is already fixed in landing group 1. | Teachers, laptop and phone |
+| `INSPECTOR-SAYS-WHO-GRADED` | 462 | Inspect Response shows "Teacher-assigned result" and the audit history only after a teacher has changed the grade. No grade changes. | Teachers, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `480698680` |
+| --- | --- | --- |
+| `STUDENT-ACCESS-READS-LEFT` | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | `966241fd754540d0a56438fb7232312fd52a3b73` |
+| `REFERENCE-CLOSE-FITS` | `f0fcf407095cda628c0af3a0dd97de9a0af4cb4d022912c4cb4d58e9abfad218` | `3c1b267bcbc835aa2a6c4a74de6ccde867077831` |
+| `ONE-UNIQUE-STUDENT` | `01c4016ec2dff37007392dedd8929f83ea7514698021057d92733ad8700b6b8f` | `546e84ee8cce3c12e420c2d2e14e079dc5bf6327` |
+| `INSPECTOR-SAYS-WHO-GRADED` | `17054a2bdcc610b0208831a3f90fe5255eb6d729db2c9c1e5c77ef2f1f5cd33a` | `c07b07ccb3df4aedb57f62629da15a4d2e505017` |
+
+| First load, against main, as written / as downloaded | Sign-in | Student home | Teacher home |
+| --- | --- | --- | --- |
+| `STUDENT-ACCESS-READS-LEFT` | 0 / −1 | 0 / +15 | 0 / +9 |
+| `REFERENCE-CLOSE-FITS` | 0 / −4 | 0 / +3 | 0 / −7 |
+| `ONE-UNIQUE-STUDENT` | 0 / 0 | 0 / −9 | 0 / −13 |
+| `INSPECTOR-SAYS-WHO-GRADED` | 0 / 0 | 0 / −15 | 0 / −27 |
+
+Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `REFERENCE-CLOSE-FITS`, whose fault is main's own code (one line). Its same line for the SAT sheet has no browser check of its own. Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do.
+
+**`ONE-UNIQUE-STUDENT` meets landing group 1** on one long line of `DistrictAnalyticsView.jsx`. When group 1 is cut again, that line takes both changes.
+
+### Row 378: words for the owner to choose
+
+Nothing is built for this row. The Discipline Tracker already leaves the form out for a district that has none.
+
+| Screen | Now | Proposed |
+| --- | --- | --- |
+| Discipline Tracker, for a district with a form | "MathMaster saves the time and sends each student's violations to the district's Campus Violation Tracker form after the class period ends." | "MathMaster saves the time and sends each student's violations to the district's conduct form after the class period ends." |
+| Grade Export | "Final grades as Frontline TEAMS files: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL." | "Final grades as files for the district's gradebook: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL." |
+
+The second one takes away a true fact: the files are made for TEAMS. A district that uses TEAMS may want to read that.
+
+![Student Access before and after: the opening words at the left, "none yet" in ordinary letters, each period once](pictures/student-access.jpg)
+
+![The reference sheet on a phone: "Close" past the edge of its button, then inside it](pictures/reference-close.jpg)
+
+![Analytics with one student counted under Students with supports](pictures/one-student.jpg)
+
+![Inspect Response before a teacher has changed the grade: the automatic result alone](pictures/inspector-untouched.jpg)
+
 ## Batch thirteen
 
 On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs from it by #940 only. No new words.

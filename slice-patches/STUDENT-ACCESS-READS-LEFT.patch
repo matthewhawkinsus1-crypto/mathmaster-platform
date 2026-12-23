@@ -1,0 +1,239 @@
+From eb6cc5d6881cbd63e9435505083ec9264dcd30ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:18:02 +0000
+Subject: [PATCH 1/2] Student Access reads as a list
+
+The opening words start at the left, "none yet" is not in the large letters of a
+code, a period is said once, and a row does not repeat the teacher's own email.
+Polish walk, row 157. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../notes/student-access-reads-left.md        | 11 +++
+ src/SignInAccess.jsx                          | 16 ++--
+ .../studentAccessReadsLeftJourneys.mjs        | 92 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 118 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-access-reads-left.md
+ create mode 100644 tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..f3e3288fd9c3f65fd4adae601bf844fd2cf91183 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Student Access reads as a list
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/student-access-reads-left.md b/docs/plans/switch-ledger/notes/student-access-reads-left.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c3a23c6f19d36a53d9eaec92b97126227042b1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-access-reads-left.md
+@@ -0,0 +1,11 @@
++# Student Access reads as a list (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the opening words of Student Access were centered above cards that start at the left. A class without a code said "none yet" in the large letters of a real code. Every class card said its period twice, and every student's row repeated the teacher's own email (polish walk, row 157).
++
++**What changes, for a teacher on Student Access, on a laptop or a phone:** the words start at the left. "none yet" is in ordinary letters. A period is said once. A row names the teacher only when it is not the person signed in.
++
++**What does not:** no word is new. Codes, PINs, IDs and buttons are the same. An administrator's own page still names every student's teacher. The page is still long: it lists every student. Nothing here explains the whole way of getting students in, as that needs words from the owner.
++
++Held by `tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs`.
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce29028716f1e44d17885f29242bed882d12d16..c3708eac3463cd9529fba339ef33d732e2134f75 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -284,7 +284,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   };
+ 
+   return (
+-    <div>
++    <div style={{ textAlign: 'left' }}>
+       <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
+         {adminMode
+@@ -346,16 +346,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+             return (
+               <div key={classRecord.classId} style={{ border: '1px solid var(--mm-border-soft)', borderRadius: '10px', padding: '13px 15px', background: 'var(--mm-surface-sunken)' }}>
+                 <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+-                  {classRecord.name || classRecord.classId}{classRecord.period ? ` · ${classRecord.period}` : ''}
++                  {classRecord.name || classRecord.classId}{classRecord.period && !String(classRecord.name || '').includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+                 </div>
+                 <div
+                   style={{
+                     margin: '7px 0 11px',
+-                    fontFamily: 'ui-monospace, Menlo, Consolas, monospace',
+-                    fontSize: 'calc(25 * var(--mm-px))',
+-                    fontWeight: 900,
+-                    letterSpacing: '0.12em',
+-                    color: code ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)',
++                    // A code is read from the back of the room; "none yet" is not a code.
++                    ...(code
++                      ? { fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 'calc(25 * var(--mm-px))', fontWeight: 900, letterSpacing: '0.12em', color: 'var(--mm-primary-text)' }
++                      : { fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }),
+                   }}
+                 >
+                   {code || 'none yet'}
+@@ -452,7 +451,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                   <strong style={{ fontSize: 'calc(16 * var(--mm-px))', ...(nameMissing ? { color: 'var(--mm-warning-text)', fontStyle: 'italic' } : {}) }}>{formatStudentName(student)}</strong><span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}> · MathMaster ID {student.studentId}</span>
+                   <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '3px', wordBreak: 'break-word' }}>
+                     {student.classPeriod}
+-                    {student.assignedTeacherEmail && <> · Teacher: {student.assignedTeacherEmail}</>}
++                    {/* On the teacher's own list, only another teacher is worth naming. */}
++                    {student.assignedTeacherEmail && (adminMode || student.assignedTeacherEmail.toLowerCase() !== String(signedInEmail || '').toLowerCase()) && <> · Teacher: {student.assignedTeacherEmail}</>}
+                     {student.linkedEmail && <> · {student.linkedEmail}</>}
+                   </div>
+                   {/* The district ID is printed only when it is not the
+diff --git a/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs b/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..60396167833dd864c8872a9714eab4e8e991b275
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
+@@ -0,0 +1,92 @@
++// STUDENT ACCESS READS AS A LIST (polish walk, row 157), in the real App
++// (in-memory Firebase, synthetic school), as its teacher.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
++//
++//   opening words    start at the left, as the cards under them do
++//   a class          its period is said once
++//   no code yet      in ordinary letters; a real code is still the large one
++//   a student        the row does not repeat the teacher's own email
++//   someone else's   an administrator's list still names another teacher
++//
++// Laptop and phone. Exits non-zero on any failure.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const size = (locator) => locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
++const open = async (page, tab) => {
++  const button = page.getByRole('button', { name: new RegExp(`${tab}$`) }).filter({ visible: true });
++  // A phone keeps the sidebar behind its menu button.
++  const menu = page.locator('button[aria-expanded="false"]').filter({ hasText: /☰|Menu/i, visible: true });
++  await button.or(menu).first().waitFor({ timeout: 30_000 });
++  if (!await button.count()) await menu.first().click();
++  await button.first().click();
++};
++const OWN = 'Teacher: teacher@harness.example';
++
++for (const { name, ...device } of [
++  { name: 'laptop', viewport: { width: 1366, height: 900 } },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++]) {
++  const context = await newSchoolContext(browser, device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'networkidle' });
++  await open(page, 'Student Access');
++  const heading = page.getByRole('heading', { name: 'Student Access', exact: true });
++  await heading.waitFor({ timeout: 30_000 });
++  await page.getByText(/students on the roster/).waitFor({ timeout: 30_000 });
++  const words = page.getByText(/^Students sign in with a school Google account/);
++  check(await words.evaluate((element) => getComputedStyle(element).textAlign) === 'left' && await heading.evaluate((element) => getComputedStyle(element).textAlign) === 'left', `${name}: the opening words start at the left`);
++  const card = page.getByText('Algebra II — Period 3', { exact: true }).filter({ visible: true }).first();
++  check(await card.count() === 1 && await page.getByText(/Period (\d) · Period \1$/).count() === 0, `${name}: a class says its period once`);
++  const none = page.getByText('none yet', { exact: true }).first();
++  check(await size(none) < 17, `${name}: "none yet" is in ordinary letters`, `${await size(none)}px`);
++  if (SHOTS) await heading.evaluate((element) => element.scrollIntoView({ block: 'center' }));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `student-access-${name}.png`) });
++  const main = page.getByRole('main');
++  check(!(await main.innerText()).includes(OWN), `${name}: no row repeats the teacher's own email`);
++  check(/Period \d/.test(await page.locator('[data-district-id-status]').first().locator('xpath=..').innerText()), `${name}: a row still says the student's period`);
++  await context.close();
++
++  // A class with a code, seen by the root administrator, who has every teacher's students.
++  const second = await newSchoolContext(browser, device);
++  const admin = await second.newPage();
++  admin.on('pageerror', (error) => check(false, `${name}, with a code: page error`, error.message));
++  await admin.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'networkidle' });
++  await admin.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    store.set('grades/910003', { ...store.get('grades/910003'), assignedTeacherEmail: 'colleague@harness.example' });
++    store.set('classJoinCodes/HX7K2M', { classId: 'c-alg2-p3', className: 'Algebra II — Period 3', classPeriod: 'Period 3', active: true });
++  });
++  await open(admin, 'Student Access');
++  const code = admin.getByText('HX7K2M', { exact: true });
++  await code.waitFor({ timeout: 30_000 });
++  check(await size(code) >= 24, `${name}: a real code is still large`, `${await size(code)}px`);
++  const text = await admin.getByRole('main').innerText();
++  check(text.includes('Teacher: colleague@harness.example') && !text.includes(OWN), `${name}: another teacher's student still says whose`);
++  await second.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nStudent Access reads as a list: all checks pass.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..2d39e8b5f15569c725649fba24b795987dae547d 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/studentAccessReadsLeftJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From c07154965ecee11ffcfddfc1d6771993855d62dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:18:04 +0000
+Subject: [PATCH 2/2] Ledger: Student Access reads as a list, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/SignInAccess.jsx.json | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea4a1702a0d3eced0255f6137114462fe5a8c633
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"}
++]
+-- 
+2.43.0
+

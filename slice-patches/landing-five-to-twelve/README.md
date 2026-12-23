@@ -2,9 +2,9 @@
 
 One file for each batch, cut on main `c9734b4b6bbe`, to be ready when the owner says yes. **The owner has not said yes to these.** Nothing here lands before that.
 
-Main has since moved to `5e709c6d28ac` (#940), which touches none of these files.
+Main has since moved to `480698680`, which touches none of these files.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone, not these joined files.
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight then read these eight joined files: TAKE, in order, with the owner's yes. They also apply on main `480698680`, where all 41 browser checks pass.
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
@@ -72,4 +72,5 @@ Tried as a merge with each open pull request on 23 December. Switch-ledger recor
 | #925 | The workflow file and its test only |
 | #926 | `AttendanceHistoryPanel.jsx`, `LiveAttendancePanel.jsx` and `NewTeacherHome.jsx` (files 4 and 6) |
 | #928 | None |
+| #944 | `src/components/teacher/LessonPreflightModal.jsx` (file 1). Its "could not save" message sits just above the footer, where `NOTICES-ABOVE-THE-BUTTONS` lifts notices to. Keep both, then check in the browser that a notice does not cover the message. Found by audit eight. |
 
