@@ -5,20 +5,32 @@
 
 ## Latest, newest first
 
+### 2026-12-23 16:58 UTC: first load on main `c31cb695c453`; the rig is the cured one
+
+**First load by content on `c31cb695c453`,** compressed bytes (uncompressed in brackets), sign-in 0 for both: 1 + 2C-MIN **+1 (+13)** on each Home; 1 + 2C **−5 (−1)** on each Home. `App` is the only first-load file that changes. Build and budget exit 0 for main and for both forms. The same as on the mains before.
+
+**Also exit 0 there,** on 1 + 2C-MIN: lint; `tests/tools` 2,031 of 2,031. The nearest tests, plain checks and `test:path-release` are running.
+
+**Browser jobs on 1 + 2C, main `dc8f618d28a3`, in CI's fonts, rig `0464cf0ad`:** 7 passed, no red: `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`, `secured-tool-browser-contract`, `pass3-student-screens`, `pass3-student-screens-2`. `pass3-secure-screens` and `radical-step-algebra/solves` were stopped within two minutes of their start and have no result.
+
+**Every job from here on uses the rig at `5b720c821`,** in which two jobs side by side no longer share build caches. The passes above stand.
+
 ### 2026-12-23 17:00 UTC: which browser jobs run on main `c31cb695c453`
 
 By the lanes lead's word, one built file differs between `dc8f618d28a3` and `c31cb695c453`: the Administration "Path coverage" screen. So a job needs the newest main only if it opens that screen, or if its harness or its data changed.
 
-**54 of the 81 jobs run on the newest main; 27 finish on `dc8f618d28a3`.** A script followed the file names written in each driver, through the files under `tests/` and `scripts/`, and stopped at `src/` and `functions/`. A job is on the first list if that reaches a changed file, or a folder holding one: `fakeServer.js`, the three changed `functions/shared/` files, the Path bank and its release, a lesson file, a draft. It reads names, not behaviour. So the first list is wider than needed, and a file name put together while a driver runs would be missed.
+**58 of the 81 jobs run on the newest main; 23 finish on `dc8f618d28a3`.** A script followed the file names written in each driver, through the files under `tests/` and `scripts/`, and stopped at `src/` and `functions/`. A job is on the first list if that reaches a changed file, or a folder holding one: `fakeServer.js`, the three changed `functions/shared/` files, the Path bank and its release, a lesson file, a draft. It reads names, not behaviour. So the first list is wider than needed, and a file name put together while a driver runs would be missed.
 
-**So that no job runs twice,** the jobs on the first list that have not run yet run once, on the newest main only. The two jobs running now end first. Three that passed on `dc8f618d28a3` run again: `student-runtime`, `student-runtime-4`, `pass3-student-screens-2` (each reads lesson files or folders that changed).
+**So that no job runs twice,** the jobs on the first list that have not run yet run once, on the newest main only. Three that passed on `dc8f618d28a3` run again: `student-runtime`, `student-runtime-4`, `pass3-student-screens-2` (each reads lesson files or folders that changed).
+
+**Four were added at 16:56** on the lead's second word: `pass3-graph-feature-rush`, `pass3-graph-the-line` and `pass3-test-cycle-lifecycle` run the real server functions, and `pass3-secure-screens` loads server code. Of the 23 left, no driver reaches the file that opens Path coverage.
 
 On the newest main, 1 + 2C, tree `87ee8d371cd9bea6a42ffa07f2eefff89a057487`:
 
 - `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-keyboard-and-names`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`
 - `interactive-capability-certification`: `certify/capabilities`
-- `student-pass3-emulator-journeys`: `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-test-cycle-rich-tools`
-- `student-runtime-browser-gates`: `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `student-runtime`, `student-runtime-4`
+- `student-pass3-emulator-journeys`: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`
+- `student-runtime-browser-gates`: `pass3-secure-screens`, `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `student-runtime`, `student-runtime-4`
 - `student-teacher-journeys`: `accommodation-review`, `app-urls`, `district-id`, `every-question-renders`, `honors-ccmr`, `pass3-student-journeys`, `private-controls`, `question-editor`, `radical-server-grading`, `restored-draft-focus`, `step-algebra-operand`, `student`, `student-grade-journeys`, `student-replays`, `student-teaching`, `submit-and-finish`, `teacher`, `teacher-case-review`, `teacher-drafts`
 - `theme-certification`: `browser-readability`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`, `forced-colours/desktop`, `forced-colours/phone`
 - `work-view-browser-matrix`: `work-view-matrix`, `work-view-opener-cover`
@@ -28,8 +40,7 @@ On `dc8f618d28a3`, 1 + 2C, tree `bbbf252dd1293872aa47a1065bfbc80f198479c8`:
 - `accessibility-certification`: `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`
 - `path-tool-browser-contract`: `secured-tool-browser-contract`
 - `question-family-cases-browser`: `journeys`
-- `student-pass3-emulator-journeys`: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-test-cycle-lifecycle`
-- `student-runtime-browser-gates`: `pass3-secure-screens`, `pass3-student-screens`, `radical-workshop`, `response-formats`, `student-runtime-2`, `student-runtime-3`
+- `student-runtime-browser-gates`: `pass3-student-screens`, `radical-workshop`, `response-formats`, `student-runtime-2`, `student-runtime-3`
 - `student-teacher-journeys`: `student-representations`, `teams-family-emails`
 - `work-view-stage-4-certification`: `certify/android-landscape`, `certify/android-narrow`, `certify/chromebook`, `certify/iphone-landscape`, `certify/iphone-portrait`, `certify/laptop`, `certify/tablet-landscape`, `certify/tablet-portrait`
 
