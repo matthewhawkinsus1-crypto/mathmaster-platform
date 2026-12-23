@@ -20,6 +20,18 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The base changed a third time, 12:55 UTC
+
+> (1) CI IS GREEN ON c9734b4b6bbe: main's own run 51305968648 finished 12:51 UTC, 101 jobs passed, 0 failed, 3 skipped [...]. You may now cite it as the main-alone leg for anything cut and run on that commit. (2) MAIN MOVED A THIRD TIME [...]. 21 files differ from 5e709c6d28ac: functions/functionsCommon.js, functions/testCycleFunctions.js, a new functions/shared/heldSecureQuestions.mjs, firestore.rules and its district draft, their ledger records and a note, and tests [...]. Nothing under src/, tests/browser or .github. [...] RULING, same shape as 11:36: do not restart a run in progress; finish it and label every result with its base. Then [...]: re-apply, record the new tree, run tests/tools, CI's plain checks, `npm run ledger:switches` on the whole stack against main, and the platform tests near your patches. [...] a src-only lane says so in one line and names which emulator-backed jobs it re-ran. [...] No reply needed unless something does not apply or goes red.
+
+The message writes the commit as `48069868092b`; the real one is `480698680928`.
+
+**All five apply unchanged on `480698680928`; no hash changes.** Trees there: `EV-1` `4c90eaf095e3`; with `EV-1-VITE` `08b639eef321`; `EV-1` with `EV-1C` `de7f17530eae`; `CR-1` `746394241e31`; with `CR-1-VITE` `921331f806f6`; all five `0225f8dbf6efcbbf90cbdb568d54cfd73733f918`.
+
+**No server file or rule is in these patches,** and their screens call none of the changed functions. Queued on the new base anyway, behind the browser run: the rules suite and CI's two Test Cycle jobs (`pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`), with the checks the ruling names. Nothing is run on `5e709c6d28ac`; this base replaces it.
+
+**Browser run on `c9734b4b6bbe`, switches on, so far:** 4 of 43 jobs, all passed. One is `contrast-and-targets`, the job that was red on the second cut.
+
 ### The base changed again, 11:36 UTC
 
 > MAIN MOVED AGAIN: it is 5e709c6d28ac (#940, merged 11:21 UTC). Only four files differ from c9734b4b6bbe [...]. RULING: do not restart a run that is in progress on c9734b4b6bbe. Finish it and label every result with that base. When it ends [...]: re-apply your patches on 5e709c6d28ac, record the new final tree, and run there the tools tests, CI's plain checks, tests/platform/switchLedger.test.mjs, and anything of yours that functionOperationsMath.mjs touches. If a patch no longer applies, re-cut it and send the new sha256 to your audit. Main's own CI run on 5e709c6d28ac is 51319766208, pending at 11:34; the run on c9734b4b6bbe had not finished: cite neither as green.

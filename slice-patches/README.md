@@ -33,7 +33,7 @@ Two existing screens' files are touched for it: `StudentPerformanceBadge.jsx` (a
   - full suite: 22,260 tests, 22,258 passed, 0 failed, 2 skipped (grade tests on `main` that need the emulator);
   - `tests/tools`: 2,029 passed, 0 failed; CI's 20 other plain checks;
   - rules tests: 453 passed, 0 failed; the 41 other emulator suites: 1,317 passed, 0 failed.
-- **On the newest `main`, `5e709c6d28ac`,** all five apply unchanged: tree `abd20f6ad20c961da14b5cb0786f4436626c3bca`. Not run there yet: `tests/tools`, the plain checks and the ledger order test. They are queued.
+- **On the newest `main`, `480698680928`,** all five apply unchanged: tree `0225f8dbf6efcbbf90cbdb568d54cfd73733f918`. Not run there yet: `tests/tools`, the plain checks, the switch ledger, the rules tests and the tests near these patches. They are queued.
 - **Not finished on this cut:** CI's browser checks, running on `c9734b4b6bbe`.
 
 **Second cut, 23 December, after audit three (page at `claude/lane-audit-three`).** `EV-1` and `CR-1` changed; `EV-1C` and both `-VITE` files are the same bytes as before.
