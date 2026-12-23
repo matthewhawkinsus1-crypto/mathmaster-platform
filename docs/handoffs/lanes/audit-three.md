@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The five that land together, private-controls whole in CI's fonts: passes (23 December 2026, 16:15 UTC)
+
+**Covers:** `6b7eff81b5ac`, `024987bce24c`, `980fc0664d75`, `bf6d36f7ae73` and `6fa67f91f007` on main `0d0883f236ff`, tree `c054fe843d82`. They apply on `dc8f618d28a3`, tree `77e95a255ced`, where 261 related tests pass.
+
+CI's `student-teacher-journeys/private-controls`, whole, four sizes, on the shared runner in CI's fonts: **exit 0,** 1,036 checks, 802 seconds. It holds the journeys for the double-click, the Test questions and the attendance messages. Nothing I owed on these five is left.
+
+**They wait for** the owner's yes (230, 235 and 251 bytes on the first pages, and the changes a teacher sees) and for the lane's full suite and other browser jobs.
+
+**With this, every result of mine that was drawn in the wrong font has been run again, or named as replaced by its lane's own runs.**
+
 ## The keyboard link and landing 01 with 02, in CI's fonts: both pass (23 December 2026, 16:13 UTC)
 
 ### The keyboard link is not printed: TAKE once the owner says yes
