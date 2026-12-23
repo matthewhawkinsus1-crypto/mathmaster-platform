@@ -47,6 +47,22 @@ Exit codes. Main alone: CI's run above, where every one of these passed.
 
 The results above are evidence for `2e9ff54b9927` only. READY needs, on the new main: the apply, `tests/platform`, `tests/tools`, CI's plain checks, and CI's browser jobs wherever a file this set or the merges touched is opened. Files of this set that moved: `vite.config.js`, `functions/shared/submissionIngestion.mjs`, its ledger record, and the switch table. Workflow file that moved: `student-teacher-journeys.yml`. Main alone may be cited from CI's run on that commit once the lead reports it green.
 
+### On `c9734b4b6bbe`
+
+- **The opener check that went red** (`workViewOpenerCover.mjs`, asked for first by the lead at 10:41 UTC): switch off 0, switch on 0, all 59 readings both ways. The check was not edited.
+- **The two student-runtime reds** (`toolFocusAndUndo.mjs`, `composedOutcomePolicy.mjs`), three times each, one at a time, as the lead asked: main alone 0, 0, 0; switch off 0, 0, 0; switch on 0, 0, 0. They were red once, with the switch on, on the old main and an earlier cut, while three builds ran beside them. The switch does not turn them red on this cut.
+- `switchLedger.test.mjs` (asked at 10:59 UTC): 0 after each patch.
+
+### Main moved again: `5e709c6d28ac`
+
+The lead's ruling (11:36 UTC): finish a run in progress on `c9734b4b6bbe` and label it; then apply on `5e709c6d28ac`, record the new tree, and run there the tools tests, the plain checks, `switchLedger.test.mjs` and anything `functionOperationsMath.mjs` touches. Neither main's CI run on `c9734b4b6bbe` nor the one on `5e709c6d28ac` was finished then: neither is cited as green.
+
+All five patches apply there with the same bytes. Trees after 1 to 4: `12f7a04706ce479442145147b9dcbd89d5a12597`, `ded1c22422381c58f1beb30a71a0fe81bb707dc9`, `6a6086d1004209dae37698e45a2f9b2d2213e5a3`, `f5af17c5f82cb42d7282a2bd764dde7d64685dc3`. Patch 5 goes on EXIT-TICKET-TIMING-ENDS as re-cut (`ec991bd71a07…`, tree `a5bfd96e30563ff9a8fa4139e39b5e362a6f210d`), and gives `03b499141cd067eb9d1d390ee95e2506318d5042`.
+
+**The ledger as CI runs it** (asked at 11:40 UTC), on the whole stack as one commit: `npm run ledger:switches` exit 0, for patches 1 to 4 and with EXIT-TICKET-TIMING-ENDS and patch 5. No join patch is needed.
+
+Running there, in turn: the plain checks and tools tests, the full platform suite, then CI's browser jobs with the switch off and on.
+
 ## Where it stands (23 December 2026)
 
 **Re-cut on main `2e9ff54b9927`** (23 December, about 07:55 UTC). Patches 1 and 5 are the same bytes. Patch 3 has new colours (above). Patch 2: code unchanged, records only. Patch 4: the same added lines, re-placed. Hashes and trees: `slice-patches/wip/held-for-the-integrator/README.md`. CI's own browser checks are being run on main and with the patches; until they are listed here, that rule is not met.

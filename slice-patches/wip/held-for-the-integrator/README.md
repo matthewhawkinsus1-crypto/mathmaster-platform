@@ -2,9 +2,9 @@
 
 **Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check.
 
-**The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `864c9a38…04d0`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
+**The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `ec991bd71a07…`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
-**State: not ready. Cut on the new main; checks still running.** Base: main `c9734b4b6bbe8f636b7e0d7e190248f4752cd60f` (23 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
+**State: not ready. Cut on the new main; checks still running.** Base: main `c9734b4b6bbe8f636b7e0d7e190248f4752cd60f` (23 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). On main `5e709c6d28ac` all five apply with the same bytes; trees in the status file. `vite.config.js` still waits for the integrator's go-ahead by file.
 
 Run on this cut: the ledger, exit 0 for each patch and for the four together; `tests/tools`, 2,051 tests, 2,050 pass, 0 fail, 1 skipped; CI's plain checks and lint, exit 0; off, all 784 built files the same as main's by content and 0 bytes on the first load; on, +13 bytes at sign-in, +247 for the student, +259 for the teacher. Still to come: the full platform suite, the emulator tests and CI's browser checks. By name, in `docs/handoffs/lanes/build-balance.md`.
 
@@ -16,7 +16,7 @@ Run on this cut: the ledger, exit 0 for each patch and for the four together; `t
 | 2 | `BALANCE-2-GRADING.patch` | `96956895b54e784b0fb8f5a581af941d64a8bf70c38f029ce8679666db7e4478` | `49f9383bcee8e3b712fcdd355a48ae8d19d6674e` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
 | 3 | `BALANCE-3-TOOL.patch` | `70bec3e12565e3f414c6d1e91b11c30719df753c8e888f5e0c01eb6225fb2f4a` | `75af13579782d9a4917a592141485e0e3bb37606` | **changed**: the tool's colours, its Work View, the Sound button, the tool's browser check and one more test |
 | 4 | `BALANCE-4-CI.patch` | `577123ae5cfe47393e5a1c7bff9e4a31cb14fc7c586f32f0d32f2c8b26bc0231` | `31c2c38da06f26ef94bc49851e699148adbc7d16` | the same added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | waits for EXIT-TICKET-TIMING-ENDS on this main | same bytes |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `b9c7c69e231a6a3776c11d2d4a4dd58f4f018f2d` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -24,7 +24,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut for main `2e9ff54b9927`; on this main that patch needs one ledger record joined by its own lane), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (re-cut by its own lane, `ec991bd71a07…`; tree after it `866287fa9233fc0b3e6d3092ffeec7c4a3047466`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
