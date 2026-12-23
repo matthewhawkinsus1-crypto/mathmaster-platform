@@ -20,7 +20,7 @@ A small fault on main, fixed on the integrator's word. **No switch.** Nothing on
 - **The clock, drawn by a test:** `tests/platform/liveChallengePaceRaceClockName.test.mjs`, 3 tests. **Planted faults:** 3 on an earlier cut with the same code, all red; main's own label put back on this one, red.
 - **Older tests changed:** one pin each in `liveChallengeQuestionStyle` and `axeNeedsReviewRoles`. They are as strict as they were.
 - **Size:** one file, `LiveChallengeStudent`, +43 bytes, +15 compressed. It is not in anyone's first load.
-- **Switch ledger:** exit 0 against main with #936 in it; box (d), a fix. **Lint:** exit 0 on the earlier cut.
+- **Switch ledger:** exit 0 against main with #936 in it; box (d), a fix. **Lint:** exit 0.
 
 ## Still to run
 

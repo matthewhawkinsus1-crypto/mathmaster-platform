@@ -23,7 +23,7 @@ A small fault on main, fixed on the integrator's word. **No switch, and students
 - **Older test changed:** one pin of the changed line, in `liveChallengeQuestionStyle`. It is as strict as it was.
 - **Size:** one file, `LiveChallengeStudent`, +6 bytes (2 fewer compressed). It is not in anyone's first load.
 - **Switch ledger:** exit 0 against the base above; box (d), a fix. Against main without #936 it is red, because the two touch neighbouring lines. So open its pull request once #936 is on main.
-- **Full platform suite:** the first cut, 22,165 pass, 0 fail, 2 skipped. This cut: running.
+- **Full platform suite:** the first cut, 22,165 pass, 0 fail, 2 skipped. This cut: 22,224 tests, 22,222 pass, 0 fail, 2 skipped.
 
 ## Beside the other patches
 

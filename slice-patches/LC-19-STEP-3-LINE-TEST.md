@@ -19,8 +19,5 @@ The one test audit eleven's verdict on `LC-19-STEP-3-FOLLOW-UP.patch` still owed
 
 - **Planted faults:** 5, all red: the clock not asked about, the stage not asked about, the rush not asked about, paused left out, the room not passed.
 - **Off build against main `3c11bfcef`:** the same, 782 files of 782.
-- **Switch ledger:** exit 0; box (b).
-
-## Still to run
-
-- **The full platform suite.**
+- **Switch ledger:** exit 0; box (b). **Lint:** exit 0.
+- **Full platform suite:** 22,165 tests, 22,163 pass, 0 fail, 2 skipped.
