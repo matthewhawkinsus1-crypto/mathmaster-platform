@@ -210,6 +210,32 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - Fourteen faults of mine: 11 red. Two of the greens are item 4. The third put only a mark's number in the "not marked" label; the same fault with the angle written out is red.
 - Not run by me: the full suite on this tree (the lane's: 22,316 tests, 22,314 pass, 0 fail, 2 skipped), a real phone (touch was sent through the browser), a real screen reader, and other controls pressed while a slow verdict is on its way.
 
+### New courses: step and piecewise graphs (`PRECALCULUS-F5-PIECEWISE`, switch off)
+
+sha256 `be5370a07b51`, on `PRECALCULUS-F3B-KEY-CHECK` (`fa77132fac40`), tree `9ff3f7d2cb4e`. **TAKE while `NEW_COURSES` is off.** Two things are owed before it goes on:
+
+1. **A sentence that can be false.** `twoHeightsAt` gives the left end of the stretch where two pieces overlap, and that end may be an open dot. With an open dot at (1, 3) and a filled dot at (1, -1), both pieces going on to the right, the student reads "Your graph has two heights at x = 1", where the graph has one. Name an x inside the overlap. The mark is not affected.
+2. **The keyboard loses its place.** "Add a piece" switches itself off when pressed, and so does "Remove piece 1" on the last piece. Focus falls to the page, and the next Tab lands past the grid. Send focus to the grid. The lane's driver does not see it because it starts each step from the top of the page.
+
+What I ran:
+
+- Off build the same as the base's, all 784 files. Ledger 0 against main `32a5b9bb41f4`; lint 0. Workflow files parse; all 99 jobs kept, no step lost, one added.
+- 163 related platform test files: 1,986 tests, 1,986 pass.
+- `pieceGraph.mjs` (both sizes, as a lesson and as the server sends it) and `newCourseWorksheet.mjs` exit 0 in GitHub's font.
+- **Inside the whole app,** which the lane had not checked: I put the three-piece question into a real lesson and opened it as a student. At 1366x768 and 390x844 the whole grid can be seen at once, with none of its 221 crossings under the task card or the work bar.
+- Eight faults of mine, all red: four in the marking and what the server sends, three on the screen, one on the printed key.
+- First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
+- Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
+
+### The keyboard gate names the panel that stayed open (`KEYBOARD-GATE-NAMES-THE-OPEN-PANEL`, tests only)
+
+sha256 `4b21ea2627eb`, on main `5083a3cd6aac`, tree `0e68cf50ad37`. A plain diff: `git apply`, not `git am`. **TAKE.** Nothing is owed. No file of the app changes.
+
+- **The same scenes pass and fail.** I ran all six shards twice, with the patch and with main's own sweep and gate: 12 runs, 114 scenes each way, all pass. In the reports, everything measured on the 857 panels and every figure the gate reads is the same; only element numbers and clock times differ.
+- **It fails where main fails, and says why.** With the calculator's Escape taken out, both fail `literal:typed` once; the patch adds that "Calculator" stayed open, with its times and where focus was. With every dialog's Escape taken out, both fail it twice, and the patch names "Open Work View" and "Scratchpad".
+- The 159 platform tests that read the sweep, its gate or its shards pass. Ledger 0, lint 0, workflow files parse.
+- Not run by me: the full platform suite, which the lane has not run either. The patch touches only the sweep, its gate and its test.
+
 ### The landing files, cut at the end of the queue (no switch)
 
 `slice-patches/landing-end-of-queue/` on `claude/lane-polish-fixes` (`c44d380f3`): eleven files, for the main that #964, #925, #926, #958, #954, #934, #960, #962 and row 405 will leave (tree `312020a39693`). End tree `7db5d14b0eff`. **DO NOT TAKE this cut.** Three things are owed, and a new cut settles them.
