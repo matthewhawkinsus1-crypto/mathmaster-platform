@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 19:18 UTC: main is now `7ce89961f5ce`: every patch applies unchanged; the browser list stays where it is
+
+`7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (#951). **No patch of mine touches a file it changes or a ledger record of one.** Every apply exit 0, nothing re-cut, no sha256 changed:
+
+- **The stack, trees in order:** joined `b1c0b31ebf29`; 2 `2da669a86e08`; 3 `9f34285abb8f`; 4 `4d56870609d9`; 5 `f22930d30d5a`; 6 `73a20b88110c`; 7 `a7b14a89214e`; 8 `1f1cee8b3e3c`; 8B `9d00c2da92c3`; 9 `93deafc55650`; 10 `da4a0538c7c8`; 11 `a7eae0c86f66`; the test-only patch **`e4a6e0aae7cf3583e7d7a7db6d054beb528a117a`**.
+- **One at a time:** `aacc6265e305`, `0c57b971f520`, `36eca75facc0`, `2d39eefbe902`.
+- **Ledger:** each patch on its parent, exit 0; the whole stack as one change, exit 1, as before.
+- **Nearest tests on the stack:** `stepProgress`, `serverDecidesEveryMark`, `recoveryToolFamilyServerGrading`, `sectionRecoveryTurnIn`, `switchLedger`: exit 0, 60 of 60.
+
+**Browser jobs, fixed on `716113f5d045`, tree `7f4404b707bf`:** 2 of 80 finished, both pass (`ratchet`, `contrast-and-targets`; the two that had the short overlap). **After the list,** on the newest main then: the jobs a build comparison names, the jobs whose server marks a step, and the platform and server suites once.
+
+**CI green, as the lead reports:** `6cfea1a5890e` too (run 51390600156), the main my suites without a browser ran on.
+
 ## 2026-12-23, 18:56 UTC: everything CI runs without a browser is green on main `6cfea1a5890e`; the 80 browser jobs have started on `716113f5d045`
 
 **Base `6cfea1a5890e`, tree `ea40e93129fb`: 69 commands, every exit code 0,** each read at once. The only one not among them is the whole stack's ledger as one change, which is exit 1 as reported.
