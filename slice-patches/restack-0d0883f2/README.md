@@ -27,4 +27,6 @@ Last trees: thirteen `a0aba4045ab1`; with the alternative records `c7656e6ba86d`
 
 The thirteen (`a0aba4045ab1`): near tests, main's own guard tests among them, 414 pass, 0 fail. CI's tool-test job, 21 of 21 commands exit 0. First load by content, switch off: 0 files differ on all three pages. Our browser check inside the new student view, in CI's fonts: exit 0, all 16 scenes.
 
-The letter pair: running. Still to run here: the 38 emulator suites, the nearest browser jobs, `pass3-secure-screens`, the full platform suite.
+The letter pair on main (`39074a521730`): near tests 190 pass, 0 fail; tool-test job 21 of 21; first load 0 files differ.
+
+Still to run here: the 38 emulator suites, the nearest browser jobs, `pass3-secure-screens`, the full platform suite.
