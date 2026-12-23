@@ -11,6 +11,9 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-4-PARTS-AND-CHOICES.patch` | **Not delivered yet: its full platform suite runs after the one on 1+2+2B+3.** | patch 3 on 2B (tree `d6c8c5283c5703bc36a414463e5b9a537026d8cb`) | `66c7b2e4b1014a34192c2fd166d4903b04d2007f` | `ccd65b1557e6a5f6716929d54a66f212e4c7c83809f8d43111faba04e90d9f72` |
 | `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` | **Held. Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them.** No full suite yet. | patch 4 with `EVEN-CHOICE-SHUFFLE-1` and `-2-ONE-PROP` (tree `8fe342be32dba79bb04b7f915cea00de2416e1f6`) | `a2252d80a4b3a7488dbb5f128e7a61182f2a14b3` | `a919f2b45033972b317f2210eb0a3493f109b6fc2afe9cc61990b925b54e741f` |
 | `WORKSHEET-4C-ONE-VALUE.HELD.patch` | **Held, last in the stack. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too.** No full suite yet. | 4B | `5887918bc82ebe2db95882b9cc00b729698a7c09` | `53523d2019039640ad09985ea91f323bcf7c9d89f4033a0c2327b8845d0a69d9` |
+| `WORKSHEET-5-ROOM-TO-DRAW.HELD.patch` | **Held for the owner.** Full suite not run yet. | `main` `e9327740ce0d` with 1, 2, 2B, 3, 4 (tree `e5b92365d535c83f03139e3f0af56f0682db29d9`) | `f5ace87353d6809c44fd6cc1d65e3cb898f71240` | `ccc2ae5bd778a92b846f02ffcf4f14d2aa66d0bab28cba80adb75ea36059e4d9` |
+| `WORKSHEET-5B-GRAPHS-SAY-ALL.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5 | `a49855898fcf605b368937f67c7904c7029178a4` | `9725b95f91e4ed8a22ac0573e6fe9ba9ab3acddfa2c79b42c7f8c4f33d0fae4b` |
+| `WORKSHEET-6-FIRST-PDF.HELD.patch` | **Held for the owner.** Full suite not run yet. | patch 5B | `14a048aac02128482d46f123f0ec12a3b0f5e572` | `df0e08aa38c8dca929baf9e55ca276109c60507c0ccc9e6a7b670f3bfa9ac99e` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -135,3 +138,23 @@ On `main` at `44403d0d1fe9`, the newest when this was written, all three apply u
 - Server functions touched: none.
 - **Run so far:** the 10 tests of `tests/platform/worksheetPrintsWhole.test.mjs`, with 4B's also run with the owner's other answer; eight mutations for 4B and one for 4C, each red; lint on 4B; switch ledger exit 0 for each.
 - **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+
+**Worksheet 5, somewhere to draw; 5B, graphs say all; 6, the first PDF.** On `main` at `e9327740ce0d`, where patches 1, 2, 2B, 3 and 4 apply unchanged. Pages before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-room-to-draw.png` and `2026-12-23-first-pdf.png`.
+
+| Built-in questions printed whole, pictures counted | of 1,729 |
+| --- | --- |
+| `main` | 566 |
+| with patch 4 | 1,318 |
+| with patch 5 | 1,521 |
+| with patch 5B | **1,568** |
+
+- **5.** A question that has the student graph printed nothing to graph on: 125 lost their plane or the graph they ask about, 42 their number line, and 2 had a plane too small for their answer. The sheet now prints what the screen has, by the screen's own rules.
+  - **A plane or line the screen fits to the answer prints without numbers,** and says "Number the line yourself." The screen draws the line for "m > 80" around 80, so its numbers would give the answer away. An author's own window prints with its numbers.
+  - An axis of many units counted in twelfths ("58.333333"). It now counts in the screen's round steps.
+- **5B.** 47 more questions lost something on a graph that was printed: open and closed ends (26), axis names (23), names of lines or points (19). Some lost more than one.
+- **6. The first PDF after a page opened drew each letter of its bold mathematics low, like a subscript** ("20m" with a low m). The second drew it right. This is on `main` today. The drawing library places letters by a font the page had not asked for yet; the sheet now asks for it and waits, 8 seconds at most. The first PDF is now the same as the second, pixel for pixel.
+- **What it costs in paper:** the student sheets of all 57 lessons go from 1,002 pages to 1,070.
+- Server functions touched: none.
+- **Run so far:** 51 worksheet tests; 27 mutations, each red (one more changed nothing, because no built-in question holds the field it used, and was replaced by one that does); all 57 lessons laid out in the three exports in Chromium with every outside address blocked: none stopped, none over a page foot, no notices. Lint and switch ledger exit 0 for each patch.
+- **Not run yet:** the full platform suite, the build, the first-load budget and the first-load measure by content.
+- **Still not whole, 161 questions:** sort boards (32), response formats (32), cards to match (20), function characteristics (14), relationship models (11), the four-representation board (9), linear tables (8), and seven smaller kinds (28). Seven transformation questions are counted here only for an internal title, "General graph".
