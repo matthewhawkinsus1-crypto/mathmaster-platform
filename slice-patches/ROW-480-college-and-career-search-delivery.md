@@ -1,44 +1,56 @@
 # ROW-480: College and Career, the search box
 
-Polish walk row 480. Waits for the owner's yes. No server change. It replaces `ROW-500-college-and-career-words.patch` (`58bdf663`): the "not part of ASVAB" sentence is out of it, and stays with the whole-bank checker lane's `EXAM-PRACTICE-COMES-LATER.patch`.
+Polish walk row 480. Waits for the owner's yes. No server change.
 
-**For the owner:** in College and Career, the search box's examples now fit on a phone, and each one finds something.
+**For the owner:** in College and Career, the search box's examples fit on a phone and find something in every course. An ACT number finds only its own skills.
 
 | | |
 | --- | --- |
 | Patch | `ROW-480-college-and-career-search.patch` |
-| sha256 | `920cfd332ab627f54a6cff62fc9c7191bc8cc5e0a21368abd4e09825cef9b979` |
-| Base | `main` `5e709c6d28ac` |
-| Resulting tree | `5541d4cca9f7e633a028ec656d9e4eb2467678fc` |
-| Lands on | `main`, or after `EXAM-PRACTICE-COMES-LATER.patch` (`4735afb9`), with nothing to change |
-| Changed | `CCMRHub.jsx` (one line), `assessmentStandardReferences.js` |
+| sha256 | `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9` |
+| Base | the landing tree with #934, #960, #962 and row 405: `312020a39693` |
+| Resulting tree | `6c0a1e1b14d8ee11a28c8667ef276996821bc891` |
+| On today's `main` (`5083a3cd6aac`) | applies, tree `db5082594d52` |
+| Replaces | `920cfd332ab6`, which audit eleven took |
 
-## What a student sees (Algebra I, October, a new plan)
+## New since the cut audit eleven took
 
-| | main | with the patch |
-| --- | --- | --- |
-| Example words on a phone | cut off: 691 px of words in a 282 px box | "Try ASVAB MK or equations", whole |
-| Search "ASVAB MK" | 0 matches | 29 matches |
-| Search "ACT F 502" | 0 | 1 |
-| Search "SAT nonlinear functions" | 0 | 11 |
+- **A wrong match, found by walking it.** In Algebra II, "ACT F 502" found a skill that has F 602 and AF 502, not F 502. The search took the F from one and the 502 from the other. An ACT number now has to match whole. On `main`, "F 502" alone also finds AF 502; that stops too.
+- **The line under the box** said "(like F 502)". That number is in Algebra I only, so it now says "(like A 601)", which is in all five courses.
+- **The browser check runs in CI**, in `student-runtime-browser-gates.yml`, job `pass3-student-screens-2`. A pull request that touches it, its page or `src/` runs it.
 
-A search of several words now finds a skill when every word is there, in any order. The teacher's Path Simulator uses the same search, so it finds more too. Pictures: `ROW-480-shots/` (taken with the earlier cut; this part is unchanged).
+## What a person sees
+
+Matches found, in the made-up school:
+
+| Search | Algebra I student | Algebra II student | Path Simulator, Algebra I |
+| --- | --- | --- | --- |
+| ASVAB MK | 0, now 29 | 0, now 14 | 25, still 25 |
+| SAT nonlinear functions | 0, now 11 | 0, now 26 | 1, now 11 |
+| ACT F 502 | 0, now 1 | 0, still 0 (not in the course) | 1, still 1 |
+| F 502 | 5, now 1 | 4, now 0 | 5, now 1 |
+| ACT A 601 | 0, now 5 | not run on the final words | 1, now 5 |
+
+The student list stops at 40 matches and the simulator's at 25. The box now reads "Try ASVAB MK or equations", whole on a phone; the old words needed more than twice the room.
 
 ## Checks
 
-- `tests/platform/ccmrSearchWords.test.mjs`: 2 pass; with main's code put back, 2 fail. Audit eleven took the earlier cut (`b7160608`) and asked for one more test, that a longer word may be the start of an entry. It is in, and fails when that rule is taken out. Nothing else changed.
-- `tests/browser/ccmrPlanHub.mjs`, extended: no findings at 1366 and 390. On main's code it fails.
-- Ledger exit 0, lint 0. On top of the checker lane's patch: 235 related tests pass, ledger exit 0.
-- First load, compressed / written: student Home +3 / 0 bytes, teacher Home 0 / 0, sign-in -2 / 0.
-- Full platform suite, on the earlier cut: 22,219 tests, 22,217 pass, 0 fail, 2 skipped (the two always skipped).
-- Firestore reads added: none.
+- Walked from sign-in in the made-up school (the teacher harness on the landing tree, not the demo school's own page): Algebra I and Algebra II students, laptop and phone, light and dark. No sideways scroll. Page errors: being read again on the final cut, after the suite.
+- Path Simulator, Question bench: laptop and phone, light and dark. Reached only after adding an older-format lesson (see below).
+- `tests/browser/ccmrPlanHub.mjs`: no findings, four runs, about 12 seconds each.
+- `tests/platform/ccmrSearchWords.test.mjs`: 3 pass; with `main`'s search all 3 fail; with only the new number rule taken out, the new test fails.
+- Ledger 0, lint 0.
+- First load on the landing tree, as downloaded: student Home +1 (2,084 left), teacher Home +12, sign-in -6. As written: 0.
+- Full platform suite: running.
 
-## Meets other patches
+Pictures: `ROW-480-shots/walk-*.png`.
 
-`ROW-212-PRACTICE-SPELLING`: the source applied cleanly to the earlier cut; two ledger records conflict.
+## Found on the way, already on `main`, not fixed here
+
+1. **The Path Simulator's Question bench is empty for today's lessons.** It says "No classroom assignment exists yet" in a school that has lessons. It looks for a lesson's own `questions` list, and version 5 lessons keep theirs inside `sections`. So a teacher with only version 5 lessons cannot reach the search there.
+2. **A match's card sticks out of its panel** on the right in College and Career: full width plus padding, with no `box-sizing`.
+3. **The Path Simulator's own example words** are cut off on a phone.
 
 ## Not checked
 
-- Seen in the College and Career page on its own with the real path engine, not by walking the whole app as a student.
-- The teacher's Path Simulator was not opened. Dark mode, a real server, a screen reader.
-- The browser driver is not in the CI workflow.
+A real server, a screen reader, the CI job on GitHub itself, starting practice from a match (the made-up school has no published exam practice).
