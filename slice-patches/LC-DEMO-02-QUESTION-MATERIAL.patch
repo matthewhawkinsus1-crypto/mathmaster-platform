@@ -1,7 +1,7 @@
-From 10e2ee89623c50ea0b674b1a9ac19409631f1c30 Mon Sep 17 00:00:00 2001
+From 287b9991fedce03aab7eb14d61716c31ff379067 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:31:48 +0000
-Subject: [PATCH 1/2] Live Challenge: a round shows its question's table,
+Date: Wed, 23 Dec 2026 15:36:33 +0000
+Subject: [PATCH 1/4] Live Challenge: a round shows its question's table,
  graph, steps or equation
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -70,17 +70,17 @@ index 4e157cca1..abf098e08 100644
          {fields.map((field, fieldIndex) => {
            const locked = disabled || busy;
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index fc6a4bd75..6aa970c66 100644
+index fc6a4bd75..3e3a913be 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-@@ -6,6 +6,7 @@ import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGr
- import { GameReportTable } from './GameReportTable.jsx';
- import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
- import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
-+import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+@@ -9,6 +9,7 @@ import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDi
  import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
  import MathText from '../common/MathText.jsx';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
++import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+ import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
+ import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
+ import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
 @@ -268,6 +269,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
            <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 1000, textTransform: 'uppercase' }}>{clock.isReplay ? `Second Chance round ${clock.replayNumber}` : `Round ${(room.currentRound || 0) + 1} of ${room.roundCount}`} · {room.currentQuestion?.teksCode || 'Mixed review'}</div>
@@ -287,10 +287,10 @@ base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
 2.43.0
 
 
-From c619b2b57190bcfc49323ef51c08a7d3d1d5e955 Mon Sep 17 00:00:00 2001
+From 6a1c85b1b8f5167e12ffabca4a89946c4c1e1049 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:31:49 +0000
-Subject: [PATCH 2/2] Switch ledger: the question material on the three screens
+Date: Wed, 23 Dec 2026 15:36:34 +0000
+Subject: [PATCH 2/4] Switch ledger: the question material on the three screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -327,7 +327,7 @@ index 000000000..e1675b2a7
 +{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 1e14b4a8c..43b42b09b 100644
+index 1e14b4a8c..0a30f2cec 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 @@ -3,6 +3,8 @@
@@ -338,7 +338,7 @@ index 1e14b4a8c..43b42b09b 100644
  {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
 -{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
 +{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
-+{"key":"f4b1d08498d45bc0","at":"+9","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
 new file mode 100644
@@ -358,6 +358,101 @@ index 000000000..1220cc511
 +[
 +{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +]
+-- 
+2.43.0
+
+
+From 01a98a6344b8a96f833f65498eb3f0969e504e70 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:25 +0000
+Subject: [PATCH 3/4] Live Challenge projector: a question's graph stands
+ beside its words, whole
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx      |  6 +++++-
+ tests/platform/liveChallengeQuestionMaterial.test.mjs  | 10 ++++++++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 523acd6a1..a7b2ce91e 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -575,6 +575,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+   const prompt = String(room?.currentQuestion?.prompt || '');
+   // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
+   const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
++  // A graph stands beside the words, where the screen has its height; under them only its top showed.
++  const graphBeside = Boolean(room?.currentQuestion?.stimulus?.graph || room?.currentQuestion?.stimulus?.panels?.length);
+   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
+   return (
+     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
+@@ -588,7 +590,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+         {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
+             Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
+             can reach and scroll from. */}
+-        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto' }}>
++        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto', ...(graphBeside ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16, alignItems: 'start' } : null) }}>
++          <div>
+           <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
+           <MathText
+             as="div"
+@@ -596,6 +599,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+           >
+             {room?.currentQuestion?.prompt}
+           </MathText>
++          </div>
+           <RoundQuestionMaterial question={room?.currentQuestion} projector />
+         </div>
+         <div>
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+index d529b4566..2d1fdb8fc 100644
+--- a/tests/platform/liveChallengeQuestionMaterial.test.mjs
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -58,6 +58,16 @@ for (const [screen, draw] of Object.entries(SCREENS)) {
+   });
+ }
+ 
++test('the projector stands a graph beside the words, and a table under them', async () => {
++  // Under a prompt of three lines only the top of a graph fitted a 768-pixel projector.
++  const graph = { ...TABLE_QUESTION, prompt: 'Read the graph.', stimulus: { kind: 'graph', graph: { xMin: -5, xMax: 5, yMin: -5, yMax: 5, ariaLabel: 'A line', lines: [{ label: 'Line', boundaryStyle: 'solid', points: [{ x: 0, y: 1 }, { x: 1, y: 3 }] }] } } };
++  const region = (page) => page.match(/<div role="region" aria-label="Question"[^>]*>/)?.[0] || '';
++  const beside = await SCREENS.projector(graph);
++  assert.match(beside, /data-mm-round-stimulus="1"/);
++  assert.match(region(beside), /grid-template-columns:repeat\(auto-fit/);
++  assert.doesNotMatch(region(await SCREENS.projector(TABLE_QUESTION)), /grid-template-columns/);
++});
++
+ test('the table is read after the prompt and before the answer boxes on the student screen', async () => {
+   const page = await SCREENS.student(TABLE_QUESTION);
+   assert.ok(page.indexOf('The table lists') < page.indexOf('<table') && page.indexOf('</table>') < page.indexOf('Slope</'), 'prompt, table, box');
+-- 
+2.43.0
+
+
+From f7b6c54c3695adfd1484c29d53c18828863a61d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:27 +0000
+Subject: [PATCH 4/4] Switch ledger: the graph beside its words
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json       | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index e19b0467e..0aa5f52b7 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -1,5 +1,6 @@
+ [
+-{"key":"b82cdaa8ee225afd","at":"+576,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"5ef32cfa12b3ac30","at":"+593,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+-{"key":"c6a28df8a05f126c","at":"+599","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"d651f18f52b3d659","at":"+602,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
 -- 
 2.43.0
 

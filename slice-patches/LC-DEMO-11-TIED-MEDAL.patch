@@ -1,0 +1,127 @@
+From f27a6b647dc5c5c0a11964518ed4212d946e1873 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:28 +0000
+Subject: [PATCH 1/4] Live Challenge: a shared place fits its medal
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/grandPrixTheme.js |  2 +-
+ tests/platform/liveChallengeTiedMedal.test.mjs | 17 +++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/liveChallengeTiedMedal.test.mjs
+
+diff --git a/src/components/liveChallenge/grandPrixTheme.js b/src/components/liveChallenge/grandPrixTheme.js
+index c402d77e1..2445d9fe6 100644
+--- a/src/components/liveChallenge/grandPrixTheme.js
++++ b/src/components/liveChallenge/grandPrixTheme.js
+@@ -338,7 +338,7 @@ export const GRAND_PRIX_CSS = `
+   animation: mmGpPop 460ms cubic-bezier(.2,.9,.3,1.35) both;
+ }
+ .mm-gp-points::before { content: "★"; font-style: normal; }
+-.mm-gp-medal { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
++.mm-gp-medal { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.9em; height: 1.9em; padding: 0 .3em; white-space: nowrap; border-radius: 1em; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
+ .mm-gp-medal[data-place="1"] { background: radial-gradient(circle at 35% 30%, #fff6c2, #ffc21a 55%, #c98700); }
+ .mm-gp-medal[data-place="2"] { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3e8 55%, #8a96b3); }
+ .mm-gp-medal[data-place="3"] { background: radial-gradient(circle at 35% 30%, #ffe1c4, #e0975a 55%, #9c5a24); }
+diff --git a/tests/platform/liveChallengeTiedMedal.test.mjs b/tests/platform/liveChallengeTiedMedal.test.mjs
+new file mode 100644
+index 000000000..c3033812f
+--- /dev/null
++++ b/tests/platform/liveChallengeTiedMedal.test.mjs
+@@ -0,0 +1,17 @@
++// A SHARED PLACE FITS ITS MEDAL.
++//
++// The round-results medal is a circle as wide as "1st". Two students tied for first read "T-1st" on it, which broke
++// into two lines and ran over the edge. It now keeps one line and grows sideways; "1st" is the circle it was.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import * as theme from '../../src/components/liveChallenge/grandPrixTheme.js';
++
++test('the medal keeps its place on one line and is as wide as it needs', () => {
++  const css = Object.values(theme).filter((value) => typeof value === 'string').join('\n');
++  const rule = css.match(/\.mm-gp-medal \{([^}]*)\}/)?.[1] || '';
++  assert.match(rule, /white-space: nowrap/);
++  assert.match(rule, /min-width: 1\.9em/);
++  assert.doesNotMatch(rule, /(?:^|;)\s*width:/, 'no fixed width');
++  assert.match(rule, /box-sizing: border-box/);
++});
+
+base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
+-- 
+2.43.0
+
+
+From 18e26b63ccfc74d38d52c9524c1f5003c4cc6946 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:30 +0000
+Subject: [PATCH 2/4] Switch ledger: the shared medal
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/grandPrixTheme.js.json        | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+new file mode 100644
+index 000000000..712d567a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b1e772d0698a50ab","at":"+341","box":"d","what":"Student results: a shared place stays on one line in its medal"}
++]
+-- 
+2.43.0
+
+
+From 9289cf3694cfaf528fb8ce0dee41eb91e33c526a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:59:52 +0000
+Subject: [PATCH 3/4] The plain medal stays a circle
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/grandPrixTheme.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/components/liveChallenge/grandPrixTheme.js b/src/components/liveChallenge/grandPrixTheme.js
+index 2445d9fe6..81005cc0f 100644
+--- a/src/components/liveChallenge/grandPrixTheme.js
++++ b/src/components/liveChallenge/grandPrixTheme.js
+@@ -338,7 +338,7 @@ export const GRAND_PRIX_CSS = `
+   animation: mmGpPop 460ms cubic-bezier(.2,.9,.3,1.35) both;
+ }
+ .mm-gp-points::before { content: "★"; font-style: normal; }
+-.mm-gp-medal { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.9em; height: 1.9em; padding: 0 .3em; white-space: nowrap; border-radius: 1em; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
++.mm-gp-medal { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.9em; height: 1.9em; padding: 0 .1em; white-space: nowrap; border-radius: 1em; font-weight: 1000; color: #2b1700; box-shadow: 0 0 0 3px rgba(255,255,255,.75), 0 0 14px rgba(255,210,63,.5); }
+ .mm-gp-medal[data-place="1"] { background: radial-gradient(circle at 35% 30%, #fff6c2, #ffc21a 55%, #c98700); }
+ .mm-gp-medal[data-place="2"] { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3e8 55%, #8a96b3); }
+ .mm-gp-medal[data-place="3"] { background: radial-gradient(circle at 35% 30%, #ffe1c4, #e0975a 55%, #9c5a24); }
+-- 
+2.43.0
+
+
+From 1bf8055183b0f92b74641455380db4f9e78c9f29 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:59:53 +0000
+Subject: [PATCH 4/4] Switch ledger: the plain medal
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/grandPrixTheme.js.json         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+index 712d567a5..261116c3b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b1e772d0698a50ab","at":"+341","box":"d","what":"Student results: a shared place stays on one line in its medal"}
++{"key":"5e1b33c4e127f45c","at":"+341","box":"d","what":"Student results: a shared place stays on one line in its medal"}
+ ]
+-- 
+2.43.0
+

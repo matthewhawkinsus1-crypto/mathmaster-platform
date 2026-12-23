@@ -16,7 +16,7 @@ Lane `claude/lane-live-challenge-game-design`, 23 December 2026. Nothing here is
 
 ## What was found
 
-Ten faults, one patch each: `slice-patches/LC-DEMO.md`.
+Eleven faults, one patch each: `slice-patches/LC-DEMO.md`.
 
 Smaller things seen, not patched:
 
@@ -25,6 +25,10 @@ Smaller things seen, not patched:
 - A student's round shows the standard twice.
 - A round nobody answered is left out of the teacher's report.
 - Some prompts are not simplified: `x − (−6)`, `1x`.
+- In a Pace Race the class screen still says the round ends "when time runs out". The fair-clocks change replaces this setting.
+- A student who answered wrong can stand below one who has not answered, both on 0, while the round is open.
+
+**Not Live Challenge's own, and worth fixing before a demo:** four questions in the bank draw a curve through only 4 or 5 points, so a "parabola" is a few straight lines: `mm_A_6C_v2_graph-to-factored-equation`, `mm_A_6B_v2_graph-to-vertex-equation`, `mm_A2_3A_v2_graph-linear-quadratic-system`, `mm_A2_4C_v2_graph-horizontal-stretch`. My Math Path uses the same questions. Only the first was seen on a screen.
 
 ## Sound
 
@@ -39,9 +43,11 @@ Smaller things seen, not patched:
 
 ## What was played
 
-**Played:** Standard Challenge (Algebra I and II), Graph Feature Rush, Inequality Rush, Systems Rush, Graph the Line (Classic, Sprint and Rush), Solver Race (opened, one step entered), the teacher's own try-out, the class screen, ending a round and a game early, and Play Again.
+**Every game type was played:** Standard Challenge (Algebra I and II), Solver Race, Graph Feature Rush, Inequality Rush, Systems Rush, and Graph the Line (Classic, Sprint and Rush).
 
-**Not played yet:** a Second Chance round, Correct Count scoring, a full Solver Race solve by clicks, Pace Race, warm-up mode, and a Standard question with a graph.
+**Also played:** a Pace Race with Correct Count scoring, a full game with three Second Chance rounds, a Solver Race equation solved by mouse and keys, a graph question, the teacher's own try-out, the class screen, ending a round and a game early, and Play Again.
+
+**Not played:** warm-up mode. It needs an assignment, and the test pages have none.
 
 ## Ideas to make it more impressive (proposals only, nothing built)
 

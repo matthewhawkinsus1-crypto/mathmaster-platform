@@ -1,7 +1,7 @@
-From c656069ed15ef0a64bb56bdf99f96a4bafc85514 Mon Sep 17 00:00:00 2001
+From 21587667630f0017093424b6952883bcfa8ecccd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:34:30 +0000
-Subject: [PATCH 1/3] Live Challenge: a student's results, next round and
+Date: Wed, 23 Dec 2026 15:36:36 +0000
+Subject: [PATCH 1/2] Live Challenge: a student's results, next round and
  finish open at their top
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStudentSceneTop.test.mjs
 
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index c714799c3..20890549a 100644
+index c714799c3..6c1139579 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -27,6 +27,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
@@ -40,7 +40,7 @@ index c714799c3..20890549a 100644
  
    return (
 -    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }}>
-+    <div ref={pageRef} className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }}>
++    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }} ref={pageRef}>
        <ChallengeShellStyles />
        <GrandPrixStyles />
        <div data-mm-student-stage={stage} style={{ maxWidth: 900, margin: '0 auto' }}>
@@ -97,7 +97,7 @@ index 000000000..78cb7a1a3
 +}
 diff --git a/tests/platform/liveChallengeStudentSceneTop.test.mjs b/tests/platform/liveChallengeStudentSceneTop.test.mjs
 new file mode 100644
-index 000000000..7c92d6b98
+index 000000000..2fe7da8f3
 --- /dev/null
 +++ b/tests/platform/liveChallengeStudentSceneTop.test.mjs
 @@ -0,0 +1,42 @@
@@ -141,7 +141,7 @@ index 000000000..7c92d6b98
 +test('the student\'s game page follows its scene', () => {
 +  const page = readFileSync('src/components/liveChallenge/LiveChallengeStudent.jsx', 'utf8');
 +  assert.match(page, /useSceneFromTop\(pageRef, studentScene\(room, stage\)\)/);
-+  assert.match(page, /<div ref=\{pageRef\} className="mm-gp-arena-page"/);
++  assert.match(page, /<div className="mm-gp-arena-page" style=\{\{[^}]*\}\} ref=\{pageRef\}>/);
 +});
 
 base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
@@ -149,10 +149,10 @@ base-commit: 0d0883f236ff09ea0276b275b392b8e7cb9c8619
 2.43.0
 
 
-From 6db0351027bc6db02bbb93450c17748a597b8b5f Mon Sep 17 00:00:00 2001
+From edb5d481e4c365900b0a3f59855f0d59c1e0b5c2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:34:31 +0000
-Subject: [PATCH 2/3] Switch ledger: scene
+Date: Wed, 23 Dec 2026 15:36:37 +0000
+Subject: [PATCH 2/2] Switch ledger: a new scene opens at its top
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -162,22 +162,15 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json
 
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index cc0cfea63..ea3656e03 100644
+index cc0cfea63..78a0e6480 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
-+{"key":"765eb85a3a44402d","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
- {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
- {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
- {"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
-@@ -8,5 +9,7 @@
+@@ -8,5 +8,8 @@
  {"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
  {"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
 -{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"}
++{"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
 +{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
 +{"key":"e68e69f915adf441","at":"+1171,3","box":"d","what":"Student game page: a new scene opens at its top"},
 +{"key":"fcb88ba470a0a580","at":"+30","box":"d","what":"Student game page: a new scene opens at its top"}
@@ -191,34 +184,6 @@ index 000000000..eb9ede542
 +[
 +{"key":"30e3c1c9c0b56684","at":"+1,45 (added)","box":"d","what":"Student game page: a new scene opens at its top"}
 +]
--- 
-2.43.0
-
-
-From efd5c9337479b944396fcdf0c3f7773bf2f3d3ed Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:55:56 +0000
-Subject: [PATCH 3/3] The forced-colours test names the student's page as it is
- now written
-
-Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
----
- tests/platform/forcedColorsStylesheet.test.mjs | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 4ac9bbb61..48591205b 100644
---- a/tests/platform/forcedColorsStylesheet.test.mjs
-+++ b/tests/platform/forcedColorsStylesheet.test.mjs
-@@ -285,7 +285,7 @@ test('the Live Challenge projector and a student\'s page draw their mathematics
-   }
-   // Each screen carries its hook: the projector's layer, and the page a student plays on.
-   assert.match(region(live('LiveChallengeArenaProjector.jsx'), '<div ref={shellRef} className="mm-arena-shell"', '<ChallengeShellStyles />', 'the projector\'s layer'), /data-mm-arena-stage=\{/);
--  assert.match(live('LiveChallengeStudent.jsx'), /<div className="mm-gp-arena-page" style=\{\{/, 'a student\'s page');
-+  assert.match(live('LiveChallengeStudent.jsx'), /<div ref=\{pageRef\} className="mm-gp-arena-page" style=\{\{/, 'a student\'s page');
- });
- 
- // ------------------------------------------------------------------ the Math Tools Lab
 -- 
 2.43.0
 
