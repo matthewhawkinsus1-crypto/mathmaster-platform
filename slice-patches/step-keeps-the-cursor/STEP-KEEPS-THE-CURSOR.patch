@@ -1,0 +1,195 @@
+diff --git a/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md b/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0a1e7b6fb43ac0d91b7c68dba12410e20f0a8ab
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-keeps-the-cursor.md
+@@ -0,0 +1,5 @@
++# A step never loses the cursor to the box it opens
++
++Polish row 522. In a secure Test, a part with "First, show the step" opens its answer box by itself, on the digit that finishes the step. The box took the cursor as it opened, so typing 125 left 1 in the step and 25 in the answer. Now the box opens and the cursor stays where the student is typing.
++
++Box (d): a fault mended, no switch. Only a box that opens by itself is changed. A box on the screen from the start, and the one "Check my step" opens in Corrections, take the cursor as before. No mark, saved answer or wording changes.
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a1f295e4aa487bc1453bf95dc102c39ff95db485
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"12cd2f4e1db58c63","at":"+498","box":"d","what":"A fault mended: a step finished in a secure Test keeps the cursor when its answer box opens (notes/step-keeps-the-cursor.md)"},
++{"key":"90758b8298cb50cd","at":"+301,4","box":"d","what":"A fault mended: a step finished in a secure Test keeps the cursor when its answer box opens (notes/step-keeps-the-cursor.md)"}
++]
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 5c0d21f1cd62abed6ce52a3aa7a482d5cae636d3..b9d5f5c30ce8be78dbaf6fa2f1a957f19ded024c 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -298,6 +298,10 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+     .map(([id]) => id)));
+   const stepOf = (field) => (closed ? null : checkpointOf(field));
+   const stepIsOpen = (field) => everyPartAtOnce || !stepOf(field) || answeredOnOpen.has(field.id) || stepStatus[field.id]?.open === true;
++  // Where verdicts are withheld the step opens its box by itself, on the
++  // digit or move that finishes it, while the student is still typing there.
++  // That box never takes the cursor: they Tab to it when they are ready.
++  const opensUnderTheTyping = (field) => verdictsWithheld && !everyPartAtOnce && Boolean(checkpointOf(field)) && !answeredOnOpen.has(field.id);
+   const reportStep = useCallback((id, status) => setStepStatus((current) => (
+     current[id]?.open === status.open && current[id]?.done === status.done ? current : { ...current, [id]: status }
+   )), []);
+@@ -491,7 +495,7 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+                       value={responses[field.id] ?? ''}
+                       onChange={(next) => updateResponse(field.id, next)}
+                       readOnly={locked}
+-                      autoFocus={walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0}
++                      autoFocus={!opensUnderTheTyping(field) && (walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0)}
+                       // Part by part: Enter in the open box is Next part once
+                       // it has an answer (the math editor routes Enter only
+                       // to a handler it is given). Otherwise nothing, as before.
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 9d38b4d2f465d2a6c33d1b4b601e985499c0e94b..11962182fecce45e20fa951e5758d09a2c40791a 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -1291,9 +1291,26 @@ const stepJourney = async (context, device) => {
+   await theStep().locator('svg[data-mm-plane]').focus();
+   await pickFrom([0, 3]);
+   await pickFrom([1, 2], [0, 3]);
+-  await theStep().locator('[data-step-entry="rise"]').fill('-1');
+-  await theStep().locator('[data-step-entry="run"]').fill('1');
++  // Typed key by key, as a student does: the first digit of the last box
++  // finishes the step and opens the answer box, and the cursor stays in the step.
++  const stepEntry = (name) => theStep().locator(`[data-step-entry="${name}"]`);
++  await stepEntry('rise').focus();
++  await press('-', '1');
++  await stepEntry('run').focus();
++  await press('1');
++  check(await boxOpens(), label('the box opens on the first digit that finishes the step'));
++  await press('2', '5');
++  check(await stepEntry('run').inputValue() === '125', label('every digit typed in the step stays in the step'), await stepEntry('run').inputValue());
++  check(await typedAnswer(page).inputValue() === '', label('and none of them lands in the answer box'), await typedAnswer(page).inputValue());
++  // Emptied, the step closes the box; typed again, it opens it, and still the cursor stays.
++  await press('Backspace', 'Backspace', 'Backspace');
++  check(await page.waitForFunction(() => !document.querySelector('main [data-secure-answer-editor]'), null, { timeout: 8000 }).then(() => true).catch(() => false), label('emptying the step closes the box'));
++  await press('1');
+   check(await boxOpens(), label('the box opens once the step is done'));
++  await wait(200);
++  check(await focusIn(page, '[data-step-entry="run"]'), label('the cursor is still in the step when the box opens again'));
++  await press('Tab');
++  check(await focusIn(page, '[data-secure-answer-editor]'), label('Tab goes from the step to its answer box'));
+   check(await stepStatus() === 'Step recorded. Now answer the part below.', label('the step says it is recorded, and no more'), await stepStatus());
+   await judged('a step done with a point off the line');
+   await waitSaved(page);
+diff --git a/tests/platform/answerEntryUx.test.mjs b/tests/platform/answerEntryUx.test.mjs
+index cfb9aa8c8742678b3eff9c7bc4356e48105a0bb9..34d763685933822c569d5cbc97cf2e852de5ef7b 100644
+--- a/tests/platform/answerEntryUx.test.mjs
++++ b/tests/platform/answerEntryUx.test.mjs
+@@ -169,7 +169,8 @@ test('shared student runtimes use the answer-entry behavior', () => {
+   assert.match(secureExam, /<RichQuestionRuntime\b/);
+   // The secure field item focuses its first box: the first field when every
+   // field is drawn, the open part on mount when it goes part by part (SP-1b).
+-  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\}/);
++  // …unless its own step opens it under the typing (secureStepKeepsTheCursor.test.mjs).
++  assert.match(region(secureRuntime, 'const FieldItem = (', 'const ToolItem = (', 'the secure field renderer'), /autoFocus=\{!opensUnderTheTyping\(field\) && \(walkFields \? \(walk\.focus === 0 && field\.id === openFieldId\) : fieldIndex === 0\)\}/);
+   assert.match(live, /autoFocus=\{fieldIndex === 0\}/);
+   assert.match(shell, /resolveToolEnterAction\(\{ field: event\.target, shell: shellRef\.current \}\)/);
+   assert.match(engine, /shouldAdvanceOnEnter/);
+diff --git a/tests/platform/secureStepKeepsTheCursor.test.mjs b/tests/platform/secureStepKeepsTheCursor.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a318c94e93d3907976711ee17d0420f28857706
+--- /dev/null
++++ b/tests/platform/secureStepKeepsTheCursor.test.mjs
+@@ -0,0 +1,97 @@
++// A STEP NEVER LOSES THE CURSOR TO THE BOX IT OPENS (polish row 522).
++//
++// On a secure Test a part's answer box opens by itself, on the digit that
++// finishes its step. It used to take the cursor as it opened, so "125" typed
++// in the step left 1 in the step and 25 in the answer. The box that opens
++// under the student's typing now leaves the cursor where it is. Every box
++// that is on the screen from the start, or that a press opens, takes the
++// cursor as before.
++//
++// The real RichQuestionRuntime is mounted (helpers/toolUndoRender.mjs). Real
++// keys in a real browser: tests/browser/secureExamNavigation.mjs, journey "step".
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { openToolUndoRenderer, errorText } from './helpers/toolUndoRender.mjs';
++
++let rendererPromise = null;
++const renderer = () => { rendererPromise ||= openToolUndoRenderer({ cacheName: 'secure-step-cursor' }); return rendererPromise; };
++after(async () => { if (rendererPromise) await (await rendererPromise).close(); });
++
++const STEP = { kind: 'factorPair', of: 'x^2 + 5x + 6' };
++const field = (checkpoint = STEP) => ({ id: 'factors', label: 'Factored form', inputProfile: 'text', ...(checkpoint ? { checkpoint } : {}) });
++const OTHER = { id: 'root', label: 'One zero', inputProfile: 'text' };
++
++/** Opens the item and lists, in order, each answer box told to take the cursor. */
++const open = async (fields, props = {}) => {
++  const { openModule, load } = await renderer();
++  // The step loads lazily, through the engine: here already, so it is drawn at once.
++  await load('/src/QuestionEngine.jsx');
++  await load('/src/platform/supports/showTheStep/ShowTheStep.jsx');
++  const taken = [];
++  const proto = Object.getPrototypeOf(document.createElement('input'));
++  const own = Object.getOwnPropertyDescriptor(proto, 'focus');
++  Object.defineProperty(proto, 'focus', { configurable: true, writable: true, value() { if (this.getAttribute?.('data-secure-answer-editor')) taken.push(this.getAttribute('aria-label')); } });
++  const opened = await openModule('/src/components/question/RichQuestionRuntime.jsx', {
++    render: ({ Module, h }) => h(Module, {
++      question: { questionInstanceId: 'row-522', prompt: 'Factor.', responseFields: fields },
++      mode: 'secureTest', draftKey: null, initialResponsePayload: null, onSubmit: async () => ({}), onDraftChange() {}, ...props,
++    }),
++  });
++  const box = (name) => opened.interact.boxes().findIndex((node) => node.getAttribute(name === 'answer' ? 'data-secure-answer-editor' : 'data-step-entry') === (name === 'answer' ? 'text' : name));
++  return {
++    ...opened,
++    taken,
++    has: (name) => box(name) >= 0,
++    type: async (name, value) => { assert.ok(box(name) >= 0, `the ${name} box is on the screen`); await opened.interact.type(value, box(name)); },
++    close: async () => {
++      await opened.close();
++      if (own) Object.defineProperty(proto, 'focus', own); else delete proto.focus;
++    },
++  };
++};
++const run = async (fields, props, work) => {
++  const opened = await open(fields, props);
++  try {
++    await work(opened);
++    assert.deepEqual(errorText(opened), []);
++  } finally { await opened.close(); }
++};
++
++for (const [name, fields, props] of [
++  ['an item of one field', [field()], {}],
++  ['an item of two fields, one part at a time', [field(), OTHER], { partByPart: true }],
++]) {
++  test(`secure Test, ${name}: the box opens under the typing and does not take the cursor`, async () => {
++    await run(fields, props, async (item) => {
++      await item.type('pair-0', '2');
++      assert.equal(item.has('answer'), false, 'no answer box before the step is done');
++      await item.type('pair-1', '1');
++      assert.equal(item.has('answer'), true, 'the first digit that finishes the step opens the box');
++      assert.deepEqual(item.taken, [], 'and the cursor stays in the step');
++      // Emptied and typed again, the box closes and opens again.
++      await item.type('pair-1', '');
++      assert.equal(item.has('answer'), false);
++      await item.type('pair-1', '3');
++      assert.equal(item.has('answer'), true);
++      assert.deepEqual(item.taken, [], 'still in the step');
++    });
++  });
++}
++
++test('a box on the screen from the start takes the cursor as before', async () => {
++  await run([field(null)], {}, async (item) => { assert.deepEqual(item.taken, ['Factored form'], 'a field with no step'); });
++  await run([field()], { initialResponsePayload: { responses: { factors: '(x+2)(x+3)' } } }, async (item) => { assert.deepEqual(item.taken, ['Factored form'], 'a field answered before the item opened'); });
++  await run([field()], { studentSupportProfile: { accommodations: ['every-part-at-once'] } }, async (item) => { assert.equal(item.taken.length, 1, 'See every part at once'); });
++});
++
++test('Corrections: "Check my step" opens the box and moves the cursor to it, as before', async () => {
++  await run([field()], { mode: 'corrections' }, async (item) => {
++    await item.type('pair-0', '2');
++    await item.type('pair-1', '3');
++    assert.equal(item.has('answer'), false, 'typing opens nothing there');
++    assert.deepEqual(item.taken, []);
++    await item.interact.press(item.interact.buttons().find((node) => /^Check my step/.test(node.textContent)));
++    assert.equal(item.has('answer'), true);
++    assert.deepEqual(item.taken, ['Factored form']);
++  });
++});

@@ -56,3 +56,7 @@ A separate fix on main `5f52032a5c5c` is in `slice-patches/two-small-faults/`. I
 ## After a miss, only the chosen option is red
 
 `slice-patches/two-small-faults/ONLY-THE-CHOSEN-OPTION.patch`, on main `e9327740ce0d`. Its sha256, tree and checks are in `docs/handoffs/lanes/only-the-chosen-option.md`.
+
+## A step keeps the cursor
+
+`slice-patches/step-keeps-the-cursor/STEP-KEEPS-THE-CURSOR.patch`, on main `0d0883f236ff`. Its sha256, tree and checks are in `docs/handoffs/lanes/step-keeps-the-cursor.md`.
