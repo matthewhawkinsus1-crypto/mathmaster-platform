@@ -375,6 +375,46 @@ Ranked, worst first.
 
 On the worksheet, the choices were compared with the student's screen: the same four, in the same order. S60 is the test page with a made-up student; S62 and S63 are the made-up school's own exports. `grades-caught-up` changes one expected sentence in `tests/browser/studentGradesRaise.mjs`: its sample student has lessons open and was expected to read "all caught up".
 
+## Twelfth pass: the second hour on a school day, and the next morning
+
+Written 23 December, 06:58 UTC. Main `2e9ff54b9927`, real functions and rules on the emulators, usual view unless a row says otherwise, 1440 wide. A made-up class of six. **Nothing here comes from the demo school or the preview.**
+
+**The day.** 23 December is a holiday, and a holiday misled me once (finding 68), so this walk ran on a moved clock: Wednesday 13 January 2027, then Thursday 14 January. **The rig:** the shared one (`claude/lane-safari-firefox-walk`, `92b934a12`), with two additions in my own copy: the emulators run on the moved clock, and each page's Date moves by the same amount. It said "proved" after each addition that is in use. No page tried an outside address during the walk; the emulators asked for the two cloud addresses the rig's README expects.
+
+**Who did what.** The lesson was "Short Square Roots Check", due 11:00 PM, late until 11:59 PM.
+
+| Student | Did | Grades says |
+|---|---|---|
+| Ada | All four sections, right (Classwork on the second try) | 100% |
+| Ben | Half the Warm-Up, then everything wrong | 15%, then 30% after the teacher set his Classwork to 50% |
+| Cleo | Warm-Up and Classwork right, then logged out | 60%, "2/4 answered" |
+| Dev | Opened the Warm-Up, answered nothing | "Not started" |
+| Eli | All right but the exit ticket (Classwork on the second try) | 80% |
+| Fay | Never signed in | "Not started" |
+
+There is no "turn in" button: each answer is sent on its own, so Cleo "turned it in" by leaving.
+
+**What this did not cover.** The scheduled jobs do not run on the emulators, so anything a night job would change was not seen. The students' browsers were shut without logging out, as a closed laptop is, except Cleo's. TEAMS and Google Classroom were not linked. New view: Home and one class page only.
+
+### The ten worst for a demo, ranked
+
+All SHOWN; the words are in the Polish notes under the same number. "Held by" is the open pull requests that touch the file, read just before writing; a pull request with more than 100 files may be cut short in that reading.
+
+| Rank | Row | In short | File | Held by |
+|---|---|---|---|---|
+| 1 | P50 | A student at 100% on two sections is "Not started" in red, in the first screen a visitor sees | `src/livePresence.js`, `src/App.jsx` | App.jsx: #872, #901, #925, #937 |
+| 2 | P51 | "class average 100%" with a student who has everything wrong, and he is not flagged | `src/livePresence.js` | none |
+| 3 | P52 | "Held back: None" over a file that leaves two students out | `GradeTransferCenter.jsx`, `gradeTransferModel.js` | #926 (the first) |
+| 4 | P56 | Next morning: "0 not started" over three "Not started"; "Nothing waiting" | `nextView/homeModel.js`, `NewTeacherHome.jsx` | #926 (the second); the integrator's |
+| 5 | P54 | "Secure" on one screen, "0 pieces of evidence" on the next | `TexasStandardsDashboard.jsx`, `instructionalGroups.js`, `StudentLearningProfileView.jsx` | #926 (the first) |
+| 6 | P55 | "Ready: a student who needs it can recover" over "6 closed" | `recoveryReadinessCopy.js`, `AssignmentHub.jsx` | none |
+| 7 | P53 | "Missing evidence, not wrong" in Grades; 0 in the file for TEAMS | `gradeEvidence.js`, `gradeTransferModel.js` | none; grading code, words only |
+| 8 | P58 | Bell times "saved" and nothing changes | `classSettingsControls.js` | none |
+| 9 | P59 | "Open Grade Transfer": no screen has that name | `teacherActionCenter.js`, `TeacherActionCenter.jsx` | none |
+| 10 | P60 | "Teacher-assigned result: Incorrect / 0%" when no teacher has | `StudentResponseInspector.jsx` | #935 |
+
+Nothing is cut. Ranks 1 and 2 are the ones a visitor meets without pressing anything.
+
 ## For the Recovery build lane
 
 Added 2026-12-22 18:10 UTC, at the lead's request: findings 27, 28, 29 and 30. Seen on main `d542afea7`; every line below was checked again on `origin/main` on 22 December. The owner's yes to turning in saved Recovery answers is Q196, as told by the lead. I have not seen its exact words, so take the rule from the lead and not from here.
@@ -446,6 +486,27 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| P70. Home, a new teacher's first morning, before any lesson exists | Six red tiles: "Not started", "Check the device and the sign-in", and "6 need a look" | yes | teacher, visitor | `src/platform/teacher/liveCoaching.js:61` | made-up class of six on the emulators |
+| P69. Student's panel, "Recent class-session summaries" | "0 active min of 1 elapsed · 1 answered · 100% correct" | no | teacher | `src/components/teacher/StudentProfileDrawer.jsx:329` | made-up class of six on the emulators |
+| P68. Grades, class list | Dev opened the lesson and worked 2 minutes without answering: "NOT STARTED", beside "Total 2m 1s" | no | teacher | `src/platform/teacher/assignmentProgress.js` | made-up class of six on the emulators |
+| P67. Review assignment, dates, for a teacher who takes no late work | "The final late due date must be after the regular due date." There is no way to say "no late work": I set 11:00 PM and 11:59 PM | no | teacher | `src/components/teacher/preflightSteps.js:175` | made-up class of six on the emulators |
+| P66. Assignments, on creating the first lesson with no Google Classroom | A warning comes before the good news: "MathMaster assignment published; Classroom needs a mapping", "no saved Google Classroom mapping matches Period 3" | yes | teacher | `src/app/teacher/workspaceAssignmentActions.js:642` | made-up class of six on the emulators |
+| P65. Assignments, "Paste AI Assignment" when the browser is not allowed to read the clipboard | "Could not read the clipboard. Failed to execute 'readText' on 'Clipboard': Read permission denied." No box to paste into instead | yes | teacher | `src/AssignmentIntakeBase.jsx:257` | made-up class of six on the emulators |
+| P64. Student, exit ticket | Before it opens: "Score shows after your teacher releases it". On submitting: "Correct! This question is complete." or "Incorrect" at once. The Review said "DOL · 1 attempt · afterAssignmentSubmit" | no | student, teacher | `src/app/student/assignmentWorkspaceView.jsx:1338` | made-up class of six on the emulators |
+| P63. TEKS & Mastery after a teacher raises a score | Ben's Classwork was set from 0% to 50% (it wrote the override, and an audit line "0% → 50% · Partial credit awarded"). Grades says 50%; Mastery still says A.11A "0% Did Not Meet", "Record 0% · Needs Attention", that day and the next | no | teacher | not traced: it may be meant, but nothing says so | made-up class of six on the emulators |
+| P62. TEKS & Mastery, Item Analysis | "Q2 · multiAnswer", "developing · B2", purpose "independentPractice" for the Classwork and the exit ticket too. Three of the lesson's four questions; the Warm-Up is left out and nothing says so (its standard is 8.2B) | yes | teacher, administrator | `src/TexasStandardsDashboard.jsx`, `functions/shared/questionMetadata.mjs:22` | made-up class of six on the emulators |
+| P61. Home, Live Class, any student's tile | "Working · Q3" above "PRACTICE Q1": one question, two numbers. And the question as code, "Simplify $\sqrt{ {{N}} }$." (finding 12) | yes | teacher, visitor | `src/livePresence.js:327` | made-up class of six on the emulators |
+| P60. Grades, Details, "Inspect Response / Override Grade", before any teacher has touched the grade | "Automatic result: Incorrect / 0% · Teacher-assigned result: Incorrect / 0%". No teacher assigned anything. Also "Audit History: Unavailable" for "nobody has changed it" | yes | teacher | `src/components/teacher/StudentResponseInspector.jsx:45` | made-up class of six on the emulators |
+| P59. Action Center, the day after | One row: "Finalized grades are ready in Grade Transfer.", column "Authoritative workflow", button "Open Grade Transfer". No screen has that name; the menu says "Grade Export". Nothing about Fay and Dev, who did nothing, or Ben at 30%. After exporting: "Exported package still needs upload acknowledgement." | yes | teacher | `src/platform/teacher/teacherActionCenter.js:188`, `src/components/teacher/TeacherActionCenter.jsx:20`, `:78` | made-up class of six on the emulators |
+| P58. Class & Bell Schedule: type a period's start and end, leave "Meets" empty, save (S75) | "A/B schedule saved. DOL windows now use the selected A/B day…" It wrote the times with `enabled:false`, so nothing changed: Home said "0 classes today" and the Warm-Up never opened. I did this by mistake and lost five minutes | yes | teacher | `src/app/teacher/controls/classSettingsControls.js:66` | made-up class of six on the emulators |
+| P57. Next day, Home, usual view | Nothing says what came back. "No active assignments for Algebra I — 3rd Period.", yet the tiles still show yesterday's closed lesson: "DOL Q1 · Simplify $\sqrt{ {{N}} }$.", "Disconnected", "Ask to Present". "6 need a look" | yes | teacher | `src/TeacherHome.jsx`, `src/components/teacher/LiveClassMonitor.jsx` | made-up class of six on the emulators |
+| P56. Next day, Home, new view, class in session (S71) | "6 need you", "0 not started", "6 all here"; the list under it says "Not started" three times and "Disconnected" three times. Ben is signed in and reading his grades: "Not started". "Grading: Nothing waiting", with a lesson closed overnight, two students who did nothing and grades ready to export | yes | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:105`, `src/components/teacher/next/NewTeacherHome.jsx:155` | made-up class of six on the emulators |
+| P55. Next day, the closed lesson's details, "Show who can recover" (S72) | "Recovery readiness. Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." Under it, both lines: "0 unlocked", "6 closed". Nobody can | yes | teacher | `src/platform/recovery/recoveryReadinessCopy.js:64`, `src/components/teacher/AssignmentHub.jsx` | made-up class of six on the emulators |
+| P54. TEKS & Mastery beside Analytics and the student's panel, the same minute (S73, S74) | Mastery: Ada A.11A "100% Meets", "Record 100% · Secure"; Ben "Did Not Meet", "Needs Attention". Analytics, of Ada: "0 of 12 pieces of classifying evidence so far. Not placed". Cleo's panel: "SKILLS WITH EVIDENCE 0", "No cognitive-demand evidence yet." | yes | teacher, administrator | `src/TexasStandardsDashboard.jsx`, `src/platform/teacher/instructionalGroups.js:88`, `src/components/teacher/StudentLearningProfileView.jsx:146`. Why the two count differently: not traced | made-up class of six on the emulators |
+| P53. Grade Export's files beside Grades | Grades shows Cleo "—" for Practice and DOL: "The 2 unanswered questions are missing evidence, not wrong evidence." The files send 0 for both (`Practice.csv`: `910003,0`; `DOL.csv`: `910003,0`). Dev, who opened the lesson and answered nothing, gets no line at all | yes | teacher | `src/platform/teacher/gradeEvidence.js:270`; the files, `gradeTransferModel.js` | made-up class of six on the emulators |
+| P52. Grade Export, after the final deadline, Export (S70) | The lesson's row says "Held back, excused or needing review (2)": "Fay Lund: No finalized canonical grade", "Dev Okoro: No finalized canonical grade". The window that asks to confirm says "HELD BACK None". The four files then hold four students of six, and the MANIFEST names nobody left out | yes | teacher | `src/components/teacher/GradeTransferCenter.jsx:1009`, `src/platform/gradeTransfer/gradeTransferModel.js:324`, `:471` | made-up class of six on the emulators |
+| P51. Home, Live Class, the line above the tiles, and Ben's tile (S69) | "4 of 6 present students working · 2 need a look · class average 100%" while Ben has every question wrong. His tile: "0 of 4 answered" after three submitted answers, in no red, and he is not in "Attention". Only a finished question counts as answered, and only students with enough finished questions count in the average | yes | teacher, visitor | `src/livePresence.js:191` (`countQuestionStates`), `:373`; the line is `LiveClassMonitor.jsx:1173` | made-up class of six on the emulators |
+| P50. Home, Live Class, while a student who finished two sections has logged out (S69) | Cleo has Warm-Up and Classwork at 100%. Her tile is red: "Not started", "No assignment open", "Has not started. No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics." It wrote nothing wrong: Grades has her 60% | yes | teacher, visitor | `src/App.jsx` (`clearLiveStatus` deletes `presence/<id>` on leaving a lesson), `src/livePresence.js:239` | made-up class of six on the emulators |
 | P49. Grades, a student's name, then "Worth a conversation" in the side panel | "Nothing from Stone, Ben's attempts needs attention." The name is turned round in the middle of a sentence | no | teacher | `WorthAConversation.jsx:196` | "Stone, Ben" |
 | P48. Student's Home, side panel, "THIS WEEK" | "A.12A Review … after how your recent work on this went." beside "no evidence yet" | no | student | not looked up | Ben Stone |
 | P47. Setup, Class & Bell Schedule Settings, on a B Day | Opens on the A Day tab, so I saved my times on the wrong day | no | teacher | not looked up | made-up school |
