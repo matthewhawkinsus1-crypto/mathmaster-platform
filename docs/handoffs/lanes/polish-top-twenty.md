@@ -2,6 +2,25 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: the last three walks: AI check, Google sign-in, the reset
+
+**How:** as below, on main `2e9ff54b9927`, on the emulator rig's made-up project and nothing else. "proved" first; nothing outside answered.
+
+| Row | Where | What a person sees | Embarrassing | File | Smallest change |
+| --- | --- | --- | --- | --- | --- |
+| AF-14 | Sign-in, teacher or student, Continue with Google, where the network refuses Google's script | "Firebase: Error (auth/internal-error)." and no window. Seen here because the rig refuses every outside address; a school filter that refuses the same address should show the same | yes | `src/auth/authService.js` | "Google sign-in could not open on this network. Use your student ID and PIN, or tell your teacher." |
+| AF-15 | Pre-production reset, after "Lock Bulk Reset for Production" | The page says the reset is locked, and under it still shows a red box "What will be permanently deleted", a phrase to type and the reset button, switched off. The live school never sees those: there only the lock is drawn | no | `src/components/admin/PreproductionReset.jsx` | Once locked, show only what the live school shows |
+
+| Walked | What happened |
+| --- | --- |
+| The AI check, with no key on the server | The real server's reply is the one AD-1's recut now folds away: a command to type. With a key it needs an outside service, so that stays unwalked |
+| Google sign-in, the window | Cannot open here (AF-14) |
+| Google sign-in, the server's half, with the emulator's made-up accounts | A listed teacher is let in as a teacher. An unknown account is asked to link. A wrong class code is refused in plain words; the right one links the student, who is then known |
+| The reset | Off until the box is ticked and the phrase typed in capitals. It removed the 9 made-up students, their sign-ins, the lesson and the class code, and kept the class, the settings and the teachers. A student whose page was open is back at sign-in after a reload |
+| The production lock | Locked, and says so |
+
+One matter about the reset went to the lead by message only.
+
 ## 2026-12-23: the last group, on accounts that have WORK in them
 
 **How:** as below, on main `2e9ff54b9927`. "proved" first; nothing outside answered. The made-up work (3 lessons, 3 students' answers, an extension, an excusal, an extra attempt) was written straight into the emulator. **One stored time was moved back** to 14 December in the emulator, because retiring the shared copy waits for a full school day.
@@ -22,7 +41,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | Student controls: copy, record, retire, strip dry run, strip, roll back, restore | each its own record. The strip took both students' controls off the lesson and kept a copy; the restore put the same four back |
 | Combine two accounts that both have work | the higher grade of each lesson is kept (100 stays over 25; 25 becomes 100; a lesson only one had is copied); the retired account keeps its own; one merge record |
 
-Another settings matter went to the lead by message only. **Still not walked:** the AI check, Google sign-in, the pre-production reset.
+A save on a shared setting can be lost; detail with the lanes lead.
 
 ## 2026-12-23: what FOLLOWS a save in Administration
 
@@ -327,3 +346,5 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AF-11. Evidence & mastery access, Check, with 5 records to update | "Not ready — finish assigning teachers of record, then run this again", in red, though it has just said that no class is without a teacher. What is needed is the button beside it, Backfill record access | yes | administrator | `src/components/admin/ClassesAdmin.jsx` | made-up work on the emulator rig |
 | AF-12. Combine with another account, two accounts with work | The table heads break inside words: "Assignmen / t", "accoun / t" | no | administrator | `src/components/admin/CombineAccountsDialog.jsx` | made-up work on the emulator rig |
 | AF-13. Students' own assignment controls | Times in computer form: "Waiting for 2026-12-24 to end (2026-12-25T06:00:00.000Z)". "1 assignments would be stripped" | no | administrator | `functions/shared/overrideRetirementGate.mjs`, `src/components/admin/StudentControlsMigrationCard.jsx` | made-up work on the emulator rig |
+| AF-14. Sign-in, teacher or student, Continue with Google, where the network refuses Google's script | "Firebase: Error (auth/internal-error)." and no window. Seen here because the rig refuses every outside address; a school filter that refuses the same address should show the same | yes | student, teacher | `src/auth/authService.js` | made-up project on the emulator rig |
+| AF-15. Pre-production reset, after "Lock Bulk Reset for Production" | The page says the reset is locked, and under it still shows a red box "What will be permanently deleted", a phrase to type and the reset button, switched off. The live school never sees those: there only the lock is drawn | no | administrator | `src/components/admin/PreproductionReset.jsx` | made-up project on the emulator rig |
