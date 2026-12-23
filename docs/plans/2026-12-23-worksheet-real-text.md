@@ -120,7 +120,7 @@ I ran the audit's checker, which takes the answers from the stored questions, ov
 - the hidden words ("minus", "negative", "the power", "the square root", "the cube root") are the spoken form of formulas drawn on the page;
 - the model's two are the word "continuous", which it did not report in the PDF. I did not trace these.
 
-The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". The audit then taught it the parts. Run again on 57 student sheets of the worksheet lane's patches 1 to 11, it names 33 lines and **I found no leak and no lost word among them**: spoken forms of answer choices that are printed, a sentence that is both prompt and story and is printed once, and ∞, φ and π copied by name. It will exit 0 only when those are taught or mended.
+The checker was written for `main`'s sheets, and also reports many lines about question parts and "Question · continued". The audit then taught it the parts. Run again on 57 student sheets of the worksheet lane's patches 1 to 11, it names 31 lines and **I found no leak and no lost word among them**: spoken forms of answer choices that are printed, a sentence that is both prompt and story and is printed once, and ∞, φ and π copied by name. It will exit 0 only when those are taught or mended.
 
 ## The exports that fail today
 
