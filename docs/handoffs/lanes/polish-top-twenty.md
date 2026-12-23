@@ -2,13 +2,28 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## Outside requests this lane made, 2026-12-23
+
+Six plain GET requests from a test browser in this lane's container got an answer from outside addresses, while the lane was testing whether outside hosts were cut off. No sign-in, no data sent, no app page open, nothing read from the answers.
+
+| When (UTC) | How many | Address | What it was |
+| --- | --- | --- | --- |
+| between 01:19 and 01:22 | 2 | `identitytoolkit.googleapis.com/v1/projects` | Two copies of the browser check ran side by side; each made one call, saw it answered, and stopped before opening a page. First told to the lead as one call; it was two |
+| between 03:01:28 and 03:01:43 | 4 | `identitytoolkit.googleapis.com/v1/projects`, `firestore.googleapis.com/v1/projects/none`, `us-central1-none.cloudfunctions.net/none`, `securetoken.googleapis.com/v1/token` | One test of whether taking the proxy settings away is a block. It is not |
+
+The `cloudfunctions` and `firestore` addresses name a project called `none`, a placeholder. **Neither is the real project's.** The other two are Google's shared addresses and named no project. The test asked only whether an answer came back, so it cannot tell whether Google or this container's own proxy gave it.
+
+Before the lead's block rule arrived, this lane also opened pages of the in-memory test school with no block. The same screens opened again under the block tried no outside request.
+
+**What does block here:** `--no-proxy-server` together with `--host-resolver-rules`, seen to refuse real hosts before any page opens (`slice-patches/polish-top-twenty/checks/`).
+
 ## 2026-12-23: row 162 cut, NOT DELIVERED YET; two claims from the coordinator's first hour
 
 **Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `38024e87c259b983c3dc4055a3727fea578c8c96fd3938f86a551b1be066b9ce`, tree after `5de083439b7738df85968bfc6bf40b929a9ef2c1`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean. The full platform suite is running.
 
-**Rank 20, Find does not find pages** ("report" answers two standards about credit reports). Claim only: a page found by name must be opened by `src/app/teacher/TeacherWorkspace.jsx`, the integrator's. The rest is `src/platform/teacher/teacherSearch.js` and `src/components/teacher/TeacherQuickSearch.jsx`, where no other lane's patch was found.
+**Rank 20, Find does not find pages** ("report" answers two standards about credit reports). Claim only: a page found by name must be opened by `src/app/teacher/TeacherWorkspace.jsx`, the integrator's. The rest is `src/platform/teacher/teacherSearch.js` and `src/components/teacher/TeacherQuickSearch.jsx`, where no other lane's patch was found. The lead has asked the integrator; held until answered.
 
-**Rank 23, the empty Action Center** ("No open actions match these filters." with no filter set). Not cut: the teacher data lane has three patches in `TeacherActionCenter.jsx`, one of them on this line. Offered to that lane:
+**Rank 23, the empty Action Center** ("No open actions match these filters." with no filter set). Not cut: the teacher data lane has three patches in `TeacherActionCenter.jsx`, one of them on this line. Passed to that lane by the lead:
 
 | When | Today | Proposed |
 | --- | --- | --- |
