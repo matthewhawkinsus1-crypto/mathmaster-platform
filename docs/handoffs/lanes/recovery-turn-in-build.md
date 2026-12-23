@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 19:45 UTC: main is now `5083a3cd6aac`: cuts 2, 4 and 5 are re-cut, for one ledger record
+
+`5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (#901, a teacher sees their own classes). It changes `src/app/teacher/gradebookTabView.jsx`, as cuts 2, 4 and 5 do. **The code merges by itself. The clash is in that file's ledger record,** which main did not have before and #901 adds with two rows. I started from main's record and added my rows (2, then 4, then 2) in key order; both of main's rows are there at every step. **None of my lines in that file touches #901's lines or names a class list or a class picker.**
+
+**Use these from now on; the old forms are in `held/older-form/` and still apply up to `7ce89961f5ce`:**
+
+| File, in `slice-patches/` | sha256 |
+|---|---|
+| `cut-2-gradebook-recovery-rows-ON-5083a3cd6.patch` | `a4469fa421d130d78048dc505d5681be876bb61e51f1a741f20cdfcc237cd1e2` |
+| `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2-ON-5083a3cd6.patch` | `61ec0d9dfbd9a53635fc524dab1b97cca9d780a087df6fb88322dbc2427af9ba` |
+| `held/cut-5-HELD-gradebook-part-headings-ON-5083a3cd6.patch` | `4f8307d6b39b805668f52ba81a937d2011cf08fdbada0f4bb8ad684d5fbaeb66` |
+
+**Checked, file by file:** cuts 4 and 5 add and remove the same lines as before; cut 2 differs only in that record, which it now edits where it used to create it. Every other patch applies unchanged, same sha256.
+
+- **The stack, trees in order:** joined `9f224701401d`; 2 `812cd02a803b`; 3 `4b99c721b844`; 4 `69256f125f03`; 5 `db25ba6cfbef`; 6 `167f09bdf518`; 7 `f09e46a7a467`; 8 `7c1d4adeb95f`; 8B `51eefc8bcde3`; 9 `b57a4218dfdf`; 10 `c762453fe8a2`; 11 `904a7211bd7e`; the test-only patch **`021d1c3c210fe944e0fd1cc3dd7c7d53cce6a62a`**.
+- **One at a time:** cut 1 `f8cdc73ebe21`, 1C `4fb257e3522b`, 1D `27fa31abd5f8`, the test `53865906b7b2`. Cuts 2 and 4 alone on main: `a3890aadd398`, `fa1a47c0e43a`.
+- **Ledger:** each patch on its parent, exit 0; the whole stack as one change, exit 1, as before.
+- **Nearest tests on the stack:** `switchLedger`, `gradebookQuestionRows`, `gradebookClosedWords`, `teacherScreenClasses`, `recoveryV2Visibility`: exit 0, 51 of 51.
+
+**Browser jobs, fixed on `7ce89961f5ce`, tree `e4a6e0aae7cf`:** the last full pass; the first two are running. The jobs on the teacher test school, and those that open teacher Home, the workspace, the class bar, Pre-Flight or the student profile drawer, run once at the end on the newest main if they have not started; I decide that by reading the drivers when this round ends.
+
 ## 2026-12-23, 19:22 UTC: the browser list moves to main `7ce89961f5ce`, tree `e4a6e0aae7cf`; two running jobs finish first
 
 By the lanes lead's rulings of 19:24 and 19:28: a job not started that opens the step solver, multi-relation algebra or linear intercepts, or marks through a server, runs once on the newest main.
