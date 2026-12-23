@@ -2,6 +2,18 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 15:22 UTC: main is now `dc8f618d28a3`: every patch applies unchanged; the browser list moves there
+
+Read from `git ls-remote`: `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (#936 and #946). **No patch of mine touches a file those two change**, nor any file changed on main since `c9734b4b6bbe`. No clash, no file re-cut, no sha256 changed; every apply exit 0:
+
+- **The stack, trees in order:** joined `c662a6ceeef3`; 2 `d3c80e32e477`; 3 `9f51ecd80c98`; 4 `8e8855b15c50`; 5 `c01ee3182545`; 6 `48cd49139dd3`; 7 `afb2c1c0e933`; 8 `c760ce9fe8e0`; 8B `3c23ff78fcb5`; 9 `e0c651d075a8`; 10 `0087ee0b5381`; 11 `329fb8773004`; the test-only patch **`634e01a55a760fa0c6d5aad56ea97857b97e62ae`**.
+- **One at a time:** cut 1 `58adbd679ca7`, 1C `0b68556a293c`, 1D `b5214fea8a79`, the test `b62876e9d13f`.
+- **Ledger:** each patch against the one before it, exit 0, thirteen of thirteen; the whole stack as one change against main, exit 1, the same 4 and 8 hunks as before.
+
+**Browser jobs:** 10 of 79 were finished on `c9734b4b6bbe` (tree `6b48a610d996`, CI's fonts, all pass), under a quarter, so by the ruling the list was stopped and starts again on the new main, all 80, rig `0464cf0ad`.
+
+**Running there first:** the full platform suite, because #946 changes answer checking that Recovery's grading uses; tests/tools; the plain checks; first load by content; `test:rules`; the Recovery, grade and Test Cycle emulator suites, district jobs, callable isolation and boundaries. Then the browser jobs. Beside them, once the platform suite ends: cut 3's live tile measured in CI's fonts, through `ci.mjs`, from a throwaway copy that is never offered.
+
 ## 2026-12-23, 14:59 UTC: the math fonts load in my browser jobs; no further result waits
 
 By the lanes lead's ruling of 14:58. My worktrees do reach `node_modules` through a symlink, but `ci.mjs` resolves it and mounts the real folder inside each job's own copy of the tree, so the servers there see a folder. Checked on the running jobs, not only read: one request for `mathlive/fonts/KaTeX_Main-Regular.woff2` to each server, inside its sealed network. The teacher-workflow harness (port 5188) and the plain server (5199) both answered 200, `font/woff2`, 26,272 bytes. I asked for the file; I did not ask the page which font a formula is drawn in. The mount is the same for every job of this runner.
