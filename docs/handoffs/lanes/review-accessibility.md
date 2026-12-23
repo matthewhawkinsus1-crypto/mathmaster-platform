@@ -1188,7 +1188,7 @@ Two changes in the discipline joins mix words waiting for the owner (each Undo's
 
 **All thirteen as one pull request,** with the patches' own records: `npm run ledger:switches` exit 1 with no join, **exit 0** with TEKS-ALL-THREE and PRESS-SAID+HELD-KEY+UNDO applied last. Tree `c9f90d10e0952197a5a8aadd2f8d397dad2a7e5d`, with the third cut of the QUESTION patches. It replaces tree `15a4aa4416e2` above, whose code is the same but whose records were placeholders for the checks.
 
-**The joins are not audited yet.**
+**Audit three: all six joins TAKE,** on every group and on all thirteen (read at tree `f129c6637145`, before the third cut of the QUESTION patches). **For whoever lands them:** some records say "Waits for the owner's yes". Once the owner has said yes, change those words before landing.
 
 **No join needed** (ledger exit 0 together): PRESS-SAID with HELD-KEY-ONCE; ADD-A-REWARD with REWARD-SUGGESTION; the two QUESTION patches.
 
