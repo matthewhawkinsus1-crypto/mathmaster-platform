@@ -1,0 +1,183 @@
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 52794ac7076238e881973920bd58cbafa51ba454..6a9f44c4cbcc0a6d253270d20fb178a3cd0b1ae1 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -28,6 +28,7 @@ import { STATES_ASSIGNMENTS } from '../demoSchoolStates.js';
+ import { closed } from '../schoolClock.mjs';
+ import { pathSteps, typedBank, workPathSession } from './path.js';
+ import { practiceTestSteps, takePracticeTest } from './practiceTests.js';
++import { oneAtATime } from './oneAtATime.js';
+ import { answerTo } from './answers.js';
+ import { teacherSteps } from './classroom.js';
+ import { EXAM_PRACTICE } from './examPractice.js';
+@@ -161,8 +162,23 @@ const changeGradeTwice = async ({ school, server, published }) => {
+   }
+ };
+ 
+-/** `Timestamp`: for the exports' times, as the page keeps them. */
+-export const buildDemoWork = async ({ school, now, Timestamp }) => {
++/** How long a My Math Path session and a practice test can take, at most (path.js and practiceTests.js; demoSchoolOneAtATime.test.mjs). */
++export const PATH_SESSION = 35 * MINUTE;
++export const PRACTICE_TEST = 20 * MINUTE;
++/** A lesson's section, a Path session and a practice test, each as one thing a student does. */
++const spansOf = ({ answers, path, tests, now }) => [
++  ...Map.groupBy(answers, ({ student, assignment, role }) => `${student.id} ${assignment.id} ${role}`).values().map((sends) => ({
++    student: sends[0].student.id, from: Math.min(...sends.map(({ when, seconds }) => when - seconds * 1000)), until: Math.max(...sends.map(({ when }) => when)),
++    // A Warm-Up and an exit ticket are open only at their time, and today's work is where the room is as the school opens.
++    fixed: ['warmup', 'dol'].includes(sends[0].role) || sends[0].when > now - 3 * 3_600_000,
++    move: (later) => sends.forEach((send) => { send.when += later; }),
++  })),
++  ...path.map((step) => ({ student: step.path.student.id, from: step.when, until: step.when + PATH_SESSION, fixed: false, move: (later) => { step.when += later; } })),
++  ...tests.filter((step) => step.practiceTest.at !== null).map((step) => ({ student: step.practiceTest.student.id, from: step.when, until: step.when + PRACTICE_TEST, fixed: true })),
++];
++
++/** Everything that will happen, in the order it happens, before the server has seen any of it. Publishes the lessons into `school`. */
++export const planDemoWork = ({ school, now }) => {
+   school[`classes/${HONORS_CLASS}`] = { ...school[`classes/${HONORS_CLASS}`], courseLevel: 'honors' };
+   // Each lesson on a day its class met, and no two on one day (a break can bring two together).
+   const days = new Map();
+@@ -194,8 +210,15 @@ export const buildDemoWork = async ({ school, now, Timestamp }) => {
+   const monday = at(now - ((new Date(now).getDay() + 6) % 7) * DAY, '00:00');
+   const path = pathSteps({ classIds: [DEMO_ALGEBRA2_CLASS, DEMO_ALGEBRA1_CLASS, HONORS_CLASS], studentsOf: (classId) => studentsOf(school, classId), monday, now });
+   const tests = practiceTestSteps({ students: studentsOf(school, DEMO_ALGEBRA2_CLASS).filter(({ id }) => !FREE.includes(id)), today: at(now, '00:00'), now });
++  const spans = () => spansOf({ answers, path, tests, now });
++  oneAtATime(spans());
+   const steps = [...answers, ...kept, ...goals, ...teacher, ...path, ...tests].sort((left, right) => left.when - right.when);
++  return { published, today, steps, spans };
++};
+ 
++/** `Timestamp`: for the exports' times, as the page keeps them. */
++export const buildDemoWork = async ({ school, now, Timestamp }) => {
++  const { published, today, steps } = planDemoWork({ school, now });
+   let sent = 0;
+   let goalsSet = 0;
+   let pathSessions = 0;
+diff --git a/tests/browser/teacherWorkflow/demoWork/oneAtATime.js b/tests/browser/teacherWorkflow/demoWork/oneAtATime.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d18a66cd40722699c7dac52ce26e0a7dd51ccb4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoWork/oneAtATime.js
+@@ -0,0 +1,26 @@
++/*
++ * A STUDENT DOES ONE THING AT A TIME (the lanes lead, 23 December 2026). Two lessons can fall on one day, and each was planned
++ * on its own, from the same bell. Here a day's work is put in a row for each student: what would begin before the thing
++ * before it has ended waits until it has. What has a time of its own (a Warm-Up, an exit ticket, a practice test, the
++ * lesson under way as the school opens) keeps it, and what it would meet goes after it.
++ */
++const MINUTE = 60_000;
++const BREATH = MINUTE;
++
++/** `spans`: `{ student, from, until, fixed, move }`, where `move(ms)` puts the thing that much later. */
++export const oneAtATime = (spans) => {
++  const byStudent = Map.groupBy(spans, ({ student }) => student);
++  byStudent.forEach((mine) => {
++    const kept = mine.filter(({ fixed }) => fixed).map(({ from, until }) => ({ from, until }));
++    mine.filter(({ fixed }) => !fixed).sort((left, right) => left.from - right.from).forEach(({ from, until, move }) => {
++      const length = until - from;
++      let start = from;
++      // Past everything it would meet, in order: each it is moved past can only bring it to a later one.
++      kept.sort((left, right) => left.from - right.from).forEach((other) => {
++        if (start < other.until + BREATH && other.from < start + length + BREATH) start = other.until + BREATH;
++      });
++      if (start !== from) move(start - from);
++      kept.push({ from: start, until: start + length });
++    });
++  });
++};
+diff --git a/tests/browser/teacherWorkflow/demoWork/school.mjs b/tests/browser/teacherWorkflow/demoWork/school.mjs
+index 07d7decd91409e89414643eab9f7427927afba88..0a52c759a704e5f1fd4d5f674b29b30eb60029e9 100644
+--- a/tests/browser/teacherWorkflow/demoWork/school.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/school.mjs
+@@ -46,6 +46,15 @@ export const schoolBeforeTheWork = ({ now }) => withThePage(async () => {
+   return JSON.parse(JSON.stringify(fixture));
+ });
+ 
++/** What each student will do and when, for a school opened at `now`: the plan only, with no server. */
++export const plannedSpans = async ({ now }) => {
++  const before = await schoolBeforeTheWork({ now });
++  return withThePage(async () => {
++    (await import('./classroom.js')).arrangeClassroom(before);
++    return (await import('./build.mjs')).planDemoWork({ school: before, now }).spans();
++  });
++};
++
+ /** Every document of the preview's school at `now`, by path, as the page saves them. */
+ export const makePreviewSchool = async ({ now }) => {
+   const before = await schoolBeforeTheWork({ now });
+diff --git a/tests/platform/demoSchoolOneAtATime.test.mjs b/tests/platform/demoSchoolOneAtATime.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..849d855ece3f94dca296374bfc3eecf02a46507f
+--- /dev/null
++++ b/tests/platform/demoSchoolOneAtATime.test.mjs
+@@ -0,0 +1,71 @@
++// NO MADE-UP STUDENT IS IN TWO PLACES AT ONCE (tests/browser/teacherWorkflow/demoWork/oneAtATime.js), WHATEVER DAY THE
++// SCHOOL OPENS. The plan is read for every day it can open, and the finished records of one whole school: answers, My Math
++// Path sessions, practice tests and the Live room. Asked for by the lanes lead on 23 December 2026, after 37 students were
++// found answering two lessons in the same minutes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.TZ = 'America/Chicago';
++const at = (name) => new URL(`../browser/teacherWorkflow/${name}`, import.meta.url).href;
++const { makePreviewSchool, plannedSpans } = await import(at('demoWork/school.mjs'));
++const { oneAtATime } = await import(at('demoWork/oneAtATime.js'));
++const { closed, schoolMorningBefore } = await import(at('schoolClock.mjs'));
++const DAY = 86_400_000;
++const FIRST = Date.parse('2026-08-19T18:00:00Z');
++const LAST = Date.parse('2027-05-27T18:00:00Z');
++
++/** Every pair of things one student does that share a moment. */
++const meetings = (spans) => [...Map.groupBy(spans, ({ student }) => student)].flatMap(([student, mine]) => {
++  const inOrder = [...mine].sort((left, right) => left.from - right.from);
++  return inOrder.flatMap((one, place) => inOrder.slice(place + 1).filter((other) => other.from <= one.until)
++    .map((other) => `${student} ${one.what || ''} ${new Date(one.from).toISOString()} and ${other.what || ''} ${new Date(other.from).toISOString()}`));
++});
++const daysOf = (step) => { const days = []; for (let day = FIRST; day <= LAST; day += step) days.push(day); return days; };
++
++test('on every day the preview can open its school, nobody is planned to do two things at once, or anything at night', async () => {
++  const openings = [...new Set(daysOf(DAY).map(schoolMorningBefore))];
++  assert.ok(openings.length >= 30, `${openings.length} days`);
++  for (const now of openings) {
++    const spans = await plannedSpans({ now }); // eslint-disable-line no-await-in-loop
++    const day = new Date(now).toLocaleDateString('en-CA');
++    assert.ok(spans.length > 500, `${day}: ${spans.length} things planned`);
++    assert.deepEqual(meetings(spans), [], day);
++    spans.forEach(({ student, from, until }) => {
++      assert.ok(until <= now, `${day}: ${student} is planned past the opening`);
++      assert.ok(new Date(from).getHours() >= 7 && new Date(until).getHours() < 22 && new Date(until).getHours() >= 7, `${day}: ${student} at ${new Date(from)}`);
++    });
++  }
++});
++
++test('the same for a school opened on any day of the week', async () => {
++  const mornings = ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2027-02-02', '2027-02-05'].filter((day) => !closed(day));
++  assert.ok(mornings.length >= 5);
++  for (const day of mornings) assert.deepEqual(meetings(await plannedSpans({ now: Date.parse(`${day}T17:00:00Z`) })), [], day); // eslint-disable-line no-await-in-loop
++});
++
++test('in the finished school no student\'s records share a moment, and nothing took longer than the plan allows for it', async () => {
++  const now = Date.parse('2026-12-16T17:00:00Z');
++  const { school } = await makePreviewSchool({ now });
++  const { PATH_SESSION, PRACTICE_TEST } = await import(at('demoWork/build.mjs')); // after the school: these files read the page's address as they load
++  const sections = Map.groupBy(Object.entries(school).filter(([key, event]) => /^grades\/[^/]+\/evidenceEvents\//.test(key) && event.source?.assignmentId)
++    .map(([key, event]) => ({ student: key.split('/')[1], at: Number(event.occurredAt), what: `${school[`assignments/${event.source.assignmentId}`]?.title}, ${event.source.activityRole}` })), ({ student, what }) => `${student} ${what}`);
++  const lessons = [...sections.values()].map((sends) => ({ student: sends[0].student, what: sends[0].what, from: Math.min(...sends.map((send) => send.at)), until: Math.max(...sends.map((send) => send.at)) }));
++  // Quinn Tran's two of this week are written by the preview itself (demoSchoolStates.js addWeeklyPath), both at the moment the school opens.
++  const paths = Object.entries(school).filter(([key]) => key.startsWith('pathSessions/') && !key.startsWith('pathSessions/demo-910013-')).map(([, one]) => ({ student: one.studentId, what: 'My Math Path', from: Number(one.createdAt), until: Number(one.completedAt) }));
++  const tests = Object.entries(school).filter(([key, one]) => /^examSessions\/[^/]+$/.test(key) && one.startedAt).map(([, one]) => ({ student: one.studentId, what: 'a practice test', from: Number(one.startedAt), until: Number(one.submittedAt || one.updatedAt), taking: !one.submittedAt }));
++  const room = Object.entries(school).filter(([key]) => key.startsWith('presence/')).map(([key, live]) => ({ student: key.split('/')[1], assignmentId: live.assignmentId, from: Number(live.startedAt) }));
++  assert.ok(lessons.length > 500 && paths.length > 150 && tests.length >= 8 && room.length >= 24);
++  [...lessons, ...paths, ...tests].forEach(({ student, what, from, until }) => assert.ok(from <= until, `${student} ${what}`));
++  assert.deepEqual(meetings([...lessons, ...paths, ...tests]), []);
++  paths.forEach(({ student, from, until }) => assert.ok(until - from <= PATH_SESSION, `${student}: ${(until - from) / 60_000} minutes`));
++  tests.forEach(({ student, from, until }) => assert.ok(until - from <= PRACTICE_TEST, `${student}: ${(until - from) / 60_000} minutes`));
++  // Someone in the room has been in it since they came: nothing but its lesson from then on.
++  room.forEach(({ student, assignmentId, from }) => assert.deepEqual([...lessons.filter(({ what }) => !what.startsWith(school[`assignments/${assignmentId}`].title)), ...paths, ...tests].filter((one) => one.student === student && one.until >= from).map(({ what }) => `${student} ${what}`), []));
++});
++
++test('what has a time of its own keeps it, and what it would meet goes after it', () => {
++  const things = [{ student: 'a', from: 0, until: 10, fixed: false }, { student: 'a', from: 5, until: 15, fixed: true }, { student: 'a', from: 12, until: 20, fixed: false }, { student: 'b', from: 5, until: 15, fixed: false }]
++    .map(({ from, until, ...thing }) => { const span = { ...thing, from: from * 60_000, until: until * 60_000 }; span.move = (later) => { span.from += later; span.until += later; }; return span; });
++  oneAtATime(things);
++  assert.deepEqual(things.map(({ from, until }) => [from / 60_000, until / 60_000]), [[16, 26], [5, 15], [27, 35], [5, 15]]);
++});

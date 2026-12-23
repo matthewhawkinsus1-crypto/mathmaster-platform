@@ -2,6 +2,32 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 16:50 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth
+
+Asked by the lanes lead, 15:53 UTC, from audit two's finding. sha256 `578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`, last. Tree on the preview's `68fc34b566df`: `85d7059546920591ac5986a696ede5188783a6da`; on `ed15adbac2ef`: `11e38a0c30c7116e0e94925bf73ea86f0037bfc2`. Four files, all under `tests/`. No audited hash changes.
+
+**The cure is a rule, not audit two's fixed offsets.** Each student's things are put in a row: what would begin before the last has ended waits until it has. What has a time of its own keeps it: a Warm-Up, an exit ticket, a practice test, the lesson under way as the school opens. I did it this way because it also cures the leftover that audit two's offsets left, an evening on 18 December.
+
+| Records that share a moment, 16 December | Pairs | Students |
+| --- | --- | --- |
+| Before this patch (the build was without `DEMO-ONE-PLACE`, so 2 of these are that patch's) | 39 | 37 |
+| With it | 1 | 1: Quinn Tran's two sessions, the preview's own data (`demoSchoolStates.js` line 132, below) |
+
+**The test** (`demoSchoolOneAtATime.test.mjs`, 4 of 4, about 3 minutes):
+- **Every day the preview can open its school,** found from `schoolMorningBefore` itself, all of them Wednesdays: nobody is planned to do two things at once, before 07:00 or after 22:00. It reads the plan, not a finished school.
+- **Any weekday,** the same, on days in December and February, 18 December among them. The preview cannot open on these today.
+- **One finished school,** 16 December: every record of lesson answers, My Math Path, practice tests and the Live room. The two hand-written sessions are left out, by name.
+- With the rule taken out, which is the nineteen's plan: red, 3 of 4. A session planned shorter than it takes: red.
+
+**Not held by a test of its own:** that a moved exit ticket would be wrong. The server refuses an answer sent after its section has closed, and the school then does not build.
+
+| Also ran | Result |
+| --- | --- |
+| Six more finished schools (2 September, 2 December, 13 January, 3 February, 24 March, 19 May) | made; only Quinn's pair left in each |
+| The other eleven demo test files | 67 of 67 |
+| `demoEveryScreen.mjs` and the preview's driver, on `85d705954692`, CI's font | exit 0, both |
+| Full platform suite, `tests/tools`, plain checks, on `85d705954692` | running now |
+
 ## 23 December 2026, 16:05 UTC: THE NINETEEN PASS THE FULL SUITE. A twentieth is coming
 
 | Ran on `4ec66e77fb74` (the nineteen, on the preview's `ed15adbac2ef`, which holds `main` `0d0883f236ff`; on UTC) | Result |
