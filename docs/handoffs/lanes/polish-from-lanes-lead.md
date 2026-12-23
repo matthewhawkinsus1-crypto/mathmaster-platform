@@ -12,6 +12,33 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## Seventeenth gather, 13:16 UTC on 2026-12-23: 5 rows new since the sixteenth gather
+
+### lane-review-teacher-first-hour @ `ad53668a9` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P72. A secure Test, a part with "First, show the step": take back a picked point, then pick another | The answer box opens again and takes the cursor, so keys pressed at that moment go into the answer and not into "Rise" | no | student | `src/components/question/RichQuestionRuntime.jsx:494` | the browser check's own sample Test |
+
+### lane-review-accessibility @ `b79bd4343` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P60. Attendance History, or Home, Live Classroom, Attendance: mark a student | A message covers the attendance buttons of students further down. It is 420 px wide and about 99 px tall at the bottom right (at 390: 366 by 96 at the top), and stays 5 seconds. **Marks made one after another stack:** four in three seconds cover half or more of the buttons of all five students in view at 1366, so the teacher must wait or close them one by one ([picture](review-accessibility/f63-four-marks-in-a-row.png)). At 820 one message covers nothing; four do | yes | teacher | `src/ui/Toast.jsx:23`, `src/ui/uiKit.css:15`; not fixed, every screen uses it (F63) | the repository's plain test school, main `480698680928` |
+
+### lane-build-gate-rider @ `d54f3c716` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **Switch on only.** 390x844, just after Submit (found by audit one) | While the cart rides there is an empty space under the picture, where the result comes when the cart stops | no | student, visitor on a phone | `src/tools/gateRider/gateRider.css` (.gr-result[data-waiting]) | made-up lesson, made-up student |
+| **On main today.** Any tool, Submit pressed twice with nothing changed in between (found by audit one) | The second press uses another try, with no question first | no | student, visitor | the shared submit path; not traced | made-up lesson, made-up student |
+
+### lane-ll-audit-worksheets @ `99e64175b` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, answer key, Algebra 2 Honors L3 Rational Exponents, warm-up 2 | Two answers that are fractions stand almost on each other: 1/8 over 1/x⁸ reads as one tower. Tighter still on `main`. 50 questions on 26 keys | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, the rows of the answer box | built-in lesson, "Sample Student" |
+
 ## Sixteenth gather, 12:14 UTC on 2026-12-23: 7 rows new since the fifteenth gather
 
 ### lane-whole-bank-checker @ `146cdabdf` (5 new)
