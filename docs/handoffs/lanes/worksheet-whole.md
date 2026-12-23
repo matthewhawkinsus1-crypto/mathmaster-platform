@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): patch 4 is delivered
+
+`slice-patches/WORKSHEET-4-PARTS-AND-CHOICES.patch`: every part of a question in parts, with its choices. Full suite: 22,182 tests, 22,180 pass, 0 fail, 2 skipped, four shards at exit 0. First load 0 bytes by content, measured against `main` at `44403d0d1fe9`. Waits for the owner's yes.
+
 ## 2026-12-23 (UTC): patch 10 is cut, held for the owner
 
 A teacher's own lesson, tried with three made-up ones: words, formulas and tables longer or wider than a page now print whole, and a picture is said to be missing. **It also corrects patch 8's count:** seven built-in questions still lacked a caption, so patch 8 left 1,722 of 1,729 whole and patch 10 makes it 1,729. Its full suite has not run yet. Next: margins and page breaks, measured in the PDF.
