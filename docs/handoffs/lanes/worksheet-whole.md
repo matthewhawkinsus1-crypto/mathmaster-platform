@@ -7,6 +7,33 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **Patch 1 is still not delivered.** Shard 4 of its full suite had finished with exit 0. Shards 1 to 3 were cut off, so their counts are thrown away and they are running again from the start.
 - **A draft is saved, not delivered:** `worksheet-whole/DRAFT-parts-not-run.patch.txt`, the labels and choices of questions answered in parts, on top of patch 1. **None of it has been run.** Do not apply it.
 
+## 2026-12-23 (UTC): the answer key, what I found and a draft
+
+**The claim.** 652 of the 1,729 built-in questions show no answer on the teacher's key, 22 more (number lines) only a drawn line, and the 11 relationship questions only part of theirs.
+
+| Kind | No answer in words | Kind | No answer in words |
+| --- | --- | --- | --- |
+| Systems | 150 | Match figures or cards | 20 |
+| Step-by-step algebra | 119 | Connect situation, graph and equation | 20 |
+| Transformations | 55 | Mappings | 13 |
+| Reading a function from its graph | 38 | Sequences | 11 |
+| Polynomials (some modes) | 35 | Inverses 8, prove a rate 8 | 16 |
+| Radical equations | 35 | Choose with a graph 7, simplify radicals 6 | 13 |
+| Sort into groups | 32 | Explain a point 5, fit a line 4 | 9 |
+| Tiles, choices, tables | 32 | Explain an expression 2, complete a table 1 | 3 |
+| Graph analysis | 30 | Number line (line is drawn) | 22 |
+| Graph a line (some) | 21 | **Total** | **674** |
+
+**The answers already exist.** The platform works them out for the review a student sees after a question closes, for 453 of the 674. The key simply never asked. The draft prints those, and adds the rest.
+
+**The draft** is `worksheet-whole/DRAFT-answer-key.patch.txt`, on top of patch 1. Every built-in question has an answer on the key. Its own 6 tests pass:
+
+- every answer to a question in parts (965 questions, two viewers) is marked right by the server's own marking;
+- every card sort is marked right by the shared grader, with cards numbered as on the student's screen, which shuffles them;
+- every solved equation and inequality is true exactly where the key says, by the shared algebra engine.
+
+**Not yet done on the draft:** a printed page looked at, the mutations, the build, the first-load measure, the switch ledger and the full suite. For the kinds not named above, the answer is what the platform's own review states; this test does not mark it again. **It is not delivered.**
+
 ## 2026-12-23 (UTC): two corrections to the claim below
 
 **Truly whole is 566, not 583.** The parent access lane mended its count (script and list at `04c9f062fe17`): some questions keep words in places the first rules did not read, such as 8 "fill in from a list" questions. My run of the mended script gives the same list, line for line, and a second made-up viewer gives the same totals.

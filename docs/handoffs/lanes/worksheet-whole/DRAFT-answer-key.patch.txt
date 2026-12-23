@@ -1,0 +1,449 @@
+diff --git a/src/platform/resources/assignmentAnswerKeyLines.js b/src/platform/resources/assignmentAnswerKeyLines.js
+new file mode 100644
+index 000000000..aaab48b17
+--- /dev/null
++++ b/src/platform/resources/assignmentAnswerKeyLines.js
+@@ -0,0 +1,222 @@
++/*
++ * THE ANSWERS A TEACHER'S KEY PRINTS.
++ *
++ * The key read a handful of answer fields, so 674 of the 1,729 built-in
++ * questions printed no answer in words. The platform already works these
++ * answers out, for the review a student sees once a question is closed, and
++ * checks them against the shared graders. The key prints those:
++ *   - a tool's own review (tools/shared/toolSolutionReview.js);
++ *   - the answer summary of the question family's worked solution
++ *     (supports/review/closedQuestionReview.js);
++ *   - for what neither covers, the question's grading, in the words of its
++ *     own cards and choices, or its equation solved.
++ * tests/platform/answerKeyAnswersEveryQuestion.test.mjs hands the answers back
++ * to the graders the server marks with.
++ *
++ * FOR A TEACHER'S COPY ONLY: teacherAssignmentWorksheetExport.js is its one
++ * caller. The student's worksheet export never loads it.
++ */
++import { buildToolSolutionReviewModel } from '../../tools/shared/toolSolutionReview.js';
++import { withShuffledSortCards } from '../workflow/sortCardOrder.js';
++import { buildClosedQuestionReview } from '../supports/review/closedQuestionReview.js';
++import { pristineEquation } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { parseRelationSource, relationSourceFromQuestion, verifyRelationCandidate } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { evaluateExpression } from '../../../functions/shared/pathQuestionGeneration.mjs';
++import { answerLinesFromResolvedQuestion } from './assignmentWorksheetPdfModel.js';
++
++const clean = (value) => String(value ?? '').trim();
++const list = (value) => (Array.isArray(value) ? value : []);
++const quietly = (read) => { try { return read(); } catch { return null; } };
++
++/* ---- a linear equation or inequality in one variable, solved exactly ---- */
++
++const fraction = (value) => {
++  for (let below = 1; below <= 5000; below += 1) {
++    const above = Math.round(value * below);
++    if (Math.abs(value * below - above) < 1e-9 * Math.max(1, Math.abs(above))) return below === 1 ? String(above) : `${above}/${below}`;
++  }
++  return null;
++};
++const shown = (value) => fraction(value)?.replace('-', '−') ?? null;
++
++/** left − right as a·x + b, or null when it is not a line. */
++const lineOf = (first, second, variable) => {
++  // evaluateExpression reads "3*x"; a question says "3x" and "(1/2)x".
++  const [left, right] = [first, second].map((side) => clean(side)
++    .replace(/([\d)])\s*(?=[A-Za-z(])/g, '$1*').replace(new RegExp(`(${variable})\\s*(?=\\()`, 'g'), '$1*'));
++  const at = (x) => {
++    const [one, other] = [left, right].map((side) => evaluateExpression(side, { [variable]: x }));
++    return one === null || other === null ? NaN : one - other;
++  };
++  const [b, one, two, far] = [0, 1, 2, -7].map(at);
++  const a = one - b;
++  if (![b, one, two, far].every(Number.isFinite)) return null;
++  return Math.abs(two - (2 * a + b)) < 1e-9 && Math.abs(far - (b - 7 * a)) < 1e-8 ? { a: Math.abs(a) < 1e-9 ? 0 : a, b: Math.abs(b) < 1e-9 ? 0 : b } : null;
++};
++
++const solvedInequality = (question) => {
++  const variable = clean(question.variable || question.solveFor) || 'x';
++  const state = parseRelationSource(relationSourceFromQuestion(question), variable);
++  const branch = state?.branches?.[0];
++  if (state?.branches?.length !== 1 || branch.relations.length !== 1 || !/^[<>≤≥]=?$/.test(branch.relations[0])) return null;
++  const line = lineOf(...branch.expressions, variable);
++  if (!line) return null;
++  const holds = (value) => verifyRelationCandidate(state, value, variable) === true;
++  if (line.a === 0) return holds(0) ? 'All real numbers' : 'No solution';
++  const boundary = -line.b / line.a;
++  const [below, above] = [holds(boundary - 1), holds(boundary + 1)];
++  if (!shown(boundary) || below === above) return null;
++  const included = /[≤≥=]/.test(branch.relations[0]);
++  return `${variable} ${above ? (included ? '≥' : '>') : (included ? '≤' : '<')} ${shown(boundary)}`;
++};
++
++const solvedEquation = (question) => {
++  const equation = pristineEquation(question);
++  const variable = equation?.objective?.variable || equation?.variable;
++  if (!equation || !variable) return null;
++  const line = lineOf(equation.left, equation.right, variable);
++  if (!line) return null;
++  if (line.a === 0) return line.b === 0 ? 'All real numbers (infinitely many solutions)' : 'No solution';
++  return shown(-line.b / line.a) && `${variable} = ${shown(-line.b / line.a)}`;
++};
++
++/** k|ax + b| + d = e, and the same with a root in place of the bars: undone from the outside in. */
++const WRAPPED = /^(-?[\d./]*)\s*(?:\|([^|]+)\||nthRoot\((.+),\s*(\d+)\))\s*([+-]\s*[\d./]+)?\s*=\s*(-?[\d./]+)$/;
++const solvedWrapped = (question, variable) => {
++  const match = WRAPPED.exec(clean(question.equationLatex || question.equation).replace(/−/g, '-').replace(/\*\s*/g, ''));
++  if (!match) return null;
++  const [, times, inBars, inRoot, index, added, total] = match;
++  const number = (text) => evaluateExpression(clean(text).replace(/\s+/g, ''), {});
++  const factor = times === '' ? 1 : times === '-' ? -1 : number(times);
++  const alone = (number(total) - (added ? number(added) : 0)) / factor;
++  if (!Number.isFinite(alone)) return null;
++  if (alone < 0 && (inBars || Number(index) % 2 === 0)) return 'No solution';
++  const values = inBars ? [alone, -alone] : [alone ** Number(index)];
++  const answers = [...new Set(values.map((value) => {
++    const line = lineOf(inBars || inRoot, String(value), variable);
++    return line?.a ? shown(-line.b / line.a) : null;
++  }))];
++  return answers.includes(null) ? null : answers.map((answer) => `${variable} = ${answer}`).join(' or ');
++};
++
++const STATES_AN_ANSWER = /^(?:[a-z]\s*[=<>≤≥]|[−-]?[\d/.]+\s*[<>≤≥]|[([]|no solution|all real)/i;
++const stepAlgebraLines = (question) => {
++  const key = question.solutionKey;
++  const variable = clean(question.variable || question.solveFor) || 'x';
++  const summary = clean(quietly(() => buildClosedQuestionReview({ question }))?.authored?.answerSummary);
++  const display = clean(key?.display);
++  const stated = (display && (/^[−-]?[\d/.]+$/.test(display) ? `${variable} = ${display.replace('-', '−')}` : display))
++    || { noSolution: 'No solution', allReals: 'All real numbers' }[key?.outcome]
++    || (STATES_AN_ANSWER.test(summary) && summary)
++    || quietly(() => (question.inequalityText ? solvedInequality(question) : solvedEquation(question)))
++    || quietly(() => solvedWrapped(question, variable));
++  return stated ? [`Solution: ${stated}`] : [];
++};
++
++/* ---- a composed question's sort or choice, in the words of its cards ---- */
++
++const cardName = (item, index) => {
++  const words = clean(item.label ?? item.text ?? item.math ?? item.latex);
++  return words ? `${index + 1} (${words})` : `${index + 1}`;
++};
++// Cards are named by their place on the student's screen, which shuffles them.
++const sortLines = (question) => list(withShuffledSortCards(question).workflow).filter((stage) => stage?.kind === 'figureMatch').flatMap((stage) => {
++  const match = question.grading?.[stage.id]?.match;
++  if (!match) return [];
++  return list(stage.categories).map((category) => {
++    const cards = list(stage.items).flatMap((item, index) => (match[item.id] === category.id ? [cardName(item, index)] : []));
++    return `${clean(category.label ?? category.id)}: ${cards.length ? `${cards.length === 1 ? 'card' : 'cards'} ${cards.join(', ')}` : 'no card'}`;
++  });
++});
++
++// A sort board's review names no group when the names are the board's own.
++const boardLines = (question) => {
++  const names = new Map(list(question.categories).map((category) => [category.id, clean(category.label)]));
++  const cards = new Map(list(question.items).map((item) => [item.id, clean(item.label ?? item.text ?? item.id)]));
++  const groups = list(question.validSchemes).length === 1 ? list(question.validSchemes[0].groups) : [];
++  if (!groups.length || !groups.every((group) => names.get(group.id))) return [];
++  return groups.map((group) => `${names.get(group.id)}: ${list(group.itemIds).map((id) => cards.get(id) ?? id).join('; ')}`);
++};
++
++const completedTableLines = (question) => {
++  const stage = list(question.workflow).find((entry) => entry?.kind === 'tableInput');
++  const values = question.grading?.[stage?.id]?.values;
++  if (!stage || !values) return [];
++  const pairs = list(stage.xValues).map((x, row) => `(${x}, ${values[`${row}:${stage.responseColumn}`]})`.replace(/-/g, '−'));
++  return [
++    `Table and points: ${pairs.join(', ')}`,
++    question.grading.domainDiscrete && `Domain: ${question.grading.domainDiscrete}`,
++    question.grading.rangeDiscrete && `Range: ${question.grading.rangeDiscrete}`,
++    question.grading.continuity && `Discrete or continuous: ${question.grading.continuity}`,
++  ].filter(Boolean);
++};
++
++/* ---- a function read from its graph; a model of a situation ---- */
++
++const readable = (value) => clean(Array.isArray(value) ? value[0] : value)
++  .replace(/<=/g, ' ≤ ').replace(/>=/g, ' ≥ ').replace(/([<>])/g, ' $1 ')
++  .replace(/-?\binf(?:inity)?\b/g, (name) => (name.startsWith('-') ? '−∞' : '∞')).replace(/-(?=\d)/g, '−').replace(/\s+/g, ' ').trim();
++const everyReal = (value) => list(value).some((entry) => /^all\s*real\s*numbers$/i.test(clean(entry)));
++const setText = (value) => (everyReal(value) ? 'all real numbers' : readable(value));
++const pointText = (point) => (Array.isArray(point) ? point : [point?.x, point?.y]).map((part) => clean(part).replace('-', '−')).join(', ');
++const asks = (question, ...names) => list(question.recipe?.ask ?? question.ask).some((name) => names.includes(name));
++
++const functionLines = (question) => {
++  const crossings = list(question.xIntercepts);
++  const zeros = crossings.map((point) => clean(Array.isArray(point) ? point[0] : point?.x).replace('-', '−'));
++  return [
++    asks(question, 'xIntercept', 'xInterceptExists') && Array.isArray(question.xIntercepts) && `x-intercept: ${crossings.map((point) => `(${pointText(point)})`).join(', ') || 'none'}`,
++    asks(question, 'zeros', 'xInterceptValue') && Array.isArray(question.xIntercepts) && `Zeros: ${zeros.join(', ') || 'none'}`,
++    asks(question, 'yIntercept', 'yInterceptExists') && 'yIntercept' in question && `y-intercept: ${question.yIntercept ? `(${pointText(question.yIntercept)})` : 'none'}`,
++    asks(question, 'domain') && question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
++    asks(question, 'range') && question.correctRange && `Range: ${setText(question.correctRange)}`,
++  ].filter(Boolean);
++};
++
++const relationshipLines = (question) => {
++  const named = (id) => clean(list(question.quantities).find((entry) => entry?.id === id)?.label) || clean(id);
++  return [
++    question.correctIndependentId && `Independent quantity: ${named(question.correctIndependentId)}`,
++    question.correctDependentId && `Dependent quantity: ${named(question.correctDependentId)}`,
++    question.correctEquation && `Equation: ${readable(question.correctEquation)}`,
++    question.continuity && `Discrete or continuous: ${clean(question.continuity)}`,
++    question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
++    question.correctRange && `Range: ${setText(question.correctRange)}`,
++  ].filter(Boolean);
++};
++
++const pointMeaningLines = (question) => {
++  const point = question.target?.coordinates ?? question.coordinates;
++  return ['x', 'y'].flatMap((axis, index) => {
++    const quantity = question.quantities?.[axis];
++    return quantity && point ? [`${axis}-coordinate: ${clean(quantity.name)} = ${clean(point[index])} ${clean(quantity.unit)}`] : [];
++  });
++};
++
++// Kinds the key words itself, before any review.
++const OWN = {
++  stepAlgebra: stepAlgebraLines,
++  figureMatch: sortLines,
++  openSortBoard: boardLines,
++  functionGraph: completedTableLines,
++  relationshipModel: relationshipLines,
++  contextInterpretation: pointMeaningLines,
++};
++const PRINTED_BY_FIELD = new Set(['multiAnswer', 'matrixLab']);
++
++/** The answer to a resolved question, one line each; empty when nothing can state it. */
++export const answerKeyLines = (question = {}) => {
++  const type = clean(question.type || question.toolId);
++  const printed = answerLinesFromResolvedQuestion(question);
++  // "√50 = 5√2", not "√50 =: 5√2".
++  if (PRINTED_BY_FIELD.has(type) && printed.length) return printed.map((line) => line.replace('=: ', '= '));
++  const own = quietly(() => OWN[type]?.(question)) || [];
++  if (own.length) return own;
++  const tool = quietly(() => buildToolSolutionReviewModel(question));
++  const fromTool = list(tool?.items).filter((item) => clean(item?.value)).map((item) => `${clean(item.label)}: ${clean(item.value)}`);
++  if (fromTool.length) return fromTool;
++  const summary = clean(quietly(() => buildClosedQuestionReview({ question }))?.authored?.answerSummary);
++  if (summary) return [`Answer: ${summary}`];
++  const read = type === 'functionCharacteristics' ? functionLines(question) : [];
++  return read.length ? read : printed;
++};
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 7c74ec901..a234740b0 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -453,6 +453,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   sectionLabel = 'Practice',
+   includeAnswers = false,
+   includeSolutions = false,
++  answerLinesFor = answerLinesFromResolvedQuestion,
+ } = {}) => ({
+   sourceIndex,
+   number,
+@@ -466,7 +467,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   choices: visibleChoices(question),
+   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
+-  ...(includeAnswers ? { answerLines: answerLinesFromResolvedQuestion(question) } : {}),
++  ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
+   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
+ });
+ 
+@@ -475,6 +476,9 @@ export const buildAssignmentWorksheetModel = ({
+   student = {},
+   entries = [],
+   outputMode = PRINT_OUTPUT_MODES.STUDENT,
++  // The teacher's export hands in assignmentAnswerKeyLines.js. It is not
++  // imported here, because the student's own worksheet export loads this file.
++  answerLinesFor,
+ } = {}) => {
+   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
+   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
+@@ -499,6 +503,7 @@ export const buildAssignmentWorksheetModel = ({
+       sectionLabel: label,
+       includeAnswers,
+       includeSolutions,
++      answerLinesFor,
+     }));
+   });
+ 
+diff --git a/src/platform/resources/teacherAssignmentWorksheetExport.js b/src/platform/resources/teacherAssignmentWorksheetExport.js
+index b98880733..b34d24c3f 100644
+--- a/src/platform/resources/teacherAssignmentWorksheetExport.js
++++ b/src/platform/resources/teacherAssignmentWorksheetExport.js
+@@ -9,6 +9,7 @@ import { resolveDeliveredQuestionMetadata } from '../assignments/assignmentAdapt
+ import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
+ import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
+ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
++import { answerKeyLines } from './assignmentAnswerKeyLines.js';
+ import { buildStudentFamilyContext } from '../generation/familyDelivery.js';
+ import { formatStudentLabel } from '../studentName.js';
+ import { EXIT_TICKET_SPELLED_OUT } from '../student/studentWords.js';
+@@ -134,5 +135,6 @@ export const buildTeacherAssignmentWorksheetModel = ({ student = null, outputMod
+       : { displayName: '', classPeriod: '' },
+     entries: printableEntries,
+     outputMode,
++    answerLinesFor: answerKeyLines,
+   });
+ };
+diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+new file mode 100644
+index 000000000..424657d09
+--- /dev/null
++++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+@@ -0,0 +1,129 @@
++/*
++ * THE ANSWER KEY ANSWERS EVERY BUILT-IN QUESTION, RIGHTLY, AND ONLY FOR A TEACHER.
++ *
++ * Over every question of every lesson in teacher-import-jsons/, for two made-up
++ * viewers. What the key prints is handed back to the shared graders the server
++ * marks with, or put into the question's own equation by the shared algebra
++ * engine: never compared with a second copy of the key.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeComposedWorkflowWork } from '../../functions/shared/serverGrading/questionGraders/composedWorkflow.mjs';
++import { gradeEquationObjective } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { parseRelationSource, relationSourceFromQuestion, verifyRelationCandidate } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { buildFigureMatchResponse } from '../../functions/shared/toolMath/workflow/figureMatch.mjs';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
++import { everyBuiltInQuestion } from './helpers/builtInWorksheetQuestions.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const everyQuestion = everyBuiltInQuestion().map((entry) => ({ ...entry, lines: answerKeyLines(entry.question) }));
++const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
++const number = (text) => {
++  const match = /^([−-]?[\d.]+)(?:\/([\d.]+))?$/.exec(String(text).trim());
++  return match ? Number(match[1].replace('−', '-')) / Number(match[2] ?? 1) : NaN;
++};
++
++test('every built-in question has an answer on the key, in words and not in raw data', () => {
++  assert.ok(everyQuestion.length >= 2 * 1729);
++  assert.deepEqual(everyQuestion.filter(({ lines }) => !lines.length).map(({ where }) => where), []);
++  // "Undefined" is an answer (a vertical line's slope) where the question says it.
++  const raw = everyQuestion.filter(({ question, lines }) => lines.some((line) => (
++    /\[object|\bnull\b|NaN|"\w+":|^Table \d+:/.test(line) || (/undefined/.test(line) && !/undefined/i.test(JSON.stringify(question))))));
++  assert.deepEqual(raw.map(({ where, lines }) => `${where}: ${lines.join(' ; ')}`), []);
++});
++
++test('the printed answers of a question in parts are marked right by the server\'s marking', () => {
++  const wrong = [];
++  const asked = ofKind('multiAnswer');
++  asked.forEach(({ question, lines, where }) => {
++    const fields = question.answerFields.map((field, index) => ({
++      id: field.id, value: String(lines[index] ?? '').slice(String(field.label).trim().length).replace(/^:? /, ''),
++    }));
++    const verdict = gradeQuestionResponse({ question, response: { kind: 'fields', fields } });
++    if (verdict.isCorrect !== true) wrong.push(`${where}: ${verdict.reason || 'marked wrong'}: ${lines.join(' ; ')}`);
++  });
++  assert.deepEqual(wrong, []);
++});
++
++test('the printed sort, its cards numbered as on the screen, is marked right by the shared grader', () => {
++  ofKind('figureMatch').forEach(({ question, lines, where }) => {
++    const [stage] = withShuffledSortCards(question).workflow;
++    const placed = Object.fromEntries(stage.categories.flatMap((category) => {
++      const line = lines.find((entry) => entry.startsWith(`${category.label}: `));
++      assert.ok(line, `${where}: ${category.label}`);
++      const numbers = [...line.slice(category.label.length + 2).matchAll(/(?:^cards? |, )(\d+)(?= \(|,|$)/g)].map((match) => Number(match[1]));
++      return numbers.map((place) => [stage.items[place - 1].id, category.id]);
++    }));
++    assert.equal(Object.keys(placed).length, stage.items.length, `${where}: ${lines.join(' ; ')}`);
++    assert.equal(gradeComposedWorkflowWork(question, { responses: { [stage.id]: buildFigureMatchResponse(stage, placed) } }).isCorrect, true, where);
++  });
++});
++
++// "x = 3 or x = −5", "x ≤ −9", "−1 < x < 9", "No solution" as a yes or no for each number.
++const holdsFor = (statement) => {
++  const text = statement.replace(/^Solution: /, '').split(/, written| \(|: the /)[0].trim();
++  if (/^No solution/.test(text)) return () => false;
++  if (/^All real numbers/.test(statement.replace(/^Solution: /, ''))) return () => true;
++  if (/^\(−∞|^\(-∞/.test(statement.replace(/^Solution: /, ''))) {
++    const [, low, lowEnd, highStart, high] = /∞, ([−-]?[\d/.]+)([\])]) ∪ ([[(])([−-]?[\d/.]+)/.exec(statement);
++    return (x) => (lowEnd === ']' ? x <= number(low) : x < number(low)) || (highStart === '[' ? x >= number(high) : x > number(high));
++  }
++  const compare = { '=': (a, b) => Math.abs(a - b) < 1e-9, '<': (a, b) => a < b, '>': (a, b) => a > b, '≤': (a, b) => a <= b, '≥': (a, b) => a >= b };
++  const clauses = text.split(/ or /).map((clause) => {
++    const between = /^([−-]?[\d/.]+) ([<≤]) [a-z] ([<≤]) ([−-]?[\d/.]+)$/.exec(clause);
++    if (between) return (x) => compare[between[2]](number(between[1]), x) && compare[between[3]](x, number(between[4]));
++    const single = /^[a-z] ([=<>≤≥]) ([−-]?[\d/.]+)$/.exec(clause);
++    assert.ok(single, `unreadable: ${statement}`);
++    return (x) => compare[single[1]](x, number(single[2]));
++  });
++  return (x) => clauses.some((clause) => clause(x));
++};
++const endsOf = (statement) => [...statement.matchAll(/[−-]?\d+(?:\.\d+)?(?:\/\d+)?/g)].map((match) => number(match[0]));
++
++test('a solved equation or inequality is true exactly where the key says, by the shared algebra engine', () => {
++  let marked = 0;
++  ofKind('stepAlgebra').forEach(({ question, lines, where }) => {
++    const variable = question.variable || question.solveFor || 'x';
++    const state = parseRelationSource(relationSourceFromQuestion(question) || question.equation || question.equationLatex, variable);
++    const holds = holdsFor(lines[0]);
++    const tried = [...Array.from({ length: 241 }, (_, index) => index / 2 - 60), ...endsOf(lines[0])];
++    // A root of a negative number is no real value, so the relation is not true there.
++    const differs = tried.filter((x) => (verifyRelationCandidate(state, x, variable) === true) !== holds(x));
++    assert.deepEqual(differs, [], `${where}: ${state.original} => ${lines[0]}`);
++    const single = /^Solution: ([a-z]) = ([−-]?[\d/.]+)$/.exec(lines[0]);
++    const verdict = single && gradeEquationObjective(question, { equation: { left: single[1], right: single[2].replace('−', '-') } });
++    if (verdict && !/\||sqrt|nthRoot/i.test(state.original)) {
++      marked += 1;
++      assert.equal(verdict.part.isCorrect, true, `${where}: ${lines[0]}`);
++    }
++  });
++  assert.ok(marked >= 90, `${marked} equations marked by the grader`);
++});
++
++test('the answers never reach a student sheet, and the student export never loads the key', () => {
++  const entries = [{ question: ofKind('stepAlgebra')[0].question, sectionRole: 'practice', sectionLabel: 'Practice' }];
++  const sheet = (outputMode) => buildAssignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
++  assert.doesNotMatch(JSON.stringify(sheet(PRINT_OUTPUT_MODES.STUDENT)), /THE ANSWER|answerLines/);
++  assert.match(JSON.stringify(sheet(PRINT_OUTPUT_MODES.ANSWER_KEY)), /THE ANSWER/);
++  ['src/platform/resources/assignmentWorksheetPdfModel.js', 'src/platform/resources/assignmentWorksheetPdf.js', 'src/platform/resources/pdfLoaders.js', 'src/app/student/studentWorksheetExport.js']
++    .forEach((file) => assert.doesNotMatch(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')), /assignmentAnswerKeyLines|outputMode: PRINT_OUTPUT_MODES\.(?:TEACHER|ANSWER_KEY)/, file));
++
++  // The teacher's export stops at its first line for any other role
++  // (teacherWorksheetControls.js cannot be loaded outside a browser build).
++  const controls = executableSource(readFileSync(new URL('../../src/app/teacher/controls/teacherWorksheetControls.js', import.meta.url), 'utf8'));
++  assert.match(controls, /const exportTeacherAssignmentWorksheetPdf = async \([^)]*\) => \{\s*if \(user\?\.role !== 'teacher' \|\|[^\n]*\) return;/);
++});
++
++test('the teacher\'s export prints these answers', () => {
++  const question = { type: 'stepAlgebra', prompt: 'Solve 3x + 1 = 7.', equationLatex: '3x + 1 = 7', solveFor: 'x' };
++  const model = buildTeacherAssignmentWorksheetModel({
++    assignment: { id: 'a', schemaVersion: 5, sections: [{ id: 's', role: 'practice', variantMode: 'shared', questions: [question] }] },
++    student: { id: 'made-up' }, outputMode: PRINT_OUTPUT_MODES.ANSWER_KEY,
++  });
++  assert.deepEqual(model.sections[0].questions[0].answerLines, ['Solution: x = 2']);
++});
+diff --git a/tests/platform/helpers/builtInWorksheetQuestions.mjs b/tests/platform/helpers/builtInWorksheetQuestions.mjs
+new file mode 100644
+index 000000000..82261ecf9
+--- /dev/null
++++ b/tests/platform/helpers/builtInWorksheetQuestions.mjs
+@@ -0,0 +1,22 @@
++/*
++ * EVERY QUESTION OF EVERY BUILT-IN LESSON, as the worksheet is made from it:
++ * brought in by the platform's own importer and resolved by the worksheet's own
++ * builder, for two made-up viewers (a Question Family gives each its own
++ * numbers). `where` names a question in a failure.
++ */
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
++import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++
++const LESSONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../teacher-import-jsons');
++export const builtInLessonFiles = () => readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
++
++export const everyBuiltInQuestion = () => builtInLessonFiles().flatMap((name) => {
++  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, name), 'utf8'));
++  return ['made-up-viewer-one', 'made-up-viewer-two'].flatMap((id) => (
++    teacherWorksheetEntries({ assignment: { id: path.basename(name, '.json'), ...assignmentV5 }, student: { id } })
++      .printableEntries.map(({ question, sourceIndex }) => ({ question, where: `${name} question ${question.questionId || sourceIndex} for ${id}` }))
++  ));
++});
