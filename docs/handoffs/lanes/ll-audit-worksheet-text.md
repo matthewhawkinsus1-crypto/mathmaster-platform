@@ -6,13 +6,34 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `PAPER-1-WRITER.patch`: the writer, corrected | `slice-patches/` on the lane's branch | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | **TAKE WITH CHANGES:** one fault to mend; my full suite is still running |
+| `PAPER-1-WRITER.R2.patch`: the writer, cut again | `slice-patches/` on the lane's branch | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | **TAKE,** subject to my full suite, still running |
+| `PAPER-1-WRITER.patch`: withdrawn by the lane | `slice-patches/` on the lane's branch | `d1921eaaa4466c5d0e161b9232e7d65404c7b1458db09a390529c1a28fc093c3` | `main` `2e9ff54b9927` | `841d2a327cc6bedcad5bcac0002dacb77e92ecee` | **TAKE WITH CHANGES:** one fault to mend. Its full suite was stopped when the patch was withdrawn |
 | The PDF writer and its fonts, called by nothing (commits `0e11584`, `723433d`; no patch file yet) | `723433dfe721` | no patch file yet | `main` `e9327740ce0d` | `567778b6bcb159fafa7ec01d142ab5190e98f65a` | **TAKE WITH CHANGES** |
 | Design, version 3, same file | `85280679dab8` | `4515eb321df8d32b8e2eecc1fa478a45f6cdf7671a9dfdd550f517fb71f045c2` | `main` `e9327740ce0d` | not a patch | **CONFIRMED,** with four things the patches must show |
 | Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
 | Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
 
-## PAPER-1, the corrected writer: TAKE WITH CHANGES
+## PAPER-1, second cut (R2): TAKE, subject to the full suite
+
+The fault is mended as proposed, and nothing else in the writer changed. Nothing calls it yet, so nothing a person sees changes.
+
+| Ran here, on its tree | Result |
+| --- | --- |
+| sha256, base and tree | as stated |
+| Its own tests | 35 of 35 |
+| Faults planted by me | **51 of 51 red** |
+| Words drawn as pictures, in PDFium, Poppler and pypdf | read back: a Chinese name, a cube root, turned words, a sheet with no font. 300 different letters whole in PDFium |
+| The font script, run again from its sources | all 11 font files and `sources.json` byte for byte the same |
+| Ledger; lint; build and budget | exit 0; exit 0; within the baseline |
+| First load, by content | **0 bytes;** the built site is identical to `main`'s, file for file |
+| Server functions | none touched |
+| Full platform suite | still running |
+
+**Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, a PDF standard checker. PDFium was used by itself, not inside Chrome.
+
+**Before the switch, from the lane's word and not checked here:** every sheet breaks as today, and the whole-file fallback works. Both are for its next patches.
+
+## PAPER-1, first cut: TAKE WITH CHANGES (withdrawn by the lane)
 
 All five earlier findings were worked on, and four are closed. The fifth has a new fault. Nothing calls the writer yet.
 
@@ -32,7 +53,7 @@ Two smaller gaps in its tests: a letter whose place in its font is above 255 is 
 | Ledger; lint; build and budget | exit 0; exit 0 with 2 warnings in a test helper; within the baseline |
 | First load, by content | **0 bytes;** the built site is identical to `main`'s, file for file |
 | Scales, the page on an error, image pages as a Figure, font tags, no tree given | mended, each seen in a file I wrote with it |
-| Full platform suite | still running |
+| Full platform suite | stopped, not finished: the patch was withdrawn |
 
 **Not run:** `npm run test:rules`, `npm run build:firebase`, the browser workflows, the script that makes the fonts, a PDF standard checker. PDFium was used by itself, not inside Chrome.
 
@@ -144,7 +165,7 @@ What I checked of its claims:
 | Patches 1 to 10, answer keys | 57 | 0 | not asked of a key | 11 |
 
 - **The 11 are not faults.** The key prints a number or formula in better form than its model holds: 15.75 for 63/4, for example. The teacher copies were last run before the rule for colons (below) and are not in the table.
-- **It now knows** the worksheet lane's question parts and "Question · continued", that its compact key leaves the parts out, that a colon after a question mark is not printed, that one choice among several shown is not a leak, and that "minus" or "the square root" in a spoken formula is not one either.
+- **It now knows** the worksheet lane's question parts and "Question · continued", that its compact key leaves the parts out, that a colon after a question mark is not printed, that one choice among several shown is not a leak, and that "minus", or "less than 600" for a printed "< 600", in a spoken formula is not one either. A scenario that repeats the prompt is expected once.
 - **Planted after those changes, each caught:** an answer in plain sight, in white, at 1 px, and in a picture's description; a short answer (49); the words "Teacher use only"; a word dropped; a question dropped; two questions swapped.
 - **Exit code:** the control always exits 1, because the browser's own print puts formulas out of place in copy order. A real-text PDF should exit 0 on student sheets.
 - **Known limits:** answers under five characters are caught only as letters or digits the sheet should not have, and digits not at all beside a graph.

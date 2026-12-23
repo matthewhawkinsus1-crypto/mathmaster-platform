@@ -84,7 +84,8 @@ def part_lines(o):
 class Letters(str): """Set as a formula, or in cells: its letters and digits are counted, not its order."""
 def lines_of(q, key=False):
     for k in ('directions', 'scenario', 'prompt'):
-        if q.get(k): yield q[k]
+        # A scenario that is the prompt over again is printed once.
+        if q.get(k) and not (k == 'scenario' and flat(q[k]) == flat(q.get('prompt') or '')): yield q[k]
     yield from (q.get('givens') or [])
     for c in q.get('choices') or []: yield f"{c['label']} "; yield c['text']
     for v in q.get('visuals') or []:
@@ -207,13 +208,15 @@ def check(job):
                 for a in answers:
                     if a not in shown and any(a in b for b in body): F['LEAK in the model'].append(f"{s['label']} {q['number']} (item {q['sourceIndex']}): {a[:60]}")
     allshown = ' '.join(f[0] for f in facts.values()) + ' '.join(flat(l) for s in model['sections'] for q in s['questions'] for l in lines_of(q)) if student else ''
+    aloud = allshown.replace('≤', 'lessthanorequalto').replace('≥', 'greaterthanorequalto').replace('<', 'lessthan').replace('>', 'greaterthan')
     if student:
         for where, v in hidden_strings(reader):
             f = flat(v)
             for i, (_, answers) in facts.items():
                 for a in answers:
                     # A formula read aloud says "minus" or "the square root"; those words alone are no answer.
-                    if 'of a formula' in where and SPOKEN.fullmatch(a): continue
+                    # And "x < 600" on the sheet is "x is less than 600" aloud.
+                    if 'of a formula' in where and (SPOKEN.fullmatch(a) or a in aloud): continue
                     if a in f and a not in allshown: F['LEAK in a hidden place'].append(f'{where}, item {i}: {a[:60]}')
             if v == 'EMBEDDED': F['LEAK in a hidden place'].append('a file is embedded')
             if any(h in v.lower() for h in HEADINGS): F['LEAK in a hidden place'].append(f'{where}: {v[:60]}')
