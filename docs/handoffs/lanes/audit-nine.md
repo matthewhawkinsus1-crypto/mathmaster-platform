@@ -24,6 +24,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Phone (after P5) | Buttons at least 32 px high; an upright iPad gets no larger ones | 44 px is the usual size for a finger | A teacher on a phone or iPad |
 | Setup → Math Tools (after P18) | Two titles, "Math Tools Lab" and "Math Tools Preview Bench", a tall blue banner, then the list | The tools start halfway down the page | A visitor who asks to see the tools |
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
+| Classic Home, Live Class, two lessons today | "Active timers: Warm-Up · 9:35, Warm-Up · 9:35" | Nothing says which lesson each belongs to | A teacher with two lessons in one period |
+| Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
+| Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
+
+## Accessibility: "Assign to class" and the keyboard (patch W)
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| W | `d06748929048` | `dc606cab3940`, on the join `4d9b05fb27a0` | **TAKE, with the owner's yes:** it changes the usual view |
+
+Opening a lesson's dates and classes from the Library now takes the keyboard there, and Cancel brings it back beside the lesson. When it is opened from a lesson's own menu, the keyboard stays with that menu's button.
+
+- **For the owner:** on a phone, Cancel after opening from the lesson's own menu scrolls the page back up to the lesson, about 570 px. The page did not move before. The lane's notes say so.
+- **Ran on this cut:** both views, by keyboard and by mouse, at 1366 and 390 px, light and dark; ledger, lint, build, first load, all exit 0. The accessibility cases passed 24 of 24 on the cut before this one; the lane says W's code is the same.
+- **Faults of mine on the first cut:** "never moves the keyboard" and "never gives it back" were caught. Three about the lesson's own menu were not, so I asked for a case; the lane added two and reports all three now turn red. I did not repeat that.
+- **Not run:** the full platform suite with W.
+
+## Still running
+
+The #928 accessibility fix and its join with #926; #926 with #918, #923 and #925; the six polish patches. No verdict on these until their browser journeys end.
 
 ## P12 to P25 and the new default flip (`683f08743`): the whole stack can go in; the flip stays held
 
