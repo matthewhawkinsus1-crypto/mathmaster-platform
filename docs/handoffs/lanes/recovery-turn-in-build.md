@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 15:58 UTC: cut 3's wrap is needed in CI's fonts too; the full platform suite is green on the new main
+
+**Cut 3 stands, unchanged** (sha256 `13c096d7…`). Its live tile on teacher Home, base `dc8f618d28a3`, tree `634e01a55a76`, text drawn in Liberation Sans as on CI, math fonts served:
+
+| Text size | Window | With cut 3 | The same page without the two lines |
+|---|---|---|---|
+| 100% | laptop and phone | no name cut, headline beside the name | the same: the wrap does nothing |
+| 200% | phone, 390 wide | no name cut, headline under the name | all 8 names cut: "Gray Ellis" gets 99 of the 149 pixels it needs |
+| 200% | laptop, 1366 wide | 7 of 8 names whole; one name wider than the whole tile is still shortened (231 of 244 pixels) | all 8 cut: "Gray Ellis" gets 41 of 168 |
+
+"Blake Ortiz", put into the same tiles, is cut at 200% without the lines and whole with them. No sideways scroll on the phone at either size (not measured on the laptop). So the red first seen in Inter was real.
+
+**How it was measured:** the repository's invented school (`tests/browser/teacherWorkflow`, `?reset=1&recovery=p0`), both classes in session, four students with "No lesson open" in each. The script opened Home and pressed each class; it scrolled only for the pictures, and set the browser's default text size to 32 pixels for 200%. "Without" is the same page with the old two styles put back by a style tag, not a build of main. Run through `ci.mjs` (rig `0464cf0ad`, block proved) from a throwaway copy, never offered. Pictures, in CI's fonts: `pictures/ci-fonts/live-tile-*`.
+
+**Full platform suite on `dc8f618d28a3`:** four shards, exit 0 each: 22,368 tests, 22,366 pass, 0 fail, 2 skipped. tests/tools exit 0. The plain checks, rules and emulator suites are running; the 80 browser jobs follow.
+
 ## 2026-12-23, 15:22 UTC: main is now `dc8f618d28a3`: every patch applies unchanged; the browser list moves there
 
 Read from `git ls-remote`: `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311` (#936 and #946). **No patch of mine touches a file those two change**, nor any file changed on main since `c9734b4b6bbe`. No clash, no file re-cut, no sha256 changed; every apply exit 0:
