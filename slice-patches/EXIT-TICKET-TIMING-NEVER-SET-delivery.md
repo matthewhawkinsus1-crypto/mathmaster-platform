@@ -7,9 +7,9 @@ From audit four on ROW-405. Lands with ROW-405 or before it. Waits for the owner
 | | |
 | --- | --- |
 | Patch | `EXIT-TICKET-TIMING-NEVER-SET.patch` |
-| sha256 | `617aea7af6a8b8859c769c4a5366efb93b1d05d6041085be0b4cdedfe524a5f8` |
+| sha256 | `75c30ecd5ad7be8f20aae3ed7cbe9b0ebda36db58692682018569c83154bd958` |
 | Base | `main` `5e709c6d28ac` |
-| Resulting tree | `67bc7d73ba08f67276fd98da2f42386e28c8261d` |
+| Resulting tree | `b4f0d1086f6a6a9d10c4085694c9eb903aa23be3` |
 | Changed | `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, new `src/platform/assessment/exitTicketTimingSetting.js` |
 
 ## Never set stays never set
@@ -32,6 +32,7 @@ A lesson published without an exit ticket stores "off", and would keep it if it 
 
 - `tests/platform/exitTicketTimingNeverSet.test.mjs`: 4 pass. Four faults planted one at a time, each red.
 - `tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs`, the real Review at 1366 and 390: 16 checks pass. With main's two files back: 10 findings.
+- Audit four asked for the browser driver to run in CI: it is now a step in `student-teacher-journeys.yml`, the only change since `617aea7a`.
 - 313 related tests pass. Ledger exit 0, lint 0.
 - First load, compressed / written: student Home +32 / +98 bytes (7,087 left), teacher Home +295 / +496, sign-in -6 / 0.
 - Full platform suite: see the lane's status page.

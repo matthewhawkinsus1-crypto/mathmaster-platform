@@ -1,0 +1,375 @@
+From 3f77cc8752f662bf7b54026a8e8f6c5d47522a25 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:43:34 +0000
+Subject: [PATCH] Plain words when the connection drops (polish walk rows 236
+ and 233)
+
+A Test's Start and Submit showed the word "internal", and classwork showed "callable-internal". Both now say to check the connection. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../workflows/student-teacher-journeys.yml    |  7 +++
+ .../notes/connection-lost-words.md            | 16 ++++++
+ .../student/assignmentWorkspaceView.jsx.json  |  2 +
+ .../assessment/SecureExamContainer.jsx.json   |  6 ++-
+ .../secureExamNavigationModel.js.json         |  5 ++
+ src/app/student/assignmentWorkspaceView.jsx   |  4 +-
+ .../assessment/SecureExamContainer.jsx        |  9 ++--
+ .../assessment/secureExamNavigationModel.js   | 11 +++--
+ tests/browser/secureExamNavigation.mjs        | 48 +++++++++++++++++-
+ .../teacherWorkflow/connectionLostLine.mjs    | 49 +++++++++++++++++++
+ tests/platform/connectionLostWords.test.mjs   | 31 ++++++++++++
+ 11 files changed, 177 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/connection-lost-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+ create mode 100644 tests/browser/teacherWorkflow/connectionLostLine.mjs
+ create mode 100644 tests/platform/connectionLostWords.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6..6f41bdcb3 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -253,6 +253,8 @@ name: Student and Teacher Journeys
+ #                          layout the save line and the problem notice are
+ #                          seen), askMyTeacherJourneys.mjs
+ #                          (Ask my teacher answers back),
++#                          connectionLostLine.mjs (classwork says to check
++#                          the connection, with no code word);
+ #                          practicePassSwitchJourneys.mjs (LC23: Review's
+ #                          Practice Passes switch saved, reopened and changed,
+ #                          desktop and phone; the review never scrolls
+@@ -1188,6 +1190,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
++      - name: The line under a question when MathMaster cannot be reached
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/connectionLostLine.mjs
+       - name: Ask my teacher answers back, and a raised hand is seen
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/connection-lost-words.md b/docs/plans/switch-ledger/notes/connection-lost-words.md
+new file mode 100644
+index 000000000..8a98508ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/connection-lost-words.md
+@@ -0,0 +1,16 @@
++# No code words when the connection drops (polish walk rows 236 and 233)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong, for a student:** with no connection, pressing Start or Submit on a Test showed a red box with the one word "internal". In classwork, a line read "Device reporting unavailable (callable-internal); locally saved work is unchanged."
++
++**What changes:**
++
++- Submit: "Your test isn't turned in yet. Your saved answers are kept. Check your connection, then submit again."
++- Start: "Your test couldn't start. Check your connection, then try again."
++- A move or a reopened question that fails this way uses the words the Test already had for a lost connection.
++- Classwork: "MathMaster can't be reached right now. Check your connection." It shows only when the server was not reached. The code stays in the browser's console.
++
++**What does not:** what is saved, sent, retried or graded.
++
++Held by `tests/platform/connectionLostWords.test.mjs`, `tests/browser/secureExamNavigation.mjs` (offline) and `tests/browser/teacherWorkflow/connectionLostLine.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8ab21295a..8ef1eee00 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"6ae53f2b5d4ab0b6","at":"+1632","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
++{"key":"c2bdd052e0ff397b","at":"+1634","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index d3d9adc70..3956db9ad 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,5 +1,9 @@
+ [
++{"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"a87d192cd4941f65","at":"+744","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+-{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
++{"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
++{"key":"f72402bf7858680b","at":"+841","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+new file mode 100644
+index 000000000..c5927da70
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"b8470190272539b8","at":"+391","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"NEEDS THE OWNER'S YES: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f2aced2c5..427311ee7 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1629,9 +1629,9 @@ export function createAssignmentWorkspaceView(
+                   {studentDraftSaveProblem.text}
+                 </p>
+               )}
+-              {!preview && studentReportingError && (
++              {!preview && /-(internal|unavailable|deadline-exceeded)$/.test(studentReportingError || '') && (
+                 <p role="status" style={{ margin: '2px 4px 0', color: 'var(--mm-warning-text)', fontSize: 'calc(11 * var(--mm-px))' }}>
+-                  Device reporting unavailable ({studentReportingError}); locally saved work is unchanged.
++                  MathMaster can’t be reached right now. Check your connection.
+                 </p>
+               )}
+               {/* "When time ends" is a promise only an open window can keep. */}
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index b29c70938..a3a6e9bbe 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -195,6 +195,9 @@ const unsavedMessage = (problem) => (
+ );
+ // The answer WAS saved; it is the next question that did not arrive.
+ const OPEN_FAILED = 'That question couldn\'t open. Your answers are saved — check your connection, then try again.';
++// The server was not reached: the test did not start, or is not turned in.
++const START_OFFLINE = 'Your test couldn\'t start. Check your connection, then try again.';
++const SUBMIT_OFFLINE = 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.';
+ // Time ran out and the test could not be turned in: the server was not reached.
+ const TIME_UP_OFFLINE = 'Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept.';
+ // Time ran out on this device's clock, and the server's clock is a moment behind it.
+@@ -738,7 +741,7 @@ export const SecureExamContainer = ({
+       // Before a session exists the start screen shows the reason; after, a
+       // pause or the end of time changes the screen like any other call.
+       const problem = classifySecureExamError(startError, { expiresAt: started?.expiresAt });
+-      if (!started || !handleProblem(problem)) setError(problem.message || 'The test could not be started.');
++      if (!started || !handleProblem(problem)) setError(problem.kind === 'network' ? START_OFFLINE : (problem.message || 'The test could not be started.'));
+     } finally { setBusyState(false); }
+   };
+ 
+@@ -835,7 +838,7 @@ export const SecureExamContainer = ({
+       if (integrityWarningDue(active)) setIntegrityNotice(INTEGRITY_WARNING_TEXT);
+     } catch (resumeError) {
+       const problem = classifySecureExamError(resumeError, { expiresAt: active.expiresAt });
+-      if (!handleProblem(problem)) setError(problem.message || 'Your question did not reopen. Try again.');
++      if (!handleProblem(problem)) setError(problem.kind === 'network' ? OPEN_FAILED : (problem.message || 'Your question did not reopen. Try again.'));
+     } finally { setBusyState(false); }
+   }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
+ 
+@@ -1061,7 +1064,7 @@ export const SecureExamContainer = ({
+         }
+       } else {
+         const problem = classifySecureExamError(finishError, { expiresAt: active.expiresAt });
+-        if (!handleProblem(problem)) setError(problem.message || 'The test could not be submitted yet. Try again.');
++        if (!handleProblem(problem)) setError(problem.kind === 'network' ? SUBMIT_OFFLINE : (problem.message || 'The test could not be submitted yet. Try again.'));
+       }
+     } finally {
+       finishingRef.current = false;
+diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
+index 2eff227b9..d44997332 100644
+--- a/src/platform/assessment/secureExamNavigationModel.js
++++ b/src/platform/assessment/secureExamNavigationModel.js
+@@ -360,8 +360,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
+  *   expired     the time is up: finish the test as timed out
+  *   finished    the test was already submitted (a teacher may have done it)
+  *   itemClosed  that question can no longer be saved
+- *   network     offline, or the call timed out
+- *   other       anything else, with its message
++ *   network     offline, or the call timed out. The SDK reports a call that
++ *               never reached the server as code "internal", message "internal"
++ *   other       anything else, with its message ('' when it is only a code word)
+  *
+  * A callable's `deadline-exceeded` is also what the SDK reports for a call
+  * that simply took too long, so it means "time is up" only when the message
+@@ -370,7 +371,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
+ export function classifySecureExamError(error, { expiresAt = null, now = Date.now() } = {}) {
+   const code = String(error?.code || '').replace(/^functions\//, '');
+   const details = isObject(error?.details) ? error.details : {};
+-  const message = String(error?.message || '').trim();
++  const sent = String(error?.message || '').trim();
++  // A code word ("internal", "INTERNAL") is not a sentence for a student.
++  const message = /^[a-z]+([-_][a-z]+)*$/i.test(sent) ? '' : sent;
+   if (details.status === SESSION_STATUS.LOCKED_PROCTOR || details.status === SESSION_STATUS.LOCKED_INTEGRITY) {
+     return { kind: 'locked', status: details.status, message };
+   }
+@@ -385,7 +388,7 @@ export function classifySecureExamError(error, { expiresAt = null, now = Date.no
+   if (/exam is locked|locked exam/i.test(message)) return { kind: 'locked', status: null, message };
+   if (/already (been )?submitted/i.test(message)) return { kind: 'finished', message };
+   if (/no longer active/i.test(message)) return { kind: 'itemClosed', message };
+-  if (code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(message)) {
++  if (sent === 'internal' || code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(message)) {
+     return { kind: 'network', message };
+   }
+   return { kind: 'other', message };
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index e468de3e4..2fe99e328 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -70,6 +70,8 @@
+ //     (no Check my step, no Answer without this step); a reopened Test brings
+ //     the step back; the released record keeps it beside the answer, and the
+ //     score is the answers' alone. See every part at once opens the box at once;
++//   - with the connection gone, Start and Submit say so in plain words, never
++//     the bare code word "internal"; back online, Submit turns the test in;
+ //   - no sideways scroll, and every control in these screens at least 44px.
+ 
+ import { spawn } from 'node:child_process';
+@@ -1401,6 +1403,50 @@ const stepJourney = async (context, device) => {
+   await supportedPage.close();
+ };
+ 
++/* ------------------------------ no connection ----------------------------- */
++
++// Polish walk row 236. The sandbox never loses its connection, so the service
++// module is served with one line added: while `__offline` is set, Start and
++// Submit fail as the Firebase SDK fails with no connection (code and message
++// "internal"; tests/platform/connectionLostWords.test.mjs reads it from the SDK).
++const offlineJourney = async (context, device) => {
++  await context.route(/\/src\/services\/secureExamService\.js/, async (route) => {
++    const response = await route.fetch();
++    const body = (await response.text()).replace(/(export const (?:startSecureExamSession|finalizeSecureExam) = async \(.*\) => \{)/g,
++      '$1 if (window.__offline) throw Object.assign(new Error("internal"), { code: "functions/internal" });');
++    await route.fulfill({ response, body });
++  });
++  const { page } = await openPage(context, 'course', device);
++  const label = (name) => `${device.id} offline ${name}`;
++  const offline = (value) => page.evaluate((next_) => { window.__offline = next_; }, value);
++  const alert = async () => {
++    await page.waitForFunction(() => /Check your connection|\binternal\b/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
++    return (await page.locator('[role="alert"]').allInnerTexts()).filter((text) => text.trim()).join(' | ').trim();
++  };
++  await page.waitForSelector('[data-secure-start-rules]');
++  await offline(true);
++  await page.getByRole('button', { name: 'Start Test' }).click();
++  let said = await alert();
++  check(said === 'Your test couldn\'t start. Check your connection, then try again.', label('Start says to check the connection'), said);
++  await offline(false);
++  await page.getByRole('button', { name: 'Start Test' }).click();
++  await page.waitForSelector('[data-secure-navigator-toggle]');
++  for (let step = 0; step < 12 && !(await page.locator('[data-secure-review="submit"]').count()); step += 1) {
++    await next(page);
++    await wait(500);
++  }
++  await offline(true);
++  await page.getByRole('button', { name: 'Submit test' }).click();
++  said = await alert();
++  check(said === 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.', label('Submit says the test is not turned in, and what to do'), said);
++  await shot(page, device, 'offline-01-submit');
++  await offline(false);
++  await page.getByRole('button', { name: 'Submit test' }).click();
++  await page.waitForSelector('[data-secure-finished]');
++  check(true, label('back online, Submit turns it in'));
++  await page.close();
++};
++
+ /* ------------------------------ status list ------------------------------- */
+ 
+ const dashboardJourney = async (context, device) => {
+@@ -1437,7 +1483,7 @@ for (const device of DEVICES) {
+     return route.abort();
+   });
+   const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);
+-  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney]
++  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney, offlineJourney]
+     .filter((journey) => !only.length || only.includes(journey.name.replace(/Journey$/, '')));
+   for (const journey of journeys) {
+     try {
+diff --git a/tests/browser/teacherWorkflow/connectionLostLine.mjs b/tests/browser/teacherWorkflow/connectionLostLine.mjs
+new file mode 100644
+index 000000000..da46e7e3c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/connectionLostLine.mjs
+@@ -0,0 +1,49 @@
++// THE LINE UNDER A QUESTION WHEN MATHMASTER CANNOT BE REACHED (polish walk row 233).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs --host 127.0.0.1 --port 5391 --strictPort &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5391 node tests/browser/teacherWorkflow/connectionLostLine.mjs
++//
++// A student in classwork; every call to the server fails, as with the Wi-Fi down. The line says so in plain words, with
++// no code word, and goes once the server answers. `firebase/*` is an in-memory fake. Exit 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SCREENSHOT_DIR || '';
++const SCENARIO = 'd7=1&p3StartMin=20&p3EndMin=30&questions=real';
++const WORDS = 'MathMaster can’t be reached right now. Check your connection.';
++const findings = [];
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.PLAYWRIGHT_MODULE ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) });
++for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport, deviceScaleFactor: 2 });
++  const page = await context.newPage();
++  const at = `${viewport.width}:`;
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${SCENARIO}`, { timeout: 180_000 });
++  await page.getByText(/IN SESSION NOW/i).first().waitFor({ state: 'attached', timeout: 90_000 });
++  await page.goto(`${ORIGIN}/assignments/a-today/classwork/1?${SCENARIO}&as=student&studentId=910007`, { timeout: 180_000 });
++  await page.locator('.mathmaster-assignment-unified-nav').first().waitFor({ timeout: 90_000 });
++  const line = page.locator('.mathmaster-question-stage-status p[role="status"]');
++  const fail = (times) => page.evaluate((count) => {
++    window.__mmHarness.failCallables = { reportStudentDeviceQueue: count, ingestStudentSubmissions: count };
++    window.dispatchEvent(new Event('online')); // the app reports its queue again
++  }, times);
++  await page.waitForTimeout(1500);
++  if (await line.count()) findings.push(`${at} the line shows while the server answers: ${await line.innerText()}`);
++  await fail(1000);
++  // A wrong answer, sent with the connection down.
++  await page.locator('math-field').first().click();
++  await page.keyboard.type('5', { delay: 40 });
++  await page.getByRole('button', { name: /^Submit/ }).first().click();
++  await line.waitFor({ timeout: 30_000 }).catch(() => {});
++  const said = await line.count() ? (await line.innerText()).trim() : '(nothing)';
++  if (said !== WORDS) findings.push(`${at} ${said}`);
++  if (/callable|internal|unavailable/i.test(await page.locator('.mathmaster-question-stage-status').innerText())) findings.push(`${at} a code word is shown`);
++  await line.scrollIntoViewIfNeeded().catch(() => {});
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/classwork-${viewport.width}.png` });
++  await fail(0);
++  await line.waitFor({ state: 'detached', timeout: 40_000 }).catch(() => findings.push(`${at} the line stays after the server answers`));
++  await context.close();
++}
++await browser.close();
++console.log(findings.length ? `${findings.length} finding(s):\n  ${findings.join('\n  ')}` : 'The line is in plain words, and goes when the server answers.');
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/connectionLostWords.test.mjs b/tests/platform/connectionLostWords.test.mjs
+new file mode 100644
+index 000000000..1dcb4f54e
+--- /dev/null
++++ b/tests/platform/connectionLostWords.test.mjs
+@@ -0,0 +1,31 @@
++// NO CODE WORDS WHEN THE CONNECTION DROPS (polish walk rows 236 and 233).
++//
++// With no connection the Firebase SDK rejects a call with the message
++// "internal", and a Test's Submit showed that word alone. The screens are
++// driven in tests/browser/secureExamNavigation.mjs (offline) and
++// tests/browser/teacherWorkflow/connectionLostLine.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { deleteApp, initializeApp } from 'firebase/app';
++import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
++
++import { classifySecureExamError } from '../../src/platform/assessment/secureExamNavigationModel.js';
++
++test('a call that never reached the server is a connection problem, with no word to show', async () => {
++  // The real SDK, against a port on this machine where nothing listens.
++  const app = initializeApp({ projectId: 'demo-no-connection', apiKey: 'none', appId: 'none' }, 'connection-lost');
++  const functions = getFunctions(app);
++  connectFunctionsEmulator(functions, '127.0.0.1', 1);
++  const error = await httpsCallable(functions, 'finalizeSecureExam')({}).then(() => null, (reason) => reason);
++  await deleteApp(app);
++  assert.ok(error, 'the call failed');
++  assert.deepEqual(classifySecureExamError(error), { kind: 'network', message: '' });
++});
++
++test('a code word is never the message; a sentence always is', () => {
++  const said = (code, message) => classifySecureExamError(Object.assign(new Error(message), { code: `functions/${code}` }));
++  assert.deepEqual(said('internal', 'INTERNAL'), { kind: 'other', message: '' }, 'the server was reached and failed');
++  assert.deepEqual(said('permission-denied', 'permission-denied'), { kind: 'other', message: '' });
++  assert.deepEqual(said('failed-precondition', 'Start the exam before submitting it.'), { kind: 'other', message: 'Start the exam before submitting it.' });
++});
+
+base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+-- 
+2.43.0
+

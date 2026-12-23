@@ -1,6 +1,6 @@
-From b131567c51df2d55f28acf1319c5fcac4974a81f Mon Sep 17 00:00:00 2001
+From a26c7b6c90806943cc291f65f88beed435a59727 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:33:15 +0000
+Date: Wed, 23 Dec 2026 12:42:52 +0000
 Subject: [PATCH] Exit ticket timing nobody set stays unset in Assignment
  Review
 
@@ -8,6 +8,7 @@ Review showed a never-set timing as off and saved it as off. It now shows it as 
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
+ .../workflows/student-teacher-journeys.yml    |   7 ++
  .../notes/exit-ticket-timing-never-set.md     |  11 ++
  .../src/app/teacher/TeacherWorkspace.jsx.json |   3 +
  .../workspaceAssignmentActions.js.json        |   4 +-
@@ -17,13 +18,38 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../assessment/exitTicketTimingSetting.js     |  32 ++++++
  .../exitTicketTimingNeverSet.mjs              | 107 ++++++++++++++++++
  .../exitTicketTimingNeverSet.test.mjs         |  70 ++++++++++++
- 9 files changed, 233 insertions(+), 4 deletions(-)
+ 10 files changed, 240 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json
  create mode 100644 src/platform/assessment/exitTicketTimingSetting.js
  create mode 100644 tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
  create mode 100644 tests/platform/exitTicketTimingNeverSet.test.mjs
 
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6..b46145b28 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -59,6 +59,8 @@ name: Student and Teacher Journeys
+ #                          (D7: a student with extra time keeps working after
+ #                          the class's DOL closed and reads their own close;
+ #                          a classmate's is closed; Live view lists who)
++#   exit ticket timing    tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
++#                          (a timing nobody set stays unset through Review)
+ #   teacher signals        tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
+ #                          (in the teacher job, SP-2 and SP-2b: a paste,
+ #                          leaving the page then a burst of right parts, and
+@@ -345,6 +347,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
++      - name: Exit ticket timing nobody set stays unset through Assignment Review
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
+       - name: Recovery answers saved on one Chromebook, submitted from another
+         if: ${{ !cancelled() }}
+         env:
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-never-set.md
 new file mode 100644
 index 000000000..e9902b1b0
