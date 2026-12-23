@@ -3,4 +3,4 @@
 import { pathToFileURL } from 'node:url';
 import { tree, work } from './where.mjs';
 const { default: stubbed } = await import(pathToFileURL(`${tree}/tests/browser/emulator/vite.config.mjs`).href);
-export default { ...stubbed, cacheDir: `${work}/.vite-stubbed`, server: { host: '127.0.0.1', port: 5197, strictPort: true } };
+export default { ...stubbed, cacheDir: `${work}/.vite-stubbed`, server: { host: '127.0.0.1', port: 5197, strictPort: true, fs: { strict: false } /* a linked node_modules, as the plain server */ } };

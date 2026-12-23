@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 10:05 UTC: the accessibility and theme commands on `main`
+
+The 17 commands I had left out are 29 jobs in CI. On `main` `2e9ff54b9927` alone 25 pass; the four `forced-colours` jobs are red only by the known row (`forcedColorsSelfTest.mjs`), and their walk over the real screens passes in all four. The rest of `main`'s browser jobs are now running on UTC.
+
 ## 2026-12-23, 10:02 UTC: "could not reach the scene, secure-exam/start"
 
 Two lanes saw `studentShellLargeText.mjs` time out on that one screen. **It is the rig's server, not the app and not a known red.** On port 5199 CI has a different server for each kind of job: the plain one, or for the accessibility jobs the repository's stubbed one (`tests/browser/emulator/vite.config.mjs`). `DRIVERS=1` had only the plain one.
