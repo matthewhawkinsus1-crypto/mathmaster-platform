@@ -312,7 +312,7 @@ Refused two ways: by script, one store at a time, and **for real, with Chromium'
 |---|---|---|
 | A managed Chromebook or Chrome with `DefaultCookiesSetting` = 2 | Yes. The policy's own words for it: "Do not allow any site to set local data". It covers Chrome OS from version 11. The same setting, set as a person sets it, was tried here | [Chromium's policy file](https://raw.githubusercontent.com/chromium/chromium/main/components/policy/resources/templates/policy_definitions/ContentSettings/DefaultCookiesSetting.yaml) |
 | A person who blocks all cookies | Yes in Chromium (seen). In other browsers "probably", in MDN's word | [MDN, sessionStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage) |
-| Safari with cookies blocked | Reported by users in WebKit's own tracker, in an old thread; not tried here | [WebKit bug 154448](https://bugs.webkit.org/show_bug.cgi?id=154448) |
+| Safari with cookies blocked | Likely, not shown. The nearest thing found is a 2016 report about Safari's own developer tools, which failed with this same error 18 while cookies were blocked. Not tried here | [WebKit bug 154448](https://bugs.webkit.org/show_bug.cgi?id=154448) |
 | Private and incognito windows, Safari's too | **No.** Storage works and goes when the window closes | [MDN, Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API), [WebKit](https://webkit.org/tracking-prevention/) |
 | An app's own browser on Android (WebView) | Off unless the app turns it on: "The default value is false" | [Android, WebSettings](https://developer.android.com/reference/android/webkit/WebSettings) |
 
