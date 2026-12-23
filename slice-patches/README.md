@@ -117,6 +117,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 - **In the demo school this patch fills the page.** The demo's Algebra II class has 42 Algebra II question records; today the screen opens on Algebra I, where those students are blank (demo sample work lane, design `cb0d40c3a`; not opened by this lane). The pictures here are of the plain test school on main, whose lessons are all Algebra I, so there the page reads "0 Algebra II question records".
 - **For the owner's question on `TEKS-OPENS-ON-CLASS-COURSE`, from audit one:** a class working on another course's standards now looks as if it did nothing until the teacher presses that course. Before, it showed 42 Algebra I questions.
+- **Support from the coordinator's first hour lane** (`568bb605b`, rank 4): the screen "opens on Algebra I with all 51 students, 34 of them in Algebra II"; the coordinator's words were "This is the page I came for, and it looks as if nothing was learned."
 - **TEKS Pathway:** for Algebra I it used to start at an Algebra II standard. It now starts at an Algebra I one.
 - **Several classes at once:** it opens on Algebra I if any of them teaches it, as today.
 
@@ -151,3 +152,14 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 ![The Parent Contacts form lines up](pictures/parent-contacts-form.jpg)
 
 `TEST-CHECKS-FOLD` has no picture that shows it: the test school's Test carries no checks. The three above were also opened on a phone at 390 by 844; the page does not scroll sideways.
+
+## Batch four: cut, gates still owed
+
+**Not ready for audit.** Base main `5f52032a5`. First-load bytes, pictures and a full suite are owed.
+
+| Patch | What it does | Row | sha256 | Tree |
+| --- | --- | --- | --- | --- |
+| `GRADES-DETAILS-QUESTION-TEXT` | On a student's page in Grades, each question's text is under its number. Where students were dealt different versions there is none, because the stored text is not what that student read. | 42 (behaviour) | `7412e65195985700de8090451b0ba1836758ff61edb01d040762ee7dd9efb237` | `da166f4c638286dc6cfb130d2d0928cf9d0b7da4` |
+| `TEKS-PATHWAY-TEST` | A test only, on top of `TEKS-OPENS-ON-CLASS-COURSE` (or `TEKS-ROW-4-BOTH`): TEKS Pathway opens tracing the standard its box shows. Red on main, where the box says A.1A over cards that trace A2.4F; green with the course patch, which cures it. | coordinator's first hour, rank 9 | `f729392aeb54114dace59def3d14f6469596be69f3910c98d9030345a5554161` | `fdd97acdae18ec0264fc4229fd67a120c635985a`, after `TEKS-OPENS-ON-CLASS-COURSE` |
+
+Line 246 of `gradebookTabView.jsx` is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.

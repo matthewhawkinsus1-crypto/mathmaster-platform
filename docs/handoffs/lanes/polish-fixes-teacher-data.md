@@ -6,8 +6,8 @@ Newest first.
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Twelve wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to M; A is withdrawn. Pictures are in; their second full suite is running on main `5f52032a5`.
-- **On hold:** rows 10b ("0% credit" on an unanswered question) and 42 (rows 9 and 10a are withdrawn) in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
+- **Thirteen wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to N; A is withdrawn. For B to M, pictures are in and their second full suite is running on main `5f52032a5`.
+- **Batch four, saved but not ready:** row 42's question text, a test for TEKS Pathway, and wording patch N (rows 10b and 42). Nothing is on hold now.
 - **The seven passed audit one.** Full platform run on their final tree, alone, history fetched: 22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0 (23 December, 00:14 to 01:02 UTC).
 - **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures and bytes (0 each) are done; their full suite is queued after the wording one.
 
@@ -129,6 +129,9 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-23, 01:13 UTC, the lanes lead, from the coordinator's first hour lane** (`568bb605b`, rank 9): TEKS Pathway's box says A.1A and its cards trace A2.4F. Asked whether `TEKS-OPENS-ON-CLASS-COURSE` cures it: **yes**, both now start on the class's course. A test-only patch holds it (`TEKS-PATHWAY-TEST`). Its rank 4 is support for row 4, noted in the README.
+- **2026-12-23, 01:10 UTC, the integrator, through the lanes lead:** do not wait for the two hashes. Cut rows 10b and 42 on `5f52032a5c5c`; whichever lands second on line 246 is re-cut by its own lane. Asked whether the integrator's `GRADEBOOK-TABLE` patch or its Q240 box move covers "0% credit" on an unanswered question: `GRADEBOOK-TABLE` does **not**; the box move's patch is not on that lane's branch (at `37946ae8b` its page says "Waiting for the owner"), so it could not be read. 10b is kept.
 
 - **2026-12-23, 01:01 UTC, the lanes lead, a safety rule for every lane:** before any page of the app is opened in a browser, every request to a non-local host must be blocked and logged, and the block must have been seen to refuse a call to a real Firebase host. **From here on this lane opens pages only that way.** Its earlier page visits were replayed under the rig of `claude/lane-safari-firefox-walk` (`54edf0f`): six real Google and Firebase hosts refused first, then no outside request from any page. Log: `polish-fixes-teacher-data/block-and-log.jsonl`: requests counted by host for every script; the line-by-line log was kept for the third of the three replays only. The earlier visits themselves had no block and no log; only the accessibility run did.
 

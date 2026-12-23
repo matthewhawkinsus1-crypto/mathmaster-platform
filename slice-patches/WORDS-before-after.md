@@ -1,6 +1,6 @@
 # Wording changes for the owner: today's words and the proposed ones
 
-**Each one waits for the owner's yes.** Twelve patches, B to M, one per screen or part of one. They were cut on main `870b3d781` and apply unchanged on main now, `5f52032a5`. They change words only. Yes or no can be given to each by its letter.
+**Each one waits for the owner's yes.** Thirteen patches, B to N, one per screen or part of one. They were cut on main `870b3d781` and apply unchanged on main now, `5f52032a5`. They change words only. Yes or no can be given to each by its letter.
 
 ## A. Withdrawn
 
@@ -114,6 +114,15 @@ Only the screen changes. The saved reason stays as it is, because the server com
 | --- | --- |
 | All classes · records stay connected by canonical student ID. | All classes. Contacts follow a student who changes class. |
 
+## N. Grades, Details for a student (rows 10b and 42)
+
+| Today | Proposed |
+| --- | --- |
+| 0% credit, on a question nobody answered | Not answered |
+| Question 1 · freeResponse · Grade ×1 | Question 1 · Typed answer · Counts 1× |
+
+No grade changes. A question answered wrong still says "0% credit". N was cut later: it is in no full suite, first-load figure or picture yet.
+
 ## The patches
 
 | | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
@@ -130,6 +139,7 @@ Only the screen changes. The saved reason stays as it is, because the server com
 | K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
 | L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
 | M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
+| N | `GRADES-DETAILS-WORDS` | `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b` | `aa030eb3018d1a89cbb6d28ebea6557fe7f59670` | none of the seven; `GRADES-DETAILS-QUESTION-TEXT` (product lines) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
