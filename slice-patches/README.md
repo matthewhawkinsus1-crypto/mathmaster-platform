@@ -413,7 +413,7 @@ On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on th
 
 If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
 
-**Main is now `6cfea1a5890e`** (one server file and its tests). The whole order applies unchanged there: after L `715d8ecfe52f`, the four `dd941e705a38`, the strip `ac53e1a10fe1`, then the secure Test patches `4ad3936fc460`, `96fffb9c168e`, `3c37d973cbe8`. Ledger not run again on it.
+**Main is now `716113f5d045`** (marking of step algebra; none of this lane's files). The whole order applies unchanged there: after L `74b60151db11`, the four `eb464987df64`, the strip `3e9343563d63`, then the secure Test patches `8f74735f4f4c`, `229992404229`, `4a53edbbedaf`. Ledger not run again on it yet.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
