@@ -11,28 +11,29 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdic
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
 | P-PRINT-CODE-APART.R2 | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
-| 5.R4 | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `bb1f820f1131` |
-| 5B.R4 | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `bbdae3aceb62` |
-| 7.R4 | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `574f5631a970` |
-| 8.R4 | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `2312a469f2f9` |
-| 9.R4 | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `54d1267a2321` |
-| 10.R4 | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `272225f7f055` |
-| 11.R4 | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `986dcd242c81` |
-| 12.R4 | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `ac2f9de250e4` |
-| 12T-LOADS-ARE-LISTED (a test) | `c4fc69597bff63789f38a38981bea303cb48df55b642c9877cd0213819e654cc` | `16b2e8c3d525` |
-| 13.R2 | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `0f50eaad708c` |
-| 4B.ON-12.R4 | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `25c18ffcbd20` |
-| 4C.ON-4B-12.R4 | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `98cf6f074be1` |
+| PT-LOADS-ARE-LISTED (a test; replaces 12T) | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` | `f21e9ed3d5c4` |
+| 5.R4 | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `425ba985c424` |
+| 5B.R4 | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
+| 7.R4 | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `7d8eafbe1369` |
+| 8.R4 | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
+| 9.R4 | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `c827d6440886` |
+| 10.R4 | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `04211515bb2b` |
+| 11.R4 | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
+| 12.R4 | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `707558cad285` |
+| 13.R2 | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `be98ef0e1b7b` |
+| 4B.ON-12.R4 | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
+| 4C.ON-4B-12.R4 | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `3db7746b3061` |
 
 - **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
-- **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P by itself leaves the built site the same byte for byte.
+- **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P put on `main` alone leaves the built site identical, 784 files. On 4E, where it stands in this stack, it adds 5,997 bytes on disk and none to the first load. (I first wrote here that it left the site the same on 4E. I had not seen that; it was wrong.)
 - **For whoever clears P: its list can fall behind the source, and nothing goes red.** The plugin now names the sheet's loads in a list.
   - A new load of a shared module written into `assignmentWorksheetVisuals.js` and not listed: student Home +601 bytes, the budget check still passes, no test red.
   - One of today's names (`staticGraphEnds`) taken off the list: +32 bytes, nothing red.
   - `Workspaces` taken off the list: +737 bytes; the budget check passes, but a test goes red.
   - Advised: a test that reads the imports of the three files and fails on any that is neither listed nor known to be shared today.
-  - **The lane has made that test: 12T.** Two names taken off the list and five ways of writing a new load (plain, for its effect only, re-exported, on demand, over several lines) each turn it red. It reads the three files only, not what they load in turn.
-  - **12T, 13 and 4B do not go on one after another as cut.** 13 and 4B each stand on 12, and 12T adds to the same place in the lane's ledger notes. No code or test conflicts. Whoever lands them must cut the notes again.
+  - **The lane has made that test: PT, right behind P** (first cut as 12T, now withdrawn; the trees above count PT in). Two names taken off the list and five ways of writing a new load (plain, for its effect only, re-exported, on demand, over several lines) each turn it red. It reads the three files only, not what they load in turn.
+  - With PT before 5, everything from 5 to 13, and 4B and 4C, goes on unchanged. PT does not fail on a listed load that is gone.
+- **All 171 exports laid out on the tree after 12.R4:** 3,695 pages, none stopped, none over the foot, no notices.
 - **Paper, screen and key:** all 145 figures to match still agree with the key. From R2 to R4 the student sheets differ in 17 built-in questions: 7 gained arrowheads, and 10 with graphs to choose from are now ordered by the screen's rule, the four looked at with the same names in the same order.
 
 ## Round three: the lane's R3 cuts (withdrawn, but 6, 4T, 4E and 4D stand)
