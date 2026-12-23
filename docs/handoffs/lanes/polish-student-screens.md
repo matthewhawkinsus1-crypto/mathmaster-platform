@@ -212,7 +212,16 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 **Looked at and not taken:** 231, 232, 233, 318, 322, 324, 325 and the open halves of 166 and 256 are drawn from `src/app/student` or `src/App.jsx` (the integrator's). 236 is in `SecureExamContainer.jsx`, where three lanes already are. 237 and 238 are Recovery. 387 is held: `LC-SHARED-DEVICE.patch`, `claude/lane-live-challenge-game-design`. The white letters A to D on My Math Path are held: `A11Y-K`. 343 is question content.
 
-## On the newest main, `5e709c6d28ac` (11:36 UTC, 23 December)
+## Main moved a third time: `48069868092b` (12:55 UTC, 23 December)
+
+21 files differ from `5e709c6d28ac`, all server functions, rules, their records and tests. **None is a file of mine, and no patch of mine touches `functions/` or the rules.** Two patches do change words or scores on Test screens (ROW-212, ROW-266), so the emulator-backed checks run again here.
+
+- **All 26 apply unchanged**, no new hash. Stacked: tree `e7522e1be077`, `npm run ledger:switches` exit 0. `ALL-26-STACKED.patch` applies too and gives the same tree.
+- **Running or queued here:** CI's plain checks with `tests/tools`; the platform tests near the patches; `test:rules`; the emulator suites of `tests/integration`; the emulator-backed browser jobs.
+- **CI's 82 browser jobs** finish on `5e709c6d28ac` and are labelled so. That commit will never have a CI run of its own.
+- **Main alone:** CI run 51305968648 on `c9734b4b6bbe` is green (101 passed, 0 failed, 3 skipped, reported by the lanes lead). It is the main-alone leg for the full platform suite below.
+
+## On `5e709c6d28ac` (11:36 UTC, 23 December)
 
 Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record, one note, one tools test). No patch of mine touches any of them.
 
