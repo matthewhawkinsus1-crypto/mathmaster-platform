@@ -1,0 +1,193 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-test-tool-room.md b/docs/plans/switch-ledger/notes/secure-test-tool-room.md
+new file mode 100644
+index 000000000..6d5786fbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-tool-room.md
+@@ -0,0 +1,13 @@
++# The room for open tools is measured again when the page widens (lane: secure Test squeeze, polish row 353)
++
++One file, `src/components/assessment/examToolDrawerHooks.js`, box **d (a fix)**.
++
++A tool with a wide layout (Data Modeling and two others) widens the whole page from 1400px up, with no window resize. The room the open calculator and reference sheet take from the question was measured only when a tool opened or the window changed size, so it was wrong after a move to or from such a question. At 1440 the calculator lay 139px over the question, and back on an ordinary one, with both tools open, the question was a 170px strip.
++
++The hook now also watches the element it pads. The same measurements give the same object, so a question that only grows taller draws nothing again.
++
++**Nobody can meet it today, as far as was seen.** Both tools exist only in the Digital SAT practice test, whose built-in items use no tool. A teacher's own Test sits in a frame 880px wide that does not widen: walked on the emulators at 1440 and 1920, with Data Modeling and the calculator, nothing was covered before the change either. It is a safeguard for the first practice test that carries a wide tool. There is no switch: it acts at once.
++
++Nothing about the Test's security changes: full screen, leaving and returning, what is stored, and which calculator is offered are in other files.
++
++Tests: `tests/platform/examToolLayout.test.mjs` (red without the change) and the hand-run `tests/browser/secureExamWideTool.mjs` (5 of 12 right before, 12 of 12 after, and 12 of 12 with the page-width change of row 33).
+diff --git a/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+new file mode 100644
+index 000000000..3ec078c65
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/examToolDrawerHooks.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2414f28fa83da185","at":"+97,4","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"},
++{"key":"66f133963e227a97","at":"+115,3","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"},
++{"key":"e84ee64412837e61","at":"+121,6","box":"d","what":"a fix: the room for a secure Test's open tools is measured again when the question's column changes width (row 353, secure-test-tool-room)"}
++]
+diff --git a/src/components/assessment/examToolDrawerHooks.js b/src/components/assessment/examToolDrawerHooks.js
+index e967244fa..a543bc191 100644
+--- a/src/components/assessment/examToolDrawerHooks.js
++++ b/src/components/assessment/examToolDrawerHooks.js
+@@ -94,7 +94,10 @@ export const useNarrowScreen = () => {
+  * FOR THE EXAM CONTAINER: the padding that keeps the question clear of the
+  * open tools. Put the ref on the element that holds the question column and
+  * spread the result into its style; pass each tool's open state from its
+- * onOpenChange. Re-measured when the window changes size.
++ * onOpenChange. Re-measured when the window changes size, and when the element
++ * itself does: a wide tool widens the page with no window resize (App.css), and
++ * room measured before it left the calculator over the question, or, going back
++ * to an ordinary one, a 170px question between the two drawers.
+  *
+  *   const room = useExamToolRoom(columnRef, { referenceSheetOpen, graphingCalculatorOpen });
+  *   <div ref={columnRef} style={{ paddingLeft: room.paddingLeft, paddingRight: room.paddingRight }}>…</div>
+@@ -109,11 +112,18 @@ export const useExamToolRoom = (columnRef, { referenceSheetOpen = false, graphin
+     const measure = () => {
+       const rect = columnRef.current?.getBoundingClientRect?.();
+       const layoutWidth = document.documentElement?.clientWidth || window.innerWidth;
+-      setEdges({ viewportWidth: window.innerWidth, layoutWidth, left: rect ? rect.left : 0, right: rect ? rect.right : layoutWidth });
++      const next = { viewportWidth: window.innerWidth, layoutWidth, left: rect ? rect.left : 0, right: rect ? rect.right : layoutWidth };
++      // The same room is the same object: a question that only grew taller draws nothing again.
++      setEdges((now) => (now && Object.keys(next).every((key) => now[key] === next[key]) ? now : next));
+     };
+     measure();
+     window.addEventListener('resize', measure);
+-    return () => window.removeEventListener('resize', measure);
++    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
++    if (columnRef.current) observer?.observe(columnRef.current, { box: 'border-box' });
++    return () => {
++      window.removeEventListener('resize', measure);
++      observer?.disconnect();
++    };
+   }, [columnRef, anyOpen]);
+   if (!anyOpen || !edges) return { paddingLeft: 0, paddingRight: 0 };
+   return examToolRoom({ ...edges, referenceSheetOpen, graphingCalculatorOpen });
+diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
+index 86c1fa588..e0eade5d6 100644
+--- a/tests/browser/secureExamNavigationMain.jsx
++++ b/tests/browser/secureExamNavigationMain.jsx
+@@ -23,6 +23,10 @@
+ //   ?scenario=step        a course Test whose parts show a step first (SP-4b):
+ //                         points picked on the plane before a slope, and moves
+ //                         in Step Algebra before a solution
++//   ?scenario=wideTool    an ordinary item, then a tool that widens the page (Data
++//                         Modeling), with the graphing calculator: ?exam=courseTest
++//                         (default) or digitalSAT, which has the reference sheet too
++//                         (secureExamWideTool.mjs)
+ //   ?supports=everyPart   the student's See every part at once support
+ //   ?supports=glossary    the student's own plan grants Read aloud, Vocabulary
+ //                         and Spanish on a test (course scenario): the Rich
+@@ -247,6 +251,18 @@ const mount = async () => {
+     });
+     harness.sessionId = session.examSessionId;
+     root.render(shell(<CourseTest examSessionId={session.examSessionId} title={title} examType={examType} delivery={{ timed: true, timeLimitMinutes: 30, calculatorMode: 'none', questionCount: 1 }} />));
++  } else if (scenario === 'wideTool') {
++    const examType = params.get('exam') === 'digitalSAT' ? 'digitalSAT' : 'courseTest';
++    const authored = PATH_TOOL_QUESTIONS.dataModelingLab;
++    const wide = { question: { questionType: 'dataModelingLab', prompt: authored.prompt, ...buildPublicToolPayload(authored), alignmentKeys: ['texas:A.4A'], runtimeMode: 'secureTest' }, key: null };
++    // Module 1 of a Digital SAT is the first half: both items are in it.
++    const items = [COURSE_ITEMS[0], wide, COURSE_ITEMS[2], COURSE_ITEMS[4]];
++    const { session } = await createSecureExamSession({
++      studentId: 'harness-student', examType, title: 'Unit 5 Test: Data', questionCount: items.length, timeLimitMinutes: 30, sandboxItems: items, calculatorMode: 'graphing',
++    });
++    harness.sessionId = session.examSessionId;
++    // The app's own mark of a student's page, which the page's width may be read from.
++    root.render(<div data-authenticated-student-shell="student">{shell(<CourseTest examSessionId={session.examSessionId} examType={examType} title="Unit 5 Test: Data" delivery={{ timed: true, timeLimitMinutes: 30, calculatorMode: 'graphing', questionCount: items.length }} />)}</div>);
+   } else if (scenario === 'step') {
+     const items = [stepPointsItem(), stepMovesItem()];
+     const { session } = await createSecureExamSession({
+diff --git a/tests/browser/secureExamWideTool.mjs b/tests/browser/secureExamWideTool.mjs
+new file mode 100644
+index 000000000..04df1d19e
+--- /dev/null
++++ b/tests/browser/secureExamWideTool.mjs
+@@ -0,0 +1,71 @@
++/*
++ * AN OPEN TOOL LEAVES THE QUESTION ALONE WHEN THE PAGE WIDENS UNDER IT
++ * (src/components/assessment/examToolDrawerHooks.js useExamToolRoom).
++ *
++ *   npx vite --config tests/browser/secureExamNavigation.vite.config.mjs --port 5243 --strictPort &
++ *   node tests/browser/secureExamWideTool.mjs
++ *   (SECURE_NAV_ORIGIN if not http://127.0.0.1:5243; PLAYWRIGHT_MODULE, CHROMIUM_PATH)
++ *
++ * A tool with a wide layout (Data Modeling) can widen the whole page, with no
++ * window resize. The room for the open drawers was measured before that and not
++ * again: at 1440 the calculator lay 139px over the question, and going back to
++ * an ordinary question left it a 170px strip between the two drawers.
++ *
++ * The real secure container in the sandbox (secureExamNavigationMain.jsx,
++ * scenario wideTool), a course Test with the calculator and a Digital SAT with
++ * both drawers. At 1366, 1440 and 1920 wide the drawers are opened on one
++ * question and the student moves to the other with Next or Previous. No drawer
++ * may cover the question, and its card must be as wide as after a resize, when
++ * the page measures everything afresh.
++ * Hand-run, under a minute. Exit 1 on any miss. Nothing leaves localhost.
++ */
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || 'http://127.0.0.1:5243';
++const browser = await chromium.launch(process.env.PLAYWRIGHT_MODULE && !process.env.CHROMIUM_PATH ? {} : { executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
++const CALCULATOR = '[data-graphing-calculator-launcher]';
++const SHEET = '[data-sat-reference-launcher]';
++let passes = 0;
++let misses = 0;
++
++const read = (page) => page.evaluate(() => {
++  const main = document.querySelector('[data-secure-question-column] main');
++  const card = (main.querySelector(':scope > section') || main.firstElementChild).getBoundingClientRect();
++  const drawers = [...document.querySelectorAll('[data-exam-tool-panel]')].map((drawer) => drawer.getBoundingClientRect());
++  return { card: Math.round(card.width), covered: Math.round(drawers.reduce((sum, box) => sum + Math.max(0, Math.min(card.right, box.right) - Math.max(card.left, box.left)), 0)), drawers: drawers.length, page: Math.round(document.getElementById('root').getBoundingClientRect().width) };
++});
++
++const run = async (width, exam, tools, wideFirst) => {
++  const label = `${width}, ${tools.length === 2 ? 'both tools' : 'calculator'}, ${wideFirst ? 'wide tool to ordinary' : 'ordinary to wide tool'}`;
++  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=wideTool&exam=${exam}`, { timeout: 120_000 });
++  await page.getByRole('button', { name: /^Start/ }).click({ timeout: 60_000 });
++  const ordinary = page.locator('[data-secure-question-column] input[type="radio"]').first();
++  const wide = page.locator('[data-secure-question-column] .mathmaster-tool-shell[data-width-profile="wide"]');
++  await ordinary.waitFor();
++  const move = async (name, arrived) => { await page.getByRole('button', { name }).first().click(); await arrived.waitFor(); await page.waitForTimeout(700); };
++  if (wideFirst) await move(/^Next/, wide); else await page.waitForTimeout(500);
++  for (const tool of tools) { await page.locator(tool).click(); await page.waitForTimeout(350); }
++  if (wideFirst) await move(/Previous/, ordinary); else await move(/^Next/, wide);
++  const now = await read(page);
++  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
++  await page.waitForTimeout(400);
++  const fresh = await read(page);
++  const wrong = [
++    now.drawers !== tools.length && `${now.drawers} tools are open`,
++    now.covered > 1 && `a tool covers ${now.covered}px of the question`,
++    Math.abs(now.card - fresh.card) > 1 && `the question's card is ${now.card}px, not ${fresh.card}`,
++  ].filter(Boolean);
++  if (wrong.length) misses += 1; else passes += 1;
++  console.log(`${wrong.length ? 'MISS' : 'PASS'} ${label}: page ${now.page}, card ${now.card}, covered ${now.covered}${wrong.length ? ` (${wrong.join('; ')})` : ''}`);
++  await context.close();
++};
++
++const jobs = [1366, 1440, 1920].flatMap((width) => [['courseTest', [CALCULATOR]], ['digitalSAT', [CALCULATOR, SHEET]]].flatMap(([exam, tools]) => [false, true].map((wideFirst) => [width, exam, tools, wideFirst])));
++const worker = async () => { while (jobs.length) { const job = jobs.shift(); await run(...job).catch((error) => { misses += 1; console.log(`MISS ${job.join(' ')}: did not run: ${error.message.split('\n')[0]}`); }); } };
++await Promise.all([worker(), worker(), worker()]);
++await browser.close();
++console.log(`${passes} of ${passes + misses} right`);
++process.exit(misses ? 1 : 0);
+diff --git a/tests/platform/examToolLayout.test.mjs b/tests/platform/examToolLayout.test.mjs
+index 795daa621..8bc0eb696 100644
+--- a/tests/platform/examToolLayout.test.mjs
++++ b/tests/platform/examToolLayout.test.mjs
+@@ -206,6 +206,10 @@ test('the container hook measures the column it pads and asks the pure rule', ()
+   assert.match(hook, /const layoutWidth = document\.documentElement\?\.clientWidth \|\| window\.innerWidth;/);
+   assert.match(hook, /return examToolRoom\(\{ \.\.\.edges, referenceSheetOpen, graphingCalculatorOpen \}\);/);
+   assert.match(hook, /window\.addEventListener\('resize', measure\);/);
++  // A wide tool widens the page with no window resize, so the column itself is
++  // watched for as long as a tool is open (tests/browser/secureExamWideTool.mjs draws it).
++  assert.match(hook, /const observer = typeof ResizeObserver === 'undefined' \? null : new ResizeObserver\(measure\);\s*if \(columnRef\.current\) observer\?\.observe\(columnRef\.current, \{ box: 'border-box' \}\);/);
++  assert.match(hook, /observer\?\.disconnect\(\);/);
+   const offset = region(HOOKS, 'const readOffset = (anchor) => {', '\n};\n', 'readOffset');
+   assert.match(offset, /getComputedStyle\(anchor\)\.getPropertyValue\('--mm-exam-toolbar-offset'\)/);
+ });
