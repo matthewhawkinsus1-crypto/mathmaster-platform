@@ -10,8 +10,10 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY `3f26757b406a…` | **TAKE WITH CHANGES**: three kinds of question MathMaster cannot mark still pass. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
+| DOL-QUIZ-SERVER-MARKED-ONLY, recut `dd587c6469b7…` | **TAKE**, once the lane's full run is clean. All three gaps are closed. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, on the same condition |
+| GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
+| TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
@@ -19,7 +21,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…` | **TAKE WITH CHANGES**: `vertex` and `expression` are still dropped |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patch 2 is final**: the lane reports 22,117 tests, 0 fail, 2 skipped (their run, not mine). The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
-| ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
+| ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. The first four things are mended; four new ones are owed before any screen shows "checked" |
+| CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, once the lane's full run is clean. **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
 | CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
@@ -47,8 +50,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off; full run clean. The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
-| BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. The lane's full run is clean; mine is still to come. Owner's yes, students see it |
-| BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, after the one above. Same lines as the cuts I audited |
+| BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. Final: my full run is clean (22,139 tests, 22,137 pass, 0 fail, 2 skipped). TEST-REGRADE-BLANK-FIXTURE must land with it. Owner's yes, students see it |
+| BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, final, after the one above; both were in my clean full run |
 | IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
@@ -795,3 +798,33 @@ None has a switch, and none marks stored work again. The lane's full runs had no
 - **Not affected:** `f(x+3)` against `f(x)+3`, and multiple choice. I put every option of 827 choice boxes in the committed lessons through the server: none has a second right option.
 - **Committed lessons:** none has a typed key of this kind. Teachers' own questions were not looked at.
 - It is older than the function-name patch: `e56f41cce` does the same with `sin`.
+
+## DOL-QUIZ (`dd587c6469b7…`, tree `a1e58540ddfb`) and AUDIT-SERVER-MARKED-ONLY (`6220acbbe6da…`, tree `09de1b487abf`), cut again on `32a5b9bb4`: TAKE
+
+- **The three gaps are closed.** A literal equation with its key only in `answer`, an `algebra` question with no equation, and one whose equation cannot be read are refused, by Pre-Flight and by the repair rule. So is an unknown type.
+- **Nothing good is refused.** All 1,849 repository questions, each put in a DOL and in a Quiz: none refused, and the two rules agree on every one.
+- **Planted faults:** 11 of 12 red. The green one, the `teacherExcluded` line, is a repeat, as the lane says: the shared rule lets the question by first.
+- **Gates here:** ledger 0 for each patch from its own base, lint 0, build 0, the repair callable's emulator tests 10 of 10. The lane's full run on these cuts had not finished. First-load size not measured.
+- **Landing:** counted from main, the second one's ledger is 1 when both land together. Land them one after the other, or write its records again.
+- **Raised:** a question marked `secure: true` in a DOL is let by, and the server then records what the device says. The import drops that mark (758 of 758 questions), so only a repair written by hand could bring it.
+
+## GREYED-SUBMIT-IS-REACHABLE (`6547ac985199…`, tree `cdbef033ce78`) and TEST-REGRADE-BLANK-FIXTURE (`9a6d1d3f32b6…`): TAKE
+
+- **No press gets through.** Each of the 18 buttons I turned back into a plain one, in eight of the thirteen tools, turned the generated test red. So did a button without its closing, and one never greyed. The server refuses a blank as well.
+- **The fixture is needed.** On BLANK-SUBMIT, the re-grade report's emulator file fails 5 of 5 without it and passes 5 of 5 with it. The record it changes is an old one that today's server no longer makes.
+- Lint 0. I did not run the browser check or a full suite on this one; the lane reports 22,136 tests, 0 fail, 2 skipped.
+
+## ANSWER-CHECK-2 (`9134298edc59…`, tree `0a0b2efad778`) and CARDS-PREDICT (`70076406cdfa…`): TAKE
+
+Nothing loads the check, so it can land. My first four points are mended: the words are read, stated answers are compared, and a graphed system's answer is read. I read every sentence it calls "checked" in the repository, 123 of them. All are fair.
+
+**Owed before a screen shows "checked"**
+
+1. **The word list can still be beaten.** These use only allowed words, ask for something else, and are "checked, x = 2": "Solve 2x + 3 = 7, then divide the answer by three." "Give the absolute value of the solution." "Triple the answer." "Reduce the answer by one." "Write the first step." "Write a different equation with the same solution." For a system: "Graph the system, then divide y by x." Words such as *divide*, *reduce* and *first* are needed for "Distribute first, or divide both sides first". So allow whole phrases, not the words alone.
+2. **`, or` in an answer is cut off.** The right key "x = 4, or x = -6" for |x + 1| = 5 is called wrong. The wrong key "x < 3, or x > 10" for 2x + 3 < 9 is "checked".
+3. **`context` is not read.** The import keeps it. "Find x + 10." there is still "checked". The same for `hints`, and for the steps and `finalAnswer` in a solution review.
+4. **An inequality with a hole.** (x² − 49)/(x − 7) ≥ 3 is "checked, x ≥ −4", but x = 7 is not a solution.
+
+- **Planted faults:** 13, 11 red. Green: a number standing alone in the words counted as plain, and the bends of an absolute value left out of the marks.
+- **CARDS-PREDICT** is what I owed them: 22.3 is right for its points, and `predictFromModel` is on the list of faults.
+- **Gates here:** ledger 0, lint 0, 49 of 49 on all ten AI patches together, tree `10adc15f670c`. The lane reports a clean full run (22,197 pass, 0 fail).
