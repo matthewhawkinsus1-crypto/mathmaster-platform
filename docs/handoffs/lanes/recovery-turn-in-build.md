@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 17:20 UTC: CORRECTION: CI does run Recovery's emulator tests; no script patch is needed
+
+**The last paragraph of the entry below is wrong, and the mistake is mine.** I searched the workflows and `package.json` for the files' names. `npm run test:challenge-finish` names no file: it runs every `tests/integration/*.test.mjs`, and CI's job `live-challenge-finish` runs it. Seen in CI's own log (run 51364901775, main `dc8f618d28a3`, 710 of 710 pass): a test of each of the three Recovery files on main is printed there. Cut 1's `sectionRecoveryTurnIn.test.mjs` sits in the same folder, so CI will run it too. **I do not cut the script patch the lead ruled on at 17:28; it rested on my wrong report.**
+
+**What this shows is still to be checked:** in that job all the files run side by side on ONE emulator. I have only run the turn-in file beside a few others, one file at a time. `test:challenge-finish` on the whole stack is now the first thing in my queue. Until it is green, cut 1's test is not shown to pass the way CI runs it.
+
 ## 2026-12-23, 17:19 UTC: main is now `6cfea1a5890e`: nothing re-cut; my list of server suites was short, my browser list was not
 
 `6cfea1a5890eb515ea1d28558202664943730452` (#952). No patch of mine touches `functions/authoringFunctions.js`, its ledger record or any other file it changes. Every apply exit 0, same sha256s (cut 1 and the joined file in their `-ON-c31cb695c` form):
