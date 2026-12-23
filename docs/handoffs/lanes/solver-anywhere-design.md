@@ -13,7 +13,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## THE CHAIN ON MAIN `c9734b4b6bbe` (23 Dec 2026, 10:45 UTC): the chain to use, all thirteen
 
-`slice-patches/restack-c9734b4b/`: README (what is new, trees, hashes), ROWS.txt. Last tree of the thirteen `b6c587fe7728`; five cuts re-cut for ledger records only (3A, 3B, 4, 5C, 5D). Audit three CONFIRMED all thirteen on this main at 11:00 UTC. It sent five kinds of work the server holds (#939), with a solver flag and without: held with its reason and nothing of ours, each time. **At 3A's next re-cut, add a test for that** (welcome, not a condition; not worth a new hash by itself). Letter-alone pair on this main: same files, trees `7a25df510165` then `c2666f4d5aca`; `tests/tools` 2,029 of 2,029, own tests 10 of 10; with audit two.
+`slice-patches/restack-c9734b4b/`: README (what is new, trees, hashes), ROWS.txt. Last tree of the thirteen `b6c587fe7728`; five cuts re-cut for ledger records only (3A, 3B, 4, 5C, 5D). Audit three CONFIRMED all thirteen on this main at 11:00 UTC. It sent five kinds of work the server holds (#939), with a solver flag and without: held with its reason and nothing of ours, each time. **At 3A's next re-cut, add a test for that** (welcome, not a condition; not worth a new hash by itself). Letter-alone pair on this main: same files, trees `7a25df510165` then `c2666f4d5aca`; `tests/tools` 2,029 of 2,029, own tests 10 of 10. Audit two: TAKE, 11:31 UTC.
 
 **Running, in order (`$S/ci/chain3.sh`, resumable):** the thirteen (`$S/rc5b`): `g13/progress`, then 85 browser jobs (`progress.tsv`, then `progressN13.tsv`), then 38 emulator suites (`emuN13/progress`). Then the letter pair (`$S/let`): `gL`, 72 browser jobs (`progressNL.tsv`), `emuNL`.
 

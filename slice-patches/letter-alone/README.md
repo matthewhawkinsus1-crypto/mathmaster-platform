@@ -10,7 +10,7 @@ If he does not want that, a side of 1 times the letter can be let through; the o
 
 **LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT.** A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try. On a question that allows one try, that is the only try.
 
-**Audit two withdrew its TAKE at 09:57 UTC on 23 December, rightly.** CI also runs `node --test tests/tools/*.test.mjs`, which neither of us had run, and patch 1 turned three of its 2,029 tests red. **Patch 1 is cut again** (below): the rule's code is byte for byte the same; three expectations move, each with its reason beside it, and there is a new test for formulas. To audit two again. Still owed before it lands: that audit, the owner's yes to the merge by number, and the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`.
+**Audit two: TAKE, both patches, 11:31 UTC on 23 December** (`cebaa97c…` and `8ca1e400…`), once the owner says yes to the wider rule and CI's checks on the new main are in. It had withdrawn its first TAKE at 09:57 UTC, rightly. CI also runs `node --test tests/tools/*.test.mjs`, which neither of us had run, and patch 1 turned three of its 2,029 tests red. **Patch 1 is cut again** (below): the rule's code is byte for byte the same; three expectations move, each with its reason beside it, and there is a new test for formulas. Still owed before it lands: CI's checks on the new main, the owner's yes to the merge by number, and the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`.
 
 ## Two patches, in this order (main `2e9ff54b9927`)
 
@@ -84,6 +84,21 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 - A finished question is never marked again: another delivery writes nothing.
 - "Apply Corrected Grade" and the operator's regrade only raise a grade, so neither can lower one.
 - A teacher who opens an old answer of this kind in the Response Inspector will read that the current grader disagrees with the original one. The grade stays.
+
+**Does anything mark finished work again by itself? No** (audit two's question; every caller of the server's marker read, 23 December, 11:32 UTC, on `c9734b4b6bbe`):
+
+| Where the server marks | Finished work |
+| --- | --- |
+| A submission (`submissionIngestion.mjs`) | a finished question writes nothing on another delivery (tested here) |
+| A deadline (`responseCheckpointFinalizer.mjs`) | skipped if the question is finished, or has any try since the work was saved |
+| Recovering a lost draft (`workspaceDraftRecovery.mjs`) | only a question with no try at all |
+| The Response Inspector's replay | shows the two results; "Apply Corrected Grade" only raises (tested here); "restore automatic" puts back the stored score, it does not mark again |
+| The operator's regrade script | only raises (tested here) |
+| A Recovery | marks its own answers when it is submitted, once |
+
+Read, not run, except where it says tested. Secure tests were looked at for a second marking and none was found; that code was searched, not read through.
+
+**One thing a student may see (read in the code, not opened).** A finished question reopened with 3w − 2w = −25 on its board still has its mark, but the line under the board says "w is not alone yet: … Use Simplify to finish that side.", because that line does not ask whether the question is closed. Words only. To mend with the next cut, if there is one: say nothing on a board that is closed.
 
 ## Work in progress
 
