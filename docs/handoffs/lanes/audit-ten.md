@@ -39,6 +39,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
+| ANSWER-CHECK-7 `18d1d22a5c78…`, after ANSWER-CHECK-6 | **TAKE WITH CHANGES**, two small ones. It solves every equation right and takes no wrong answer. In the step solver it refuses good questions whose root is written as a power, with a reason that is not so. Nothing loads it. Its full run is still going |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
@@ -1069,6 +1070,30 @@ Nothing loads it yet, so nothing a teacher or student sees changes.
 - **A rule that would close it:** the step is an example only when it opens with "Solve" and a whole problem. That problem is solved too, and everything the step claims must be its answer. Any other step called an example goes to a person.
 - **Hints** still pass with a wrong answer in other words: "You get 5", "x must be 5", "5 = x", "x = 2 or 5", "The solutions are 2 and 5", "No value of x works". A list of words will not end this. The screen should say that the answer was checked, and that the hints still need reading.
 - 8 of 8 faults of mine are red. Ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 146 in 1,826.
+
+## ANSWER-CHECK-7 (`18d1d22a5c78…`, after ANSWER-CHECK-6, tree `e685ad888d0a`): TAKE WITH CHANGES
+
+Equations with one root, in the step solver and in the sign-and-solution tool.
+
+- **Solving:** 9,000 random equations with roots from square to fifth, solved a second way by code of mine. All 9,000 agree.
+- **Wrong answers:** 9,000 random ones and 24 worded ones. All refused or sent to a person.
+- **The words against the tool:** 9,000 prompts with one number changed, and 20 that ask for more or tell the student to work in a way that does not fit. None is checked.
+- **Right answers worded my way:** 53, "x = 0 is extraneous, so x = 5" and "x = 8 does not check" among them. None is refused.
+- **The older test that changed is right to change.** Its example is solved now, and two other equations that are not read took its place.
+- 12 of 12 faults of mine turn its tests red. 179 of 179 lesson tests pass, ledger 0, lint 0. Only the lesson checks load the new file.
+
+**Owed:**
+
+1. **A root written as a power, in the step solver.** All 1,333 such questions in my set, with their right answers, come back "could not be used". 817 say "The marking takes a wrong answer", for example (x + 9)^(1/2) = 4. That is not so: the marking takes 7 and refuses 8. The step solver does not treat this form as a root equation, so it never asks for the candidate checks that the patch hands in wrong. Send these to a person with a true reason, or hand in only what the tool asks for.
+2. **An equation with no solution.** For √(x + 1) + 5 = 2 the hint "√(x + 1) = 3" passes, because it is held against the solutions and there are none.
+
+**Raised:** wrong hints that still pass: "0 is the answer", "The extraneous solution is 5", "Throw away 5", "There are two solutions", and "Square both sides" for a cube root. A screen that shows "checked" must keep saying that a person reads the hints.
+
+**Not run by me:** the full suite, which the lane is running, and the 1,826 bank questions.
+
+### A fault on main that this turned up
+
+In the step solver, x^(1/3) = −2 is marked the wrong way round: −8 is wrong and "no solution" is right. The same for (2x − 4)^(1/3) + 3 = 1. Written with a root sign, it is marked correctly. I searched the equations and prompts in the repository and found none in this form, so it needs a question that a teacher or the AI writes. The integrator has it to assign.
 
 ## ANSWER-CHECK-6, second cut (`450a9270dea6…`, after ANSWER-CHECK-5, tree `1d1aa130491f`): TAKE, final
 
