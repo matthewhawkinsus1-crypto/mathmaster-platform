@@ -10,7 +10,8 @@ Cut on `main` `c9734b4b6bbe`, which has `FL-1` (#937). Plain `git apply --index`
   A hunk that got a new record says "Changed by <patch>, inside what is boxed as: <the words as read>". No record of `main`'s own is lost or reworded.
 - **After every group:** ledger 0 after each patch, against the group before; switched-off build identical to `main`'s (784 files); lint 0.
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
-- **Full suite and browser checks:** running on this cut's end tree. On the cut before (`main` `2e9ff54b9`, `FL-1`, all nine groups, `2cd4cd15d759`): 22,334 pass, 0 fail, 2 skipped, exit 0; 480 of 480.
+- **On the end tree** (`86cdc22228d8`, all nine groups): full platform suite 22,386 tests, 22,384 pass, 0 fail, 2 skipped, exit 0; 480 of 480 browser checks.
+- **Audit eleven confirmed groups 1 to 8 on this cut,** `SV-M` included. **Land them one by one:** over several groups at once the ledger exits 1.
 - **Group 9:** `SV-4-4` as read is `1bff40b81537`. Held until audit eleven has read it.
 - **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
 
