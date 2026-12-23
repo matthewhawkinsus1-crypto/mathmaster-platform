@@ -176,6 +176,43 @@ D's label is in files a student's page also loads. Its text is shorter; it compr
 - **B is unchanged.** Alone it adds 0 without the setting.
 - **The words travel with the name link**, so other teacher pages that show it also load them (about 300 bytes, not in the first load).
 
+### N is held: it changes `vite.config.js`
+
+**`GRADES-DETAILS-WORDS` waits for the integrator's yes for `vite.config.js`**, as well as the owner's yes for the words.
+
+**The lines it adds:** 12, in one block inside `build`, between `manifest: true,` and `modulePreload:`. Nothing is changed or removed.
+
+```js
+      // A question's kind in words ships with the name link, the one small file every
+      // screen that uses it already loads. In a file of its own, its NAME would be
+      // listed in everyone's first load. Neither file moves anything else with it
+      // (tests/platform/gradesDetailsWords.test.mjs).
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            groups: [{ name: 'StudentNameLink', test: /\/src\/(?:components\/common\/StudentNameLink\.jsx|platform\/question\/questionKindWords\.js)$/ }],
+          },
+        },
+      },
+```
+
+**Independent of the solver's 5C and of teacher help.** Both of those add an import at the top and a line inside `define`; N touches neither place.
+
+| Tried on `5f52032a5` | Result |
+| --- | --- |
+| Solver 0 to 5C (`restack-5f52032a/`, at `87b60d1b9`), then N | Every patch applies with plain `git apply`. Tree `274933a66e5603e1a27199ecf9bae76f91a82dc4` |
+| N, then solver 0 to 5C | The same, and **the same tree** |
+| Switch ledger, each last patch on its parent | Exit 0 in both orders |
+| 5D and 5E on top | Apply cleanly. Tree `0b68a86c15a1dc3f36571585dbaf94b7ed1f899a` |
+| N's test, the tests that read `vite.config.js`, and the solver chain's own, on the joined tree | 391 run, 391 pass |
+| First load, N added to 0 to 5C | 0 on all three pages |
+| The solver's button and teacher help both on, with and without N's 12 lines | No file of the built site differs. The solver's switch does change the build. **Teacher help's does not yet: on this main no screen reads it**, so for teacher help this shows only that the lines do not meet |
+
+**The build tool's caution.** With `includeDependenciesRecursively: false` it warns of circular files. The small file imports nothing, so it cannot close a circle; N's test holds that.
+
+**The second form, if the answer is no:** `GRADES-DETAILS-WORDS-NO-BUILD-SETTING`, sha256 `d437d9fa24b126c334010933e55350f27ced410c8375e15eb7f4084951e5e36b`, tree `aa030eb3018d1a89cbb6d28ebea6557fe7f59670`. It is N as first cut: the same words on screen, without the setting. Alone it adds 0 bytes, its 2 tests pass, and the ledger exits 0. **It must not land with B**, which would then wait: together they add the 8 and 21 bytes. Land one form of N, never both.
+
 ## Pictures
 
 The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 1366 by 768, through the side menu. The patches were applied together, so a picture can show more than one.
