@@ -12,24 +12,24 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 | --- | --- | --- | --- |
 | `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | Class page: "Inclusion supports 1". Analytics: 2 | "Students with supports 2" ([picture](demo-evidence-screens/37-class-supports.jpg)) | 3 tests, 5 faults red |
 | `GRADE-EXPORT-ALREADY-EXPORTED` | Grade Export: "To export 0" above "Select all 1 exportable" | The class line adds "1 already exported, can be exported again" ([picture](demo-evidence-screens/38-export-line.jpg)) | 3 tests, 3 faults red |
-| `MASTERY-MATRIX-SAYS-WEIGHTED` | 92% on a standard in Mastery, 93% and 89% in the case review | One sentence above the matrix says its percentages are weighted, and how ([picture](demo-evidence-screens/39-matrix-weighted.jpg)) | 2 tests, 4 faults red |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | 92% on a standard in Mastery, 93% and 89% in the case review | One sentence above the matrix says its percentages are weighted, and how ([picture](demo-evidence-screens/39-matrix-weighted.jpg)) | 2 tests; 5 faults on the re-cut, red |
 | `CASE-REVIEW-NOT-OPEN-YET` | "Assigned · not open yet · still open" | "Assigned · not open yet" | 1 test, 1 fault red |
-| `ACTION-CENTER-GRADE-EXPORT-NAME` | "Open Grade Transfer", a name on no screen | "Open Grade Export", as the menu says ([picture](demo-evidence-screens/40-action-center-name.jpg)) | 1 test, 2 faults red |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | "Open Grade Transfer", not the name of that page or its menu item | "Open Grade Export", as the menu says ([picture](demo-evidence-screens/40-action-center-name.jpg)) | 1 test, 2 faults red |
 
 | Patch | sha256 | Tree after, alone on `2e9ff54b9927` |
 | --- | --- | --- |
 | `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `f260c7b2afe45988f15bfc921931b24c26783f4f28bdee371660fdc9ae35437b` | `2cf60cced9f4f84eda56b587c50fb18624bfc23f` |
 | `GRADE-EXPORT-ALREADY-EXPORTED` | `8b58c89108358105edb27db19b122230c373c76d7ab738b975dac39410bd3635` | `ed58085514dd54f2c2048d5f93afbe2821775a9d` |
-| `MASTERY-MATRIX-SAYS-WEIGHTED` | `c1788663ed688318f0c137a88d8ca9d6a8cb39487fea38bc1da46620c3572372` | `996cfe389a8cbfb269e9a347f03ce478c089f1d5` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `44bcbaf63bb8997a742bc0fa65055efbede3dc5df1eecf2d4fe091964f54da44`, cut again; replaces `c1788663…` | `8fb901b3a1f99c090cfaf3b1b3ae084a2b0e151c` |
 | `CASE-REVIEW-NOT-OPEN-YET` | `e0e46bc785b574aaf19e74106fc0bc7072dd6ec8a5a71caf0c4da28c01bc220f` | `03573112de244692568605ab2ccd772118df05f5` |
-| `ACTION-CENTER-GRADE-EXPORT-NAME` | `a90a614c83af67129133527b0d21bff9a178d210b58a667d17acc1919d7a28d4` | `1770717e1ce12e94049460776ea4efdf81c9ee50` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1084e14506f9f7c20baef1c130d4cd5087a3d42f54778e9452576`, note and one comment corrected; replaces `a90a614c…` | `f64435fde2b3b6bfbcd0b91bef8582d6b8ec9c10` |
 
 | Check | Result |
 | --- | --- |
 | Ledger, lint, build, first-load check | Exit 0 for each |
 | First load, by content, names held still | 0 bytes for each, and for all twelve together: 135,293, 698,445 and 809,011 |
 | On screen, behind the block | All five, on `main` with the made-up school's files. The class count and the export line rest on the school's data: the faults were seen on the preview's own build, the cures were not |
-| Full platform suite | One run on all twelve patches together, tree `61d3beb680287619162a543039f5ea6d48622e9f`: **still running** |
+| Full platform suite | One run on all twelve patches together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`: **still running** |
 
 **For the integrator:** `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is in `src/ClassesWorkspace.jsx`, by the lanes lead's word. It changes one count and its label. No class list and no student is fetched, filtered or marked another way. Only the count changes, and not the names: the page can be on a projector.
 
@@ -37,7 +37,19 @@ Five new ones, one for each fault the second walk found that is in a file I may 
 - `MASTERY-MATRIX-SAYS-WEIGHTED`, `TEKS-COUNTS-SUBMITTED-WORK` and `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` all add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. So do other lanes'. The later ones join the lists.
 - **`CASE-REVIEW-NOT-OPEN-YET`** with `CASE-REVIEW-UNFINISHED-COUNT` and the accessibility fixes lane's `05-A11Y-R-EARLIER-RECORDS`: tried in five orders on the two files they share, the same result each time. No re-cut. Their ledger lists are joined by hand.
 - **`ACTION-CENTER-GRADE-EXPORT-NAME`** with the Action Center stack: it applies after `ACTION-CENTER-TABLE`, `-EMPTY-WORDS`, `-STILL-CHECKING` and row 167's `ACTION-CENTER-PHONE-ROWS`, and before them. `-NAMES-THE-LESSON` and `-WORDS` wait for their own lane's re-cut after that stack, so I could not try them on top; neither changes "Grade Transfer". No re-cut.
-- **One line must follow it, and it is not mine:** row 167's new check, `tests/browser/teacherWorkflow/actionCenterPhoneRows.mjs:119`, presses the button named "Open Grade Transfer". With both landed it finds none and goes red. If that line looks for `/^Open Grade (Transfer|Export)/`, either can land first.
+- Row 167's browser check now finds that button under either name, so either can land first as far as tests go. **If the rename lands after that patch, use the second cut,** `slice-patches/after-row-167/ACTION-CENTER-GRADE-EXPORT-NAME.patch`, sha256 `d79c8e1add14fca84058641d53a3fc3ba7a6fb556fd0f2c2e9837a6ed6784224`. It goes on `main` `2e9ff54b9927`, landing file 04, then `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` (`c74ca7383ddc…`), tree after `7941b8f71c5b526cb88d01e470e11299c588abb3`. The code, test and note are the same; only its ledger record differs. Ledger 0 on that parent; its test and that stack's own unit tests pass, 27 of 27. No full suite ran on that stack here.
+- **`GRADE-EXPORT-ALREADY-EXPORTED` and the teacher data lane's `GRADE-EXPORT-SELECT-WORDS` (`d5bbdeb3…`) cure one line two ways. Take one, not both:** with both in, my test goes red and the class says it twice. The owner's choice, on the lanes lead's board.
+
+**Audit three** (`claude/lane-audit-three`), on the five. Each verdict waits for the suite's counts.
+
+| Patch | Verdict |
+| --- | --- |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS`, `CASE-REVIEW-NOT-OPEN-YET` | **TAKE** |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | **TAKE**, but not with `GRADE-EXPORT-SELECT-WORDS`. One comment in the code says the two numbers differ by "exactly" this many; a lesson not due yet with a final grade is a rare exception. Left as audited |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | **TAKE**; the note was wrong that no screen says "Grade Transfer". Corrected |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | **TAKE WITH ONE CHANGE**, made. "Tests" was not true of the Tests teachers give, whose answers are not in these percentages |
+
+**The matrix's words, for the owner:** "Each assignment percentage is weighted: DOLs, quizzes, higher DOK questions and work from the last 45 days count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere."
 
 **Not cut, and why**
 
@@ -88,7 +100,7 @@ Each is on its own on `e9327740ce0d` and **waits for the audit and the owner's y
 | **Grade Export**, Algebra II Period 3 | "To export 0" above a button "Select all 1 exportable" | The button also counts a lesson already exported (`src/components/teacher/GradeTransferCenter.jsx:959`) | Grade export. Proposed words: "Select all 1, already exported" |
 | **Mastery** and **Case review**, one student, A2.7D | 92% on one; 93% and 89% on the other | Three right answers to three questions: a weighted score, right in the end, and right first time. Mastery does not say its figure is weighted | Words, for the owner |
 
-**Audit two** (`claude/lane-audit-two` @ `be1d7f15a`): `CASE-REVIEW-UNFINISHED-COUNT` **TAKE**. `RECEIVED-COUNTS-QUESTIONS` **TAKE WITH CHANGES**, one, made: it said "the newest 40 of 300 answers", but 300 is the most the page loads (`src/platform/history/evidencePersistence.js:7`), not the student's total. It now says "the newest 40 answers". Its 4 tests pass; two faults for this change are red; ledger, lint and build exit 0; 0 bytes. The difference is with audit two.
+**Audit two** (`claude/lane-audit-two` @ `be1d7f15a`): `CASE-REVIEW-UNFINISHED-COUNT` **TAKE**. `RECEIVED-COUNTS-QUESTIONS` **TAKE WITH CHANGES**, one, made: it said "the newest 40 of 300 answers", but 300 is the most the page loads (`src/platform/history/evidencePersistence.js:7`), not the student's total. It now says "the newest 40 answers". Its 4 tests pass; two faults for this change are red; ledger, lint and build exit 0; 0 bytes. **CONFIRMED** at 06:29 UTC: TAKE, once the owner says yes.
 
 **When `CASE-REVIEW-UNFINISHED-COUNT` lands:** it shares `attentionSummary.js` and `CaseAttentionTab.jsx` with the accessibility fixes lane's `05-A11Y-R-EARLIER-RECORDS`, in other lines. Both add the ledger files of those two, so the later one joins two lists by hand.
 
@@ -555,6 +567,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 06:52 to 06:59 UTC, the lanes lead:** the five go to audit three. Its verdicts are above. Cut a second rename for after row 167's phone patch, code unchanged; correct the rename's note; do not widen it.
 - **23 December 2026, 06:32 UTC, the lanes lead:** try the Action Center name and the case review line against the stacks already in flight. `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is held as cut; the lead asks the integrator for the file by name.
 - **23 December 2026, 06:28 UTC, the lanes lead, with audit two's verdicts:** `CASE-REVIEW-UNFINISHED-COUNT` TAKE; `RECEIVED-COUNTS-QUESTIONS` TAKE WITH CHANGES, one, cut again first.
 - **23 December 2026, 06:22 UTC, the lanes lead:** check the seven on `main` `2e9ff54b9927`; then one held patch for each fault of the second walk in a file I may touch, the class page's count first. The rig's mode for the preview's own build waits for its audit.
@@ -602,3 +615,4 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Case review → What needs attention?, a lesson not open yet | "Assigned · not open yet · still open" | no | teacher, visitor | `src/components/teacher/caseReview/CaseAttentionTab.jsx` | the same |
 | A student → My Math Path | "Welcome back, Garza, Morgan!" to the teacher | no | teacher, visitor | not looked up | the same |
 | Demo Experience, two class cards | "1 students" | no | visitor | not looked up | the same |
+| "Grade Transfer", for the page the menu calls Grade Export: the held Recovery mark in the Gradebook and the Recovery audit's sentences; the question editor's note on new weights; TEAMS sync errors; Practice Pass and Class Points messages; errors from saving an export | A name the menu does not have | no | teacher, administrator, visitor | `src/app/teacher/gradebookTabView.jsx:213`; `src/platform/recovery/teacherRecoveryAudit.js:169`, `:170`, `:187`, `:321`; `src/AssignmentQuestionEditorBase.jsx:637`; `src/platform/gradeTransfer/teamsSyncBridge.js:64`, `:104`, `:105`; `functions/shared/rewardGrants.mjs:111`, `:140`; `functions/gradingFunctions.js:3856`, `:3917`, `:3924` | none: read in the code of `main` `2e9ff54b9`, not seen on screen |

@@ -1,18 +1,42 @@
-From e6f02eb0704a121abcd2afe3cec31c2ccfc93dd2 Mon Sep 17 00:00:00 2001
+From b7d9bce2103435dc1550874ccfb36a0a2c675617 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:24:13 +0000
-Subject: [PATCH 1/3] The Action Center calls Grade Export by its name
+Date: Wed, 23 Dec 2026 06:47:57 +0000
+Subject: [PATCH 1/2] The Action Center calls Grade Export by its name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
+ .../notes/action-center-grade-export-name.md  | 16 ++++++++++
  .../teacher/TeacherActionCenter.jsx           |  2 +-
  src/platform/teacher/teacherActionCenter.js   |  2 +-
  .../actionCenterGradeExportName.test.mjs      | 31 +++++++++++++++++++
- 3 files changed, 33 insertions(+), 2 deletions(-)
+ 4 files changed, 49 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-grade-export-name.md
  create mode 100644 tests/platform/actionCenterGradeExportName.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-name.md b/docs/plans/switch-ledger/notes/action-center-grade-export-name.md
+new file mode 100644
+index 0000000000..95c7d94bd2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-grade-export-name.md
+@@ -0,0 +1,16 @@
++# The Action Center calls Grade Export by its name (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the Action Center sent a teacher to "Grade Transfer", which is not the name of that page or its menu item; it now says Grade Export, as both do.
++
++**Other places still say "Grade Transfer"**, in sentences and messages. They are not changed here.
++
++| Today | Proposed |
++| --- | --- |
++| Finalized grades are ready in Grade Transfer. | Finalized grades are ready in Grade Export. |
++| Open Grade Transfer | Open Grade Export |
++
++**Not changed:** which rows show, and where the button goes.
++
++Held by `tests/platform/actionCenterGradeExportName.test.mjs`.
 diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
-index c165d29e5..94f18d818 100644
+index c165d29e5c..94f18d8186 100644
 --- a/src/components/teacher/TeacherActionCenter.jsx
 +++ b/src/components/teacher/TeacherActionCenter.jsx
 @@ -17,7 +17,7 @@ const kindLabels = {
@@ -25,7 +49,7 @@ index c165d29e5..94f18d818 100644
    if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
    return 'Open Parent Contacts';
 diff --git a/src/platform/teacher/teacherActionCenter.js b/src/platform/teacher/teacherActionCenter.js
-index f671e4ea6..a44a4b7e1 100644
+index f671e4ea6e..a44a4b7e17 100644
 --- a/src/platform/teacher/teacherActionCenter.js
 +++ b/src/platform/teacher/teacherActionCenter.js
 @@ -185,7 +185,7 @@ export const buildTeacherActionItems = ({
@@ -39,13 +63,13 @@ index f671e4ea6..a44a4b7e1 100644
    });
 diff --git a/tests/platform/actionCenterGradeExportName.test.mjs b/tests/platform/actionCenterGradeExportName.test.mjs
 new file mode 100644
-index 000000000..32a1a5b59
+index 0000000000..38be5404eb
 --- /dev/null
 +++ b/tests/platform/actionCenterGradeExportName.test.mjs
 @@ -0,0 +1,31 @@
 +// THE ACTION CENTER CALLS GRADE EXPORT BY THE NAME ON ITS MENU.
 +//
-+// It said "Finalized grades are ready in Grade Transfer" and "Open Grade Transfer". No screen has that name.
++// It said "Finalized grades are ready in Grade Transfer" and "Open Grade Transfer". The page and its menu item are named Grade Export.
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -70,7 +94,7 @@ index 000000000..32a1a5b59
 +  const classes = [{ classId: 'c1', name: 'Made-up class' }];
 +  const items = buildTeacherActionItems({ classes, gradeTransferUnits: [{ key: 'c1__a', classId: 'c1', assignmentId: 'a', state: TRANSFER_STATE.READY_TO_EXPORT }] });
 +  assert.equal(items[0].summary, `Finalized grades are ready in ${menuName}.`);
-+  const text = words(mount(ActionCenter, { items, classes }).output);
++  const text = words(mount(ActionCenter, { projectedItems: items, classes }).output);
 +  assert.ok(text.includes(`Open ${menuName}`), text);
 +  assert.doesNotMatch(text, /Grade Transfer/);
 +});
@@ -78,71 +102,22 @@ index 000000000..32a1a5b59
 2.43.0
 
 
-From f31dd68809762f11968e0f476c75950ffc977961 Mon Sep 17 00:00:00 2001
+From 075b4e30494a68f342ef63209c42214ffb59b2f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:24:44 +0000
-Subject: [PATCH 2/3] Test: open the screen with the row
+Date: Wed, 23 Dec 2026 06:47:57 +0000
+Subject: [PATCH 2/2] Ledger: The Action Center calls Grade Export by its name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- tests/platform/actionCenterGradeExportName.test.mjs | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/tests/platform/actionCenterGradeExportName.test.mjs b/tests/platform/actionCenterGradeExportName.test.mjs
-index 32a1a5b59..1402678f9 100644
---- a/tests/platform/actionCenterGradeExportName.test.mjs
-+++ b/tests/platform/actionCenterGradeExportName.test.mjs
-@@ -25,7 +25,7 @@ test('the row and its button use the name on the menu', () => {
-   const classes = [{ classId: 'c1', name: 'Made-up class' }];
-   const items = buildTeacherActionItems({ classes, gradeTransferUnits: [{ key: 'c1__a', classId: 'c1', assignmentId: 'a', state: TRANSFER_STATE.READY_TO_EXPORT }] });
-   assert.equal(items[0].summary, `Finalized grades are ready in ${menuName}.`);
--  const text = words(mount(ActionCenter, { items, classes }).output);
-+  const text = words(mount(ActionCenter, { projectedItems: items, classes }).output);
-   assert.ok(text.includes(`Open ${menuName}`), text);
-   assert.doesNotMatch(text, /Grade Transfer/);
- });
--- 
-2.43.0
-
-
-From b3d20af0836f385bda070359f5d30ef18da10920 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:24:52 +0000
-Subject: [PATCH 3/3] Ledger: The Action Center calls Grade Export by its name
-
-Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
----
- .../notes/action-center-grade-export-name.md       | 14 ++++++++++++++
- .../teacher/TeacherActionCenter.jsx.json           |  3 +++
- .../platform/teacher/teacherActionCenter.js.json   |  3 +++
- 3 files changed, 20 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/action-center-grade-export-name.md
+ .../src/components/teacher/TeacherActionCenter.jsx.json        | 3 +++
+ .../src/platform/teacher/teacherActionCenter.js.json           | 3 +++
+ 2 files changed, 6 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
 
-diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-name.md b/docs/plans/switch-ledger/notes/action-center-grade-export-name.md
-new file mode 100644
-index 000000000..b583fee97
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/action-center-grade-export-name.md
-@@ -0,0 +1,14 @@
-+# The Action Center calls Grade Export by its name (lane: demo evidence screens)
-+
-+Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
-+
-+**For the owner, in one sentence:** the Action Center sent a teacher to "Grade Transfer", a name on no screen; it now says Grade Export, as the menu does.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| Finalized grades are ready in Grade Transfer. | Finalized grades are ready in Grade Export. |
-+| Open Grade Transfer | Open Grade Export |
-+
-+**Not changed:** which rows show, and where the button goes.
-+
-+Held by `tests/platform/actionCenterGradeExportName.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 new file mode 100644
-index 000000000..8071ac8af
+index 0000000000..8071ac8afe
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
 @@ -0,0 +1,3 @@
@@ -151,7 +126,7 @@ index 000000000..8071ac8af
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
 new file mode 100644
-index 000000000..fb43f379b
+index 0000000000..fb43f379b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
 @@ -0,0 +1,3 @@

@@ -1,18 +1,39 @@
-From af6e165fadb82dc46e0899042949adb8b75686e5 Mon Sep 17 00:00:00 2001
+From 322e0b577c8ff72f24312c641dd74f97891e832b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:23:55 +0000
+Date: Wed, 23 Dec 2026 06:47:53 +0000
 Subject: [PATCH 1/2] The mastery matrix says its percentages are weighted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
+ .../notes/mastery-matrix-says-weighted.md     | 13 +++++
  src/TexasStandardsDashboard.jsx               |  3 +-
  src/platform/mastery/serverMasteryRecord.js   |  4 ++
- .../masteryMatrixSaysWeighted.test.mjs        | 51 +++++++++++++++++++
- 3 files changed, 57 insertions(+), 1 deletion(-)
+ .../masteryMatrixSaysWeighted.test.mjs        | 52 +++++++++++++++++++
+ 4 files changed, 71 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
  create mode 100644 tests/platform/masteryMatrixSaysWeighted.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md b/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
+new file mode 100644
+index 0000000000..b5471aafb3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
+@@ -0,0 +1,13 @@
++# The mastery matrix says its percentages are weighted (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** one student read 92% on a standard here and 93% in the case review, both right, and nothing said why; one sentence above the matrix now does.
++
++**New words, TEKS & Mastery, Student Matrix:** Each assignment percentage is weighted: DOLs, quizzes, higher DOK questions and work from the last 45 days count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere.
++
++**Not named, on purpose:** a Test a teacher gives. Its answers are not in these percentages; the next sentence on the screen says where they are.
++
++**Not changed:** every figure and every level. The test holds the sentence to what the engine does.
++
++Held by `tests/platform/masteryMatrixSaysWeighted.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..8008962ad 100644
+index 8605e87bb8..8008962ad7 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -18,7 +18,7 @@ import {
@@ -33,7 +54,7 @@ index 8605e87bb..8008962ad 100644
              {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
            </p>
 diff --git a/src/platform/mastery/serverMasteryRecord.js b/src/platform/mastery/serverMasteryRecord.js
-index faa524773..4918fbe88 100644
+index faa5247731..233ee7bea8 100644
 --- a/src/platform/mastery/serverMasteryRecord.js
 +++ b/src/platform/mastery/serverMasteryRecord.js
 @@ -20,6 +20,10 @@ export const SERVER_RECORD_SOURCES = 'My Path, released tests, graded assignment
@@ -42,17 +63,17 @@ index faa524773..4918fbe88 100644
  
 +// Why a percentage in the matrix is not the share of questions right that the case review and the gradebook show
 +// (masteryEngine.js, resolveQuestionEvidenceWeight and SUPPORTED_CREDIT).
-+export const MATRIX_SCORE_NOTE = 'Each percentage is weighted: DOLs, tests, harder questions and newer work count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere.';
++export const MATRIX_SCORE_NOTE = 'Each assignment percentage is weighted: DOLs, quizzes, higher DOK questions and work from the last 45 days count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere.';
 +
  const num = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : null);
  
  /** { studentId: { teksCode: { estimate, status, items } } } from studentMasteryProfiles documents ({ id, profiles }). */
 diff --git a/tests/platform/masteryMatrixSaysWeighted.test.mjs b/tests/platform/masteryMatrixSaysWeighted.test.mjs
 new file mode 100644
-index 000000000..c1f61f70c
+index 0000000000..33cf54c25e
 --- /dev/null
 +++ b/tests/platform/masteryMatrixSaysWeighted.test.mjs
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,52 @@
 +// THE MASTERY MATRIX SAYS ITS PERCENTAGES ARE WEIGHTED, AND WHAT IT SAYS IS TRUE OF THE ENGINE.
 +//
 +// One student read 92% on a standard here, and 93% and 89% for the same standard in the case review, with nothing to say
@@ -99,51 +120,33 @@ index 000000000..c1f61f70c
 +  const plain = { role: 'classwork' };
 +  assert.equal(share(plain, plain), 50);
 +  assert.ok(share({ role: 'dol' }, plain) > 50, 'a DOL counts for more');
-+  assert.ok(share({ role: 'test' }, plain) > 50, 'a test counts for more');
-+  assert.ok(share({ ...plain, dok: 3 }, plain) > 50, 'a harder question counts for more');
-+  assert.ok(share(plain, { ...plain, days: 120 }) > 50, 'newer work counts for more');
++  assert.ok(share({ role: 'quiz' }, plain) > 50, 'a quiz counts for more');
++  assert.ok(share({ ...plain, dok: 3 }, plain) > 50, 'a higher DOK question counts for more');
++  assert.equal(share(plain, { ...plain, days: 44 }), 50, 'within 45 days, new and old count the same');
++  assert.ok(share(plain, { ...plain, days: 46 }) > 50, 'work from the last 45 days counts for more than older work');
 +  assert.ok(share({ ...plain, help: true }, plain) < 50, 'work done with help counts for less');
 +});
 -- 
 2.43.0
 
 
-From 0abeaa0077b62f15a3e81c3262cc37de93e5bc70 Mon Sep 17 00:00:00 2001
+From 9f95b158ea5be11e20a220adf27206dc7faa615c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:24:48 +0000
+Date: Wed, 23 Dec 2026 06:47:54 +0000
 Subject: [PATCH 2/2] Ledger: The mastery matrix says its percentages are
  weighted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/mastery-matrix-says-weighted.md             | 11 +++++++++++
- .../src/TexasStandardsDashboard.jsx.json              |  4 ++++
- .../src/platform/mastery/serverMasteryRecord.js.json  |  3 +++
- 3 files changed, 18 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json | 4 ++++
+ .../src/platform/mastery/serverMasteryRecord.js.json          | 3 +++
+ 2 files changed, 7 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
 
-diff --git a/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md b/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
-new file mode 100644
-index 000000000..a40911e11
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/mastery-matrix-says-weighted.md
-@@ -0,0 +1,11 @@
-+# The mastery matrix says its percentages are weighted (lane: demo evidence screens)
-+
-+Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
-+
-+**For the owner, in one sentence:** one student read 92% on a standard here and 93% in the case review, both right, and nothing said why; one sentence above the matrix now does.
-+
-+**New words, TEKS & Mastery, Student Matrix:** Each percentage is weighted: DOLs, tests, harder questions and newer work count for more, and work done with help counts for less. It can differ from the share of questions right shown elsewhere.
-+
-+**Not changed:** every figure and every level. The test holds the sentence to what the engine does.
-+
-+Held by `tests/platform/masteryMatrixSaysWeighted.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 new file mode 100644
-index 000000000..a5a811e0e
+index 0000000000..a5a811e0ea
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -0,0 +1,4 @@
@@ -153,12 +156,12 @@ index 000000000..a5a811e0e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
 new file mode 100644
-index 000000000..6736d8d3c
+index 0000000000..b486b6bfae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1d9749cfced7a8b3","at":"+23,4","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"}
++{"key":"8e23aebd627db312","at":"+23,4","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"}
 +]
 -- 
 2.43.0
