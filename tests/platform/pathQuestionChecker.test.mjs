@@ -20,7 +20,7 @@ import { isMathSegment, splitMathSegments } from '../../src/components/common/ma
 
 const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
 const DIR = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
-const BANKS = /^(grade\d|algebra\d)_pathQuestionBank_seed\.json$/;
+const BANKS = /_pathQuestionBank_seed\.json$/;
 const DRAWS = 25;
 const MARKED_DRAWS = 4;
 const NOT_SHOWN = new Set(['id', 'familyId', 'courseId', 'alignmentKeys', 'assessedConstruct', 'generator', 'variants', 'authoring', 'coverageKey',
@@ -111,7 +111,7 @@ test('every option of every choice box, marked by the grader: one is right, it i
     }
   }
   assert.deepEqual([...found], []);
-  assert.ok(marked > 5000, `${marked} options marked`);
+  assert.ok(marked > 20000, `${marked} options marked`);
 });
 
 const plus = (value) => (value === 0 ? '' : `${value < 0 ? '-' : '+'}${Math.abs(value)}`);

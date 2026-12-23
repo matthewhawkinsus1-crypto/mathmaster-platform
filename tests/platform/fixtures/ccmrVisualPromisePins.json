@@ -14,7 +14,7 @@
     },
     "mm_sat_A_2B_6_fractional_slope_two_points_v21": {
       "exam": "digitalSAT",
-      "keyShape": "e50625be784275a03c00c0268cd563701c8ea4d82602d9126c1fca07196834e4",
+      "keyShape": "d985c066e6fd387dcb7dd2d79971e1a8ee3d544873a43ff29b1c79bcf9543aa0",
       "derived": {
         "dy": "sgn*p",
         "x2": "x1+q",
@@ -117,7 +117,7 @@
     },
     "mm_sat_A_3E_1_vertical-shift-intercept_v21": {
       "exam": "digitalSAT",
-      "keyShape": "fef386f4a4927f90f4bf0f3eee88905495fdd127136ac147ffa2604cead2f21a",
+      "keyShape": "0c80bcfab85256d5f0262bd2f756c04724193303f2806d7a001a27abdda47c7d",
       "derived": {
         "answer": "b+k"
       }
@@ -132,7 +132,7 @@
     },
     "mm_sat_A_3E_5_intercept-change_v21": {
       "exam": "digitalSAT",
-      "keyShape": "880527c7d40727e367eaf5df80a039cdfa29804c664ecc5c55adcb4a9f14daf3",
+      "keyShape": "ba801af3c4dac16bffa47f3fe7a49f588d64179c9a5a879bdee59f122cf9e620",
       "derived": {
         "newb": "b+k",
         "dReversed": "-k",
@@ -154,7 +154,7 @@
     },
     "mm_sat_A_3E_challenge_2_parameter-pass-through-point_v21": {
       "exam": "digitalSAT",
-      "keyShape": "80559ffe4a4ce15ed7782101c5f70712c9409004d0d1759d48af98aeae4aafe5",
+      "keyShape": "2a53223aa0772d32c1a30a37d490d110ccd41dc61891b7c3e6cc94aa9bef41d8",
       "derived": {
         "y": "m*x+b+k",
         "answer": "k",
@@ -163,7 +163,7 @@
     },
     "mm_sat_A_5C_2_elimination_pair_v21": {
       "exam": "digitalSAT",
-      "keyShape": "cd5d484eb4934933d427751de672efd4577d91450fa8662e5c4b69ee68c63f7c",
+      "keyShape": "c45949ea45df20a7e10af08433c1f398da3d5064c1a642bfbc5f98ddcf56a0f2",
       "derived": {
         "r1": "a*x+b*y",
         "r2": "c*x+d*y"
@@ -171,7 +171,7 @@
     },
     "mm_sat_A_6B_vertex-form-leading-parameter_v21": {
       "exam": "digitalSAT",
-      "keyShape": "40e78d3bb1b57a17ab41e1c5631033a93b30c59dfc8e232d0684b1d1b97ed842",
+      "keyShape": "b1449fe130e92a58ddf10b94aa14bdc41b1b29584297df1a580936510c2d6ce8",
       "derived": {
         "x1": "h+dx",
         "y1": "a0*dx*dx+k",
@@ -321,7 +321,7 @@
     },
     "mm_tsia2_psr_analysis_5_v21": {
       "exam": "tsia2",
-      "keyShape": "6bed07d58777b784901a73e4c0a626701957c20a934ec7358b0c9da9a4c169c6",
+      "keyShape": "68e4a4cbb63297c05ad96f3b43be5c3470ad3e583e8c0b1ec27830bb3dc6efe0",
       "derived": {
         "commonScale": "10",
         "rateA": "successA*commonScale",

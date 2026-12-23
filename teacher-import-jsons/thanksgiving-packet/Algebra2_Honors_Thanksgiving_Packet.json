@@ -7062,7 +7062,7 @@
         {
           "questionId": "tgp-sat-1",
           "familyId": "mathmaster:sat:A2.2A:cubic-interval-maximum",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.2A",
           "prompt": "For $g(x)=x^3$, the domain is restricted to $-{{a}}\\le x\\le {{b}}$. What is the maximum value of $g$ on this interval?",
           "studentActions": [
@@ -7135,7 +7135,7 @@
               "x^3 increases everywhere, so on this interval the maximum is at the right endpoint, x={{b}}.",
               "g({{b}})={{b}}^3={{ans}}."
             ],
-            "commonError": "Using the left endpoint because {{a}} is larger: (-{{a}})^3={{na3}} is negative.",
+            "commonError": "Using the left endpoint: (-{{a}})^3={{na3}} is negative, so it is the minimum, not the maximum.",
             "answerSummary": "The maximum value is {{ans}}."
           },
           "attemptFeedback": [
@@ -7151,7 +7151,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_cubic-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:cubic-interval-maximum",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. As x gets larger, the value of x³…",
@@ -7278,9 +7278,9 @@
         {
           "questionId": "tgp-sat-3",
           "familyId": "mathmaster:sat:A2.6F:integer-count-strict",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.6F",
-          "prompt": "How many integer values of $x$ satisfy $|x {{neg_h|signed}}|<{{r}}$?",
+          "prompt": "How many integer values of $x$ satisfy $|x {{neg_h|term}}|<{{r}}$?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -7356,7 +7356,7 @@
           "solutionReview": {
             "headline": "Count the integers strictly within {{r}} of {{h}}: {{answer}}.",
             "reasoning": [
-              "|x {{neg_h|signed}}|<{{r}} means {{lo}}<x<{{hi}}.",
+              "|x {{neg_h|term}}|<{{r}} means {{lo}}<x<{{hi}}.",
               "The integers strictly between are {{lo1}} through {{hi1}}: {{hi1}}-{{lo1|paren}}+1={{answer}} of them."
             ],
             "commonError": "Including the endpoints {{lo}} and {{hi}}: the strict < leaves them out, so the count is not {{answer2}}.",
@@ -7375,7 +7375,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6F_integer_count_strict_v21",
             "familyId": "mathmaster:sat:A2.6F:integer-count-strict",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. |A| < d means that A is…",

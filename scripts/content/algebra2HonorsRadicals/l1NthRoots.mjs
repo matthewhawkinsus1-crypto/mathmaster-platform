@@ -1228,7 +1228,7 @@ const practice = [
         'Right: {{radCoef}}x² = ({{k}}x)² · {{m}}, and for x > 0 the square root of ({{k}}x)² is {{k}}x.',
         'This puts {{k2}} itself outside the root. {{k2}} is the perfect-square factor; only its square root comes out.',
         'This leaves x² outside the root: for x > 0 the square root of x² is x.',
-        'This takes only x out of the root. {{radCoef}} = {{k2}} · {{m}} has a perfect-square factor that comes out too.',
+        'This takes {{k}} out but leaves {{radCoef}} under the root. The {{k2}} it came from has to leave the root too.',
       ],
     },
   })),

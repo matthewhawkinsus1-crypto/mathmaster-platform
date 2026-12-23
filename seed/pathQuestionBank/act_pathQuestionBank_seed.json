@@ -4452,7 +4452,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:algebra:exponential-same-base",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4471,7 +4471,7 @@
         "stemProfile": "exponential-same-base",
         "answerChoiceCount": 4
       },
-      "prompt": "If $2^{x+{{a}}}=2^{{b}}$, what is the value of $x$?",
+      "prompt": "If $2^{x{{a|term}}}=2^{{b}}$, what is the value of $x$?",
       "generator": {
         "parameters": {
           "a": {
@@ -4536,7 +4536,7 @@
       "solutionReview": {
         "headline": "Same base, so the exponents are equal: $x={{answer}}$.",
         "reasoning": [
-          "Both sides are powers of 2, so the exponents must match: $x+{{a}}={{b}}$.",
+          "Both sides are powers of 2, so the exponents must match: $x{{a|term}}={{b}}$.",
           "$x={{b}}-{{a}}={{answer}}$."
         ],
         "commonError": "Giving the exponent {{b}} itself as $x$, forgetting the $+{{a}}$.",
@@ -11348,7 +11348,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:functions:piecewise-evaluation",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11367,7 +11367,7 @@
         "stemProfile": "piecewise-evaluation",
         "answerChoiceCount": 4
       },
-      "prompt": "A function is defined by $f(x)={{m|coef}}x {{b|term}}$ for $x<{{cut}}$ and $f(x)={{p|coef}}x+{{q}}$ for $x\\ge {{cut}}$. What is $f({{x}})$?",
+      "prompt": "A function is defined by $f(x)={{m|coef}}x {{b|term}}$ for $x<{{cut}}$ and $f(x)={{p|coef}}x{{q|term}}$ for $x\\ge {{cut}}$. What is $f({{x}})$?",
       "generator": {
         "parameters": {
           "cut": {
@@ -11449,7 +11449,7 @@
         "headline": "${{x}}\\ge {{cut}}$, so use the second rule: {{answer}}.",
         "reasoning": [
           "Pick the piece by the input: ${{x}}\\ge {{cut}}$, so the second rule applies.",
-          "${{p|coef}}({{x}})+{{q}}={{answer}}$."
+          "${{p|coef}}({{x}}){{q|term}}={{answer}}$."
         ],
         "commonError": "Using the first rule, which applies only when $x<{{cut}}$.",
         "answerSummary": "${{answer}}$"
@@ -19113,7 +19113,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:geometry:coordinate-midpoint",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -19141,8 +19141,8 @@
       "solutionReview": {
         "headline": "Average the coordinates: $({{mx}},{{my}})$.",
         "reasoning": [
-          "$x$: $\\frac{ {{x1}}{{x2|signed}} }{2}=\\frac{ {{xsum}} }{2}={{mx}}$.",
-          "$y$: $\\frac{ {{y1}}{{y2|signed}} }{2}=\\frac{ {{ysum}} }{2}={{my}}$."
+          "$x$: $\\frac{ {{x1}}{{x2|term}} }{2}=\\frac{ {{xsum}} }{2}={{mx}}$.",
+          "$y$: $\\frac{ {{y1}}{{y2|term}} }{2}=\\frac{ {{ysum}} }{2}={{my}}$."
         ],
         "commonError": "Adding the coordinates without dividing by 2.",
         "answerSummary": "$({{mx}},{{my}})$"
@@ -21893,7 +21893,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:coordinatePlane:midpoint",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -21921,8 +21921,8 @@
       "solutionReview": {
         "headline": "Average the $x$-coordinates and the $y$-coordinates: $({{mx}},{{my}})$.",
         "reasoning": [
-          "$x$: $\\frac{ {{x1}}{{x2|signed}} }{2}=\\frac{ {{sx}} }{2}={{mx}}$.",
-          "$y$: $\\frac{ {{y1}}{{y2|signed}} }{2}=\\frac{ {{sy}} }{2}={{my}}$."
+          "$x$: $\\frac{ {{x1}}{{x2|term}} }{2}=\\frac{ {{sx}} }{2}={{mx}}$.",
+          "$y$: $\\frac{ {{y1}}{{y2|term}} }{2}=\\frac{ {{sy}} }{2}={{my}}$."
         ],
         "commonError": "Averaging only one coordinate, or taking an endpoint as the midpoint.",
         "answerSummary": "$({{mx}},{{my}})$"
@@ -27947,7 +27947,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:measurementUnitsConversion:challenge-cost-per-ounce",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -27988,12 +27988,20 @@
           "centsPerOz": {
             "type": "choice",
             "values": [
-              5,
-              10,
-              15,
-              20,
-              25,
-              30
+              8,
+              9,
+              11,
+              12,
+              13,
+              14,
+              16,
+              17,
+              18,
+              19,
+              21,
+              22,
+              23,
+              24
             ]
           }
         },
@@ -30618,7 +30626,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:pythagoreanTheorem:coordinate-distance-triple",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -30647,7 +30655,7 @@
         "headline": "The distance is the hypotenuse of the horizontal and vertical changes: {{ans}}.",
         "reasoning": [
           "Horizontal change: ${{x2}}-{{x|paren}}={{dx}}$. Vertical change: ${{y2}}-{{y|paren}}={{dy}}$.",
-          "${{dx}}^2+{{dy}}^2={{sum}}$.",
+          "${{dx}}^2{{dy|term}}^2={{sum}}$.",
           "$\\sqrt{ {{sum}} }={{ans}}$."
         ],
         "commonError": "Adding the horizontal and vertical changes instead of combining their squares.",
@@ -35197,7 +35205,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:realNumberProperties:challenge-negative-reciprocal-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -35233,7 +35241,7 @@
         "commonError": "Dropping the leading minus sign, which gives {{posc}}.",
         "answerSummary": "${{negc}}$"
       },
-      "prompt": "For positive nonzero values $a$ and $b$, what is $-\\dfrac{a}{b}\\cdot\\dfrac{b}{a}\\cdot {{c}}$?",
+      "prompt": "For positive numbers $a$ and $b$, what is $-\\dfrac{a}{b}\\cdot\\dfrac{b}{a}\\cdot {{c}}$?",
       "generator": {
         "parameters": {
           "a": {
@@ -39386,7 +39394,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:realNumberProblemSolving:challenge-fraction-decimal-chain",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -39422,7 +39430,7 @@
         "commonError": "Adding the walk back instead of subtracting it.",
         "answerSummary": "$\\dfrac{{{quarters}}}{4}$ miles"
       },
-      "prompt": "A hiker walks {{whole}} miles in the morning and $\\dfrac{{{n}}}{4}$ mile in the afternoon, then walks {{back}} mile{{back|plural}} back toward the starting point. How many miles from the starting point is the hiker?",
+      "prompt": "A hiker walks {{whole}} miles along a straight trail in the morning and $\\dfrac{{{n}}}{4}$ mile farther in the afternoon, then walks {{back}} mile{{back|plural}} straight back toward the starting point. How many miles from the starting point is the hiker?",
       "generator": {
         "parameters": {
           "whole": {
@@ -43286,7 +43294,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:scatterplots:positive-association-table",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -43306,10 +43314,10 @@
         "answerChoiceCount": 4
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Look at how $y$ changes as $x$ gets larger."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Read the points in order of $x$. Do the $y$-values go up or down?"
       ],
       "solutionReview": {
         "headline": "Larger $x$ goes with larger $y$: a positive association.",
@@ -43543,7 +43551,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:scatterplots:negative-association-table",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -43563,10 +43571,10 @@
         "answerChoiceCount": 4
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Look at how $y$ changes as $x$ gets larger."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Read the points in order of $x$. Do the $y$-values go up or down?"
       ],
       "solutionReview": {
         "headline": "Larger $x$ goes with smaller $y$: a downward trend.",
@@ -43800,7 +43808,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:scatterplots:line-of-fit-prediction",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -43820,10 +43828,10 @@
         "answerChoiceCount": 4
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Put the given $x$ into the equation of the line, then multiply before you add."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "The line gives a $y$ for every $x$. Which number goes in for $x$?"
       ],
       "solutionReview": {
         "headline": "Substitute $x={{x}}$ into the line: $y={{ans}}$.",
@@ -44064,7 +44072,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:scatterplots:observed-versus-predicted",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -44084,10 +44092,10 @@
         "answerChoiceCount": 4
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Find the difference between the observed $y$ and the predicted $y$."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Compare the $y$ of the point with the $y$ the line gives."
       ],
       "solutionReview": {
         "headline": "Observed minus predicted: {{gap}} units above the line.",
@@ -44323,7 +44331,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:scatterplots:select-linear-fit",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -44343,10 +44351,10 @@
         "answerChoiceCount": 4
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Test all three points in the equation you chose."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "How much does $y$ change when $x$ goes up by 1?"
       ],
       "solutionReview": {
         "headline": "Slope {{m}}, $y$-intercept {{b}}: $y={{m|coef}}x+{{b}}$.",
@@ -44582,7 +44590,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:scatterplots:challenge-compare-model-errors",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -44603,10 +44611,10 @@
         "authoredChallenge": true
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "An error is a distance. Compare the two distances."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Find how far each prediction is from the observed value."
       ],
       "solutionReview": {
         "headline": "Compare each model's distance from {{obs}}: Model A, by {{gap}}.",
@@ -44846,7 +44854,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:scatterplots:challenge-extend-linear-trend-table",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -44867,10 +44875,10 @@
         "authoredChallenge": true
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "Add the same step to the last value."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "How much is added from one value to the next?"
       ],
       "solutionReview": {
         "headline": "Keep adding the same step, {{d}}: {{ans}}.",
@@ -45102,7 +45110,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:scatterplots:challenge-outlier-residual",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -45123,10 +45131,10 @@
         "authoredChallenge": true
       },
       "attemptFeedback": [
-        "Use the geometric relationships and measurements in the question to determine the requested value."
+        "The order matters: observed minus predicted."
       ],
       "supportHints": [
-        "Identify the relevant geometric property or measurement formula, then apply every stated condition."
+        "Start with the observed value. What do you subtract?"
       ],
       "solutionReview": {
         "headline": "Residual is observed minus predicted: ${{ans}}$.",
@@ -46559,7 +46567,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:simpleEquationsInequalities:capacity-inequality",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -46590,7 +46598,7 @@
           "With $b$ boxes the total weight is the load, {{L}} pounds, plus {{w}} pounds for each box: ${{L}}+{{w}}b$.",
           "\"At most {{C}} pounds\" allows the total to equal {{C}}, so the symbol is $\\le$."
         ],
-        "commonError": "Using $<$, which leaves out a load of exactly {{C}} pounds, or attaching $b$ to the wrong weight.",
+        "commonError": "Counting the weight of only one box, or attaching $b$ to the wrong weight.",
         "answerSummary": "${{L}}+{{w}}b\\le {{C}}$"
       },
       "prompt": "An elevator can carry at most {{C}} pounds. A load already weighs {{L}} pounds, and each box weighs {{w}} pounds. Which inequality represents the possible number of boxes $b$?",
@@ -46633,7 +46641,7 @@
         },
         {
           "id": "act-d3",
-          "label": "${{L}}+{{w}}b<{{C}}$"
+          "label": "${{L}}+{{w}}+b\\le {{C}}$"
         }
       ],
       "responseFields": [

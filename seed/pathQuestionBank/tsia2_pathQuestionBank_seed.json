@@ -1282,7 +1282,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:linearEquationsInequalitiesSystems:elimination-system",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -1307,14 +1307,14 @@
       "solutionReview": {
         "headline": "Add the equations so the $y$-terms cancel: $x={{x}}$.",
         "reasoning": [
-          "Adding the equations cancels ${{b}}y$: ${{a2}}x={{c1}}+{{c2|paren}}={{cc}}$.",
+          "Adding the equations cancels ${{b|coef}}y$: ${{a2|coef}}x={{c1}}+{{c2|paren}}={{cc}}$.",
           "$x=\\frac{ {{cc}} }{ {{a2}} }={{x}}$.",
           "Check: ${{a}}\\cdot {{x}}+{{b}}\\cdot {{y}}={{c1}}$ with $y={{y}}$."
         ],
         "commonError": "Giving the value of $y$, or dividing by {{a}} instead of {{a2}} after adding.",
         "answerSummary": "$x={{x}}$"
       },
-      "prompt": "Consider ${{a}}x+{{b}}y={{c1}}$ and ${{a}}x-{{b}}y={{c2}}$. What value of $x$ satisfies both equations?",
+      "prompt": "Consider ${{a|coef}}x+{{b|coef}}y={{c1}}$ and ${{a|coef}}x-{{b|coef}}y={{c2}}$. What value of $x$ satisfies both equations?",
       "generator": {
         "parameters": {
           "x": {
@@ -4909,7 +4909,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearExpressionsEquations:solve-factored-quadratic",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -4941,7 +4941,7 @@
         "commonError": "Taking the solutions with the signs shown in the factors, which flips them.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "What is the greater solution of $(x-{{r}})(x-{{s}})=0$?",
+      "prompt": "What is the greater solution of ${{r|xshift}}{{s|xshift}}=0$?",
       "generator": {
         "parameters": {
           "r": {
@@ -7197,7 +7197,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-axis",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7229,7 +7229,7 @@
         "commonError": "Reading the sign shown inside the parentheses, which gives the opposite of $h$.",
         "answerSummary": "$x={{answer}}$"
       },
-      "prompt": "For $f(x)={{a|coef}}(x-{{h}})^2 {{k|term}}$, which equation gives the axis of symmetry?",
+      "prompt": "For $f(x)={{a|coef}}{{h|xshift}}^2 {{k|term}}$, which equation gives the axis of symmetry?",
       "generator": {
         "parameters": {
           "a": {
@@ -8834,7 +8834,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-zero",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -8866,7 +8866,7 @@
         "commonError": "Taking the zeros with the signs shown in the factors, which flips them.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "For $p(x)=(x-{{r}})(x-{{s}})$, what is the greater zero of the function?",
+      "prompt": "For $p(x)={{r|xshift}}{{s|xshift}}$, what is the greater zero of the function?",
       "generator": {
         "parameters": {
           "r": {
@@ -11295,7 +11295,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-symmetry",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11328,7 +11328,7 @@
         "commonError": "Choosing the axis value {{h}} itself, which gives the vertex output instead.",
         "answerSummary": "$x={{mirrorX}}$"
       },
-      "prompt": "For $f(x)={{a|coef}}(x-{{h}})^2 {{k|term}}$, $f({{x1}})={{y1}}$. Besides $x={{x1}}$, which input gives the same output?",
+      "prompt": "For $f(x)={{a|coef}}{{h|xshift}}^2 {{k|term}}$, $f({{x1}})={{y1}}$. Besides $x={{x1}}$, which input gives the same output?",
       "generator": {
         "parameters": {
           "a": {
@@ -12126,7 +12126,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:nonlinearEquationsFunctions:quadratic-y-intercept",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -12158,7 +12158,7 @@
         "commonError": "Leaving out the leading factor {{a}}, or losing a negative sign.",
         "answerSummary": "${{answer}}$"
       },
-      "prompt": "A quadratic function is $f(x)={{a}}(x-{{r}})(x-{{s}})$. What is the y-coordinate of its y-intercept?",
+      "prompt": "A quadratic function is $f(x)={{a|coef}}{{r|xshift}}{{s|xshift}}$. What is the y-coordinate of its y-intercept?",
       "generator": {
         "parameters": {
           "a": {
@@ -17079,7 +17079,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:slope-between-points",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17140,7 +17140,8 @@
         },
         "constraints": [
           "rise!=run",
-          "rise!=1"
+          "rise!=1",
+          "gcd(rise,run)==1"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -17291,7 +17292,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:distance-between-points",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -17317,7 +17318,7 @@
         "headline": "Use the Pythagorean theorem on the coordinate changes: {{answer}}.",
         "reasoning": [
           "Horizontal change: ${{x2}}-{{x1|paren}}={{dx}}$. Vertical change: ${{y2}}-{{y1|paren}}={{dy}}$.",
-          "${{dx}}^2+{{dy}}^2={{sum}}$.",
+          "${{dx}}^2{{dy|term}}^2={{sum}}$.",
           "$\\sqrt{ {{sum}} }={{answer}}$."
         ],
         "commonError": "Adding the two changes instead of combining their squares.",
@@ -17931,7 +17932,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:geometryAlgebraConnections:perpendicular-slope",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17979,7 +17980,8 @@
         },
         "constraints": [
           "rise!=run",
-          "rise!=1"
+          "rise!=1",
+          "gcd(rise,run)==1"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -23613,7 +23615,7 @@
         "tsia2TestScope": "crcAndDiagnostic"
       },
       "familyId": "mathmaster:tsia2:native:transformationsCongruenceSimilaritySymmetry:congruent-side-from-perimeter",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -23674,7 +23676,10 @@
         "constraints": [
           "originalLength!=sideB",
           "originalLength!=sideC",
-          "sideB!=sideC"
+          "sideB!=sideC",
+          "originalLength+sideB>sideC",
+          "originalLength+sideC>sideB",
+          "sideB+sideC>originalLength"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
@@ -25314,7 +25319,7 @@
         "nativeSkillId": "dataAnalysisConclusions",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -25372,7 +25377,10 @@
           "commonScale": "10",
           "rateA": "successA*commonScale",
           "rateB": "successB*commonScale"
-        }
+        },
+        "constraints": [
+          "successB>=2"
+        ]
       },
       "choices": [
         {
@@ -27027,7 +27035,7 @@
         "nativeSkillId": "centerSpread",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -27064,9 +27072,10 @@
       "solutionReview": {
         "headline": "Recover the total first.",
         "reasoning": [
-          "Four values with mean {{targetMean}} must have a total of four times {{targetMean}}."
+          "Four values with mean {{targetMean}} have a total of $4\\cdot {{targetMean}}={{tot}}$.",
+          "${{tot}}-{{known1}}-{{known2}}-{{known3}}={{answer}}$."
         ],
-        "answerSummary": "Subtract the three known values from the required total."
+        "answerSummary": "The fourth value is {{answer}}."
       },
       "prompt": "The mean of four values is {{targetMean}}. Three of the values are {{known1}}, {{known2}}, and {{known3}}. What is the fourth value?",
       "generator": {
@@ -27082,7 +27091,8 @@
           "known2": "targetMean",
           "known3": "targetMean+1",
           "answer": "targetMean+2",
-          "d3": "targetMean+3"
+          "d3": "targetMean+3",
+          "tot": "4*targetMean"
         }
       },
       "choices": [
@@ -28543,7 +28553,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -28581,7 +28591,7 @@
         "reasoning": [
           "There are {{favorable}} favorable tiles among {{total}} total tiles."
         ],
-        "answerSummary": "Use favorable outcomes over total outcomes."
+        "answerSummary": "{{favorable}}/{{total}}"
       },
       "prompt": "A container holds {{favorable}} blue tiles and {{other}} yellow tiles. One tile is selected at random. What is the probability that the tile selected is blue?",
       "generator": {
@@ -28604,7 +28614,8 @@
         },
         "constraints": [
           "favorable!=other",
-          "other!=d3Numerator"
+          "other!=d3Numerator",
+          "favorable>=2"
         ]
       },
       "choices": [
@@ -28946,7 +28957,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -28999,7 +29010,10 @@
         },
         "derived": {
           "favorable": "7-threshold"
-        }
+        },
+        "constraints": [
+          "threshold<=5"
+        ]
       },
       "choices": [
         {
@@ -29201,7 +29215,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "basic",
@@ -29283,7 +29297,11 @@
           "answerNumerator!=d3Numerator",
           "d1Numerator!=d2Numerator",
           "d1Numerator!=d3Numerator",
-          "d2Numerator!=d3Numerator"
+          "d2Numerator!=d3Numerator",
+          "favorableA>=2",
+          "favorableA<=5",
+          "favorableB>=2",
+          "favorableB<=5"
         ]
       },
       "choices": [
@@ -29353,7 +29371,7 @@
         "nativeSkillId": "probability",
         "tsia2TestScope": "crcAndDiagnostic"
       },
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "examCalculatorMode": "none",
@@ -29390,9 +29408,10 @@
       "solutionReview": {
         "headline": "Scale the probability to the actual total.",
         "reasoning": [
-          "The denominator is multiplied by {{scale}}, so the numerator must be multiplied by the same factor."
+          "The denominator is multiplied by {{scale}}: ${{denominator}}\\cdot {{scale}}={{total}}$.",
+          "Multiply the numerator by {{scale}} too: ${{numerator}}\\cdot {{scale}}={{answer}}$."
         ],
-        "answerSummary": "Use an equivalent probability fraction to recover the favorable count."
+        "answerSummary": "{{answer}} green tokens"
       },
       "prompt": "A bag contains {{total}} equally likely tokens. The probability of selecting a green token is {{numerator}}/{{denominator}}. How many green tokens are in the bag?",
       "generator": {
@@ -32236,7 +32255,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:basicNumberOperations:signed-integer-sum",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -32261,7 +32280,7 @@
       "solutionReview": {
         "headline": "Opposite signs: subtract the sizes and keep the sign of the larger: {{answer}}.",
         "reasoning": [
-          "The sizes are {{absA}} and {{b}}; the difference is ${{b}}-{{absA}}={{answer}}$.",
+          "The sizes are {{absA}} and {{b}}. Larger minus smaller is {{gap}}.",
           "The result takes the sign of the number with the larger size, so ${{a}}+{{b}}={{answer}}$."
         ],
         "commonError": "Adding the sizes, as if both numbers had the same sign.",
@@ -32286,7 +32305,8 @@
           "d1": "a-b",
           "d2": "-a+b",
           "d3": "-a-b",
-          "absA": "-a"
+          "absA": "-a",
+          "gap": "abs(a+b)"
         },
         "constraints": [
           "answer!=d1",
@@ -32527,7 +32547,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:basicNumberOperations:integer-division",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -32555,7 +32575,7 @@
           "$\\frac{ {{dividend}} }{ {{divisor}} }={{answer}}$.",
           "Check: ${{divisor}}\\cdot {{answer|paren}}={{dividend}}$."
         ],
-        "commonError": "Dropping the sign of a negative dividend.",
+        "commonError": "Giving the quotient the wrong sign.",
         "answerSummary": "${{answer}}$"
       },
       "prompt": "When ${{dividend}}$ is divided by ${{divisor}}$, what quotient results?",
@@ -37551,7 +37571,7 @@
       ],
       "id": "mm_tsia2_qr_pc_5_v21",
       "familyId": "mathmaster:tsia2:native:proportionalContext:sales-tax-total",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -37567,7 +37587,7 @@
         "stemProfile": "sales-tax-total",
         "answerChoiceCount": 4
       },
-      "prompt": "An item costs ${{price}} before a {{taxRate}}% sales tax is added. What is the total cost after tax?",
+      "prompt": "An item costs ${{price}} before sales tax of {{taxRate}}% is added. What is the total cost after tax?",
       "generator": {
         "parameters": {
           "price": {
@@ -41400,7 +41420,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_5_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:solve-proportion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -41448,7 +41468,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "a!=b"
         ]
       },
       "choices": [
@@ -41713,7 +41734,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_6_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:ratio-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "none",
@@ -41764,7 +41785,10 @@
         "constraints": [
           "gcd(ratioRed,ratioBlue)==1",
           "ratioRed!=ratioBlue",
-          "redStart>0"
+          "redStart>0",
+          "addRed>=2",
+          "addRed<=5",
+          "redStart>1"
         ]
       },
       "choices": [
@@ -42349,7 +42373,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_8_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:mixture-percent-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -42398,7 +42422,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "addedWater>=2"
         ]
       },
       "choices": [
@@ -42686,7 +42711,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:decimal-nearest-tenth",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -42739,7 +42764,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(n100/10)%10>1",
+          "round(n100/10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [
@@ -42805,7 +42833,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:decimal-nearest-hundredth",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -42858,7 +42886,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(n1000/10)%10>1",
+          "round(n1000/10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [
@@ -43295,7 +43326,7 @@
         "tsia2TestScope": "diagnosticOnly"
       },
       "familyId": "mathmaster:tsia2:native:roundingPlaceValue:round-scaled-decimal",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -43352,7 +43383,10 @@
           "d2Shown": "round(d2*10000)/10000",
           "d3Shown": "round(d3*10000)/10000"
         },
-        "constraints": []
+        "constraints": [
+          "round(product*10)%10>1",
+          "round(product*10)%10<9"
+        ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [

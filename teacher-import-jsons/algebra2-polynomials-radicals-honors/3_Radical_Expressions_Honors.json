@@ -1700,7 +1700,7 @@
         {
           "questionId": "rxh-p-8",
           "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.7G",
           "prompt": "For $x\\ge0$, what is the value of $\\sqrt{{{a2}}x}\\cdot\\sqrt{x}$ when $x={{xval}}$?",
           "studentActions": [
@@ -1783,10 +1783,10 @@
             "commonError": "Writing √x · √x as x²: √x · √x = x."
           },
           "attemptFeedback": [
-            "Use the algebraic structure of the expression and preserve equivalence."
+            "Multiply under one radical first. What is √x · √x?"
           ],
           "supportHints": [
-            "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+            "Put both under one radical. Then take out the perfect squares."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1795,7 +1795,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_3_radical-product-variable_v21",
             "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"

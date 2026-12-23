@@ -41,6 +41,27 @@ const stable = (value) => (Array.isArray(value)
     : JSON.stringify(value));
 const digest = (doc) => createHash('sha256').update(stable(doc)).digest('hex');
 const changedIds = (exam) => new Set(MAIN[exam].map((doc) => doc.id));
+// Raised after job O2 by the content review, with clearer wording or a draw left
+// out. Exact: any other template still ships main's version.
+const RAISED_SINCE = {
+  'mm_sat_A_11A_4_subtract-like-radicals_v21': 3,
+  'mm_sat_A_2B_3_point_slope_form_v21': 4,
+  'mm_sat_A_2I_5_lines_from_point_slopes_v21': 4,
+  'mm_sat_A_5A_4_distribution_v21': 4,
+  'mm_sat_A_6B_challenge_challenge-context-vertex-point_v21': 2,
+  'mm_sat_A_8B_2_predict-from-quadratic-model_v21': 3,
+  'mm_sat_A2_8C_2_quadratic-maximum-decision_v21': 3,
+  'mm_act_fn_2_piecewise-evaluation_v21': 3,
+  'mm_act_ies_scatterplots_5_select-linear-fit_v21': 3,
+  'mm_tsia2_ar_nef_1_v21': 2,
+  'mm_tsia2_ar_nef_6_v21': 2,
+  'mm_tsia2_qr_pc_5_v21': 2,
+  'mm_tsia2_qr_rpv_3_v21': 2,
+  'mm_tsia2_qr_rpv_4_v21': 2,
+  'mm_tsia2_qr_rpv_8_v21': 2,
+};
+// Their hint and feedback spoke of geometry; the question is about a line through three points.
+const NEW_HINTS = new Set(['mm_act_ies_scatterplots_5_select-linear-fit_v21']);
 const seeds = (id, count) => Array.from({ length: count }, (unused, index) => `job-o2|${id}|${index}`);
 
 test('everything outside the 74 fixed templates is the content on main', () => {
@@ -61,10 +82,13 @@ test('a fixed template changes only wording, the review, new derived values and 
     const now = new Map(BANK[exam].map((doc) => [doc.id, doc]));
     for (const before of MAIN[exam]) {
       const after = now.get(before.id);
+      assert.equal(after.familyVersion, RAISED_SINCE[before.id] ?? before.familyVersion, `${before.id}: familyVersion`);
       const strip = (doc) => {
         const copy = JSON.parse(JSON.stringify(doc));
+        delete copy.familyVersion; // asserted exactly above
         delete copy.prompt;
         delete copy.solutionReview;
+        if (NEW_HINTS.has(copy.id)) { delete copy.supportHints; delete copy.attemptFeedback; }
         copy.choices = (copy.choices || []).map((choice) => { const rest = { ...choice }; delete rest.label; return rest; });
         if (copy.generator) { delete copy.generator.derived; delete copy.generator.constraints; }
         return copy;

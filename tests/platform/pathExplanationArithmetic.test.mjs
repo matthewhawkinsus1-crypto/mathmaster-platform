@@ -15,6 +15,9 @@ const { evaluate } = create(all);
 const DIR = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
 const DRAWS = 40;
 const MEANT_TO_BE_FALSE = new Map([
+  ['mm_asvab_mk_6_3D_which_integer_statement_is_wrong', 'names the wrong statement the question asks for'],
+  ['mm_asvab_mk_8_8C_no_solution_or_every_value', 'the x terms cancel and leave a false statement'],
+  ['mm_asvab_mk_A_3F_parallel_lines_said_to_meet_later', 'the x terms cancel and leave a false statement'],
   ['mm_gen_8_8_9_parallel-error', 'the x terms cancel and leave a false statement'],
 ]);
 
@@ -62,10 +65,10 @@ test('the check works an equation out, and leaves words and letters alone', () =
   assert.deepEqual(wrongIn('$\\frac{2}{3}\\approx0.76$'), ['\\frac{2}{3}\\approx0.76']);
 });
 
-test('every equation between numbers in every course explanation is true', () => {
+test('every equation between numbers in every explanation is true', () => {
   const found = new Map();
   const seenFalse = new Set();
-  const banks = fs.readdirSync(DIR).filter((file) => /^(grade\d|algebra\d)_pathQuestionBank_seed\.json$/.test(file)).sort();
+  const banks = fs.readdirSync(DIR).filter((file) => file.endsWith('_pathQuestionBank_seed.json')).sort();
   worked = 0;
   banks.flatMap((file) => JSON.parse(fs.readFileSync(new URL(file, DIR), 'utf8')).documents).forEach((document) => {
     effectivePathVariants(document).forEach(({ template }, variant) => {
@@ -85,5 +88,5 @@ test('every equation between numbers in every course explanation is true', () =>
   });
   assert.deepEqual([...found].map(([where, equation]) => `${where}: ${equation}`), []);
   assert.deepEqual([...MEANT_TO_BE_FALSE.keys()].filter((id) => !seenFalse.has(id)), [], 'every question on the list still states something false');
-  assert.ok(worked > 5000, `worked out ${worked} equations`);
+  assert.ok(worked > 10000, `worked out ${worked} equations`);
 });

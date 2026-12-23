@@ -98,7 +98,7 @@
       "alignments": [{"framework": "act", "domainId": "preparingHigherMath", "role": "primary", "evidenceMode": "direct"}],
       "assessmentContext": {"framework": "act", "examStyle": true, "domainId": "preparingHigherMath", "nativeSkillId": "algebra", "actSubcategory": "algebra", "modeling": false},
       "familyId": "mathmaster:act:native:algebra:exponential-same-base",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -110,14 +110,14 @@
       "ccmrChallengeTier": 1,
       "ccmrFamilyRole": "direct",
       "ccmrAuthenticLanguage": {"version": "2.1", "authored": true, "nativeSkillId": "algebra", "officialSkillFamily": "algebra", "stemProfile": "exponential-same-base", "answerChoiceCount": 4},
-      "prompt": "If $2^{x+{{a}}}=2^{{b}}$, what is the value of $x$?",
+      "prompt": "If $2^{x{{a|term}}}=2^{{b}}$, what is the value of $x$?",
       "generator": {"parameters": {"a": {"type": "int", "min": 1, "max": 4}, "b": {"type": "int", "min": 5, "max": 10}}, "derived": {"answer": "b-a", "d1": "b", "d2": "a+b", "d3": "a*b"}, "constraints": ["answer!=d1", "answer!=d2", "answer!=d3", "d1!=d2", "d1!=d3", "d2!=d3"]},
       "assessmentItemFormat": "multipleChoice",
       "choices": [{"id": "act-correct", "label": "${{answer}}$"}, {"id": "act-d1", "label": "${{d1}}$"}, {"id": "act-d2", "label": "${{d2}}$"}, {"id": "act-d3", "label": "${{d3}}$"}],
       "responseFields": [{"id": "answer", "label": "Choose the correct answer", "inputProfile": "choice", "expected": "act-correct"}],
       "attemptFeedback": ["Use the algebraic relationships in the question to determine the requested value."],
       "supportHints": ["Track equivalent operations and any restrictions introduced by roots, denominators, or systems."],
-      "solutionReview": {"headline": "Same base, so the exponents are equal: $x={{answer}}$.", "reasoning": ["Both sides are powers of 2, so the exponents must match: $x+{{a}}={{b}}$.", "$x={{b}}-{{a}}={{answer}}$."], "commonError": "Giving the exponent {{b}} itself as $x$, forgetting the $+{{a}}$.", "answerSummary": "$x={{answer}}$"}
+      "solutionReview": {"headline": "Same base, so the exponents are equal: $x={{answer}}$.", "reasoning": ["Both sides are powers of 2, so the exponents must match: $x{{a|term}}={{b}}$.", "$x={{b}}-{{a}}={{answer}}$."], "commonError": "Giving the exponent {{b}} itself as $x$, forgetting the $+{{a}}$.", "answerSummary": "$x={{answer}}$"}
     },
     {
       "id": "mm_act_alg_5_two-equation-system_v21",

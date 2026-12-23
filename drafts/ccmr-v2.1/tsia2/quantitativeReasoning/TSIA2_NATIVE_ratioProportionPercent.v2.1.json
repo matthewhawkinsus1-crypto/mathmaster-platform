@@ -499,7 +499,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_5_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:solve-proportion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 3,
       "dok": 2,
       "examCalculatorMode": "basic",
@@ -547,7 +547,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "a!=b"
         ]
       },
       "choices": [
@@ -614,7 +615,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_6_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:ratio-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "none",
@@ -665,7 +666,10 @@
         "constraints": [
           "gcd(ratioRed,ratioBlue)==1",
           "ratioRed!=ratioBlue",
-          "redStart>0"
+          "redStart>0",
+          "addRed>=2",
+          "addRed<=5",
+          "redStart>1"
         ]
       },
       "choices": [
@@ -854,7 +858,7 @@
       ],
       "id": "mm_tsia2_qr_rpp_8_v21",
       "familyId": "mathmaster:tsia2:native:ratioProportionPercent:mixture-percent-after-addition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "difficultyBand": 4,
       "dok": 3,
       "examCalculatorMode": "basic",
@@ -903,7 +907,8 @@
           "answer!=d3",
           "d1!=d2",
           "d1!=d3",
-          "d2!=d3"
+          "d2!=d3",
+          "addedWater>=2"
         ]
       },
       "choices": [

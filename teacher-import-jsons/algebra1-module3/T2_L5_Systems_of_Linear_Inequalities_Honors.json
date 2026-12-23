@@ -4243,9 +4243,9 @@
         {
           "questionId": "m3t2l5h-p-17",
           "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.3H",
-          "prompt": "For a fixed integer $x={{x}}$, a feasible region satisfies $y\\ge {{m}}x {{c|signed}}$ and $y\\le {{high}}$. How many integer values of $y$ are feasible?",
+          "prompt": "For a fixed integer $x={{x}}$, a feasible region satisfies $y\\ge {{m|coef}}x {{c|term}}$ and $y\\le {{high}}$. How many integer values of $y$ are feasible?",
           "studentActions": [
             "multipleResponses"
           ],
@@ -4353,7 +4353,7 @@
           "solutionReview": {
             "headline": "Count the integers between the bounds, inclusive.",
             "reasoning": [
-              "At x={{x}} the lower bound is {{m}}({{x}}) {{c|signed}}={{low}}.",
+              "At x={{x}} the lower bound is {{m}}({{x}}) {{c|term}}={{low}}.",
               "The integers from {{low}} to {{high}} number {{high}}-({{low}})+1={{answer}}."
             ],
             "answerSummary": "{{answer}}",
@@ -4372,7 +4372,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_3H_challenge_2_integer-points-vertical-slice_v21",
             "familyId": "mathmaster:sat:A.3H:ccmr-challenge-integer-points-vertical-slice",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. How many integers are there from 2 to 5, including both?",
