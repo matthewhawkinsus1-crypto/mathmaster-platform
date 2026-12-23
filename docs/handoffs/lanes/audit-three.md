@@ -2,6 +2,61 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The block-and-log rig, for any lane
+
+Three small files that keep a browser or emulator run on this machine and write down anything that tries to leave. They are here as text because this branch may hold only this one file.
+
+**To use them**
+1. Copy each block below into one new folder outside the repository, under the name above it. Call that folder `RIG`.
+2. Start the refusing proxy and leave it running: `node $RIG/proxy.cjs &`
+3. In the shell that starts the emulators, the functions and the dev server, set these first:
+```sh
+export RIG=/path/to/the/folder
+export HTTP_PROXY=http://127.0.0.1:8899 HTTPS_PROXY=http://127.0.0.1:8899 http_proxy=http://127.0.0.1:8899 https_proxy=http://127.0.0.1:8899
+export ALL_PROXY= all_proxy= NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
+export JAVA_TOOL_OPTIONS="-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=8899 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=8899 -Dhttp.nonProxyHosts=localhost|127.*"
+export NODE_OPTIONS="--require $RIG/net.cjs"
+```
+4. Run the browser script with the wrapper: `node --require $RIG/pw.cjs your-script.mjs`
+5. **Prove it first.** From a page, fetch `https://control.example/`; from a program, do the same. Both must be refused, and both must be in the logs. An empty log proves nothing until you have seen it catch something.
+6. Read `browser.log` (page requests, with headers and contents), `node.log` (direct connections by programs), `proxy.log` (everything sent to the proxy) and `count.log` (how many requests were seen). Do not commit the logs.
+
+**What it does not do**
+- It does not point the app at the emulators. The app's own Firebase settings are the real project's, so swap those two files as well, and refuse to start if the real key is still in them.
+- It covers Chromium started with Playwright's `launch`. It does not cover `launchPersistentContext`, or another browser.
+- `net.cjs` covers Node programs. Java, which runs the Firestore emulator, is held only by the proxy setting.
+- Downloading an emulator for the first time needs the network: do it before step 3.
+- `pw.cjs` names where Playwright is installed in these containers. Change that path elsewhere.
+- Expect a few tries at `169.254.169.254` and `metadata.google.internal`: the Admin library asks whether it is running in the cloud. They are refused.
+
+`proxy.cjs`
+```js
+// refuses everything, logs it
+const http=require('http'),fs=require('fs');const log=l=>fs.appendFileSync(__dirname+'/proxy.log',new Date().toISOString()+' '+l+'\n');
+const s=http.createServer((q,r)=>{log('HTTP '+q.method+' '+q.url+' ua='+(q.headers['user-agent']||''));r.statusCode=403;r.end('blocked')});
+s.on('connect',(q,k)=>{log('CONNECT '+q.url+' ua='+(q.headers['user-agent']||''));k.end('HTTP/1.1 403 Blocked\r\n\r\n')});s.listen(8899,'127.0.0.1');
+```
+
+`net.cjs`
+```js
+// node: any direct socket to a non-local host is logged and refused
+const net=require('net'),fs=require('fs');const o=net.Socket.prototype.connect;
+net.Socket.prototype.connect=function(...a){const f=Array.isArray(a[0])?a[0][0]:a[0];const h=f&&typeof f==='object'?(f.path?null:f.host||'localhost'):typeof a[1]==='string'?a[1]:null;
+if(h&&!/^(localhost|127\.|::1$|0\.0\.0\.0|::$|\[::1\])/.test(h)){fs.appendFileSync(__dirname+'/node.log',`${new Date().toISOString()} ${h}:${f.port||f} by ${process.argv.slice(1,3).join(' ').slice(0,90)}\n`);process.nextTick(()=>this.destroy(Object.assign(new Error('blocked by rig'),{code:'ECONNREFUSED'})));return this}return o.apply(this,a)};
+```
+
+`pw.cjs`
+```js
+// every browser: all non-local traffic goes to the refusing proxy, and every page request is logged with its contents, then aborted
+const fs=require('fs');const pw=require('/opt/node22/lib/node_modules/playwright');const L=__dirname+'/browser.log';let seen=0;
+const local=u=>/^(https?|wss?):\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(u)||!/^(https?|wss?):/.test(u);
+const launch=pw.chromium.launch.bind(pw.chromium);
+pw.chromium.launch=async(o={})=>{const b=await launch({...o,proxy:{server:'http://127.0.0.1:8899',bypass:'127.0.0.1,localhost'}});const nc=b.newContext.bind(b);
+ b.newContext=async(c={})=>{const x=await nc({...c,serviceWorkers:'block'});x.on('request',q=>{seen++;if(!local(q.url()))fs.appendFileSync(L,JSON.stringify({page:q.frame()?.url?.().slice(0,60),m:q.method(),url:q.url(),h:q.headers(),body:q.postData()})+'\n')});await x.route(u=>!local(u.href),r=>r.abort());return x};
+ b.newPage=async(c)=>(await b.newContext(c)).newPage();return b};
+process.on('exit',()=>fs.appendFileSync(__dirname+'/count.log',`${process.argv.slice(1).join(' ').slice(-70)} requests seen ${seen}\n`));
+```
+
 ## How I keep a browser run away from real servers
 
 **From now on I do no emulator run, and no browser run of the app, without a block that also logs.** Until today some of my runs had none. This says which, and what I found when I ran them again.
@@ -33,7 +88,7 @@ Every request to a host other than this machine is now stopped twice, in the pag
 - **No request went to the real project, or to any Firebase address outside this machine.** The results of the checks were the same as before.
 
 ### What this does not prove
-The earlier runs left no log, so I cannot show what they sent; I can only show that the same rig, run again, tries nothing else. I did not repeat every earlier drive, such as STAAR mode and the sequence card. With the block on, the emulator's Google pop-up does not open, so Google sign-in cannot be driven this way. If it must be checked again, those files have to be served from this machine first.
+The earlier runs left no log, so I cannot show what they sent; I can only show that the same rig, run again, tries nothing else. I did not repeat every earlier drive, such as STAAR mode and the sequence card. With the block on, the emulator's Google pop-up does not open, so Google sign-in cannot be driven this way. It stays "not driven behind the block", and one check on a real device is owed.
 
 ## Four sign-in patches (P36 re-cut, P39, P41, P42): TAKE, each once the owner says yes
 
@@ -78,7 +133,7 @@ With the server not answering, the sentence and the button came at 10.3 seconds.
 ### My own breaks: all 14 go red
 P36: the web-filter rule out; raw text shown again; no console line; an unknown email told apart; server sentences hidden. P39: never says "No connection"; every refusal told apart; an unknown address told apart. P41: the role not remembered; remembered before the password is accepted. P42: after 60 seconds; at once; a button that does nothing; shown while the workspace loads.
 
-**Also run, on all four together:** 45 related test files, 457 tests, all pass; lint finds no error. The ledger passes on each and on all four. **Not run by me:** the full suite; Google sign-in on these cuts, since none of them changes it.
+**Also run, on all four together:** 45 related test files, 457 tests, all pass; lint finds no error. The ledger passes on each and on all four. **Not run by me:** the full suite. **Google sign-in is not driven behind the block on these cuts:** one check on a real device is owed.
 
 **For the owner:**
 1. "When something fails at sign-in, we would show only sentences written for people, never the software's own text. It adds 44 bytes to every first page. Yes?"
@@ -250,7 +305,7 @@ I ran main and the patch in a browser at 1366 by 768, from the app's front page,
 | Student, Google | gets in | gets in |
 | Email, no password | "Firebase: Error (auth/missing-password)." | "Enter your password." |
 
-I also tried an empty email, a badly formed email, a wrong password, no network, an empty student ID, a wrong PIN, a first sign-in and a wrong class code. Each says the same on both. Google was the emulator's pop-up, not the real Google.
+I also tried an empty email, a badly formed email, a wrong password, no network, an empty student ID, a wrong PIN, a first sign-in and a wrong class code. Each says the same on both. Google was the emulator's pop-up, not the real Google, and that run was not behind the block: **one check of Google sign-in on a real device is owed.**
 
 ### Raise only
 **One kind of library text still reaches students, on main and with the patch.** If a school web filter answers a sign-in with its own page, the student reads "Response is not valid JSON object." It does not start with "Firebase:", so the rule misses it, and the note's "any other failure that has no sentence of its own" is not quite true.
