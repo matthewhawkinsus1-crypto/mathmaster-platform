@@ -1,6 +1,6 @@
-From 71aa15d396f947a51ebdbd9128829bfee8b54e88 Mon Sep 17 00:00:00 2001
+From af29bfea8049fa79daac0e44aef38caf94a4a7ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:16:47 +0000
+Date: Wed, 23 Dec 2026 20:08:47 +0000
 Subject: [PATCH] Polish batch eight
 
 One commit for these patches of the polish fixes lane, each audited on its own:
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../notes/weekly-count-as-set.md              | 13 +++
  docs/plans/switch-ledger/src/App.jsx.json     |  1 +
  .../switch-ledger/src/SignInAccess.jsx.json   |  7 ++
- .../switch-ledger/src/TeacherHome.jsx.json    |  5 +-
+ .../switch-ledger/src/TeacherHome.jsx.json    |  3 +
  .../components/admin/ClassesAdmin.jsx.json    |  6 +-
  .../components/student/MyMathPathApp.jsx.json |  8 +-
  .../student/StudentGlobalNav.jsx.json         |  5 ++
@@ -53,7 +53,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  tests/platform/leftTheLesson.test.mjs         | 48 ++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  8 ++
  tests/platform/weekShapeByClass.test.mjs      | 36 ++++++++
- 42 files changed, 746 insertions(+), 49 deletions(-)
+ 42 files changed, 745 insertions(+), 48 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/admin-answer-in-sight.md
  create mode 100644 docs/plans/switch-ledger/notes/left-the-lesson.md
  create mode 100644 docs/plans/switch-ledger/notes/one-colour-menu.md
@@ -76,7 +76,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/weekShapeByClass.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index cb4fee99a1b1399b7b704377f01da0a6e0f716d2..a173960a5cf397bf9e977629daeb3d5939a21448 100644
+index acfda030b2b2ff9ef58121a600686168650d207c..5860b573f8fc949a8170199beec7a7a3ff67c915 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -875,6 +875,26 @@ jobs:
@@ -187,17 +187,17 @@ index 0000000000000000000000000000000000000000..cfb6bd1498e7a5dec657c8d252305d5d
 +
 +Held by `tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs` and `tests/platform/weekShapeByClass.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 4e73ae64c49cf992088ca2e5ae86455a12f1e098..cffe8197ce5a69a06bb09bed30e98b4b8f5651c6 100644
+index 0503400f72e1f71002b7c2600cb975b1fbb40818..d1b59018cfe93b5a1bb0f1de08c843f08306fd50 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -3,6 +3,7 @@
- {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+@@ -8,6 +8,7 @@
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
 +{"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
- {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..b8f3d4d85bbd7e70def125ede3615e9de83fb0fb
@@ -212,20 +212,25 @@ index 0000000000000000000000000000000000000000..b8f3d4d85bbd7e70def125ede3615e9d
 +{"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index b89ba862196d1c2bfb2a1f9996d14d70d0b381fe..19b59eeef277806733a37b7d5ca3d7261a840016 100644
+index 31ae0579745dc907e85fc9f8972c8aa4dcddc03e..68e95f1646ff9546ae4c5937928bf28934d6a86e 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -1,6 +1,9 @@
+@@ -1,12 +1,15 @@
  [
 +{"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
  {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
- {"key":"49ff97e4c4816e10","at":"+50,3","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
 +{"key":"6355fb2f90cb0744","at":"+2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
- {"key":"8e04b78493b2a666","at":"+309","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
--{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"}
-+{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
-+{"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
- ]
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 index 9ace528cefdf3a0a1be8025da24cbb33f552dbdb..2cf92832d302c8104d8c9414cf2231b8e2b350c8 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
@@ -348,10 +353,10 @@ index 0000000000000000000000000000000000000000..45aed1111955b8b430f9fe9708cbc41f
 +{"key":"d01da7fb2ac10f81","at":"+134","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 2e879f21820bc25b343a296ca6723c79dca61155..ed22416718ff8cb2edf5522c932344373c9ee208 100644
+index 34e33f453802a704b9decd6b7f930ec69a22f81a..6db37806acf7424adef75272e24cf601a72329e7 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -4401,6 +4401,7 @@ function App() {
+@@ -4408,6 +4408,7 @@ function App() {
            initialSessionConfig={mathPathArrival?.sessionConfig || null}
            pathOptions={studentPathOptionsNow()}
            weeklyGoalConfig={studentWeeklyGoalConfig}
@@ -413,7 +418,7 @@ index 3ce29028716f1e44d17885f29242bed882d12d16..5403e17aa824e869751b7a93ef821e06
          </div>
        )}
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 9940385a85e4b94fe07367da932467a084b00d67..a23cf544afe2439f84d665a8786c649fe91cb0f9 100644
+index eb07c274954a601b10adebe94f3f5b8041f524ad..5e7b7b091a03ed33af1a3145ce0c9f2dc0634691 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -1,4 +1,5 @@
@@ -422,7 +427,7 @@ index 9940385a85e4b94fe07367da932467a084b00d67..a23cf544afe2439f84d665a8786c649f
  import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
  import {
    CLASS_PERIODS,
-@@ -149,10 +150,11 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -155,10 +156,11 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
    // presence document still appears, as "Not started".
    // Memoized so the identity lookups below (studentIdentityIndexFor caches one
    // index per roster array) are not rebuilt on renders that changed nothing.
@@ -893,7 +898,7 @@ index 0000000000000000000000000000000000000000..6920da198619f91ac22c9603a5e1b84c
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nEvery administration answer is on the screen after the press.');
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..5997993b0d4785d54ba9e41c3c7888fbf49520c7 100644
+index 163d4ed2acc415d58147083086f87867928f4988..ae313ca6bc42e639581ad6fbddcc664bc29a1819 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -460,6 +460,8 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co

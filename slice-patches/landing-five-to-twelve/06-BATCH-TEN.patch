@@ -1,4 +1,4 @@
-From ada35f81a063380a541111232e41731ed771f105 Mon Sep 17 00:00:00 2001
+From a03438c5d097a05bf3a05c8db851f36b04773ef1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch ten
@@ -61,7 +61,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 04c7c8ef70e8593d1e73338c826339b6b01d920e..e0b2b81b2950e05d3c47b7e90ca88692b0dcada4 100644
+index ae92c4fb49b863bb0f4d4e36a9c268bf6c3fa787..9d0885677a2d94989e07d9b5ce73b385bc68fb39 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -925,6 +925,36 @@ jobs:
@@ -226,29 +226,29 @@ index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d6983
 +{"key":"f1a6ed8db1c9196f","at":"+33,2","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 4d7346c70ad791b929f07b7bc830f8af7da180d6..ae48ca61b38bebcda6ef35edd550212356dd330f 100644
+index e48b836241ed2a2621a32ab7816a9a6e90786fb7..915e265d5303503a4d03189f3e55aa83119ef4b0 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -10,6 +10,7 @@
- {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+@@ -20,6 +20,7 @@
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
 +{"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 484948b45b8982b48937e685205871a2351268c3..51200aa3eee1ef045d85a6ed0207e665daf93701 100644
+index d3dc0956101c61411c1ee895283c1c625a4238dc..1391ffffe46b11768397c9208999fce996204297 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+@@ -5,6 +5,7 @@
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 +{"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
  {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..c3e48f7d094ffbb6cb91665193e68a945b172630
@@ -262,12 +262,12 @@ index 0000000000000000000000000000000000000000..c3e48f7d094ffbb6cb91665193e68a94
 +{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index d7d0c9cb8208473f936e861ca7f57589c33c2aae..c21f97bee9cfa1ee209be0bf6ec2ea1a32598afb 100644
+index b21a6b7459373be20095f6209f93187d74828fb4..4fc4e3144b5be6dff253e6bcedaaacf65b4303eb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -18,6 +18,7 @@
- {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+@@ -23,6 +23,7 @@
  {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
@@ -331,10 +331,10 @@ index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a5
    grades: { scopeLabel: 'Showing grades' },
    weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index ee0f70f840ec874ee5f1f2bc6d98f2042e23f6a5..edb9ce9141d790eb22464171947755aff56405b5 100644
+index 6f1b2bda47a396f704073526ac75baa7f3058ff4..c82fc233f03d5327a833925db5b1c81701eb3add 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -1057,7 +1057,7 @@ export default function TeacherWorkspace({
+@@ -1064,7 +1064,7 @@ export default function TeacherWorkspace({
              >
                <span aria-hidden="true">🔍</span>
                <span>Find…</span>
@@ -344,12 +344,12 @@ index ee0f70f840ec874ee5f1f2bc6d98f2042e23f6a5..edb9ce9141d790eb22464171947755af
              {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
              {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index 140c77aaffd82eae9da3e048e19a9dca057bd7e0..fb49391fa7c8d512bed318bef117d0aa5ae3f60a 100644
+index 2c775b0ac4fdf6f291b6e7762262870663e99d21..6cca512445114c973abadf407ee6a1fac07b612f 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -340,7 +340,7 @@ export function renderAssignmentsTab(scope) {
+@@ -344,7 +344,7 @@ export function renderAssignmentsTab(scope) {
                                      : [...(current.assignedClassIds || []), classRecord.classId];
-                                   const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                   const periods = [...new Set(allClasses.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
                                    return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
 -                                })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
 +                                })} /> {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
@@ -401,10 +401,10 @@ index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..9a69e032f582f42844881c643c522bfa
                        {option.label}
                      </button>
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index f810351976fc1aacf0230d4baa96baa61cbc3a45..8b08645acf3fa86cdff79c7a20a75415db2bf216 100644
+index fc8afb1ac5ca380d431f9274084364533db5c3ea..7d82915f419fcd997cee7d4c63063863c5308cc7 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1597,7 +1597,7 @@ export const LessonPreflightModal = ({
+@@ -1608,7 +1608,7 @@ export const LessonPreflightModal = ({
              return (
                <label key={classRecord.classId || classRecord.period} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '0 14px', background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', borderRadius: 999, fontWeight: 800, cursor: 'pointer' }}>
                  <input type="checkbox" style={checkboxStyle} checked={selected} onChange={() => toggleClassChoice(classRecord)} />

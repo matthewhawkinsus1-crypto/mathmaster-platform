@@ -6,11 +6,11 @@
 
 **First load:** bytes as written, on the pages named. 0 means none on any page. Each is measured alone, on the main it was cut on; for fixes 63 to 73 only the sign-in page and the student's Home were looked at. Fixes 1 to 41 together: student −321, teacher +594, sign-in 0, on main `0d0883f236ff`.
 
-**Still being checked:** the browser checks and shared walks were first run in a font narrower than the one GitHub's checks use. All are being run again in GitHub's fonts. A patch whose point is that something fits may still change a little.
+**Checked:** every browser check and shared walk passes in the fonts GitHub's checks use, on main `6cfea1a5890e`. The landing files were then cut again for #901, and those runs are being repeated.
 
 **Withdrawn:** fix 61, `COUNTDOWN-IN-ITS-BOX` (row 83); its number is not used again. **Not in this set:** `PROJECTOR-EQUATION` (row 3). The Live Challenge lane's LC-DEMO-02 stands, by the integrator's ruling. It was never in a landing file.
 
-**Already answered, so not in the list:** groups 1 to 5 and 7 to 9 (their files wait for #901, #925, #926 and #928), `INTEGRITY-BOX-AFTER-WORK` (Q240, to be cut again after #928) and `QUESTION-OPENS-IN-PLACE` (Q264, pull request #934).
+**Already answered, so not in the list:** groups 1 to 5 and 7 to 9 (their files wait for #925, #926 and #928), `INTEGRITY-BOX-AFTER-WORK` (Q240, to be cut again after #928) and `QUESTION-OPENS-IN-PLACE` (Q264, pull request #934).
 
 ## Part one: the eight landing files
 
@@ -22,7 +22,7 @@
 | fix 2 | 399, 22 | In the question editor, the notice that says to save lies over the Save button. | The notice stands above the buttons. | 0 | `NOTICES-ABOVE-THE-BUTTONS` `524258a3a257` |
 | fix 3 | 115, 22 | After Create & Assign, four notices are up at once, with "Published" last. | Old notices go as each step begins, and "Published" comes first. | 0 | `PUBLISHED-COMES-FIRST` `5dbab76735c3` |
 | fix 4 | 338, 22 | TEKS & Mastery shows a bold "100%" with "Insufficient" under it. | "Insufficient Evidence" comes first, with the percent small under it. | 0 | `MATRIX-TOO-FEW` `900f03616025` |
-| fix 5 | 57 (part), 22 | A new teacher with no class sees "0 of 0 present students working" and class periods that do not exist. | Home leaves those out until there is a class or a student. | 0 | `HOME-BEFORE-FIRST-CLASS` `8459e0e5ec7f` |
+| fix 5 | 57 (part), 22 | A new teacher with no class sees "0 of 0 present students working" and class periods that do not exist. | Home leaves those out until there is a class or a student. A teacher who teaches none of the school's classes still reads "You are not the teacher of any class yet...", without the empty live room. | 0 | `HOME-BEFORE-FIRST-CLASS` `8459e0e5ec7f` |
 | fix 6 | 389, 22 | On a tablet, a tool in Math Tools Lab covers the list of tools. | The list scrolls away with the page and is never covered. | 0 | `TOOLS-LIST-STAYS-PUT` `9021b0ce57ca` |
 
 ### File 02, batch six
@@ -77,7 +77,7 @@
 
 | No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
-| fix 30 | 457, 25 | On Weekly Path, a press on the words "Sessions per week" sets the class to 3 and saves it. | It does nothing. Only the number buttons choose. | 0 | `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` |
+| fix 30 | 457, 25 | On Weekly Path, a press on the words "Sessions per week" sets the class to 3 and saves it. | It does nothing. Only the number buttons choose. | 0 | `SESSIONS-PER-WEEK-NAMED` `d39c6ecd2c2c` |
 | fix 31 | 429, 25 | After "Use B Day Today" the bell times below stay on A Day, so B Day times can be typed into A Day. | They move to the day just chosen. | 0 | `BELL-TIMES-FOLLOW-THE-DAY` `08e235ba3fb2` |
 | fix 32 | N66, 25 | "Award +1" with no reason chosen turns into "Retry", though nothing was sent. | It still says "Award +1". | 0 | `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` |
 | fix 33 | 434, 25 | "Nothing from Ellis, Gray's attempts needs attention." | "Nothing from Gray Ellis's attempts needs attention." | teacher +8 | `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` |

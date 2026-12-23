@@ -1,4 +1,4 @@
-From 4a4f2986bcd4582bcd92e3abace04f15b2ea9223 Mon Sep 17 00:00:00 2001
+From fe6b0dcc4a887f99d9c6fbc65b168ee62eff0241 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch twelve
@@ -70,7 +70,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/questionArrowsInSection.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 9f1866e04043f499f13258c2bb2973cfa981498b..283c1c31f7e882fabdf46154ecdd2a4fa9a36f29 100644
+index 1fca2ddde09490b9404f37655fb4ed9202b559bb..202c92514ed41db4f7e75ea8d02818d5e793ab87 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -985,6 +985,36 @@ jobs:

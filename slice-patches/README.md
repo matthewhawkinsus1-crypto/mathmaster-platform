@@ -10,17 +10,19 @@
 
 **`COUNTDOWN-IN-ITS-BOX` (row 83, fix 61) is withdrawn.** The integrator ruled that the Live Challenge lane's LC-DEMO-06 stands. It carries this patch's browser check. The joined trees tested below still hold this lane's version.
 
+**`SESSIONS-PER-WEEK-NAMED` was cut again.** The name of its step in the workflow held a colon and a space, which GitHub cannot read; none of that workflow's checks would have run. Only the step's name changed. The first cut (`17cf9bfd0aa0`) is void, and so is landing file 7 of the third cut.
+
 ## The full run
 
 `npm run -s test:platform` on batches five to seventeen joined, on main `0d0883f236ff`, tree `fe1fadceb08c`, 23 December: **22,367 tests, 22,365 pass, 0 fail, 2 skipped.** It holds every patch on this page at its latest cut, but for `PROJECTOR-LOBBY-START` (its first cut) and `SUBMIT-STAYS-READY-TESTS` and `TEKS-AND-TEST-BUTTONS-ON-ROW-509` (not in it).
 
 **Again on the newer main** `c31cb695c453` (after #941 and #948), tree `279287a20171`: **22,529 tests, 22,527 pass, 0 fail, 2 skipped.** This one holds `PROJECTOR-LOBBY-START` at its second cut. The two files named above as not in it are not in this one either.
 
-**The walks and browser checks are being run again.** This lane drew them in Inter, which is narrower than the font GitHub's checks draw. So every result below about what fits, wraps or is cut is not proved yet. They run now in GitHub's fonts, on main `6cfea1a5890e` with batches five to seventeen (tree `f7b45131beae2ff36befa0ce3b7fd701992bfd1a`, ledger exit 0). The platform tests are not affected.
+**The walks and browser checks were run again.** This lane drew them in Inter, which is narrower than the font GitHub's checks draw. So the older results further down about what fits, wraps or is cut do not count. They were run again in GitHub's fonts, all clean, on main `6cfea1a5890e` with batches five to seventeen (tree `f7b45131beae2ff36befa0ce3b7fd701992bfd1a`, ledger exit 0). The platform tests are not affected.
 
 **The audits' own runs in GitHub's fonts:** batches five to twelve, 41 checks, all exit 0 (audit eight); batch seventeen, 4 checks, all exit 0 (audit eleven).
 
-**This lane's run in GitHub's fonts:** the 62 browser checks of batches five to seventeen and three of main's own all exit 0. The accessibility sweep exits 0. The other four walks are still to come.
+**This lane's run in GitHub's fonts:** the 62 browser checks of batches five to seventeen and three of main's own all exit 0. All five walks exit 0: accessibility sweep, accessibility certification, large text for teachers, large text for students, forced colours.
 
 **On that same tree:** the tool tests (`tests/tools`), 2,031 run, 2,031 pass; the 16 plain checks of `full-platform-suite.yml`, all exit 0; both builds, the first-load check and lint, exit 0. The emulator suites were not run. The platform tests: 22,532 run, 22,530 pass, 0 fail, 2 skipped.
 
@@ -32,7 +34,7 @@ In Inter, for the record. Shared walks on batches five to sixteen: accessibility
 
 `landing-five-to-twelve/` holds one file for each batch, on main `0d0883f236ff`. They wait for the owner's yes.
 
-This is the third cut: the second broke one existing test. The full run below holds it.
+This is the fourth cut, on main `5083a3cd6aac`, after #901. The full runs below hold the third; the runs on the fourth are going now.
 
 ## Row 525, by itself
 
@@ -365,7 +367,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 
 | Patch | sha256 | Tree it gives on `2e9ff54b9927` |
 | --- | --- | --- |
-| `SESSIONS-PER-WEEK-NAMED` | `17cf9bfd0aa007ddf99ce6e198a29b34dd1575be35c7c12c49793d6d820fa01f` | `2ce361d360b3` |
+| `SESSIONS-PER-WEEK-NAMED` | `d39c6ecd2c2ca65f36227b33311d5281f24dfbf6c2aca98718b0aecb6d0b6637` | `201d4f55006b` |
 | `BELL-TIMES-FOLLOW-THE-DAY` | `08e235ba3fb2d9d7decec9c66d9f1035942e1af4133efb44c8c26ed9bf629812` | `f43560115dd3` |
 | `AWARD-BUTTON-SAYS-AWARD` | `a6dbbea1e9be2bc2ae03ffef60f69769207d227e370cd8dac47e84dba410d667` | `d585db24a0e2` |
 | `CONVERSATION-NAMES-THE-STUDENT` | `d2e0e45f45be087f3e07f1ea494467f4bce4abdf636052a7cb3a199d2fa4b2d3` | `31e9a3fa2fad` |

@@ -1,4 +1,4 @@
-From 3e31d10906b3de93a46bea2a54b116e841c5399e Mon Sep 17 00:00:00 2001
+From 4e3e2d1cc43cee8469c6251b4b521194fd47aefd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch seven
@@ -45,7 +45,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/finishedRecoverySaysItsLimit.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index ec0e74a2c1f93d457147d7e7a0b32db8518fdae1..cb4fee99a1b1399b7b704377f01da0a6e0f716d2 100644
+index beb88a901f6454e02b789bb18c48358d8d48bd2c..acfda030b2b2ff9ef58121a600686168650d207c 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -860,6 +860,21 @@ jobs:

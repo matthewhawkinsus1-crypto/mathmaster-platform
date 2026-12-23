@@ -1,6 +1,6 @@
-From bcfaed1dc1a107d556203873207ce41c932edb47 Mon Sep 17 00:00:00 2001
+From 4e049ce56be2b8789ac4818efc204b86311c84de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 08:31:24 +0000
+Date: Wed, 23 Dec 2026 20:10:17 +0000
 Subject: [PATCH 1/2] Sessions per week: each button says its own number
 
 A label around a row of buttons names, and presses, the first one.
@@ -17,14 +17,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..1bbba1bb50dca77b55aba75578bff290c8a5ab3b 100644
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..3d7c2e9f83d0324c91a2a251f3c9f3319a7f0871 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -808,6 +808,11 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
            VIEWPORTS: "1366x768,390x844"
          run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
-+      - name: Sessions per week: each button says its own number
++      - name: Sessions per week, each button says its own number
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
@@ -169,7 +169,7 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..0767a8ae35b00b348b9b071276447efe
 2.43.0
 
 
-From 71b6b950b3557048a6ce64964118cede53c8ae56 Mon Sep 17 00:00:00 2001
+From ad61a2af38bdc63e29ac6c2918c2447baeca317f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 08:31:25 +0000
 Subject: [PATCH 2/2] Ledger: The words Sessions per week no longer press the

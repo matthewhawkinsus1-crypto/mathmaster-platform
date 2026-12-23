@@ -1,4 +1,4 @@
-From ea8a8886b46d6f8f870df46e027070cac64b30a3 Mon Sep 17 00:00:00 2001
+From ecb6d902dcbe6bec00646d3bccaa011acfb6ae88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch six
@@ -51,7 +51,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index dfc7fcdd0581af16eb259a9cf371282ce29738ae..ec0e74a2c1f93d457147d7e7a0b32db8518fdae1 100644
+index 2de2b077cbddad7be10e6b297629b4536ec97a2b..beb88a901f6454e02b789bb18c48358d8d48bd2c 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -840,6 +840,26 @@ jobs:

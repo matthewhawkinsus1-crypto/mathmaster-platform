@@ -1,46 +1,36 @@
 # Landing files: batches five to twelve
 
-One file for each batch, cut on main `0d0883f236ff` (#944), to be ready when the owner says yes. **The owner has not said yes to these.** Nothing here lands before that.
+One file for each batch, cut on main `5083a3cd6aac` (after #901). **The owner has not said yes to these.** Nothing here lands before that.
 
-This is the third cut. The second broke one existing test, `setupEditGuard.test.mjs`, which audit eight's full run found. File 1 now writes one attribute in another place, and the test is left as it was. Files 1 and 7 are new; the other six files are the same bytes as before, with new trees.
+**This is the fourth cut. Do not land the third.** Two things changed:
 
-#944 put its "could not save" message just above Assignment Review's footer, where notices were lifted to. File 1 now lifts a notice above that message as well, and its browser check tries it at three sizes.
+1. **#901.** File 1 met it in `src/TeacherHome.jsx` and `src/app/teacher/TeacherWorkspace.jsx`. On Home, a teacher who teaches none of the school's classes keeps #901's sentence saying who to ask, and no longer has an empty live room under it. Its browser check now tries that teacher too. Every other program line of the eight files is the same as before.
+2. **A fault in file 7, in every cut until now.** The name of one new step in `student-teacher-journeys.yml` held a colon and a space ("Sessions per week: each button..."). GitHub could not have read that workflow, so none of its browser checks would have run. No test looks for this. The step has a new name, and the workflow file is parsed after each of the eight files.
 
-**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches, second cuts included; the audits took each patch alone. Audit eight read the first cut of these eight files: TAKE, in order, with the owner's yes. It read the second cut too, and asked for the change above. It has read this cut: TAKE for all eight, in order, with the owner's yes. Its own count is 22,344 tests, 22,342 pass, 0 fail, 2 skipped (3 of its 12 parts ran on this cut, 9 on the second).
+**How to land:** in the order below, with `git am`. Each file is one commit and stands on the one before it. They hold the same 41 audited patches. Audit eight took the third cut; this one is with it now.
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| 1 | `01-BATCH-FIVE.patch` | `6787c4fdecea2917ad486e3cc2403eae405c2ba32cde539fcb5e0f39c3615455` | `9ac518298ed21ba3d72eb543dadc46f7710ff33a` |
-| 2 | `02-BATCH-SIX.patch` | `e7cdeb87697a796954f347a0cf06302e83121987618d723a14949b812fab1b7c` | `54156214751158ab148ebef660de7d9e5f7a9426` |
-| 3 | `03-BATCH-SEVEN.patch` | `999b68700b6cf598845a542bfe7ed5c680e846ed937c0704e69764750f0e860e` | `d55c260684262d9224ae77af968c97ad74a7131a` |
-| 4 | `04-BATCH-EIGHT.patch` | `6304fa157d0c648918989f757345f6973661379cf1268379141108fd399f3eb1` | `03045539fdd181d3038af1cf87407f9eeab18f3f` |
-| 5 | `05-BATCH-NINE.patch` | `e8853793267e3a44f2aa901f5bec7e6be1b54b5166a7e14a0ab47fbd51347418` | `7bbabddbc92001b7ed965515573a924f576ac432` |
-| 6 | `06-BATCH-TEN.patch` | `9a80f4a2c4faa0ee6f574ef50787bf8facae69151f56c4e69ae3e49e682fd2cf` | `b7d84d4cf443727586d71590f72f2269f056c328` |
-| 7 | `07-BATCH-ELEVEN.patch` | `2228e9246d1f72edc334a5d6176f198c4a983056654b2d553fc955e3e009f1f6` | `802219a6b9e61fe47d104bcb2ffed4017e776c29` |
-| 8 | `08-BATCH-TWELVE.patch` | `a08ab23b18cfd31f804800a89dd729b3c6df3c6b953468367c83307b31ce70dd` | `37d0dbd9c2b1fa670cfa8f809fdf426f7ac45bd6` |
+| 1 | `01-BATCH-FIVE.patch` | `226392b17d0fccd94a0ed5d82a7890686126369bc069b01a6a9ad28e5df37bfa` | `62cb2a9c60bb1a10f70d42669659a6d0cc949912` |
+| 2 | `02-BATCH-SIX.patch` | `5c71efa8bd62935258514ce2d5a2d8779a2a8933b993623ceb7e4b36eae98a04` | `acc196f826dedfa769720c0ab763eaea435f27ed` |
+| 3 | `03-BATCH-SEVEN.patch` | `d9de767639b97b95ce0892bad77bfeb6077b0f393214a2b7a8e88c5be7d0ff75` | `57c3f4cea91a474a8ead42504d038c696d7712cb` |
+| 4 | `04-BATCH-EIGHT.patch` | `c22b167b04486f9e22a1776d0c9ed087bd009a02902ac73031087e6f5cdfb721` | `a180bb7c624d6b8e39618f4d909ab1fb567759c8` |
+| 5 | `05-BATCH-NINE.patch` | `88bba10bbde1ddc849e0c60d7455d1dabc73bbdb2038412be9149e24ea525591` | `a27bccca5014d5ead75dbe06db249b4a9d83083d` |
+| 6 | `06-BATCH-TEN.patch` | `f088a1223396dccd9fa74e15f200cbdd75a31dff923bcf319735b580be3527ed` | `8b9b3e59086f5af3d1ef4e154d8d3033cdc0eec9` |
+| 7 | `07-BATCH-ELEVEN.patch` | `c087e482aa2f09cb1a34c1fc5394b608bd75ab340bd96b0e22837a776886ab6a` | `0f3d70606498850d75956b3da7c07362c21e2e85` |
+| 8 | `08-BATCH-TWELVE.patch` | `b0a8ab5d3bdac27f243d5cd5c0191037835e73812b82a4cf522faec08132a127` | `99ec65708efb2815f7bfccea047bc4bc8784a633` |
 
-## On main `6cfea1a5890e`
+## Checks on this cut
 
-The same eight files, no byte changed, go on this main in order with no clash. Ledger exit 0 after each and on the whole; lint clean.
+Ledger exit 0 after each file and on the whole; lint clean; the workflow file parses after each. The Home check passes at both sizes in GitHub's fonts. The platform tests, tool tests, plain checks, all browser checks (with #901's own `colleagueClassJourneys`) and the five walks are running, on a tree that also holds batches thirteen to seventeen and row 525.
 
-| File | Tree after it |
-| --- | --- |
-| `01-BATCH-FIVE.patch` | `738617b3e2dc3f74e173688ab29a7b6e28a35c05` |
-| `02-BATCH-SIX.patch` | `813334dad55e5317671a12aeda5586444ed2f2d5` |
-| `03-BATCH-SEVEN.patch` | `705bf80014ba3dfb8efc06ebd2cd4cdbf8fdff5d` |
-| `04-BATCH-EIGHT.patch` | `e96ddd6b1b206bc9ca2e608f5d302f40168f8c0e` |
-| `05-BATCH-NINE.patch` | `450e4164e484fe374a7a0b57256abd609d6798d3` |
-| `06-BATCH-TEN.patch` | `ac30544b13417af1772ac996fb0316e36ab30dc2` |
-| `07-BATCH-ELEVEN.patch` | `7778f791c6f393994f2230cb68c4269fc62c94b5` |
-| `08-BATCH-TWELVE.patch` | `a54c599f8698106347b29db34756bdb64fbf76c6` |
-
-**Audit eight: TAKE for all eight on this main, with the owner's yes.** It ran the set's 41 browser checks and `setupGuardJourneys` again in GitHub's fonts: all exit 0. Still open: this lane's five walks in those fonts.
+**The third cut,** in GitHub's fonts on main `6cfea1a5890e`: 41 browser checks exit 0 (audit eight), all 65 of this lane's run exit 0, and all five walks exit 0.
 
 `PROJECTOR-EQUATION` (row 3) is in none of these files. The Live Challenge lane's fix for row 3 is the one that lands, by the integrator's ruling.
 
 ## First load
 
-Bytes against main, as written and as downloaded, each file with those before it.
+Measured on the third cut, main `0d0883f236ff`. Bytes against main, as written and as downloaded, each file with those before it.
 
 | After file | Sign-in | Student home | Teacher home |
 | --- | --- | --- | --- |
@@ -65,10 +55,10 @@ Main itself: sign-in 431,451 / 136,840, student home 2,159,018 / 702,536, teache
 | 4 | `WEEKLY-COUNT-AS-SET` `cd4a1d7caaa2`, `LEFT-THE-LESSON` `21897d53da5c`, `ADMIN-ANSWER-IN-SIGHT` `9221de0f0fc0`, `ONE-COLOUR-MENU` `043c7e945ad7` |
 | 5 | `LABEL-BESIDE-ITS-BOX` `7cef6ad5f5bb`, `NEEDS-REVIEW-AGREES` `bea0ca7c4cf4`, `PATH-GREETS-BY-NAME` `747a3a769da1`, `CLASS-PAGE-FOLLOWS-THE-BAR` `0ba8571d9c2e`, `NO-SEARCH-NO-MATCH` `98bc248c2ffa`, `FIND-WITH-AND` `f5154e7e89d1` |
 | 6 | `ATTENDANCE-KEEPS-PLACE` `befb89474e92`, `ATTENDANCE-BY-LAST-NAME` `c4bb0c877291`, `CLASSES-SAID-ONCE` `dc7913f753a2`, `CLASS-MEMBERSHIP-IS-TEXT` `153ea5df0b39`, `FIND-KEY-FOR-THIS-COMPUTER` `2063f3c0522a`, `PERIOD-ONCE-IN-CHOICES` `5de0397ab532` |
-| 7 | `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0`, `BELL-TIMES-FOLLOW-THE-DAY` `08e235ba3fb2`, `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be`, `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be`, `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3`, `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` |
+| 7 | `SESSIONS-PER-WEEK-NAMED` `d39c6ecd2c2c`, `BELL-TIMES-FOLLOW-THE-DAY` `08e235ba3fb2`, `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be`, `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be`, `STATUS-UNDER-ITS-HEADING` `5fb38ff024f3`, `PREVIEW-SECTION-NAMED` `f7a3e1b3a1fa` |
 | 8 | `QUESTION-ARROWS-IN-SECTION` `3213d91e5aa6`, `PACING-PREVIEW-IN-WORDS` `17c1855303f4`, `FAILURE-NOTICES-TITLED-ONCE` `40e2513b2fd5`, `GRADES-TABLE-FITS` `050f2a63625b`, `COMBINE-SAME-NUMBER` `690b15a16819`, `REPAIR-ANSWER-BESIDE-BUTTON` `cce791e14a73` |
 
-## Checks on this cut (tree `37d0dbd9c2b1`)
+## Checks on the third cut, on main `0d0883f236ff` (tree `37d0dbd9c2b1`)
 
 | Check | Result |
 | --- | --- |
@@ -82,7 +72,7 @@ The first cut, on main `c9734b4b6bbe` (tree `40ed712c5f5b`): 22,275 platform tes
 
 ## What was joined by hand
 
-In the program, one place: the bottom of `src/components/teacher/LessonPreflightModal.jsx`, with #944 (file 1). The rest is records: the switch-ledger files that two patches share (both sides' records are kept), the workflow file and its test, where every patch adds a line at the same place.
+In the program, three places, all in file 1: the bottom of `src/components/teacher/LessonPreflightModal.jsx` with #944; and `src/TeacherHome.jsx` and one list in `src/app/teacher/TeacherWorkspace.jsx` with #901. The rest is records: the switch-ledger files that two patches share (both sides' records are kept), the workflow file and its test.
 
 ## If other pull requests land first
 
@@ -90,7 +80,6 @@ Tried as a merge with each open pull request on 23 December. Switch-ledger recor
 
 | Pull request | Files that need a new cut |
 | --- | --- |
-| #901 | `src/TeacherHome.jsx`, `src/app/teacher/TeacherWorkspace.jsx` (files 1 and 4) |
 | #925 | The workflow file and its test only |
 | #926 | `AttendanceHistoryPanel.jsx`, `LiveAttendancePanel.jsx` and `NewTeacherHome.jsx` (files 4 and 6) |
 | #928 | None |

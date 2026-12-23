@@ -1,6 +1,6 @@
-From 73c8e0febdb09351feabecafe180da7d1704ed3d Mon Sep 17 00:00:00 2001
+From e1e4b9b8dc47df7c1173f956d5de233f3b75e399 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 14:30:38 +0000
+Date: Wed, 23 Dec 2026 20:08:24 +0000
 Subject: [PATCH] Polish batch five
 
 One commit for these patches of the polish fixes lane, each audited on its own:
@@ -15,14 +15,14 @@ One commit for these patches of the polish fixes lane, each audited on its own:
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |  30 +++++
- .../notes/home-before-first-class.md          |  11 ++
+ .../notes/home-before-first-class.md          |  13 ++
  .../switch-ledger/notes/matrix-too-few.md     |  11 ++
  .../notes/notices-above-the-buttons.md        |  13 ++
  .../notes/published-comes-first.md            |  11 ++
  .../notes/tools-list-stays-put.md             |  11 ++
  .../notes/upgrade-says-it-once.md             |  11 ++
  .../src/AssignmentQuestionEditorBase.jsx.json |   4 +
- .../switch-ledger/src/TeacherHome.jsx.json    |   6 +
+ .../switch-ledger/src/TeacherHome.jsx.json    |   5 +
  .../src/TexasStandardsDashboard.jsx.json      |   3 +
  .../src/app/teacher/AnsweredNotices.jsx.json  |   3 +
  .../src/app/teacher/TeacherWorkspace.jsx.json |   8 ++
@@ -43,14 +43,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  src/ui/noticesAboveFooter.js                  |  35 +++++
  .../contentUpgradeSaidOnceJourneys.mjs        |  87 ++++++++++++
  .../browser/teacherWorkflow/fakeFunctions.js  |   8 ++
- .../homeBeforeFirstClassJourneys.mjs          |  60 +++++++++
+ .../homeBeforeFirstClassJourneys.mjs          |  73 ++++++++++
  .../mathToolsListStaysPutJourneys.mjs         |  80 +++++++++++
  .../matrixTooFewQuestionsJourneys.mjs         |  78 +++++++++++
  .../noticesAboveFooterJourneys.mjs            | 127 ++++++++++++++++++
  .../publishedComesFirstJourneys.mjs           |  77 +++++++++++
  .../assignmentContentVersionUi.test.mjs       |  10 +-
  .../platform/pass3BrowserDriversInCi.test.mjs |  12 ++
- 36 files changed, 807 insertions(+), 35 deletions(-)
+ 36 files changed, 821 insertions(+), 35 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/home-before-first-class.md
  create mode 100644 docs/plans/switch-ledger/notes/matrix-too-few.md
  create mode 100644 docs/plans/switch-ledger/notes/notices-above-the-buttons.md
@@ -58,7 +58,6 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 docs/plans/switch-ledger/notes/tools-list-stays-put.md
  create mode 100644 docs/plans/switch-ledger/notes/upgrade-says-it-once.md
  create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/TeacherHome.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
@@ -74,7 +73,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..dfc7fcdd0581af16eb259a9cf371282ce29738ae 100644
+index 832261811bc288c6112b37d43035d85f59ac406f..2de2b077cbddad7be10e6b297629b4536ec97a2b 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -810,6 +810,36 @@ jobs:
@@ -116,10 +115,10 @@ index f2f207e3b03bfb7b2e8eb2567b1248ea191727b2..dfc7fcdd0581af16eb259a9cf371282c
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/home-before-first-class.md b/docs/plans/switch-ledger/notes/home-before-first-class.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..7c984c5bcccee00b8de52223960a573b6b7f8f6b
+index 0000000000000000000000000000000000000000..432cfde25ec7d910c1965dab5c14a83d03950bfb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/home-before-first-class.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# Home before a teacher's first class (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -127,6 +126,8 @@ index 0000000000000000000000000000000000000000..7c984c5bcccee00b8de52223960a573b
 +**What was wrong:** a teacher with no class was told to "Choose an active class above" with none above, and was shown "0 of 0 present students working" and class periods that do not exist.
 +
 +**What changes:** until there is a class or a student, Home leaves out the live room and the invented periods. The class bar still says there are no classes yet.
++
++A teacher who teaches none of a school's classes also has no empty live room; the sentence that says who to ask stays.
 +
 +**What does not:** Home for any teacher with a class or a student.
 +
@@ -229,17 +230,23 @@ index 0000000000000000000000000000000000000000..2ed0073b7f87768b8b7608f74d061518
 +{"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..b89ba862196d1c2bfb2a1f9996d14d70d0b381fe
---- /dev/null
+index 924faa10870d152227c172440f08ef27e8456654..31ae0579745dc907e85fc9f8972c8aa4dcddc03e 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,8 +1,13 @@
+ [
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
 +{"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
-+{"key":"49ff97e4c4816e10","at":"+50,3","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
-+{"key":"8e04b78493b2a666","at":"+309","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
-+{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"}
-+]
++{"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
++{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..86e886b7061ce4f755c212b93f00ab40f3716852
@@ -259,10 +266,10 @@ index 0000000000000000000000000000000000000000..bf753406ac8b5c5e53bf8b4367797a64
 +{"key":"7ecf3ad58da751ff","at":"+1,28 (added)","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 7e2f51559f21a780e2d373b5b5f364cbe02027f7..4d7346c70ad791b929f07b7bc830f8af7da180d6 100644
+index 061cc74eb8e01fe1104cf9b3e51202fab518c12a..e48b836241ed2a2621a32ab7816a9a6e90786fb7 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -1,8 +1,16 @@
+@@ -1,20 +1,28 @@
  [
  {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
@@ -271,22 +278,34 @@ index 7e2f51559f21a780e2d373b5b5f364cbe02027f7..4d7346c70ad791b929f07b7bc830f8af
  {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
- ]
+ {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
+ {"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 1aba51bcbf37c1bb6ddadf7182a7a2676a63bda4..7a208ed04760ae1ebf323664c1c2e4246cac9181 100644
+index d4c199010ed8736069a44af22369c106ddfccd71..853a0a1c9a5b3e0317339dd5d25c35d527d874df 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,15 +1,32 @@
- [
+@@ -2,18 +2,35 @@
  {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
  {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
@@ -295,6 +314,7 @@ index 1aba51bcbf37c1bb6ddadf7182a7a2676a63bda4..7a208ed04760ae1ebf323664c1c2e424
 +{"key":"3d5a0967a3bd96c5","at":"+648","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
 +{"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
@@ -305,17 +325,19 @@ index 1aba51bcbf37c1bb6ddadf7182a7a2676a63bda4..7a208ed04760ae1ebf323664c1c2e424
 +{"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"ec076468762065b2#2","at":"+650","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
- ]
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..aaa51dc2a18a010979ae3510a142b51edce7682f
@@ -326,32 +348,33 @@ index 0000000000000000000000000000000000000000..aaa51dc2a18a010979ae3510a142b51e
 +{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index b99c9232bb24d0a2f3f4b32b078a72ab49f5a698..8229751bed2a3681b6f9eb28224b18096a692beb 100644
+index d08a0aafd7e150ae7a50d42586e32d9d60e49371..b21a6b7459373be20095f6209f93187d74828fb4 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -3,6 +3,7 @@
- {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -5,6 +5,7 @@
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
-@@ -12,12 +13,14 @@
- {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+@@ -16,6 +17,7 @@
  {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
 +{"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
  {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -23,6 +25,7 @@
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..c6422f141d8bf9fad27a07ce9e6c33433df8482d
@@ -392,30 +415,31 @@ index 13d3ac2e5e0f6266d58ee7a7734d4803bbbcbe35..e69f003ef7fa01cbfe0f8b19b9aca6f7
      </div>
    );
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 73c6a439ddebc2e86b0fdc73407f0d68fe01cc76..9940385a85e4b94fe07367da932467a084b00d67 100644
+index affdb345fc4b7597124bc42597bf58c75abbfe1f..eb07c274954a601b10adebe94f3f5b8041f524ad 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
-@@ -47,7 +47,9 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -48,8 +48,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
    useEffect(() => () => shareRoomProjected(false), []);
    const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
  
--  const classOptions = classes.length
 +  // A new teacher, before their first class: no room to watch, no periods to choose. The class bar says so.
 +  const noClassYet = !allStudents.length && !classes.some((entry) => entry?.status !== 'archived');
-+  const classOptions = classes.length || noClassYet
+   // Period labels stand in for classes only in a school that has none.
+-  const classOptions = classes.length || noClassOfTheirs
++  const classOptions = classes.length || noClassOfTheirs || noClassYet
      ? classes.filter((entry) => entry?.status !== 'archived')
      : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
  
-@@ -304,7 +306,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -311,7 +313,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
              }}
            />
          </section>
 -      ) : (
-+      ) : !noClassYet && (
++      ) : (!noClassYet || noClassOfTheirs) && (
          <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
            <strong>No class is in session right now.</strong>
-           <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>
-@@ -315,7 +317,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+@@ -322,7 +324,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
            period this is the thing the teacher is actually looking at. An
            assignment's "Live view" lands here, scrolled into view and focused. */}
        <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
@@ -424,7 +448,7 @@ index 73c6a439ddebc2e86b0fdc73407f0d68fe01cc76..9940385a85e4b94fe07367da932467a0
            students={monitoredStudents}
            assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
            timerAssignments={assignments}
-@@ -346,7 +348,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -353,7 +355,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
            // A student's current question in the Response Inspector, as the
            // gradebook opens it (TeacherWorkspace's one inspector).
            onInspectResponse={onInspectResponse}
@@ -484,10 +508,10 @@ index 0000000000000000000000000000000000000000..6180775e4857b87a57c7dab82f71744a
 +  return null;
 +}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f2042e23f6a5 100644
+index d46bca846e31803095e6b7ad67914457704a9fc1..6f1b2bda47a396f704073526ac75baa7f3058ff4 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -37,6 +37,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+@@ -38,6 +38,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
  // The five panels drawn closed on every screen, each mounted when it first
  // opens (./teacherPanels.js), and their code fetched while the browser is idle.
  import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
@@ -495,7 +519,7 @@ index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f204
  import { useOnDemandCode } from './onDemandCode.js';
  import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
  import { teacherTabOn } from '../../platform/district/districtProfile.js';
-@@ -322,9 +323,11 @@ export default function TeacherWorkspace({
+@@ -324,9 +325,11 @@ export default function TeacherWorkspace({
    const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
    // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
    // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
@@ -507,15 +531,15 @@ index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f204
      </Suspense>
    );
    // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
-@@ -372,6 +375,7 @@ export default function TeacherWorkspace({
-     authoringKit,
+@@ -375,6 +378,7 @@ export default function TeacherWorkspace({
      autoPublishAssignmentPackageToClassroom,
-     classes,
+     // Every class: a lesson two teachers share is saved with both.
+     classes: allClasses,
 +    answerNotices,
      confirmAction,
      editingAssignmentDates,
      fetchAssignments,
-@@ -516,10 +520,10 @@ export default function TeacherWorkspace({
+@@ -519,10 +523,10 @@ export default function TeacherWorkspace({
      setAssignmentSearch('');
      beginEditAssignmentDates(assignment);
      setTeacherTab('assignments');
@@ -528,7 +552,7 @@ index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f204
    };
  
    const selectedAssignment = assignments.find((assignment) => assignment.id === gradebookFilter.assignmentId) || null;
-@@ -783,17 +787,12 @@ export default function TeacherWorkspace({
+@@ -789,17 +793,12 @@ export default function TeacherWorkspace({
            assignment={contentUpgradeRequest.assignment}
            targetAssignment={contentUpgradeRequest.targetAssignment}
            onClose={() => setContentUpgradeRequest(null)}
@@ -552,10 +576,10 @@ index 7db7af4d7303b3ae740b7c159da12dff49613c7e..ee0f70f840ec874ee5f1f2bc6d98f204
          />
        )}
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d2a8074da 100644
+index 68beee4497e558fdae17bf71b7c7c7248fd3541e..c6d6169c9e638d4b7d03d004bddbd4f85b173ad0 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -53,6 +53,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+@@ -54,6 +54,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
  
  export function createAssignmentActions(scope) {
    const {
@@ -563,7 +587,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
      allStudents,
      assignmentFolderPaths,
      assignmentPreflight,
-@@ -263,6 +264,9 @@ export function createAssignmentActions(scope) {
+@@ -264,6 +265,9 @@ export function createAssignmentActions(scope) {
      // created nothing and leaves the review open to try again; a failure after
      // it must never read as "not created", or a second press duplicates it.
      let committed = false;
@@ -573,7 +597,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
      try {
        const {
          assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
-@@ -642,27 +646,27 @@ export function createAssignmentActions(scope) {
+@@ -643,27 +647,27 @@ export function createAssignmentActions(scope) {
              // eslint-disable-next-line no-await-in-loop
              const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
              if (classroomResult.status === 'needs-mapping') {
@@ -609,7 +633,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
            }
          }
        }
-@@ -694,12 +698,14 @@ export function createAssignmentActions(scope) {
+@@ -695,12 +699,14 @@ export function createAssignmentActions(scope) {
  
        const repairMessage = '';
        const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
@@ -624,7 +648,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
  
      } catch (error) {
        if (committed) {
-@@ -708,6 +714,7 @@ export function createAssignmentActions(scope) {
+@@ -709,6 +715,7 @@ export function createAssignmentActions(scope) {
          console.error('Created the assignment, but a step after saving it failed:', error);
          setAssignmentPreflight(null);
          toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
@@ -632,7 +656,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
        } else {
          toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
        }
-@@ -1441,10 +1448,10 @@ export function createAssignmentActions(scope) {
+@@ -1445,10 +1452,10 @@ export function createAssignmentActions(scope) {
            dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
          });
          setEditingAssignmentId(null);
@@ -645,7 +669,7 @@ index 15171d3a251ccac4134db193603953ccefd01acd..a876c37fdf65c23df5064e879bb87e0d
        } catch (error) {
          toastError('Could not open assignment Preflight', error.message);
        }
-@@ -1478,10 +1485,10 @@ export function createAssignmentActions(scope) {
+@@ -1482,10 +1489,10 @@ export function createAssignmentActions(scope) {
            dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
          });
          setEditingAssignmentId(null);
@@ -672,7 +696,7 @@ index e38a1767bcf7f839f95fa4d8af8a101d3a66de56..633b5573a9fa38fe4e7ddaf6ac3b1ade
  
        try {
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index c801bf6c1231dd23ae516c5b6f8e507d59991d08..246f16e5869738ea1484749f445a5b9b24f84600 100644
+index e422d54d545d89a34815d4c282c6efa92688666e..fc8afb1ac5ca380d431f9274084364533db5c3ea 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -68,6 +68,7 @@ import {
@@ -683,7 +707,7 @@ index c801bf6c1231dd23ae516c5b6f8e507d59991d08..246f16e5869738ea1484749f445a5b9b
  import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
  import RepresentationAudit from './RepresentationAudit';
-@@ -2774,12 +2775,12 @@ export const LessonPreflightModal = ({
+@@ -2786,12 +2787,12 @@ export const LessonPreflightModal = ({
          </div>
  
          {saveProblem && (
@@ -871,10 +895,10 @@ index 21acc621e8c17d798362c9b0ee1df6442343752c..51273d3d98df154d76b05b6563c96144
    // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly
 diff --git a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e3777020046d32d2b97b1d30b1bab12f8d644649
+index 0000000000000000000000000000000000000000..3ca5491c7b57b5e2e2a7316fe21436973ab79289
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,73 @@
 +// HOME, BEFORE A TEACHER'S FIRST CLASS.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -931,6 +955,19 @@ index 0000000000000000000000000000000000000000..e3777020046d32d2b97b1d30b1bab12f
 +  check(/Submission recovery/.test(text) && /No classes yet\./.test(text), `${label}: the class bar and the rest of Home are there`);
 +  await shot(page, `first-day-${label}`);
 +  await context.close();
++  // A teacher of no class, in a school that has classes: Home still says who to ask, with no empty room to watch.
++  const other = await newSchoolContext(browser, { viewport: { width, height } });
++  const theirs = await other.newPage();
++  theirs.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await theirs.goto(`${PAGE}?reset=1&colleague=all`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  const card = theirs.locator('.tw-card', { hasText: 'No class is in session right now.' });
++  await card.waitFor({ timeout: 60000 }).catch(() => {});
++  await theirs.waitForTimeout(1500);
++  const said = await theirs.evaluate(() => document.body.innerText);
++  check((await card.count()) === 1 && /You are not the teacher of any class yet\./.test(await card.first().innerText()), `${label}: a teacher of no class is told who to ask`);
++  check(!said.includes('present students working') && !said.includes('Choose an active class above'), `${label}: and has no empty live room`);
++  await shot(theirs, `no-class-of-theirs-${label}`);
++  await other.close();
 +}
 +await browser.close();
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
