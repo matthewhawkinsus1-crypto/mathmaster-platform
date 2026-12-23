@@ -2,7 +2,50 @@
 
 Lane of the lanes lead. Branch `claude/lane-polish-student-screens`. Rules: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`. Every patch here changes what a student sees, so every one is HELD for the owner's yes.
 
-## Claims, 04:10 UTC on 2026-12-23 (nothing cut yet)
+## Batch 1, 04:58 UTC on 2026-12-23: five patches, ready for audit, each HELD for the owner's yes
+
+Base main `e9327740ce0d`. Patches in `slice-patches/student-screens/batch-1/`. Each stands alone on main. In the order below they stack to tree `8d5596bf3d965e5cbfd322b6b8a9f5eeafbe9563`, and the ledger exits 0 for each and for the five as one.
+
+| Patch | sha256 | Tree on main | Home first load, bytes by content |
+| --- | --- | --- | --- |
+| ROW-24-YOUR-ANSWER | `991b99dde6f4d6a53c572c4e5e63ce334ac4543578288a68dad30aeb57660c65` | `ae6a04882a3ce9f9eb02078dd6524a5cb372469f` | 0 |
+| ROW-23-ONE-CONTINUE | `9f99aad585e3046a82a2f0f445c8f2f857ad3efcc810cf36b34c85db97901941` | `461f0fa760e446688e39a9fe2db538333adb4d9a` | -72 |
+| ROW-168-ASSIGNMENTS-OPENS-ON-WORK | `cec584528d7d975cce5c2447cb9599c13f8b213e1fdda3e8ac2c8f2430c75066` | `4ab5fdf170a34cc1e7644b8b801a189ce2e4cdf2` | 0 |
+| ROW-55-DUE-TODAY-ONCE | `0f4c65723bd78aa424f22364c29083472f484450488b7f3765ebe8c71a028153` | `c468a3930b97b59d3aabe8b072d7415737761453` | -9 |
+| ROW-246-RADICAL-FACTORS | `ba2384362427c8f5989421b3aabe8722be8587c9c49d1f15d1add1dc4a3d73de` | `6dcc1b0e15d63397bcc70e85893a7d2dee10eedb` | 0 |
+
+Sign-in is 0 for all. The five together: 81 bytes fewer on the student Home and on the teacher Home.
+
+| Patch | What a student sees change | Browser check, red on main and green with it | Pictures |
+| --- | --- | --- | --- |
+| ROW-24-YOUR-ANSWER | The equation box: "Literal Equations" becomes "Your answer"; "type expression for y" becomes "Type your answer" | `submitAndFinishJourneys` | laptop: [before](polish-student-screens/batch-1/24-laptop-before.jpg), [after](polish-student-screens/batch-1/24-laptop-after.jpg) phone: [before](polish-student-screens/batch-1/24-phone-before.jpg), [after](polish-student-screens/batch-1/24-phone-after.jpg) |
+| ROW-23-ONE-CONTINUE | A finished section has one Continue button, in the bar. The gold card says "Next: Classwork". "You completed all 1 Warm-Up question." becomes "You finished the Warm-Up question." | `submitAndFinishJourneys` | laptop: [before](polish-student-screens/batch-1/23-laptop-before.jpg), [after](polish-student-screens/batch-1/23-laptop-after.jpg) phone: [before](polish-student-screens/batch-1/23-phone-before.jpg), [after](polish-student-screens/batch-1/23-phone-after.jpg) |
+| ROW-168-ASSIGNMENTS-OPENS-ON-WORK | Assignments opens on Upcoming when Active is empty and Upcoming is not. No words change | `findWorkJourneys (newWork)` | laptop: [before](polish-student-screens/batch-1/168-laptop-before.jpg), [after](polish-student-screens/batch-1/168-laptop-after.jpg) phone: [before](polish-student-screens/batch-1/168-phone-before.jpg), [after](polish-student-screens/batch-1/168-phone-after.jpg) |
+| ROW-55-DUE-TODAY-ONCE | One lesson due today: "Due today" twice on Home, not four times. The small heading "DUE TODAY" becomes "DO THIS NEXT" | `studentHomeToday` | laptop: [before](polish-student-screens/batch-1/55-laptop-before.jpg), [after](polish-student-screens/batch-1/55-laptop-after.jpg) phone: [before](polish-student-screens/batch-1/55-phone-before.jpg), [after](polish-student-screens/batch-1/55-phone-after.jpg) |
+| ROW-246-RADICAL-FACTORS | Radical Workshop on a phone: two factors stay on one line. No words change | `radicalWorkshop (phone)` | phone: [before](polish-student-screens/batch-1/246-phone-before.jpg), [after](polish-student-screens/batch-1/246-phone-after.jpg) |
+
+**What ran.** Browser checks behind the shared rig, proved first, at 1366 by 768 and 390 by 844. A mutation for each: the fix taken out turns its test or driver red. Lint 0. Build 0. First-load budget within baseline. No server function is touched.
+
+**Full platform suite on the five, alone: 22,162 run, 22,158 passed, 2 failed, 2 skipped.** Both failures were looked into, and there has been no second full run:
+
+1. `sectionCompletionAchievement.test.mjs` held the source text of the button that row 23 takes off the card. What it protects still holds: the bar's button names the next section and opens it. The test now checks that button, and goes red when the button is sent elsewhere or left out. This is a test-only change made after the run; the product code is what the suite ran on.
+2. `testsAffected.test.mjs` fails on plain main in this container too: it reads past pull requests and the clone was shallow. With the history fetched it passes on the five.
+
+Both files, and `submitAndFinish.test.mjs`, then passed: 31 of 31. Batch 2's full run will be on top of these five.
+
+**Not run:** the rules suite, build:firebase, the other browser workflows.
+
+**Said plainly:** row 246's other half, the task written as code on a phone, did not reproduce on this main. The Matrix Lab half is left alone: two wide matrices still go one under the other on a phone, and that reads correctly. Row 24's empty pale square is NO-EMPTY-FORMULA-BOX, another lane's; both patches change `LiteralGrader.jsx`, on neighbouring lines. Row 23 and NO-STAMP-OVER-ANSWER both change `QuestionEngine.jsx`. I have not tried either pair together.
+
+## Drafted, not delivered
+
+Rows 368 and 287, 180 and 82, 109, 235, 212, 266, 210, gather P38 (tied medal), gather (shares add to 100), gather ("Focus on: w."). None has had its browser check yet.
+
+**Changed since the claims.** Row 388 is held by the lanes lead's ruling. Item 11's second half (two names for the exit ticket) is dropped: the first mention is spelled out on purpose, and tests hold it. Row 176 is not cut: the sentence was written on purpose, so it is a question for the owner: should a class not linked to TEAMS show no TEAMS box at all?
+
+**Row 388, a note for whoever lands `StaarShell.css` first:** not worked out yet.
+
+## Claims, 04:10 UTC on 2026-12-23 (as sent)
 
 Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch files on the 75 most recently changed branches (searched by on-screen words and by file). Numbers are the polish walk's; "gather" means a row on the lanes lead's collecting page. Rows are read in the code so far, not yet reproduced on a screen.
 
@@ -32,3 +75,6 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Any equation question on a laptop | "y =" stands far to the left of its answer box, with a wide gap between | yes | student, visitor | `src/LiteralGrader.jsx:52` | demo school |
+| Any question that is not the section's last, after it closes | A big blue "Next Question" card, and "Next question →" in the bar just under it | yes | student | `src/QuestionEngine.jsx:3825`; read in the code | none |
+| My Math Path, a skill's name | "Recognising linear data": British spelling | no | student | `functions/shared/pathSkillLabels.mjs:90` | none; read in the code |

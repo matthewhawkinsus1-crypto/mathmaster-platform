@@ -1,0 +1,111 @@
+From 2ef0f2b3553609b58293ea732a89efabf754c754 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:15:13 +0000
+Subject: [PATCH] The equation box says "Your answer", not the tool's name
+
+Polish walk row 24, the rest. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-your-answer.md         | 16 ++++++++++++++++
+ .../switch-ledger/src/LiteralGrader.jsx.json     |  4 ++++
+ src/LiteralGrader.jsx                            |  4 ++--
+ .../teacherWorkflow/submitAndFinishJourneys.mjs  |  9 +++++++++
+ tests/platform/literalWithoutSolveFor.test.mjs   |  7 ++++++-
+ 5 files changed, 37 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-your-answer.md
+ create mode 100644 docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-your-answer.md b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+new file mode 100644
+index 000000000..4a12cf4ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+@@ -0,0 +1,16 @@
++# "Your answer" over the answer box (lane: polish student screens, walk row 24)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** any question a student answers in the equation box: Warm-Up, Classwork, Practice, Exit Ticket.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Over the box | Literal Equations | Your answer |
++| In the empty box | type expression for y | Type your answer |
++
++**Why:** "Literal Equations" is the tool's name. It stands over questions about systems and exponents too, and "expression" is wrong when the answer is a number.
++
++**What does not change:** the task above it, the "y =" beside the box, what a screen reader calls the box, and the grading.
++
++Held by `tests/platform/literalWithoutSolveFor.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+new file mode 100644
+index 000000000..df60ff3da
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"800ae670c6fbdf69","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"},
++{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"}
++]
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index 385f67d4d..c95bbe491 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
+       <div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 'bold', margin: '28px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}>
+         <MathDisplay value={displayedFormula} format={formulaLatex ? 'latex' : 'ascii-math'} ariaLabel={`Formula ${formula || formulaLatex || ''}`} />
+@@ -55,7 +55,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+             <MathDisplay value={`${displayedSolveFor} =`} format={solveForLatex ? 'latex' : 'ascii-math'} inline ariaLabel={`${variable || displayedSolveFor} equals`} />
+           </div>
+         ) : null}
+-        <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++        <MathInput value={answer} onChange={setAnswer} placeholder="Type your answer" ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+       </div>
+       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
+     </div>
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 7f373af5b..06e5f4053 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -208,6 +208,15 @@ for (const device of DEVICES) {
+   await settle(page, 1200);
+   check(/Solve the system x \+ y = 5/.test(await page.locator('body').innerText()), `${device.name}: it goes back to Practice Q1`);
+ 
++  /* ------------------------------------------------- an equation to solve */
++  // Polish walk, row 24: the box is under the student's words, not the tool's.
++  await goTo(page, 'Warm-Up Q1');
++  const solving = page.locator('.mathmaster-question-engine');
++  check(await solving.getByRole('heading', { name: 'Your answer', exact: true }).count() === 1, `${device.name}: an equation to solve has "Your answer" over its box`, JSON.stringify(await solving.locator('h2').allInnerTexts()));
++  const boxWords = await solving.locator('math-field').first().evaluate((field) => field.placeholder);
++  check(boxWords === '\\text{Type your answer}', `${device.name}: and the empty box says "Type your answer"`, boxWords);
++  await goTo(page, 'Practice Q1');
++
+   /* ------------------------------------------------- finishing */
+   await useUpTries();
+   check(await page.locator('.mathmaster-section-completion-card:visible').count() === 1, `${device.name}: a section that ends on a miss gets its complete card`);
+diff --git a/tests/platform/literalWithoutSolveFor.test.mjs b/tests/platform/literalWithoutSolveFor.test.mjs
+index 68da9bff8..089515a72 100644
+--- a/tests/platform/literalWithoutSolveFor.test.mjs
++++ b/tests/platform/literalWithoutSolveFor.test.mjs
+@@ -49,5 +49,10 @@ test('the screen says nothing about "undefined" when the question names no varia
+   assert.doesNotMatch(unnamed, / equals</, 'no "… =" label in front of the box');
+   // The box's placeholder is set after mount (MathInput), so it is read from the source.
+   const source = readFileSync(new URL('../../src/LiteralGrader.jsx', import.meta.url), 'utf8');
+-  assert.match(source, /placeholder=\{variable \? `type expression for \$\{variable\}` : 'type your answer'\}/);
++  assert.match(source, /<MathInput [^\n]*placeholder="Type your answer"/);
++  // The student is told what to do, not the name of the tool that draws the box (polish walk, row 24).
++  for (const html of [named, unnamed]) {
++    assert.match(html, /<h2 [^>]*>Your answer<\/h2>/);
++    assert.doesNotMatch(html, /Literal Equation/i);
++  }
+ });
+-- 
+2.43.0
+

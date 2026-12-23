@@ -1,0 +1,179 @@
+From 4965736ee39c5c4724a7dc5ed964cd1351190595 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:17:07 +0000
+Subject: [PATCH] Assignments opens on Upcoming when nothing is active yet
+
+Polish walk row 168. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ ...udent-screens-assignments-opens-on-work.md | 15 +++++++++++
+ .../student/StudentAssignmentsCenter.jsx.json |  3 +++
+ .../studentAssignmentsCenterModel.js.json     |  5 ++++
+ .../student/StudentAssignmentsCenter.jsx      |  2 +-
+ .../student/studentAssignmentsCenterModel.js  | 11 ++++++--
+ .../teacherWorkflow/findWorkJourneys.mjs      | 25 +++++++++++++++++++
+ .../studentAssignmentsCenterToday.test.mjs    | 19 ++++++++++++++
+ 7 files changed, 77 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
+new file mode 100644
+index 000000000..591848078
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-assignments-opens-on-work.md
+@@ -0,0 +1,15 @@
++# Assignments opens on the work there is (lane: polish student screens, walk row 168)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student opens Assignments with new work not yet started and nothing already going.
++
++| Today | Proposed |
++| --- | --- |
++| Opens on "Active · 0": "Nothing in this group". The lesson is one tab over, and Home calls it OPEN NOW | Opens on "Upcoming · 1", with the lesson and its Start button |
++
++No words change.
++
++**What does not change:** with any active work it opens on Active, as today. A tab the student pressed is kept, empty or not, and is still there when they come back.
++
++Held by `tests/platform/studentAssignmentsCenterToday.test.mjs` and `tests/browser/teacherWorkflow/findWorkJourneys.mjs` (`newWork`).
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+new file mode 100644
+index 000000000..eab93e127
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4be33c822c6d7c2f","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+new file mode 100644
+index 000000000..1eba65721
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"8e50ace99b5ac581","at":"+411,4","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
++{"key":"a3cb4afc90ff355b","at":"+353,2","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"},
++{"key":"cf11300b5317b86a","at":"+417,3","box":"a","what":"NEEDS THE OWNER'S YES: Assignments opens on Upcoming when Active is empty and Upcoming is not (notes/student-screens-assignments-opens-on-work.md)"}
++]
+diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
+index 1cd8700a8..8bd2257fa 100644
+--- a/src/components/student/StudentAssignmentsCenter.jsx
++++ b/src/components/student/StudentAssignmentsCenter.jsx
+@@ -230,7 +230,7 @@ export default function StudentAssignmentsCenter({
+   const [search, setSearch] = useState(remembered.search || '');
+   const [periodId, setPeriodId] = useState(remembered.periodId || null);
+   const [category, setCategory] = useState(
+-    Object.values(ASSIGNMENT_CATEGORY).includes(remembered.category) ? remembered.category : ASSIGNMENT_CATEGORY.ACTIVE,
++    Object.values(ASSIGNMENT_CATEGORY).includes(remembered.category) ? remembered.category : null,
+   );
+   // "Late or missing", "Due today" or "Second chances": as the student left
+   // it on this entry, else what Home sent them here for.
+diff --git a/src/platform/student/studentAssignmentsCenterModel.js b/src/platform/student/studentAssignmentsCenterModel.js
+index 5982296f3..e4a9622c5 100644
+--- a/src/platform/student/studentAssignmentsCenterModel.js
++++ b/src/platform/student/studentAssignmentsCenterModel.js
+@@ -350,7 +350,8 @@ export const buildStudentAssignmentsCenter = ({
+   gradingPeriodSettings = null,
+   search = '',
+   periodId = null,
+-  category = ASSIGNMENT_CATEGORY.ACTIVE,
++  // The tab the student chose, or null: none chosen yet.
++  category = null,
+   // { [assignmentId]: [opportunity, ...] } from buildStudentRecoveryDiscovery,
+   // grouped by groupRecoveryOpportunitiesByAssignment. Read, never recomputed.
+   recoveryByAssignment = {},
+@@ -407,9 +408,15 @@ export const buildStudentAssignmentsCenter = ({
+   })).map((group) => ({ ...group, count: group.entries.length }));
+ 
+   const requestedCategory = clean(category);
++  // None chosen: Active, unless it is empty and Upcoming is not. New work not
++  // started is Upcoming, and the screen opened on "Nothing in this group" while
++  // Home called the same lesson open now. A chosen tab is never changed.
++  const isEmpty = (id) => !categories.find((group) => group.id === id).count;
+   const activeCategory = ASSIGNMENT_CATEGORY_ORDER.includes(requestedCategory)
+     ? requestedCategory
+-    : ASSIGNMENT_CATEGORY.ACTIVE;
++    : isEmpty(ASSIGNMENT_CATEGORY.ACTIVE) && !isEmpty(ASSIGNMENT_CATEGORY.UPCOMING)
++      ? ASSIGNMENT_CATEGORY.UPCOMING
++      : ASSIGNMENT_CATEGORY.ACTIVE;
+ 
+   /*
+    * SEARCH IGNORES THE TABS AND THE PERIOD FILTER, ON PURPOSE.
+diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+index d118f4f9d..59dd50fdf 100644
+--- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+@@ -30,6 +30,8 @@
+ //             and nothing says "reopened". After the window
+ //             (`&teamsGrades=closed`) Home has no row of counts, the link no
+ //             number, and nothing says "reopened".
++//   newWork   A student who has started nothing: Assignments opens on Upcoming,
++//             where the new lesson is, not on an empty Active.
+ //   contrast  axe finds no WCAG 2.1 A/AA violation in Home's row of counts,
+ //             the navigation's mark or the filtered list, in light and dark.
+ //
+@@ -252,6 +254,29 @@ if (wanted('fallback')) {
+   }
+ }
+ 
++/* ------------------------------------------------------------ new work */
++// Polish walk, row 168. A student who has started nothing: the new lesson is
++// Upcoming and Active is empty. Assignments opened on "Nothing in this group".
++if (wanted('newWork')) {
++  for (const device of [CHROMEBOOK, PHONE]) {
++    const context = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910004`, { timeout: 180000 });
++    await page.locator('#what-now-heading').waitFor({ timeout: 60000 });
++    await page.getByRole('link', { name: 'Assignments', exact: true }).click();
++    await page.getByRole('heading', { level: 1, name: 'My Assignments' }).waitFor({ timeout: 60000 });
++    await page.waitForTimeout(800);
++    const chosen = () => page.getByRole('tab', { selected: true }).innerText().then(flat);
++    check(/^Active · 0$/.test(flat(await page.getByRole('tab', { name: /^Active/ }).innerText())), `${device.name}, new work: nothing is active yet`);
++    check(await chosen() === 'Upcoming · 1' && (await rows(page)).length === 1, `${device.name}, new work: Assignments opens on it`, `${await chosen()}, ${(await rows(page)).length} rows`);
++    await page.getByRole('tab', { name: /^Active/ }).click();
++    await page.waitForTimeout(300);
++    check(await chosen() === 'Active · 0', `${device.name}, new work: the tab a student presses is the tab they get`, await chosen());
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------ contrast */
+ if (wanted('contrast')) {
+   for (const device of [CHROMEBOOK, PHONE]) {
+diff --git a/tests/platform/studentAssignmentsCenterToday.test.mjs b/tests/platform/studentAssignmentsCenterToday.test.mjs
+index 1cd0c7dc7..d12e6b11e 100644
+--- a/tests/platform/studentAssignmentsCenterToday.test.mjs
++++ b/tests/platform/studentAssignmentsCenterToday.test.mjs
+@@ -177,3 +177,22 @@ test('a Test Cycle keeps its own stage action and carries no question index', ()
+   assert.equal(row.canContinue, true);
+   assert.equal(row.continueQuestionIndex, null);
+ });
++
++test('with no tab chosen, new work not yet started is on the screen the student opens (polish walk, row 168)', () => {
++  const countOf = (made, id) => made.categories.find((group) => group.id === id).count;
++  const entry = screens.dashboard.allEntries.find((candidate) => candidate.assignment.id === 'upcoming-later');
++  assert.ok(entry, 'a lesson due later, not started');
++  const only = (options = {}) => center({ dashboard: { ...screens.dashboard, allEntries: [entry] }, ...options });
++  const fresh = only();
++  assert.deepEqual([countOf(fresh, ASSIGNMENT_CATEGORY.ACTIVE), countOf(fresh, ASSIGNMENT_CATEGORY.UPCOMING)], [0, 1]);
++  assert.equal(fresh.activeCategory, ASSIGNMENT_CATEGORY.UPCOMING);
++  assert.equal(fresh.visibleEntries.length, 1);
++  // A tab the student chose is kept, empty or not.
++  assert.equal(only({ category: ASSIGNMENT_CATEGORY.ACTIVE }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  // Active work, or nothing in either tab: Active, as before.
++  assert.ok(countOf(result, ASSIGNMENT_CATEGORY.ACTIVE) > 0 && countOf(result, ASSIGNMENT_CATEGORY.UPCOMING) > 0);
++  assert.equal(result.activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  assert.equal(center({ dashboard: { ...screens.dashboard, allEntries: [] } }).activeCategory, ASSIGNMENT_CATEGORY.ACTIVE);
++  // The screen passes "none chosen" on, and does not choose Active for the student.
++  assert.match(executableSource(centerSource), /includes\(remembered\.category\) \? remembered\.category : null,/);
++});
+-- 
+2.43.0
+

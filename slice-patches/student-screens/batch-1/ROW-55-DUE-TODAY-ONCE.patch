@@ -1,0 +1,215 @@
+From 8132d6e7339373180efed6d40c3a801f75f6753c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:18:56 +0000
+Subject: [PATCH] Home does not say "Due today" four times for one lesson
+
+Polish walk row 55. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-due-today-once.md   | 13 ++++++++++++
+ .../student/StudentDashboardView.jsx.json     |  3 +++
+ .../student/WhatShouldIDoNow.jsx.json         |  3 +++
+ .../components/student/WorkAtAGlance.jsx.json |  5 +++++
+ .../student/StudentDashboardView.jsx          |  2 +-
+ src/components/student/WhatShouldIDoNow.jsx   |  1 -
+ src/components/student/WorkAtAGlance.jsx      |  9 +++++---
+ tests/browser/studentHomeToday.mjs            | 18 ++++++++++++++++
+ tests/browser/studentHomeTodayMain.jsx        |  5 +++++
+ tests/platform/studentWorkAttention.test.mjs  | 21 ++++++++++++++++++-
+ 10 files changed, 74 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-due-today-once.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-due-today-once.md b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
+new file mode 100644
+index 000000000..1ca87a90a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-due-today-once.md
+@@ -0,0 +1,13 @@
++# "Due today" is not said four times (lane: polish student screens, walk row 55)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's Home when one lesson is due today and not started.
++
++| Today | Proposed |
++| --- | --- |
++| "DUE TODAY" over "Due today" on the big card; a button "1 Due today →"; the heading "Due today 1" | "DO THIS NEXT" over "Due today" on the big card; the heading "Due today 1" |
++
++**What does not change:** with two or more due today, or when the big card is about something else, the button "2 Due today →" is there as today and opens the same list. The number beside Assignments in the menu is the same.
++
++Held by `tests/platform/studentWorkAttention.test.mjs` and `tests/browser/studentHomeToday.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+new file mode 100644
+index 000000000..1d0ed9910
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6e63c45e9cd4b8cd","at":"+539","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
+new file mode 100644
+index 000000000..e422d6167
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WhatShouldIDoNow.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"679b0c858a195f25","at":"+23,0","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
+new file mode 100644
+index 000000000..09c0a41f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WorkAtAGlance.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1d749131ca04679a","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
++{"key":"3e2e4a738ef4a9cb","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"},
++{"key":"407447f8c1361abb","at":"+45,4","box":"a","what":"NEEDS THE OWNER'S YES: \"Due today\" is said by the card and its group, not four times (notes/student-screens-due-today-once.md)"}
++]
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index eaf2e33ca..35d700b26 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -536,7 +536,7 @@ export default function StudentDashboardView({
+             the work it counts. Nothing is drawn for a count of nothing. */}
+         {onOpenAttention && (
+           <Suspense fallback={null}>
+-            <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} />
++            <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} nextAction={nextAction} />
+           </Suspense>
+         )}
+ 
+diff --git a/src/components/student/WhatShouldIDoNow.jsx b/src/components/student/WhatShouldIDoNow.jsx
+index 0d1a4d730..2ff0ce20f 100644
+--- a/src/components/student/WhatShouldIDoNow.jsx
++++ b/src/components/student/WhatShouldIDoNow.jsx
+@@ -21,7 +21,6 @@ import { EXTRA_TIME_WORDS, saysExtraTime } from '../../platform/assessment/extra
+ const TONE = {
+   now: { bg: 'var(--mm-primary-subtle)', border: 'var(--mm-tint-border)', accent: 'var(--mm-primary-text)', fill: '#174ea6', eyebrow: 'Do this next' },
+   late: { bg: 'var(--mm-warning-subtle)', border: 'var(--mm-warning-border-soft)', accent: 'var(--mm-warning-text)', fill: '#9a3412', eyebrow: 'Worth catching up' },
+-  today: { bg: 'var(--mm-primary-subtle)', border: 'var(--mm-tint-border)', accent: 'var(--mm-primary-text)', fill: '#174ea6', eyebrow: 'Due today' },
+   thisWeek: { bg: 'var(--mm-primary-subtle)', border: 'var(--mm-accent-border)', accent: 'var(--mm-accent-text)', fill: '#5b21b6', eyebrow: 'This week' },
+   none: { bg: 'var(--mm-success-subtle)', border: 'var(--mm-success-border)', accent: 'var(--mm-success-text)', fill: '#12633a', eyebrow: 'All clear' },
+ };
+diff --git a/src/components/student/WorkAtAGlance.jsx b/src/components/student/WorkAtAGlance.jsx
+index 8a09a952f..2ab4b60db 100644
+--- a/src/components/student/WorkAtAGlance.jsx
++++ b/src/components/student/WorkAtAGlance.jsx
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import { ATTENTION_LABEL, ATTENTION_ORDER, countAttention, describeAssignmentStanding } from '../../platform/student/assignmentStanding.js';
++import { ATTENTION, ATTENTION_LABEL, ATTENTION_ORDER, countAttention, describeAssignmentStanding } from '../../platform/student/assignmentStanding.js';
+ 
+ /*
+  * HOW MUCH IS WAITING, AT A GLANCE — AND ONE PRESS TO IT.
+@@ -40,9 +40,12 @@ const TONE = {
+   secondChance: { background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', border: 'var(--mm-success-border)' },
+ };
+ 
+-export default function WorkAtAGlance({ dashboard = null, recoveryOpportunities = [], reopenedByAssignment = {}, onOpen = null }) {
++export default function WorkAtAGlance({ dashboard = null, recoveryOpportunities = [], reopenedByAssignment = {}, onOpen = null, nextAction = null }) {
+   const counts = attentionCountsFor({ dashboard, recoveryOpportunities, reopenedByAssignment });
+-  const shown = ATTENTION_ORDER.filter((attention) => counts[attention] > 0);
++  // One assignment due today, and the card above is already about it: counting
++  // it here said "Due today" a third time (polish walk, row 55).
++  const saidAbove = nextAction?.kind === 'dueToday' && counts[ATTENTION.DUE_TODAY] === 1 ? ATTENTION.DUE_TODAY : null;
++  const shown = ATTENTION_ORDER.filter((attention) => counts[attention] > 0 && attention !== saidAbove);
+   if (!shown.length || !onOpen) return null;
+   return (
+     <nav aria-label="Your work at a glance" data-work-at-a-glance style={{ margin: '0 0 18px' }}>
+diff --git a/tests/browser/studentHomeToday.mjs b/tests/browser/studentHomeToday.mjs
+index 5d0498934..43da4e8a0 100644
+--- a/tests/browser/studentHomeToday.mjs
++++ b/tests/browser/studentHomeToday.mjs
+@@ -282,6 +282,24 @@ for (const viewport of VIEWPORTS) {
+   check(weekly.nextAction.kind === 'weeklyPath', tag(`weeklyPath: next action ${JSON.stringify(weekly.nextAction)}`));
+   check(!/caught up/i.test(await text()), tag('weeklyPath: says "caught up" with the Path goal pending'));
+ 
++  // One lesson due today is said to be due today by the card about it and by
++  // the group it is in, and nowhere else (polish walk, row 55: four times).
++  const timesSaid = async () => ((await text()).match(/due today/gi) || []).length;
++  const due = await scene('dueToday');
++  await page.waitForTimeout(400);
++  await sceneBasics('dueToday', due);
++  check(due.nextAction.kind === 'dueToday', tag(`dueToday: next action ${JSON.stringify(due.nextAction)}`));
++  check(await timesSaid() === 2, tag(`dueToday: "Due today" is on Home ${await timesSaid()} times`));
++  check(await page.locator('[data-glance]').count() === 0, tag('dueToday: the card\'s own lesson is counted again under it'));
++  // Two are still counted, and the count still opens them.
++  const twoDue = await scene('twoDueToday');
++  await sceneBasics('twoDueToday', twoDue);
++  const count = page.locator('[data-glance="dueToday"]');
++  check((await count.innerText()).replace(/\s+/g, ' ').trim() === '2 Due today →', tag('twoDueToday: the count of two is missing'));
++  await calls();
++  await count.click();
++  check(JSON.stringify(await calls()) === JSON.stringify([{ fn: 'attention', args: ['dueToday'] }]), tag('twoDueToday: the count does not open the work due today'));
++
+   const unknown = await scene('pathUnknown');
+   await sceneBasics('pathUnknown', unknown);
+   check(unknown.nextAction.kind === 'weeklyPathStatus', tag(`pathUnknown: next action ${JSON.stringify(unknown.nextAction)}`));
+diff --git a/tests/browser/studentHomeTodayMain.jsx b/tests/browser/studentHomeTodayMain.jsx
+index c83936a49..daa7482b5 100644
+--- a/tests/browser/studentHomeTodayMain.jsx
++++ b/tests/browser/studentHomeTodayMain.jsx
+@@ -82,6 +82,8 @@ const A = {
+   finished: lesson('finished', 'Solving Two-Step Equations', { classwork: 1, practice: 2 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR) }),
+   closed: lesson('closed', 'Order of Operations', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
+   dollive: lesson('dollive', 'Rate of Change', { classwork: 1, dol: 2 }, { dol: { enabled: true, instructionDate: TODAY } }),
++  duetoday: lesson('duetoday', 'Writing Linear Equations', { classwork: 2 }),
++  duetodayToo: lesson('duetoday-too', 'Point-Slope Form', { classwork: 1 }),
+   // A live Warm-Up whose first question is already answered: Start lands on
+   // the second one, never back on the finished first.
+   warmlive: lesson('warmlive', 'Factoring Trinomials', { warmup: 2, classwork: 1 }, { warmup: { enabled: true, instructionDate: TODAY } }),
+@@ -211,6 +213,9 @@ const SCENES = {
+   nothingAssigned: () => home({ assignments: [], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   allDone: () => home({ assignments: [A.finished, A.excused, A.closed], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   weeklyPath: () => home({ assignments: [A.finished, A.excused], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
++  // One assignment due today, then two (polish walk, row 55).
++  dueToday: () => home({ assignments: [A.duetoday, A.finished], extras: { onOpenAttention: record('attention') } }),
++  twoDueToday: () => home({ assignments: [A.duetoday, A.duetodayToo], extras: { onOpenAttention: record('attention') } }),
+   pathUnknown: () => home({ assignments: [A.finished], weeklyProgress: null }),
+ };
+ 
+diff --git a/tests/platform/studentWorkAttention.test.mjs b/tests/platform/studentWorkAttention.test.mjs
+index 0c374a3dd..aec46aca9 100644
+--- a/tests/platform/studentWorkAttention.test.mjs
++++ b/tests/platform/studentWorkAttention.test.mjs
+@@ -405,7 +405,7 @@ test('Home draws the counts under the next action, after its first draw, and ope
+   assert.match(home, /const WorkAtAGlance = lazy\(\(\) => import\('\.\/WorkAtAGlance\.jsx'\)\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)\);/);
+   assert.doesNotMatch(home, /^import [^;]*(WorkAtAGlance|assignmentStanding)[^;]*;$/m);
+   const row = region(home, '{onOpenAttention && (', '\n        )}', 'the glance row');
+-  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} \/>/);
++  assert.match(row, /<Suspense fallback=\{null\}>\s*<WorkAtAGlance dashboard=\{dashboard\} recoveryOpportunities=\{recoveryOpportunities\} reopenedByAssignment=\{reopenedByAssignment\} onOpen=\{onOpenAttention\} nextAction=\{nextAction\} \/>/);
+   // Under the next action, above everything that waits.
+   assert.ok(home.indexOf('<WhatShouldIDoNow') < home.indexOf('<WorkAtAGlance dashboard') && home.indexOf('<WorkAtAGlance dashboard') < home.indexOf('<RecoveryHomeSection'));
+   assert.doesNotMatch(home, /Date\.now\(\)|new Date\(\)/, 'Home reads no clock');
+@@ -495,3 +495,22 @@ test('the first load carries only the hook and the wiring: the counts, their wor
+     assert.ok(!graph.has(key), `${file} is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);
+   }
+ });
++
++test('rendered: one lesson due today is not counted under the card already about it (polish walk, row 55)', async () => {
++  await withServer(async (server) => {
++    const { default: WorkAtAGlance } = await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
++    const { default: WhatShouldIDoNow } = await server.ssrLoadModule('/src/components/student/WhatShouldIDoNow.jsx');
++    const dueToday = (id) => ({ assignment: { id }, standing: 'dueToday', lifecycle: {} });
++    const counted = (ids, kind) => [...renderToStaticMarkup(React.createElement(WorkAtAGlance, {
++      dashboard: { allEntries: ids.map(dueToday) }, onOpen: () => {}, nextAction: { kind },
++    })).matchAll(/data-glance="(\w+)"/g)].map((match) => match[1]);
++    assert.deepEqual(counted(['one'], 'dueToday'), [], 'the card says it');
++    assert.deepEqual(counted(['one', 'two'], 'dueToday'), ['dueToday'], 'two: the card names only one of them');
++    assert.deepEqual(counted(['one'], 'resume'), ['dueToday'], 'the card is about something else');
++    const card = renderToStaticMarkup(React.createElement(WhatShouldIDoNow, {
++      nextAction: { kind: 'dueToday', urgency: 'today', headline: 'Due today', detail: 'Slope', actionLabel: 'Start it' },
++    }));
++    assert.equal(card.match(/Due today/g).length, 1);
++    assert.match(card, /Do this next/);
++  });
++});
+-- 
+2.43.0
+
