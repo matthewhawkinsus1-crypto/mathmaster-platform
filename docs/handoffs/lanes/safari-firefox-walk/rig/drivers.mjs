@@ -14,7 +14,8 @@ const lanes = { school: [], plain: [], own: [] }; jobs.filter((j) => !done.has(j
 fs.writeFileSync(`${out}/not-run-own-server.txt`, lanes.own.map((j) => j.name).join('\n'));
 console.log(Object.entries(lanes).map(([k, v]) => `${k} ${v.length}`).join(', '));
 const run = (j) => new Promise((done) => {
-  spawnSync('node', [`${import.meta.dirname}/warm.mjs`, `AUDIT_ORIGIN=${process.env.OWN ? '' : `http://127.0.0.1:${j.audit}`}`, 'TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188', j.file], { cwd: tree, stdio: 'inherit', env: { ...process.env, RIG_WARM_MARKS: `${work}/warmed-${process.pid}` } });
+  const warmed = spawnSync('node', [`${import.meta.dirname}/warm.mjs`, `AUDIT_ORIGIN=${process.env.OWN ? '' : `http://127.0.0.1:${j.audit}`}`, 'TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5188', j.file], { cwd: tree, stdio: 'inherit', env: { ...process.env, RIG_WARM_MARKS: `${work}/warmed-${process.pid}` } });
+  if (warmed.status === 97) { fs.appendFileSync(`${out}/results.tsv`, `REFUSED: math fonts\t0\t${j.name}\tnot started\n`); return done(); }
   const id = j.name.replace('tests/browser/', '').replace('.mjs', '').replace(/[^\w.=-]+/g, '-'), began = Date.now(), notes = `${out}/${id}.notes`; fs.rmSync(notes, { force: true });
   const log = fs.openSync(`${out}/${id}.log`, 'w');
   const child = spawn('node', [j.file, ...j.args], { cwd: tree, stdio: ['ignore', log, log], detached: true, env: { ...process.env, TZ: 'UTC' /* as CI: warmupReopenDraft reads the machine's zone */, ...(fs.existsSync(`${tree}/tests/browser/support/ciFonts.conf`) ? { FONTCONFIG_FILE: `${tree}/tests/browser/support/ciFonts.conf` } : {}) /* and its fonts */, ...j.env, PLAYWRIGHT_MODULE: `${import.meta.dirname}/engine.mjs`, CHROMIUM_PATH: '/opt/pw-browsers/chromium', ...(process.env.OWN ? {} : { AUDIT_ORIGIN: `http://127.0.0.1:${j.audit}`, TEACHER_HARNESS_ORIGIN: 'http://127.0.0.1:5188' }), ENGINE_NOTES: notes, REQUEST_LOG: `${out}/requests.jsonl` } });

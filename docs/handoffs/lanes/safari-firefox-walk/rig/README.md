@@ -58,9 +58,18 @@ A dev server answers its first page slowly: about a thousand files, each prepare
 | Quiet machine, four cores | 5.0 to 5.9 s | 2.8 to 2.9 s |
 | All four cores kept busy | 10.0 to 11.2 s | 3.7 to 4.2 s |
 
-- **No test is loosened:** no driver or time limit is changed, no browser is opened, and the warming is outside the command's own time. If it fails, the driver starts all the same.
+- **No test is loosened:** no driver or time limit is changed, no browser is opened, and the warming is outside the command's own time. If it fails, the driver starts all the same, unless the math fonts are refused (next section).
 - **It is not CI's condition:** CI's server starts cold, on a machine of its own. If a patch makes a first page much heavier, CI will feel it before this does.
 - **It does not cure an overloaded machine.** With three jobs and more at once on four cores, a warmed page still passed 8 seconds. Two jobs at most, and one rig at a time. A driver that starts its own server is not warmed.
+
+## The math fonts
+
+**If `node_modules` in your checkout is a link, a dev server refuses the math fonts (403), and every formula is drawn in a stand-in font of another size.** Found by the student polish audit in the demo-school server; the plain server does the same.
+
+- **The driver is not started if the server refuses them.** The warming asks for the font file itself, at the address the page would use. A refusal prints `[rig] REFUSED: the math font …` and ends with code 97.
+- **`ci.mjs` is not affected by a link:** it puts the real folder into each job's copy. **The rig's own servers (`DRIVERS=1`) are not either:** they are told to serve files outside the checkout. Both were checked, with a linked `node_modules`.
+- **Affected:** a server you start yourself in a linked checkout, and a driver that starts its own. The second cannot be asked beforehand, so the rig only prints a `WARNING`. Give the checkout a real copy: `cp -al <the other>/node_modules node_modules`, then delete `node_modules/.vite`.
+- Built pages are not checked for this: the build puts the fonts in its own folder.
 
 ## Which fonts
 

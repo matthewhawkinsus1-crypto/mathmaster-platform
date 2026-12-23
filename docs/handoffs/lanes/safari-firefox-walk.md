@@ -2,11 +2,17 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 15:08 UTC: the rig will not start a driver without the math fonts
+
+- **The fault** (student polish audit): with a linked `node_modules`, the dev server refuses the math fonts and formulas are drawn in another size. The audit saw it in the demo-school server; I see it in the plain one too.
+- **The rig now asks for the font before each driver** and does not start it if the server refuses. Tried with a linked checkout (refused, code 97) and a real copy (served, the driver passes).
+- **None of my results wait for this.** My checkouts do have a linked `node_modules`, but `ci.mjs` puts the real folder into each job, the rig's own servers serve files outside the checkout, my drivers with a server of their own ran in a checkout with a real folder, and the walk uses built pages.
+
 ## 2026-12-23, 15:02 UTC: a cold server no longer looks like a broken page, and CI's fixed-width font is known
 
 - **The rig warms the dev server before each driver.** Two lanes saw `page.goto: Timeout 8000ms exceeded` on a first page, on `main` too. With all four cores busy the first page takes 10 to 11 s cold and about 4 s warmed. No test or time limit is changed. The README has the numbers and the limits.
 - **`monospace` is DejaVu Sans Mono on CI**, as here: read from the date boxes in CI's own pictures of Attendance History and Parent Contacts. `ci.mjs` now judges it with the rest.
-- **My run of `main` alone had three jobs at once, too many for four cores.** I stopped it and went on with two; the eight jobs that had passed are kept.
+- **My run of `main` alone had three jobs at once, too many for four cores.** I stopped it and went on with two; the nine jobs that had passed are kept.
 
 ## 2026-12-23, 14:32 UTC: which fonts CI really draws
 

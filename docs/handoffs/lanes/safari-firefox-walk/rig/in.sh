@@ -12,5 +12,5 @@ case " $* " in *tests/browser/*|*scripts/certify-interactive*|*" npm "*) ;; *) T
 case " $* " in *tests/browser/*|*" npm "*) for at in "$PWD" "$RIG_TREE"; do f=$at/tests/browser/support/ciFonts.conf; [ -z "${FONTCONFIG_FILE:-}" ] && [ -f "$f" ] && export FONTCONFIG_FILE=$f; done;; esac
 case " $* " in *tests/browser/*) echo "[rig] CI starts particular servers for its drivers: ci.mjs starts the same. Here, 5199 is the plain server; the accessibility drivers (secure exam pages) need AUDIT_ORIGIN=http://127.0.0.1:5197" >&2;; esac
 # A driver finds its server warm (warm.mjs): on a busy machine a cold one is slower than some tests' first-page limit.
-case " $* " in *" node "*tests/browser/*.mjs*) nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" node "$RIG/warm.mjs" "$*" >&2 || true;; esac
+case " $* " in *" node "*tests/browser/*.mjs*) nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" node "$RIG/warm.mjs" "$*" >&2 || { [ $? = 97 ] && exit 97; };; esac
 exec nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" "$@"
