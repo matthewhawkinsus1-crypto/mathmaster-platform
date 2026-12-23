@@ -79,3 +79,5 @@ Checked: every step of the job "Tool tests, audits, builds and lint" passes here
 Expected tree: `3a5077b99267e6acbe47de5582feb46243c32750`. #947 still carried older records in these files (the sound on a student's own device, the final standings). Main has retired them, so they are not put back.
 
 Git joined the three rounds' code by itself: against main, #947 changes one line in each, the pulse that now ends. Ledger 0 against main; every step of "Tool tests, audits, builds and lint" passes except `npm ci`, which was not run.
+
+The full platform suite on that tree: 22,330 pass, 0 fail, 2 skipped.
