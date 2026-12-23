@@ -150,7 +150,14 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
   - Grade Export in today's view still opens on the class before.
   - The second fault is worse: the same steps now leave an empty page that says Home, because today's sidebar passes no screen name.
   - The lane's three cases pass on it. Lint, the build and a full suite are not run by me on this cut.
-- The new join carries the same code, so it waits for the next cut. Patch W's product code has not changed (`382710db1ae4`), so my TAKE on that code stands. On the next join I will run W's new case and both sides' browser checks.
+- **Third cut (`caef2a3e43ea`, tree `fa9939dbbca8`): TAKE, with the owner's yes, once a full suite on it is clean.** All three things I asked for are done.
+  - Grade Export in today's view opens on the class chosen while it opens. After a change of view, the screen that was pressed is the one that opens.
+  - A student's clock is exactly as before: I got the same readings as on #928. The clock fault itself is real and older than this patch; the lane has listed it for a lane of its own.
+  - All 8 of the lane's navigation cases pass, and so do my own 13. The student's screens draw as they did.
+  - **Planted faults, all red:** a new tracker on every draw (4 of 5 cases), the class bar left out, the sidebar keeping its first class, the screen opened again on the old class.
+  - Ledger 0, lint 0, build 0. Two built files differ from #928, the shared app file and the teacher workspace, besides the list of files.
+  - **Asked, not holding it:** the new view's Points & passes has its own class buttons, and they still set the class alone. By keyboard only, with All classes chosen: press TEAMS, then choose a class there while it opens. The bar says that class and TEAMS shows all of them.
+- **The third join (`c272fbcd840d`, tree `4d9b05fb27a0`) with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. Every accessibility case and #926's journeys are running on the two together; no verdict until they end.
 
 ### Accessibility patch W: "Assign to class" (no switch)
 
