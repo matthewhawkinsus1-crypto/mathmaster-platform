@@ -35,8 +35,8 @@
 | List 1, 1 | PLANES-FIT | With audit eight again: "take" once its full run is clean |
 | List 1, 2 | VIEW-STUDENT-WORK | With audit eight again: "take" once its full run is clean |
 | 525 | SETUP-TITLE-ONCE | By itself, on main with #901. Audit eight: TAKE with the owner's yes; the full run is clean |
-| 550 | NO-CLASS-TO-CHOOSE | By itself, on main with #901. Full run queued, then an audit |
-| 553 | NO-ROSTER-NOTICE-SPACE | By itself, on main with #901. Full run going, with row 550 |
+| 550 | NO-CLASS-TO-CHOOSE | By itself, on main with #901. Full run clean; with audit eight |
+| 553 | NO-ROSTER-NOTICE-SPACE | By itself, on main with #901. Full run clean; with audit eight |
 | List 1, 3 | PROJECTOR-EQUATION | Withdrawn, by the integrator's ruling: LC-DEMO-02 of the Live Challenge lane stands |
 | List 1, 7 | SCREEN-NAMES | Dropped: the teacher view lane has it |
 | List 1, 13 | EMPTY-ANSWER-BOX | Dropped: the question-screen lane has it. Mine also emptied the answer boxes of the graph question |

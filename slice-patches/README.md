@@ -43,8 +43,8 @@ Cut on main `716113f5d` with pull request #901 merged (tree `e5071da8307fc923c94
 | Patch | Walk row | What a person sees change | Who sees it |
 | --- | --- | --- | --- |
 | `SETUP-TITLE-ONCE` | 525 | Review / Edit Setup says the lesson's title once under its heading: "title · Existing". Before, "title · Existing · title". | Teachers, laptop and phone |
-| `NO-CLASS-TO-CHOOSE` `42db73ba0675` (tree `a625635b3bc2` on main `5083a3cd6aac`) | 550 | Home no longer asks for a class when the teacher has none. Its browser check fails on main and with two planted faults; first load +3 bytes for a teacher. Full run still to come | Teachers with no class of their own, laptop and phone |
-| `NO-ROSTER-NOTICE-SPACE` `2bbef1563b2c` (tree `54dfdaf30c5f` on main `5083a3cd6aac`) | 553 | The class bar's notice about a student on no roster has a space between its two sentences. #901's own check of that notice now reads it whole, and fails on main; first load +4 bytes for a teacher. Full run going, together with row 550 | Teachers, laptop and phone |
+| `NO-CLASS-TO-CHOOSE` `42db73ba0675` (tree `a625635b3bc2` on main `5083a3cd6aac`) | 550 | Home no longer asks for a class when the teacher has none. Its browser check fails on main and with two planted faults; first load +3 bytes for a teacher. Full run clean, together with row 553 (tree `77d02bbc640a`): 22,486 run, 22,484 pass, 0 fail, 2 skipped | Teachers with no class of their own, laptop and phone |
+| `NO-ROSTER-NOTICE-SPACE` `2bbef1563b2c` (tree `54dfdaf30c5f` on main `5083a3cd6aac`) | 553 | The class bar's notice about a student on no roster has a space between its two sentences. #901's own check of that notice now reads it whole, and fails on main; first load +4 bytes for a teacher. Full run clean, with row 550 | Teachers, laptop and phone |
 
 sha256 `5681f7a348267c5014ee5a3c00f58281c61465c2dc452f0041e6c25567464d3e`, tree `d4ee682500d78cd7f8cdb805fe7d5d3022823b45`. First load as written: teacher home −14, the other two 0.
 
