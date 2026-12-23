@@ -1690,6 +1690,8 @@ This replaces the lists in part 33. `browser-accessibility-ratchet` and `browser
 
 **Browser jobs at 21:46 UTC on `7ce89961f5ce`, tree `1ac33f7582e7`: 20 of 26 passed, 0 failed, 6 not finished.** The run was stopped by this machine's two-hour limit, not by a failure, and carries on from where it was. Not finished: `student`, `student-teaching`, `student-replays`, `every-question-renders`, `student-representations`, `work-view-matrix`. The 40 on `5083a3cd6aac` come after them; none has started.
 
+**Browser jobs at 23:46 UTC: 39 passed, 0 failed, 27 to go.** On `7ce89961f5ce`, tree `1ac33f7582e7`, all 26 passed (exit 0). On `5083a3cd6aac`, tree `b0312991a5e5`, 13 of 40 passed: `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-large-text/1` to `/3`, `browser-teacher-large-text/1` to `/3` and `browser-teacher-a11y-sweep/1` to `/3`. The two-hour limit stopped the run again; the other 27 carry on from there.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
