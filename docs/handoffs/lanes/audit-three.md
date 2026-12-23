@@ -2,6 +2,10 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## A student's profile (C), re-cut: TAKE once the owner says yes (23 December 2026, 20:08 UTC)
+
+**Covers:** `STUDENT-PROFILE-WORDS`, `claude/lane-polish-fixes-teacher-data`, sha256 `5f67eff6e391` (replaces `572a842f9fc4`), alone on main `5083a3cd6aac`. Tree from scratch `f6b675bc9954`, the lane's; ledger 0; its 7 tests pass. My one sentence is in the code, the test and the note, and nothing else moved but its ledger row. It still clashes with EV-1, held off: whichever lands second is cut again. Not looked at on screen. **For the owner:** the words in the note's table.
+
 ## A Test's checks (J), re-cut: TAKE once the owner says yes (23 December 2026, 20:06 UTC)
 
 **Covers:** `TEST-CHECKS-WORDS`, `claude/lane-polish-fixes-teacher-data`, sha256 `158bf53753b9` (replaces `39f8499c3cca`), alone on main `5083a3cd6aac`. Tree from scratch `6247eb52e06e`, the lane's; ledger 0. My one change is made in the code, the test and the note's table, and nothing else moved but that line's ledger row. The four platform files: 64 pass, none skipped. The emulator run was on the cut before; the sentence it reads is the same. **For the owner:** the words in the note's table.
