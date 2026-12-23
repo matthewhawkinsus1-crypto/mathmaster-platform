@@ -31,6 +31,12 @@ At 19:17 UTC, on `66fc479d4302` (`main` `716113f5d045`), 9 of 53 finished, all p
 
 **`main` `7ce89961f5ce` (19:13 UTC):** shares no file with the set. By the lead's ruling the list finishes where it is; what the next `main` needs is run once after it.
 
+**Jobs moved to the newest `main`** (the lead, 19:28 UTC), each run once there, on tree `93711aa2e37cc9257fae8a64bf50deb5986fbc6f` while `7ce89961f5ce` is the newest. I searched each unstarted job's drivers and every file under `tests/browser` they import, ignoring case, for step algebra, step by step, multi-relation, linear intercepts, radical, `equationWorkspacePlanner` and `stepAlgebraDriver`. A hit in a helper is enough, so the list errs on the long side.
+
+- **Moved, 32:** accessibility 10 (`ratchet`, `contrast-and-targets`, `contrast-dark`, `keyboard-and-names`, `large-text` 1 to 3, `teacher-large-text` 1 to 3); theme 5; work view matrix 2; and 15 of `student-teacher-journeys`: `teacher-case-review`, `question-editor`, `district-id`, `radical-server-grading`, `private-controls`, `step-algebra-operand`, `app-urls`, `student`, `student-teaching`, `student-replays`, `every-question-renders`, `student-representations`, `student-grade-journeys`, `pass3-student-journeys`, `teacher-new-view`.
+- **Stay on `66fc479d4302`, 7,** with nothing found: `accommodation-review`, `teacher`, `teacher-drafts`, `teams-family-emails`, `honors-ccmr`, `submit-and-finish`, `restored-draft-focus`.
+- The 14 begun before the ruling are searched the same way when they end.
+
 `ledger:switches` against `main` says there that 11 recorded hunks are gone, and says exactly the same without the set. All are `main`'s own files, laid on in scratch without `main`'s history. The set changes nothing under `src/` or `functions/`. To be run again when the preview takes `main`.
 
 ### 23 December 2026, 17:18 UTC: the twentieth so far, the newest `main`, and a browser list that was short
