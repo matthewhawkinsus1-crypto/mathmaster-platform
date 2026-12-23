@@ -413,7 +413,9 @@ On main alone the secure Test patches give `79b8f3a187d2`, `d52596e804d5` (on th
 
 If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suite of their own before they are ready: the lead's rule.
 
-**Main is now `716113f5d045`** (marking of step algebra; none of this lane's files). The whole order applies unchanged there: after L `74b60151db11`, the four `eb464987df64`, the strip `3e9343563d63`, then the secure Test patches `8f74735f4f4c`, `229992404229`, `4a53edbbedaf`. Ledger not run again on it yet.
+**Main is now `716113f5d045`** (marking of step algebra; none of this lane's files). The whole order applies unchanged there: after L `74b60151db11`, the four `eb464987df64`, the strip `3e9343563d63`, then the secure Test patches `8f74735f4f4c`, `229992404229`, `4a53edbbedaf`. **Ledger exit 0 at every one of these steps** against the step before; the four also exit 0 against main. Trees: strip `3e9343563d63`, everything `4a53edbbedaf`.
+
+**Browser jobs, by tree** (the lead's ruling of 18:25 UTC). On `5327278cb4ca` (main `c31cb695c453`) these stand: `pass3-test-cycle-lifecycle`, pass; `student-runtime-4`, running. These passed there too, but open or mark step algebra or radicals, so they run again: `student-runtime`, `-2`, `-3`, `pass3-student-screens-2`, `pass3-test-cycle-rich-tools`. Everything else runs once, on `3e9343563d63` (main `716113f5d045`), and so do the emulator suites.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
