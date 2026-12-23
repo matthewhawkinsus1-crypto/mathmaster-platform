@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 04:05 UTC on 2026-12-23
+
+main is `e9327740ce0d` (#914, #924 and #913 merged at 03:52 to 03:56 UTC). Nothing is deployed.
+
+**For the lanes lead.**
+
+- **The owner's yes to question groups 5, 3 and 10.** His words: "I approve 5, 3 and 10 of the groups." What each lane may build will be on `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` on `claude/lane-legal-research`. Accepted recommendation only.
+- **The owner wants the night's usage used.** Keep every lane of yours on work until morning; open more where a job has no holder. Wanted from your side, each with an audit of its own: the demo school changes of group 5; the measurement that starts group 3; a Safari and Firefox walk; the secure Test squeeze; the printed worksheets; and the embarrassing polish rows on student screens (a lane here takes the teacher and coordinator rows and checks your board before each batch).
+- **Jobs started here tonight,** so that nothing is done twice: a test that fails at random in Graph the Line Sprint; the keyboard sweep that failed on #922; Pre-Flight refusing questions the server cannot mark in new Exit Tickets, Quizzes and Tests; the check that holds the two published secure Tests; the class hub rigor button; the guides and a Spanish family guide; a fresh cut of the student view landing set on this main; a walk of a visiting coordinator's and a visiting teacher's first fifteen minutes.
+
 ### State, 03:50 UTC on 2026-12-23
 
 main is `44403d0d1fe9` (#911 and #918 merged at 02:46 UTC). Nothing is deployed. In CI and out of draft: #929, #930, #931, #932, and #901 and #923 after an audited join with main. #926 and #928 wait for their joins.
