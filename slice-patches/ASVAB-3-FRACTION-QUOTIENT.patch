@@ -1,0 +1,194 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 8e1b963e0..ac2447465 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -1,9 +1,10 @@
+ [
+-{"key":"08ed97b9b445bfa4","at":"+147587","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"08ed97b9b445bfa4","at":"+27368","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
+ {"key":"6fd29ff65d3282fd","at":"+147658","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"89b0c925520be122","at":"+147668","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"8bd52385fc39ea11","at":"+149692,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
+ {"key":"b9f1ecf97d798af2","at":"+147663","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"eaa2c2210b97d9e9","at":"+27412,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
+ {"key":"f0405078bb991605","at":"+147673","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+new file mode 100644
+index 000000000..78a3118b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+@@ -0,0 +1,5 @@
++# a fraction as a quotient
++
++- **Box (d), a fix.** One ASVAB practice question could draw 4 over 2, where 4 - 2 is right as well as 4 divided by 2. That one draw is left out. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index e41bfc3dd..0e96f64fb 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -2434,7 +2434,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 1,
+@@ -2478,7 +2478,8 @@
+     },
+     "derived": {},
+     "constraints": [
+-     "a!=b"
++     "a!=b",
++     "a!=b*(a-b)"
+     ]
+    },
+    "assessmentItemFormat": "multipleChoice",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 8817c32f2..d2b5e8c4e 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 8817c32f2..d2b5e8c4e 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index b02a860f1..09cd89141 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -598,6 +598,7 @@ mk('6.2D', 'order-mixed-signs', {
+ // A fraction is a division.
+ 
+ mk('6.2E', 'fraction-written-as-a-quotient', {
++  familyVersion: 3,
+   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
+   prompt: 'Which division has the same value as $\\frac{{{a}}}{{{b}}}$?',
+   generator: {
+@@ -606,7 +607,8 @@ mk('6.2E', 'fraction-written-as-a-quotient', {
+       b: { type: 'int', min: 2, max: 40 },
+     },
+     derived: {},
+-    constraints: ['a!=b'],
++    // 4 over 2 is 2, and so is 4 - 2.
++    constraints: ['a!=b', 'a!=b*(a-b)'],
+   },
+   choices: [
+     { label: plain('{{a}} \\div {{b}}'), correct: true },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 8817c32f2..d2b5e8c4e 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -27365,7 +27365,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27409,7 +27409,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+diff --git a/tests/platform/asvabFractionAsAQuotient.test.mjs b/tests/platform/asvabFractionAsAQuotient.test.mjs
+new file mode 100644
+index 000000000..8fc2fbf7e
+--- /dev/null
++++ b/tests/platform/asvabFractionAsAQuotient.test.mjs
+@@ -0,0 +1,47 @@
++/*
++ * "Which division has the same value as 4/2?" offered 4 - 2 as well as 4 ÷ 2. Both
++ * are 2. One version in 3,394 showed it, so every version is walked here.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, evaluateExpression, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2E_fraction_written_as_a_quotient'));
++const versions = Array.from({ length: 60 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('in every version one option has the value of the fraction', () => {
++  const { a, b } = template.generator.parameters;
++  let walked = 0;
++  for (let top = a.min; top <= a.max; top += 1) {
++    for (let bottom = b.min; bottom <= b.max; bottom += 1) {
++      if (!template.generator.constraints.every((rule) => evaluateExpression(rule, { a: top, b: bottom }) === 1)) continue;
++      walked += 1;
++      const right = [top / bottom, bottom / top, top * bottom, top - bottom].filter((value) => Math.abs(value - top / bottom) < 1e-12);
++      assert.equal(right.length, 1, `${top} over ${bottom}`);
++    }
++  }
++  assert.ok(walked > 3300, `${walked} versions`);
++});
++test('the four options are the four ways of joining the two numbers, and the division is marked right', async () => {
++  for (const question of versions) {
++    const [top, bottom] = numbersIn(question.prompt);
++    assert.deepEqual(question.choices.map((choice) => choice.label).sort(), [`$${top} \\div ${bottom}$`, `$${bottom} \\div ${top}$`, `$${top} \\times ${bottom}$`, `$${top} - ${bottom}$`].sort());
++    assert.deepEqual(await markedRight(question), [`$${top} \\div ${bottom}$`]);
++  }
++});

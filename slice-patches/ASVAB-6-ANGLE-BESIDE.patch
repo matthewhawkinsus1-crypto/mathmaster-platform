@@ -1,0 +1,264 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 00150e7a2..3cbb8d49b 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -1,11 +1,15 @@
+ [
+-{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
++{"key":"08ed97b9b445bfa4","at":"+150202","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
++{"key":"145b30d165861dbc","at":"+150226","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
++{"key":"54d1ea0c049aca7f","at":"+150218","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"6fd29ff65d3282fd","at":"+147658","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"89b0c925520be122","at":"+147668","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"8bd52385fc39ea11","at":"+149692,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
+ {"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
+ {"key":"b9f1ecf97d798af2","at":"+147663","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"bfb449a24662cf5d","at":"+150310","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"eaa2c2210b97d9e9","at":"+27412,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
++{"key":"ec30e42706dd37c3","at":"+150216","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"f0405078bb991605","at":"+147673","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/asvab-angle-beside.md b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+new file mode 100644
+index 000000000..baf35ff3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+@@ -0,0 +1,5 @@
++# the angle beside the exterior one
++
++- **Box (d), a fix.** One ASVAB practice question asked for "the third interior angle" when two were unknown and both were offered. It now says which one. Its key does not change. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 4b83f0e56..f25789aee 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30723,7 +30723,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30737,9 +30737,9 @@
+     "source": "MathMaster ASVAB fidelity rebuild",
+     "kit": "ccmr-asvab-v2.1"
+    },
+-   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+    "solutionReview": {
+-    "headline": "The third angle is the one beside the exterior angle.",
++    "headline": "The two angles at one vertex make a straight line.",
+     "reasoning": [
+      "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+      "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -30747,7 +30747,7 @@
+     "answerSummary": "It is ${{answer}}^\\circ$."
+    },
+    "attemptFeedback": [
+-    "Subtracting the remote angle gives the other remote angle, not the third one."
++    "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+    ],
+    "supportHints": [
+     "Ask which vertex the exterior angle belongs to."
+@@ -30831,7 +30831,7 @@
+     ],
+     "directAssessmentEvidence": true,
+     "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+    }
+   },
+   {
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 1e69fd129..fea263590 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -150199,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150213,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150223,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150307,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 1e69fd129..fea263590 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -150199,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150213,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150223,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150307,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index e06deada0..76ec1f213 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6764,8 +6764,9 @@ mkc('8.8D', 'gap-between-two-exterior-angles', {
+ });
+ 
+ mkc('8.8D', 'third-angle-from-an-exterior-one', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+-  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?',
++  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?',
+   generator: {
+     parameters: {
+       e: { type: 'int', min: 95, max: 170 },
+@@ -6789,9 +6790,9 @@ mkc('8.8D', 'third-angle-from-an-exterior-one', {
+     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
+   ],
+   reasoning: ['The exterior angle sits on a straight line with the interior angle at the same vertex.', 'So that interior angle is $180 - {{e}} = {{answer}}^\\circ$.'],
+-  answerSummary: { headline: 'The third angle is the one beside the exterior angle.', text: 'It is ${{answer}}^\\circ$.' },
++  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
+   hint: 'Ask which vertex the exterior angle belongs to.',
+-  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
++  feedback: 'Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle.',
+ });
+ 
+ mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 1e69fd129..fea263590 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -150199,7 +150199,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150213,9 +150213,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150223,7 +150223,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150307,7 +150307,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/tests/platform/asvabAngleBeside.test.mjs b/tests/platform/asvabAngleBeside.test.mjs
+new file mode 100644
+index 000000000..7b9682a75
+--- /dev/null
++++ b/tests/platform/asvabAngleBeside.test.mjs
+@@ -0,0 +1,27 @@
++/*
++ * "What is the third interior angle?" was asked with two angles unknown, and both
++ * were offered. The question now names the one it means, and the server marks it.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8D_third_angle_from_an_exterior_one'));
++
++test('the angle asked for is the one beside the exterior angle, and only it is marked right', async () => {
++  for (let index = 0; index < 100; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `beside-${index}`, 4);
++    assert.match(question.prompt, /What is the interior angle beside the exterior one\?$/);
++    const beside = 180 - Number(/measures \$(\d+)/.exec(question.prompt)[1]);
++    const { stored, served } = await issueAsServed(question);
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, Number(choice.label.replaceAll('$', '')) === beside, `${choice.label}: ${question.prompt}`);
++    }
++  }
++});

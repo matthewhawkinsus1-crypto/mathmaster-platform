@@ -1,0 +1,1124 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 282f47169..4c3afa7a9 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -29,7 +29,7 @@
+ {"key":"08613b0b1bc3d7af","at":"+60804","box":"d","what":"mm_asvab_mk_8_4B_value_further_along_a_proportional_graph: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"087962ec17c2c7de","at":"+2820","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"08a3018e92a85612","at":"+118903","box":"d","what":"mm_asvab_ar_8_12D_deposit_behind_a_two_year_balance: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+-{"key":"08ed97b9b445bfa4","at":"+2626","box":"d","what":"mm_asvab_ar_6_5A_model_to_real_reverse: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4","at":"+26795","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"08ed97b9b445bfa4#10","at":"+8656","box":"d","what":"mm_asvab_ar_7_4B_rate_from_two_readings: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#100","at":"+53586","box":"d","what":"mm_asvab_mk_7_11B_substituting_into_a_two_step_difference: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#101","at":"+53726","box":"d","what":"mm_asvab_mk_7_11B_does_the_load_fit: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -140,7 +140,7 @@
+ {"key":"08ed97b9b445bfa4#197","at":"+99998","box":"d","what":"mm_asvab_mk_A2_7C_the_remainder_of_a_division: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#198","at":"+100148","box":"d","what":"mm_asvab_mk_A2_7C_divide_by_a_quadratic: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#199","at":"+100296","box":"d","what":"mm_asvab_mk_A2_7C_height_of_a_box_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#2","at":"+2773","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#2","at":"+27392","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"08ed97b9b445bfa4#20","at":"+14060","box":"d","what":"mm_asvab_ar_7_13F_rebate_after_purchase: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#200","at":"+100823","box":"d","what":"mm_asvab_mk_A2_7D_the_factors_that_remain: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#201","at":"+100962","box":"d","what":"mm_asvab_mk_A2_7D_sides_of_a_crate_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -251,7 +251,7 @@
+ {"key":"08ed97b9b445bfa4#297","at":"+145633","box":"d","what":"mm_asvab_mk_8_5H_fare_a_proportional_rule_would_give: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#298","at":"+145786","box":"d","what":"mm_asvab_mk_8_5H_change_that_would_make_a_charge_proportional: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#299","at":"+145910","box":"d","what":"mm_asvab_mk_8_5I_equation_for_a_tank_that_gains_and_loses: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#3","at":"+3268","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#3","at":"+147724","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"08ed97b9b445bfa4#30","at":"+17084","box":"d","what":"mm_asvab_ar_7_4E_kilograms_to_pounds_total: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#300","at":"+146040","box":"d","what":"mm_asvab_mk_8_5I_input_where_a_linear_rule_reaches_zero: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#301","at":"+146193","box":"d","what":"mm_asvab_mk_8_5I_falling_line_written_as_a_rising_one: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -303,7 +303,7 @@
+ {"key":"08ed97b9b445bfa4#37","at":"+20074","box":"d","what":"mm_asvab_ar_6_9C_situation_for_a_one_step_equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#38","at":"+20951","box":"d","what":"mm_asvab_ar_7_10C_hours_from_a_bill: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#39","at":"+21105","box":"d","what":"mm_asvab_ar_7_10C_bill_from_hours: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#4","at":"+4006","box":"d","what":"mm_asvab_ar_6_4F_benchmark_percent_of_money: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#4","at":"+149773","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"08ed97b9b445bfa4#40","at":"+21256","box":"d","what":"mm_asvab_ar_7_10C_two_step_budget_limit: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#41","at":"+21401","box":"d","what":"mm_asvab_ar_7_10C_rate_from_two_bills: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#42","at":"+22047","box":"d","what":"mm_asvab_ar_8_8B_balance_both_sides_solve: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -314,7 +314,7 @@
+ {"key":"08ed97b9b445bfa4#47","at":"+24461","box":"d","what":"mm_asvab_ar_8_12G_years_of_saving_already_done: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#48","at":"+26387","box":"d","what":"mm_asvab_mk_6_2C_order_three_values: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#49","at":"+27254","box":"d","what":"mm_asvab_mk_6_2D_order_mixed_signs: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#5","at":"+4849","box":"d","what":"mm_asvab_ar_6_4G_tip_as_fraction_of_bill: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#5","at":"+150337","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"08ed97b9b445bfa4#50","at":"+27644","box":"d","what":"mm_asvab_mk_6_2E_fraction_as_a_decimal: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#51","at":"+28468","box":"d","what":"mm_asvab_mk_6_3A_which_division_gives_more: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#52","at":"+28742","box":"d","what":"mm_asvab_mk_6_3C_counters_after_zero_pairs: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -408,6 +408,7 @@
+ {"key":"138b9fdc0852f3ff","at":"+133378","box":"d","what":"mm_asvab_mk_7_5C_claim_about_redrawing_at_half_scale: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"1433e35d98bb9473","at":"+69208","box":"d","what":"mm_asvab_mk_8_7A_height_of_a_drum: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"14579dc23fefff16","at":"+107012","box":"d","what":"mm_asvab_ar_6_4G_bill_with_tip_and_split: the amount was not a whole number and no rounding was asked for. The prompt now asks for the nearest dollar."},
++{"key":"145b30d165861dbc","at":"+150361","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"1490ea23b90523d1","at":"+63961","box":"d","what":"mm_asvab_mk_8_5F_is_this_situation_proportional: the option spoke of doubling a number the student never saw. It now names the amount doubled."},
+ {"key":"14afb92dc1a15f19","at":"+77197,2","box":"d","what":"mm_asvab_mk_A_2E_parallel_through_a_point: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"14cbcad0932e6705","at":"+146064","box":"d","what":"mm_asvab_mk_8_5I_input_where_a_linear_rule_reaches_zero: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+@@ -684,6 +685,7 @@
+ {"key":"54aa9b01db6f92e3","at":"+167394","box":"d","what":"mm_asvab_mk_A2_7D_claim_about_testing_a_factor: a repeated root broke the key. The prompt now says the root is not repeated."},
+ {"key":"54b9f1216dfa5c67","at":"+15220","box":"d","what":"mm_asvab_ar_8_12A_cheaper_of_two_loans: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"54bbcc5ac1296e70","at":"+105323","box":"d","what":"mm_asvab_ar_6_4D_which_supplier_is_cheaper_and_by_how_much: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"54d1ea0c049aca7f","at":"+150353","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"5518f397f469c507","at":"+51393","box":"d","what":"mm_asvab_mk_7_9D_doubling_the_lateral_surface: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"55b7b123937b2cd8","at":"+72106","box":"d","what":"mm_asvab_mk_8_8A_unknown_collected_too_early: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"55b83b584c6cf733","at":"+48636","box":"d","what":"mm_asvab_mk_7_8C_what_the_string_supports: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -824,6 +826,7 @@
+ {"key":"6fa52caa81b478f6","at":"+165230","box":"d","what":"mm_asvab_mk_A2_6E_other_solution_of_an_absolute_value_equation: nothing said which of the two solutions was given. The prompt now says it is the larger one."},
+ {"key":"6fc43fc105470dc6","at":"+145514","box":"d","what":"mm_asvab_mk_8_5H_length_where_two_suppliers_level: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"6fc8ff64dfdbd7b2","at":"+50761","box":"d","what":"mm_asvab_mk_7_9C_adding_perimeters_instead_of_areas: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"6fd29ff65d3282fd","at":"+147795","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"706a352333731704","at":"+112140","box":"d","what":"mm_asvab_ar_7_13A_which_bracket_the_receipt_shows: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"7083d8ae18418c33","at":"+81110","box":"d","what":"mm_asvab_mk_A_3C_what_the_horizontal_crossing_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"712b9f406db73a6d","at":"+75615","box":"d","what":"mm_asvab_mk_A_2B_signs_in_point_slope: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -930,10 +933,12 @@
+ {"key":"8897b8ac856d264e","at":"+133459","box":"d","what":"mm_asvab_mk_7_5C_claim_about_redrawing_at_half_scale: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"88b2de44dd56d9cd","at":"+156033","box":"d","what":"mm_asvab_mk_A_5A_sound_first_step_on_two_brackets: subtracting a number is sound when it is done to both sides. The option now does it to one side only."},
+ {"key":"88c31b2b5ce053ce","at":"+49804","box":"d","what":"mm_asvab_mk_7_9B_circumference_with_a_fraction_for_pi: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"89b0c925520be122","at":"+147805","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"89b984e82ccf336a","at":"+131972","box":"d","what":"mm_asvab_mk_7_4A_time_for_a_faster_machine: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"8a564297ef6ac045","at":"+92820","box":"d","what":"mm_asvab_mk_A_12A_a_relation_described_in_words: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"8b509b498c822c3a","at":"+56406","box":"d","what":"mm_asvab_mk_8_2C_back_to_a_plain_number: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"8b8de94dc841a4eb","at":"+66908","box":"d","what":"mm_asvab_mk_8_6A_volume_from_base_and_height: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"8bd52385fc39ea11","at":"+149828,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"8be90f81c1a83a86","at":"+157515","box":"d","what":"mm_asvab_mk_A_7A_vertex_from_standard_form: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"8bebb21ba2ed4c4d","at":"+102939","box":"d","what":"mm_asvab_mk_A2_7G_the_side_of_a_square_plot: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"8bfaac6f315434bb","at":"+155979","box":"d","what":"mm_asvab_mk_A_5A_sound_first_step_on_two_brackets: subtracting a number is sound when it is done to both sides. The option now does it to one side only."},
+@@ -1032,6 +1037,7 @@
+ {"key":"9c7cbed47927bdf3","at":"+70830","box":"d","what":"mm_asvab_mk_8_7D_distance_between_two_points: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"9d76f97e78956f3f","at":"+7686","box":"d","what":"mm_asvab_ar_6_5C_which_two_match: two printed records were the same share, so one option repeated another. The fourth option now says they all match."},
+ {"key":"9e4001cc54c10f30","at":"+64531,3","box":"d","what":"mm_asvab_mk_8_5F_steady_increase_read_as_proportional: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
++{"key":"9e8833940a5d26c0","at":"+26852","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"9ec9339a1188595a","at":"+154422","box":"d","what":"mm_asvab_mk_A_2I_claim_about_a_counting_and_money_system: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9ef70abe51d52d2a","at":"+16970","box":"d","what":"mm_asvab_ar_7_4E_mixed_units_route_total: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9f122c81555675b1","at":"+46304","box":"d","what":"a fix from the content review. No grader changes."},
+@@ -1147,6 +1153,7 @@
+ {"key":"b8ba6ccdc3ced3b5#2","at":"+74204,3","box":"d","what":"mm_asvab_mk_8_9_checked_in_one_equation_only: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"b94bf0c5ffeaa723","at":"+157606","box":"d","what":"mm_asvab_mk_A_7A_vertex_from_standard_form: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"b96ed80477427d2f","at":"+72395","box":"d","what":"mm_asvab_mk_8_8C_cost_where_two_plans_meet: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"b9f1ecf97d798af2","at":"+147800","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"ba5f633d9a50c35d","at":"+46299","box":"d","what":"mm_asvab_mk_7_7_what_the_constant_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ba69789e31b77e71","at":"+148144","box":"d","what":"mm_asvab_mk_8_7B_height_from_a_curved_surface: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"ba82f9999d222ee5","at":"+23263","box":"d","what":"mm_asvab_ar_8_12D_compound_against_a_simple_deposit: the numbers drawn could make \"how much more\" false. The question now asks how far apart the balances are."},
+@@ -1166,6 +1173,7 @@
+ {"key":"be8626c0fe98ddcb","at":"+69588","box":"d","what":"mm_asvab_mk_8_7B_lateral_surface_of_a_cylinder: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"be89f234ccbdba0d","at":"+45453","box":"d","what":"mm_asvab_mk_7_5C_actual_length_from_a_drawing: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"bf65fc883b4d7a03","at":"+49808","box":"d","what":"mm_asvab_mk_7_9B_circumference_with_a_fraction_for_pi: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"bfb449a24662cf5d","at":"+150445","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"c0f965d6ed604439","at":"+111841","box":"d","what":"mm_asvab_ar_7_13A_gross_behind_a_pay_slip: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"c105737ec3f5f6c9","at":"+91708,3","box":"d","what":"mm_asvab_mk_A_11B_multiply_and_divide_powers: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"c10faec8bc58e262","at":"+65999","box":"d","what":"mm_asvab_mk_8_5H_doubling_the_amount: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1309,6 +1317,7 @@
+ {"key":"e8e5d1f2eb380883","at":"+65807","box":"d","what":"mm_asvab_mk_8_5H_table_of_a_real_situation: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"e905a06a8aa6c83a","at":"+105675","box":"d","what":"mm_asvab_ar_6_5A_drawn_length_from_a_budget: inches on the plan and inches of fence were not told apart. The prompt now says inches on the plan."},
+ {"key":"e92d8e775886ef97","at":"+71839,3","box":"d","what":"mm_asvab_mk_8_8A_inequality_with_both_sides: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"eaa2c2210b97d9e9","at":"+27436,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"ead154438ce32e24","at":"+81775","box":"d","what":"mm_asvab_mk_A_3F_about_when_two_plans_cost_the_same: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"ead650863125c37d","at":"+143502,2","box":"d","what":"mm_asvab_mk_8_5A_length_that_matches_another_cost: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"eada468dfb0e5764","at":"+81071","box":"d","what":"mm_asvab_mk_A_3C_what_the_horizontal_crossing_stands_for: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1319,6 +1328,7 @@
+ {"key":"ebcd8fc1a426a1ab","at":"+154050","box":"d","what":"mm_asvab_mk_A_2I_system_with_a_refund: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ebdf387d976d59ce","at":"+97066","box":"d","what":"mm_asvab_mk_A2_6E_solve_a_linear_absolute_value_equation: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"ec17fab0e852f705","at":"+67932","box":"d","what":"mm_asvab_mk_8_6B_thirding_the_radius: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
++{"key":"ec30e42706dd37c3","at":"+150351","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"ec369770fa9b8dfd","at":"+31715","box":"d","what":"mm_asvab_mk_6_7A_prime_factorization_of_a_number: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ec5d30bfbdf8dc14","at":"+3377","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ece7cbb25c05babf","at":"+73120","box":"d","what":"mm_asvab_mk_8_8D_angles_on_a_transversal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1332,6 +1342,7 @@
+ {"key":"efd8604c824d9e65","at":"+77035","box":"d","what":"mm_asvab_mk_A_2D_constant_taken_upside_down: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"effb8528c8cfc538","at":"+12191","box":"d","what":"mm_asvab_ar_7_13A_tax_gap_between_counties: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"f039c8ec26b34200","at":"+24475","box":"d","what":"mm_asvab_ar_8_12G_years_of_saving_already_done: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"f0405078bb991605","at":"+147810","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"f07fe6db5de95eea","at":"+47924","box":"d","what":"mm_asvab_mk_7_8B_extra_room_in_the_prism: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"f080104741e777b4","at":"+35632","box":"d","what":"mm_asvab_mk_6_10A_height_from_a_triangle_area: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"f0fe2ce85acad267","at":"+65641","box":"d","what":"mm_asvab_mk_8_5H_cost_of_a_proportional_service: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+@@ -1389,6 +1400,7 @@
+ {"key":"fdadb83d5bb12f48","at":"+47406","box":"d","what":"mm_asvab_mk_7_8A_halving_instead_of_thirding: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"fdbe7a25b1bfe3ed","at":"+12693","box":"d","what":"mm_asvab_ar_7_13A_which_item_carries_more_tax: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"fddf514079104047","at":"+77303","box":"d","what":"mm_asvab_mk_A_2E_which_line_is_parallel: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
++{"key":"fdec51f6996b262e","at":"+149838","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: one option is right, and it is the one marked. No grader changes."},
+ {"key":"fe93e137800b5a2f","at":"+32075","box":"d","what":"mm_asvab_mk_6_7A_which_power_is_greatest: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"fec01ae157aee4ba","at":"+148235","box":"d","what":"mm_asvab_mk_8_7B_height_from_a_curved_surface: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"ff469af63c7e1409","at":"+61242","box":"d","what":"mm_asvab_mk_8_4C_what_the_starting_value_means: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-angle-beside.md b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+new file mode 100644
+index 000000000..baf35ff3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+@@ -0,0 +1,5 @@
++# the angle beside the exterior one
++
++- **Box (d), a fix.** One ASVAB practice question asked for "the third interior angle" when two were unknown and both were offered. It now says which one. Its key does not change. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+new file mode 100644
+index 000000000..78a3118b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
+@@ -0,0 +1,5 @@
++# a fraction as a quotient
++
++- **Box (d), a fix.** One ASVAB practice question could draw 4 over 2, where 4 - 2 is right as well as 4 divided by 2. That one draw is left out. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+new file mode 100644
+index 000000000..896b103e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+@@ -0,0 +1,5 @@
++# the least of four negatives
++
++- **Box (d), a fix.** One ASVAB practice question marked the second least value in every version. The fraction now sits just below the whole number beside it, as its solution always said. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-second-drum.md b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+new file mode 100644
+index 000000000..6731eb33d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+@@ -0,0 +1,5 @@
++# the second drum
++
++- **Box (d), a fix.** One ASVAB practice question asks for a volume in cubic cm and its options left pi out. The four options now carry it. The option marked right is the same one. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+new file mode 100644
+index 000000000..2952ad2e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+@@ -0,0 +1,5 @@
++# the equation solved across a bracket
++
++- **Box (d), a fix.** One ASVAB practice question marked a wrong solution right in every version. Its key, solution and wrong options now follow the printed equation. No grader changes, and nothing stored is marked again.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** ASVAB practice takes the new question with the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 0585d478c..76110f95e 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -28118,7 +28118,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -28189,22 +28189,22 @@
+    "choices": [
+     {
+      "id": "choice-a",
+-     "label": "${{d_diameterForRadius}}$",
++     "label": "${{d_diameterForRadius}}\\pi$",
+      "error": "diameterForRadius"
+     },
+     {
+      "id": "choice-b",
+-     "label": "${{d_forgotFinalStep}}$",
++     "label": "${{d_forgotFinalStep}}\\pi$",
+      "error": "forgotFinalStep"
+     },
+     {
+      "id": "choice-c",
+-     "label": "${{d_usedGivenValue}}$",
++     "label": "${{d_usedGivenValue}}\\pi$",
+      "error": "usedGivenValue"
+     },
+     {
+      "id": "choice-d",
+-     "label": "${{answer}}$"
++     "label": "${{answer}}\\pi$"
+     }
+    ],
+    "responseFields": [
+@@ -30167,7 +30167,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30222,9 +30222,9 @@
+     "derived": {
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+-     "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "b1": "gap*u-gap*w",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30232,7 +30232,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+@@ -30731,7 +30731,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30745,9 +30745,9 @@
+     "source": "MathMaster ASVAB fidelity rebuild",
+     "kit": "ccmr-asvab-v2.1"
+    },
+-   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+    "solutionReview": {
+-    "headline": "The third angle is the one beside the exterior angle.",
++    "headline": "The two angles at one vertex make a straight line.",
+     "reasoning": [
+      "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+      "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -30755,7 +30755,7 @@
+     "answerSummary": "It is ${{answer}}^\\circ$."
+    },
+    "attemptFeedback": [
+-    "Subtracting the remote angle gives the other remote angle, not the third one."
++    "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+    ],
+    "supportHints": [
+     "Ask which vertex the exterior angle belongs to."
+@@ -30839,7 +30839,7 @@
+     ],
+     "directAssessmentEvidence": true,
+     "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+    }
+   },
+   {
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 1eb1c1bac..29ad71f9e 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+@@ -2434,7 +2434,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 1,
+@@ -2478,7 +2478,8 @@
+     },
+     "derived": {},
+     "constraints": [
+-     "a!=b"
++     "a!=b",
++     "a!=b*(a-b)"
+     ]
+    },
+    "assessmentItemFormat": "multipleChoice",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d0fc7461b..f07c6ee77 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147720,7 +147721,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147791,22 +147792,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149769,7 +149770,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149825,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149835,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150333,7 +150334,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150347,9 +150348,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150357,7 +150358,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150441,7 +150442,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..f07c6ee77 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147720,7 +147721,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147791,22 +147792,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149769,7 +149770,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149825,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149835,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150333,7 +150334,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150347,9 +150348,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150357,7 +150358,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150441,7 +150442,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index 8867b72e0..72a47bf36 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6233,6 +6233,7 @@ mkc('8.7A', 'space-left-round-a-sphere-in-a-drum', {
+ });
+ 
+ mkc('8.7A', 'second-drum-of-the-same-height', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'A drum of radius ${{r}}$ cm holds ${{V}}\\pi$ cubic cm, and a second of the same height has radius ${{r2}}$ cm. What does the second hold?',
+   generator: {
+@@ -6254,10 +6255,10 @@ mkc('8.7A', 'second-drum-of-the-same-height', {
+     constraints: ['r!=r2', 'r2*r2*h>9', 'abs(r-r2)>1', 'abs(r2*r2*h-h)>4'],
+   },
+   choices: [
+-    { label: plain('{{answer}}'), correct: true },
+-    { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
+-    { label: plain('{{d_diameterForRadius}}'), error: 'diameterForRadius' },
+-    { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
++    { label: plain('{{answer}}\\pi'), correct: true },
++    { label: plain('{{d_usedGivenValue}}\\pi'), error: 'usedGivenValue' },
++    { label: plain('{{d_diameterForRadius}}\\pi'), error: 'diameterForRadius' },
++    { label: plain('{{d_forgotFinalStep}}\\pi'), error: 'forgotFinalStep' },
+   ],
+   reasoning: ['The first drum gives the shared height as ${{V}} \\div {{r}}^{2} = {{h}}$ cm.', 'The second then holds ${{r2}}^{2} \\times {{h}} = {{answer}}$ lots of $\\pi$.'],
+   answerSummary: { headline: 'Recover the shared height, then rebuild with the new radius.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
+@@ -6698,6 +6699,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6710,16 +6712,17 @@ mkc('8.8C', 'solve-across-a-bracket', {
+     derived: {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+-      b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
++      // m1*x + b1 = m2*(x - c) comes to gap*x = b1 + m2*c, and m2*c is gap*w.
++      b1: 'gap*u-gap*w',
++      answer: 'u',
+       // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+@@ -6827,8 +6830,9 @@ mkc('8.8D', 'gap-between-two-exterior-angles', {
+ });
+ 
+ mkc('8.8D', 'third-angle-from-an-exterior-one', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+-  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?',
++  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?',
+   generator: {
+     parameters: {
+       e: { type: 'int', min: 95, max: 170 },
+@@ -6852,9 +6856,9 @@ mkc('8.8D', 'third-angle-from-an-exterior-one', {
+     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
+   ],
+   reasoning: ['The exterior angle sits on a straight line with the interior angle at the same vertex.', 'So that interior angle is $180 - {{e}} = {{answer}}^\\circ$.'],
+-  answerSummary: { headline: 'The third angle is the one beside the exterior angle.', text: 'It is ${{answer}}^\\circ$.' },
++  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
+   hint: 'Ask which vertex the exterior angle belongs to.',
+-  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
++  feedback: 'Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle.',
+ });
+ 
+ mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 7f6f62f27..cbe7326aa 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -477,6 +477,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3,
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -487,7 +488,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+@@ -600,6 +601,7 @@ mk('6.2D', 'order-mixed-signs', {
+ // A fraction is a division.
+ 
+ mk('6.2E', 'fraction-written-as-a-quotient', {
++  familyVersion: 3,
+   difficultyBand: 1, dok: 1, taskType: 'conceptual', representation: 'symbolic',
+   prompt: 'Which division has the same value as $\\frac{{{a}}}{{{b}}}$?',
+   generator: {
+@@ -608,7 +610,8 @@ mk('6.2E', 'fraction-written-as-a-quotient', {
+       b: { type: 'int', min: 2, max: 40 },
+     },
+     derived: {},
+-    constraints: ['a!=b'],
++    // 4 over 2 is 2, and so is 4 - 2.
++    constraints: ['a!=b', 'a!=b*(a-b)'],
+   },
+   choices: [
+     { label: plain('{{a}} \\div {{b}}'), correct: true },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..f07c6ee77 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+@@ -27389,7 +27389,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2E:fraction-written-as-a-quotient",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -27433,7 +27433,8 @@
+         },
+         "derived": {},
+         "constraints": [
+-          "a!=b"
++          "a!=b",
++          "a!=b*(a-b)"
+         ]
+       },
+       "assessmentItemFormat": "multipleChoice",
+@@ -147720,7 +147721,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147791,22 +147792,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+@@ -149769,7 +149770,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149824,9 +149825,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149834,7 +149835,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+@@ -150333,7 +150334,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150347,9 +150348,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150357,7 +150358,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting the remote angle gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150441,7 +150442,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/tests/platform/asvabAngleBeside.test.mjs b/tests/platform/asvabAngleBeside.test.mjs
+new file mode 100644
+index 000000000..7b9682a75
+--- /dev/null
++++ b/tests/platform/asvabAngleBeside.test.mjs
+@@ -0,0 +1,27 @@
++/*
++ * "What is the third interior angle?" was asked with two angles unknown, and both
++ * were offered. The question now names the one it means, and the server marks it.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8D_third_angle_from_an_exterior_one'));
++
++test('the angle asked for is the one beside the exterior angle, and only it is marked right', async () => {
++  for (let index = 0; index < 100; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `beside-${index}`, 4);
++    assert.match(question.prompt, /What is the interior angle beside the exterior one\?$/);
++    const beside = 180 - Number(/measures \$(\d+)/.exec(question.prompt)[1]);
++    const { stored, served } = await issueAsServed(question);
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, Number(choice.label.replaceAll('$', '')) === beside, `${choice.label}: ${question.prompt}`);
++    }
++  }
++});
+diff --git a/tests/platform/asvabFractionAsAQuotient.test.mjs b/tests/platform/asvabFractionAsAQuotient.test.mjs
+new file mode 100644
+index 000000000..8fc2fbf7e
+--- /dev/null
++++ b/tests/platform/asvabFractionAsAQuotient.test.mjs
+@@ -0,0 +1,47 @@
++/*
++ * "Which division has the same value as 4/2?" offered 4 - 2 as well as 4 ÷ 2. Both
++ * are 2. One version in 3,394 showed it, so every version is walked here.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, evaluateExpression, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2E_fraction_written_as_a_quotient'));
++const versions = Array.from({ length: 60 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('in every version one option has the value of the fraction', () => {
++  const { a, b } = template.generator.parameters;
++  let walked = 0;
++  for (let top = a.min; top <= a.max; top += 1) {
++    for (let bottom = b.min; bottom <= b.max; bottom += 1) {
++      if (!template.generator.constraints.every((rule) => evaluateExpression(rule, { a: top, b: bottom }) === 1)) continue;
++      walked += 1;
++      const right = [top / bottom, bottom / top, top * bottom, top - bottom].filter((value) => Math.abs(value - top / bottom) < 1e-12);
++      assert.equal(right.length, 1, `${top} over ${bottom}`);
++    }
++  }
++  assert.ok(walked > 3300, `${walked} versions`);
++});
++test('the four options are the four ways of joining the two numbers, and the division is marked right', async () => {
++  for (const question of versions) {
++    const [top, bottom] = numbersIn(question.prompt);
++    assert.deepEqual(question.choices.map((choice) => choice.label).sort(), [`$${top} \\div ${bottom}$`, `$${bottom} \\div ${top}$`, `$${top} \\times ${bottom}$`, `$${top} - ${bottom}$`].sort());
++    assert.deepEqual(await markedRight(question), [`$${top} \\div ${bottom}$`]);
++  }
++});
+diff --git a/tests/platform/asvabLeastNegative.test.mjs b/tests/platform/asvabLeastNegative.test.mjs
+new file mode 100644
+index 000000000..6c91e8b03
+--- /dev/null
++++ b/tests/platform/asvabLeastNegative.test.mjs
+@@ -0,0 +1,32 @@
++/*
++ * "Which of these negative values is the least?" marked -(a - 1/d), which sits just
++ * ABOVE -a, so every student who chose the least value was told it was wrong.
++ * The four options are read back as numbers here and the server marks each one.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2D_least_of_four_negatives'));
++const valueOf = (label) => {
++  const [, top, bottom] = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label) || [];
++  return top ? -top / bottom : Number(label.replaceAll('$', ''));
++};
++
++test('the option marked right is the least of the four, and the only one', async () => {
++  for (let index = 0; index < 200; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `least-${index}`, 4);
++    const { stored, served } = await issueAsServed(question);
++    const least = Math.min(...served.choices.map((choice) => valueOf(choice.label)));
++    assert.ok(Number.isFinite(least));
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, valueOf(choice.label) === least, `${choice.label} of ${served.choices.map((entry) => entry.label).join(', ')}`);
++    }
++  }
++});
+diff --git a/tests/platform/asvabSecondDrum.test.mjs b/tests/platform/asvabSecondDrum.test.mjs
+new file mode 100644
+index 000000000..069b2827e
+--- /dev/null
++++ b/tests/platform/asvabSecondDrum.test.mjs
+@@ -0,0 +1,40 @@
++/*
++ * A drum "holds 128π cubic cm", and the options for the second drum left π out: 392
++ * where 392π is meant, so no option was right as printed. The volume is worked
++ * here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_7A_second_drum_of_the_same_height'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++const volume = (label) => { const times = /^\$(\d+)\\pi\$$/.exec(label)?.[1]; return times === undefined ? null : Number(times) * Math.PI; };
++test('the option marked right is the volume of the second drum, π and all, and no other option is', async () => {
++  for (const question of versions) {
++    const [r, firstVolume, r2] = numbersIn(question.prompt);
++    const second = ((firstVolume * Math.PI) / (r * r)) * r2 * r2;
++    const right = question.choices.map((choice) => choice.label).filter((label) => volume(label) !== null && Math.abs(volume(label) - second) < 1e-6);
++    assert.equal(right.length, 1, question.prompt);
++    assert.ok(question.choices.every((choice) => volume(choice.label) !== null), 'every option is written the same way');
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(question.solutionReview.answerSummary.includes(right[0].slice(1, -1)), 'the solution ends on the marked option');
++  }
++});
+diff --git a/tests/platform/asvabSolveAcrossABracket.test.mjs b/tests/platform/asvabSolveAcrossABracket.test.mjs
+new file mode 100644
+index 000000000..c28719c58
+--- /dev/null
++++ b/tests/platform/asvabSolveAcrossABracket.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * "Solve 7x + 72 = 11(x - 4)" marked 18 right. The answer is 29: the key took the
++ * bracket off twice, in every version, and the solution agreed with it. The
++ * equation is solved here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8C_solve_across_a_bracket'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('the option marked right is the solution of the printed equation, and no other option is', async () => {
++  for (const question of versions) {
++    const [, m1, b1, m2, c] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(question.prompt).map(Number);
++    const solves = (x) => m1 * x + b1 === m2 * (x - c);
++    const right = question.choices.map((choice) => choice.label).filter((label) => solves(numbersIn(label)[0]));
++    assert.equal(right.length, 1, question.prompt);
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(solves(numbersIn(question.solutionReview.answerSummary)[0]), `the solution: ${question.prompt}`);
++    assert.ok(question.solutionReview.reasoning[1].endsWith(`so $x = ${numbersIn(right[0])[0]}$.`));
++  }
++});

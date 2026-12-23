@@ -1,0 +1,173 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index ac2447465..00150e7a2 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -1,8 +1,9 @@
+ [
+-{"key":"08ed97b9b445bfa4","at":"+27368","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
++{"key":"08ed97b9b445bfa4","at":"+26771","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
+ {"key":"6fd29ff65d3282fd","at":"+147658","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"89b0c925520be122","at":"+147668","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"8bd52385fc39ea11","at":"+149692,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
++{"key":"9e8833940a5d26c0","at":"+26828","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
+ {"key":"b9f1ecf97d798af2","at":"+147663","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"eaa2c2210b97d9e9","at":"+27412,2","box":"d","what":"mm_asvab_mk_6_2E_fraction_written_as_a_quotient: a fix: the one draw with two right options is left out. No grader changes."},
+ {"key":"f0405078bb991605","at":"+147673","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+new file mode 100644
+index 000000000..896b103e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+@@ -0,0 +1,5 @@
++# the least of four negatives
++
++- **Box (d), a fix.** One ASVAB practice question marked the second least value in every version. The fraction now sits just below the whole number beside it, as its solution always said. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 0e96f64fb..30b35e1f2 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d2b5e8c4e..1e69fd129 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d2b5e8c4e..1e69fd129 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 09cd89141..a4431fc6b 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -476,6 +476,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3,
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -486,7 +487,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d2b5e8c4e..1e69fd129 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26768,7 +26768,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26825,7 +26825,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/tests/platform/asvabLeastNegative.test.mjs b/tests/platform/asvabLeastNegative.test.mjs
+new file mode 100644
+index 000000000..6c91e8b03
+--- /dev/null
++++ b/tests/platform/asvabLeastNegative.test.mjs
+@@ -0,0 +1,32 @@
++/*
++ * "Which of these negative values is the least?" marked -(a - 1/d), which sits just
++ * ABOVE -a, so every student who chose the least value was told it was wrong.
++ * The four options are read back as numbers here and the server marks each one.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2D_least_of_four_negatives'));
++const valueOf = (label) => {
++  const [, top, bottom] = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label) || [];
++  return top ? -top / bottom : Number(label.replaceAll('$', ''));
++};
++
++test('the option marked right is the least of the four, and the only one', async () => {
++  for (let index = 0; index < 200; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `least-${index}`, 4);
++    const { stored, served } = await issueAsServed(question);
++    const least = Math.min(...served.choices.map((choice) => valueOf(choice.label)));
++    assert.ok(Number.isFinite(least));
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, valueOf(choice.label) === least, `${choice.label} of ${served.choices.map((entry) => entry.label).join(', ')}`);
++    }
++  }
++});

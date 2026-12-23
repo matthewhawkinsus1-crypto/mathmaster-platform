@@ -1,0 +1,263 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..ed95573ac
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -0,0 +1,5 @@
++[
++{"key":"08ed97b9b445bfa4","at":"+149637","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
++{"key":"8bd52385fc39ea11","at":"+149692,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
++{"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."}
++]
+diff --git a/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+new file mode 100644
+index 000000000..2952ad2e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
+@@ -0,0 +1,5 @@
++# the equation solved across a bracket
++
++- **Box (d), a fix.** One ASVAB practice question marked a wrong solution right in every version. Its key, solution and wrong options now follow the printed equation. No grader changes, and nothing stored is marked again.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** ASVAB practice takes the new question with the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 11a6d4462..3d5785373 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30159,7 +30159,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30214,9 +30214,9 @@
+     "derived": {
+      "m2": "m1+gap",
+      "c": "gap*w/(m1+gap)",
+-     "b1": "gap*u-gap*w-m1*0",
+-     "answer": "u-w",
+-     "d_forgotFinalStep": "gap*(u-w)",
++     "b1": "gap*u-gap*w",
++     "answer": "u",
++     "d_forgotFinalStep": "gap*u",
+      "d_usedGivenValue": "gap*w",
+      "d_operationInverted": "u-2*w"
+     },
+@@ -30224,7 +30224,7 @@
+      "gap*w%(m1+gap)==0",
+      "u-2*w>2",
+      "gap*u-gap*w>0",
+-     "abs(gap*w-(u-w))>4",
++     "abs(gap*w-u)>4",
+      "u-w>7",
+      "answer!=d_forgotFinalStep",
+      "answer!=d_usedGivenValue",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 4033a70c6..c27cb6cb5 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149689,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..c27cb6cb5 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149689,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index e2326af52..fc1b9d819 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6635,6 +6635,7 @@ mkc('8.8A', 'claim-about-life-either-side-of-the-crossing', {
+ // Solving with the unknown on both sides.
+ 
+ mkc('8.8C', 'solve-across-a-bracket', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'Solve ${{m1}}x + {{b1}} = {{m2}}(x - {{c}})$.',
+   generator: {
+@@ -6647,16 +6648,17 @@ mkc('8.8C', 'solve-across-a-bracket', {
+     derived: {
+       m2: 'm1+gap',
+       c: 'gap*w/(m1+gap)',
+-      b1: 'gap*u-gap*w-m1*0',
+-      answer: 'u-w',
++      // m1*x + b1 = m2*(x - c) comes to gap*x = b1 + m2*c, and m2*c is gap*w.
++      b1: 'gap*u-gap*w',
++      answer: 'u',
+       // Stopped at the numerator.
+-      d_forgotFinalStep: 'gap*(u-w)',
++      d_forgotFinalStep: 'gap*u',
+       // Answered the amount inside the bracket.
+       d_usedGivenValue: 'gap*w',
+-      // Took the bracket's contribution off twice.
++      // Took the bracket's contribution off instead of adding it.
+       d_operationInverted: 'u-2*w',
+     },
+-    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-(u-w))>4', 'u-w>7'],
++    constraints: ['gap*w%(m1+gap)==0', 'u-2*w>2', 'gap*u-gap*w>0', 'abs(gap*w-u)>4', 'u-w>7'],
+   },
+   choices: [
+     { label: plain('{{answer}}'), correct: true },
+diff --git a/scripts/lib/asvabAuthoring.mjs b/scripts/lib/asvabAuthoring.mjs
+index 81812f492..e762fc8f1 100644
+--- a/scripts/lib/asvabAuthoring.mjs
++++ b/scripts/lib/asvabAuthoring.mjs
+@@ -229,6 +229,7 @@ export const asvabItem = ({
+   code, domain, slug, courseId, prompt, choices, reasoning, answerSummary,
+   hint, feedback, generator, stimulus = null, difficultyBand = 2, dok = 2,
+   taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false,
++  familyVersion = 2,
+ }) => {
+   if (!code || !slug) throw new Error('An ASVAB item needs a TEKS code and a slug.');
+   if (domain !== AR && domain !== MK) throw new Error(`${code}/${slug}: domain must be an ASVAB subtest id.`);
+@@ -292,7 +293,7 @@ export const asvabItem = ({
+     // two different questions sharing one would make answering the Arithmetic
+     // Reasoning family count as having seen the Mathematics Knowledge one.
+     familyId: `mathmaster:asvab:${domain === ASVAB_DOMAINS.ARITHMETIC_REASONING ? 'ar' : 'mk'}:${code}:${slug}`,
+-    familyVersion: 2,
++    familyVersion,
+     questionType: 'multipleChoice',
+     activityRole: 'practice',
+     difficultyBand,
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 4033a70c6..c27cb6cb5 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -149634,7 +149634,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -149689,9 +149689,9 @@
+         "derived": {
+           "m2": "m1+gap",
+           "c": "gap*w/(m1+gap)",
+-          "b1": "gap*u-gap*w-m1*0",
+-          "answer": "u-w",
+-          "d_forgotFinalStep": "gap*(u-w)",
++          "b1": "gap*u-gap*w",
++          "answer": "u",
++          "d_forgotFinalStep": "gap*u",
+           "d_usedGivenValue": "gap*w",
+           "d_operationInverted": "u-2*w"
+         },
+@@ -149699,7 +149699,7 @@
+           "gap*w%(m1+gap)==0",
+           "u-2*w>2",
+           "gap*u-gap*w>0",
+-          "abs(gap*w-(u-w))>4",
++          "abs(gap*w-u)>4",
+           "u-w>7",
+           "answer!=d_forgotFinalStep",
+           "answer!=d_usedGivenValue",
+diff --git a/tests/platform/asvabSolveAcrossABracket.test.mjs b/tests/platform/asvabSolveAcrossABracket.test.mjs
+new file mode 100644
+index 000000000..c28719c58
+--- /dev/null
++++ b/tests/platform/asvabSolveAcrossABracket.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * "Solve 7x + 72 = 11(x - 4)" marked 18 right. The answer is 29: the key took the
++ * bracket off twice, in every version, and the solution agreed with it. The
++ * equation is solved here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8C_solve_across_a_bracket'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++test('the option marked right is the solution of the printed equation, and no other option is', async () => {
++  for (const question of versions) {
++    const [, m1, b1, m2, c] = /^Solve \$(\d+)x \+ (\d+) = (\d+)\(x - (\d+)\)\$\.$/.exec(question.prompt).map(Number);
++    const solves = (x) => m1 * x + b1 === m2 * (x - c);
++    const right = question.choices.map((choice) => choice.label).filter((label) => solves(numbersIn(label)[0]));
++    assert.equal(right.length, 1, question.prompt);
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(solves(numbersIn(question.solutionReview.answerSummary)[0]), `the solution: ${question.prompt}`);
++    assert.ok(question.solutionReview.reasoning[1].endsWith(`so $x = ${numbersIn(right[0])[0]}$.`));
++  }
++});

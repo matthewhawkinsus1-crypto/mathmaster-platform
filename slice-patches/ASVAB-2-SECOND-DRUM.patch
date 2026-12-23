@@ -1,0 +1,259 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index ed95573ac..8e1b963e0 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -1,5 +1,9 @@
+ [
+-{"key":"08ed97b9b445bfa4","at":"+149637","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
++{"key":"08ed97b9b445bfa4","at":"+147587","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"6fd29ff65d3282fd","at":"+147658","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"89b0c925520be122","at":"+147668","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"8bd52385fc39ea11","at":"+149692,3","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."},
++{"key":"b9f1ecf97d798af2","at":"+147663","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
++{"key":"f0405078bb991605","at":"+147673","box":"d","what":"mm_asvab_mk_8_7A_second_drum_of_the_same_height: a fix: the options carry the pi the question asks with. No grader changes."},
+ {"key":"fdec51f6996b262e","at":"+149702","box":"d","what":"mm_asvab_mk_8_8C_solve_across_a_bracket: a fix: the equation's real solution is the option marked right. No grader changes."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/asvab-second-drum.md b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+new file mode 100644
+index 000000000..6731eb33d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-second-drum.md
+@@ -0,0 +1,5 @@
++# the second drum
++
++- **Box (d), a fix.** One ASVAB practice question asks for a volume in cubic cm and its options left pi out. The four options now carry it. The option marked right is the same one. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** With the next functions deploy, so it waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 3d5785373..4b83f0e56 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -28109,7 +28109,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -28180,22 +28180,22 @@
+    "choices": [
+     {
+      "id": "choice-a",
+-     "label": "${{d_diameterForRadius}}$",
++     "label": "${{d_diameterForRadius}}\\pi$",
+      "error": "diameterForRadius"
+     },
+     {
+      "id": "choice-b",
+-     "label": "${{d_forgotFinalStep}}$",
++     "label": "${{d_forgotFinalStep}}\\pi$",
+      "error": "forgotFinalStep"
+     },
+     {
+      "id": "choice-c",
+-     "label": "${{d_usedGivenValue}}$",
++     "label": "${{d_usedGivenValue}}\\pi$",
+      "error": "usedGivenValue"
+     },
+     {
+      "id": "choice-d",
+-     "label": "${{answer}}$"
++     "label": "${{answer}}\\pi$"
+     }
+    ],
+    "responseFields": [
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index c27cb6cb5..8817c32f2 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -147584,7 +147584,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147655,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index c27cb6cb5..8817c32f2 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -147584,7 +147584,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147655,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index fc1b9d819..e06deada0 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6175,6 +6175,7 @@ mkc('8.7A', 'space-left-round-a-sphere-in-a-drum', {
+ });
+ 
+ mkc('8.7A', 'second-drum-of-the-same-height', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+   prompt: 'A drum of radius ${{r}}$ cm holds ${{V}}\\pi$ cubic cm, and a second of the same height has radius ${{r2}}$ cm. What does the second hold?',
+   generator: {
+@@ -6196,10 +6197,10 @@ mkc('8.7A', 'second-drum-of-the-same-height', {
+     constraints: ['r!=r2', 'r2*r2*h>9', 'abs(r-r2)>1', 'abs(r2*r2*h-h)>4'],
+   },
+   choices: [
+-    { label: plain('{{answer}}'), correct: true },
+-    { label: plain('{{d_usedGivenValue}}'), error: 'usedGivenValue' },
+-    { label: plain('{{d_diameterForRadius}}'), error: 'diameterForRadius' },
+-    { label: plain('{{d_forgotFinalStep}}'), error: 'forgotFinalStep' },
++    { label: plain('{{answer}}\\pi'), correct: true },
++    { label: plain('{{d_usedGivenValue}}\\pi'), error: 'usedGivenValue' },
++    { label: plain('{{d_diameterForRadius}}\\pi'), error: 'diameterForRadius' },
++    { label: plain('{{d_forgotFinalStep}}\\pi'), error: 'forgotFinalStep' },
+   ],
+   reasoning: ['The first drum gives the shared height as ${{V}} \\div {{r}}^{2} = {{h}}$ cm.', 'The second then holds ${{r2}}^{2} \\times {{h}} = {{answer}}$ lots of $\\pi$.'],
+   answerSummary: { headline: 'Recover the shared height, then rebuild with the new radius.', text: 'It holds ${{answer}}\\pi$ cubic cm.' },
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index c27cb6cb5..8817c32f2 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -147584,7 +147584,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.7A:second-drum-of-the-same-height",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -147655,22 +147655,22 @@
+       "choices": [
+         {
+           "id": "choice-a",
+-          "label": "${{d_diameterForRadius}}$",
++          "label": "${{d_diameterForRadius}}\\pi$",
+           "error": "diameterForRadius"
+         },
+         {
+           "id": "choice-b",
+-          "label": "${{d_forgotFinalStep}}$",
++          "label": "${{d_forgotFinalStep}}\\pi$",
+           "error": "forgotFinalStep"
+         },
+         {
+           "id": "choice-c",
+-          "label": "${{d_usedGivenValue}}$",
++          "label": "${{d_usedGivenValue}}\\pi$",
+           "error": "usedGivenValue"
+         },
+         {
+           "id": "choice-d",
+-          "label": "${{answer}}$"
++          "label": "${{answer}}\\pi$"
+         }
+       ],
+       "responseFields": [
+diff --git a/tests/platform/asvabSecondDrum.test.mjs b/tests/platform/asvabSecondDrum.test.mjs
+new file mode 100644
+index 000000000..069b2827e
+--- /dev/null
++++ b/tests/platform/asvabSecondDrum.test.mjs
+@@ -0,0 +1,40 @@
++/*
++ * A drum "holds 128π cubic cm", and the options for the second drum left π out: 392
++ * where 392π is meant, so no option was right as printed. The volume is worked
++ * here from the words a student reads.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_7A_second_drum_of_the_same_height'));
++const versions = Array.from({ length: 400 }, (unused, index) => generatePathInstanceWithRetries(template, `worked-${index}`, 4).question);
++const numbersIn = (text) => [...String(text).matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
++/** The words of every option the server marks right. */
++const markedRight = async (question) => {
++  const { stored, served } = await issueAsServed(question);
++  const right = [];
++  for (const choice of served.choices) {
++    const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++    if (marked.isCorrect) right.push(choice.label);
++  }
++  return right;
++};
++
++const volume = (label) => { const times = /^\$(\d+)\\pi\$$/.exec(label)?.[1]; return times === undefined ? null : Number(times) * Math.PI; };
++test('the option marked right is the volume of the second drum, π and all, and no other option is', async () => {
++  for (const question of versions) {
++    const [r, firstVolume, r2] = numbersIn(question.prompt);
++    const second = ((firstVolume * Math.PI) / (r * r)) * r2 * r2;
++    const right = question.choices.map((choice) => choice.label).filter((label) => volume(label) !== null && Math.abs(volume(label) - second) < 1e-6);
++    assert.equal(right.length, 1, question.prompt);
++    assert.ok(question.choices.every((choice) => volume(choice.label) !== null), 'every option is written the same way');
++    assert.deepEqual(await markedRight(question), right, question.prompt);
++    assert.ok(question.solutionReview.answerSummary.includes(right[0].slice(1, -1)), 'the solution ends on the marked option');
++  }
++});
