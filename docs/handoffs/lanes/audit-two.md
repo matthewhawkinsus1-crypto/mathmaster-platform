@@ -4,10 +4,10 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| LETTER-ALONE-FINISHES `7dcef7d59c60…` and its words `6cda862d4f9a…`, cut with both my changes, on `5083a3cd6aac` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in. **The only cut of the pair to use** |
 | COMBINED-NINETEEN `d2a546340d01…` and ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…` | **TAKE**, once the owner says yes to the look and the 70 browser jobs still to run on `5083a3cd6aac` are green |
 | LETTER-ALONE-FINISHES `3f9f5fec53fa…` and its words `66224dc54f1a…`, new cut on `5083a3cd6aac` | **TAKE WITH CHANGES**, two, both tried here. The marking rule is as confirmed. The owner's yes and CI's browser jobs still stand |
 | REVIEW-ASKS-FIRST `bc55a033d922…`, REVIEW-TITLE-ONCE `43c23a6a2379…`, re-cut on `5083a3cd6aac`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…` unchanged | **CONFIRMED: TAKE, each**, once the owner says yes to the look |
-| LETTER-ALONE-FINISHES `cebaa97c8c26…` and its words, re-cut `997881f8c412…` | **CONFIRMED: TAKE**, once the owner says yes to the wider rule and CI's browser jobs are in |
 | SECURE-TEST-FACTOR-BOX-KEY, re-cut `98497a891cb6…` | **TAKE**; the owner has said yes to the fix (Q204, by the lane's note) |
 | WHOLE-BANK-CHECKER, new cut `430bdf8fcfe4…` on `6cfea1a5890e` | **CONFIRMED: TAKE** |
 | PATH-BANK-REGRESSION-TOLERANCE on SIMILAR-PROBLEM `4992ef0dcf00…` | **TAKE**, once the owner says yes (it marks more strictly) and CI's browser jobs are in |
@@ -107,6 +107,31 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## LETTER-ALONE-FINISHES and its words, with both changes: CONFIRMED, TAKE once the owner says yes and CI's browser jobs are in
+
+**Covers** (solver build lane, commit `f235c0f0d`, base main `5083a3cd6aac`; rebuilt here from scratch, trees the same as the lane's):
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| LETTER-ALONE-FINISHES | `7dcef7d59c60d27e51607ca4da5723ca601b2cb1acbafc1055476c7d9453f523` | `15504b851223` |
+| SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE, after it | `6cda862d4f9a845ab88f6917296d5f734c5484afac552083c84460f3416dbf99` | `bb702a73272c` |
+
+Ledger 0 at each step. The lane's two trees on the thirteen were not rebuilt here. **This replaces every earlier cut of the pair.**
+
+**The difference from the cut before.** The sentence is written from the side's parts, in the lane's own code. The closed question is asked inside the line the main test holds, and that test is not edited. The rest is the notes, the record rows and more tests. No line of the marking rule moved.
+
+**Run here:**
+- **On the real board**, outside calls blocked and none tried. −(1/4)w = 12, times −4, kept as written, at 1366 by 768: "the left side is −4 · (−(1/4) · w)". The click-through of 3w + 9 = 2w − 16, at the lane's own window: "−2w + 3w", then credit 67% to 83% on the last Simplify.
+- **The sentence read back as mathematics:** 0 of 1,438 random sides wrong, and 0 of 29 reached by playing moves.
+- **Tests:** 1,240 that name these files, 0 fail, 0 skipped. `systemsBackSubstitutionStall` is green.
+- **My own planted faults, five, each red:** no brackets on a minus in a product; none on a sum being subtracted; powers of ten let back in; the closed-question test turned round; the same test taken out.
+- **The 17 plain checks:** exit 0 each.
+- **First load by content, names held still, against `5083a3cd6aac`:** 0 bytes for sign-in, student home and teacher home; no file changed.
+
+**Not run here, and the lane's:** CI's browser jobs, the emulator suites and the whole platform suite on this cut.
+
+**The owner's question is the same:** the letter must stand alone as written, so 1w, w/1, w + 0 and −(−w) are not finished either, which is wider than the owner's own words.
 
 ## COMBINED-NINETEEN and ONE-SUBMIT: the verdict held before, now given. TAKE, once the owner says yes and the last browser jobs are green
 
