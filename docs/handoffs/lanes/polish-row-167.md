@@ -80,35 +80,44 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, each on its own yes. Base main `c9734b4b6`, which moved at 10:08 UTC on 23 December.** A, B2 and C were cut again for it: `QuestionEngine.jsx` moved in four other places and only their ledger record changed. B goes on as it was. **Still to run on the new main with A and B:** the full suite with the tool tests and plain checks, then the browser checks CI runs.
+**HELD, each on its own yes. Base main `5e709c6d2`, which moved twice on 23 December: `c9734b4b6` at 10:08 UTC and this at 11:21.** The second move changed four files about dividing functions, none of them near these patches, and every patch below goes on it as it is. **Still running:** see "What is still running".
 
 | | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
-| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `9f32fbcd7d256ebe815054442a77898bb860ad06` |
-| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `4ee3bdd0bb152ce29fa0f991b01e3f310458dbbb` |
-| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `06c528fd32f50bfbb8b44bacc11d902f43dbb0e1` |
-| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `122c791d7466653bed1a99370a489c807a2e179c` |
+| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `f59c2096c34e26b63b583658ee6d7b54298b31c4` |
+| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `95117ebe1eb2d36be56fe30fb54d7b5447f7d6e9` |
+| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `dfc0873553078411088d2f15812946f0b57c71b8` |
+| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `f6a2ff5989184d65b4f10fafaaf357dff869fdc3` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `56cf69a7389b15eca805a6318950efe2a1d77ffe9d3c339f1f86cab237cc4bc7` | `5a1f616f0a9f409344429585d58e8db27031fe44` |
 
-**B or B2, never both.** A and C stand with either, or alone. Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
+**B or B2, never both. C or L, never both.** A stands with any of them. Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
 
 ### Which cut to use
 
-**A, B2 and C all write the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` at the same lines, so the plain cuts above do not go on after each other, in either order.** The product code does not clash. These cuts differ from the plain ones in that record only:
+**A, B2, C and L all write the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` at the same lines, so the plain cuts above do not go on after each other, in either order.** The product code does not clash. These cuts differ from the plain ones in that record only:
 
 | Patch file | Goes on after | sha256 |
 | --- | --- | --- |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `94e9106a6075bef32719a57cc80989e4cd9f092fce12d8770f23266c299f9f9d` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `7d769231ec06345f9fa25c5cd02e10a4ca3573b011ae9325f5bc396818660412` |
 | `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `8bbdaec448a9472b2efe55d4c8a09ea50cb88c8cc4e8ed5f8751178f607c8703` |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `b373bc9cbab9b4cd291fc093989b413049a8d16ac5d2935aa2797b41285c7951` |
 
 | Order, with plain `git am` on main | Tree |
 | --- | --- |
-| A, B (or B, A) | `87cb8acb10c42060ef45737a016580d8c5fe90d3` |
-| A, B, C (or A, C, B) | `143fc967b332cd47fda1386f8580467b848ba42c` |
-| A, B2 | `4b09bb4d836018bb8d10a31e4249e0c7c9a28bb6` |
-| A, B2, C | `198951d864cdebb026039dc6d8fe23d645998916` |
+| A, B (or B, A) | `d0543318e150d755ce9278e1091e40d22d7197ec` |
+| A, B, C (or A, C, B) | `9800276c1a3b49ace8be4ebadffd7b46ae5042c4` |
+| A, B, L (or A, L, B) | `635d2d53d568962d8288659a8120940d728207ee` |
+| A, B2 | `e9ef709a9d6c0821b0dcf8fd39094b3ac54bc2b9` |
+| A, B2, C | `49beb249ca97da5d59f6323021bce206f6b442a3` |
 
-**Everything reported below ran on the older main `2e9ff54b9`,** and the trees named there are on it.
+There is no cut of L for after A and B2: it clashes there in that record only, and I cut one if B2 is chosen. `tests/platform/switchLedger.test.mjs` passes, 14 of 14, on each patch alone and in these orders (A, B, B2, C, L and the stacks), on this main or on `c9734b4b6`.
+
+**What ran on `c9734b4b6` with A and B** (tree `87cb8acb10c4`), finished 11:23 UTC: `tests/platform` 22,224 run, 22,222 pass, 0 fail, 2 skipped, in 24 parts, each exit 0; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's `audits-and-builds` and `switch-ledger` jobs, each exit 0. The emulator suites were not run: A and B touch no server function and no rules.
+
+**What is still running, on `5e709c6d2`:** the tool tests and plain checks with A and B; the full suite with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on it had not finished at 11:34, so it is not cited.
+
+**Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
 ### What a student sees change
 
@@ -166,7 +175,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 
 ![Today, C and the third option at 1366 by 768, after a graph closed on its third miss](polish-row-167/laptop-three-choices.jpg)
 
-**The third option is a design in pictures, not a patch.** The page stops where it stops today. The line it stops at says the verdict first, in the words the page already uses:
+**The third option is now patch L, `VERDICT-IN-THE-LAST-TRY-LINE`, held, instead of C.** The page stops where it stops today. The line it stops at says the verdict first, in the words the page already uses:
 
 - "**Incorrect.** That was your last try (3 in all). The worked solution is below."
 - "**Almost.** That was your last try (3 in all). The worked solution is below." (half credit or more)
@@ -180,10 +189,20 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 
 - **After Work View closes** the page rests at the top, so the verdict is seen in its usual place and the last-try line is below. The other 12 show it in the line.
 - **After a short question** the word is on the screen twice, except at 1366 by 633.
-- **Reduced clutter keeps it.** The line is in the solution card, not the strip. Checked on a phone, where the line is still drawn with that support; not pictured on a laptop with it.
+- **Reduced clutter keeps it.** The line is in the solution card, not the strip. Checked on a laptop at all four sizes, after a graph, Work View and a table.
 - **On a phone it does not replace B:** after a graph the line is off the top at 390 and 360.
-- **If it is chosen,** the patch must say nothing when a question closed with nothing graded, as B2 does, and a screen reader would then hear the verdict word with that line.
+- **Nothing is added** when a question closed with nothing graded, when a try is left, or when a closed question is opened again. "Almost" goes by the same rule as the row above the work. A screen reader hears the word once, with the line.
+- **My Math Path and Recovery practice are left as they are.** They send a sentence of their own to that place, and Recovery's starts "Not quite." So on a laptop My Math Path does not gain the word.
+- **A question for the owner:** after a short question, should the word show once or is twice fine? Once would mean leaving it out of the line while the row above the work is in sight, so the line's words would depend on the screen's size. As cut, it shows twice.
 - **Counts:** one run each on the older main. Work View comes to rest at one of two places, so today's count can be 7 or fewer. The C pictures also had B and `CORRECT-KEEPS-THE-WORK` on.
+
+![L with the reduced-clutter support, and after a short question](polish-row-167/last-try-line.jpg)
+
+| Check on L | Result |
+| --- | --- |
+| `closedVerdictInSight.mjs --laptop=line`, new mode, in the real app on `c9734b4b6` | 140 of 140 pass with L; 106 of 140 red on main; 148 of 148 with A, B and L, which adds a phone at 390 and 360 |
+| New platform test | 6 pass; 8 of 8 planted faults red |
+| Ledger, first load | Exit 0; 0 bytes, no file changed |
 
 ![The third option at all four sizes](polish-row-167/laptop-third-option-all.jpg)
 
