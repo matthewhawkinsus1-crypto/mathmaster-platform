@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-23, 10:45 UTC: main moved to `c9734b4b6bbe`
+## 2026-12-23, 10:22 UTC: main moved to `c9734b4b6bbe`
 
 The lead, 10:19 UTC, in full: "to every lane and audit. MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges: #922 assign-to-class dead end among them, which is your ground; 137 files: assignmentsTabView.jsx, workspaceAssignmentActions.js, LessonPreflightModal.jsx, TeacherWorkspace.jsx, vite.config.js, student-teacher-journeys.yml among them). Do NOT stop a running check. When your run ends: apply your fifteen and the six on c9734b4b6bbe alone and joined; report which apply unchanged (new trees) and which need a re-cut; say what #922 already does that one of yours does, or clashes with; list touched files that moved and the CI jobs whose files moved. Results on 2e9ff54b9927 are evidence for that base only. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs again wherever a file your patches or the merges touched is opened. Rig: 5bb777c01 or later."
 
