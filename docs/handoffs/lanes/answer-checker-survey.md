@@ -18,33 +18,9 @@ Things seen in passing that fall short of a commercial product. Newest at the to
 | My Math Path, Algebra I, the question about a line's intercepts and features (`mm_A_3C_v2_multi-feature-intercepts`), its 2nd version | Six answer boxes that are never marked: only the graph counts. A student can fill them wrongly and hear nothing about it | yes | student | `functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json`, from line 7767 | the bank's own question, issued and marked by the server's code; not looked at on screen |
 | Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." It is written for the teacher and shown to the student, who cannot replace a round | yes, if it appears. Main's own draws from the bank never reach it; the Live Challenge patch adds a safeguard | student | `src/components/liveChallenge/LiveChallengeFieldQuestion.jsx`, line 274 | none; read in the code |
 
-## A worked example can state a number the question accepts
+## Worked examples
 
-Raised 2026-12-22 20:53 UTC. Nothing here is changed yet; it gets a small patch of its own after the current queue.
-
-**The finding.** A worked example beside a regression question must not state a number that question accepts. For a line with no intercept setting of its own, the guard and the marking use different defaults:
-
-| | File and line, main `53cb8403c` | Intercept allowed when the question sets none |
-| --- | --- | --- |
-| The guard that picks the example | `src/platform/supports/families/dataAndModels.js`, line 676 | 0.8 |
-| The server's marking | `functions/shared/pathDataModelingGrading.mjs`, line 342 | 0.8 or 8% of the intercept, whichever is larger |
-
-So when the intercept is above 10, an example can state a number that is up to 8% away and still marked right.
-
-**How often, on main.** I built 5 examples beside 60 draws of each of the 31 data families in the two Path banks, and read every number in each example's answer against the marking's own ranges: 9,170 examples in all, counting two sample questions.
-
-| Question | Examples | With an accepted number, always the intercept |
-| --- | --- | --- |
-| Four Algebra I line families (noisy, interpolation, context-extrapolation, error-two-points) | 1,180 | 82 |
-| The clean line family | 270 | 0 |
-| One sample question, `SAMPLE_BATCH_A_DEEP_DIVE.json` | 5 | 0 (2 was reported at first; corrected 23 December: the question asks for no intercept) |
-| Everything else: correlation, quadratic, exponential, square root, Algebra II | 7,715 | 0 |
-
-Other draws gave 95 of 1,180 for the four families; the regression patch closes those by giving them settings of their own. **After it, only the clean family (0 found) still uses the default in the banks, and any question a teacher writes without a setting.**
-
-**Lessons: none has such a question.** No file in `teacher-import-jsons` or `extensions` uses the data-modeling lab. A teacher's own lesson can.
-
-**Who sees it.** A student who opens a worked example in Classwork or Practice. My Math Path shows none.
+A worked example matter, mended by the worked-example patch: detail with the owner. Raised 2026-12-22 20:53 UTC; the patch is `WORKED-EXAMPLE-NUMBERS-ARE-NOT-ANSWERS.on-similar-problem.patch`.
 
 ## Claim: typed words in a number box stay words (polish walk row 335)
 
@@ -125,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-23 19:24 UTC: the lanes lead's rulings.** The patch files stay as they are, same hashes. Two matters on these pages now say only "detail with the owner". CI's 70 browser jobs run once on main `7ce89961f`, tree `962cafb20010`.
+
 - **2026-12-23 19:23 UTC: the regression patch waits for the owner's yes;** the lead has asked him, with no answer yet. It marks more strictly: detail with the owner. That detail is off these pages, by the lead's ruling.
   - **CI's browser jobs run on main `7ce89961f`, all 70, once,** tree `962cafb20010`: the same patch files as `fcc22b00db22`, laid on that main. The lead agreed, since none had started.
 
@@ -170,7 +148,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
   - **The regression patch edits one expectation,** `tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, last line of the first test: `withheld: 40` becomes `withheld: 20`. The patch lets 20 more worked examples be shown, and that is what the number counts. SIMILAR-PROBLEM's own copy of the test on this cut: 1 of 2 fails, at that line only.
   - **Bank keys** now hold three families, not four. #931 has repaired the grade 6 inverse question.
   - **Two ways to land the bank patches,** because regression and keys both rebuild the release identity. *Keys first:* keys, sentence, labels and their join; the regression patch then needs its release identity built again. *Regression first:* SIMILAR-PROBLEM, regression, then keys, sentence and labels as one file. For all of it as one pull request, add the one-pull-request join.
-  - **Worked examples, and a correction.** The patch is one line, with a test that fails without it: 112 numbers would be marked right in 1,455 examples; with it, none. My finding below counted 2 more beside a sample question. **That was wrong:** they matched the intercept, and that question never asks for one.
+  - A worked example matter, mended by the worked-example patch: detail with the owner. Its test fails without the patch. An earlier count of mine was wrong by two and is corrected.
 
 - **2026-12-23 15:23 UTC: back from the archive. Nothing was unpushed;** this branch was at `4310b0ef1` here and on GitHub. The container is new, so the old working copies are gone; every patch file is here with the sha256 the README gives. The night survey of answer forms was never started: its message reached me only now.
   - **My patches on main `dc8f618d2`** (#946 and before; the unit patch merged with #930):
@@ -245,7 +223,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 - **2026-12-22 20:56 UTC: what "after slice 1b" means for Live Challenge.** Only that both change `functions/testCycleFunctions.js`, so the one that merges second re-cuts if the lines move. The record file it shares with the integrator's careful clock is `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json`, new in both.
   - The worked-example guard patch waits for the lead's word.
 
-- **2026-12-22 20:53 UTC: the lead accepts the reason for 40 to 20.** The regression patch goes to the audit with SIMILAR-PROBLEM once both suites are clean. The gap on main is written up above, "A worked example can state a number the question accepts", with lessons measured: none has such a question.
+- **2026-12-22 20:53 UTC: the lead accepts the reason for 40 to 20.** The regression patch goes to the audit with SIMILAR-PROBLEM once both suites are clean. The gap on main is written up above, "Worked examples", with lessons measured: none has such a question.
 
 - **2026-12-22 20:51 UTC: Live Challenge is ready, and the unit patch has the audit's second change.**
   - **LIVE-CHALLENGE-LEVEL-NOT-ASKED (`d96e5056…`):** full suite 22,095 tests, 0 fail, 2 skipped. Every gate is finished. It still needs the owner's yes.
@@ -255,7 +233,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 - **2026-12-22 20:44 UTC: why the regression patch turned SIMILAR-PROBLEM's test red.** The together-tester found it: the test pins 40 worked examples withheld, and with the regression patch the count is 20.
   - **20 is right.** The guard withholds an example whose answer states a number the question would accept, and it reads the question's own tolerances to know. Four families now have narrower ones, so fewer examples are withheld. The server's marking accepts no number from any of the 1,200 examples shown beside them.
   - The regression patch is cut again (`971f4d84…`): the count moves with its reason in the note, and a new test holds every example to the server's marking. SIMILAR-PROBLEM is unchanged.
-  - **A gap on main, reported:** for a linear regression question with no intercept setting of its own, the guard uses a narrower default than the marking, so an example can state a number the question accepts. Before this patch, 95 of 1,180 examples beside these four families did.
+  - A worked example matter, mended by the worked-example patch: detail with the owner.
 
 - **2026-12-22 20:10 UTC: the factor box is ready, and the unit patch has the audit's change.**
   - **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b37…`):** full suite 22,089 tests, 0 fail, 2 skipped. Every gate is finished.
