@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-232, a section that closed with nothing answered (screens lane) | `fc844bfe95511cdfa7cf5e2c39b699f3b0871be942924618c483b341d8ff04ea` | main `5e709c6d28ac` | `c29b25e82a7a` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow (thirty-first round). No switch; the new words need the owner's yes. First load, exact gzip bytes: student Home +150 (702,508 to 702,658; +132 with hash names normalised), teacher Home +143 (+132), sign-in -5 (0); the lane reports the owner accepted these (Q304, which I did not see). Full suite is the lane's own run as the lane reports it: 22,220 tests, 22,218 pass, 0 fail, 2 skipped; I ran none |
 | CONDUCT-FORM-WORDS (the owner's words, Q292 to Q294 as the lane reports) (polish fixes lane) | `b98c4cab321e67c937d0115d6e16faedb8c9e0effad3fa08b8b316ba88062413` | main `0d0883f236ff`, alone | `51847b54dd23` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
 | GRADE-EXPORT-WORDS (the owner's words) (polish fixes lane) | `883e2de72103694181883a8f7e77c85d68a12e00e44369783862780fd9954b26` | main `0d0883f236ff`, alone | `00ae823e230f` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
 | NO-STUDENTS-YET (the owner's words) (polish fixes lane) | `0fd9fd9698aa2a386fba6740ede2968b521df680a9fc572b4610412e47885f05` | main `0d0883f236ff`, alone | `77823d1c57db` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
@@ -20,7 +21,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | COUNTDOWN-IN-ITS-BOX, row 83 (polish fixes lane) | `1d22e46b4aa8334bb2aa498da3f743f5112c1151e17fad43a54262851d440ca6` | main `0d0883f236ff`, alone | `c763c4b678ff` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes. First load: 0 bytes of content |
 | OFFLINE-WORDS-CLEAR-OF-BUTTONS, row 244 (polish fixes lane) | `0f6db06ce58dc928f7f1ee749ed1e5eb99a456f107d0909f8e2ef8cdecdad425` | main `0d0883f236ff`, alone | `a52230a90e76` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes. First load: 0 bytes of content |
 | LC-PACE-RACE-CLOCK-NAME, what a screen reader hears for the Pace Race clock (Live Challenge lane) | `5423084d34e6d45b277f1b865e3ca8cb78db8a2eecfe8dbb95cbc3b49737a987` | the banner's second cut (`2e55898a5472`), on main `c9734b4b6bbe` with pull request 936 | `f0426c2524c9` (matches) | **TAKE**; it lands after the banner, after 936. No switch: one spoken label, new words "seconds elapsed" for the owner. Full suite is the lane's own run as the lane reports it: 22,227 tests, 22,225 pass, 0 fail, 2 skipped; I ran none. Not heard in a browser or a screen reader (twenty-ninth round) |
-| ROW-480, the College and Career search box (screens lane; it replaces ROW-500) | `b7160608199bdf92de052e59e25f8f472e437be4ff2c0180d8065b9899c8fc87` | main `5e709c6d28ac` | `35f82e16b0b1` (matches) | **TAKE WITH CHANGES**: one test line owed, which may follow (twenty-eighth round). No switch; the new example words need the owner's yes. First load: 0 bytes of content (as built student Home +3, sign-in -2). Full suite is the lane's own run as the lane reports it: 22,219 tests, 0 fail, 2 skipped; I ran none |
+| ROW-480, the College and Career search box (screens lane; it replaces ROW-500) | second cut `920cfd332ab627f54a6cff62fc9c7191bc8cc5e0a21368abd4e09825cef9b979` (first cut `b7160608199b`) | main `5e709c6d28ac` | `5541d4cca9f7` (matches; first cut `35f82e16b0b1`) | **TAKE**: the test line owed is made in the second cut, which differs from the first only in that test file (+4); my fault is now red (twenty-eighth round). The lane's full suite ran on the first cut, not again on the second. No switch; the new example words need the owner's yes. First load: 0 bytes of content (as built student Home +3, sign-in -2). Full suite is the lane's own run as the lane reports it: 22,219 tests, 0 fail, 2 skipped; I ran none |
 | A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947, the colour audit on pull request 947 (accessibility fixes lane) | `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5` | pull request 947's head `cb0974ad8bc8` | `07247e0185dd` (matches) | **TAKE**. The colour audit is red on the head and green with the fix; the baseline is not touched. No full suite run on this tree by the lane or by me (twenty-seventh round) |
 | STUDENT-ACCESS-READS-LEFT, row 157 (polish fixes lane, batch fourteen) | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | main `480698680928`, alone | `966241fd7545` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
 | REFERENCE-CLOSE-FITS, row 482 (polish fixes lane, batch fourteen) | `f0fcf407095cda628c0af3a0dd97de9a0af4cb4d022912c4cb4d58e9abfad218` | main `480698680928`, alone | `3c1b267bcbc8` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
@@ -1785,6 +1786,61 @@ countdown and the offline line (the lane did not run it either); "Unlock" and th
 monitor, which take the same class and which no check reaches; keyboard focus rings on the restyled buttons; the nine
 joined; a screen reader.
 
+## Thirty-first round, 23 December: ROW-232, a section that closed with nothing answered
+
+`fc844bfe9551` on main `5e709c6d28ac` gives tree `c29b25e82a7a`, as the lane says. Three product files. When a Warm-Up
+or exit ticket has closed and the student answered nothing, the question no longer says their "saved work is available
+for review" and the section no longer counts it as done. No switch. I did not apply it on the newer main.
+
+| Check | Result |
+| --- | --- |
+| Ledger against main | exit 0 |
+| Lint | exit 0 |
+| Its node test and every node file that reads the two changed modules | 165 of 165 |
+| The lane's browser check, 1366 and 390 | exit 0, 16 checks, no findings; exit 1 on the base's three files |
+| First-load budget | within baseline |
+
+**Exact first-load bytes (gzip), base to patched:** sign-in 136,839 to 136,834; student Home 702,508 to 702,658
+(+150); teacher Home 816,672 to 816,815 (+143). With hash names normalised: 0, +132, +132. The lane's numbers hold.
+
+**Driven in Chromium at 1366x768 by keyboard**, each closed section opened from the Overview:
+
+| Student | Section | Base | Patched |
+| --- | --- | --- | --- |
+| Answered nothing | Warm-Up | "1 of 1 done"; "Your saved work is available for review" | "0 of 1 done"; "The Warm-Up is closed for this class. No answer can be turned in now." |
+| Answered nothing | Exit ticket | "All submitted"; "Your saved response is available for review" | "0 of 1 done"; "Time is up for this exit ticket. No answer can be turned in now." |
+| Answered the Warm-Up | Warm-Up | "Warm-Up complete"; "Question complete" | the same |
+
+The count is a display on the student's screen. Only `assignmentWorkspaceView.jsx` reads it; no grade or stored record
+is touched.
+
+**Faults planted: 6, of which 4 red.**
+
+| Fault | Node tests | The lane's browser check |
+| --- | --- | --- |
+| The unanswered words shown to a student who answered the exit ticket | red, 3 | |
+| Teacher's and timer's words swapped | red, 1 | |
+| A closed answered question also marked missed | red, 1 | |
+| Missed still counted as done | red, 2 | |
+| **The Warm-Up's unanswered words shown to a student who did answer** | green | green |
+| The Warm-Up's words not kept out of a teacher's preview | green | green |
+
+1. **Change owed: a test that a student who answered the Warm-Up is not told "No answer can be turned in now" when it
+   closes.** The condition lives in the screen file and neither the node test nor the browser check reaches it. (A
+   student whose answer is complete reads "Question complete", so it would show only for an answered question that is
+   not complete. That is exactly the student who should still hear their work is saved.)
+2. The preview fault looks harmless: a preview never shows a lock message, as far as I can read. No change asked.
+
+Also to know: the lane's browser check is not run by any workflow, as the lane says. The node tests hold the exit
+ticket's words and the count; nothing automatic holds the Warm-Up's.
+
+**Verdict: TAKE WITH CHANGES** (item 1), which may follow. The words are new and wait for the owner's yes.
+
+**Not checked:** the moment after the bell when a typed answer has not yet been turned in by the server (the lane did
+not check it either; I tried and my own script did not reach it, so I say nothing about it); a close by the teacher's
+hand on a screen; 390 wide by my own hand (the lane's check covers it); dark theme; a screen reader; the patch on the
+newer main. I ran no full suite on this tree.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -1812,3 +1868,4 @@ Raised only; none holds a patch.
 | An assignment opened before its code has arrived, new view (SV-4-4; the question's code does it today) | The whole app, bar and rail included, is replaced by "Loading your MathMaster workspace…" | A short wait looks like the app starting over |
 | Plane Space, the teacher's preview of Turn the planes in the real lesson, 1366x768 | The last 10 px of the "For the teacher" note sit under the bar of support buttons when the tool is scrolled up under the app's bars | twenty-fifth round |
 | Live Challenge, "Offline — reconnecting…" on a phone (after OFFLINE-WORDS-CLEAR-OF-BUTTONS) | The line covers no word now but still lies across the bottom outline of "Sound on" and "Back to Home" | thirtieth round |
+| A question opened from the Overview by keyboard, today's view (the same before ROW-232) | After Enter on a question's button, keyboard focus is on the page itself, not on the question | thirty-first round |
