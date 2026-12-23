@@ -14,6 +14,15 @@
 const isTestOnlyQuestion = (question) => String(question?.activityRole ?? "").trim().toLowerCase() === "test";
 
 /**
+ * How many of a skill's questions My Math Path looks at: all of them. A skill
+ * holds its course's few and many for the ACT, SAT, ASVAB and TSIA2, in the
+ * order of their ids. With 40, one exam could fill the window alone, and a
+ * student was told the skill had nothing to practise. The largest skill of the
+ * bundled bank holds 102 (tests/platform/wholeSkillIsRead.test.mjs).
+ */
+const PRACTICE_BANK_WINDOW = 200;
+
+/**
  * Up to `size` bank documents of `query` that practice may use, in document-id
  * order. A plain limit counts Test documents too, so a skill with many of them
  * would push its practice questions out of the window. With none on the skill
@@ -32,4 +41,4 @@ async function practiceBankWindow(query, size) {
   }
 }
 
-module.exports = { isTestOnlyQuestion, practiceBankWindow };
+module.exports = { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow };

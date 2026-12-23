@@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
 const favourableMastery = require("./lib/favourableMastery");
 const weeklyPathSync = require("./lib/weeklyPathSync");
 const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
-const { isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
+const { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
 const {
   ASVAB_PATH_SEED_FILE,
   CLASS_COLLECTION,
@@ -2391,7 +2391,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
   // enough: crosswalk overlap is not direct assessment evidence.
   if (assessmentFramework) {
     const frameworkDocs = await practiceBankWindow(db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", targetAlignmentKey), 40);
+      .where("alignmentKeys", "array-contains", targetAlignmentKey), PRACTICE_BANK_WINDOW);
     const frameworkRecords = frameworkDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
@@ -2607,7 +2607,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
     // must not make the session look untracked. Read a broad bounded slice so
     // legacy and replacement families are both visible during a bank refresh.
     const targetReleaseDocs = await practiceBankWindow(db.collection("pathQuestionBank")
-      .where("alignmentKeys", "array-contains", session.target.alignmentKey), 200);
+      .where("alignmentKeys", "array-contains", session.target.alignmentKey), PRACTICE_BANK_WINDOW);
     const targetFrameworkRecords = targetReleaseDocs
       .map((questionDoc) => ({ id: questionDoc.id, ...questionDoc.data() }))
       .filter((question) => question.active !== false)
@@ -2682,7 +2682,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
   const activeDisplayCode = mathPath.displayAlignmentKey(session.currentSkillCode || targetDisplayCode);
   const activeAlignmentKey = mathPath.canonicalAlignmentKey(activeDisplayCode);
   const [bankDocs, masterySnapshot, rosterSnapshot, courseSettingsSnapshot] = await Promise.all([
-    practiceBankWindow(db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey), 40),
+    practiceBankWindow(db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", activeAlignmentKey), PRACTICE_BANK_WINDOW),
     db.collection("studentMasteryProfiles").doc(studentId).get(),
     db.collection("grades").doc(studentId).get(),
     getSharedSetting(db, "courseProfiles"),
