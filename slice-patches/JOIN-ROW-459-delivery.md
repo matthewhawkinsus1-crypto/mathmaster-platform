@@ -10,6 +10,8 @@ Three patches change the same student card on a teacher's Home, so none of the l
 
 Base: `main` `5e709c6d28ac`. If row 459 lands without the other two, use `ROW-459-morning-after-a-lesson.patch`.
 
+Tried after all eight of the polish fixes lane's landing files (tree `40ed712c5f5b`): file 2 applies. File 3 meets them only in the workflow file, one ledger record and the list of CI drivers, where both sides add lines; no program file conflicts.
+
 ## What was decided in joining
 
 - **The card's last line.** POLISH-48 removed "No assignment open" because the name line already says "Not started". A student who left the lesson keeps their line (lesson and number answered), and a class with nothing open keeps "No assignment open".
