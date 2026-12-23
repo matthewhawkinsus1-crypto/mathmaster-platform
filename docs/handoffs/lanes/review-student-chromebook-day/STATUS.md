@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-23 00:24 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-23 01:15 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -11,10 +11,10 @@ applied nowhere.
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite exit 0: 22,099 tests, 22,097 pass, 0 failed, 2 skipped, on `4dbae08c01d0` (the patch on `6279164f`). Audit: TAKE.** Then 9 lines added to its note, nothing else (`bell-offline-answer-words.delta.txt`): **the audit confirmed that delta, 19:25 UTC.** Its browser test, `dolCloseCopy.mjs`, must stay in CI: two of the audit's ten mutations are caught only there | `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee` | `6279164f`, `7b7b870ad5de`; on `4d3a1e29`, `755137034ca1` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Q217: the owner said YES ("Accept 213-220", about 20:30 UTC). Audit: TAKE.** The lead's full run on it is queued. Pictures of the closed Warm-Up, the page as the student gets it: `shots/warmup-closed-before.png`, `shots/warmup-closed-after.png`. On `32a5b9bb`: tree `4eb0886fe7a7`. Full suite exit 0: 22,094 tests, 22,092 pass, 0 failed, 2 skipped, on `322991a79d79` | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); **full suite then exit 0: 22,100 tests, 22,098 pass, 0 failed, 2 skipped, on this tree. Audit: CONFIRMED, TAKE. Frozen** | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
-| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off. RE-CUT after the audit, NOT OFFERED YET:** its suites are running | `e460cbf44ff7533469bc3922773ec684305935a2ad4f8c79ba432d16a4213054` | `32a5b9bb`, `4c90f702c312` |
-| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1. Re-cut, not offered yet** | `29033cc8c81836e05435ec97a7a800613253de9195615f02f22f7eb5987afff0` | `32a5b9bb` + 1, `4256d10a0817` |
-| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916. Re-cut, not offered yet** | `d496a2e56a83c926572cbacba9d2caaddeea005bf136de445efec1acce785652` | `32a5b9bb` + 1 + 2 + 916, `c1f95413e5d7` |
-| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3. Re-cut, not offered yet** | `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435` | `32a5b9bb` + 1 + 2 + 916 + 3, `37f4e40f6777` |
+| LATE-TEST-ANSWERS-1-CALLABLE | 19 | **1 of 4, behind `lateTestAnswers`, off. RE-CUT after the audit; offered 01:16 UTC, 23 December.** Full suite passed | `e460cbf44ff7533469bc3922773ec684305935a2ad4f8c79ba432d16a4213054` | `32a5b9bb`, `4c90f702c312` |
+| LATE-TEST-ANSWERS-2-TEACHER-ROW | 19 | **2 of 4, on 1. Re-cut; offered 01:16 UTC, 23 December.** Full suite passed | `29033cc8c81836e05435ec97a7a800613253de9195615f02f22f7eb5987afff0` | `32a5b9bb` + 1, `4256d10a0817` |
+| LATE-TEST-ANSWERS-3-DEVICE-COPY | 19 | **3 of 4, on 2 and pull request 916. Re-cut; offered 01:16 UTC, 23 December.** Full suite passed | `d496a2e56a83c926572cbacba9d2caaddeea005bf136de445efec1acce785652` | `32a5b9bb` + 1 + 2 + 916, `c1f95413e5d7` |
+| LATE-TEST-ANSWERS-4-STUDENT-WORDS | 19 | **4 of 4, on 3. Re-cut; offered 01:16 UTC, 23 December.** Full suite passed | `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435` | `32a5b9bb` + 1 + 2 + 916 + 3, `37f4e40f6777` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
@@ -62,7 +62,7 @@ timeouts are in `overloaded-run.txt`; the whole log goes when the session ends. 
 **On the newest `main`, `870b3d781` (916 merged, so the slices sit straight on it).** The four slices are in `slice-patches/on-870b3d781/`: every
 code line is the same as the tested set, and only ledger records differ, because `main` now has a record for
 `testCycleFunctions.js` too. Ledger exit 0 after each. The platform files naming the code pass there, 577 of 577; the emulator test
-waits for the full suites. NOT OFFERED YET.
+waits for the full suites. Offered 01:16 UTC, 23 December: this is the set to land.
 
 | Patch | sha256 | Tree on `870b3d781` |
 | --- | --- | --- |
@@ -73,12 +73,14 @@ waits for the full suites. NOT OFFERED YET.
 | `TEST-TIME-WARNING-WORDS`, re-cut | `5ab63357e4758324d4aff59d0fadb2e9fe02de3c27d6887729d64e18ef24adc1` (the same file on `32a5b9bb`) | `0ff97d190a9b` |
 
 **Full platform suites on `32a5b9bb`,** each exit 0, 0 failed, 2 skipped: slice 4 (all four together), tree `37f4e40f6777`, 22,123 tests, 22,121
-pass; Q215, tree `091442b6e4c8`, 22,101 and 22,099; slice 1, tree `4c90f702c312`, 22,109 and 22,107. Slice 3 is running, slice 2 follows.
+pass; Q215, tree `091442b6e4c8`, 22,101 and 22,099; slice 1, tree `4c90f702c312`, 22,109 and 22,107; slice 2, tree `4256d10a0817`, 22,114 and 22,112; slice 3, tree
+`c1f95413e5d7`, 22,122 and 22,120. The emulator test passes 5 of 5 on the four slices on `870b3d781`.
+**ALL FOUR LATE-ANSWER SLICES WERE OFFERED TO THE LEAD FOR THE AUDIT at 01:16 UTC, 23 December.**
 **`TEST-TIME-WARNING-WORDS` was sent to the lead for the audit at 00:20 UTC, 23 December,** and the lead asked for its first-load byte back. Found
 and re-cut: two checks in the same function that both return nothing, joined; no words and no behaviour changed. The file is now smaller
 than on `main`: 1,303 to 1,274 bytes, 723 to 722 gzip, 645 to 644 brotli, hashes in names blanked. (The sentence alone added 2 by that
 measure; the "767 to 768" below was taken with the hashes in.) Tree `cd0cf7668f4b` on `32a5b9bb`. Its browser check and full suite
-run again after the late-answer suites. The four slices are not offered yet.
+run again after the late-answer suites.
 
 **Q215, audit three on the FIRST cut** (sent on by the lead, 00:23 UTC): the sentence is true in every case; the pinned test is stricter; the
 browser check fails on `main` (2 of 3) and passes with the patch. It is now reading only the difference in the re-cut. The workflow lines
