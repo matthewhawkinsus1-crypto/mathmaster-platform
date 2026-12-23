@@ -44,3 +44,7 @@ Needed before the switch goes on. Audit ten found that the first patch left out 
 | Tree after | `f928e799aaca6aa7acdcdf4584e2e0500d20269f` |
 
 Asked for by audit eleven. It changes only `tests/browser/grabTheGraph.mjs`: an arrow key on a focused handle moves the handle and does not scroll the page. The check goes red when the handler stops keeping the key from the page.
+
+## Two small faults
+
+Two separate fixes on main `5f52032a5c5c` are in `slice-patches/two-small-faults/`. Their sha256, trees and checks are in `docs/handoffs/lanes/two-small-faults.md`.
