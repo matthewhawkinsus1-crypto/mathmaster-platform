@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 21:32 UTC: platform suite, first load and the five journeys, all clean
+
+- **Platform suite on `716113f5d045`, all twenty-one joined, tree `8ef3225b8f4e`:** 22,547 run, 22,545 pass, 0 fail, 2 skipped. npm's own exit code was not captured (I stopped the script that would have written it down); the totals are the suite's own.
+- **First load on main `5083a3cd6aac`, tree `dfa160d014e5`, by content with names held still:** sign-in 0, student Home 4 bytes smaller, teacher Home 4 bytes smaller. The one file whose content changes is `storedAssignmentV5`.
+- **Browser jobs, same main and tree, sealed rig `5b720c821`:** 5 of 5 journey jobs pass (teacher, question-editor, honors-ccmr, pass3-student-journeys, app-urls). The other 67 are running: 54, then the 13 layout jobs.
+- Main was still `5083a3cd6aac` at 21:32 UTC.
+
 ## 2026-12-23, 20:29 UTC: audit two confirms the review pair
 
 **Audit two, 20:29 UTC, in full:** "Both new hashes confirmed on 5083a3cd6aac: REVIEW-ASKS-FIRST bc55a033d922 (cb8b71a80236), REVIEW-TITLE-ONCE 43c23a6a2379 (50f046042355), ASSIGNMENT-MENU-FITS unchanged (585b1d2d4b75). TAKE each, once the owner says yes to the look. Run on the three together: setupGuard, colleagueClass C1 to C12, journeys.mjs at 1366 and 1024, 859 platform tests, 17 plain checks, all pass. Your 72 CI jobs and first load on this main stay yours. In full in docs/handoffs/lanes/audit-two.md on claude/lane-audit-two."
