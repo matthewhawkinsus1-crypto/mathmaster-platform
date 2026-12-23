@@ -8,7 +8,24 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 17:18 UTC: the twentieth so far, the newest `main`, and a browser list that was short. Read this one
+### 23 December 2026, 17:40 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth: TAKE. Read this one
+
+**`DEMO-ONE-AT-A-TIME`** (`578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`): **TAKE,** last, after the nineteen. What it rests on is in the section below, and:
+
+- **The full suite, run by the lane** on the twenty, `85d705954692`: 22,621 tests, 22,619 pass, 0 fail, 2 skipped. That is the nineteen's 22,617 and this patch's four. `tests/tools` 2,031 of 2,031; plain checks exit 0 but `audit:theme-colors`, the preview's own. I did not run the full suite on the twenty myself.
+- **Left on purpose:** Quinn Tran's two sessions of this week, which the preview writes out, both at the moment the school opens.
+
+**The set is not ready on its browser jobs.** The 84 are split; both of us use tree `f1fab3376ebe`.
+
+| Who | Jobs |
+| --- | --- |
+| This audit | Accessibility 24, `student-teacher-journeys` 22 |
+| The demo lane | `student-pass3-emulator-journeys` 6, `work-view-stage-4-certification` 8, the five single ones, `student-runtime-browser-gates` 12 |
+| Finished before the split | Work view matrix 2, `browser-readability`, and `forced-colours` 4, red as on `main` |
+
+Accessibility on `f1fab3376ebe` so far: 4 of 24 finished, all pass (`ratchet`, `contrast-and-targets`, `contrast-dark`, `browser-large-text/1`).
+
+### 23 December 2026, 17:18 UTC: the twentieth so far, the newest `main`, and a browser list that was short
 
 **`DEMO-ONE-AT-A-TIME`** (`578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`): **no verdict yet.** It waits for the full suite on the twenty, which the lane is running. Nothing found against it.
 
