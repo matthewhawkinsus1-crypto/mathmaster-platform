@@ -1,7 +1,7 @@
 [
-{"key":"6b853de7da8d807d","at":"+84,4","box":"d","what":"a function's value is not the letter times the bracket"},
 {"key":"7c9e2428db412311","at":"+6","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
+{"key":"84541bb5d202b681","at":"+85,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"84f00100437eefc5","at":"+61","box":"d","what":"a function's value is not the letter times the bracket"},
-{"key":"de4c68cd7026a5dc","at":"+72,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
-{"key":"f9e63bb3602df741","at":"+1","box":"d","what":"a function's value is not the letter times the bracket"}
+{"key":"b8f9db8a02e7159c","at":"+1,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+{"key":"de4c68cd7026a5dc","at":"+72,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
 ]

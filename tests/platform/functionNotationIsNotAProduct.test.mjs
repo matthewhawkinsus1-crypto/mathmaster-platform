@@ -108,3 +108,12 @@ test('every box that takes the key for itself still does, turned round too', asy
     ['plain', '\\frac{3}{f^{-1}(2)}', '(3)/f^{-1}(2)'],
   ]) assert.ok((await rightIn(key, typed)).includes(mode), `${typed} for ${key} (${mode})`);
 });
+
+test('a function named by a capital is still one when the key uses its small letter too', async () => {
+  for (const [key, typed] of [['F(-x)+f(x)', '-F(x)+f(x)'], ['F(-x)+f(x)', 'F(x)+f(-x)'], ['F(x)-f(x)', 'f(x)-F(x)'], ['G(4x)-g(x)', '4G(x)-g(x)']]) {
+    assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
+  }
+  for (const [key, typed] of [['F(-x)+f(x)', 'f(x)+F(-x)'], ['F(x)-f(x)', '-f(x)+F(x)'], ['H(x+2)-h', 'Hx+2H-h']]) {
+    assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
+  }
+});

@@ -24,7 +24,14 @@ const FUNCTION_NAMES = /(?:sin|cos|tan|log|ln|abs|exp|mod)/i;
 const GREEK = /^\\(alpha|beta|gamma|delta|theta|lambda|mu|pi|rho|sigma|tau|phi|omega|Delta|Omega)(?![A-Za-z])/;
 const GREEK_LETTERS = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', λ: 'lambda', μ: 'mu', ρ: 'rho', Δ: 'Delta', ω: 'omega', σ: 'sigma', φ: 'phi' };
 
-const tokenize = (value) => {
+// Functions, where a caller reads them (sameFormulaValue).
+const CALL = /^\\?(ln|log|sin|cos|tan|sec|csc|cot|abs|exp)(?![A-Za-z])(?:_(?:\{\s*(\d+)\s*\}|(\d+)))?/i;
+const CALLS = {
+  ln: Math.log, sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, exp: Math.exp,
+  sec: (value) => 1 / Math.cos(value), csc: (value) => 1 / Math.sin(value), cot: (value) => 1 / Math.tan(value),
+};
+
+const tokenize = (value, { functions = false } = {}) => {
   let rest = normalizeStructuralMathLive(value).replace(/\\left|\\right|\\[,;:! ]/g, '').trim();
   if (!rest || rest.length > MAX_LENGTH) return null;
   const tokens = [];
@@ -35,7 +42,11 @@ const tokenize = (value) => {
       continue;
     }
     let match;
-    if ((match = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(rest))) tokens.push({ kind: 'number', value: Number(match[0]) });
+    if (functions && (match = CALL.exec(rest))) {
+      const name = match[1].toLowerCase();
+      const base = Number(match[2] ?? match[3] ?? 10);
+      tokens.push({ kind: 'call', apply: name === 'log' ? (value) => Math.log(value) / Math.log(base) : CALLS[name] });
+    } else if ((match = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(rest))) tokens.push({ kind: 'number', value: Number(match[0]) });
     else if ((match = /^\\(frac|sqrt)(?![A-Za-z])/.exec(rest))) tokens.push({ kind: match[1] });
     else if ((match = /^\\(?:cdot|times|ast)(?![A-Za-z])|^[*·×⋅]/.exec(rest))) tokens.push({ kind: '*' });
     else if ((match = /^\\div(?![A-Za-z])|^[/÷]/.exec(rest))) tokens.push({ kind: '/' });
@@ -62,7 +73,7 @@ const tokenize = (value) => {
   return tokens;
 };
 
-const STARTS_FACTOR = new Set(['letter', '(', 'frac', 'sqrt']);
+const STARTS_FACTOR = new Set(['letter', '(', 'frac', 'sqrt', 'call']);
 
 /** Tokens to a function of the letters' values; throws on anything it will not read. */
 const compile = (tokens) => {
@@ -84,6 +95,11 @@ const compile = (tokens) => {
     if (token?.kind === 'letter') { position += 1; return (values) => values[token.name]; }
     if (token?.kind === '(') return group('(', ')');
     if (token?.kind === '{') return group('{', '}');
+    if (token?.kind === 'call') {
+      position += 1;
+      const inside = primary();
+      return (values) => token.apply(inside(values));
+    }
     if (token?.kind === 'frac') {
       position += 1;
       const top = group('{', '}');
@@ -185,6 +201,39 @@ const sampleValue = (letter, sample) => {
 };
 const close = (left, right) => Math.abs(left - right) <= 1e-9 * Math.max(1e-6, Math.abs(left), Math.abs(right));
 
+/** Are two formulas equal at every sample where the key has a value? */
+const equalAtSamples = (answer, expected) => {
+  const letters = [...expected.letters];
+  let compared = 0;
+  for (let sample = 0; sample < SAMPLES; sample += 1) {
+    const values = Object.fromEntries(letters.map((letter, index) => [letter, sampleValue(index, sample)]));
+    const [left, right] = [answer.at(values), expected.at(values)];
+    if (Number.isFinite(left) && Number.isFinite(right)) {
+      if (!close(left, right)) return false;
+      compared += 1;
+    } else if (sample < 8 && Number.isFinite(left) !== Number.isFinite(right)) return false;
+  }
+  return compared >= 4;
+};
+
+/**
+ * Have two expressions the same value for every value of their letters, each
+ * capital its own letter? Reads functions too. False for what it cannot read.
+ */
+export const sameFormulaValue = (left, right) => {
+  const read = (value) => {
+    const tokens = tokenize(value, { functions: true });
+    try {
+      return tokens?.length ? { letters: lettersOf(tokens), at: compile(tokens) } : null;
+    } catch {
+      return null;
+    }
+  };
+  const [one, two] = [read(left), read(right)];
+  return Boolean(one && two) && one.letters.size === two.letters.size
+    && [...one.letters].every((letter) => two.letters.has(letter)) && equalAtSamples(one, two);
+};
+
 /**
  * Is `typed` the same formula for `solveFor` as `key`? False for anything
  * either cannot be read as.
@@ -197,17 +246,7 @@ export const sameLiteralFormula = (typed, key, solveFor) => {
   if (!expected?.letters.size) return false;
   const answer = formulaFor(typed, variable);
   if (!answer || [...answer.letters].some((letter) => !expected.letters.has(letter))) return false;
-  const letters = [...expected.letters];
-  let compared = 0;
-  for (let sample = 0; sample < SAMPLES; sample += 1) {
-    const values = Object.fromEntries(letters.map((letter, index) => [letter, sampleValue(index, sample)]));
-    const [left, right] = [answer.at(values), expected.at(values)];
-    if (Number.isFinite(left) && Number.isFinite(right)) {
-      if (!close(left, right)) return false;
-      compared += 1;
-    } else if (sample < 8 && Number.isFinite(left) !== Number.isFinite(right)) return false;
-  }
-  return compared >= 4;
+  return equalAtSamples(answer, expected);
 };
 
 export default sameLiteralFormula;

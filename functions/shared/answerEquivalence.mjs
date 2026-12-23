@@ -16,6 +16,7 @@ import {
   splitEquationSides,
 } from './algebraicForm.mjs';
 import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { functionNamesAsLetters } from './functionNameForms.mjs';
 import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
@@ -565,7 +566,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
   return a !== null && b !== null && Math.abs(a - b) <= tolerance;
 };
 
-export const sameText = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+const sameTextAsRead = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+export const sameText = countingCapitals(sameTextAsRead);
 
 /**
  * One number written with US thousands separators: `8,050`, `-12,000`,
@@ -1450,9 +1452,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
 };
 
 /** sameRationalExpression and sameNonnegativeRadicalExpression, reading a typed ², · or × as the editor writes it (typedAsEditorSpelling). */
-export const sameRationalExpression = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
-export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
+const sameRationalExpressionAsRead = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
+export const sameRationalExpression = countingCapitals(sameRationalExpressionAsRead);
+const sameNonnegativeRadicalExpressionAsRead = (left, right, tolerance = 1e-6) => (
   sameNonnegativeRadicalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance));
+export const sameNonnegativeRadicalExpression = countingCapitals(sameNonnegativeRadicalExpressionAsRead);
 
 /**
  * Compare polynomial EQUATIONS as relations rather than as a requested form.
@@ -1507,8 +1511,10 @@ const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6)
   return ratio !== null;
 };
 
+const samePolynomialEquationRelationAsRead = countingCapitals(samePolynomialEquationRelationAsProducts);
+
 export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => (
-  samePolynomialEquationRelationAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsProducts(a, b, tolerance))
+  samePolynomialEquationRelationAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsRead(a, b, tolerance))
 );
 
 
@@ -1630,7 +1636,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
  * cancelling variable-dependent terms would change the formulation being
  * assessed.
  */
-export const sameCommutativeModelEquation = (left, right) => {
+const sameCommutativeModelEquationAsRead = (left, right) => {
   const canonicalSide = (value) => {
     // An equation's side, read so (canonicalizeDivisions, TS05); brackets
     // round the whole side group nothing (withoutWholeBrackets).
@@ -1684,6 +1690,7 @@ export const sameCommutativeModelEquation = (left, right) => {
 
   return (al === bl && ar === br) || (al === br && ar === bl);
 };
+export const sameCommutativeModelEquation = countingCapitals(sameCommutativeModelEquationAsRead);
 
 
 const canonicalSetBuilderNotation = (value) => {
@@ -2465,9 +2472,11 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
   return anyLineForm && sameLine(left, right);
 };
 
+const sameValueAsRead = countingCapitals(sameValueAsProducts);
+
 export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => (
-  sameValueAsProducts(typedValue, right, tolerance, options)
-  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsProducts(a, b, tolerance, options))
+  sameValueAsRead(typedValue, right, tolerance, options)
+  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsRead(a, b, tolerance, options))
 );
 
 /**

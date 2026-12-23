@@ -56,6 +56,7 @@
 
 import { agreesOnFunctionValues } from './functionNotation.mjs';
 import { expandLatexShorthand } from './algebraicForm.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 
 const MAX_INDEX = 12;
 
@@ -770,8 +771,10 @@ const sameSimplestRadicalFormAsProducts = (student, key) => {
   return isSimplestRadicalForm(studentTree) && sameValue(studentTree, keyTree);
 };
 
+const sameSimplestRadicalFormAsRead = countingCapitals(sameSimplestRadicalFormAsProducts);
+
 export const sameSimplestRadicalForm = (student, key) => (
-  sameSimplestRadicalFormAsProducts(student, key) && agreesOnFunctionValues(student, key, (a, b) => sameSimplestRadicalFormAsProducts(a, b))
+  sameSimplestRadicalFormAsRead(student, key) && agreesOnFunctionValues(student, key, (a, b) => sameSimplestRadicalFormAsRead(a, b))
 );
 
 const sameWrittenValue = (left, right) => {

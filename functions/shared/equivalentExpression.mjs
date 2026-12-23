@@ -1,4 +1,5 @@
 import { agreesOnFunctionValues } from './functionNotation.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import {
   normalizeAlgebraicText,
   parsePolynomial,
@@ -81,8 +82,10 @@ const sameEquivalentExpressionAsProducts = (left, right, tolerance = 1e-6) => {
     && samePolynomial(leftQuotient.denominator, rightQuotient.denominator, tolerance);
 };
 
+const sameEquivalentExpressionAsRead = countingCapitals(sameEquivalentExpressionAsProducts);
+
 export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => (
-  sameEquivalentExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsProducts(a, b, tolerance))
+  sameEquivalentExpressionAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsRead(a, b, tolerance))
 );
 
 export default sameEquivalentExpression;

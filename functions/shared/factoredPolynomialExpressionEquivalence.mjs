@@ -25,6 +25,7 @@
 // complete answer. The key decides how complete the factorization must be.
 
 import { agreesOnFunctionValues } from './functionNotation.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { normalizeAlgebraicText, parsePolynomial, polynomialDegree, samePolynomial } from './algebraicForm.mjs';
 
 const MAX_FACTOR_DEGREE = 8;
@@ -178,8 +179,10 @@ const sameFactoredPolynomialExpressionAsProducts = (left, right, tolerance = 1e-
   return unmatched.length === 0;
 };
 
+const sameFactoredPolynomialExpressionAsRead = countingCapitals(sameFactoredPolynomialExpressionAsProducts);
+
 export const sameFactoredPolynomialExpression = (left, right, tolerance = 1e-6) => (
-  sameFactoredPolynomialExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameFactoredPolynomialExpressionAsProducts(a, b, tolerance))
+  sameFactoredPolynomialExpressionAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameFactoredPolynomialExpressionAsRead(a, b, tolerance))
 );
 
 /**
