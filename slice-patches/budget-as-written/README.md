@@ -16,4 +16,17 @@
 
 **What it does not do.** It holds the total, for everyone's work. A ceiling on what one change adds, such as the three groups', is checked by building the tree before and after and comparing: that is not automatic.
 
-**Checks.** Two new tests: growth as written fails, a missing written baseline fails, and the compressed check still fails by itself. No existing test is changed. The first-load, operator-tool and CI tests (325) pass; lint and ledger exit 0. Full suite queued.
+**Checks.** Two new tests: growth as written fails, a missing written baseline fails, and the compressed check still fails by itself. No existing test is changed. The first-load, operator-tool and CI tests (325) pass; lint and ledger exit 0. Audit four: TAKE; its full suite with this patch on main `06dfdc163` had 22,313 pass, 0 fail, 2 skipped.
+
+## Group 3 does not fit under the compressed limit on main `44403d0d1`
+
+Compressed bytes left before CI's check fails, each build with the same stamp:
+
+| Tree | A student's Home | A teacher's Home |
+| --- | --- | --- |
+| main `44403d0d1` | 989 | 5,929 |
+| with #926, #928 and its fix | 764 | 5,483 |
+| and group 2 | 260 | 5,000 |
+| and group 3 | **494 over** | 4,238 |
+
+Of what group 3 adds to a student's Home, 334 bytes are `largerText.js` and 228 are in `App.js`. The baseline is not to be raised, so something has to leave a student's first load before group 3 goes in.
