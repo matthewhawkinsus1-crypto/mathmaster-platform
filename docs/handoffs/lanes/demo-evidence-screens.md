@@ -2,6 +2,34 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: `main` moved a fourth time, to `474dd9eef5ed`
+
+Full hash `474dd9eef5ed02152dbe2b71477019801cc1e3ea`. **All twelve apply unchanged, alone and together; every hash stays.** 32 files moved, none of them one these patches touch; no patch touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. All twelve together: tree `0a6d832f42c52dfa3fe073ae58052e3b1e8e54f4`.
+
+| Patch | Tree after, alone on `474dd9eef5ed` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `39dc533b2c78` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `800446830df0` |
+| `HONORS-MIX-READS-SECTIONS` | `a3f200455ac9` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `32c734933ead` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `be22c6fe57d4` |
+| `RECEIVED-COUNTS-QUESTIONS` | `f0eefda32880` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `ab8912a4102b` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `e9c09fe012ed` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `89aecd80f593` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `f2654e17283e` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `cb42f6540ad8` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `72da24c7f0e3` |
+
+| Check, all twelve together | Result |
+| --- | --- |
+| Ledger of the whole stack against `main`, and CI's other plain checks (21 commands, listed below) | Exit 0 for each |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The 14 test files these patches add or edit, and the platform tests that moved | 117 run, 117 pass, exit 0 |
+| First load, by content, names held still | Sign-in 135,265, 0 added. Student's Home 692,327 to 692,330 and teacher's Home 802,928 to 802,931: **+3 bytes each, `CCMR`'s, the same as before** |
+| Full platform suite; browser jobs | **Not run on this base** |
+
 ## 23 December 2026: `main` moved a third time, to `480698680928`
 
 Full hash `48069868092857b38a79a375f80ecead12663f8c`. **All twelve apply unchanged, alone and together; every hash stays.** 21 files moved: two server files and one new one, the rules, their records, and tests. None is one these patches touch: this lane changes `src/` and tests only. All twelve together: tree `80976f3db69c8e70f93f1917a1288bb18b1673be`.
