@@ -8,7 +8,30 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 17:40 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth: TAKE. Read this one
+### 23 December 2026, 19:47 UTC: `main` `5083a3cd6aac`, and the scratch merge the last browser jobs run on. Read this one
+
+**No patch of the twenty needs cutting again.** `main` `5083a3cd6aac` (#901) shares `fakeFirestore.js` and `fixture.js` with the set; all twenty apply with the same bytes. All stay TAKE.
+
+**The scratch merge** (the lead's ruling, 19:52 UTC): for testing only, pushed nowhere. Made by `ll-audit-demo-school/scratch-merge.py` with `5083a3cd6aac 20207741b 0d0883f236ff`: a three-way merge from the `main` whose content the preview holds, `main`'s files first.
+
+| | Tree |
+| --- | --- |
+| The preview `20207741b` with `main` `5083a3cd6aac` | `97bafb547259c8f5c1aba0dfa8eaefcfb395cc46` |
+| The same with the twenty | `6a735a318d23cad6a2a97daa7ad4820d9a9c64ea` |
+
+Seven files clash, all between `main` and the preview, none through the set:
+
+| Clash | Resolved so |
+| --- | --- |
+| `fixture.js`, near the top | The preview's `TEACHER_EMAIL` line takes the place of `main`'s; `main`'s `COLLEAGUE_CLASS` follows it |
+| `fixture.js`, before `return fixture` | Both blocks: the preview's `parity`, then `main`'s `colleague === 'all'` |
+| Ledger records of `App.jsx`, `TeacherHome.jsx`, `TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `LiveChallengeStudent.jsx`, `LessonPreflightModal.jsx` | `main`'s rows and every row the preview added, less any it took away, by key: 21, 7, 43, 17, 18 and 32 rows |
+
+**For the integrator:** `ledger:switches` on the merge is red, 13 recorded hunks gone and 43 without a box. The findings are the same, byte for byte, without the set.
+
+**On the merge so far:** the school builds with the same 3,630 marks, and all three classes belong to the demo's teacher. The look on screen, both teacher views and the 62 screens, comes before any browser job. Then the 32 moved jobs and the 14 repeats run there, each labelled "scratch merge, tree `6a735a318d23`".
+
+### 23 December 2026, 17:40 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth: TAKE
 
 **`DEMO-ONE-AT-A-TIME`** (`578154d810e51194d177192391c4630d967fded880f6f21a53546ae6e10c2d07`): **TAKE,** last, after the nineteen. What it rests on is in the section below, and:
 
