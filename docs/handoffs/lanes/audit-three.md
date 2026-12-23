@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Secure Exams' buttons and words, and the second forms of B and G: four TAKE once the owner says yes (23 December 2026, 20:15 UTC)
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`, on main `5083a3cd6aac`, trees rebuilt from scratch. The lane gave me none for this main, so these are mine.
+
+| Patch | sha256 | Tree | Ledger |
+| --- | --- | --- | --- |
+| `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4` | `7657230ec560` | 0 |
+| `PROCTOR-MONITOR-WORDS` (L) | `5e68de11cd2f` | `b921a8bb1cc0` | 0 |
+| `TEKS-WORDS-AFTER-ROW-4-BOTH`, after `TEKS-ROW-4-BOTH` `58928eeaad0d` | `aadf58f34c40` | `fe8883737f28` | 0 on its parent, 1 as one stack |
+| `ACTION-CENTER-WORDS-AFTER-TABLE`, after `ACTION-CENTER-TABLE` `5cc2b7d3df14` | `42be09241860` | `472ad60169a6` | 0 on its parent, 1 as one stack |
+
+- **SECURE-EXAMS-BUTTONS.** #944's question is still there: `proctorSubmitJourneys.mjs` passes in both teacher views, at 1366 and 390, in CI's fonts, behind the block. I looked at the monitor and the form at 1366 by 768, light and dark, beside main: the three boxes match, the buttons grow from 21 to 32 pixels high, and Submit is red, 24 pixels from "+5 min". The table is no wider than its place on a Chromebook. 129 related tests pass. My breaks, each red: Submit that does not ask; the danger colour on Pause too; no gap.
+- **L:** one sentence, and it is true of the buttons under it. It clashes with SECURE-EXAMS-BUTTONS in the same long line and in one ledger record, whichever comes first, so the second to land is cut again. Joined by hand, the tests of both and of the question pass, 6 of 6; that line's ledger row needs its new key.
+- **The second forms say what the first forms say.** Compared line by line, B's differs only in the styled button it sits on and in one label in `teksScreenControls.test.mjs`, a test that `TEKS-ROW-4-BOTH` adds, moved from "Full JSON" to "Export everything" and as exact. G's differs only in the styled table cells. Their tests pass, 48 and 4.
+- **How they land:** as two pull requests, one after the other. In a single one the ledger fails, because the second rewrites lines the first adds; that would need a record of its own.
+- I did not read `TEKS-ROW-4-BOTH` itself here, nor look at the second forms on screen.
+
+**For the owner:** may Secure Exams' boxes and buttons look like the rest, with Submit in red and apart? May the monitor say "See who is testing now. You can pause a test, add 5 minutes, or submit it."? The words of B and G are the ones already asked about.
+
+**The lane's:** full suites, browser jobs and first load on this main.
+
 ## A student's profile (C), re-cut: TAKE once the owner says yes (23 December 2026, 20:08 UTC)
 
 **Covers:** `STUDENT-PROFILE-WORDS`, `claude/lane-polish-fixes-teacher-data`, sha256 `5f67eff6e391` (replaces `572a842f9fc4`), alone on main `5083a3cd6aac`. Tree from scratch `f6b675bc9954`, the lane's; ledger 0; its 7 tests pass. My one sentence is in the code, the test and the note, and nothing else moved but its ledger row. It still clashes with EV-1, held off: whichever lands second is cut again. Not looked at on screen. **For the owner:** the words in the note's table.
