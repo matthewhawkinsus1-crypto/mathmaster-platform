@@ -6,7 +6,7 @@
 
 ## Ready
 
-**These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `c9734b4b6`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `6548a8c7332a1073e7340764a53a5484311b0c18`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `ba0f141c981fdc923d5ab26934d768cb487d38e4`).
+**These two wait for the integrator's new landing cut.** The set they were built on says "Do not land this cut" in its own README, and main has moved to `480698680928`. On that main alone `BELL-SCHEDULE-PHONE` goes on as it is (tree `19d53e18b466b9681d862179c09525e11730227c`), and so does `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (tree `6c7060a0479b44152333d87120022569a1db5aa0`).
 
 **What they need from the new cut:** if it still holds the teacher data lane's three Action Center patches at the same lines, `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` goes on after it, and I check it as soon as the cut is pushed. If those three are left out, use the `-ON-MAIN` one. The bell schedule needs nothing from it.
 
@@ -80,15 +80,15 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 ## A question that closes on a miss: cut, NOT delivered yet
 
-**HELD, each on its own yes. Base main `5e709c6d2`, which moved twice on 23 December: `c9734b4b6` at 10:08 UTC and this at 11:21.** The second move changed four files about dividing functions, none of them near these patches, and every patch below goes on it as it is. **Still running:** see "What is still running".
+**HELD, each on its own yes. Base main `480698680928` (12:49 UTC, 23 December).** Main moved three times today: `c9734b4b6` at 10:08, `5e709c6d2` at 11:21 and this. The last two changed nothing near these patches, and every patch below goes on this main as it is. These patches change files under `src/` and `tests/` only: no server function, no rules. **Still running:** see "What is still running".
 
 | | Patch file in `slice-patches/` | sha256 | Tree on main |
 | --- | --- | --- | --- |
-| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `f59c2096c34e26b63b583658ee6d7b54298b31c4` |
-| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `95117ebe1eb2d36be56fe30fb54d7b5447f7d6e9` |
-| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `dfc0873553078411088d2f15812946f0b57c71b8` |
-| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `f6a2ff5989184d65b4f10fafaaf357dff869fdc3` |
-| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `04c2578aafe2f88518a21b1b1e9fe7054753d4449c3e7d9f522dffeca4ae6e79` | `d83e06ab432861d48f11721f5a8d8e41060c3349` |
+| A | `VERDICT-READABLE-IN-DARK` | `2c66b6dcf519c388a022d9ec6beac16b3eefea4523c7e77cd43fb9275d74475f` | `b0ec94d73f2bd7bdb51d69c8c6b034f85ecda702` |
+| B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `f4c6621dab72006f113f8135e2a68d9d8f28248c` |
+| B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `5ab8f7d7c39c7b8dc65eaf7ddc8435550aa8686e` |
+| C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `1a59b80db9d9be8af208dd5574b7d0a965abe2ee` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `04c2578aafe2f88518a21b1b1e9fe7054753d4449c3e7d9f522dffeca4ae6e79` | `53ebae35049be6ec79d265f75d01b6338c7a6fec` |
 
 **B or B2, never both. C or L, never both.** A stands with any of them.
 
@@ -109,17 +109,21 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 
 | Order, with plain `git am` on main | Tree |
 | --- | --- |
-| A, B (or B, A) | `d0543318e150d755ce9278e1091e40d22d7197ec` |
-| A, B, C (or A, C, B) | `9800276c1a3b49ace8be4ebadffd7b46ae5042c4` |
-| A, B, L (or A, L, B) | `968e2e13e035436e678d32e31301a3f2c4e3504f` |
-| A, B2 | `e9ef709a9d6c0821b0dcf8fd39094b3ac54bc2b9` |
-| A, B2, C | `49beb249ca97da5d59f6323021bce206f6b442a3` |
+| A, B (or B, A) | `c67a41e587c6b4b3579a0998ceda3c310e1b942b` |
+| A, B, C (or A, C, B) | `9f1e3b509eff76c2c3c9a32d9c075b2da3ca6fc6` |
+| A, B, L (or A, L, B) | `61e05c8a9c182873685f4031fe24b405f4b601b9` |
+| A, B2 | `2dda905c2d7b0246d7858e46674fc283efd6f55a` |
+| A, B2, C | `2b0961502899d2ada2b8a7c6f022d4ebe6567b09` |
 
 There is no cut of L for after A and B2: it clashes there in that record only, and I cut one if B2 is chosen. `tests/platform/switchLedger.test.mjs` passes, 14 of 14, on each patch alone and in these orders (A, B, B2, C, L and the stacks), on this main or on `c9734b4b6`.
 
 **What ran on `c9734b4b6` with A and B** (tree `87cb8acb10c4`), finished 11:23 UTC: `tests/platform` 22,224 run, 22,222 pass, 0 fail, 2 skipped, in 24 parts, each exit 0; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's `audits-and-builds` and `switch-ledger` jobs, each exit 0. The emulator suites were not run: A and B touch no server function and no rules.
 
-**What is still running, on `5e709c6d2`:** the full suite, plain checks and real-app check with the re-cut L; then the 81 browser jobs CI would run for A and B. **Done there with A and B:** `tests/tools` 2,031 of 2,031, the other 21 plain commands each exit 0, and `switchLedger.test.mjs`. Main's own CI run on it had not finished at 11:34, so it is not cited.
+**`npm run ledger:switches` on every patch and every order above, on `480698680928`:** exit 0.
+
+**Done on `5e709c6d2` with A and B:** `tests/tools` 2,031 of 2,031, the other 21 plain commands each exit 0, and `switchLedger.test.mjs`.
+
+**What is still running:** on `5e709c6d2` with A, B and L, the full suite, plain checks and real-app check. Then on `480698680928`: the tool tests, plain checks and the platform tests near these patches, with A and B and with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on `c9734b4b6` (51305968648) passed: 101 jobs, 0 failed, 3 nightly ones skipped. `5e709c6d2` has no CI result, and the run on `480698680928` was queued at 12:55, so neither is cited.
 
 **Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
