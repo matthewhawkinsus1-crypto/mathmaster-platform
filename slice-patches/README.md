@@ -89,7 +89,7 @@ The browser suites were not run here. They run in each pull request's own checks
 
 Against the files `PR-3` to `PR-7`, only ledger records differ. No other line does. Files 5 and 6 are the same bytes. Where two files edit one spot, `main` sees one change, and it has one record that says so.
 
-`PR-8-NUMBERS-AND-BOXES.patch` is now `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496`, to land after 959 and 954. Again only ledger records differ from the cut audit ten took (`542569f43db1`). On both of them (tree `bb64e74b7`) its tree is `84964d12a`. A full run on that tree is going.
+`PR-8-NUMBERS-AND-BOXES.patch` is now `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496`, to land after 959 and 954. Again only ledger records differ from the cut audit ten took (`542569f43db1`). On both of them (tree `bb64e74b7`) its tree is `84964d12a`. A full run on that tree is clean: 22,799 tests, 22,797 pass, 0 fail, 2 skipped as on `main`; lint, build, first load and ledger too. Merged with `main` `6cfea1a58`, the three emulator suites that use lessons or Path banks pass, 129 of 129.
 
 ## For the tool-sample lane
 
