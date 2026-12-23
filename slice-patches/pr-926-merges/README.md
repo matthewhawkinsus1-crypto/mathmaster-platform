@@ -11,7 +11,16 @@ Tree `0c5738755ddc459f5b9d96d2214cba3f4e3a3d1c`, the same as audit nine's. (The 
 
 **Read this join with care:** #901 and #944 both change the save of an assignment's setup (`workspaceAssignmentActions.js`), and git joined them by itself. The check for student work comes first, then the save; a save the server refuses stops there, with #901's message in a notice. #944 says its own refusals inside the open review instead. Nothing is reported as saved when it was not.
 
-#925, #926 and #928 meet some of the same files. **Their trees below are for main `c9734b4b6bbe` and are out of date**; they are made again as each one's turn comes.
+## #925 after #901, on main `0d0883f23`
+
+#925's head `9daec8848c9d`, with #901's join (`9e624b78bb60`) landed. Seven files stop, none of them app code. Take the landed copy of each and put `on-main-0d0883f23/925-conflicts-after-901.diff` (`02ab7d522360`) on top. Tree `428034421af71fa7c9d54e272927d3718f361b84`.
+
+- `student-teacher-journeys.yml`: every step of both sides, #925's first. Five ledger lists: every record, by key.
+- `studentNameJourneys.mjs`: **main and #925 each added a journey called N5.** Git stops only at the heading, but both would run and report under one name. #925's becomes N6, everywhere it is named.
+
+Ledger, lint and build exit 0; 8,807 related tests pass, 0 fail; `fullStudentRecord`, `colleagueClass`, `proctorSubmit` and `studentName` (N5 and N6) exit 0. The full suite was not run. Audit nine's tree for this step is `54fcb433f199`; the two are not yet the same, so do not push either.
+
+#926 and #928 meet some of the same files. **Their trees below are for main `c9734b4b6bbe` and are out of date**; they are made again as each one's turn comes.
 
 **Read this part first: main `c9734b4b6bbe` (it holds #922, #923, #930 to #933, #937 and #939).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
 
