@@ -37,6 +37,15 @@ node ci.mjs <your checkout> --base origin/main --report        # exit code, seco
 
 How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turned its check red; a command over its limit is reported so; what passed was not run twice; the checkout stayed clean; with a page block that lets requests on, no step ran; and for a changed file it chose the workflows the repository's planner chose, less one that opens no browser.
 
+### `--still-window`: past the full-screen resize
+
+`node ci.mjs <checkout> --still-window --only secureExamNavigation` runs each chosen job twice: **as CI does, and then again under the name `… STILL WINDOW, NOT CI`**, with its own folder and result. In the second run the page is told it is in full screen and gets the event, but the window does not change, so a driver that resizes afterwards can go on. App and test are untouched. The idea is the third audit lane's.
+
+- **Report both, and never the second alone.** It says nothing about real full screen: entering it, being refused, leaving with Escape, or what the exam does then.
+- Full screen is given only just after a click or a key, as a browser gives it, and refused otherwise.
+- Checked on `main` `c9734b4b6bbe`: with two planted breaks (focus not given back after the question list closes, nor after a teacher's pause) the second run went red on exactly those two steps, at both sizes. The plain run never reaches them.
+- By hand, for one driver: `PRETEND=stillwindow` with `engine.mjs`.
+
 ## Which clock
 
 **Until 23 December, 09:55 UTC, `in.sh` ran everything on Chicago time.** That was right for the walk, whose browser should live in the school's zone, and wrong for the repository's own drivers: `warmupReopenDraft.mjs` works out its own times from the machine's zone and failed for it. If you ran a driver through an older `in.sh` and it went red, run it again.

@@ -23,12 +23,21 @@ const standin = Boolean(process.env.STANDIN) && name !== 'chromium';
 //   oldregex      a script holding a look-behind expression cannot be read (Safari before 16.4)
 //   nohasown      no Object.hasOwn (Safari before 15.4)
 //   nofullscreen  no full screen at all (iPhone)      noidle  no requestIdleCallback
+// And one that is not Safari's: stillwindow, full screen that the page sees and the window does not take. This container's Chromium will not
+// resize a full-screen window, so a driver that resizes after "Start" stops there. NOT CI'S CONDITION: nothing about real full screen is tested.
 const pretend = (process.env.PRETEND || '').split(',').filter(Boolean);
-const KINDS = ['nohasown', 'clickfocus', 'oldregex', 'nofullscreen', 'noidle']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
+const KINDS = ['nohasown', 'clickfocus', 'oldregex', 'nofullscreen', 'noidle', 'stillwindow']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
 const unreadable = new Map();
 const pretending = async (context) => {
   if (pretend.includes('clickfocus')) await context.addInitScript(() => { document.addEventListener('mousedown', (event) => { const at = event.composedPath().find((n) => n instanceof Element && n.matches('button, input[type=checkbox], input[type=radio], a[href], summary, input, textarea, select, math-field, [tabindex]')); if (!at || !at.matches('button, input[type=checkbox], input[type=radio], a[href]')) return; if (event.defaultPrevented) return; setTimeout(() => { if (document.activeElement === at) at.blur(); }, 0); }, false); });
   if (pretend.includes('nofullscreen')) await context.addInitScript(() => { delete Element.prototype.requestFullscreen; Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }); });
+  // Asked for as the browser asks: only just after a click or a key, told by the same event, and one element at a time.
+  if (pretend.includes('stillwindow')) await context.addInitScript(() => {
+    let shown = null; const tell = (at, type) => (at?.isConnected ? at : document).dispatchEvent(new Event(type, { bubbles: true, composed: true })); const soon = () => new Promise((done) => { requestAnimationFrame(() => done()); });
+    Element.prototype.requestFullscreen = async function requestFullscreen() { const allowed = this.isConnected && navigator.userActivation?.isActive !== false; await soon(); if (!allowed) { tell(this, 'fullscreenerror'); throw new TypeError('Permissions check failed'); } shown = this; tell(this, 'fullscreenchange'); };
+    Document.prototype.exitFullscreen = async function exitFullscreen() { if (!shown) throw new TypeError('Document not active'); const was = shown; await soon(); shown = null; tell(was, 'fullscreenchange'); };
+    Object.defineProperty(Document.prototype, 'fullscreenElement', { configurable: true, get: () => (shown?.isConnected ? shown : null) }); Object.defineProperty(Document.prototype, 'fullscreenEnabled', { configurable: true, get: () => true });
+  });
   if (pretend.includes('nohasown')) await context.addInitScript(() => { delete Object.hasOwn; });
   if (pretend.includes('noidle')) await context.addInitScript(() => { delete window.requestIdleCallback; delete window.cancelIdleCallback; });
   if (pretend.includes('oldregex')) {

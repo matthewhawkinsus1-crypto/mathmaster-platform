@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 11:48 UTC: the secure exam's last steps can run here, and `main` moved twice
+
+- **`ci.mjs --still-window`**, opt-in: a second, marked run in which full screen does not change the window. The backtrack journey of `secureExamNavigation.mjs` then runs to its end on `main` `c9734b4b6bbe`, with no failure. The plain run still stands beside it. What it does not cover is in `rig/README.md`.
+- **`main` is now `5e709c6d28ac`.** My run of every browser job is on `c9734b4b6bbe` and will be finished there: the 21 journeys jobs are done, 20 pass, one is red by a known row.
+- **My two patches still apply on `5e709c6d28ac`**, unchanged files, same sha256: `open-on-older-safari` gives tree `5ef9970bf1d3`, `device-too-old-notice` over it `7313ad4c7f0d`. On that last tree the tools tests (2,031) and the switch ledger's own tests (14) pass. The browser checks and the full suite were not run again there.
+
 ## 2026-12-23, 10:05 UTC: the accessibility and theme commands on `main`
 
 The 17 commands I had left out are 29 jobs in CI. On `main` `2e9ff54b9927` alone 25 pass; the four `forced-colours` jobs are red only by the known row (`forcedColorsSelfTest.mjs`), and their walk over the real screens passes in all four. The rest of `main`'s browser jobs are now running on UTC.

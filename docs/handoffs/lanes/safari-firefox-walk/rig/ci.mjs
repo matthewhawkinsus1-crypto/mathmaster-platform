@@ -5,13 +5,14 @@
  *   --only <regexp>      only jobs whose name, or a command in them, matches
  *   --nightly            as the nightly runs it (adds the three nightly jobs and the throttled steps)
  *   --shards 2           two jobs side by side (about 4 GB each; default 1)     --limit <minutes>  for one command (default: the job's own limit in CI)
+ *   --still-window       NOT CI'S CONDITION. Each job a second time, beside its plain run, with a full screen the window does not take (README)
  * Results: $RIG_WORK/ci/<state>/, where <state> names the files as they are now, uncommitted ones too. Run it again and what
  * passed is not run again; change a file and everything is new. Your checkout is never written to: each job has a copy.
  */
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync, spawn } from 'node:child_process'; import { readJobs } from './ci-jobs.mjs';
 const rig = import.meta.dirname; const [where, ...rest] = process.argv.slice(2); const flag = (n) => rest.includes(n); const value = (n, d) => (rest.includes(n) ? rest[rest.indexOf(n) + 1] : d);
 if (!where || where.startsWith('--')) { console.log(fs.readFileSync(import.meta.filename, 'utf8').split('*/')[0]); process.exit(2); }
-const known = ['--base', '--list', '--report', '--only', '--nightly', '--shards', '--limit']; const odd = rest.find((a) => a.startsWith('--') && !known.includes(a)); if (odd) throw new Error(`no such option: ${odd}`);
+const known = ['--base', '--list', '--report', '--only', '--nightly', '--shards', '--limit', '--still-window']; const odd = rest.find((a) => a.startsWith('--') && !known.includes(a)); if (odd) throw new Error(`no such option: ${odd}`);
 const tree = fs.realpathSync(where); const work = path.resolve(process.env.RIG_WORK || '/tmp/mathmaster-rig'); fs.mkdirSync(`${work}/ci`, { recursive: true });
 const git = (args, env = {}) => execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, ...env } }).trim();
 // The checkout's files as they are now, as a git tree. A throwaway index is used, so nothing is staged for you.
@@ -20,13 +21,15 @@ git(['add', '-A'], { GIT_INDEX_FILE: index }); const state = git(['write-tree'],
 const base = value('--base', null); const from = base && git(['merge-base', base, 'HEAD']); const files = base && git(['diff', '--name-only', '--no-renames', from, state]).split('\n').filter(Boolean);
 const event = flag('--nightly') ? 'schedule' : base ? 'pull_request' : 'push';
 const modules = fs.realpathSync(`${tree}/node_modules`), fmodules = fs.realpathSync(`${tree}/functions/node_modules`);
-const { jobs, others } = await readJobs({ tree, modules, event, files, baseSha: from || '' });
+const read = await readJobs({ tree, modules, event, files, baseSha: from || '' }); const { others } = read;
+// The second run of a job is a job of its own, with a name, a folder and a result of its own: it can never stand in for the plain one.
+const jobs = flag('--still-window') ? read.jobs.flatMap((j) => [j, { ...j, plain: j.name, name: `${j.name} STILL WINDOW, NOT CI`, pretend: 'stillwindow' }]) : read.jobs;
 const only = new RegExp(value('--only', '.')); const chosen = jobs.filter((j) => j.runs && (only.test(j.name) || j.steps.some((s) => s.commands.some((c) => only.test(c)))));
 const out = `${work}/ci/${state.slice(0, 12)}${event === 'schedule' ? '-nightly' : event === 'push' ? '-main' : ''}`; const folder = (j) => `${out}/${j.name.replace(/[^\w.-]+/g, '-')}`;
 const rows = (file) => { try { return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t')); } catch { return []; } };
 const status = (j) => { try { return fs.readFileSync(`${folder(j)}/exit`, 'utf8').trim(); } catch { return ''; } };
 console.log(`checkout ${head.slice(0, 9)}, files as they are now ${state.slice(0, 12)}, as CI's ${event}${base ? `: ${files.length} file(s) changed since ${from.slice(0, 9)}` : ''}`);
-console.log(`${chosen.length} browser job(s), ${chosen.flatMap((j) => j.steps.flatMap((s) => s.commands)).length} browser command(s), of ${jobs.length} job(s) in the workflows. Results: ${out}`);
+console.log(`${chosen.length} browser job(s), ${chosen.flatMap((j) => j.steps.flatMap((s) => s.commands)).length} browser command(s), of ${read.jobs.length} job(s) in the workflows. Results: ${out}`);
 if (others.length) console.log(`CI also runs, with no browser, so not here: ${others.join(', ')}`);
 if (flag('--list')) { for (const j of jobs.filter((x) => chosen.includes(x) || (!base && only.test(x.name)))) { console.log(`\n${j.runs ? 'run ' : 'skip'} ${j.name}  [${j.why}]`); if (j.runs) for (const s of j.steps) for (const c of s.commands) console.log(`       node ${c}${holdsNightly(s) ? '   (nightly only)' : ''}`); } process.exit(0); }
 function holdsNightly(s) { return event !== 'schedule' && /'schedule'/.test(String(s.if || '')); }
