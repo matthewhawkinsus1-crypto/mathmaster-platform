@@ -29,6 +29,8 @@ const run = async ([name, before, how, back], id) => {
   const open = async () => { await p.goto(`${ORIGIN}/test-cycle/lane-test`); for (let i = 0; i < 40 && !await p.locator('main math-field, [data-secure-finished]').count(); i += 1) { const b = p.getByRole('button', { name: /^(Start Test|Continue|Resume)/ }).first(); if (await b.count()) await b.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(700); } };
   await open(); const doc = await sessionOf(id); const end = Number(secureExam.publicSession((await doc.ref.get()).data()).expiresAt); if (!Number.isFinite(end)) throw new Error('not started'); const left = () => (end - Date.now()) / 1000;
   await p.locator('math-field').first().click({ timeout: 20000 });
+  // When each save left, when its reply came, and what it was, in seconds before (+) or after (-) the end.
+  const saves = []; p.on('request', (q) => { if (/saveSecureExamDraft/.test(q.url()) && q.method() === 'POST') { const row = [`sent ${left().toFixed(1)}`]; saves.push(row); q.response().then((r) => row.push(r ? `${r.status()} at ${left().toFixed(1)}` : `failed at ${left().toFixed(1)}`)).catch(() => row.push('failed')); } });
   // The save itself is held for 4 s on its way out; a slow reply alone would not make it late.
   if (how === 'slow') await p.route(/saveSecureExamDraft/, async (route) => { await pause(4000); await route.continue(); });
   if (how === 'off' || how === 'closed' || how === 'gone') await c.setOffline(true);
@@ -44,7 +46,7 @@ const run = async ([name, before, how, back], id) => {
   const kept = Object.values(now.responses || {}).some((r) => r.unanswered !== true && said(r.responsePayload)); const held = items.some((i) => said(i.draftResponse?.responsePayload));
   const says = (await text(p)).split(' | ').filter((l) => /turned in|answered|time is up|kept|reconnect|saved/i.test(l) && l.length < 260).join(' || ');
   const late = items.map((i) => i.lateAnswer).filter(Boolean); const left2 = await p.evaluate(() => Object.keys(localStorage).filter((k) => /^mm-secure-(draft|late):/.test(k)).length).catch(() => '?');
-  log(kept ? 'GRADED' : held && now.status === 'in_progress' ? 'SAVED, TEST STILL OPEN' : late.some((l) => said(l.responsePayload)) ? `LATE (arrived ${((late[0].arrivedAt - end) / 1000).toFixed(1)} s after)` : 'LOST', `| copies left on the device ${left2}`, `| ${name} | typed ${typed.toFixed(1)} s before the end | back ${back ?? '-'} | ${now.status} | ${says || (await text(p)).slice(0, 700)}`); await c.close();
+  log(kept ? 'GRADED' : held && now.status === 'in_progress' ? 'SAVED, TEST STILL OPEN' : late.some((l) => said(l.responsePayload)) ? `LATE (arrived ${((late[0].arrivedAt - end) / 1000).toFixed(1)} s after)` : 'LOST', `| copies left on the device ${left2}`, `| ${name} | typed ${typed.toFixed(1)} s before the end | saves: ${saves.map((s) => s.join(' ')).join('; ')} | back ${back ?? '-'} | ${now.status} | ${says || (await text(p)).slice(0, 700)}`); await c.close();
 };
 await Promise.all(ROUNDS[process.argv[2]].map((k, i) => run(k, free[i]).catch((e) => log('driver error', k[0], String(e).slice(0, 200)))));
 await browser.close(); process.exit(0);
