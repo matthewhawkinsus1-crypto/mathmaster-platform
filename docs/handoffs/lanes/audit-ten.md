@@ -11,14 +11,14 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY `8ac3edcfc719…`, on main `c9734b4b6bbe` | **TAKE**, final. The third cut, `89825882fde4…`, made again for the new main: the same lines added and taken away. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. The lane's full run of its patches together on main `c9734b4b6bbe` is clean: 22,272 tests, 0 fail, 2 skipped. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY `8d38977689b8…`, on top of it | **TAKE**, final, with that cut of DOL-QUIZ. The same lines as `6220acbbe6da…` |
+| AUDIT-SERVER-MARKED-ONLY `99b1e9ec8a5a…`, on top of it, for main `0d0883f23` | **TAKE**, final, with that cut of DOL-QUIZ. Outside the ledger records it adds and takes away exactly the lines of `8d38977689b8…` |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with SECURE-TEST-ON-HOLD |
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with TEST-SERVER-MARKED-ONLY, and 162 of 162 on the emulator. It also applies on main `2e9ff54b9`. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
-| STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full runs are clean, the newest on main `c9734b4b6bbe`, 22,272 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
+| STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, final. The lane reports the owner's yes (Q283): the lane's full runs are clean, the newest on main `c9734b4b6bbe`, 22,272 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
 | REOPENED-WARM-UP, second cut `f7b5cfe59056…`, on main `c9734b4b6bbe` | **TAKE**, final. Audit four takes it too, and its full run on this cut is clean: 22,224 tests, 0 fail, 2 skipped. Needs a Functions deploy. Replaces `2af53d5195f3…` |
-| ANSWERS-AFTER-SOLUTIONS, third cut `f771ad60fb15…`, on REOPENED-WARM-UP | **TAKE**, once the full run is clean and audit four has read it. What was owed is paid. Needs a Functions deploy before the site. Replaces `ddb1e6634c90…`, which must not land |
-| LATE-ARRIVALS, third cut `5236e0ec78de…`, on ANSWERS-AFTER-SOLUTIONS | **TAKE**, on the same terms. What was owed is paid. One rule for the owner to know: an answer the teacher does not count uses up none of the student's tries. Replaces `33d623850666…`, which must not land |
+| ANSWERS-AFTER-SOLUTIONS, third cut `f771ad60fb15…`, on REOPENED-WARM-UP | **TAKE**, final. Audit four takes it too, and the lane's full run with all seven of its patches is clean: 22,274 tests, 0 fail. Needs a Functions deploy before the site. Replaces `ddb1e6634c90…`, which must not land |
+| LATE-ARRIVALS, fourth cut `8a0af53dc972…`, on ANSWERS-AFTER-SOLUTIONS, for main `0d0883f23` | **TAKE**, once its full run is clean and audit four's verdict on this cut is up. Nothing owed. One rule for the owner to know: an answer the teacher does not count uses up none of the student's tries. Replaces `5236e0ec78de…` and `33d623850666…` |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -33,8 +33,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The one thing owed is paid. Replaces `43e6fd26d09f…` |
+| Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
-| Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, once the owner says yes to the added marks. The same full run is clean. It adds no wrong one |
+| Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
 | Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
@@ -43,6 +44,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-B3-AUDIT-FIXES `09db71c6c847…`, on GEOMETRY-A7 | **TAKE** (the grading half), final: the lane's full run is clean, 22,250 tests, 0 fail. Its switch stays off |
 | PRECALCULUS-E2-AUDIT-FIXES `6095c64cbea3…`, on GEOMETRY-B3 | **TAKE** (the marking half), final: the lane's full run is clean, 22,261 tests, 0 fail. Switch off |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6d081171ab62…`, `1cba3a22311e…`, `47aaae9acdef…`) | **TAKE** for the marking, switch off. **All six are final** (5: 22,137 tests, 0 fail; 6: 22,140 tests, 0 fail; 7: 22,151 tests, 0 fail; 6 and 7 each 26 of 26 on the emulator, by the lane): the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| PLANE-SPACE-1 to 7 for main `0d0883f23` (`e184ca11b56d…`, `f6e876cf80ad…`, `14ee94e7a328…`, `72b11d6a8943…`, `15597f51272e…`, `c75a56d51eda…`, `0b78e0074698…`) | **TAKE** for the marking, switch off, each once its suite on the new main is clean. I built every tree the lane names. Outside the docs, the whole set changes exactly the same 6,464 lines as the set I made final; the blank rule only moved from 6 to 1. 102 of 102 Plane Space tests, lint 0. Apply with `git am` |
 | PLANE-SPACE-6-SERVER, the earlier cut `1cb4d9daacbb…` | **DO NOT LAND.** It carried eight files that are not part of the tool. Use `1cba3a22311e…`, which also replaces `66a7e73b4ef2…` |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -53,8 +55,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
-| SUBMIT-STAYS-READY `b04d7e50c85a…` (polish fixes), on main `5e709c6d2` | **TAKE** the engine code, once the owner says yes and a full run is clean. Two tests owed, no code. The site only |
-| CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **DO NOT LAND this cut.** The full run found two tests it turns red. The lane is cutting it again. Live on deploy: Functions |
+| SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes), on main `5e709c6d2` | **TAKE** the engine code, once the owner says yes and a full run is clean. Both tests owed are there. The site only. Replaces `b04d7e50c85a…` |
+| CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions. Do not land `abad7c4cc585…` |
+| WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, once a full run is clean and TEST-QUESTIONS-APART, which it stands on, has its verdicts. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
@@ -1213,10 +1216,26 @@ A test compares what four server calls answer, read and write with a recording m
 - **Main and the patch side by side, in the real app:** three wrong tries, the same answer sent twice, the question closed, a new version asked for and answered. Every line is the same but the one being fixed: after the first save Submit is off on main and on with the patch.
 - The lane's browser checks pass. Ledger 0, lint 0, build 0, Home 686.1 KB. 3,183 nearby tests, 0 fail. It goes on the new main `474dd9eef`.
 - **Owed, tests only.** 1 of 4 faults of mine is red. The reset when an input changes has no test; audit eleven found it too, and the lane is writing one. And comparing the words alone stays green: the test needs a new version whose words are the same and whose numbers are not, such as a graph.
+- **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
 
-## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): my TAKE is taken back; a new cut is coming
+## WHOLE-SKILL-IS-READ (`45d95535e1ae…`, tree `c4585ae9f109`): TAKE, once a full run holds it
+
+- **The fault is real, and as wide as the lane says.** With the whole bundled bank stored, I started practice on every skill, for the course and for each exam with at least five families: 930 starts. On main's window of 40, 322 are refused: 72 for the course (28 in Grade 6, 22 in 7, 22 in 8) and 250 for an exam.
+- **After it, none of the 930 is refused,** and each gives a question of that skill, written for the course or for that exam.
+- **It costs no time I can see:** a start takes 106 ms where it took 104, and 276 where it took 256 for an exam, on the emulator. It reads up to 102 questions where it read 40.
+- My Path suite 36 of 36. Ledger 0, lint 0.
+- **Not known:** what the live bank holds. Nobody has read it.
+
+## CORRECTIONS-ON-HOLD, second cut (`e83572956a59…`, tree `235bc614e1cc`): TAKE, once a full run holds it
+
+- Both faults are mended and no test is touched: the line two tests read is as it was, and a student of another district is refused before any more is read. I had not run that isolation suite on the first cut. It is 5 of 5 now.
+- **The lane's question, the Test review:** a student who never began has nothing to review, whoever closes the Test. A question goes into a session only when the student opens one.
+- 275 of 275 in the 25 emulator files on Tests, exams and Corrections; 14,561 unit tests, 0 fail. 3 of 3 faults of mine red. Ledger 0 from main, lint 0.
+- A closed home window, a missing plan or a finished correction now answers before the hold does. No question is shown by that.
+
+## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): my TAKE is taken back; replaced by the cut above
 
 - **The full run was not clean:** 22,344 tests, 2 fail, on the combined tree `b065865a95b6`. I ran both files again: 17 of 17 on main, 15 of 17 with this patch alone. `testCycleSkillNames` and `testsAndExamsAssignedTestCycle` read the words of one line in `functions/testCycleFunctions.js`, and the patch rewrites that line. What the patch does is not at fault.
 - **I missed it.** I ran the emulator files on Tests, but not every unit test that reads the file it changes. The rest of this section is about what it does, and stands.
@@ -1264,6 +1283,7 @@ All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each 
 - **REOPENED-WARM-UP, second cut** (tree `c7e30f6340f0`): the change asked for, and nothing else. Ledger 0, lint 0, 4,566 nearby tests, 0 fail, 113 of 113 signed in on the emulator, 13 of 13 faults of mine red.
 - **ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS, second cuts** (trees `ed97497d55f2`, `b3329e6730be`): each does what it was cut for, in my own cases with signed-in students and a teacher on the emulator. No mark was gained by a false time, a claimed mark or a repeated decision. Ledger 0 and lint 0 on each. On both together: 2,328 nearby tests, 0 fail; 129 of 129 signed in on the emulator; build 0; a student's Home 686.4 KB, a teacher's 798.0 KB; 18 of 18 faults of mine red. One change is owed on each, sent by message. Both need a Functions deploy before the site. I did not look at the teacher's new panel in a browser.
 - **The third cuts** (trees `2ca225e82a8a`, `d07ecf87a1e6`): I read what changed, and ran my cases again with new ones that try to gain a try. None did: the limit of three held whatever numbers a device sent. Ledger 0 and lint 0 on each; 131 of 131 signed in on the emulator; 6,816 nearby tests, 0 fail. 9 of 12 faults of mine red. Two of the others change nothing that can happen; the third is a test I asked for, and the code is right. The new query is three equalities, and no index setting excludes those fields, so the automatic indexes serve it. That is my reading: the emulator does not enforce indexes.
+- **LATE-ARRIVALS, fourth cut** (tree `375b95f5f36c`): the test I asked for, true words for a declined new version, and tries counted by distinct number. My own cases give the same results as before. 133 of 133 signed in, mine included; lint 0; ledger 0 as its own pull request. In one pull request with the two before it, the ledger exits 1.
 - **Not run by me:** the full suite, which the lane is running with all of them together.
 
 ## The tool-sample set on the new main (`c9734b4b6bbe`)
