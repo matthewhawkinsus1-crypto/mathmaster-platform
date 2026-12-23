@@ -106,6 +106,19 @@ The check audit three asked for. It draws the Modeling Lab as a teacher's previe
 
 ![Before, Compute z^2; after, Compute z²](pictures/complex-plane-powers-notation.jpg)
 
+### `STUDENT-PAGES-FILL-THE-WINDOW` (polish walk row 33, student half)
+
+**Not for audit yet: here so the lane that fixes the squeezed secure Test can try its patch against it.** The first-load count, more browser checks and the full suite are still to come.
+
+A student's pages are as wide as the window, with no blank strip down either side. It goes on top of the teacher view lane's `POLISH-33-PAGE-WIDTH` and adds one name to that patch's own rule, so the two halves cannot differ. It does not touch how a secure Test makes room for its tools.
+
+| | |
+| --- | --- |
+| Base | main `870b3d781` with `POLISH-33-PAGE-WIDTH` (`claude/lane-teacher-view-standard` at `40ad1f491`, sha256 `7611b7ad67c4`), tree `8dd00e704f43426523e222ebed97ee832a61eafc` |
+| sha256 | `17ef8ebfccd15d02c482959c34577d6cf11ba8dbfee0762c5055e61fb6ccaa83` |
+| Tree | `f20a68c8a13e7180489ca3429fb8eb25c1a659df` |
+| Browser case `pageFillsWindow`, 1366 by 768, 633 high, and 1920 by 1080 | 4 pass; on main 4 fail |
+
 ## Raised by the audit, not fixed in these patches
 
 | Patch | What |

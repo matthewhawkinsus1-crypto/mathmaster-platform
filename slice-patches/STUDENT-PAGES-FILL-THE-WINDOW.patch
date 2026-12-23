@@ -1,0 +1,235 @@
+From 170fd3f6356dc585f60095f427629b30a5b8a3d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:26:13 +0000
+Subject: [PATCH 1/2] A student's pages fill the window
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/student-pages-fill-the-window.md    | 15 +++++++
+ src/App.css                                   |  8 ----
+ src/index.css                                 |  7 ++--
+ .../assignmentChromeJourneys.mjs              | 42 +++++++++++++++++++
+ tests/platform/pageFillsWindow.test.mjs       | 15 +++----
+ tests/platform/toolShellWideProfile.test.mjs  | 11 +++--
+ 6 files changed, 75 insertions(+), 23 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md b/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
+new file mode 100644
+index 000000000..ea77142af
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-pages-fill-the-window.md
+@@ -0,0 +1,15 @@
++# A student's pages fill the window (lane: polish fixes, question screen; polish walk row 33, student half)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge. It goes on top of the teacher half (`polish-row-33-page-width.md`) and adds one name to that rule, so the two halves cannot differ.
++
++**What was wrong:** a student's pages sat in a 1126px column with a blank strip down each side.
++
++**What changes, in windows wider than 1126px:** the background and the top bars reach the window's edges. A question is 36px wider at 1366, up to its own limit of 1120px. In a secure Test with a tool open beside it, the question is wider too; how the Test makes room for its tools is not changed here, and is another lane's. My Math Path's header row reaches the window's edges.
++
++**The page of a wide tool.** On windows of 1400px and more, a question with a wide tool had a page of 1560px of its own. That rule is gone: the page is now as wide as the window, so the old limit would have made it narrower than the page before it. The tool's own limit, 1480px, stays.
++
++**What does not:** windows of 1126px or less, phones, reading widths, marking.
++
++**The expectations that moved,** each with its reason beside it: in `pageFillsWindow.test.mjs`, the names in the rule are three, not two; in `toolShellWideProfile.test.mjs`, there is no page limit for a wide tool.
++
++Held by `pageFillsWindow` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768, at an inner height of 633, and at 1920 by 1080.
+diff --git a/src/App.css b/src/App.css
+index c314551d9..96d38c0cd 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -2519,14 +2519,6 @@
+    scrolled. The shell widens for that question alone; the task card and the
+    action bar keep their reading widths, centred as before. */
+ @media (min-width: 1400px) {
+-  /* The whole app is a 1126px column (#root, index.css) — the actual reason
+-     a zoomed-out Chromebook showed a third of the screen empty. Lifted only
+-     while a wide-profile tool is on screen; the teacher's screen and sign-in are never in
+-     that column. */
+-  #root:has(.mathmaster-tool-shell[data-width-profile="wide"]) {
+-    width: min(100%, 1560px);
+-  }
+-
+   .mathmaster-assignment-shell:has(.mathmaster-tool-shell[data-width-profile="wide"]) {
+     max-width: 1480px !important;
+   }
+diff --git a/src/index.css b/src/index.css
+index a74f3c7ad..7a523a1d2 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -78,10 +78,9 @@ body {
+   overflow-x: clip;
+ }
+ 
+-/* The teacher's screen and sign-in fill the window; what limits their reading
+-   width is their own. A student's pages keep the column: the exam calculator
+-   (platform/assessment/examToolLayout.js) sits beside it. */
+-#root:has(.mm-dashboard-shell, .mm-login) {
++/* The teacher's screen, sign-in and a student's pages fill the window; what
++   limits their reading width is their own. */
++#root:has(.mm-dashboard-shell, .mm-login, [data-authenticated-student-shell]) {
+   width: auto;
+   border-inline: 0;
+ }
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..8326a8bf5 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
+   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+   return Boolean(hit && (hit === element || element.contains(hit)));
+ }, selector);
++// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
++const askOnly = ({ lesson, student, question }) => {
++  const store = window.__mmHarnessStore;
++  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
++    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
++    : section));
++  store.update(`assignments/${lesson}`, { sections });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
++};
++// One question in Classwork, the Warm-Up over, on a Chromebook.
++const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
++// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
++const CHROMEBOOK_HEIGHTS = [768, 633];
++const setHeight = async (page, height) => {
++  await page.setViewportSize({ width: 1366, height });
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(400);
++};
++
+ const clearLesson = ({ lesson, student }) => {
+   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
+   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+@@ -516,6 +536,28 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* ---------------------------------------------------- pageFillsWindow */
++// pageFillsWindow (polish walk, row 33): a student's page is as wide as the window, with no strip down either side, and
++// nothing scrolls sideways; on a wide screen a question with a wide tool has the same page as the one before it.
++if (wanted('pageFillsWindow')) {
++  const wide = () => ({ page: document.querySelector('#root').getBoundingClientRect().width, view: document.documentElement.clientWidth, content: document.documentElement.scrollWidth });
++  const { context, page } = await openOnly({
++    type: 'dataModelingLab', prompt: 'Fit a line to the data.', xLabel: 'x', yLabel: 'y',
++    data: [[1, 2], [2, 4], [3, 5], [4, 8], [5, 9], [6, 12]], model: 'linear',
++  });
++  for (const [width, height] of [[1366, 768], [1366, 633], [1920, 1080]]) {
++    await page.setViewportSize({ width, height });
++    await page.waitForTimeout(400);
++    const at = await page.evaluate(wide);
++    check(Math.abs(at.page - at.view) < 1 && at.content <= at.view, `${width}×${height}: a question's page fills the window`, JSON.stringify({ ...at, wideTool: await page.locator('.mathmaster-tool-shell[data-width-profile="wide"]').count() }));
++  }
++  await page.locator('button[aria-label*="Back" i], .mathmaster-assignment-back').first().click();
++  await page.waitForTimeout(800);
++  const home = await page.evaluate(wide);
++  check(Math.abs(home.page - home.view) < 1 && home.content <= home.view, 'and so does the page it goes back to', JSON.stringify(home));
++  await context.close();
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/pageFillsWindow.test.mjs b/tests/platform/pageFillsWindow.test.mjs
+index b02995507..097a11cfd 100644
+--- a/tests/platform/pageFillsWindow.test.mjs
++++ b/tests/platform/pageFillsWindow.test.mjs
+@@ -1,6 +1,6 @@
+-// Polish walk row 33: the teacher's screen and sign-in fill the window; a student's pages keep the
+-// 1126px column that the exam calculator's place is worked out from (examToolLayout.js). The width
+-// on a real page: tests/browser/accessibilityTeacherLandmarks.mjs (L6).
++// Polish walk row 33: the teacher's screen, sign-in and a student's pages fill the window. The width on
++// a real page: tests/browser/accessibilityTeacherLandmarks.mjs (L6) and `pageFillsWindow` in
++// tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -8,12 +8,13 @@ import { parseCss } from './helpers/cssRules.mjs';
+ 
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+ 
+-test('exactly the teacher\'s screen and sign-in are let out of the column', () => {
++test('exactly the teacher\'s screen, sign-in and a student\'s pages are let out of the column', () => {
+   const rules = parseCss(read('src/index.css')).filter((rule) => rule.selectors.some((selector) => selector.startsWith('#root:has(')));
+   assert.equal(rules.length, 1);
+-  const named = rules[0].selectors.join(',').match(/\.[\w-]+/g).sort();
+-  assert.deepEqual(named, ['.mm-dashboard-shell', '.mm-login']);
+-  // Each name is one a single screen draws, so no student's page can match.
++  // A student's pages joined the other two (they kept the column until their own half of row 33).
++  const named = rules[0].selectors.join(',').match(/\.[\w-]+|\[[\w-]+\]/g).sort();
++  assert.deepEqual(named, ['.mm-dashboard-shell', '.mm-login', '[data-authenticated-student-shell]']);
++  assert.match(read('src/app/student/studentShellViews.jsx'), /<div data-authenticated-student-shell=/);
+   const teacher = read('src/app/teacher/TeacherWorkspace.jsx');
+   assert.match(teacher, /className="mm-dashboard-shell"/);
+   assert.match(read('src/LoginScreen.jsx'), /className="mm-login"/);
+diff --git a/tests/platform/toolShellWideProfile.test.mjs b/tests/platform/toolShellWideProfile.test.mjs
+index 45f8456d9..094ebb667 100644
+--- a/tests/platform/toolShellWideProfile.test.mjs
++++ b/tests/platform/toolShellWideProfile.test.mjs
+@@ -2,8 +2,8 @@
+  * A WIDE SCREEN IS USED WHERE IT SAVES SCROLLING, AND ONLY THERE
+  * (student UX pass, R-13).
+  *
+- * The whole app is a 1126px column (#root in index.css, since the initial
+- * commit) and the assignment shell 1120px, so a Chromebook at reduced zoom
++ * The whole app was a 1126px column (#root in index.css, until polish walk
++ * row 33) and the assignment shell 1120px, so a Chromebook at reduced zoom
+  * (1700–2000 CSS px) showed a third of the screen empty while the
+  * representation board scrolled. Measured at 1920×1080 against main with the
+  * same harness: board 2627→2439px, warm-up card sort 2002→1589px; a standard question
+@@ -27,10 +27,13 @@ test('the page widens for a wide tool only on a wide screen, and keeps reading w
+   const css = read('src/App.css');
+   const block = css.slice(css.indexOf('/* THE WIDE WORK VIEW'), css.indexOf('/* One line of attempt state'));
+   assert.match(block, /@media \(min-width: 1400px\) \{/);
+-  assert.match(block, /#root:has\(\.mathmaster-tool-shell\[data-width-profile="wide"\]\) \{\s*width: min\(100%, 1560px\);/);
++  // Moved from a 1560px page: a student's page fills the window now (polish walk, row 33), so a page of its own for a
++  // wide tool would be narrower than the page of the question before it.
++  assert.doesNotMatch(block, /#root/);
+   assert.match(block, /\.mathmaster-assignment-shell:has\(\.mathmaster-tool-shell\[data-width-profile="wide"\]\) \{\s*max-width: 1480px !important;/);
+   assert.match(block, /\.mathmaster-desktop-question-anchor \{\s*max-width: 1120px;/, 'the task text keeps its reading width');
+-  assert.match(read('src/index.css'), /#root \{\s*width: 1126px;/, 'every other screen keeps the app column');
++  assert.match(read('src/index.css'), /#root:has\([^)]*\[data-authenticated-student-shell\]\) \{\s*width: auto;/, 'the page itself is never the limit');
++  assert.match(read('src/index.css'), /#root \{\s*width: 1126px;/, 'a screen that is not a student\'s, a teacher\'s or sign-in keeps the app column');
+ });
+ 
+ test('the multi-column tools opt in; the board becomes three columns only when it has room', () => {
+-- 
+2.43.0
+
+
+From d7a6f5e0972e0a29c779ac0842cce55b49b93214 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:26:14 +0000
+Subject: [PATCH 2/2] Ledger: A student's pages fill the window, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/App.css.json   | 1 +
+ docs/plans/switch-ledger/src/index.css.json | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index 65760c4a9..23c4bbbf3 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"13f2ae7a1e1033ef","at":"+0,0","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"},
++{"key":"bd21485d277e8267","at":"+2521,0","box":"a","what":"A student's pages fill the window, as the teacher's do (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
+ {"key":"c1dcf950521a5116","at":"+2524,2","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+index e18c82a8d..997832683 100644
+--- a/docs/plans/switch-ledger/src/index.css.json
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"21e375e294d12e19","at":"+81,3","box":"a","what":"A student's pages fill the window, as the teacher's do (waits for the owner's yes) (notes/student-pages-fill-the-window.md)"},
+ {"key":"6aafad3c0408da9e","at":"+45,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
+ {"key":"bac2e65d552b8586","at":"+81,8","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
+ {"key":"eb7c4dd302ea3237","at":"+13,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"}
+-- 
+2.43.0
+
