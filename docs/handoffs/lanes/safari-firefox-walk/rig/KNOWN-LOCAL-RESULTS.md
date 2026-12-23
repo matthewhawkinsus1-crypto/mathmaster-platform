@@ -4,7 +4,9 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Main alone, by commit
 
-**`480698680928` (the base now, 23 December, 12:49 UTC): no result yet.** CI's run is `51336252151`. Do not cite it until this line says its CI run finished.
+**`474dd9eef5ed` (the base now, 23 December, 13:05 UTC): no result yet.** CI's run is `51339391574`. Do not cite it until this line says it finished.
+
+**`480698680928` (12:49 UTC): no result yet.** CI's run is `51336252151`. Do not cite it until this line says its CI run finished.
 
 **`5e709c6d28ac` (11:21 UTC): no result, and there will be none.** Its CI run `51319766208` was cancelled before it started, when `main` moved on.
 

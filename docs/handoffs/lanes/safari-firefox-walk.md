@@ -2,6 +2,13 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 13:22 UTC: my two patches on `main` `474dd9eef5ed`
+
+`main` moved a fourth time and changed `vite.config.js`, which my first patch also changes. Both patches still apply, files unchanged, same sha256. Trees: `open-on-older-safari` `12e3e5b75720`, `device-too-old-notice` over it `a57e669a6a5b`.
+
+- **Ran on the tree with both, all pass:** CI's 21 plain checks, the switch ledger, and the patches' own tests (15). First load by content, names held still, against `main` alone: sign-in 0, student Home +105 bytes, teacher Home +105 (it was +93 on the base the patch was cut on). `index.html` itself +344, which the budget does not count. The budget check passes.
+- **Not run on this base:** the full platform suite, and any browser or emulator job.
+
 ## 2026-12-23, 13:04 UTC: my two patches on `main` `480698680928`
 
 Both apply, files unchanged, same sha256. Trees: `open-on-older-safari` `7d01cc39d38d`, `device-too-old-notice` over it `025408b6e4ed`. They touch `index.html`, `vite.config.js`, one new file under `public/` and two test files: nothing under `src/` or `functions/`.
