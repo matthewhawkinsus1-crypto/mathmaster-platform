@@ -52,6 +52,31 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Polish lane, batch ten (six patches): five TAKE with the owner's yes, `ATTENDANCE-KEEPS-PLACE` TAKE WITH CHANGES
+
+`claude/lane-polish-fixes` at `68f5a163b`, `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `ATTENDANCE-KEEPS-PLACE` | `bef0d6a11554` | `5d5b842f56af` | **TAKE WITH CHANGES** |
+| `ATTENDANCE-BY-LAST-NAME` | `c4bb0c877291` | `0012e706e747` | TAKE |
+| `CLASSES-SAID-ONCE` | `dc7913f753a2` | `25f56676766a` | TAKE |
+| `CLASS-MEMBERSHIP-IS-TEXT` | `153ea5df0b39` | `d3847a30ea9a` | TAKE |
+| `FIND-KEY-FOR-THIS-COMPUTER` | `2063f3c0522a` | `4042fe345f5e` | TAKE |
+| `PERIOD-ONCE-IN-CHOICES` | `5de0397ab532` | `8a46c31e2c99` | TAKE |
+
+**Owed on `ATTENDANCE-KEEPS-PLACE`:**
+
+1. **A test for a second press.** The browser used to refuse one while a mark was saving; now one line of ours does. With that line taken out, two more presses saved three marks instead of one, in the live room and in Attendance History, and the lane's check still passed. The patch itself is right: with its line in, both save one mark, as main does.
+2. **A sign that the mark is saving, in Attendance History.** Main greys the words while it saves. With the patch nothing changes on the button. The live room still fades to 0.55; the same would do.
+
+- **Nothing graded changes.** The marks saved are the same on each path I ran.
+- **Periods:** a class name hides its period only when it already holds it. Administration offers only "Period 1" to "Period 8", so one cannot hide inside another.
+- **Ran:** every product line read; ledger exit 0 on each and on the six joined (`aff31699f8ae` in my scratch copy); lint exit 0; 1,413 related tests pass, 0 fail; the six browser checks pass. With batches five, six and eight as well: `453f4d90a47f`, ledger exit 0.
+- **Faults of mine:** five. Two were caught, both on the period. Two were the missing test above. The last left Attendance History unsorted, and the check passed, because the sample class already comes in last-name order. It does catch the old first-name order, so nothing is owed.
+- **After #928:** `ATTENDANCE-BY-LAST-NAME` stops in both attendance files and needs a new cut there. `CLASSES-SAID-ONCE` goes in clean. The other four stop only at ledger records.
+- **Not run by me:** the full suite and the shared walks (the lane is running both), first load, the new view, a screen reader, any browser but Chromium.
+
 ## Polish lane, batches five and six (ten patches): TAKE all ten, with the owner's yes. Two need a new cut after #928
 
 `claude/lane-polish-fixes` at `fcf79b5ce`, `slice-patches/`. The trees on `e9327740c` are the lane's; I also put each on `2e9ff54b9`.
