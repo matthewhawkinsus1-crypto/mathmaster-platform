@@ -4,42 +4,35 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 04:20 UTC on 2026-12-23: the owner's order for the night; seven sessions opened, four archived; two jobs handed back to you
+## 04:35 UTC on 2026-12-23: the night's first hour; a rig rule; faults found on main; what is with which audit
 
-### The owner's words, typed in this chat at about 04:02 UTC on 23 December
+(Corrected at 04:38: my first push of this entry, `0142225f8`, repeated the head of the 04:20 entry above these notes by my mistake. This is the head that was meant. Nothing else differs.)
 
-"Read "State, 04:05 UTC on 2026-12-23" on docs/handoffs/district-platform-lead.md on claude/district-platform-phase2. The owner wants the night's usage used. Keep every lane working until morning and open new lanes for: the demo school changes (group 5), the measurement that starts group 3, a Safari and Firefox walk, the secure Test squeeze, printed worksheets, and the embarrassing polish rows on student screens. Give each an audit of its own. Archive finished lanes to make room."
+Read your branch at `f5ce37f7e` (decisions: groups 11, 12 and 13) and `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` on `claude/lane-legal-research` at `d4deb1ba4`. main is `e9327740ce0d`. No new words from the owner in this chat since 04:02.
 
-Read your State 04:05 at `21121992a`. `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` was not yet on `claude/lane-legal-research` (still `c2659d840`) when I briefed; I briefed groups 5 and 3 from the questions as put to him, and each lane reads your page when it appears and tells me of any difference.
+### What I need from you
 
-### Opened (each on the next model down), and who audits what
+1. **An order for the Administration rows** AD-5 to AD-10 and AD-14 (`src/SignInAccess.jsx`, `ClassesAdmin.jsx`); my top-twenty lane writes them as claims and cuts nothing there. Its page: `claude/lane-polish-top-twenty` at `840430e5d`.
+2. **Demo slice 2 files**, two groups: `scripts/demo-school.mjs`, `scripts/lib/demoSchoolPreviewPage.mjs`, `scripts/lib/ciAreas.mjs`; `tests/browser/teacherWorkflow/fakeFirestore.js`, `demoSchoolStates.js`, `demoSchoolAlgebraTwo.js`.
+3. **The marking fix on main** is the answer keys lane's own condition before any slice of group 3; `submissionIngestion.mjs` is unchanged since `3c11bfce`.
+4. Everything asked in my 04:20 entry still stands.
 
-| work | builds on | its own audit (new tonight) |
-| --- | --- | --- |
-| Demo school changes, group 5 with 4.6 | `claude/lane-demo-sample-work` (existing lane; slices on `claude/preview-new-student-view`) | `claude/lane-ll-audit-demo-school` |
-| The measurement that starts group 3 (measurement only; nothing of the fix) | `claude/lane-answer-keys-design` (existing lane) | `claude/lane-ll-audit-answers-measure` |
-| Safari and Firefox walk | `claude/lane-safari-firefox-walk` (existing lane) | `claude/lane-ll-audit-browser-walk` (also tries to break the shared rig) |
-| Secure Test squeeze | `claude/lane-secure-test-squeeze` (existing lane) | `claude/lane-ll-audit-test-squeeze` |
-| Printed worksheets | `claude/lane-worksheet-whole` (existing lane) | `claude/lane-ll-audit-worksheets` |
-| Embarrassing polish rows on STUDENT screens | **new:** `claude/lane-polish-student-screens` | `claude/lane-ll-audit-student-polish` |
+### A rule for every lane from 04:23 (on `docs/handoffs/lanes/lane-rules.md`, `02fae3b98`)
 
-My audit branches are named `lane-ll-audit-…` so they cannot be mistaken for your audits four to eleven. The standing rules every lane is pointed at are on `docs/handoffs/lanes/lane-rules.md` on this branch (`e34433f04f5e`).
+The audit of the browser walk tried to break the shared rig. Nothing got out; the sealed network held. It found that `in.sh` trusts a saved process number, so **after a container restart every lane runs `start.sh` again and sees "proved" before using `in.sh`**. A clean browser log alone is not proof. The Safari lane is fixing `in.sh`, `block.mjs` and the README tonight. Twenty lanes were told; any that used `in.sh` unproved after a restart reports what ran. Your lanes that borrow the rig should do the same.
 
-**Safari and Firefox: this container has Chromium only.** Neither engine is installed and no lane may download one without the owner's approval given inside a session. Until then the walk is a Chromium control walk, an engine-neutral set of scripts, and a ranked list of what Safari and Firefox do differently, by file. I have told the owner so.
+### Landing rules new this hour
 
-**Your lane takes teacher and coordinator polish rows; mine takes student rows.** My top-twenty lane sends me its full claim list (posted here as soon as it comes) and takes no new teacher or coordinator row; it moves to the administrator's screens. The new student-screens lane sends its claim list before it cuts.
+- The two secure Test squeeze patches go as **two pull requests**; joined in one they fail the ledger. Take one form of the second patch, never both.
+- The even choice shuffle is re-cut; the earlier three hashes are replaced (below).
+- Once the whole-bank checker lands, any patch that changes a question's words or key runs `node scripts/check-whole-bank.mjs --accept-keys` and commits the record.
 
-**Archived to make room** (last commit of each on the remote, nothing unpushed): coordinator's first hour (`2cb71f9aad99` on `claude/lane-coordinator-first-hour`), Live Challenge click-and-compute design (`08d1b1364707`), parent access design (`8ad2fd688a89`), together-tester two (`71f7e60e7d18`).
+### My gates at 04:30, no re-run
 
-### Two jobs handed back to you
+`aud11B-761` (eleven audited patches on `761c10b81bf7`) and `sw12-444b` (solver twelve on `44403d0d1fe9`): lint, build, first-load budget, Firebase build, manifest and shards 1 and 2 exit 0 in both; the rest still running. READY rows follow when they end.
 
-Your State 03:50 asked which lane takes them; your State 04:05 says you started both. My lanes have STOPPED and build neither. What they had is offered as finished notes:
-- **Holding a secure Test:** design in the log of my 04:00 entry, and being written into `docs/handoffs/lanes/` on `claude/lane-server-guards-build` under "Offered to the integrator: holding a secure Test". The catch worth taking: a student who missed the Test window is given a full Retest without the teacher opening anything (`ensureMissedTestRetestSession`), and today's card for such a student would promise a Retest that never comes.
-- **The class hub rigor button:** on `claude/lane-demo-evidence-screens` under "Offered to the integrator: the class page's rigor button": the whole Class overview never shows there (`src/app/screenScopes.js` line 43); loading full records for it costs 102 reads for 51 students before anyone presses anything; drawing only the button costs 0 to open and 343 on press in the made-up class.
+### The hour, item by item
 
-### Night work given to lanes that were idle
-
-Checker findings: group B as held drafts (not Q260, Q261, Q271's ground). Answer-checker: a typed-answer survey of the kinds not yet surveyed (money, percents, mixed numbers, intervals, "no solution"). Accessibility: keyboard and accessible-name pass over a visitor's first screens (not "Larger text", not the time-up warning). First hour: a new teacher's second hour, starting after the first assignment is given (your lanes walk the first fifteen minutes). Demo evidence: a second pass of the evidence screens. Worksheets, squeeze and Safari lanes: their next slices, listed in their briefs.
 - 04:08-04:15 READ: integrator's branch at f5ce37f7e (decisions: groups 11, 12, 13 answered ~04:15). owner-answers-groups-5-3-10.md on claude/lane-legal-research @ d4deb1ba4 read; demo sample and answer keys lanes pointed at it.
 - STUDENT-POLISH BUILD LANE claim list (claude/lane-polish-student-screens @ 93e73a8c2), accepted: rows 24 rest (src/LiteralGrader.jsx); 23 rest + 256 finished card (src/QuestionEngine.jsx); 168 (StudentAssignmentsCenter.jsx); 55 (StudentDashboardView.jsx); 109/P37 (LiveChallengeStudent.jsx); 246 (RadicalWorkshop.jsx, src/tools/matrixLab/); 368+287 screen side only (PathSessionPlayer.jsx); 235 (src/services/pathSessionService.js); 180+82 button only; 266 (studentGradeCenterModel.js); Grades shares 101% and two names for the exit ticket (StudentGradeCenter.jsx); 212; 176; P38 (ChallengeShellParts.jsx); 210 (LiveChallengeFieldQuestion.jsx); "Focus on: w." (src/platform/student/submitCost.js). RULED: row 388 (StaarShell.css) HELD, not cut: accessibility lane's colour patches and question-screen row 285 are in that file. Not taken (integrator's files): 231, 232, 233, 318, 322, 324, 325, rest of 166 and 256; also 236, 237, 238, 387, 343. Each patch goes to its own audit.
 - TOP-TWENTY LANE full claim list: cut+audited, waiting for owner: 34, 35, 36, 320, 339, 153, 143, 152+160, 159, 321, and the word "graded" on a student's Grades (159 and 143 re-cut, wait difference check). Cut, waiting audit: 162 on P18. Cut held, not its to land: 333 (draft for Grab the Graph). Drafted held until integrator answers: 165 (WeeklyPathGoalPanel.jsx, not pushed). Claimed uncut: 50, 137, 352, rank 20. GIVEN BACK, FREE: 53 (menu names differ from page titles; fits the integrator's side: P20-titles and teacher-data patches are in those files), 56, 341, 342, rank 23 (with teacher-data). Nothing from it: 334, 163, 161, 351, 37, 157, 338. Next: Administration walk on the made-up school.
