@@ -225,10 +225,10 @@ index 84c8d96d9..f7444029a 100644
    if (!arithmetic && looksLikeArithmetic(left)) return false;
 diff --git a/tests/platform/thousandsCommaInEquation.test.mjs b/tests/platform/thousandsCommaInEquation.test.mjs
 new file mode 100644
-index 000000000..57703e4a2
+index 000000000..04176f9a8
 --- /dev/null
 +++ b/tests/platform/thousandsCommaInEquation.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,148 @@
 +/*
 + * A THOUSANDS COMMA INSIDE AN EQUATION (row 11 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): `7x+5y=2,768` for
@@ -248,7 +248,7 @@ index 000000000..57703e4a2
 +import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
 +import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
 +import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
-+import { looksLikeArithmetic, sameSimpleInequality, sameValue } from '../../functions/shared/answerEquivalence.mjs';
++import { looksLikeArithmetic, sameNonnegativeRadicalExpression, samePolynomialEquationRelation, sameRationalExpression, sameSimpleInequality, sameValue } from '../../functions/shared/answerEquivalence.mjs';
 +import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 +import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
 +import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
@@ -356,4 +356,24 @@ index 000000000..57703e4a2
 +    ['5>x', 'x<5', true], ['5>=x', 'x<=5', true], ['5<x', 'x>5', true], ['5<=x', 'x>=5', true],
 +    ['5>x', 'x>5', false], ['5>=x', 'x<5', false], ['1<x<=4', '4>=x>1', true], ['1<x<=4', '4>x>1', false],
 +  ]) assert.equal(sameSimpleInequality(typed, key), expected, `${typed} for ${key}`);
++});
++
++/** #946's verdicts, with this change in: [comparison, key, right answers, wrong ones]. */
++const capitalsAndFunctions = (rows) => {
++  for (const [compare, key, right, wrong] of rows) {
++    for (const typed of [key, ...right]) assert.equal(compare(typed, key), true, `${typed} for ${key}`);
++    for (const typed of wrong) assert.equal(compare(typed, key), false, `${typed} for ${key}`);
++  }
++};
++const typedValue = (typed, key) => sameValue(typed, key, 1e-6, { typed: true });
++
++test('sameValue and samePolynomialEquationRelation, and the two beside them: a thousands comma does not let a swapped capital or another function value in', () => {
++  capitalsAndFunctions([
++    [typedValue, 'A=2500R-r', ['A=2,500R-r'], ['A=2,500r-R', 'A=2500r-R']],
++    [typedValue, 'g(x)=2500f(-x)', ['g(x)=2,500f(-x)'], ['g(x)=-2,500f(x)', 'g(x)=-2500f(x)']],
++    [samePolynomialEquationRelation, 'A=2500R-r', ['A=2,500R-r', 'r+A=2,500R'], ['A=2,500r-R', 'A=2500r-R']],
++    [samePolynomialEquationRelation, 'y=2500f(-x)', ['y=2,500f(-x)'], ['y=-2,500f(x)', 'y=-2500f(x)']],
++    [sameRationalExpression, '\\frac{R}{r+1}', ['\\frac{R}{1+r}'], ['\\frac{r}{R+1}']],
++    [sameNonnegativeRadicalExpression, '\\sqrt{Rr^2}', ['r\\sqrt{R}'], ['R\\sqrt{r}']],
++  ]);
 +});

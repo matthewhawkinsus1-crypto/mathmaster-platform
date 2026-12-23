@@ -236,10 +236,10 @@ index ca980f35b..788942c60 100644
    }
 diff --git a/tests/platform/solvedInequalityAnswer.test.mjs b/tests/platform/solvedInequalityAnswer.test.mjs
 new file mode 100644
-index 000000000..c94501df7
+index 000000000..ec749d412
 --- /dev/null
 +++ b/tests/platform/solvedInequalityAnswer.test.mjs
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,168 @@
 +/*
 + * A SOLVED INEQUALITY (rows 5, M7, M16 and M46 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): "Solve 6000 - 16m < 3200"
@@ -389,6 +389,24 @@ index 000000000..c94501df7
 +    ['x<1 or 2x>4', 'x<1 or 2x>4'], ['x<1 or y>2', 'x<1 or y>2'], ['y>2 or x', 'y>2 or x']]) {
 +    assert.equal(sameCompoundInequality(left, right), false, `${left} and ${right}`);
 +  }
++});
++
++/** #946's verdicts, with this change in: [comparison, key, right answers, wrong ones]. */
++const capitalsAndFunctions = (rows) => {
++  for (const [compare, key, right, wrong] of rows) {
++    for (const typed of [key, ...right]) assert.equal(compare(typed, key), true, `${typed} for ${key}`);
++    for (const typed of wrong) assert.equal(compare(typed, key), false, `${typed} for ${key}`);
++  }
++};
++const typedValue = (typed, key) => sameValue(typed, key, 1e-6, { typed: true });
++
++test('sameValue: an inequality keeps each capital and each function value apart', () => {
++  capitalsAndFunctions([
++    [typedValue, 'R-r>5', ['5<R-r'], ['r-R>5', '5<r-R']],
++    [typedValue, 'R>4', ['r>4', '4<R'], ['2R>8', '2r>8']],
++    [typedValue, 'f(-2)>5', ['5<f(-2)'], ['-f(2)>5', '-2f>5']],
++    [typedValue, 'y<=f(-x)+1', ['y<=1+f(-x)'], ['y<=-f(x)+1']],
++  ]);
 +});
 diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
 index 331c6e525..720aab3c8 100644

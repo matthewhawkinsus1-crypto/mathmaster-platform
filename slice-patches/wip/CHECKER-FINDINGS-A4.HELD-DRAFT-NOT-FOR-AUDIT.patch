@@ -41,10 +41,10 @@ index 4bc3d7cf1..514c6a457 100644
    const tokens = [];
 diff --git a/tests/platform/radicalSingleDigitRoot.test.mjs b/tests/platform/radicalSingleDigitRoot.test.mjs
 new file mode 100644
-index 000000000..a1230063d
+index 000000000..0c77ec528
 --- /dev/null
 +++ b/tests/platform/radicalSingleDigitRoot.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,92 @@
 +/*
 + * EQUIVALENT RADICAL FORMS ARE GRADED ALIKE.
 + *
@@ -121,4 +121,19 @@ index 000000000..a1230063d
 +  assert.equal(radicalFormMiss('\\sqrt{8}+1', '1+2\\sqrt{2}'), 'notSimplest');
 +  assert.equal(isSimplestRadicalForm('\\sqrt3'), true);
 +  assert.equal(isSimplestRadicalForm('\\sqrt4'), false);
++});
++
++/** #946's verdicts, with this change in: [comparison, key, right answers, wrong ones]. */
++const capitalsAndFunctions = (rows) => {
++  for (const [compare, key, right, wrong] of rows) {
++    for (const typed of [key, ...right]) assert.equal(compare(typed, key), true, `${typed} for ${key}`);
++    for (const typed of wrong) assert.equal(compare(typed, key), false, `${typed} for ${key}`);
++  }
++};
++
++test('sameSimplestRadicalForm: both spellings keep each capital and each function value apart', () => {
++  capitalsAndFunctions([
++    [same, 'R\\sqrt{3}+r', ['r+R\\sqrt3', 'R\\sqrt3+r'], ['R+r\\sqrt3', 'R+r\\sqrt{3}']],
++    [same, '\\sqrt{3}f(-x)', ['\\sqrt3f(-x)', 'f(-x)\\sqrt3'], ['-\\sqrt3f(x)', '-\\sqrt{3}f(x)']],
++  ]);
 +});

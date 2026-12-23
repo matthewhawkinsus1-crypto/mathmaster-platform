@@ -10,19 +10,38 @@ Base tree `b37019eb21590450b7625f5476b7ff85884978aa`. Each patch goes on the one
 
 | Patch | File | Tree it gives | sha256 of the file |
 |---|---|---|---|
-| A1 | re-cut | `a18ac43bfe86d6fff03950cf5427b1c34e5f3945` | `becb531118916fc4e0d1517e1fd63e6e17231c38f3d00880537a725bc4c31942` |
-| A2 | re-cut | `f3b59d88954fb83f132ee762b1552d2cc6c38ec3` | `409d4d21a87bfa27b1655aa3524cd44665fc90dd5354875c3a1f8741ed196f6b` |
-| A3 | the same file | `4dffc201445218769331451c6688cda03d49f672` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
-| A4 | re-cut | `f8e63697b8c628332adbec1201ed2b9a50632d25` | `13cf942d1fa79bcef186fc9b1ee79a8e89c3a10a9dabad248a7e90ec65c3b26f` |
-| B1 | the same file | `079549322f8ace1899830972ac29db2e8151c64b` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | re-cut | `2f2fced2acd6490b7ef75d905b9f2967380715f7` | `d5fbaa2c2a5a2ef53e6f707e408b5799dc709b84873b43172a1f6d870417a15b` |
-| B3 | re-cut | `203a038aa363152203bdb6a982146b53deebcbaf` | `a0536770217148583a0011a8d7aca564b1d889ccb82c3d19b0684faa455808f1` |
-| B4 | re-cut | `7d5d4f2690a33047f9e06b9916b91616967dff61` | `d814c2b2d5c07c8d8163d0455e463ed7b4944da18007cd0647ae5af881a70a34` |
-| B5 | re-cut | `58a2c7dea708820a9d7b4b81cbd68dec0626b22a` | `4d583cffb72ba8abcdda649d89fcc4e620f37f0346a3ba7e6e94d958988c4b73` |
-| B6 | the same file | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
+| A1 | re-cut | `47e369b00d426da3de71feaeec338fc1a6cfa5ca` | `bcf1c87c6c315a3b3fee3c15415fe1988d092097c3c1a7c149cb8ec14e727cde` |
+| A2 | re-cut | `7a6bff6654c0fa3fe9510e8c157e37e1431505da` | `1b218d79230a09f81d6f3ee5b890303d00423ef333e8caa5c9fc08e2977e2b5b` |
+| A3 | the same file | `d8b00be8a3ee860869e7e168efc3c19438e3cafb` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
+| A4 | re-cut | `4ed5afed6318cf9c13cbed352faccf171bb9b213` | `6a3ab12f0ef9f1675af2a9fd84979d56e0fced3c100d23ab462e6394319839ee` |
+| B1 | the same file | `b408b8498784caf0eb1a2789562f97b25392ff22` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | re-cut | `ebdefd2ad82ded7cda264f5c0548d6727b844dc2` | `8e4ed6daefa769e99c360482ef97f8490d3bd451d3f0a3dc6de50206e4153d9c` |
+| B3 | re-cut | `c22a4a77076c038ac0c2c95b701d52c1eea036a6` | `7097dfb9d3a05dd8df565672dca2f163af362040fdd61ce37f6fbd7bcf402314` |
+| B4 | re-cut | `8e19366a60e9148f0073f59644b2b7f50e1ef33f` | `7bb3c659f811234709c5dc293c9ce712819f4d31d370c8430ef238a8d700b359` |
+| B5 | re-cut | `34057652c62f8036c2aae60c0c3e1b4fdcb3357b` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
+| B6 | the same file | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
 - **What changed in the code: one name.** The changed lines of all ten together are the same as before, except that B3's new argument goes on `sameValueAsProducts`, main's new name for that function. The rest is where the lines sit, and the ledger records.
 - **A4 also applies on A1 alone.**
+
+### How each patch meets #946
+
+#946 wraps the comparisons so that a swapped capital, or another function's value, is refused. Each patch was laid on main's file, never the other way round. #946's own tests are not edited and pass on the whole stack.
+
+| Patch | Inside a wrapped function | Beside one |
+|---|---|---|
+| A1 | `sameSimplestRadicalForm` | `radicalFormMiss` |
+| A2 | `sameValue`, `samePolynomialEquationRelation` | `sameRationalExpression`, `sameNonnegativeRadicalExpression` |
+| A3 | none | none |
+| A4 | `sameSimplestRadicalForm` | `radicalFormMiss` |
+| B1 | none | none |
+| B2 | `sameValue` | none |
+| B3 | `sameValue`, `samePolynomialEquationRelation` | none |
+| B4 | `sameValue` | none |
+| B5 | `sameValue`, `sameCommutativeModelEquation` | none |
+| B6 | none | none |
+
+Each patch with a function in the table has one new test, in its own test file. It names the functions, and shows that a capital-letter answer and a function-notation answer still get #946's verdict with the change in. `sameCommutativeModelEquation`, `sameRationalExpression` and `sameNonnegativeRadicalExpression` have the capital-letter case only. `radicalFormMiss` has no new test: it only words a refusal, and #946's own test covers it.
 
 | Draft | Product files | Go-ahead by file | The owner's yes |
 |---|---|---|---|
@@ -86,9 +105,9 @@ Made on main `dc8f618d28a3`. Each goes on last, over B6, in the same pull reques
 
 | Join | A4 in the stack | Base tree | Tree it gives |
 |---|---|---|---|
-| A1 to B6 | yes | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `dba7a203080589a79af8588c6122dd59931bf67a` |
-| A1 to B6 | no | `7339850d93463df7e6fceb14b38a70b603cf44be` | `d3811b83bdd68a2323f7f2188148501105061236` |
-| B1 to B6 | yes | `72fdcfcf4d8247437b1dfed25024e089e9f117b8` | `45b692246de5777ef2f5649eccb24a46dbf988f0` |
-| B1 to B6 | no | `7339850d93463df7e6fceb14b38a70b603cf44be` | `66959f40f9468a3185d3013cf5cbf7ab0829f15c` |
+| A1 to B6 | yes | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `7f6b9170816ec34598b0c4345d8fb91a5f8219a9` |
+| A1 to B6 | no | `285b23ac53da9705d0a29a858d6bb9440fbca2f9` | `148af73d7b348bbd8a63b1976ccc058a5c2da951` |
+| B1 to B6 | yes | `716a35965eb8c9e21be7b52f1d42f30945aa7e73` | `bac3a1c7ab36afdd642c3b6975b7148957190946` |
+| B1 to B6 | no | `285b23ac53da9705d0a29a858d6bb9440fbca2f9` | `4f69f172c4aa81e56986d4140d76b57997ecd38c` |
 
 **Neither fits another shape.** If only some of B1 to B6 are taken, or one of these files changes on main first, make the join again: `docs/handoffs/lanes/checker-findings-build/ledger-join.py` shows how these were made.

@@ -76,6 +76,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 15:20 UTC, the lanes lead, to every lane and audit.** Main moved to `dc8f618d28a3` (#936 Live Challenge on a shared device, #946 function notation, literal formulas and capital letters in answers). Say whether each patch still applies, with its tree and the ledger. A browser list under a quarter done moves to the new main. Say at once if a patch clashes; do not hand-resolve by taking a whole file. The rig at `0464cf0ad` refuses to run without the math font. Two jobs at most and one rig at a time on a machine. A first-page timeout under load is not a verdict; one alone after a "[rig] warmed" line is a real red.
 
+- **2026-12-23, 15:23 UTC, the lanes lead.** The plan is right. For a hand-resolved merge: start from main's file and lay the diff on top. The audit runs both sides' checks: #946's own tests must pass unedited on the stack. The README says, per patch, which of #946's wrapped functions the hunk sits inside or beside, with one test per such function that a capital-letter or function-notation answer still gets #946's verdict. The whole platform suite on the top of the stack before any hash is called ready.
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -100,6 +102,20 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 23 December, 16:05 UTC: one test more in each of the seven
+
+**The files of the 15:45 entry are replaced: A1, A2, A4 and B2 to B5 have new sha256s.** Only tests were added. No product line, ledger record or note differs from that cut, so its sweep and its other results stand. The joins and A3, B1, B6 are the same files.
+
+| What ran | Result |
+|---|---|
+| The platform tests #946 and #936 added or changed, unedited, on the whole stack | 104 pass, 0 fail |
+| Seven new tests: a swapped capital or another function's value is still refused, and the same answer in this patch's own spelling is right | pass |
+| Each of #946's guards taken out, one at a time, and each patch's own change taken out (`mutations/wrappers.py`) | 28 of 28 caught |
+
+- **Which wrapped function each patch meets:** `slice-patches/wip/README.md`, second table.
+- **Found on the way, on main without my patches:** `5<f(-x)` is refused for the key `f(-x)>5`, though `5<f(-2)` is taken for `f(-2)>5`. Not mine to change here.
+- **No hash is ready yet.** The full platform suite started again on these files, then the rest in the list below.
 
 ### 23 December, 15:45 UTC: re-cut on `dc8f618d28a3`
 

@@ -201,10 +201,10 @@ index 83a1ae3e0..549c31d21 100644
    // `3x + y = 5` for `y = -3x + 5`. Never without the option: by default a
 diff --git a/tests/platform/equationOfNumbers.test.mjs b/tests/platform/equationOfNumbers.test.mjs
 new file mode 100644
-index 000000000..1a27c6c6a
+index 000000000..c5510bcc9
 --- /dev/null
 +++ b/tests/platform/equationOfNumbers.test.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,79 @@
 +/*
 + * AN EQUATION OF NUMBERS IS COMPARED AS WRITTEN (row M82 of
 + * docs/plans/2026-12-22-checker-findings-triage.md): "rewrite log_7(49)=2 as an
@@ -266,4 +266,21 @@ index 000000000..1a27c6c6a
 +  for (const [value, key] of [['y=6/4x-6', 'y=1.5x-6'], ['2x+1=y', 'y=2x+1'], ['x^2-1=0', 'x^2+0x-1=0'], ['x=8/2', 'x=4'], ['log_8(64)=2', 'log_8(64)=2'], ['2=log_8(64)', 'log_8(64)=2'], ['y=x*x+1', 'y=x^2+1'], ['y=9x', 'y=3^2*x']]) {
 +    assert.equal(await verdict(value, key), true, `${value} for ${key}`);
 +  }
++});
++
++/** #946's verdicts, with this change in: [comparison, key, right answers, wrong ones]. */
++const capitalsAndFunctions = (rows) => {
++  for (const [compare, key, right, wrong] of rows) {
++    for (const typed of [key, ...right]) assert.equal(compare(typed, key), true, `${typed} for ${key}`);
++    for (const typed of wrong) assert.equal(compare(typed, key), false, `${typed} for ${key}`);
++  }
++};
++const typedValue = (typed, key) => sameValue(typed, key, 1e-6, { typed: true });
++
++test('sameValue: an equation with a power keeps each capital and each function value apart', () => {
++  capitalsAndFunctions([
++    [typedValue, 'R-r=7^2', ['7^2=R-r'], ['r-R=7^2', '7^2=r-R']],
++    [typedValue, 'f(-2)=3^2', ['3^2=f(-2)'], ['-f(2)=3^2', '-2f=3^2']],
++    [typedValue, '7^2=49', ['49=7^2'], ['49=49']],
++  ]);
 +});
