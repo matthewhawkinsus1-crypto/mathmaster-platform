@@ -1,0 +1,758 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 8fd767399ffaf446b934a8cfbdecca9de3976c26..5a0fe4bf9a3295c8f06e62afee3a60972bb943d6 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,10 +1,16 @@
+ [
+-{"key":"150916c8c8352dce","at":"+2468,5","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"f3b72d22979f71b6","at":"+1510,4","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e9252ecf9b486d22b0c696dc86d33c4c284de70
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"4629b6ef1d73b203","at":"+24","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json b/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8496311f415ea68e1fe13f89e91e884654580d0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/capitalLetters.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ab1ccdbf5d2eab6a","at":"+1,115 (added)","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+index 370575f54d7d2cf2df3b8bb007d7d7dbeb52f4b5..58abc138eb692539ccdd1d37441b4175e5eaa002 100644
+--- a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+@@ -1,7 +1,7 @@
+ [
+-{"key":"6b853de7da8d807d","at":"+84,4","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"7c9e2428db412311","at":"+6","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
++{"key":"84541bb5d202b681","at":"+85,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"84f00100437eefc5","at":"+61","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"de4c68cd7026a5dc","at":"+72,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
+-{"key":"f9e63bb3602df741","at":"+1","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"b8f9db8a02e7159c","at":"+1,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"de4c68cd7026a5dc","at":"+72,3","box":"d","what":"a fraction in a sum is read in the usual order of operations"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
+index 81223ca9249949369f3b425c7ed4ed799bc6c770..958dc72c90fdfa2555428cf5bc8c80a6001a0e82 100644
+--- a/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
+@@ -1,6 +1,6 @@
+ [
++{"key":"05ec8accbf076cbf","at":"+27,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"2c0f212c9a13fee3","at":"+165","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"3d8a45e5d15842ad","at":"+27","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"b45019039fca11f3","at":"+181,4","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"6526d69edfa45edb","at":"+182,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"ca319965f4323012","at":"+196,2","box":"d","what":"a function's value is not the letter times the bracket"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
+index c80fe4792f35fc62b03d5da3bd15bc64ca1bb321..a46e59b553fd380c667930c5d07b798ec575f3c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/literalFormulaEquivalence.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"cc56f2358c7f4222","at":"+1,213 (added)","box":"d","what":"an equal formula is right in solve for questions"}
++{"key":"86a096c54caf7664","at":"+1,252 (added)","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+index 25198b5ea1e42e23ffac88cc80304edfbb027704..6f336135860c8abddff3715eec1884173a8c64b7 100644
+--- a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"2524af0a44b662c0","at":"+825","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"da78ebe2df930947","at":"+773,9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"76b46e8eb7f83a0b","at":"+59","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"7a74441673106f5c","at":"+774,11","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"dc05d4321e40dc58","at":"+57","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"e9e9638a75d325eb","at":"+762","box":"d","what":"a function's value is not the letter times the bracket"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..af3f050fcafb7ac68a0845ed7b997e3c4ca77ea8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/workflow/workflowGrading.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"605fd122c4e81c8f","at":"+26","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"fb82bba3e3d2b15b","at":"+218,5","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"fd2272af0c60b9ff","at":"+293,4","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++]
+diff --git a/docs/plans/switch-ledger/notes/capitals-count-in-every-answer.md b/docs/plans/switch-ledger/notes/capitals-count-in-every-answer.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d40a16797209135a9495f71a1451e253473edd7b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/capitals-count-in-every-answer.md
+@@ -0,0 +1,11 @@
++# CAPITALS-COUNT-IN-EVERY-ANSWER: why the boxes
++
++Box d (always on, a real change): where a question's own key uses one letter both ways, as `R-r` does, a typed answer that swaps them is wrong. It was right, because every reader ignores capitals. Where the key uses each letter one way, nothing changes: `a/l` is still right for `A/l`. The owner said yes to this for every typed answer (Q249, 23 December 2026), which includes "solve for" questions.
++
++The same algebra stays right in any order: `r+R` for `R+r`, `rR` for `Rr`, the members of a set, either side of an equation. So do a function name in any capitals (`Ln` for `\ln`) and any union sign for the `U` between two intervals.
++
++Reach: answer boxes in every grading mode, table cells, pairs, listed sets, composed questions and My Math Path, on the device and the server. Word answers never change. The number workshops and the step workspace already told the letters apart.
++
++It applies to answers marked from now on. No stored work is marked again, no switch is behind it, and no committed question's finished key uses a letter both ways. (Eight strings in question templates could, once filled in; their filled values were not worked out.)
++
++Proof: `tests/platform/capitalsCountInEveryAnswer.test.mjs`.
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index cd7c636e7d319e00619eeaf7700b60971d71087c..84c8d96d9ad728072e03d96abdc0b3827b27ad74 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -16,6 +16,7 @@ import {
+   splitEquationSides,
+ } from './algebraicForm.mjs';
+ import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
++import { countingCapitals } from './capitalLetters.mjs';
+ import { exactConstantValue } from './exactConstantValue.mjs';
+ import { functionNamesAsLetters } from './functionNameForms.mjs';
+ import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
+@@ -565,7 +566,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
+   return a !== null && b !== null && Math.abs(a - b) <= tolerance;
+ };
+ 
+-export const sameText = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
++const sameTextAsRead = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
++export const sameText = countingCapitals(sameTextAsRead);
+ 
+ /**
+  * One number written with US thousands separators: `8,050`, `-12,000`,
+@@ -1450,9 +1452,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
+ };
+ 
+ /** sameRationalExpression and sameNonnegativeRadicalExpression, reading a typed ², · or × as the editor writes it (typedAsEditorSpelling). */
+-export const sameRationalExpression = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
+-export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
++const sameRationalExpressionAsRead = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
++export const sameRationalExpression = countingCapitals(sameRationalExpressionAsRead);
++const sameNonnegativeRadicalExpressionAsRead = (left, right, tolerance = 1e-6) => (
+   sameNonnegativeRadicalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance));
++export const sameNonnegativeRadicalExpression = countingCapitals(sameNonnegativeRadicalExpressionAsRead);
+ 
+ /**
+  * Compare polynomial EQUATIONS as relations rather than as a requested form.
+@@ -1507,8 +1511,10 @@ const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6)
+   return ratio !== null;
+ };
+ 
++const samePolynomialEquationRelationAsRead = countingCapitals(samePolynomialEquationRelationAsProducts);
++
+ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => (
+-  samePolynomialEquationRelationAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsProducts(a, b, tolerance))
++  samePolynomialEquationRelationAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsRead(a, b, tolerance))
+ );
+ 
+ 
+@@ -1630,7 +1636,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
+  * cancelling variable-dependent terms would change the formulation being
+  * assessed.
+  */
+-export const sameCommutativeModelEquation = (left, right) => {
++const sameCommutativeModelEquationAsRead = (left, right) => {
+   const canonicalSide = (value) => {
+     // An equation's side, read so (canonicalizeDivisions, TS05); brackets
+     // round the whole side group nothing (withoutWholeBrackets).
+@@ -1684,6 +1690,7 @@ export const sameCommutativeModelEquation = (left, right) => {
+ 
+   return (al === bl && ar === br) || (al === br && ar === bl);
+ };
++export const sameCommutativeModelEquation = countingCapitals(sameCommutativeModelEquationAsRead);
+ 
+ 
+ const canonicalSetBuilderNotation = (value) => {
+@@ -2465,9 +2472,11 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
+   return anyLineForm && sameLine(left, right);
+ };
+ 
++const sameValueAsRead = countingCapitals(sameValueAsProducts);
++
+ export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => (
+-  sameValueAsProducts(typedValue, right, tolerance, options)
+-  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsProducts(a, b, tolerance, options))
++  sameValueAsRead(typedValue, right, tolerance, options)
++  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsRead(a, b, tolerance, options))
+ );
+ 
+ /**
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index b9efdc0d2ac099c7cf0e51a9f69f2d35da5470b7..d0347ee4b88d07e3120b316959405b6e949aa709 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -15,11 +15,13 @@ import {
+   sameFormPreservingExpression,
+   sameNumericPair,
+   samePolynomialEquationRelation,
++  sameText,
+   sameValue,
+   splitTopLevelCommaList,
+   typedAsEditorSpelling,
+   withoutStaleSetStamp,
+ } from './answerEquivalence.mjs';
++import { countingCapitals } from './capitalLetters.mjs';
+ import { sameEquivalentExpression } from './equivalentExpression.mjs';
+ import { exactConstantValue } from './exactConstantValue.mjs';
+ import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
+@@ -289,10 +291,10 @@ export const formSpecificComparatorLoaded = (mode) => FORM_SPECIFIC_COMPARATORS.
+ // ordinary grader would accept 5·10a for 50a, which no "simplify" key means,
+ // and its terms and factors in another order are the comparator's to take
+ // (grader spellings, 2026-11), not this fallback's.
+-const sameWrittenForm = (studentAnswer, acceptedAnswer) => (
++const sameWrittenForm = countingCapitals((studentAnswer, acceptedAnswer) => (
+   sameFormPreservingExpression(studentAnswer, acceptedAnswer, { reorder: false })
+   || (normalizeMathAnswer(studentAnswer) !== '' && normalizeMathAnswer(studentAnswer) === normalizeMathAnswer(acceptedAnswer))
+-);
++));
+ 
+ /*
+  * A CHOICE IS THE OPTION PICKED, NOT ITS VALUE (GR06). Read as a value, an
+@@ -386,7 +388,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+       if (typeof acceptedAnswer !== 'string') return false;
+       const key = normalizeAnswer(acceptedAnswer);
+       return sameNumericPair(studentAnswer, acceptedAnswer, tolerance(1e-6), { mixedNumbers: true })
+-        || (/^\(.*,.*\)$/.test(key) && normalizeAnswer(studentAnswer) === key);
++        || (/^\(.*,.*\)$/.test(key) && sameText(studentAnswer, acceptedAnswer));
+     });
+   }
+ 
+diff --git a/functions/shared/capitalLetters.mjs b/functions/shared/capitalLetters.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5668ddcba554b89f383a9c460db6c72a0a2063a3
+--- /dev/null
++++ b/functions/shared/capitalLetters.mjs
+@@ -0,0 +1,115 @@
++import { sameFormulaValue } from './literalFormulaEquivalence.mjs';
++
++/*
++ * A CAPITAL COUNTS WHERE THE KEY USES THE LETTER BOTH WAYS
++ * (CAPITALS-COUNT-IN-EVERY-ANSWER).
++ *
++ * The platform reads a typed answer without its capitals, so `a/l` is right
++ * for the key `A/l`. In the key `R-r` the two letters are two quantities, and
++ * read that way `r-R`, the opposite of the key, was right.
++ *
++ * `capitalsApart(typed, key)` gives both texts with each such capital renamed
++ * to a letter neither uses, so any comparison that ignores capitals tells the
++ * two apart. It gives null when the key uses no letter both ways: then
++ * capitals count for nothing, as before. Words are not letters: a key such as
++ * `All real numbers` is never a formula here.
++ */
++// Function names in any capitals, and the U between two intervals.
++const NAMES = /\\[A-Za-z]+|(?<![A-Za-z])(?:sqrt|cbrt|root|log|ln|exp|(?:arc)?(?:sin|cos|tan|csc|sec|cot)|abs|pi)(?![A-Za-z])|(?<=[)\]]\s*)U(?=\s*[([])/gi;
++// Letters with no other meaning to a reader (not e, i, u, n, x or y).
++const SPARE = 'qzvkjwhgptmsabcdflor';
++
++const lettersOf = (value) => String(value ?? '').replace(NAMES, ' ');
++
++export const capitalsApart = (typed, key) => {
++  const letters = lettersOf(key);
++  if (/[A-Za-z]{3}/.test(letters)) return null;
++  const both = [...new Set(letters.match(/[A-Z]/g) || [])].filter((capital) => letters.includes(capital.toLowerCase()));
++  if (!both.length) return null;
++  const used = `${typed} ${key}`.toLowerCase();
++  const spare = [...SPARE].filter((letter) => !used.includes(letter));
++  if (spare.length < both.length) return null;
++  const rename = (value) => {
++    // Commands and function names keep their spelling.
++    const text = String(value ?? '');
++    let out = '';
++    let from = 0;
++    const renamed = (part) => part.replace(/[A-Z]/g, (letter) => (both.includes(letter) ? spare[both.indexOf(letter)] : letter));
++    for (const match of text.matchAll(NAMES)) {
++      out += renamed(text.slice(from, match.index)) + match[0];
++      from = match.index + match[0].length;
++    }
++    return out + renamed(text.slice(from));
++  };
++  return { typed: rename(typed), key: rename(key) };
++};
++
++// The parts of an equation, an inequality or a list, with what stands between
++// them: `V = Rr` is ['V', '=', 'Rr'].
++const SEPARATOR = /^(?:<=|>=|\\(?:leq?|geq?|lt|gt|neq?|cup)(?![A-Za-z])|[=<>≤≥≠∪,;])/;
++const partsOf = (value) => {
++  const text = String(value ?? '').replace(/\\left(?![A-Za-z])|\\right(?![A-Za-z])/g, '').replace(/\\[lr]vert(?![A-Za-z])/g, '|')
++    .replace(/\|([^|]+)\|/g, 'abs($1)').trim();
++  const parts = [''];
++  let depth = 0;
++  for (let index = 0; index < text.length;) {
++    const separator = depth === 0 ? SEPARATOR.exec(text.slice(index))?.[0] : undefined;
++    if (separator) parts.push(separator, '');
++    else {
++      if ('([{'.includes(text[index])) depth += 1;
++      else if (')]}'.includes(text[index])) depth -= 1;
++      parts[parts.length - 1] += text[index];
++    }
++    index += separator?.length || 1;
++  }
++  return parts.map((part) => part.trim());
++};
++
++/** Do two texts say the same algebra, part by part, each capital its own letter? */
++export const sameAlgebra = (typed, key) => {
++  const [one, two] = [partsOf(typed), partsOf(key)];
++  if (one.length !== two.length) return false;
++  if (one.length === 1) {
++    // A pair or a set: the same brackets round a list.
++    const list = /^([([{]|\\\{)([\s\S]*,[\s\S]*?)([)\]}]|\\\})$/;
++    const [left, right] = [list.exec(one[0]), list.exec(two[0])];
++    if (left && right) {
++      if (left[1] !== right[1] || left[3] !== right[3]) return false;
++      if (!left[1].endsWith('{')) return sameAlgebra(left[2], right[2]);
++      // A set's members, in any order.
++      const members = partsOf(right[2]).filter((part, index) => index % 2 === 0);
++      const listed = partsOf(left[2]).filter((part, index) => index % 2 === 0);
++      return listed.length === members.length && listed.every((member) => {
++        const found = members.findIndex((other) => sameAlgebra(member, other));
++        if (found >= 0) members.splice(found, 1);
++        return found >= 0;
++      });
++    }
++    return one[0] === two[0] || sameFormulaValue(one[0], two[0]);
++  }
++  const same = (parts) => parts.every((part, index) => (index % 2 ? part === two[index] : sameAlgebra(part, two[index])));
++  return same(one) || (one.length === 3 && one[1] === '=' && same([one[2], '=', one[0]]));
++};
++
++/**
++ * Does `matches(typed, key)` still hold once such capitals are told apart? It
++ * does when `matches` still says so, or when the two are the same algebra:
++ * `rR` is `Rr`, however strictly `matches` reads the order. So the key as
++ * written is never refused.
++ */
++export function matchesWithCapitals(typed, key, matches) {
++  if (!matches(typed, key)) return false;
++  const apart = capitalsApart(typed, key);
++  return !apart || Boolean(matches(apart.typed, apart.key)) || sameAlgebra(apart.typed, apart.key);
++}
++
++/**
++ * The same comparison of (typed, key, ...options), telling such capitals apart.
++ * A function declaration, because the comparisons are wrapped as their module
++ * loads, and this one and theirs import each other.
++ */
++export function countingCapitals(compare) {
++  return (typed, key, ...options) => matchesWithCapitals(typed, key, (left, right) => compare(left, right, ...options));
++}
++
++export default matchesWithCapitals;
+diff --git a/functions/shared/equivalentExpression.mjs b/functions/shared/equivalentExpression.mjs
+index 8a8b91594db710682f1364c9179cca1b97decaf4..81f80f1178d9686bde1e8d2b212a430678fe4071 100644
+--- a/functions/shared/equivalentExpression.mjs
++++ b/functions/shared/equivalentExpression.mjs
+@@ -1,4 +1,5 @@
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
++import { countingCapitals } from './capitalLetters.mjs';
+ import {
+   normalizeAlgebraicText,
+   parsePolynomial,
+@@ -81,8 +82,10 @@ const sameEquivalentExpressionAsProducts = (left, right, tolerance = 1e-6) => {
+     && samePolynomial(leftQuotient.denominator, rightQuotient.denominator, tolerance);
+ };
+ 
++const sameEquivalentExpressionAsRead = countingCapitals(sameEquivalentExpressionAsProducts);
++
+ export const sameEquivalentExpression = (left, right, tolerance = 1e-6) => (
+-  sameEquivalentExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsProducts(a, b, tolerance))
++  sameEquivalentExpressionAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameEquivalentExpressionAsRead(a, b, tolerance))
+ );
+ 
+ export default sameEquivalentExpression;
+diff --git a/functions/shared/factoredPolynomialExpressionEquivalence.mjs b/functions/shared/factoredPolynomialExpressionEquivalence.mjs
+index aebd51ffe15e844045e918ce0e535966ebb481bb..6714a2dda3e00300574bfa1e9d01de3196f385d4 100644
+--- a/functions/shared/factoredPolynomialExpressionEquivalence.mjs
++++ b/functions/shared/factoredPolynomialExpressionEquivalence.mjs
+@@ -25,6 +25,7 @@
+ // complete answer. The key decides how complete the factorization must be.
+ 
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
++import { countingCapitals } from './capitalLetters.mjs';
+ import { normalizeAlgebraicText, parsePolynomial, polynomialDegree, samePolynomial } from './algebraicForm.mjs';
+ 
+ const MAX_FACTOR_DEGREE = 8;
+@@ -178,8 +179,10 @@ const sameFactoredPolynomialExpressionAsProducts = (left, right, tolerance = 1e-
+   return unmatched.length === 0;
+ };
+ 
++const sameFactoredPolynomialExpressionAsRead = countingCapitals(sameFactoredPolynomialExpressionAsProducts);
++
+ export const sameFactoredPolynomialExpression = (left, right, tolerance = 1e-6) => (
+-  sameFactoredPolynomialExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameFactoredPolynomialExpressionAsProducts(a, b, tolerance))
++  sameFactoredPolynomialExpressionAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameFactoredPolynomialExpressionAsRead(a, b, tolerance))
+ );
+ 
+ /**
+diff --git a/functions/shared/literalFormulaEquivalence.mjs b/functions/shared/literalFormulaEquivalence.mjs
+index 0e9aa016730f577a66f0008a14e5de30842f7d4b..2e50b07c5367532ccc59555df589dd8a18eb0201 100644
+--- a/functions/shared/literalFormulaEquivalence.mjs
++++ b/functions/shared/literalFormulaEquivalence.mjs
+@@ -24,7 +24,14 @@ const FUNCTION_NAMES = /(?:sin|cos|tan|log|ln|abs|exp|mod)/i;
+ const GREEK = /^\\(alpha|beta|gamma|delta|theta|lambda|mu|pi|rho|sigma|tau|phi|omega|Delta|Omega)(?![A-Za-z])/;
+ const GREEK_LETTERS = { π: 'pi', θ: 'theta', α: 'alpha', β: 'beta', λ: 'lambda', μ: 'mu', ρ: 'rho', Δ: 'Delta', ω: 'omega', σ: 'sigma', φ: 'phi' };
+ 
+-const tokenize = (value) => {
++// Functions, where a caller reads them (sameFormulaValue).
++const CALL = /^\\?(ln|log|sin|cos|tan|sec|csc|cot|abs|exp)(?![A-Za-z])(?:_(?:\{\s*(\d+)\s*\}|(\d+)))?/i;
++const CALLS = {
++  ln: Math.log, sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, exp: Math.exp,
++  sec: (value) => 1 / Math.cos(value), csc: (value) => 1 / Math.sin(value), cot: (value) => 1 / Math.tan(value),
++};
++
++const tokenize = (value, { functions = false } = {}) => {
+   let rest = normalizeStructuralMathLive(value).replace(/\\left|\\right|\\[,;:! ]/g, '').trim();
+   if (!rest || rest.length > MAX_LENGTH) return null;
+   const tokens = [];
+@@ -35,7 +42,11 @@ const tokenize = (value) => {
+       continue;
+     }
+     let match;
+-    if ((match = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(rest))) tokens.push({ kind: 'number', value: Number(match[0]) });
++    if (functions && (match = CALL.exec(rest))) {
++      const name = match[1].toLowerCase();
++      const base = Number(match[2] ?? match[3] ?? 10);
++      tokens.push({ kind: 'call', apply: name === 'log' ? (value) => Math.log(value) / Math.log(base) : CALLS[name] });
++    } else if ((match = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(rest))) tokens.push({ kind: 'number', value: Number(match[0]) });
+     else if ((match = /^\\(frac|sqrt)(?![A-Za-z])/.exec(rest))) tokens.push({ kind: match[1] });
+     else if ((match = /^\\(?:cdot|times|ast)(?![A-Za-z])|^[*·×⋅]/.exec(rest))) tokens.push({ kind: '*' });
+     else if ((match = /^\\div(?![A-Za-z])|^[/÷]/.exec(rest))) tokens.push({ kind: '/' });
+@@ -62,7 +73,7 @@ const tokenize = (value) => {
+   return tokens;
+ };
+ 
+-const STARTS_FACTOR = new Set(['letter', '(', 'frac', 'sqrt']);
++const STARTS_FACTOR = new Set(['letter', '(', 'frac', 'sqrt', 'call']);
+ 
+ /** Tokens to a function of the letters' values; throws on anything it will not read. */
+ const compile = (tokens) => {
+@@ -84,6 +95,11 @@ const compile = (tokens) => {
+     if (token?.kind === 'letter') { position += 1; return (values) => values[token.name]; }
+     if (token?.kind === '(') return group('(', ')');
+     if (token?.kind === '{') return group('{', '}');
++    if (token?.kind === 'call') {
++      position += 1;
++      const inside = primary();
++      return (values) => token.apply(inside(values));
++    }
+     if (token?.kind === 'frac') {
+       position += 1;
+       const top = group('{', '}');
+@@ -185,6 +201,39 @@ const sampleValue = (letter, sample) => {
+ };
+ const close = (left, right) => Math.abs(left - right) <= 1e-9 * Math.max(1e-6, Math.abs(left), Math.abs(right));
+ 
++/** Are two formulas equal at every sample where the key has a value? */
++const equalAtSamples = (answer, expected) => {
++  const letters = [...expected.letters];
++  let compared = 0;
++  for (let sample = 0; sample < SAMPLES; sample += 1) {
++    const values = Object.fromEntries(letters.map((letter, index) => [letter, sampleValue(index, sample)]));
++    const [left, right] = [answer.at(values), expected.at(values)];
++    if (Number.isFinite(left) && Number.isFinite(right)) {
++      if (!close(left, right)) return false;
++      compared += 1;
++    } else if (sample < 8 && Number.isFinite(left) !== Number.isFinite(right)) return false;
++  }
++  return compared >= 4;
++};
++
++/**
++ * Have two expressions the same value for every value of their letters, each
++ * capital its own letter? Reads functions too. False for what it cannot read.
++ */
++export const sameFormulaValue = (left, right) => {
++  const read = (value) => {
++    const tokens = tokenize(value, { functions: true });
++    try {
++      return tokens?.length ? { letters: lettersOf(tokens), at: compile(tokens) } : null;
++    } catch {
++      return null;
++    }
++  };
++  const [one, two] = [read(left), read(right)];
++  return Boolean(one && two) && one.letters.size === two.letters.size
++    && [...one.letters].every((letter) => two.letters.has(letter)) && equalAtSamples(one, two);
++};
++
+ /**
+  * Is `typed` the same formula for `solveFor` as `key`? False for anything
+  * either cannot be read as.
+@@ -197,17 +246,7 @@ export const sameLiteralFormula = (typed, key, solveFor) => {
+   if (!expected?.letters.size) return false;
+   const answer = formulaFor(typed, variable);
+   if (!answer || [...answer.letters].some((letter) => !expected.letters.has(letter))) return false;
+-  const letters = [...expected.letters];
+-  let compared = 0;
+-  for (let sample = 0; sample < SAMPLES; sample += 1) {
+-    const values = Object.fromEntries(letters.map((letter, index) => [letter, sampleValue(index, sample)]));
+-    const [left, right] = [answer.at(values), expected.at(values)];
+-    if (Number.isFinite(left) && Number.isFinite(right)) {
+-      if (!close(left, right)) return false;
+-      compared += 1;
+-    } else if (sample < 8 && Number.isFinite(left) !== Number.isFinite(right)) return false;
+-  }
+-  return compared >= 4;
++  return equalAtSamples(answer, expected);
+ };
+ 
+ export default sameLiteralFormula;
+diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
+index def3c0ad37aca1d2d22fd64dfda36b2fc1058a0e..72f9424b19f1134980882b90863e1538086721e3 100644
+--- a/functions/shared/simplestRadicalFormEquivalence.mjs
++++ b/functions/shared/simplestRadicalFormEquivalence.mjs
+@@ -56,6 +56,7 @@
+ 
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
+ import { expandLatexShorthand } from './algebraicForm.mjs';
++import { countingCapitals } from './capitalLetters.mjs';
+ 
+ const MAX_INDEX = 12;
+ 
+@@ -770,8 +771,10 @@ const sameSimplestRadicalFormAsProducts = (student, key) => {
+   return isSimplestRadicalForm(studentTree) && sameValue(studentTree, keyTree);
+ };
+ 
++const sameSimplestRadicalFormAsRead = countingCapitals(sameSimplestRadicalFormAsProducts);
++
+ export const sameSimplestRadicalForm = (student, key) => (
+-  sameSimplestRadicalFormAsProducts(student, key) && agreesOnFunctionValues(student, key, (a, b) => sameSimplestRadicalFormAsProducts(a, b))
++  sameSimplestRadicalFormAsRead(student, key) && agreesOnFunctionValues(student, key, (a, b) => sameSimplestRadicalFormAsRead(a, b))
+ );
+ 
+ const sameWrittenValue = (left, right) => {
+diff --git a/functions/shared/toolMath/workflow/workflowGrading.mjs b/functions/shared/toolMath/workflow/workflowGrading.mjs
+index 3695e83b5c6bf33b8dc3178e350f7040aac11dff..2529661f67ad7e6dc58bf54881e0f7437cb576bc 100644
+--- a/functions/shared/toolMath/workflow/workflowGrading.mjs
++++ b/functions/shared/toolMath/workflow/workflowGrading.mjs
+@@ -23,6 +23,7 @@
+ 
+ import { compareMathAnswer, looksLikeFiniteSetNotation, normalizeMathAnswer, parseOrderedPair } from '../../answerUtils.mjs';
+ import { sameIntervalNotation } from '../../answerEquivalence.mjs';
++import { capitalsApart, matchesWithCapitals } from '../../capitalLetters.mjs';
+ import { isAlgebraicallyEquivalent } from './equivalence.mjs';
+ import { activeStageIds, hasStageResponse } from './questionWorkflow.mjs';
+ import { matchItems, readFigureMatch } from './figureMatch.mjs';
+@@ -214,8 +215,11 @@ const matchesWithShownVariable = (stage, response, expected, names) => {
+   return matchesAnswer(stage, renameVariable(response, studentLetter, keyLetter), expected);
+ };
+ 
+-const matchesAnswer = (stage, response, expected) => {
+-  if (Array.isArray(expected)) return expected.some((option) => matchesAnswer(stage, response, option));
++const matchesAnswer = (stage, response, expected) => (Array.isArray(expected)
++  ? expected.some((option) => matchesAnswer(stage, response, option))
++  : matchesWithCapitals(response, expected, (typed, key) => matchesOneAnswer(stage, typed, key)));
++
++const matchesOneAnswer = (stage, response, expected) => {
+   if (stage?.notation === 'interval' || stage?.inputProfile === 'interval' || stage?.toolProfile === 'interval' || stage?.answerFormat === 'interval' || stage?.kind === 'intervalInput') {
+     return sameIntervalNotation(response, expected);
+   }
+@@ -286,8 +290,10 @@ export const parseSetAnswer = (value) => String(value ?? '')
+   .filter((entry) => entry !== '');
+ 
+ const gradeSet = (response, expected) => {
+-  const student = parseSetAnswer(response).map((entry) => normalizeMathAnswer(entry));
+-  const key = expected.map((entry) => normalizeMathAnswer(entry));
++  // The listed set is one key: in {A, a} the two letters are two members.
++  const apart = capitalsApart(String(response ?? ''), expected.join(','));
++  const student = parseSetAnswer(apart ? apart.typed : response).map((entry) => normalizeMathAnswer(entry));
++  const key = (apart ? apart.key.split(',') : expected).map((entry) => normalizeMathAnswer(entry));
+   const studentSet = new Set(student);
+   const keySet = new Set(key);
+   const isCorrect = studentSet.size === keySet.size && [...keySet].every((entry) => studentSet.has(entry));
+diff --git a/tests/platform/capitalsCountInEveryAnswer.test.mjs b/tests/platform/capitalsCountInEveryAnswer.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..335eee80bd8e362e59afdfd28883e3da41b7fe72
+--- /dev/null
++++ b/tests/platform/capitalsCountInEveryAnswer.test.mjs
+@@ -0,0 +1,150 @@
++/*
++ * CAPITALS-COUNT-IN-EVERY-ANSWER: where the key uses a letter both ways, as
++ * R - r does, a capital is another quantity in every typed answer. Everywhere
++ * else capitals count for nothing, as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { capitalsApart, countingCapitals, matchesWithCapitals, sameAlgebra } from '../../functions/shared/capitalLetters.mjs';
++import * as equivalence from '../../functions/shared/answerEquivalence.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++import { sameEquivalentExpression } from '../../functions/shared/equivalentExpression.mjs';
++import { sameFactoredPolynomialExpression } from '../../functions/shared/factoredPolynomialExpressionEquivalence.mjs';
++import { sameSimplestRadicalForm } from '../../functions/shared/simplestRadicalFormEquivalence.mjs';
++import { sameFormulaValue } from '../../functions/shared/literalFormulaEquivalence.mjs';
++import { gradeStage } from '../../functions/shared/toolMath/workflow/workflowGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++test('every comparison of a typed answer tells the two letters apart', () => {
++  const rows = [
++    [equivalence.sameText, 'R-r', 'r-R'],
++    [equivalence.sameValue, 'R-r', 'r-R'],
++    [equivalence.sameRationalExpression, '\\frac{R}{r+1}', '\\frac{r}{R+1}'],
++    [equivalence.sameNonnegativeRadicalExpression, '\\sqrt{Rr^2}', '\\sqrt{R^2r}'],
++    [equivalence.samePolynomialEquationRelation, 'y=R-r', 'y=r-R'],
++    [equivalence.sameCommutativeModelEquation, 'd=R-r', 'd=r-R'],
++    [sameEquivalentExpression, '2R-r', '2r-R'],
++    [sameFactoredPolynomialExpression, '(R-r)(R+2)', '(r-R)(r+2)'],
++    [sameSimplestRadicalForm, 'R\\sqrt{r}', 'r\\sqrt{R}'],
++  ];
++  for (const [compare, key, wrong] of rows) {
++    assert.equal(compare(key, key), true, `the key ${key}`);
++    assert.equal(compare(wrong, key), false, `${wrong} for ${key}`);
++  }
++});
++
++const PATH_EQUIVALENCES = [undefined, 'polynomialRelation', 'modelEquation', 'rationalExpression', 'factoredForm'];
++test('an answer box marks the same way on the device, the server and a Math Path', async () => {
++  for (const gradingMode of [undefined, 'equivalentExpression', 'sidesAsKeyed', 'factoredForm', 'simplestRadicalForm']) {
++    const field = { id: 'a', answer: 'R-r', ...(gradingMode ? { gradingMode } : {}) };
++    const question = { type: 'multiAnswer', answerFields: [field] };
++    for (const [typed, right] of [['R-r', true], ['r-R', false], ['r-r', false]]) {
++      assert.equal(matchesFieldAnswer(typed, field), right, `${gradingMode}: ${typed}`);
++      const server = gradeServerResponse({ question, response: { kind: 'fields', fields: [{ id: 'a', value: typed }] } });
++      assert.deepEqual([server.graded, server.isCorrect], [true, right], `server, ${gradingMode}: ${typed}`);
++    }
++  }
++  for (const equivalenceName of PATH_EQUIVALENCES) {
++    const key = { polynomialRelation: 'y=R-r', modelEquation: 'y=R-r', factoredForm: '(R-r)(R+2)' }[equivalenceName] || 'R-r';
++    const swapped = key.replace(/r/gi, (letter) => (letter === 'r' ? 'R' : 'r'));
++    const grading = { fields: [{ id: 'a', expected: key, ...(equivalenceName ? { equivalence: equivalenceName } : {}) }] };
++    assert.equal((await gradeResponse(grading, { responses: { a: key } })).isCorrect, true, `Path ${equivalenceName}: ${key}`);
++    assert.equal((await gradeResponse(grading, { responses: { a: swapped } })).isCorrect, false, `Path ${equivalenceName}: ${swapped}`);
++  }
++});
++
++test('a pair with letters, a composed question and a listed set are told apart too', () => {
++  const pair = { id: 'p', answer: '(R+1,r)', answerFormat: 'orderedPair' };
++  assert.equal(matchesFieldAnswer('(R+1,r)', pair), true);
++  assert.equal(matchesFieldAnswer('(r+1,R)', pair), false);
++  const mark = (stage, response, expected) => gradeStage({ stage, rule: expected, responses: { s: response } }).isCorrect;
++  for (const stage of [{ id: 's', kind: 'equationInput' }, { id: 's', kind: 'textInput' }, { id: 's', kind: 'equationInput', acceptEquivalentFunctionRule: true }]) {
++    assert.equal(mark(stage, 'R-r', 'R-r'), true, stage.kind);
++    assert.equal(mark(stage, 'r-R', 'R-r'), false, stage.kind);
++    assert.equal(mark(stage, 'B/A', { anyOf: ['R-r', 'b/a'] }), true, 'another key keeps its own reading');
++  }
++  const set = { id: 's', kind: 'domainInput' };
++  assert.equal(mark(set, 'a, A', { set: ['A', 'a'] }), true);
++  assert.equal(mark(set, 'a, a', { set: ['A', 'a'] }), false);
++  assert.equal(mark(set, 'B, a', { set: ['A', 'b'] }), true);
++});
++
++test('the same algebra stays right, in whatever order it is written', () => {
++  const cases = [
++    // [key, right, wrong]
++    ['V=\\frac{1}{3}\\pi h(R^2+Rr+r^2)', ['V=\\frac{1}{3}\\pi h(R^2+rR+r^2)'], ['V=\\frac{1}{3}\\pi h(R^2+RR+r^2)', 'V=\\frac{1}{3}\\pi h(R^2+Rr+R^2)']],
++    ['\\frac{Rr}{R+r}', ['\\frac{rR}{r+R}'], ['\\frac{RR}{R+r}', '\\frac{Rr}{r+r}']],
++    ['\\ln(Pp)', ['\\ln(pP)', 'Ln(pP)'], ['\\ln(pp)']],
++    ['\\ln(L/l)', ['Ln(L/l)', 'LN(L/l)', '\\ln(\\frac{L}{l})'], ['\\ln(l/L)', 'Ln(l/L)']],
++    ['\\log_2(Rr)', ['\\log_2(rR)'], ['\\log_2(RR)']],
++    ['\\sin(Rr)', ['\\sin(rR)'], ['\\sin(rr)']],
++    ['V=(R+r)h', ['V=(r+R)h', '(r+R)h=V'], ['V=(r+r)h', '(R+R)h=V']],
++    ['|R-r|', ['|r-R|', '\\left|r-R\\right|'], ['|R-R|']],
++    ['(R+r,1)', ['(r+R,1)'], ['(r+r,1)']],
++    ['\\{Rr,1\\}', ['\\{1,rR\\}', '\\{rR,1\\}'], ['\\{RR,1\\}']],
++    ['x<R+r', ['x<r+R'], ['x<r+r']],
++    ['(-\\infty,u)U(u,\\infty)', ['(-\\infty,u)\\cup(u,\\infty)', '(-\\infty,u)∪(u,\\infty)', '(-\\infty,u) U (u,\\infty)'], ['(-\\infty,u)U(v,\\infty)']],
++  ];
++  for (const [key, right, wrong] of cases) {
++    for (const typed of [key, ...right]) assert.equal(matchesFieldAnswer(typed, { id: 'a', answer: key }), true, `${typed} for ${key}`);
++    for (const typed of wrong) assert.equal(matchesFieldAnswer(typed, { id: 'a', answer: key }), false, `${typed} for ${key}`);
++  }
++});
++
++test('the letters of a function name are never the question\'s own', () => {
++  for (const name of ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'arcsin', 'arccos', 'arctan', 'arccsc', 'arcsec', 'arccot', 'log', 'ln']) {
++    for (const [capital, small] of [['R', 'r'], ['S', 's'], ['C', 'c'], ['A', 'a'], ['T', 't'], ['N', 'n']]) {
++      const alone = { id: 'a', answer: `${name}(${capital})` };
++      for (const typed of [`${name}(${capital})`, `\\${name}\\left(${capital}\\right)`, `\\${name} ${capital}`]) {
++        assert.equal(matchesFieldAnswer(typed, alone), true, `${typed} for ${alone.answer}`);
++      }
++      const both = { id: 'a', answer: `${name}(${capital})-${name}(${small})` };
++      assert.equal(matchesFieldAnswer(`\\${name}\\left(${capital}\\right)-\\${name}\\left(${small}\\right)`, both), true, both.answer);
++      assert.equal(matchesFieldAnswer(`${name}(${small})-${name}(${capital})`, both), false, `swapped for ${both.answer}`);
++    }
++  }
++});
++
++test('expressions are the same only where every capital is', () => {
++  for (const [left, right] of [['Rr', 'rR'], ['\\sec(R)', '1/\\cos(R)'], ['\\csc(R)', '1/\\sin(R)'], ['\\cot(R)', '1/\\tan(R)'], ['\\log(R)', '\\log_{10}(R)'], ['\\exp(\\ln(R))', 'R*R/R'], ['3+2', '5']]) {
++    assert.equal(sameFormulaValue(left, right), true, `${left} and ${right}`);
++  }
++  for (const [left, right] of [['R', 'r'], ['R', 'R*r/r'], ['R*T^0', 'R*r^0'], ['\\log_2(R)', '\\log_3(R)'], ['R/2r', 'R/2r'], ['', ''], ['R)', 'R)'], ['\\ln', '\\ln']]) {
++    assert.equal(sameFormulaValue(left, right), false, `${left} and ${right}`);
++  }
++});
++
++test('an equation, a list and a set are compared part by part', () => {
++  const same = [['V=Rr', 'rR=V'], ['V=r+R', 'V=R+r'], ['(rR,1)', '(Rr,1)'], ['[rR,2)', '[Rr,2)'], ['\\{1,rR,2\\}', '\\{Rr,2,1\\}'], ['{1,rR}', '{Rr,1}'],
++    ['\\left(rR,1\\right)', '(Rr,1)'], ['\\lvert rR\\rvert', '|Rr|'], ['a<rR<=b', 'a<Rr<=b'], ['rR;1', 'Rr;1'], ['R mL?', 'R mL?'], ['2\\sin(R)', '\\sin(R)\\cdot 2'], ['R\\sin(r)', '\\sin(r)R']];
++  for (const [typed, key] of same) assert.equal(sameAlgebra(typed, key), true, `${typed} and ${key}`);
++  const different = [['V=R', 'V=r'], ['V<R', 'V=R'], ['V<R', 'R<V'], ['V=R=r', 'r=R=V'], ['(1,R)', '(R,1)'], ['(R,1)', '[R,1)'], ['(R,1)', '(R,1]'], ['{R,1}', '(R,1)'], ['\\{R,R\\}', '\\{R,r\\}'],
++    ['\\{R,r\\}', '\\{R,R\\}'], ['\\{R,1\\}', '\\{R,1,2\\}'], ['\\{R,1,2\\}', '\\{R,1\\}'], ['R', 'R=V'], ['R,1', 'R'], ['V=R', 'V=R=R'], ['r', 'R']];
++  for (const [typed, key] of different) assert.equal(sameAlgebra(typed, key), false, `${typed} and ${key}`);
++});
++
++test('everywhere else capitals count for nothing, as before', () => {
++  for (const [key, typed] of [['A/l', 'a/l'], ['A/l', 'a/L'], ['2x+1', '2X+1'], ['P-2W', 'p-2w'], ['No solution', 'no solution'],
++    ['All real numbers', 'all real numbers'], ['\\frac{F}{m}', 'f/M'], ['R-r+K', 'R-r+k']]) {
++    assert.equal(matchesFieldAnswer(typed, { id: 'a', answer: key }), true, `${key}: ${typed}`);
++  }
++  // Both ways only across two keys: each key is read alone.
++  assert.equal(matchesFieldAnswer('r', { id: 'a', answer: 'R', acceptedAnswers: ['r+1'] }), true);
++});
++
++test('the renamed letters are free ones, words and commands keep theirs, and a key is never refused', () => {
++  assert.deepEqual(capitalsApart('r-R', 'R-r'), { typed: 'r-q', key: 'q-r' });
++  assert.deepEqual(capitalsApart('q', 'Qq-Rr'), { typed: 'q', key: 'zq-vr' });
++  assert.deepEqual(capitalsApart('q', 'R-r'), { typed: 'q', key: 'z-r' });
++  assert.deepEqual(capitalsApart('S', '\\Sigma+S-s'), { typed: 'q', key: '\\Sigma+q-s' });
++  for (const key of ['A/l', 'All real numbers', '\\Sigma s', 'sin(S)', '']) assert.equal(capitalsApart('x', key), null, key);
++  assert.equal(capitalsApart('', 'aA+bB+cC+dD+fF+gG+hH+jJ+kK+lL+mM+oO+pP+qQ+rR+sS+tT+vV+wW+zZ'), null);
++  assert.equal(matchesWithCapitals('x', 'y', () => false), false);
++  // The key as written is right even where the comparison no longer reads it.
++  assert.equal(matchesWithCapitals('uU?', 'uU?', (typed) => typed.includes('U')), true);
++  assert.deepEqual(countingCapitals((...all) => (assert.deepEqual(all.slice(2), [0.1, 'o']), true))('1', '1', 0.1, 'o'), true);
++});
+diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
+index 0f00d6dd6b6987ff285d8bb1c951a999aa3321b7..9acbcf9a7b21bc77cf636a5bf9e08e344c185ba9 100644
+--- a/tests/platform/functionNotationIsNotAProduct.test.mjs
++++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
+@@ -80,3 +80,12 @@ test('an answer that is another function value is not told its form is what is w
+   assert.equal(radicalFormMiss('-f(x)', 'f(-x)'), null);
+   assert.equal(radicalFormMiss('2\\sqrt{f(x)}', '\\sqrt{f(4x)}'), null);
+ });
++
++test('a function named by a capital is still one when the key uses its small letter too', async () => {
++  for (const [key, typed] of [['F(-x)+f(x)', '-F(x)+f(x)'], ['F(-x)+f(x)', 'F(x)+f(-x)'], ['F(x)-f(x)', 'f(x)-F(x)'], ['G(4x)-g(x)', '4G(x)-g(x)']]) {
++    assert.deepEqual(await rightIn(key, typed), [], `${typed} for ${key}`);
++  }
++  for (const [key, typed] of [['F(-x)+f(x)', 'f(x)+F(-x)'], ['F(x)-f(x)', '-f(x)+F(x)'], ['H(x+2)-h', 'Hx+2H-h']]) {
++    assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
++  }
++});
