@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## `newStudentViewSecureTest` goes red by chance on main alone (23 December 2026, 16:30 UTC)
+
+**Not a verdict on a patch.** The student Chromebook lane saw this check red once and suspected chance. I ran it on main `dc8f618d28a3` with no patch, nothing else running, CI's fonts, a real `node_modules`:
+
+| Run | Result |
+| --- | --- |
+| 1 | red: a course Test at 1366 and a practice test at 1366, today's view one integrity event more |
+| 2 | passes |
+| 3 | red: a practice test at 390, the **new** view one more |
+
+The extra event is on either side, so neither view nor any patch is the cause. **By reading, not proven:** the line "trying every way out is as many integrity events as today" reads the count straight after three "leave this page?" questions of the browser. Such a question can take the window's focus for a moment, and that is counted, or not, by timing.
+
+**For whoever owns the check:** as it stands a red there says nothing, and CI can go red on any pull request. It passed for the lane four times of four in one evening, so how often it fails depends on the machine. A cure should read the count when it has settled, or leave out the events the check itself causes, and must still go red when one view really counts more.
+
 ## The five that land together, private-controls whole in CI's fonts: passes (23 December 2026, 16:15 UTC)
 
 **Covers:** `6b7eff81b5ac`, `024987bce24c`, `980fc0664d75`, `bf6d36f7ae73` and `6fa67f91f007` on main `0d0883f236ff`, tree `c054fe843d82`. They apply on `dc8f618d28a3`, tree `77e95a255ced`, where 261 related tests pass.
