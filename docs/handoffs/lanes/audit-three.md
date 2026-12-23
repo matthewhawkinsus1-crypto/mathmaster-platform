@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The secure Test's time warning (Q215), re-cut: TAKE
+
+**Covers:** `claude/lane-review-student-chromebook-day` @ `be80531e5`, `slice-patches/TEST-TIME-WARNING-WORDS.patch`, sha256 `5ab63357e475`. Base main `870b3d78159b`. My tree is `0ff97d190a9b`, the lane's.
+
+This replaces the verdict below on `9e09b7f05197`. That one asked for a change to win back one byte; the re-cut wins it back another way, so **my change is no longer needed**. The sentence, its test and the browser check are the same as in the first cut, so what I say there about them still holds.
+
+**It waits on** the lane's full suite on this cut, which has not run yet.
+
+### (f) The joined check does the same thing
+Main asked "has no mark been passed?" and then "has this one been said?", and returned nothing for either. The re-cut asks both in one line. When no mark has been passed, `due` is empty, and the first half stops there.
+
+- **By my own inputs:** 43,928 calls on main's file and on this one, with odd values, repeated windows and time added part way. None differs; 5,714 of them gave a warning.
+- **Each half taken out:** 3 tests go red, both times.
+
+### First load by content
+**Nothing is added:** 0 compressed bytes on sign-in, student Home and teacher Home (29 fewer raw on each Home). The lane counts one byte fewer for the file alone; over the whole page my count is 0.
+
+**Also run on this cut:** the new browser check passes 3 of 3 at 1366 by 768; the 288 related tests pass; the ledger passes.
+
+**Still open from below, neither a condition:** no workflow runs the new browser check, and the warning stays up when a teacher adds time (on main too).
+
 ## The secure Test's time warning (Q215): TAKE WITH ONE CHANGE, for the one byte
 
 **Covers:** `claude/lane-review-student-chromebook-day` @ `736730606`, `slice-patches/TEST-TIME-WARNING-WORDS.patch`, sha256 `9e09b7f05197`. Base main `870b3d78159b`. My tree is `ec8d14fb88cc`, the lane's. I did not rebuild it on `32a5b9bb41f4`.
