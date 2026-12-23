@@ -4,6 +4,72 @@ Audits `claude/lane-polish-row-167-action-center-phone` for the lanes lead. Rule
 
 ## Verdicts
 
+| Patch | Verdict |
+| --- | --- |
+| `ACTION-CENTER-PHONE-ROWS`, re-cut `a801cfef` | **TAKE**, on the owner's yes |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN`, re-cut `153c5979` | **TAKE**, on the owner's yes, and only instead of the one above |
+| `BELL-SCHEDULE-PHONE` `bb009332` | **TAKE WITH CHANGES**: the keyboard ring is cut off on the left |
+
+### The Action Center re-cuts: TAKE
+
+| Cut | sha256 | Base | Tree I built, as the lane says |
+| --- | --- | --- | --- |
+| `ACTION-CENTER-PHONE-ROWS` | `a801cfef4a80caf78fd956c73e7131e3ba500334fd18a5e2a044cb57ad64c027` | main `2e9ff54b9`, then `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING` (`4a9b612b`) | `232b03644dd6175d55829b3d960f971058ebba28` |
+| `ACTION-CENTER-PHONE-ROWS-ON-MAIN` | `153c59792a9b918a1714bda3fb07c926ccdb5e3824b6bfbbc31c8670027d4e2f` | main `2e9ff54b9` | `2a05094fbc3ac4830b7de0c215d33820ce3d933b` |
+
+**Nothing under `src/` differs from the first cuts,** so every screen, layout and first-load result under "First cuts" stands. I compared the trees; I did not measure the screens again.
+
+| Ran on both re-cuts | Result |
+| --- | --- |
+| Both drivers, discipline answer 2.5 seconds late | Pass. The first cuts were red |
+| `actionCenterReopenJourneys.mjs` at 1440 and 390 | Passes |
+| `actionCenterPhoneRows.mjs`, all 10 settings | Every setting passes. In the first run the browser crashed at 360 on both and at 390 on one, because I had filled this machine's memory; run again alone, those pass |
+| Platform tests: every Action Center file, and the A/B day test | 50 of 50 and 19 of 19 |
+| Ledger on its parent, and lint | Exit 0 |
+
+### BELL-SCHEDULE-PHONE: TAKE WITH CHANGES
+
+sha256 `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231`, base main `2e9ff54b9`, tree `02f0a6cb96e71c7033f50d83c4cccf460d457b2c`, as the lane says. With the Action Center patch on the three, either order gives `b66b2f2665e7c55969b76f08d8bd09caffcdf0aa`.
+
+**The change needed.** On a phone, the keyboard ring round a time box at the card's left edge loses its left side: every Start box, and at 360 every End box too. The patch means to prevent this with `outline-offset: -3px !important`, but the ring rule at `src/index.css:298` is stronger, so the offset stays 2px.
+
+- **A cure I tried:** move that offset into a rule of its own, `#root .bell-periods input[type='time']:focus-visible { outline-offset: -3px !important; }`. The ring is then whole at 390 and 360 and the boxes keep their size.
+- **Its platform test asks every rule to start with `.bell-periods`,** so that test needs the new form too.
+- **No test sees the fault.** With the inset taken out, both of its tests stay green. The driver should press Tab to a Start box and check that the ring has room.
+
+![The ring at 390: main, the patch, the cure](ll-audit-row-167/after/bell-ring.jpg)
+
+**What holds.** Both tables, 48 boxes in all:
+
+| Window | Main: boxes on the screen | Patch: boxes on the screen | Smallest box | AM and PM whole |
+| --- | --- | --- | --- | --- |
+| 320, 360 and 390 | 16 of 48 | 48 of 48 | 44 by 44 | all 32 |
+| 600 | 32 of 48 | 48 of 48 | 44 by 44 | all 32 |
+| 767 | 48 of 48 | 48 of 48 | 44 by 44 | all 32 |
+| 360 and 390, dark | 16 of 48 | 48 of 48 | 44 by 44 | all 32 |
+| 360 and 390, text at 200% | 16 of 48 | 48 of 48 | 44 by 44 | all 32 |
+| 320, text at 200% | not measured | 16 of 48, by 7 and 37 pixels | 44 by 44 | all 32 |
+
+| Asked | Result |
+| --- | --- |
+| Nothing moves at 768 and wider | 0 of 171 elements differ, time boxes included, at 768 and 1366 in light, and at 768, 1024 and 1366 in dark and at 200% |
+| Tab order and names, print | The same at every size measured |
+| A finger on each box | Touches that box, all 48 |
+| First load, names held still | 0 on all three pages, no file's content changed. Budget check exit 0 |
+| Ledger on its parent, and lint | Exit 0 |
+| Its driver, its platform test and the A/B day test | Pass, all 7 settings; 18 of 18 |
+| My planted faults | 7 of 8 turn a test red. The eighth is the ring, above |
+
+**For the owner:** the section at 390 goes from 1,947 pixels to 3,886.
+
+**Not run:** Safari. Its time boxes are drawn differently, so this patch needs a look on a real iPhone more than the other does. Firefox and saving a changed schedule were not run either.
+
+Main at 360, then the patch at 360, its ring at 360, at 390 in dark, and at 360 with text at 200%:
+
+![Bell schedule](ll-audit-row-167/after/bell-schedule.jpg)
+
+## First cuts, withdrawn by the lane
+
 ### ACTION-CENTER-PHONE-ROWS: TAKE WITH CHANGES
 
 **The screen is right and needs no change. The change is one wait in two browser drivers,** because one of them runs in CI and can go red with nothing wrong. It stays held for the owner's yes, as the lane says.
@@ -64,7 +130,7 @@ So land the three first and use the first cut. Taking the plain-main cut first m
 
 **For the owner's question:** a card is taller than a row. With 34 rows at 390 the section goes from 6,255 pixels to 9,568 on the stack, about four more screens to scroll.
 
-**Not run:** Firefox, Safari, a real phone or a real screen reader. The full platform suite is running on tree `ca656a0874e4`; its result will be added here. I did not check the lane's claim about open pull requests.
+**Not run:** Firefox, Safari, a real phone or a real screen reader. The full platform suite is still running on tree `ca656a0874e4` (the first cut on today's main and the re-cut `STILL-CHECKING`); its result will be added here. I did not check the lane's claim about open pull requests.
 
 Before and after at 390: the stack, then plain main.
 
@@ -182,3 +248,4 @@ The stack at 390, dark, and with text at 200%:
 | Action Center at 1366 with the browser's text at 200% | Every button is out of the window | no | teacher | the same line | the same |
 | Action Center with text at 200% | The words on the row buttons stay small while everything round them doubles | no | teacher | `src/components/teacher/TeacherActionCenter.jsx:25` | the same |
 | Action Center, Status set to Completed | A finished retest is not listed: its rows are left out before the Status choice is applied | no | teacher | `src/platform/teacher/teacherActionCenter.js:193` | a retest record with stage "passed" |
+| Class & Bell Schedule on a phone (menu, Class & Bell Schedule) | Start and end times are off the right edge. `BELL-SCHEDULE-PHONE` cures it | yes | teacher | `src/components/teacher/ClassScheduleSettings.jsx`, `PeriodTable` | the test school's bell times |
