@@ -1,14 +1,12 @@
 # Wording changes for the owner: today's words and the proposed ones
 
-**Each one waits for the owner's yes.** Eleven patches, B to L, one per screen or part of one, each on main `870b3d781`. They change words only. Yes or no can be given to each by its letter.
+**Each one waits for the owner's yes.** Twelve patches, B to M, one per screen or part of one. They were cut on main `870b3d781` and apply unchanged on main now, `5f52032a5`. They change words only. Yes or no can be given to each by its letter.
 
 ## A. Withdrawn
 
 The title of the Grades page (row 9). Row 9 stays with the integrator's polish fixes lane, and page names with its teacher view lane. Its patch is removed; the other letters keep their places.
 
 ## B. TEKS & Mastery (row 4 and 38, and one from the goal setting lane)
-
-**Being re-cut, do not take this patch yet:** its line leaves "metadata coverage" behind the new words. The table shows the words meant.
 
 | Today | Proposed |
 | --- | --- |
@@ -110,21 +108,28 @@ Only the screen changes. The saved reason stays as it is, because the server com
 | --- | --- |
 | Controls require the signed-in teacher role; there is no browser-stored proctor PIN. | See who is testing now. You can pause a test, add 5 minutes, or submit it. |
 
+## M. Parent Contacts (row 158)
+
+| Today | Proposed |
+| --- | --- |
+| All classes · records stay connected by canonical student ID. | All classes. Contacts follow a student who changes class. |
+
 ## The patches
 
-| | Patch | sha256 | Tree on `870b3d781` | Meets, of the seven looks and behaviour patches |
+| | Patch | sha256 | Tree on main `5f52032a5` | Meets, of the seven looks and behaviour patches |
 | --- | --- | --- | --- | --- |
-| B | `TEKS-WORDS` | `b9009c4f816c9ccccc7e35801b83edafcbc834ab5c82b368552bf18676ad8818` | `42d94184ce9d6312aa72606305c324507d25f173` | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
-| C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `87a7f27230c43485dee76e372ac450eceba011a0` | none |
-| D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `e9615b470e312f29c29f7d6627f94bd2774bb73f` | none |
-| E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `1f1fbc7d6bfa3f94735b35aed82c94770647e4a5` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
-| F | `ANALYTICS-WORDS` | `2153a90419a6f1e43265204ce33b0170a2c403cf6bb78fb8bd5784ae2bb91a60` | `6d7b23fd1554a5856f05485f39f2465fbad29214` | none |
-| G | `ACTION-CENTER-WORDS` | `7b20df2d3c81e47c21891c24e47a4ed5770a09618b0fdc5a11697c202af7b99c` | `b768c68c77c11bdbf94b2a2e7e11956e20cd3010` | `ACTION-CENTER-TABLE` (product lines) |
-| H | `CASE-REVIEW-WORDS` | `f07ff2f95263e469d405fefd00f44497c3782452a83bf0e92ece90f9f60db503` | `fabcd43ba24a398a17cf095d0a54d96434166bda` | none |
-| I | `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b94d3c6214489e52e389ba74e4debc8d4799e804fb628b7704cd2` | `bc64a92227a7bb590bdd61fb192cc13238b7d978` | `SECURE-EXAMS-BUTTONS` (ledger or tests only) |
-| J | `TEST-CHECKS-WORDS` | `f8c8adb7bb49a020307ab8a97e09386f32240d0d5dd0cd88496ae1e659c20354` | `2761da161968b21742e6fe4eafe21f4c36ad77ec` | none |
-| K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f7b08f921da37b6711432204ac32b8ecaea53cec` | none |
-| L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `107f76d602f26a0f74c4c081897d8bb6fb636a8f` | `SECURE-EXAMS-BUTTONS` (product lines) |
+| B | `TEKS-WORDS` | `218a0bf665f99a30df91a491346733933a32b90683f399eb79c2f4b8b03739a3` | `e9801494aef8b72b13ab5fc799b27843a5d97b2e` | `TEKS-ROW-4-BOTH` (product lines), `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` (ledger or tests only) |
+| C | `STUDENT-PROFILE-WORDS` | `17dd8e1bb26ed0957d15b9388e0d5b9f7144e551daa0c09a619b5814f2fb5d3b` | `c9cd7c9f0a07adf5e9d0726fa85b89ebb310aa95` | none |
+| D | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc7053785596b88e5a1841bc831467529aff0db74aea645375bb35f8` | `49ba499783eac93a1413aab8a2407559336d873a` | none |
+| E | `STUDENTS-INTRO-WORDS` | `53561c8f5c36639f66e43b04a2c0093c60e384db06ee473bc891b80754f9f3d9` | `2d6cd1f7eacc54ccd68783b3b70980f407a3a447` | `STUDENTS-LIST-READS-CLEAR` (ledger or tests only) |
+| F | `ANALYTICS-WORDS` | `2153a90419a6f1e43265204ce33b0170a2c403cf6bb78fb8bd5784ae2bb91a60` | `03d511273256a89d0c8c1ab456b6211641341967` | none |
+| G | `ACTION-CENTER-WORDS` | `7b20df2d3c81e47c21891c24e47a4ed5770a09618b0fdc5a11697c202af7b99c` | `21d7867c990332e6dd634d9f422b7287597395af` | `ACTION-CENTER-TABLE` (product lines) |
+| H | `CASE-REVIEW-WORDS` | `f07ff2f95263e469d405fefd00f44497c3782452a83bf0e92ece90f9f60db503` | `d7b31e1bd059f9a9530be257abec13c0a23b30db` | none |
+| I | `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b94d3c6214489e52e389ba74e4debc8d4799e804fb628b7704cd2` | `920cdb50a10111deaa222d212a6cb58240b7332b` | `SECURE-EXAMS-BUTTONS` (ledger or tests only) |
+| J | `TEST-CHECKS-WORDS` | `f8c8adb7bb49a020307ab8a97e09386f32240d0d5dd0cd88496ae1e659c20354` | `3ea281f5c39be4c7a10b17f53d5ae07cd3afefc8` | none |
+| K | `GRADE-EXPORT-REASON-WORDS` | `a0e649c3ebc6f47ac6a9686e2d94c39975603380c2395dee97057634d62eaca7` | `f1349b002cdb5164c1e9840751d501d6550bc344` | none |
+| L | `PROCTOR-MONITOR-WORDS` | `a700ccf2740f8fe27c3d586894a7c4132e350adb71602fcefd671c5fa0bfe5d9` | `41f8e7b170df96d53d30ea45163b084bf7e13df8` | `SECURE-EXAMS-BUTTONS` (product lines) |
+| M | `PARENT-CONTACTS-WORDS` | `3ae5370f92a24cd663280d2799fa21208f0029092e3cacb0b2f432c9eecea6bf` | `d9c07b93356a2296373d85014013cfd0fa9741b1` | none of the seven; `PARENT-CONTACTS-FORM` of batch three (product lines) |
 
 Where a patch meets product lines, the second of the two to land is re-cut by this lane.
 
@@ -134,26 +139,33 @@ Where a patch meets product lines, the second of the two to land is re-cut by th
 | --- | --- |
 | Each patch's own tests | Pass, and red with the words put back |
 | The existing tests that read the files each one changes | Pass. Expectations that pinned old words moved in the same patch, with the reason, in D, I, J and K |
-| Switch ledger | Exit 0 for each, and for all eleven together |
-| Build and first-load check, all eleven together | Exit 0 |
-| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **A second full run is owed** |
-| L, cut later | Its own test and the 53 that read its file pass. It is not in that suite, nor in the first-load table |
-| Pictures | C, D, E, F, G, H, I and L are below. B's is owed with its re-cut. J has none: the test school's Test carries no checks. K has none: nobody is held back there |
+| Switch ledger | Exit 0 for each, and for B to M together |
+| Build and first-load check, B to M together | Exit 0 |
+| Full platform suite on A to K together, as first cut | 22,169 run, 22,166 pass, 1 fail, 2 skipped. The failure was D's: a test that a new student is given no level looked for the word "Baseline". It now checks the state itself, and is red if a level is given too soon. The 77 test files that read that code pass. **The second run, on B to M together on `5f52032a5` (tree `7946ebbf9ad772115032e20823e12105a7bfd9f7`), is going now** |
+| Pictures | B to I, L and M are below. J has none: the test school's Test carries no checks. K has none: nobody is held back there |
 
-**First load, by content, names held still.** Ten of the eleven were built together with D; D was also built alone.
+**First load, by content, names held still.** B to M were built together on `5f52032a5`; D was also built alone, on `870b3d781`.
 
 | | Sign-in | Student home | Teacher home |
 | --- | --- | --- | --- |
 | D alone, compressed | 0 | 5 more | 8 more |
 | D alone, as written | 0 | 6 fewer | 8 fewer |
-| All eleven, compressed | 0 | 5 more | 3 more |
-| All eleven, as written | 0 | 6 fewer | 24 fewer |
+| B to M, compressed | 0 | 5 more | 8 more |
+| B to M, as written | 0 | 6 fewer | 8 fewer |
 
 D's label is in files a student's page also loads. Its text is shorter; it compresses a few bytes worse.
 
 ## Pictures
 
 The plain test school of `tests/browser/teacherWorkflow`, today's teacher view, 1366 by 768, through the side menu. The patches were applied together, so a picture can show more than one.
+
+**B, TEKS & Mastery, Item Analysis**
+
+![Before and after](pictures/words-teks.jpg)
+
+**M, Parent Contacts**
+
+![Before and after](pictures/words-parent-contacts.jpg)
 
 **C and D, a student's profile**
 

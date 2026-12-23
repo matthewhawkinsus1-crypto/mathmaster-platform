@@ -2,14 +2,14 @@
 
 Newest first.
 
-## 2026-12-22, 23:15 UTC: seven patches and eleven wording patches
+## 2026-12-23, 01:15 UTC: seven patches passed, twelve wording patches, four more
 
 - **Row 4 is this lane's alone.** The integrator's lane has dropped its copy (integrator's page, 22:58 UTC, brought by the lanes lead).
 - **Seven looks and behaviour patches:** `slice-patches/README.md`, with what ran.
-- **Eleven wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to L; A is withdrawn. No full suite and no pictures yet.
-- **On hold:** rows 10 and 42 (row 9 is withdrawn) in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
-- **Delivered to audit one:** the seven, 23:15 UTC. **Owed on them:** one full platform run on their final tree, alone, with the history fetched, after the wording suite ends.
-- **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures, bytes and a full suite are owed.
+- **Twelve wording patches, waiting for the owner's yes:** `slice-patches/WORDS-before-after.md`, today's words beside the proposed ones, lettered B to M; A is withdrawn. Pictures are in; their second full suite is running on main `5f52032a5`.
+- **On hold:** rows 10b ("0% credit" on an unanswered question) and 42 (rows 9 and 10a are withdrawn) in `gradebookTabView.jsx`, until the lead gives the hashes of A11Y-D-GRADEBOOK and Recovery cuts 2 to 4; they are cut on top of both.
+- **The seven passed audit one.** Full platform run on their final tree, alone, history fetched: 22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0 (23 December, 00:14 to 01:02 UTC).
+- **Batch three, saved but not ready:** rows 147, 154, 158 and 169, and the Analytics alignment. Pictures and bytes (0 each) are done; their full suite is queued after the wording one.
 
 ### The rows left open to this lane: 49, 152, 157, 158 and 160
 
@@ -57,7 +57,7 @@ Read in the code. Not opened on screen yet.
 | 9 **WITHDRAWN** | a. Column heads that touch | looks | `src/app/teacher/gradebookTabView.jsx` | Yes |
 | 9 **WITHDRAWN** | b. "RIGOR UNKNOWN", "Check delivered rigor", "Time not recorded" | words | same file | Yes |
 | 9 **WITHDRAWN** | c. The title "Gradebook and Evidence" | words | `src/app/teacher/TeacherWorkspace.jsx` 1501 | Yes |
-| 10 | a. The integrity box moves below the questions | looks (order) | `gradebookTabView.jsx` | Yes |
+| 10 **WITHDRAWN** | a. The integrity box moves below the questions | looks (order) | `gradebookTabView.jsx` | Yes |
 | 10 | b. "0% credit" on an unanswered question | words | same file | Yes |
 | 42 | "Question 1 · freeResponse · Grade ×1", no question text | words, and behaviour for the text | same file | Yes |
 | 41 | "Adaptive posture", "Classifying evidence", "structural complexity…", "append-only", the paragraph on labels | words | `src/components/teacher/StudentProfileDrawer.jsx`, `StudentLearningProfileView.jsx` | Yes, except the run-together "A2.5ACurrent learning": on screen there is an 8-pixel gap; it runs together only in copied text |
@@ -129,6 +129,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 1. Row 4, a to c. 2. Row 9a. 3. Row 10a. 4. Row 38a. 5. Rows 155a and 47a. 6. Row 169a. 7. Row 150a. Then the words, cut and marked as waiting for the owner.
 
 ## Verdicts and rulings received
+
+- **2026-12-23, 00:45 UTC, the integrator, through the lanes lead:** the "Academic integrity consequence" box move (Q240, this lane's 10a) and row 9 are built by the integrator's polish fixes lane. **10a is withdrawn, as row 9 was.** Main is now `5f52032a5c5c` (#906, #912, #915, #920). All 24 patch files were checked on it: every one applies, every ledger check exits 0, none needed a re-cut; the trees are in the two pages under `slice-patches/`.
 
 - **2026-12-22, 23:26 UTC, the integrator, through the lanes lead:** polish row 9 (the gradebook table) stays with the integrator's polish fixes lane, built and at audit. **This lane's claim on row 9 is withdrawn**, and with it wording patch A, the page's title. Row 7 (page names) is the teacher view lane's for the teacher's screens. Asked whether rows 10 and 42 touch the same lines: **no.** On main `870b3d781`, row 9 is on lines 196, 213 and 235 of `gradebookTabView.jsx`, and the other lane's `GRADEBOOK-TABLE` patch reaches from 195 to 238. Rows 10 and 42 are both on line 246, which A11Y-D-GRADEBOOK and Recovery cut 2 also change.
 

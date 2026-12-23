@@ -2,7 +2,7 @@
 
 **Audit one passed all seven (2026-12-22, 23:24 UTC), at `af4d2524e`: take, each on the owner's yes by number.** One was re-cut after it, at the audit's request: `RESPONSE-HISTORY-TIMES`, its test only. The test now sets its own time zone, because on a machine that runs in UTC it could not see a time left in UTC. The wording patches are apart, in `WORDS-before-after.md`.
 
-**Base: main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85`** (tree `64b45191617c`). The patches were first cut on `3c11bfcef`; that main changed none of their files, so each patch file is unchanged and applies there with `git am`. The trees below are on `870b3d781`.
+**Main now: `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`** (tree `d9c2ff481b78`; #906, #912, #915 and #920 merged). It changes no file these patches touch, so each patch file is unchanged and applies there with `git am`. The trees below are on it, and each ledger check exits 0. They were cut on `3c11bfcef` or `870b3d781`.
 
 **Each patch changes what teachers see today, so each needs the owner's own yes, by number, before it merges** (box (a) in the switch ledger). None has a switch, and none changes a word.
 
@@ -17,16 +17,16 @@
 | `SECURE-EXAMS-BUTTONS` | Boxes and buttons are styled, and Submit stands apart in red. | 150 (looks) |
 | `RESPONSE-HISTORY-TIMES` | A response's history shows a date and time a person can read. | teacher first hour P4 |
 
-| Patch | sha256 | Tree on `870b3d781` |
+| Patch | sha256 | Tree on main `5f52032a5` |
 | --- | --- | --- |
-| `TEKS-OPENS-ON-CLASS-COURSE` | `c925ea7b4a2e48a50712e8755b204bcac04fbab338da2a12f114ef992d7ef1a1` | `ecddf11086dbab8602a6f7901d62a38de7776f07` |
-| `TEKS-SCREEN-BUTTONS` | `7488b32776680dc585b07d28527d9e5db49feccc90e8c908019f8f91d61378d6` | `6bc6a5900893195203aea485c932517064579919` |
-| `TEKS-ROW-4-BOTH` | `3b735268903219a7eccab4e3e7048a9a0753b76934bc088951cc2aabf67b93fb` | `5b388b4afe17e1b6983fe36faaaa51e55a4d8118` |
-| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `23ad5900a312f4d95e222445d892d921eb1c9cdb` |
-| `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c95a27bf4908394f9cfecd5c22c4e00b24113f2f0a05e94136da3` | `f73ea33e68e5cd3603af686567713d5456e6b9ea` |
-| `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `6619fbca6d2f76174cd2939d2eb974ebc43588a1` |
-| `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e9261e69f2c65a2d7369273fc8bcb42e07e44c893db2c31042235` | `0682767acb51cbc0b17ed786d9abd12a8c577a5f` |
-| `RESPONSE-HISTORY-TIMES` | `991bfbd534cf497ad94ae086600c1309657f8bfd7fa1e84ce677fb387d48d637` | `0cf329390b5612bb2646310dbd18f66b0a6ce096` |
+| `TEKS-OPENS-ON-CLASS-COURSE` | `c925ea7b4a2e48a50712e8755b204bcac04fbab338da2a12f114ef992d7ef1a1` | `e80cb20a5fbb8617db0b58ce68bb8f734494f633` |
+| `TEKS-SCREEN-BUTTONS` | `7488b32776680dc585b07d28527d9e5db49feccc90e8c908019f8f91d61378d6` | `d1050050e059b39ccf95e04131023d606496dc70` |
+| `TEKS-ROW-4-BOTH` | `3b735268903219a7eccab4e3e7048a9a0753b76934bc088951cc2aabf67b93fb` | `d62a3ed851c56aa7e5209c36220ca1e7af1d292b` |
+| `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | `2224b56749325637b3797ccf4ec3f2a59061e36857ee33e6698e212706e9306f` | `862fd33d73df42f8359bfcae2438409ea954e62c` |
+| `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c95a27bf4908394f9cfecd5c22c4e00b24113f2f0a05e94136da3` | `d708fe3a0d3ffe7e6e31cac782d4f1c2552f1633` |
+| `ACTION-CENTER-TABLE` | `5cc2b7d3df14c977b95cfe37e784acfe72ff5af8e3f5af18171bb80d3529bf1a` | `d056954032c8b74ab21330c1fb06487e9ddb9976` |
+| `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e9261e69f2c65a2d7369273fc8bcb42e07e44c893db2c31042235` | `743e00d6980fb9e70a4057756164246539d6197d` |
+| `RESPONSE-HISTORY-TIMES` | `991bfbd534cf497ad94ae086600c1309657f8bfd7fa1e84ce677fb387d48d637` | `60377409757be7cf94d42b85d74c4eb83efd749c` |
 
 **If both are wanted, use `TEKS-ROW-4-BOTH`.** The product files of the two merge without a conflict. Both add the same ledger file, `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`, and there the second one conflicts.
 
@@ -45,13 +45,14 @@
 
 ## What ran
 
-All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`). After the re-cut above the seven give tree `bc0cd56615cee60c413ec763105b98177328e652`; a full run on that tree, alone, started at 00:14 UTC on 23 December and is not finished:
+All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b056`). The first run, before the re-cut above:
 
 | Check | Result |
 | --- | --- |
 | Full platform suite | 22,127 run, 22,124 pass, 1 fail, 2 skipped |
 | The one failure | `testsAffected.test.mjs`, "a real sample was checked (38)". It samples past pull requests from git's history, and this container held a short copy. Plain main fails the same way here. With the history fetched, it passes 5 of 5 on the seven together |
 | Accessibility scenes | Action Center, Secure Exams, Students and TEKS & Mastery, 13 scenes on a laptop and a phone: no violation |
+| **Full platform suite on the final tree, alone, with git's history fetched** (`870b3d781` plus the seven, tree `bc0cd56615cee60c413ec763105b98177328e652`, 00:14 to 01:02 UTC, 23 December) | **22,127 run, 22,125 pass, 0 fail, 2 skipped, exit 0** |
 | Lint, whole repository | Exit 0 |
 
 | Check | Result |
@@ -125,7 +126,7 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 
 ## Batch three: cut, gates still owed
 
-**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. **A full suite is owed.** No word changes.
+**Not ready for audit.** Base main `870b3d781`. Each has its own tests (red without the change and under planted faults), its ledger record (exit 0), and passes the existing tests that read its files. First load: 0 bytes more for each, by content. **A full suite on `5f52032a5` is queued.** No word changes.
 
 | Patch | What a teacher sees change | Row |
 | --- | --- | --- |
@@ -134,12 +135,12 @@ Also opened with `TEKS-SCREEN-BUTTONS`: all classes at 1366, dark at 1366, and a
 | `ANALYTICS-FITS-THE-CLASS` | The Algebra I table is not drawn for a class in another course, and the page starts at the left. | 154 (behaviour), accessibility P36 (looks) |
 | `PARENT-CONTACTS-FORM` | Names over their boxes, boxes inside their card. | 158 (looks) |
 
-| Patch | sha256 | Tree on `870b3d781` |
+| Patch | sha256 | Tree on main `5f52032a5` |
 | --- | --- | --- |
-| `ACTION-CENTER-NAMES-THE-LESSON` | `56d91d4abcc15c591f9ee2b2f9048bae76502fa99ccbe88cb7beafc7c396f4b9` | `a3f39dc24e7703f1730ee334ab3a4c39425bf9db` |
-| `TEST-CHECKS-FOLD` | `b2b65a8a4cdbbac44c02a9027da81a79ff36195b6cbdd002ce1a1b3ca7b07f4f` | `e06ce252e4133447787598187ae831f4b2a84183` |
-| `ANALYTICS-FITS-THE-CLASS` | `5512eafef7b360441eb80eeed0a41a785c250bb20a7575c88560297cc54a0b59` | `7dfa9d48d6a33ed011e7f522b1f09407bb15f993` |
-| `PARENT-CONTACTS-FORM` | `cb89ecb98c02b153a42a414eed3b53922c7eea4a780ee9a200e6886eafe577b2` | `eec46afe9b37d92c2cc50f3f3041996c9344ae4f` |
+| `ACTION-CENTER-NAMES-THE-LESSON` | `56d91d4abcc15c591f9ee2b2f9048bae76502fa99ccbe88cb7beafc7c396f4b9` | `81ca57c43a5235ee767778d71e2a2a2de1bdae24` |
+| `TEST-CHECKS-FOLD` | `b2b65a8a4cdbbac44c02a9027da81a79ff36195b6cbdd002ce1a1b3ca7b07f4f` | `92a9f3e0da792b13f4f0534df65afe329fcb0406` |
+| `ANALYTICS-FITS-THE-CLASS` | `5512eafef7b360441eb80eeed0a41a785c250bb20a7575c88560297cc54a0b59` | `1058e69a22e02a3b4e95283ee65b65e99d864930` |
+| `PARENT-CONTACTS-FORM` | `cb89ecb98c02b153a42a414eed3b53922c7eea4a780ee9a200e6886eafe577b2` | `8fac73058545793c483ac2bf8ec5a26b6458f0d5` |
 
 `ANALYTICS-FITS-THE-CLASS` needs no change in `TeacherWorkspace.jsx` after all: each student's course is already on their learning profile. It changes the line that teacher view `P20` also changes in `TeacherAnalyticsDashboard.jsx`.
 
