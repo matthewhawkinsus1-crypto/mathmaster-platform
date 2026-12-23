@@ -26,7 +26,7 @@ On main `0d0883f236ff`. Each patch stands alone and waits for the owner's yes. N
 | `PROJECTOR-TITLE-WHOLE` | `c891c313889263ef1cf4c9cd6c5de960fb8bbf182120c84c90c688dd57ad304a` | `875d99598cfcedd84d1027651102a6f78c5646e7` |
 | `PROJECTOR-LOBBY-START` | `ec72adf3535e2d1a32b7447e55c64ee1182ca169eb5f34b5712cb8abd2e848d0` | `f5f5e7165eb18a856a33079164e7b4cc6e49ad23` |
 
-First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Main's own code is the fault each check was tried on. Ledger exit 0 and lint clean on each. No existing test was changed.
+First load as written is the same as main for each. Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Six planted faults, one or two in each patch, are red. Ledger exit 0 and lint clean on each. No existing test was changed.
 
 The full run and the shared walks on a tree with every batch from five to seventeen (`c97f751b267b`) are still to do.
 
