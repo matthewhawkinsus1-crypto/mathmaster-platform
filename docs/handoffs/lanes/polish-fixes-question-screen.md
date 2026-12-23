@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-23, 02:50 UTC):** waiting for the owner, after audit three: COMBINED-SEVEN. For audit: the Powers panel's z². Row 13 is cut again and its full suite is clean; forced colours is running. Cut, not delivered, checks still to run: the jump after Submit, the student half of row 33, and rows 285, 336, 295, 148, 326, 88, 356, 85, 346 and 229. Row 350 is a held draft on PLANES-FIT. Claims 7 and 9 are held. The new pictures in `slice-patches/pictures/` belong to those rows.
+- **State (2026-12-23, 03:55 UTC):** waiting for the owner, after audit three: COMBINED-SEVEN. For audit: the Powers panel's z². **Row 13 is held** until its new cut is delivered. Cut on main `06dfdc163`, not delivered: row 13, the jump after Submit, and rows 285, 336, 295, 148, 326, 88, 356, 85, 346 and 229. Each is green with its own patch and red on main, except 346: its first cut left the side list's Submit doing nothing, and the new one is being checked. One full suite runs on all of them together before any hash goes out. Row 33's student half waits for its suite. Row 350 is a held draft on PLANES-FIT. Claims 7 and 9 are held.
 - **Main walked:** `3c11bfcef`.
 - Browser runs before 01:02 UTC on 23 December had a module swap but no block and no log; from then on every page is opened inside the block-and-log box.
 
