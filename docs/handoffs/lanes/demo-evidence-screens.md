@@ -2,6 +2,13 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: the map for decision 69 (B)
+
+**[What changes if every screen counts today's lessons](demo-evidence-screens/lesson-evidence-map.md)**: every caller, every screen, who is told what, what the server uses, and the tests to want first. Nothing is cut.
+
+- **The owner has already answered 69 (B)**, by accepting EV1 to EV4, and it is built, switched off (`EV-1`, `EV-1C`).
+- **Two new questions for the owner:** a student with 82% would read "Below Level"; and Home would still say "Establishing Baseline" for everyone.
+
 ## 23 December 2026: five more held patches, on the new `main`
 
 **`main` is now `2e9ff54b9927`. The seven standing patches apply there with the code unchanged, ledger 0 each.** Their files and hashes stay as they are, but for `RECEIVED-COUNTS-QUESTIONS`, cut again for audit two's change.
@@ -567,6 +574,7 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 07:50 UTC, the lanes lead:** map what changes if every screen counts today's lessons. Findings and tests first, no cut; the tests stay unpushed.
 - **23 December 2026, 06:52 to 06:59 UTC, the lanes lead:** the five go to audit three. Its verdicts are above. Cut a second rename for after row 167's phone patch, code unchanged; correct the rename's note; do not widen it.
 - **23 December 2026, 06:32 UTC, the lanes lead:** try the Action Center name and the case review line against the stacks already in flight. `CLASS-PAGE-COUNTS-ALL-SUPPORTS` is held as cut; the lead asks the integrator for the file by name.
 - **23 December 2026, 06:28 UTC, the lanes lead, with audit two's verdicts:** `CASE-REVIEW-UNFINISHED-COUNT` TAKE; `RECEIVED-COUNTS-QUESTIONS` TAKE WITH CHANGES, one, cut again first.
@@ -617,3 +625,4 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Demo Experience, two class cards | "1 students" | no | visitor | not looked up | the same |
 | "Grade Transfer", for the page the menu calls Grade Export: the held Recovery mark in the Gradebook and the Recovery audit's sentences; the question editor's note on new weights; TEAMS sync errors; Practice Pass and Class Points messages; errors from saving an export | A name the menu does not have | no | teacher, administrator, visitor | `src/app/teacher/gradebookTabView.jsx:213`; `src/platform/recovery/teacherRecoveryAudit.js:169`, `:170`, `:187`, `:321`; `src/AssignmentQuestionEditorBase.jsx:637`; `src/platform/gradeTransfer/teamsSyncBridge.js:64`, `:104`, `:105`; `functions/shared/rewardGrants.mjs:111`, `:140`; `functions/gradingFunctions.js:3856`, `:3917`, `:3924` | none: read in the code of `main` `2e9ff54b9`, not seen on screen |
 | Action Center, a grade export row after the export, before it is marked uploaded | "Exported package still needs upload acknowledgement." Our words, not a teacher's | yes | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:188` | seen by the teacher first hour lane, the real app on the emulators, `main` `2e9ff54b9`; not seen by me |
+| Home (today's view) and the live room, the badge by each student | "Establishing Baseline" for everyone, however much they have done: the levels are not loaded there | yes | teacher, visitor | `src/components/common/StudentPerformanceBadge.jsx:54` | demo school on `main` `2e9ff54b9`, not the preview's own build |
