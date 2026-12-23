@@ -2,6 +2,57 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The lesson panel's live counts, and z² in Complex Plane: both TAKE
+
+| Patch | sha256 | On | Tree | Verdict |
+|---|---|---|---|---|
+| `assignment-panel-presence` | `ade47324092d` | main `870b3d78159b` | `b5bb44ecf750` | **TAKE**, once the lane's heavy gates are green |
+| COMPLEX-PLANE-POWERS-NOTATION | `b3d016ffc498` | COMBINED-SEVEN, `414a60f53a6c` | `9965d2127137` | **TAKE** once the owner says yes, with COMPLEX-PLANE-NOTATION |
+
+**Covers:** `claude/lane-review-teacher-first-hour` @ `bd01a9634` and `claude/lane-polish-fixes-question-screen` @ `ee93d1544`. Both trees are the lanes'. On main `5f52032a5c5c` the first patch gives `b60de0f64b55`; I built that tree but ran nothing on it. Every browser run was behind my block-and-log rig: no outside host was tried.
+
+### assignment-panel-presence
+**(a) Seen on main, and cured.** A class of 30 with 22 at work, 1366 by 768:
+
+| Panel opened from | View | Main | With the patch |
+|---|---|---|---|
+| Assignments | both | 0 working, 30 not signed in | **22 working, 8 not signed in** |
+| Gradebook (another lesson) | both | 0 on other work, 30 not signed in | **22 on other work, 8 not signed in** |
+| Home | usual view | 22 working, 8 not signed in | the same |
+
+**(b) Who it reads.** Only the class the panel shows: 30 students, none from the teacher's other classes. The rules do not change. I ran them on the emulator: a teacher may read their own student's record, and is refused another teacher's student and the whole collection. `App.jsx`, `TeacherWorkspace.jsx` and `useTeacherPresence.js` are not touched, and nothing changes in how class lists are fetched.
+
+**(c) What it costs.** My count agrees with the lane's, with two things to add.
+
+| | Reads |
+|---|---|
+| Opening the panel | 30 |
+| Each minute it stays open, 22 at work | 66 |
+| Opening it from Home | 0 more: the real Firestore library asks the server once for two listeners on one student |
+| After closing | 0: every listener is let go |
+
+- **The rules read too.** For each student they look up who the teacher is, so expect up to about 30 more reads on opening. Home pays the same today.
+- **It does not stop when the tab is hidden.** All 30 listeners stay. Home and Classes do the same on main. A panel left open costs about 66 reads a minute until the students stop work.
+
+**Leaving the four boxes out except on Home and Classes is not the better answer.** It would save these reads, but the teacher would lose the "Stuck" list on the screens where they open a lesson. The cost is small and ends with the panel. Stopping while the tab is hidden would be a good later step, for Home as well.
+
+**(d) The Gradebook** had the same fault, because it opens the same panel. This patch cures it.
+
+**(e) Over #908** (`ff80085ef`): the product code applies. Its ledger file already exists there; I joined the 9 and 3 records, sorted by key, and the ledger passes. 208 related tests pass on the two together.
+
+**(f) My own breaks:** 6 of 8 go red: every class listened to; a closed lesson listened to; listeners not let go; counts shown too early; "none could be read" counted as signed out; a redraw on every heartbeat. Two stay green, neither a fault in the patch:
+- **Listening with the panel closed.** The test closes the panel by taking the lesson away too, as the app does, so it cannot see this.
+- **The last class's answers kept for a moment when the teacher changes class.** No test changes the class. One that does would be worth adding.
+
+**Also run:** first load by content 0, and no file on it changed; 1,122 related tests pass; lint and the ledger pass. **Not run by me:** the full suite.
+
+### COMPLEX-PLANE-POWERS-NOTATION
+- The panel says "Compute z²" and "Compute z³", and so does the answer's point, which only a teacher sees.
+- **Screen reader:** the heading's name is "Compute z²", with the real raised-two character. I have no screen reader here, so how it is spoken is not checked.
+- **Typed answers:** nobody types a power here. The boxes are the real part, the imaginary part and the size. Marking does not change.
+- **Browser check:** 24 of 24 pass; with the old code 6 fail. First load by content: 0. The ledger passes against COMBINED-SEVEN. In one pull request with it the records must be written again, as the lane says.
+- **Raise only, on main too:** the third box's name comes out as "|z2|", because its small 2 is a plain 2 made smaller. That one may well be read "z 2".
+
 ## Late Test answers, four slices: 1, 2 and 4 TAKE; 3 TAKE WITH ONE CHANGE
 
 **Covers:** `claude/lane-review-student-chromebook-day` @ `c0fef5687`, set B (`slice-patches/on-870b3d781/`). Base main `870b3d78159b`. I applied the four in order; every tree there is the lane's. They also apply cleanly to today's main, `5f52032a5c5c`; I built those trees but ran nothing on them.
