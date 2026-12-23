@@ -36,10 +36,12 @@ Not run there: the full platform suite. No browser job has run there yet.
 
 | Tree | Jobs |
 | --- | --- |
-| `dc8f618d28a3`, runner `0464cf0ad` | 10 finished at 16:52 UTC, 10 pass: ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text, 3 parts; teacher screen sweep, 3 parts. Two more were running and finish there: math tools lab, contrast dark; new teacher view |
-| `c31cb695c453`, runner `5b720c821` | The other 57, once each. **No result yet** |
+| `dc8f618d28a3`, runner `0464cf0ad` | **13 finished, 13 pass:** ratchet; contrast and targets; contrast dark; keyboard and names; teacher large text, 3 parts; teacher screen sweep, 3 parts; math tools lab, contrast dark; new teacher view; `accommodation-review` (13 seconds; its log shows the emulator, both platform tests and both screen widths ran) |
+| `c31cb695c453`, runner `5b720c821` | The other 56, once each, started 16:58 UTC. **No result yet** |
 
-That puts on the newest `main` every job not yet run that the move could touch: those that run the real functions, use the changed `fakeServer.js`, read a changed lesson file, or open "Path content coverage" (its built file is the one that differs). The 10 finished jobs open that screen too, or share a job with one that does; by the same rule they are not run twice.
+The two tests the full suite skips on `dc8f618d28a3` are the ones `accommodation-review` runs on the emulator: both pass there.
+
+That puts on the newest `main` every job not yet run that the move could touch: those that run the real functions, use the changed `fakeServer.js`, read a changed lesson file, or open "Path content coverage" (its built file is the one that differs). Of the 13 finished jobs, 10 open that screen or share a job with one that does, and `accommodation-review` runs the real functions; by the same rule they are not run twice.
 
 **The shared runner had a fault** (two jobs at once shared build caches) that could cause false reds, never false passes. It is cured in `5b720c821`. No job on `dc8f618d28a3` was red, so nothing has to run again for it.
 
