@@ -6,9 +6,41 @@ Audits `claude/lane-polish-row-167-action-center-phone` for the lanes lead. Rule
 
 | Patch | Verdict |
 | --- | --- |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` `dd0e1cd4` | **TAKE**, on the owner's yes. **The one to use once landing file 04 is in** |
 | `ACTION-CENTER-PHONE-ROWS`, re-cut `a801cfef` | **TAKE**, on the owner's yes |
 | `ACTION-CENTER-PHONE-ROWS-ON-MAIN`, re-cut `153c5979` | **TAKE**, on the owner's yes, and only instead of the one above |
 | `BELL-SCHEDULE-PHONE` `bb009332` | **TAKE WITH CHANGES**: the keyboard ring is cut off on the left |
+
+### ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4: TAKE
+
+sha256 `dd0e1cd44e31c0e29cdc064da14e4ff1b71ca5b21da6c07ea568a51647681247`. The landing set is `slice-patches/landing/` on `claude/lane-polish-fixes`; file 04 is `c5adfb2f` and holds `TABLE`, `EMPTY-WORDS` and `NAMES-THE-LESSON`, not `STILL-CHECKING`.
+
+| On main `2e9ff54b9` | Tree I built |
+| --- | --- |
+| Landing file 04, then this patch | `8031f9c7e0edf1cc26776a2664133e4b0f53cf79`, as the lane says |
+| All eight landing files, then this patch | `92b60a775ad35072a90e7ed9e96a6b034d408eee` |
+| The same, then `BELL-SCHEDULE-PHONE` | `8e6c72774f5f98074e5431dfb2e98746afc9f775`, as the lane says |
+
+The phone rules and the browser tests are the same as in the audited cut. Measured after file 04 alone, and on all eight with both patches:
+
+| Asked | Result |
+| --- | --- |
+| 360, 390 and 767 | 34 of 34 reasons whole, lesson names with them, 36 of 36 buttons in the window, 44 high. Without the patch: none at 360 and 390 |
+| The same at 390, dark and with text at 200%, on all eight | Yes |
+| 768 and 1366 | 0 of 439 elements differ. On all eight, also at 768 in dark and at 200% |
+| Names and tab order | The same at every size |
+| First load, names held still | 0 on all three pages, no file's content changed, both ways. Budget check exit 0 |
+| Ledger on its parent | Exit 0, both ways |
+| Both drivers on all eight, discipline answer 2.5 seconds late | Pass |
+| 67 platform tests that read these screens, and lint, on all eight | Pass; exit 0 |
+
+**`ACTION-CENTER-STILL-CHECKING` does not apply after this patch.** Its product change goes on; its ledger record does not. On file 04 without this patch, it fails too. It is its own lane's re-cut to make.
+
+With 34 rows at 390 the section goes from 7,833 pixels to 10,334. Not run: the landing set on top of pull request #937.
+
+The whole landing set at 390, without and with the patch:
+
+![After the landing set](ll-audit-row-167/after/after-landing-set-390.jpg)
 
 ### The Action Center re-cuts: TAKE
 
