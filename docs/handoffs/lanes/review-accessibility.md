@@ -1192,6 +1192,40 @@ Two changes in the discipline joins mix words waiting for the owner (each Undo's
 
 **No join needed** (ledger exit 0 together): PRESS-SAID with HELD-KEY-ONCE; ADD-A-REWARD with REWARD-SUGGESTION; the two QUESTION patches.
 
+# Part 20: main moved to `48069868092b` (23 December)
+
+**All thirteen apply unchanged; no re-cut.** Together with the two joins: tree `5bfaa1ce67bc7a5f9251c99850ebac1ae92e3dd0`, `npm run ledger:switches` exit 0. The merges changed nothing under `src/`, `tests/browser` or `.github`. My patches touch no file under `functions/` and no rules.
+
+| Patch | Tree on `48069868092b` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `ff9a18698715` |
+| TEKS-PATHWAY-KEEPS-PLACE | `e33ac8bb80a4` |
+| TEKS-PATHWAY-WORDS | `99aaebda06ec` |
+| DISCIPLINE-PRESS-SAID | `7cac92cde333` |
+| DISCIPLINE-HELD-KEY-ONCE, after it | `2e25f850e097` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID | `f2a66ae8e027` |
+| ATTENDANCE-FIRST-MARK-WORDS | `884e15ad65ed` |
+| ADD-A-REWARD-NOT-IN-ERROR | `6a1d2293dd52` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after it | `0da46615148f` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `6c82534e2e5c` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `e04dde5dbb73` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `7b64801e4ef5` |
+| TEST-QUESTION-TAKES-NO-EARLY-PRESS, after it | `151cc2a06c89` |
+
+**CI's private-controls job, whole, at its four sizes:**
+
+| What | On main | Result |
+|---|---|---|
+| Main alone | `c9734b4b6bbe` | exit 0, 872 checks |
+| Main with landing file 02 | `c9734b4b6bbe` | **exit 1, 4 findings** |
+| The question patch alone (third cut) | `5e709c6d28ac` | exit 0, 936 checks |
+| **The question patch with landing file 02** | `5e709c6d28ac` | **exit 0, 936 checks** |
+| Both question patches | `5e709c6d28ac` | running |
+
+**One change on main that meets F65:** the server now refuses to reset a Test, or unlock a retest, whose questions are on hold (`assertTestIsNotOnHold`). For any other Test the finding stands.
+
+**Queued on `48069868092b`, all thirteen:** `tests/tools`, the plain checks, `tests/platform`, `test:rules`, `test:callable-isolation:emulator`, `test:test-cycle-certification`, then 17 of CI's browser jobs, the two emulator-backed Test Cycle jobs among them.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
