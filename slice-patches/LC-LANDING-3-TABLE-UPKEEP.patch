@@ -1,0 +1,169 @@
+From 5a4254fa40c62a9a2c97002df20889de9f746b6e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:47:19 +0000
+Subject: [PATCH] Live Challenge: the build every question change runs also
+ refreshes the question-time table
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ docs/PATH_RELEASE_V2.md                     |  2 +-
+ scripts/build-course-path-release-v2.mjs    |  7 +++++-
+ scripts/build-live-challenge-lengths.mjs    | 22 +++++++++++++------
+ tests/platform/liveChallengeLength.test.mjs | 24 +++++++++++++++++++--
+ 4 files changed, 44 insertions(+), 11 deletions(-)
+
+diff --git a/docs/PATH_RELEASE_V2.md b/docs/PATH_RELEASE_V2.md
+index 64e7ae6ba..5bc39447b 100644
+--- a/docs/PATH_RELEASE_V2.md
++++ b/docs/PATH_RELEASE_V2.md
+@@ -245,7 +245,7 @@ Other useful commands:
+ 
+ | Command | What it does |
+ | --- | --- |
+-| `npm run release:path:build` | compile, certify and write the release artifact. The committed manifest and `pathReleaseManifest.generated.js` are rewritten only when the certified release changed (new release id, content hash, schema or counts); otherwise they keep their committed build metadata and only the gitignored documents package is written, so a deploy's predeploy never dirties the tree |
++| `npm run release:path:build` | compile, certify and write the release artifact. The committed manifest and `pathReleaseManifest.generated.js` are rewritten only when the certified release changed (new release id, content hash, schema or counts); otherwise they keep their committed build metadata and only the gitignored documents package is written, so a deploy's predeploy never dirties the tree. It also brings the Live Challenge question times (`src/platform/liveChallenge/challengeLengths.js`) up to date, and writes them only when they changed: commit that file too |
+ | `npm run release:path:verify` | CI gate: fail if the committed manifest and the seeds disagree |
+ | `npm run test:path-release` | the Path Release V2 unit and contract suite |
+ | `npm run test:path-release:emulator` | interrupted multi-chunk release against real Firestore |
+diff --git a/scripts/build-course-path-release-v2.mjs b/scripts/build-course-path-release-v2.mjs
+index 94b3bdce6..43d204e2b 100644
+--- a/scripts/build-course-path-release-v2.mjs
++++ b/scripts/build-course-path-release-v2.mjs
+@@ -28,6 +28,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
++import { OUT as CHALLENGE_LENGTHS_PATH, refreshLengths } from './build-live-challenge-lengths.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+@@ -256,6 +257,8 @@ export const RELEASE_FILE_PATHS = Object.freeze({
+   manifest: MANIFEST_PATH,
+   documents: DOCUMENTS_PATH,
+   browserManifest: BROWSER_MANIFEST_PATH,
++  // The Live Challenge setup's question times, worked out from the same seeds.
++  challengeLengths: CHALLENGE_LENGTHS_PATH,
+ });
+ 
+ /**
+@@ -357,6 +360,7 @@ export function writeCourseReleaseFiles({ manifest, documents, freshBuildMetadat
+   } else {
+     kept.push(paths.browserManifest);
+   }
++  if (paths.challengeLengths) (refreshLengths(paths.challengeLengths) ? written : kept).push(paths.challengeLengths);
+   return { ...plan, buildMetadata, written, kept };
+ }
+ 
+@@ -444,6 +448,7 @@ async function main() {
+     [MANIFEST_PATH]: 'certified manifest, committed',
+     [DOCUMENTS_PATH]: 'answer-bearing package — server-side only, never Hosting',
+     [BROWSER_MANIFEST_PATH]: 'identity only, committed',
++    [CHALLENGE_LENGTHS_PATH]: 'Live Challenge question times, committed',
+   };
+   console.log(`\nWrote:`);
+   result.written.forEach((file) => console.log(`  ${path.relative(ROOT, file)}  (${describe[file] || 'release file'})`));
+@@ -452,7 +457,7 @@ async function main() {
+     result.kept.forEach((file) => console.log(`  ${path.relative(ROOT, file)}  (${describe[file] || 'release file'})`));
+   }
+   if (!result.unchanged) {
+-    console.log('\nThe release changed: commit the manifest and the browser identity with the content change.');
++    console.log('\nThe release changed: commit the files written above with the content change (the answer-bearing package is ignored by git).');
+   }
+   console.log('');
+ }
+diff --git a/scripts/build-live-challenge-lengths.mjs b/scripts/build-live-challenge-lengths.mjs
+index e4502fb22..2c0d86047 100644
+--- a/scripts/build-live-challenge-lengths.mjs
++++ b/scripts/build-live-challenge-lengths.mjs
+@@ -7,11 +7,12 @@
+  *   node scripts/build-live-challenge-lengths.mjs          write the table
+  *   node scripts/build-live-challenge-lengths.mjs --check  fail if it is stale
+  *
+- * tests/platform/liveChallengeLength.test.mjs runs the check, so a new bank or
+- * a new rule for the clock cannot leave the table behind.
++ * `npm run release:path:build`, which every change to the question bank already
++ * needs, brings the table up to date too. tests/platform/liveChallengeLength.test.mjs
++ * runs the check, so a new rule for the clock cannot leave the table behind either.
+  */
+ import './lib/operatorLoadGuard.mjs';
+-import { readFileSync, writeFileSync } from 'node:fs';
++import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { carefulClockSecondsFor } from '../functions/shared/liveChallengeRoundTiming.mjs';
+ import { liveChallengeEligible } from '../functions/shared/liveChallenge.mjs';
+@@ -19,7 +20,7 @@ import { fitsTimedRound } from '../functions/shared/liveChallengeDifficulty.mjs'
+ import { PACE_LABEL, PACE_SETTING_SECONDS } from '../functions/shared/liveChallengePace.mjs';
+ import { SOLVER_RACE_DIFFICULTIES, SOLVER_RACE_FOCUS, planSolverRace } from '../functions/shared/solverRace.mjs';
+ 
+-const OUT = fileURLToPath(new URL('../src/platform/liveChallenge/challengeLengths.js', import.meta.url));
++export const OUT = fileURLToPath(new URL('../src/platform/liveChallenge/challengeLengths.js', import.meta.url));
+ const COURSES = ['algebra1', 'algebra2'];
+ const PLANS = 8;
+ 
+@@ -61,10 +62,17 @@ ${table('QUESTION_CLOCKS', courses)}
+ ${table('SOLVER_RACE_CLOCKS', solverRace)}`;
+ };
+ 
+-if (process.argv[1] === fileURLToPath(import.meta.url)) {
++/** Bring the table up to date. Writes only when it changed, so a deploy's predeploy never dirties the tree. */
++export const refreshLengths = (out = OUT) => {
+   const next = renderLengths(buildLengths());
+-  if (!process.argv.includes('--check')) writeFileSync(OUT, next);
+-  else if (readFileSync(OUT, 'utf8') !== next) {
++  if (existsSync(out) && readFileSync(out, 'utf8') === next) return false;
++  writeFileSync(out, next);
++  return true;
++};
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  if (!process.argv.includes('--check')) refreshLengths();
++  else if (readFileSync(OUT, 'utf8') !== renderLengths(buildLengths())) {
+     console.error('src/platform/liveChallenge/challengeLengths.js is stale. Run node scripts/build-live-challenge-lengths.mjs.');
+     process.exit(1);
+   }
+diff --git a/tests/platform/liveChallengeLength.test.mjs b/tests/platform/liveChallengeLength.test.mjs
+index e2dc5ca9d..4945b879e 100644
+--- a/tests/platform/liveChallengeLength.test.mjs
++++ b/tests/platform/liveChallengeLength.test.mjs
+@@ -5,14 +5,34 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { RELEASE_FILE_PATHS, writeCourseReleaseFiles } from '../../scripts/build-course-path-release-v2.mjs';
+ import { buildLengths, renderLengths } from '../../scripts/build-live-challenge-lengths.mjs';
+ import { QUESTION_CLOCKS, SOLVER_RACE_CLOCKS } from '../../src/platform/liveChallenge/challengeLengths.js';
+ import { challengeLengthLine } from '../../src/platform/liveChallenge/challengeLength.js';
+ 
+ test('the table is the one the banks and the clock make today', () => {
+   assert.equal(readFileSync(new URL('../../src/platform/liveChallenge/challengeLengths.js', import.meta.url), 'utf8'), renderLengths(buildLengths()),
+-    'run node scripts/build-live-challenge-lengths.mjs');
++    'run npm run release:path:build (or, for the table alone, node scripts/build-live-challenge-lengths.mjs)');
++});
++
++test('the build every question-bank change needs brings the table up to date, and writes it only when it changed', () => {
++  // A bank change that ran its own build went red here on a table its author had never heard of.
++  assert.equal(RELEASE_FILE_PATHS.challengeLengths, fileURLToPath(new URL('../../src/platform/liveChallenge/challengeLengths.js', import.meta.url)));
++  const dir = mkdtempSync(join(tmpdir(), 'challenge-lengths-'));
++  try {
++    const paths = Object.fromEntries(['manifest', 'documents', 'browserManifest', 'challengeLengths'].map((name) => [name, join(dir, name)]));
++    writeFileSync(paths.challengeLengths, '// yesterday\'s table\n');
++    const build = () => writeCourseReleaseFiles({ manifest: { releaseId: 'r', courses: [], courseCounts: {} }, documents: [], freshBuildMetadata: () => ({ builtAt: 'now' }), paths });
++    assert.ok(build().written.includes(paths.challengeLengths));
++    assert.equal(readFileSync(paths.challengeLengths, 'utf8'), renderLengths(buildLengths()));
++    assert.ok(build().kept.includes(paths.challengeLengths), 'a deploy runs this build too: nothing new, nothing written');
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
+ });
+ 
+ test('Algebra II, ten questions, Regular: the owner\'s own words', () => {
+
+base-commit: 68fff93590fffff59d310ef0efb8afcbe589a7ea
+-- 
+2.43.0
+

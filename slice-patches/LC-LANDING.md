@@ -17,7 +17,21 @@ File 2 goes on after file 1, as one pull request, **once file 1 is on main**. Be
 4. **Second closing commit:** ledger records only.
 5. **Third and fourth closing commits, new in this recut:** the question-time table, made again by `node scripts/build-live-challenge-lengths.mjs`, and its ledger record. #941 changed some Algebra I questions, so their times changed: five lines of numbers. The rest of file 2 is the same change as before.
 
-**If a later change to the question bank lands,** `liveChallengeLength.test.mjs` goes red until that script is run again. That is its job. It holds before this file lands and after.
+**If a later change to the question bank lands,** `liveChallengeLength.test.mjs` goes red until that table is made again. File 3 takes that trap away.
+
+**When file 2 lands:** it waits for #959 and the content lane's PR-8. The table is then made again once, on that main.
+
+## File 3: no trap for content changes
+
+`LC-LANDING-3-TABLE-UPKEEP.patch`, on file 2. One commit, no switch, nothing a student or teacher sees.
+
+- Head `5a4254fa40c6`, tree `b337f9f0cd08f4d296deaccaac700c464669c1b6`, sha256 `7630ed2a8db4f25bb770db377147cb9e5a1f27fdeb043a1466443eb60dc7822f`.
+- **What it does:** every change to the question bank already has to run `npm run release:path:build`, or `pathReleaseV2Artifact.test.mjs` is red. That command now makes the question-time table too, and lists it with the files to commit.
+- **Deploys:** the same command runs before a deploy. It writes the table only when it changed, so it does not dirty the tree.
+- **Nothing loosened:** the table's test is as strict as before. Its message now names the usual command.
+- **Checked:** a pretend change to one Algebra I question, then the usual command. The table followed, and both tests passed. With nothing changed, no tracked file was written. The new test fails without the fix. Ledger and lint pass; 1,083 of 1,083 related tests pass.
+- **What is left for a content author:** commit one more file, and give it a ledger box if the ledger asks.
+- **Best landed** with file 2 or straight after it.
 
 ## Checks
 
