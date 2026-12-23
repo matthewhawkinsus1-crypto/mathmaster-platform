@@ -1409,10 +1409,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..ff5cbb7e8
+index 000000000..547fe0cdf
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,456 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1613,6 +1613,80 @@ index 000000000..ff5cbb7e8
 +    await close();
 +  },
 +
++  /*
++   * A pan takes the mouse and has no key, so it may only ever be a second way to press its button. From the same
++   * board, the pan pressed with the mouse and the button reached by Tab and pressed by key must leave the same
++   * board, the same words and the same stored draft: on a level scale, finishing a step, and breaking it both ways.
++   */
++  async panIsItsButton() {
++    const other = { left: 'right', right: 'left' };
++    const boards = {
++      level: async () => {},
++      'one pan changed': async (page, side) => { await put(page, other[side]); },
++      'the same pan again': async (page, side) => { await put(page, side); },
++      'a different move': async (page, side) => { await put(page, other[side]); await page.click('[data-balance-amount="up"]'); },
++    };
++    const byMouse = (page, side) => page.locator(`[data-balance-pan="${side}"] .bs-plate`).click();
++    const byKey = async (page, side) => {
++      await page.evaluate((root) => { const before = document.querySelector('#before') || document.createElement('button'); before.id = 'before'; document.querySelector(root).before(before); before.focus(); }, ROOT);
++      const stops = [];
++      for (let press = 0; press < 30; press += 1) {
++        await page.keyboard.press('Tab');
++        const at = await page.evaluate((root) => {
++          const element = document.activeElement;
++          return { button: element?.dataset?.balancePut || null, own: Boolean(element?.closest(`${root} .bs-controls`)) };
++        }, ROOT);
++        stops.push(at);
++        if (at.button === side) break;
++      }
++      assert.equal(stops.at(-1).button, side, `Tab reaches the ${side} pan's button`);
++      // From the picture to its buttons Tab meets only the controls beside it, and the two buttons follow each other.
++      assert.ok(stops.every((at) => at.own), 'nothing stands between the picture and its buttons but the controls of the move');
++      if (side === 'right') assert.equal(stops.at(-2).button, 'left', 'the two buttons follow each other');
++      await page.keyboard.press(side === 'left' ? 'Enter' : 'Space');
++    };
++    const seen = async (page) => ({
++      ...await state(page),
++      // The whole tool as it stands: the picture, the move chosen, the log, the notes, which buttons are on.
++      tool: await page.locator(ROOT).evaluate((tool) => tool.outerHTML),
++    });
++    const drafts = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((key) => /student-balance/.test(key)).sort().map((key) => {
++      const raw = JSON.parse(localStorage.getItem(key));
++      return [key, raw && typeof raw === 'object' && 'value' in raw ? raw.value : raw];
++    })));
++    const outcomes = new Set();
++    // One page for the mouse and one for the keyboard, given the same boards in the same order. Start over is the reset.
++    const pages = await Promise.all([byMouse, byKey].map(async (press) => ({ press, ...await open('item=bothSides&shell=app') })));
++    for (const { page } of pages) await bringToolUp(page);
++    for (const [name, prepare] of Object.entries(boards)) {
++      for (const side of ['left', 'right']) {
++        const [mouse, key] = await Promise.all(pages.map(async ({ page, press }) => {
++          const again = page.locator('[data-balance-reset]');
++          if (await again.isEnabled()) await again.click();
++          await pick(page, { op: 'add', n: 1, of: 'ones' });
++          // A screen reader hears the button by the words on it, once.
++          assert.equal(await page.getByRole('button', { name: `Place on the ${side} pan`, exact: true }).count(), 1, `one button is called "Place on the ${side} pan"`);
++          await prepare(page, side);
++          const start = await seen(page);
++          assert.deepEqual([start.moves, start.equation], [0, '5x − 3 = 2x + 9'], 'the board is the one the question gives');
++          await press(page, side);
++          await page.waitForTimeout(150);
++          const pressed = await seen(page);
++          await page.waitForTimeout(1900);
++          return { start, pressed, settled: await seen(page), draft: await drafts(page) };
++        }));
++        const where = `${name}, the ${side} pan`;
++        assert.deepEqual(mouse.start, key.start, `${where}: both start from the same board`);
++        assert.notDeepEqual(mouse.pressed, mouse.start, `${where}: the press does something`);
++        assert.ok(Object.keys(mouse.draft).length > 0, `${where}: a draft is stored`);
++        assert.deepEqual(mouse, key, `${where}: the pan does what its button does`);
++        outcomes.add(mouse.pressed.broken ? 'broken' : mouse.pressed.pending ? 'tipping' : 'level');
++      }
++    }
++    assert.deepEqual([...outcomes].sort(), ['broken', 'level', 'tipping'], 'every kind of press was tried');
++    for (const { close } of pages) await close();
++  },
++
 +  async breaking() {
 +    const { page, close } = await open('item=twoSteps&shell=app');
 +    await bringToolUp(page);
@@ -1771,6 +1845,14 @@ index 000000000..ff5cbb7e8
 +    await assertFits(page, `${theme}, with the longest note`);
 +    await close();
 +  };
++}
++
++// The dev server prepares the question's files the first time a page asks for them. Asked once here, with time to do it,
++// so that no check's own limit pays for a cold start.
++{
++  const context = await newContext({});
++  await (await context.newPage()).goto(`${origin}/tests/browser/balanceScale.html`, { waitUntil: 'networkidle', timeout: 180_000 });
++  await context.close();
 +}
 +
 +const wanted = process.argv.slice(2);

@@ -93,6 +93,14 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Done on `7ce89961f5ce`, CI's fonts, switch off and on, every step 0:** student-runtime-3 and -4, pass3-student-screens (on, after the change to "Place"), the three radical-step-algebra jobs, radical-workshop, response-formats, keyboard sweep chromebook 1.
 
+**The lead's ruling on the pans (21:44 UTC), for audit one to confirm or overturn:** the marking is acceptable only as a redundant mouse target, and only if a check of behaviour holds it. For each pan, from the same board: press it with the mouse; reset, and press its button by keyboard alone; the two boards and stored drafts must be identical. The button must stand next to the picture in the tab order and have a name a screen reader speaks. Mutation: a pan that does something its button does not turns it red. If that cannot hold, the pans must not take the mouse. The pans get no keys of their own.
+
+**Done:** `panIsItsButton` in `tests/browser/balanceScale.mjs`. Both pans, four boards (level, one pan changed, the same pan again, a different move): the whole tool, its words and its stored draft are the same by mouse and by key. "Next to the picture" is read this way: from the picture Tab meets only the controls beside it, and the two buttons follow each other; the choice of a move stands between, as it must be made first. Five broken versions each turn it red: the other side, nothing, sound turned on too, the amount changed too, the button renamed. It passed by itself. The check also loads its page once before it starts.
+
+**Patch 3, `c8fb57acd29e9c991467e46af7f9a1ac734ff89f26c44a9452c50ee7148f3f38`, is not for audit until the tool's whole browser check has run on it.** The last full run had eight page-load timeouts while four things ran at once on this machine, which was this lane's own doing. On `5083a3cd6aac` the whole stack is `4a6bdefce3c33d9b233b7a364fd06f81eea4a982`; ledger 0.
+
+**Not counted either way:** keyboard sweep chromebook 3, switch on, went red with "page.reload: Timeout 8000ms" on five graph scenes in the same overload. It runs again.
+
 ## CI's browser checks (23 December 2026, being run)
 
 **The lead's rule (07:46 UTC):** run, on main alone and with the patches (switch off, and switch on in the rig), every browser check CI runs that touches a file they change, and send each check's name with its exit code. A check that turns red is never edited to pass.
