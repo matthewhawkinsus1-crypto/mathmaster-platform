@@ -147,7 +147,7 @@ On main `480698680928`. The integrator chooses. All of it still waits for the go
 
 - **Switch ledger, each patch against the one before it:** exit 0 for all ten.
 - **Switch ledger, the whole stack against main: RED, exit 1.** 6 hunks have no box and 16 recorded ones are gone. A1 to A4 together pass against main; it fails from B1 on. Neighbouring edits join into new hunks, as `slice-patches/wip/README.md` already says. It is the same on `c9734b4b6bbe` and `5e709c6d28ac`, so the new main did not cause it. The two joins above hold those boxes.
-- **Running with all ten:** the platform tests near the patches, `tests/tools` and CI's plain checks.
+- **Finished with all ten, 13:49 UTC at the latest:** the 322 platform test files near the patches, 3,661 tests, 0 fail, 0 skipped; `tests/tools`, 2,031 tests, 0 fail; CI's plain checks, lint, both builds, the first-load check, the real-item audit and interactive capabilities, exit 0 each.
 - **Queued behind the browser jobs on `c9734b4b6bbe`:** the rules suite, the same 12 emulator suites, and nine browser jobs: the six `student-pass3-emulator-journeys`, `live-challenge-option-b`, `radical-server-grading` and `pass3-secure-screens`. They are needed because the patches change the grader the server functions load.
 
 ### 23 December, 11:40 UTC: main moved to `5e709c6d28ac`
