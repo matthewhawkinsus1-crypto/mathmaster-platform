@@ -1539,6 +1539,36 @@ This was sorted by reading the checks and their imports, not by recording what e
 
 The newer rig cures a fault that could make a false red when two jobs run at once: they shared build caches. It cannot make a false pass. Any red on the older rig is run again on the newer one before it is believed.
 
+# Part 31: main moved to `6cfea1a5890e`, and this lane's browser list was short (23 December, 17:19 UTC)
+
+**All fifteen apply unchanged on `6cfea1a5890e`, every sha256 the same.** The merge changes `functions/authoringFunctions.js`, its ledger record, a ledger note and three platform tests; no patch here touches any of them. Those three tests pass on the fifteen: 29 of 29, exit 0. The ledger exits 0 for every row, and `ledger:switches` exits 0 on the whole stack.
+
+| Patch | Tree on `6cfea1a5890e` |
+|---|---|
+| TEKS-COURSE-CHOSEN-SAID | `1c733cae1bcd` |
+| TEKS-PATHWAY-KEEPS-PLACE | `5e6b3fe50455` |
+| TEKS-PATHWAY-WORDS | `54a7d2162b38` |
+| DISCIPLINE-PRESS-SAID | `3d1f1a6e109a` |
+| ATTENDANCE-FIRST-MARK-WORDS | `87f9c8059178` |
+| ADD-A-REWARD-NOT-IN-ERROR | `f6ee3d6cf9fb` |
+| LIVE-ATTENDANCE-KEEPS-PLACE | `8aa82afb1cbb` |
+| ATTENDANCE-HISTORY-KEEPS-PLACE | `f0c4252cd0ce` |
+| QUESTION-TAKES-NO-EARLY-PRESS | `9f1d1c592dcf` |
+| DISCIPLINE-HELD-KEY-ONCE, after PRESS-SAID | `bbdf2fef4a2a` |
+| DISCIPLINE-UNDO-KEEPS-PLACE, after PRESS-SAID and with its records join | `a2ae3c21e0c2` |
+| REWARD-SUGGESTION-KEEPS-PLACE, after ADD-A-REWARD | `f515569c4597` |
+| TEST-QUESTION, after QUESTION | `cf823c816b61` |
+| REPEATED-MESSAGE, after both QUESTION patches | `a469f68d45d0` |
+| ATTENDANCE-MARKS-SHARE-ONE-MESSAGE, after those four (the five that land together) | `6177aae2cdad` |
+| STAAR-REFERENCES-WINDOW-FITS-ALONE | `f9b19ecdd89b` |
+| **All fifteen with the two joins** | `5390c786701181f724b51d566e4e14cb9b7825c4` |
+
+**The list of 38 browser jobs was 34 short.** CI would run **72** browser jobs for these fifteen patches (the runner's list with no filter). The 38 were picked by hand, as the jobs whose checks open a changed screen. **So no patch here has passed every browser job CI would run, whatever an earlier part says of "the 38".** The 34 missing: `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-focus-not-obscured`, `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `certify/capabilities`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-secure-screens`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-workshop`, `response-formats`, `every-question-renders`, `question-editor`, `restored-draft-focus`, `step-algebra-operand`, `student-replays`, `student-teaching`, `submit-and-finish`, `teams-family-emails`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`, `work-view-matrix`.
+
+They run on the fifteen after the present list, on the same main and tree (`c31cb695c453`, `d9d1fb5622dc`), each once.
+
+**The emulator suites were short too.** `full-platform-suite.yml` runs 38 emulator commands besides the platform tests; this lane ran `test:rules` and `test:callable-isolation`, and `test-cycle-certification` by itself. By their imports, none of the 38 loads a file the fifteen change (all are screens, their styles and tests), so a red there would not come from them. The rest are run after the browser jobs, one at a time.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
