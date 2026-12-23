@@ -12,7 +12,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE**, once a full run on this cut is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, with that cut of DOL-QUIZ, on the same condition |
-| SERVER-DECIDES-EVERY-MARK `9e4bec4419dc…`, on CLIENT-VERDICT | **TAKE**, once a full run on the final code is clean. One test owed |
+| SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE**, once a full run on this cut is clean. Nothing owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
@@ -871,3 +871,9 @@ What I tried and what it showed went to the lane by message.
 - **Lands on:** main `44403d0d1`, with CLIENT-VERDICT first, no conflict. With BLANK-SUBMIT only ledger records collide; the code goes together, and 1,931 tests and 107 of 107 callable tests pass on both.
 - **Planted faults:** 13, 11 red. Green: a line that cannot be reached today, and the relation form of one check. **Owed:** a test for the second, like the one the equation form has.
 - **Gates here:** ledger 0, lint 0; 2,221 platform and tool tests, 107 of 107 callables and 123 of 123 Firestore tests pass. **Not run:** the full suite, the build, a browser.
+
+### Second cut (`c46d2edcebda…`, tree `9d1481d69ad7`): TAKE, once a full run is clean
+
+- The test I asked for is there, and the point I raised is closed. The one fault I had shown green that matters is red now; six new faults of mine in the changed lines are all red.
+- **For a student:** steps that follow one too long for the server to check earn nothing until the work is back on a state it has checked. The final answer is still marked in full. The server's own page puts such long steps at about 0.5 to 1% of long relation steps.
+- **Gates here:** ledger 0 from CLIENT-VERDICT, lint 0, 2,253 platform and tool tests, 108 of 108 callables. **Not run on this cut:** the full suite, the other emulator files, the two patches together with BLANK-SUBMIT.
