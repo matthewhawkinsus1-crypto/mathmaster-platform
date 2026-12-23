@@ -1,16 +1,18 @@
 diff --git a/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md b/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md
 new file mode 100644
-index 000000000..6a0ec28ee
+index 000000000..7adbbfc54
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/slow-sign-in-way-on.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# "Finishing sign in…" offers a way on after ten seconds (review of a new teacher's first hour, P42)
 +
 +**All hunks box a. WAITS FOR THE OWNER'S YES: the words and the bytes.** No switch.
 +
 +**Before.** When the server does not answer, "Finishing sign in…" stands alone for 70 seconds.
 +
-+**After.** After ten seconds: "This is taking longer than usual." and a button, "Try again", which reloads the page. **The person then signs in again.** The reload cuts off the request that never answered, and the app takes that as a failed sign-in and signs out; seen on the emulators every time, with and without "Keep me signed in on this device". Reloading by hand does the same today.
++**After.** After ten seconds: "This is taking longer than usual." and a button, "Try again", which reloads the page. **The person then usually signs in again.** The reload cuts off the request that never answered, and the app takes that as a failed sign-in and signs out; seen on the emulators each time for a teacher who had just signed in, with and without "Keep me signed in on this device". A student returning to an old session stayed signed in, and the page tried again (seen by the audit).
++
++**It can sign out another tab.** Where it signs out, another MathMaster tab open on the same account is signed out too, and work not yet saved there can be lost (found by the audit). Reloading by hand does all of this today.
 +
 +**Why not "Return to sign in".** By reading, signing out without a reload leaves the first request running; when it failed, up to a minute later, it would end the next sign-in.
 +
@@ -21,17 +23,17 @@ index 000000000..6a0ec28ee
 +**Test.** `tests/platform/slowSignInWayOn.test.mjs`. Red without the change; four mutations red.
 diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
 new file mode 100644
-index 000000000..478998ad1
+index 000000000..0e550c81c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"d1b563c79a993d70","at":"+21,14","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"},
++{"key":"0947509d16712b73","at":"+21,14","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"},
 +{"key":"d8130b5644124a89","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"},
 +{"key":"e1af57b1bbc3cbfb","at":"+47","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: after ten seconds of \"Finishing sign in…\": \"This is taking longer than usual.\" and a button, \"Try again\". Test: slowSignInWayOn.test.mjs"}
 +]
 diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
-index 8ff85affe..9f694e3d0 100644
+index 8ff85affe..2a6d7f9bb 100644
 --- a/src/app/shell/SessionGate.jsx
 +++ b/src/app/shell/SessionGate.jsx
 @@ -8,6 +8,7 @@
@@ -48,8 +50,8 @@ index 8ff85affe..9f694e3d0 100644
  
 +// The step after a right password can wait 70 seconds for a server that does
 +// not answer. After 10 there is a way on: a reload, so the stalled request ends
-+// with the page. Its failure signs the account out (AuthProvider), so the
-+// person signs in again; signing out here instead would leave that request
++// with the page. Its failure usually signs the account out (AuthProvider), so
++// the person signs in again; signing out here instead would leave that request
 +// running, to end the next sign-in when it failed.
 +export function SlowSignIn() {
 +  const [slow, setSlow] = useState(false);

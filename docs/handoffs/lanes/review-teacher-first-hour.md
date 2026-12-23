@@ -518,21 +518,24 @@ The plain form, set aside, had passed everything on the older main: journeys, li
 
 ### Four sign-in patches (P36, P39, P41, P42), ALL WAIT FOR THE OWNER'S YES
 
-Each is cut from main `870b3d78159b`, touches its own product file, and any of them can land without the others. The bytes are compressed, by content, and the same on sign-in, the student's Home and the teacher's Home. All four together: **167** (545 raw), tree `ab0967362d043d6e3155fdc8667e0ef8e383c72a`.
+Each is cut from main `870b3d78159b`, touches its own product file, and any of them can land without the others. The bytes are compressed, by content, and the same on sign-in, the student's Home and the teacher's Home. All four together: **167** (545 raw), tree `a4372040a94ccb3f6977d143c302fe3641d9f2f3`.
 
 | Row | File in `slice-patches/` | sha256 | Tree | Bytes | Words a person sees |
 |---|---|---|---|---|---|
 | P36 | `sign-in-no-firebase-text.patch` | `21b79b2b11f3fce71da073c4cb07d8597f3b2294720be13b5e4719547189a4af` | `849a66078d656b55af9fb1abc3f01074efa186eb` | 44 | New: "Enter your password." |
 | P39 | `password-reset-no-connection.patch` | `768b568bc2a48d497a012e90122bee55153049f7a2312a3f20c90503c5bc5e30` | `456083c1b65c8134729c8f7d451e685cd95faa96` | 19 | None new: "No connection. Check the network and try again." |
 | P41 | `teacher-form-after-failed-sign-in.patch` | `77177e681e0c50ec5dc48e9f4b771975ee891b06da441e9a0e5734266f8dadd5` | `20b538acaabef176c24fb4b69aaf7900c36d6b9b` | 9 | None |
-| P42 | `slow-sign-in-way-on.patch` | `e358e2bdfa46e3707d3963f40d8f6ab6e81df01800ca677a8a04697b358d46d2` | `0e783b890345d6d45d04b61c14e0768d911d9b6d` | 93 | New: "This is taking longer than usual." and "Try again" |
+| P42 | `slow-sign-in-way-on.patch` | `616cca50b6b4e123888ed4643a2f53836d1cebde492b76c83c47419fafb710c5` | `a77b2118bd0dc8abdb3c41295c37ac5183cb5ba9` | 93 | New: "This is taking longer than usual." and "Try again" |
 
 - **P36 replaces the first cut** (`593f41583bf4`, 25 bytes), after the audit. Added: the code of a failure with no sentence goes to the browser console, never the screen (16 of the 44 bytes); a school web filter that answers for the server now reads "Can't reach MathMaster right now. Check the Wi-Fi and try again.", not "Response is not valid JSON object." (20); a test that a wrong password, an unknown email and a wrong pair say the same words. Server sentences are kept, including the ones it sends as "internal".
 - **P36, the one loss.** If password rules are enforced at sign-in in the Firebase console, the library's text named the missing rule, and it is no longer shown. The repository does not show that setting.
 - **P41** covers email and password. With Google the screen can still come back as the student's, where the same Google button is.
-- **P42, "Try again" does not finish the sign-in.** It reloads the page, and the person signs in again: cutting off the stalled request signs them out. Seen every time on the emulators, with and without "Keep me signed in on this device"; reloading by hand does it today.
+- **The audit: TAKE on all four,** each on the owner's yes and these gates. After it, P42's note and one comment were corrected; its code, words and bytes did not change.
+- **P42, "Try again" usually means signing in again.** It reloads the page, and cutting off the stalled request usually signs the person out (each time for a teacher who had just signed in; a student returning to an old session stayed signed in). **It can also sign out another MathMaster tab open on the same account, and work not yet saved there can be lost.** Reloading by hand does both today.
+- **P42's button is the browser's plain one,** about 21 px tall. The app's button style would cost 5 more compressed bytes on every first load (98, not 93), so it was left out.
+- **P39 is 19, not 17.** Both are the same change. 19 is by content, with the fingerprint in each file name held still, and is the same on all three first loads. With the fingerprints left in, it reads 16, -2 and 5: noise from the new names.
 - Every new test is red on main. Mutations red: P36 six, P39 one, P41 one, P42 four. All four were seen working together on the emulators at 1440 and 1024. Ledger 0 on each and on the four together.
-- **Running:** the full set (journeys, lint, builds, budget, four shards) on P36 alone and on all four together; lint, builds and budget on each of the others.
+- **Running** (P36 alone: all but shard 4 are 0): the full set (journeys, lint, builds, budget, four shards) on P36 alone and on all four together; lint, builds and budget on each of the others.
 
 ## Tests-only patch
 
