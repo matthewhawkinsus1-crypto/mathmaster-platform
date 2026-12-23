@@ -1,6 +1,6 @@
 # The app on Safari before 16.4: re-checked, and a held cure
 
-**Not for landing.** I cut this before I had read the lanes lead's ruling of 04:37 UTC, "do NOT draft a rewrite of the patterns (it touches grading)". It rewrites none and touches no grading file, but whether it is kept at all is the lead's to say. The lead's chosen way is a sentence on the first page that says the device is too old.
+**Not for landing: two offered drafts.** The cure opens the app on iPadOS 15.4 to 16.3. The notice tells everyone the app still cannot serve. The lanes lead ruled on 23 December that both are kept as drafts and audited; the owner decides.
 
 **HELD DRAFT.** Main `e9327740c`. Nothing here was seen in Safari: Chromium was made to copy it.
 
@@ -14,28 +14,40 @@
 
 | | |
 |---|---|
-| sha256 | `d1bce0e68d1cf9581831f9693391f8abbfb2f1df0c2da78c09f8c7126911756c` |
+| sha256 | `4680a496579d7eb4b9b294ee35500b45495c22909b8d1e4930095a97eeab4428` |
 | Base | `e9327740ce0d` (main) |
-| Tree after | `63f9eb5b24427c7e7b3403bdadcfb494966672ee` |
+| Tree after | `55b642b4f4f7473abc5a0aa2eea881733c04bac0` |
 | Files | `vite.config.js` (two settings), `index.html` (two lines), new `public/look-behind-for-old-safari.js`, new `tests/platform/lookBehindForOldSafari.test.mjs` |
 | Server functions touched | none |
 | First load, by content, names held still | sign-in 0; student Home +93; teacher Home +93. `index.html` itself +97, which the budget does not count |
 | Ledger | passes; no `src/` or `functions/` hunk |
 
-**How it works.** The build is told to support Safari 16.3, one step below Vite's own list, so it writes every look-behind as `new RegExp("…")`. `index.html` asks the browser whether it can read one. Only a browser that cannot loads a 3.4 kB stand-in, before the app.
+**How it works.** The build is told to support Safari 16.3, one step below Vite's own list, so it writes every look-behind as `new RegExp("…")`. `index.html` asks the browser whether it can read one. Only a browser that cannot loads a 4.0 kB stand-in, before the app.
 
 **No source file changes, grading included.** A rewrite by hand would have touched 41 files, 16 of them under `functions/shared`.
 
 **For today's browsers** the patterns are the same. The styles come out identical. A pattern made each time it is used is a little dearer than a literal: 0.42 against 0.29 ms per 1,000 uses, one pattern timed in Node. Not timed in the app.
 
+### Can a typed text hang the page on the stand-in?
+
+No. Every loop moves forward by at least one character each time round. The hang in my list of breaks came from taking out the line that does so.
+
+It could be slow, and the first cut was: its time grew with the square of the length. The second cut fixed most of that. The slowest single pattern, in Node on this machine; an old iPad will be several times slower:
+
+| Length | Slowest pattern | Note |
+|---|---|---|
+| 240, the limit on a typed answer | 2 ms | |
+| 2,000 | 14 ms | |
+| 20,000 | 1.3 s | one pattern, `functions/shared/pathSolutionSupport.mjs:127`, which reads authored text |
+
 ### What I ran
 
 | Check | Result |
 |---|---|
-| The new test: every look-behind in the source, over about 700 texts (real lesson texts, written and made ones), used in each way the app can use one, against Node's own | 7 of 7 pass |
-| Nine breaks on purpose, in the stand-in, `index.html`, the build setting, and a new unreadable look-behind added to the source | all red; splitting on an empty match needed a made-up pattern to be caught, now in the test. That break makes the test hang rather than fail |
-| Sign-in on the real server functions (emulators), old Safari copied, 1024x768 | without: nobody gets in. With: all six steps work |
-| Lessons on the demo school (fake Firebase), old Safari copied, 1024x768: math box, Warm-Up, exit ticket, balance board | 20 of 20 |
+| The new test: every look-behind in the source, over about 700 texts (real lesson texts, written and made ones), used in each way the app can use one, against Node's own | 8 of 8 pass |
+| Breaks on purpose in the stand-in, `index.html`, the build setting, and a new unreadable look-behind added to the source | red, but for one: searching long texts the slow way changes no result, only speed, and the test's time limit is too loose to see it |
+| Sign-in on the real server functions (emulators), old Safari copied, 1024x768; the first cut (`d1bce0e6…`) | without: nobody gets in. With: all six steps work |
+| Lessons on the demo school (fake Firebase), old Safari copied, 1024x768: math box, Warm-Up, exit ticket, balance board; the first cut | 20 of 20 |
 | Tests that name `index.html` or `vite.config` | 295 of 296. The one, in `testsAffected`, is red on main here too: this checkout holds too little history |
 | Lint | exit 0 |
 
@@ -46,6 +58,31 @@
 **Integrator's files:** `vite.config.js` and `index.html` are shared by everyone. I changed them only in the patch.
 
 **For the owner:** "Today MathMaster does not open on an iPad older than iPadOS 16.4: people sign in and see an error. We can make it open. It adds under 200 bytes to the first page for everyone. Do you want older iPads supported?"
+
+## The notice: `slice-patches/device-too-old-notice.patch`
+
+**Offered, not delivered: `index.html` is the integrator's.** It touches that file and one new test, `tests/platform/deviceTooOldNotice.test.mjs`.
+
+| | |
+|---|---|
+| sha256 | `ea6a722c3496398136cc0da8fe8b682f4b1c169032d78f89f83c75dcb1a04f80` |
+| Base, tree after | `e9327740ce0d`, `fa274f75c1485beed6b0db295023509ba7e54721` |
+| Over the cure, tree after | `1caf897840f15e867ae70f4cec95fbcd0e0a95fd` |
+| First load | the three measured paths: 0. `index.html` itself: +253 bytes compressed (580 raw), on every page load |
+
+**One patch, right with the cure and without it.** It asks for two things the app cannot open without: a look-behind, which the cure supplies, and `Object.hasOwn` (Safari 15.4), which nothing supplies. It replaces the sign-in page, so nobody types a PIN for nothing, and the app does not start.
+
+| Build | Browser copied in Chromium | What came up |
+|---|---|---|
+| without the cure | Safari before 16.4 | the notice, no box to type in |
+| without the cure | today's | sign-in |
+| with the cure | Safari 15.4 to 16.3 | sign-in |
+| with the cure | Safari before 15.4 | the notice, no box to type in |
+| with the cure | today's | sign-in |
+
+Picture: `pictures/notice-placeholder.png`. The test, 7 of 7, alone and over the cure; five breaks on purpose all red. Tests that name `index.html`: 112 of 112, leaving out `testsAffected`, red on main here. The full suite was not run.
+
+**The words are the owner's.** The sentence is a marked placeholder, and one test fails the day it is written, so that it cannot be forgotten. They should also fit an old Chromebook or an old Firefox: a browser missing either thing sees it (from memory, Chrome before 93 and Firefox before 92). **For the owner:** "What should we say to someone whose device is too old?"
 
 ## Every look-behind in the source
 

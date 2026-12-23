@@ -21,13 +21,15 @@ const standin = Boolean(process.env.STANDIN) && name !== 'chromium';
 // PRETEND=<list>: Chromium made to behave as Safari is documented to. It shows what the app would do IF Safari does that; it is not Safari.
 //   clickfocus    pressing a button does not focus it (and what had the keyboard loses it)
 //   oldregex      a script holding a look-behind expression cannot be read (Safari before 16.4)
+//   nohasown      no Object.hasOwn (Safari before 15.4)
 //   nofullscreen  no full screen at all (iPhone)      noidle  no requestIdleCallback
 const pretend = (process.env.PRETEND || '').split(',').filter(Boolean);
-const KINDS = ['clickfocus', 'oldregex', 'nofullscreen', 'noidle']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
+const KINDS = ['nohasown', 'clickfocus', 'oldregex', 'nofullscreen', 'noidle']; if (pretend.some((k) => !KINDS.includes(k))) throw new Error(`PRETEND knows: ${KINDS.join(', ')}`);
 const unreadable = new Map();
 const pretending = async (context) => {
   if (pretend.includes('clickfocus')) await context.addInitScript(() => { document.addEventListener('mousedown', (event) => { const at = event.composedPath().find((n) => n instanceof Element && n.matches('button, input[type=checkbox], input[type=radio], a[href], summary, input, textarea, select, math-field, [tabindex]')); if (!at || !at.matches('button, input[type=checkbox], input[type=radio], a[href]')) return; if (event.defaultPrevented) return; setTimeout(() => { if (document.activeElement === at) at.blur(); }, 0); }, false); });
   if (pretend.includes('nofullscreen')) await context.addInitScript(() => { delete Element.prototype.requestFullscreen; Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }); });
+  if (pretend.includes('nohasown')) await context.addInitScript(() => { delete Object.hasOwn; });
   if (pretend.includes('noidle')) await context.addInitScript(() => { delete window.requestIdleCallback; delete window.cancelIdleCallback; });
   if (pretend.includes('oldregex')) {
     // RegExp refuses a look-behind, and a file that holds one written as a literal cannot be read at all.

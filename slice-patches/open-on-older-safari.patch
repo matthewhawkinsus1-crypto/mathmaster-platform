@@ -1,6 +1,6 @@
 HELD DRAFT. Not for merging without the owner's yes: it decides which iPads are supported, and adds bytes to the first load.
 Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
-Tree after:  63f9eb5b24427c7e7b3403bdadcfb494966672ee
+Tree after:  55b642b4f4f7473abc5a0aa2eea881733c04bac0
 Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
 
 diff --git a/index.html b/index.html
@@ -18,10 +18,10 @@ index 9ae264178..cbe843225 100644
    <body>
 diff --git a/public/look-behind-for-old-safari.js b/public/look-behind-for-old-safari.js
 new file mode 100644
-index 000000000..d38a89a0e
+index 000000000..9fef7636e
 --- /dev/null
 +++ b/public/look-behind-for-old-safari.js
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,191 @@
 +/*
 + * LOOK-BEHIND FOR A BROWSER THAT CANNOT READ IT (Safari before 16.4: every iPad that stops at iPadOS 15).
 + *
@@ -103,6 +103,10 @@ index 000000000..d38a89a0e
 +    }
 +    return { behind: behind, rest: rest };
 +  }
++  // How much of what stands before a match a look-behind can need: 32 characters, unless it may repeat without end or
++  // asks for the start of the text. Reading all of it each time made one long line slow (its length squared).
++  var NEAR = 32;
++  function reach(text) { return /[*+^]|\{\d+,\}/.test(text.replace(/\\./g, 'x').replace(/\[[^\]]*\]/g, 'x')) ? Infinity : NEAR; }
 +  function plan(pattern, flags) {
 +    var listed = Object.prototype.hasOwnProperty.call(SAME, pattern) ? SAME[pattern] : null;
 +    var parts = (listed || alternatives(pattern)).map(split);
@@ -116,7 +120,9 @@ index 000000000..d38a89a0e
 +      var after = listed ? '' : parts.slice(at + 1).map(function (one) { return NEVER(one.rest); }).join('');
 +      return {
 +        find: new Native(before + '(?:' + part.rest + ')' + after, other + 'g'),
-+        behind: part.behind.map(function (one) { return { not: one.not, test: new Native('(?:' + one.text + ')(?![\\s\\S])', other) }; }),
++        there: new Native(before + '(?:' + part.rest + ')' + after, other + 'y'),
++        last: null,
++        behind: part.behind.map(function (one) { return { not: one.not, reach: reach(one.text), test: new Native('(?:' + one.text + ')(?![\\s\\S])', other) }; }),
 +      };
 +    });
 +  }
@@ -128,19 +134,37 @@ index 000000000..d38a89a0e
 +    var tries = plans.get(key);
 +    var unicode = flags.indexOf('u') >= 0;
 +    var next = function (text, at) { return at + (unicode && text.codePointAt(at) > 0xFFFF ? 2 : 1); };
-+    // The match a look-behind of the browser's own would find, from `from` on (or exactly there).
-+    var find = function (text, from, exactly) {
-+      var best = null;
-+      tries.forEach(function (one) {
-+        for (var at = from; at <= text.length;) {
-+          one.find.lastIndex = at;
-+          var match = one.find.exec(text);
-+          if (!match || (best && match.index >= best.index) || (exactly && match.index > from)) return;
-+          var before = text.slice(0, match.index);
-+          if (one.behind.every(function (rule) { return rule.test.test(before) !== rule.not; })) { best = match; return; }
-+          at = next(text, match.index);
++    var fits = function (one, text, at) {
++      return one.behind.every(function (rule) { return rule.test.test(text.slice(Math.max(0, at - rule.reach), at)) !== rule.not; });
++    };
++    // One alternative's first match from `from` on. A long text is asked place by place, the look-behind first: found
++    // first and checked after, one long line without a match cost its length squared.
++    var search = function (one, text, from) {
++      var at = from; var match;
++      if (one.behind.length && text.length > 500) {
++        for (; at <= text.length; at = next(text, at)) {
++          if (fits(one, text, at)) { one.there.lastIndex = at; match = one.there.exec(text); if (match) return match; }
 +        }
++        return null;
++      }
++      for (; at <= text.length; at = next(text, match.index)) {
++        one.find.lastIndex = at; match = one.find.exec(text);
++        if (!match || fits(one, text, match.index)) return match;
++      }
++      return null;
++    };
++    // The match a look-behind of the browser's own would find, from `from` on (or exactly there): the first of all the
++    // alternatives, and of two at one place the one written first. What an alternative found is kept for the next search
++    // of the same text, so one that is far ahead, or nowhere, is not looked for again after every match.
++    var find = function (text, from, exactly) {
++      var best = null; var winner = null;
++      tries.forEach(function (one) {
++        var kept = one.last;
++        if (!kept || kept.text !== text || kept.from > from || (kept.match && kept.match.index < from)) kept = one.last = { text: text, from: from, match: search(one, text, from) };
++        if (kept.match && (!best || kept.match.index < best.index)) { best = kept.match; winner = one; }
 +      });
++      if (!best || (exactly && best.index > from)) return null;
++      winner.last = null; // it is the caller's now, to change as they like
 +      return best;
 +    };
 +    var made = new Native('(?!)', flags);
@@ -191,10 +215,10 @@ index 000000000..d38a89a0e
 +}(typeof window === 'undefined' ? globalThis : window));
 diff --git a/tests/platform/lookBehindForOldSafari.test.mjs b/tests/platform/lookBehindForOldSafari.test.mjs
 new file mode 100644
-index 000000000..f24948dd8
+index 000000000..3b884a1c6
 --- /dev/null
 +++ b/tests/platform/lookBehindForOldSafari.test.mjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,174 @@
 +/*
 + * A LOOK-BEHIND THE BROWSER CANNOT READ MUST NOT STOP THE APP FROM OPENING.
 + *
@@ -277,6 +301,8 @@ index 000000000..f24948dd8
 +  'x-7 - 50/(x-5)', '-3 - -4', '  - 5', 'a  -b', 'x − y', '\uE022 a \uE023  b  \uE022', 'x\uE022', '  \uE023 ', '3, 4 or 5', '3)or 4', '3 or 4 and 5', 'x = 1;y = 2 and z', 'color and', '5or6',
 +  '3x - 4', 'ax - b', '2 x', 'x-1', '9i', '9*i', '(-9)*i', 'i*-9', 'i-9', 'i*9', 'i9', 'i(-9)', '-i', '+-3i', '\\frac{1}{2}i', 'f(x) = 2x', 'pf(x)', 'g⁻¹(x)', '-0', '1.-0', '10-0', '1x', '11x', 'πr', 'pi', 'spi', 'e^2', 'exp', 'é and è', '𝑥or𝑦 -𝑧',
 +  '$5 off, $x$', 'a != b', 'sin x cos(θ)', 'x|y |z|', 'Line one.\nLine -two or 3',
++  // What stands before may be a long way back: 40 spaces.
++  ...['7', '.', ')', ']', 'a', ''].flatMap((one) => ['-3', '(-3)', '- 3', '+3', '3'].map((two) => `${one}${' '.repeat(40)}${two}`)),
 +];
 +// Made texts, the same every run: short strings of the characters the patterns care about.
 +const made = () => {
@@ -284,7 +310,9 @@ index 000000000..f24948dd8
 +  const bits = ['x', 'a', 'B', '7', '0', '1', '.', ',', ' ', ' ', '-', '−', '(', ')', '*', '^', '\\', '$', '/', '|', '=', 'or', 'and', 'sqrt', 'root(', 'log', 'ln', 'i', 'e', 'pi', '{', '}', '√', '\uE022', '\uE023', '\n', '_2', 'é', '𝑥', "'"];
 +  return Array.from({ length: 420 }, () => Array.from({ length: 1 + next(11) }, () => bits[next(bits.length)]).join(''));
 +};
-+const TEXTS = [...WRITTEN, ...lessonTexts(), ...made()];
++// Past 500 characters the stand-in searches another way: some long ones too.
++const long = (texts, n) => Array.from({ length: 5 }, (_, at) => texts.slice(at * n, at * n + n).join(' '));
++const TEXTS = [...WRITTEN, ...lessonTexts(), ...made(), ...long(lessonTexts(), 20), ...long(made(), 60), WRITTEN.join(' '), WRITTEN.join('\n')];
 +
 +/* --- both, side by side -------------------------------------------------------------------------------------------- */
 +
@@ -328,12 +356,24 @@ index 000000000..f24948dd8
 +  assert.ok(idle.length <= PATTERNS.length * 0.3, `${idle.length} of ${PATTERNS.length} never match:\n${idle.map(({ file, source }) => `${file} /${source.slice(0, 90)}/`).join('\n')}`);
 +});
 +
++test('no long line stops the page: 6,000 characters of any one kind are read in well under a second', () => {
++  const standIn = oldSafari(true); const use = '(source, flags, text) => text.replace(new RegExp(source, flags), "").length';
++  const [stand, own] = [vm.runInContext(use, standIn), vm.runInContext(use, vm.createContext({}))]; const N = 6000; const slow = [];
++  const LONG = [' '.repeat(N), `x${' '.repeat(N)}|`, 'a'.repeat(N), '7'.repeat(N), '-'.repeat(N), '('.repeat(N), 'a b '.repeat(N / 4), 'x-'.repeat(N / 2), 'sqrt('.repeat(N / 5), '1,'.repeat(N / 2), ' |'.repeat(N / 2)];
++  for (const { file, source, flags } of PATTERNS) for (const text of LONG) {
++    const every = flags.includes('g') ? flags : `${flags}g`; const began = performance.now(); const got = stand(source, every, text); const took = performance.now() - began;
++    assert.equal(got, own(source, every, text), `${file} /${source}/ on ${text.slice(0, 8)}…`); if (took > 900) slow.push(`${file} /${source}/ on ${text.slice(0, 8)}…: ${Math.round(took)} ms`);
++  }
++  assert.deepEqual(slow, []);
++});
++
 +test('every other pattern is left to the browser, and a RegExp is still a RegExp', () => {
 +  const realm = oldSafari(true); const ask = (code) => vm.runInContext(code, realm);
 +  assert.equal(ask("RegExp('a+', 'g') instanceof RegExp && /a/ instanceof RegExp && new RegExp('(?<!a)b') instanceof RegExp"), true);
 +  assert.equal(ask("Object.hasOwn(new RegExp('a(?<name>b)'), 'exec')"), false);
 +  assert.equal(ask("const r = /x/g; RegExp(r) === r && new RegExp(r) !== r && new RegExp(r, 'i').flags === 'i'"), true);
 +  assert.equal(ask("const l = new RegExp('(?<!a)b', 'g'); new RegExp(l).source === '(?<!a)b' && new RegExp(l.source, l.flags).test('cb') && String(l) === '/(?<!a)b/g'"), true);
++  assert.equal(ask("const m = new RegExp('(?<!a)b'); const one = m.exec('cb'); one[0] = 'changed'; m.exec('cb')[0]"), 'b');
 +  assert.throws(() => ask("new RegExp('c(?:x|(?<!a)b)')"), /look-behind this browser cannot read/);
 +});
 +

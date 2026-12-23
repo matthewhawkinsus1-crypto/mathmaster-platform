@@ -1,0 +1,98 @@
+OFFERED, NOT DELIVERED: index.html is the integrator's file. HELD DRAFT, not for landing: its sentence is a placeholder for the owner.
+Base commit: e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0
+Tree after:  fa274f75c1485beed6b0db295023509ba7e54721 (alone); 1caf897840f15e867ae70f4cec95fbcd0e0a95fd (over open-on-older-safari.patch)
+Details: docs/handoffs/lanes/safari-firefox-walk/older-safari.md
+
+diff --git a/index.html b/index.html
+index 9ae264178..59d1642ce 100644
+--- a/index.html
++++ b/index.html
+@@ -50,6 +50,17 @@
+         </section>
+       </main>
+     </div>
++    <script>
++      // A device too old to run the app is told so, in place of sign-in. Written for the oldest browsers on purpose.
++      (function () {
++        var runs;
++        try { runs = new RegExp('(?<!a)b').test('b') && !!Object.hasOwn; } catch (e) { runs = false; }
++        if (runs) return;
++        var root = document.getElementById('root');
++        root.id = 'device-too-old'; // main.jsx starts nothing without #root
++        root.innerHTML = '<main class="mm-boot" role="alert">[OWNER TO WRITE: this device is too old for MathMaster]</main>';
++      }());
++    </script>
+     <script>
+       (() => {
+         const showRecovery = (detail) => {
+diff --git a/tests/platform/deviceTooOldNotice.test.mjs b/tests/platform/deviceTooOldNotice.test.mjs
+new file mode 100644
+index 000000000..5b83843f5
+--- /dev/null
++++ b/tests/platform/deviceTooOldNotice.test.mjs
+@@ -0,0 +1,65 @@
++/*
++ * A DEVICE TOO OLD TO RUN THE APP SAYS SO BEFORE ANYONE TYPES A PIN.
++ *
++ * index.html asks the browser for two things the app cannot open without, and a browser missing either gets a notice
++ * in place of sign-in:
++ *   - a look-behind expression (Safari 16.4). Where public/look-behind-for-old-safari.js is part of the build, that
++ *     script has supplied it by the time this is asked, so those browsers go on to sign in;
++ *   - Object.hasOwn (Safari 15.4), which the app calls as it opens, and which nothing supplies.
++ * So one check is right with that script and without it. It must run on browsers older than both, and stay silent on
++ * every browser the app supports.
++ */
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const html = readFileSync(path.join(repo, 'index.html'), 'utf8');
++const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => ({ code: match[1], at: match.index }));
++const notice = scripts.find(({ code }) => code.includes("'device-too-old'"));
++
++/** What a browser shows: `before` makes it older. */
++const open = (before = '') => {
++  const root = { id: 'root', innerHTML: 'the page as it was' };
++  const realm = vm.createContext({ document: { getElementById: (id) => (id === root.id ? root : null) } });
++  vm.runInContext(before, realm); vm.runInContext(notice.code, realm);
++  return root;
++};
++const NO_LOOK_BEHIND = `(() => { const Native = RegExp; globalThis.RegExp = function (p, f) { if (String(p).includes('(?<')) throw new SyntaxError('invalid group specifier name'); return new Native(p, f); }; })();`;
++const NO_HAS_OWN = 'delete Object.hasOwn;';
++const SUPPLIED = "globalThis.RegExp = function (p) { return { test: (text) => p === '(?<!a)b' && text === 'b' }; };";
++const told = (root) => { assert.equal(root.id, 'device-too-old', 'the app finds no #root to start in'); assert.match(root.innerHTML, /role="alert"/); };
++
++test('a browser the app supports sees nothing of it', () => {
++  assert.deepEqual(open(), { id: 'root', innerHTML: 'the page as it was' });
++});
++
++test('a browser that cannot read a look-behind is told, in place of the page', () => told(open(NO_LOOK_BEHIND)));
++
++test('a browser older still is told, whether or not look-behind was supplied', () => {
++  told(open(NO_LOOK_BEHIND + NO_HAS_OWN)); told(open(SUPPLIED + NO_HAS_OWN));
++});
++
++test('where look-behind was supplied, and nothing else is missing, the person goes on to sign in', () => {
++  assert.equal(open(SUPPLIED).id, 'root');
++  const file = path.join(repo, 'public/look-behind-for-old-safari.js');
++  if (existsSync(file)) assert.equal(open(NO_LOOK_BEHIND.replace('return new Native(p, f); };', 'return new Native(p, f); }; globalThis.RegExp.prototype = Native.prototype;') + readFileSync(file, 'utf8')).id, 'root');
++});
++
++test('it is asked after the page is there and before the app starts, and the app starts nowhere else', () => {
++  assert.ok(html.indexOf('id="root"') < notice.at && notice.at < html.indexOf('type="module"'));
++  const supplies = html.indexOf('look-behind-for-old-safari.js"><'); if (supplies >= 0) assert.ok(supplies < notice.at, 'after look-behind was supplied');
++  assert.match(readFileSync(path.join(repo, 'src/main.jsx'), 'utf8'), /getElementById\('root'\);\s*if \(!rootElement\) \{\s*throw/);
++});
++
++test('it is written for the oldest browsers: nothing newer than they read', () => {
++  const code = notice.code.replace(/\/\/.*$/gm, '').replace(/'[^'\n]*'/g, "''");
++  assert.doesNotMatch(code, /=>|\b(let|const|class|async)\b|`|\?\.|\?\?|\.\.\.|catch \{|\(\?</);
++});
++
++test('its words are the owner\'s to write: this fails on the day they are written, to be replaced by a check of them', () => {
++  assert.match(open(NO_LOOK_BEHIND).innerHTML, /\[OWNER TO WRITE: /);
++});
