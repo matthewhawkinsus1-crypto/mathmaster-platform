@@ -2,6 +2,25 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Cut again on the new main (23 December)
+
+The integrator asked for all seven to be cut again on main `474dd9eef5ed`, 80 commits on from the `32a5b9bb4` they were first cut and gated on, and ruled two things: the blank rule moves into patch 1, and the three test-support lines in patch 2 stay.
+
+- **What clashed:** patch 1 only, in three places: the table of switches and `vite.config.js` (other lanes had added their own switches beside mine; both sides are kept, and my import stays on its own line), and two ledger record files that main now also has (main's entries kept byte for byte, mine added).
+- **What moved:** the declaration's `blank` rule is now in patch 1. Its test, `tests/tools/planeSpaceBlank.test.mjs`, stays in patch 6: on patch 1's tree one of its four cases fails, because the opening planes written by name are read from patch 5 on.
+- **What did not change:** measured file by file, the lines each of the 56 changed files gains or loses against the new main are the same lines as against the old one. None of main's ledger entries is lost.
+- **Gated again from the start.** The results on the old main are kept below for the record; the table and the gates at the foot of this page are for the new cut. A patch whose row says "not run yet" has not been gated on the new main.
+
+Results on the old main `32a5b9bb4`, before this cut (each a full platform suite on a clean checkout, 0 failures): patch 1, 22,117 tests; 2, 22,117; 3, 22,117; 4, 22,117; 5, 22,137; 6, 22,140 and the emulator 26 of 26; 7, 22,151 and the emulator 26 of 26. Both audits had taken patches 1 to 6 on that cut.
+
+**What would force another cut**, tried by merging each open pull request onto main `0d0883f236ff` and applying these patches on top:
+
+- #944: already merged; all seven still apply.
+- #946 (function notation, literal equations and capitals): **clashes at patch 5**, in `src/platform/contract/authoringIntentV5Core.js` and its ledger record. If it lands first, patches 5, 6 and 7 are cut again.
+- #950 (student view, group 2): shares the table of switches with patch 1, and all apply.
+- #941 (content fixes 1): shares no file, and all apply, the lesson patch too.
+- #901 (a teacher sees only their own classes): does not itself merge onto main as it stands, so not tried; it shares no file with these patches.
+
 ## What it is
 
 A new tool for the Algebra II lesson "3×3 Systems: Planes & Elimination" (TEKS A2.3B), with two activities:
@@ -22,14 +41,14 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 ## The patches
 
 
-Patch 1 is a run of commits on the branch as it stands. Patches 2 to 7 are in delivery order, not branch order, because later fixes (two of them asked for by the grading auditor) were committed on the branch after other work, and history on the branch is never rewritten. They were put together in a scratch worktree by replaying the branch's own commits. Patch 7 is cut on the content fixes lane's lesson: apply that lane's patch with `git apply` after patch 6, then `git am` patch 7. Its "tree after" includes that lane's patch. The branch's tip holds the same code as the seven patches, without that lane's patch.
+**Cut again on 23 December for main as it then was** (the integrator's word, after 80 commits landed). The branch itself still starts from the older main `32a5b9bb41f4` and is not rebased; the patch files are what apply to the new one. Every patch was assembled in a scratch worktree of the new main from this branch's commits. Patches 2 to 7 are in delivery order, not branch order, because later fixes (two of them asked for by the grading auditor) were committed on the branch after other work, and history on the branch is never rewritten. They were put together in a scratch worktree by replaying the branch's own commits. Patch 7 is cut on the content fixes lane's lesson: apply that lane's patch with `git apply` after patch 6, then `git am` patch 7. Its "tree after" includes that lane's patch. The branch's tip holds the same code as the seven patches, without that lane's patch.
 
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
-| `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `11d8a5fbacbd621b35757bc20cea50a9f2c55e15` | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `28279800e92f40af13946b4d70b1f0c797a2dc12` | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
-| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `b67f8c7e1896d3ea3882a0c19a916109347600fa` | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` | 4 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-1-SWITCH.patch` | main `474dd9eef5ed` | `32a5b9bb4..44bf2ffac` picked onto the new main (two clashes, both sides kept), then the blank rule from patch 6's commit and the ledger records keyed again | `1471f1107bbd000ee7f057f72a5a3ab04f0d4f2c` | `e184ca11b56d4b2c0ece7f1de79df4ab0990c93e535545a816de414121744f7c` | 5 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352`, `b3a9f836c`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `f62514a119967e1ef218ade8e1925948fb2c19d9` | `f6e876cf80ad7fd0da4fd259426d7637f842def56f3e911c5da2809c9a992f9f` | 6 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6`, `5291bf28d` , `ebe544735` and `0acface7f` (the parts for this patch) | `7d8e2b491eb32b575eebe452a697f8d9da69b40c` | `14ee94e7a3288699f9a50c885dc47c6b328e6db821ffd0f50d796ff2e3651514` | 3 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
+| `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `8423a7c43352039d6dfabb2348cfd2d4faddce7a` | `72b11d6a89430abcf19c432f29005b77eb37bf6e1e6c5edcc0174e5f9e653f41` | 4 | 22117 tests, 22115 pass, 0 fail, 2 skipped |
 
 Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 

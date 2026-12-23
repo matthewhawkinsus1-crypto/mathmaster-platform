@@ -1,7 +1,7 @@
-From d8522deb755d24d2e89d08db8484818887c9d251 Mon Sep 17 00:00:00 2001
+From 7ebcf2b24d9990b9228ec9105425406523ba5d70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:42:25 +0000
-Subject: [PATCH 1/3] PLANE-SPACE-1-SWITCH: the Plane Space switch (off) and
+Subject: [PATCH 1/5] PLANE-SPACE-1-SWITCH: the Plane Space switch (off) and
  the tool's registration
 
 A new registry tool, planeSpace, behind PLANE_SPACE in
@@ -56,22 +56,22 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  create mode 100644 tests/tools/planeSpaceMath.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 1c41ee0d2..147ff75a1 100644
+index 68b37079f..931f6473a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+@@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 +| `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
-index 9cee8ac9e..e6555da24 100644
+index e867d134c..e2c0701b8 100644
 --- a/functions/shared/learningDesignSwitches.mjs
 +++ b/functions/shared/learningDesignSwitches.mjs
-@@ -41,3 +41,31 @@ export const isCalculatorTechniqueItem = (question) => Boolean(question) && type
+@@ -62,3 +62,31 @@ export const isCalculatorTechniqueItem = (question) => Boolean(question) && type
    || question.type === CALCULATOR_TECHNIQUE_TOOL
    || (Boolean(question.calculatorTechnique) && typeof question.calculatorTechnique === 'object')
  );
@@ -266,10 +266,10 @@ index 000000000..8731a0668
 +  return bound;
 +};
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index e052e8439..b175bf395 100644
+index 82166d9e6..cbc1f7ee6 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
-@@ -87,7 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+@@ -88,7 +88,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
  import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
  
  import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
@@ -278,7 +278,7 @@ index e052e8439..b175bf395 100644
  
  export {
    FORBIDDEN_ENVELOPE_FIELDS,
-@@ -669,6 +669,10 @@ export const buildIngestedAttempt = ({
+@@ -705,6 +705,10 @@ export const buildIngestedAttempt = ({
    if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
      return { blocked: true, reason: 'calculator-techniques-off' };
    }
@@ -1704,10 +1704,10 @@ index 000000000..fac14aad3
 +  assert.equal(turnSystemOf({}), null);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 4db8c7025..17e136447 100644
+index 16c5e9072..1e80b5196 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -6,7 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+@@ -9,7 +9,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -1716,10 +1716,10 @@ index 4db8c7025..17e136447 100644
  
  /*
   * A BUILD MUST BE ABLE TO NAME ITSELF.
-@@ -56,6 +56,8 @@ export default defineConfig(() => {
-       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
-       // as shipped: the tool and every technique branch fold out of the build.
-       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+@@ -65,6 +65,8 @@ export default defineConfig(() => {
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
 +      // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
 +      'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
      },
@@ -1729,23 +1729,23 @@ index 4db8c7025..17e136447 100644
 2.43.0
 
 
-From 4bb53ef5ebedf343bf24ca68aa8c16aef63ce38c Mon Sep 17 00:00:00 2001
+From 6c746cd9d25f9b6437e7ef0c14abcdc7a103700e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:42:59 +0000
-Subject: [PATCH 2/3] PLANE-SPACE-1-SWITCH: switch-ledger records and the
+Subject: [PATCH 2/5] PLANE-SPACE-1-SWITCH: switch-ledger records and the
  lane's notes
 
 34 hunks in 19 files, all box b (behind PLANE_SPACE, off as shipped).
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
- .../shared/learningDesignSwitches.mjs.json    |  3 +++
+ .../shared/learningDesignSwitches.mjs.json    |  2 +-
  .../functions/shared/questionValue.mjs.json   |  4 ++++
  .../declarations/planeSpace.mjs.json          |  3 +++
  .../serverGrading/gradingManifest.mjs.json    |  4 ++++
  .../shared/serverGrading/toolGraders.mjs.json |  4 ++++
  .../serverGrading/tools/planeSpace.mjs.json   |  3 +++
- .../shared/submissionIngestion.mjs.json       |  4 ++++
+ .../shared/submissionIngestion.mjs.json       | 14 ++-----------
  .../planeSpace/planeSpaceMath.mjs.json        |  3 +++
  .../switch-ledger/notes/build-plane-space.md  | 20 +++++++++++++++++++
  .../src/dev/MathToolsLab.jsx.json             |  4 ++++
@@ -1759,14 +1759,12 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  .../src/tools/toolSchemas.js.json             |  6 ++++++
  .../src/tools/toolStatePersistence.js.json    |  4 ++++
  .../src/tools/workViewInventory.js.json       |  4 ++++
- 20 files changed, 92 insertions(+)
- create mode 100644 docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+ 20 files changed, 88 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/build-plane-space.md
  create mode 100644 docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
@@ -1782,14 +1780,14 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  create mode 100644 docs/plans/switch-ledger/src/tools/workViewInventory.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
-new file mode 100644
-index 000000000..3ab58fd3a
---- /dev/null
+index a81b883b4..3ab58fd3a 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
-@@ -0,0 +1,3 @@
-+[
+@@ -1,3 +1,3 @@
+ [
+-{"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"}
 +{"key":"5875b18e1a314e8e","at":"+44,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
 new file mode 100644
 index 000000000..9bcb36e48
@@ -1839,15 +1837,26 @@ index 000000000..ff12eacd0
 +{"key":"592cf5c481994d9e","at":"+1,40 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-new file mode 100644
-index 000000000..793c0fc81
---- /dev/null
+index 8b51e0e66..793c0fc81 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,14 +1,4 @@
+ [
+-{"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+-{"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
 +{"key":"4eefdcec1b823462","at":"+90","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"63b1f893a691c8d1","at":"+672,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
 new file mode 100644
 index 000000000..81e1b13fa
@@ -1997,10 +2006,10 @@ index 000000000..c19a0b904
 2.43.0
 
 
-From 44bf2ffac3cc1dec7b088f35ef34fd4c67df63e7 Mon Sep 17 00:00:00 2001
+From 06a13c37c07d73c6f4149c24d7e371ab281d46b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:56:14 +0000
-Subject: [PATCH 3/3] PLANE-SPACE-1-SWITCH: the build constant's import on its
+Subject: [PATCH 3/5] PLANE-SPACE-1-SWITCH: the build constant's import on its
  own line
 
 tests/platform/calculatorTechniqueSwitch.test.mjs pins the calculator
@@ -2013,10 +2022,10 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/vite.config.js b/vite.config.js
-index 17e136447..c57cb67c1 100644
+index 1e80b5196..f13318bfe 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -6,7 +6,8 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+@@ -9,7 +9,8 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -2026,6 +2035,136 @@ index 17e136447..c57cb67c1 100644
  
  /*
   * A BUILD MUST BE ABLE TO NAME ITSELF.
+-- 
+2.43.0
+
+
+From 083b155b82851443e4af715645568666cb6eaa3d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:20:55 +0000
+Subject: [PATCH 4/5] PLANE-SPACE-1-SWITCH: the declaration says what a blank
+ answer is
+
+The blank-submit rule reads `blank` from each tool's declaration. The
+integrator's ruling: the rule travels with the declaration, in this
+patch. Build it is blank while the three planes are exactly as the
+question opened them; Turn the planes is blank with no moves. Its test,
+tests/tools/planeSpaceBlank.test.mjs, comes with patch 6, where the
+opening planes can be written every way a stored question writes them.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../serverGrading/declarations/planeSpace.mjs | 31 +++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/functions/shared/serverGrading/declarations/planeSpace.mjs b/functions/shared/serverGrading/declarations/planeSpace.mjs
+index 8012d602a..679ea5e8c 100644
+--- a/functions/shared/serverGrading/declarations/planeSpace.mjs
++++ b/functions/shared/serverGrading/declarations/planeSpace.mjs
+@@ -21,6 +21,36 @@ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
+ 
+ export const resolvePlaneSpaceMode = (question) => (question?.mode === 'turn' ? 'turn' : 'build');
+ 
++/*
++ * WHAT A BLANK PLANE SPACE ANSWER IS (the blank-submit rule, blankWork.mjs,
++ * which reads `blank` from a declaration once that lane's patch is on main;
++ * until then the key is carried and not read).
++ *
++ *   build   the three planes exactly as the question opened them. The screen
++ *           puts those twelve numbers there, so still holding all of them is
++ *           no answer. One number changed is an answer.
++ *   turn    no moves. The work is `{ moves: [] }`, an empty list, which the
++ *           rule already counts as nothing entered; one move is an answer.
++ *
++ * The opening planes are read here in a few lines, without the tool's
++ * arithmetic (this file stays light): the question's own, named A, B, C or
++ * listed, else the three stacked floors the tool opens on. Held equal to
++ * planeSpaceMath.mjs `buildStartOf` by tests/tools/planeSpaceBlank.test.mjs.
++ */
++const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
++const isBuildable = (plane) => Array.isArray(plane) && plane.length === 4 && plane.every(Number.isInteger)
++  && plane.slice(0, 3).every((value) => Math.abs(value) <= 3) && plane.slice(0, 3).some((value) => value !== 0) && Math.abs(plane[3]) <= 15;
++const openingPlanes = (question = {}) => {
++  const given = question.startPlanes;
++  const listed = Array.isArray(given) ? given
++    : (given && typeof given === 'object' && Object.keys(given).length === 3 ? ['A', 'B', 'C'].map((name) => given[name]) : null);
++  return listed && listed.length === 3 && listed.every(isBuildable) ? listed.map((plane) => plane.slice(0, 4)) : FLOORS.map((plane) => plane.slice());
++};
++export const planeSpaceBlankRule = () => ({
++  ignore: [],
++  opening: (question, mode) => (mode === 'turn' ? null : { planes: openingPlanes(question) }),
++});
++
+ /*
+  * Built on first use, not at import: a build with the switch off never calls
+  * this, so the minifier drops it whole.
+@@ -31,6 +61,7 @@ export const planeSpaceDeclaration = () => {
+     built = declareTool({
+       // Work shape v1: build { planes: [[a, b, c, d] x 3] }; turn { moves: [{ type, target, source, k }] }.
+       contractVersion: 1,
++      blank: planeSpaceBlankRule(),
+       defaultMode: 'build',
+       resolveMode: resolvePlaneSpaceMode,
+       modes: {
+-- 
+2.43.0
+
+
+From 1505c2ca8bba941cd66a9aecbbdbc52fa9500f1c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:21:34 +0000
+Subject: [PATCH 5/5] PLANE-SPACE-1-SWITCH: ledger records keyed against main
+ as it is now
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../shared/learningDesignSwitches.mjs.json       |  3 ++-
+ .../declarations/planeSpace.mjs.json             |  2 +-
+ .../shared/submissionIngestion.mjs.json          | 16 ++++++++++++++--
+ 3 files changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 3ab58fd3a..4f24d937a 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"5875b18e1a314e8e","at":"+44,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
++{"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+index c7a54e4d5..ec4c42cd1 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"abf5f9dcf9e71cb8","at":"+1,43 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"9499632956beb8f0","at":"+1,74 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 793c0fc81..d89faad53 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,4 +1,16 @@
+ [
+-{"key":"4eefdcec1b823462","at":"+90","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"63b1f893a691c8d1","at":"+672,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
++{"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
+ ]
 -- 
 2.43.0
 

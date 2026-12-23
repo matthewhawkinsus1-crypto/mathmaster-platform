@@ -1,4 +1,4 @@
-From 98e757a2b29e80b05505cb68c021a7417e6eb960 Mon Sep 17 00:00:00 2001
+From 1cec52f50d799caceb0d71da4bed4a478606973c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:56:55 +0000
 Subject: [PATCH 1/6] PLANE-SPACE-2-BUILD: Build it, graded from twelve whole
@@ -1861,7 +1861,7 @@ index 000000000..9181dc476
 2.43.0
 
 
-From 1d71f4c1b6b090987123e085a752a87c5f0ff6fa Mon Sep 17 00:00:00 2001
+From fc9e72b4f2af5c2f6492dc6b017d74a0726cfce0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:57:29 +0000
 Subject: [PATCH 2/6] PLANE-SPACE-2-BUILD: switch-ledger records and the lane's
@@ -1955,7 +1955,7 @@ index 000000000..fe4357797
 2.43.0
 
 
-From 8b5b1c4db98151eb8bfbc320fae5df6fe0d93dc2 Mon Sep 17 00:00:00 2001
+From 82079f39176f5f1148cad4975f792ae31166a0b0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 19:58:03 +0000
 Subject: [PATCH 3/6] PLANE-SPACE-2-BUILD: ledger records keyed against the
@@ -2026,7 +2026,7 @@ index 1f0057645..0529bf28e 100644
 2.43.0
 
 
-From 0a6543df88bdfaaa01a65e0ac271a0283bbd4536 Mon Sep 17 00:00:00 2001
+From fa0d723ee956b07dfbba2fb13404f289678d1d06 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:35:59 +0000
 Subject: [PATCH 4/6] PLANE-SPACE-2-BUILD: a test that misses the point on each
@@ -2113,9 +2113,9 @@ index 000000000..5634400bd
 2.43.0
 
 
-From 33845586acd7caaac5d028a858b4a8d72484c44a Mon Sep 17 00:00:00 2001
+From dd3de0f4ae4f4fd4616abdb959f118bb1616bb02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 00:30:35 +0000
+Date: Wed, 23 Dec 2026 13:21:40 +0000
 Subject: [PATCH 5/6] PLANE-SPACE-2-BUILD: one Undo (the work bar's), the
  canvas listed for contrast themes, and the draft sweep opens the tool
 
@@ -2230,9 +2230,9 @@ index a31c1be85..638178f9f 100644
 2.43.0
 
 
-From 0968283684071010e01b2211f50e922eea4defdf Mon Sep 17 00:00:00 2001
+From 8e3c3ecb3d1c514cb75350234f31c100805c752f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 00:30:36 +0000
+Date: Wed, 23 Dec 2026 13:21:42 +0000
 Subject: [PATCH 6/6] PLANE-SPACE-2-BUILD: ledger records keyed against the
  patch it lands on
 
