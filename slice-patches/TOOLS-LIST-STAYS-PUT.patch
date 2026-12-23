@@ -1,0 +1,196 @@
+From 70e270f4f0dea0ae427e19fda7a0541bbdea145c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:30:18 +0000
+Subject: [PATCH 1/2] The Math Tools list is never under the tool
+
+on a tablet the tool was drawn over the list of tools, so up to 17 names could not be pressed.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/tools-list-stays-put.md             | 11 +++
+ src/dev/MathToolsLab.css                      | 10 +++
+ .../mathToolsListStaysPutJourneys.mjs         | 80 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 108 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/tools-list-stays-put.md
+ create mode 100644 tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..7f7f1b063 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Math Tools list is never under the tool
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/tools-list-stays-put.md b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
+new file mode 100644
+index 000000000..5b6b7d506
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
+@@ -0,0 +1,11 @@
++# The Math Tools list is never under the tool (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a tablet the tool was drawn over the list of tools, so up to 17 names could not be pressed.
++
++**What changes:** where the list is above the tool, it scrolls away with the page.
++
++**What does not:** a wide screen, where the list stays beside the tool, and a phone.
++
++Held by `tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs`.
+diff --git a/src/dev/MathToolsLab.css b/src/dev/MathToolsLab.css
+index 5cf9481af..175a7eea9 100644
+--- a/src/dev/MathToolsLab.css
++++ b/src/dev/MathToolsLab.css
+@@ -14,3 +14,13 @@
+     grid-template-columns: minmax(0, 1fr) !important;
+   }
+ }
++
++/* Under about 1060px wide the tool sits below the list, not beside it (the list and the tool need 700px
++   between them, and the teacher's menu takes the rest). A list that stuck there stayed over the page as
++   the tool scrolled up behind it, and the names under the tool could not be pressed. App.css says the
++   same up to 860px. */
++@media (max-width: 1100px) {
++  .mm-tools-lab-list {
++    position: static !important;
++  }
++}
+diff --git a/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+new file mode 100644
+index 000000000..7c00c17d4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+@@ -0,0 +1,80 @@
++// THE MATH TOOLS LIST IS NEVER UNDER THE TOOL.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Between 861 and about 1060px the tool sits below the list, and the list
++// stuck to the window as the page scrolled: the tool was drawn over it and the
++// names under it could not be pressed. At six widths: scrolled down the page,
++// nothing covers a name that is on screen. Beside the tool it still sticks.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++for (const width of [900, 1024, 1090, 1101, 1366, 390]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Math Tools Lab$/);
++  const list = page.locator('.mm-tools-lab-list');
++  await list.waitFor({ timeout: 30000 });
++  await page.waitForTimeout(2500);
++  const close = page.getByRole('button', { name: /Close full screen/ });
++  if (await close.count()) await close.first().click();
++  await list.getByRole('button', { name: 'Number Line and Intervals' }).evaluate((button) => button.click());
++  await page.waitForTimeout(1500);
++  if (await close.count()) await close.first().click();
++  const covered = [];
++  const height = await page.evaluate(() => document.documentElement.scrollHeight);
++  let read = 0;
++  for (let y = 0; y < height; y += 300) {
++    const seen = await page.evaluate((top) => {
++      window.scrollTo(0, top);
++      return [...document.querySelectorAll('.mm-tools-lab-list button')].flatMap((button) => {
++        const at = button.getBoundingClientRect();
++        const [x, middle] = [at.left + at.width / 2, at.top + at.height / 2];
++        if (middle < 0 || middle > window.innerHeight) return [];
++        const hit = document.elementFromPoint(x, middle);
++        return [{ name: button.textContent.trim(), covered: Boolean(hit?.closest('.mm-tools-lab-tool')) }];
++      });
++    }, y);
++    read += seen.length;
++    covered.push(...seen.filter((entry) => entry.covered).map((entry) => entry.name));
++    if (y === 1200) await shot(page, `lab-${width}`);
++  }
++  check(read > 20 && !covered.length, `${width}: no name in the list is under the tool`, `${new Set(covered).size} covered, such as ${covered[0]}`);
++  const beside = await page.evaluate(() => { window.scrollTo(0, 0); const [list, tool] = ['.mm-tools-lab-list', '.mm-tools-lab-tool'].map((name) => document.querySelector(name)); return { beside: tool.getBoundingClientRect().left >= list.getBoundingClientRect().right, position: getComputedStyle(list).position }; });
++  if (width >= 1101) check(!beside.beside || beside.position === 'sticky', `${width}: beside the tool, the list still sticks`, JSON.stringify(beside));
++  check(beside.beside || beside.position === 'static', `${width}: above the tool, it does not`, JSON.stringify(beside));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery tool in the list can be pressed.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..0de6adcf0 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk: The Math Tools list is never under the tool.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From fdb9dfcc947a85c0bffff7cb5129f08d92a95d5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:30:19 +0000
+Subject: [PATCH 2/2] Ledger: The Math Tools list is never under the tool, box
+ a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/dev/MathToolsLab.css.json | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+new file mode 100644
+index 000000000..c6422f141
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ef8fbbf5817ef41a","at":"+17,10","box":"a","what":"The Math Tools list is never under the tool, for the owner's yes (notes/tools-list-stays-put.md)"}
++]
+-- 
+2.43.0
+

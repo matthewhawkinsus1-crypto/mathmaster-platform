@@ -1,0 +1,202 @@
+From e0ed3e8802a64a620eeeb89b9510c323d3e4d581 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:30:14 +0000
+Subject: [PATCH 1/2] Home before a teacher's first class
+
+a teacher with no class was told to "Choose an active class above" with none above, and was shown "0 of 0 present students working" and class periods that do not exist.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/home-before-first-class.md          | 11 ++++
+ src/TeacherHome.jsx                           | 10 ++--
+ .../homeBeforeFirstClassJourneys.mjs          | 60 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 84 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-before-first-class.md
+ create mode 100644 tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..c5c579c0a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Home before a teacher's first class
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/home-before-first-class.md b/docs/plans/switch-ledger/notes/home-before-first-class.md
+new file mode 100644
+index 000000000..7c984c5bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-before-first-class.md
+@@ -0,0 +1,11 @@
++# Home before a teacher's first class (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher with no class was told to "Choose an active class above" with none above, and was shown "0 of 0 present students working" and class periods that do not exist.
++
++**What changes:** until there is a class or a student, Home leaves out the live room and the invented periods. The class bar still says there are no classes yet.
++
++**What does not:** Home for any teacher with a class or a student.
++
++Held by `tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs`.
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 73c6a439d..9940385a8 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -47,7 +47,9 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   useEffect(() => () => shareRoomProjected(false), []);
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+ 
+-  const classOptions = classes.length
++  // A new teacher, before their first class: no room to watch, no periods to choose. The class bar says so.
++  const noClassYet = !allStudents.length && !classes.some((entry) => entry?.status !== 'archived');
++  const classOptions = classes.length || noClassYet
+     ? classes.filter((entry) => entry?.status !== 'archived')
+     : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
+ 
+@@ -304,7 +306,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+             }}
+           />
+         </section>
+-      ) : (
++      ) : !noClassYet && (
+         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
+           <strong>No class is in session right now.</strong>
+           <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>
+@@ -315,7 +317,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           period this is the thing the teacher is actually looking at. An
+           assignment's "Live view" lands here, scrolled into view and focused. */}
+       <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
+-        <LiveClassMonitor
++        {!noClassYet && <LiveClassMonitor
+           students={monitoredStudents}
+           assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
+           timerAssignments={assignments}
+@@ -346,7 +348,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           // A student's current question in the Response Inspector, as the
+           // gradebook opens it (TeacherWorkspace's one inspector).
+           onInspectResponse={onInspectResponse}
+-        />
++        />}
+       </div>
+ 
+       {teachingNow && attentionQueue}
+diff --git a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+new file mode 100644
+index 000000000..e37770200
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+@@ -0,0 +1,60 @@
++// HOME, BEFORE A TEACHER'S FIRST CLASS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher with no class was told to "Choose an active class above" with none
++// above, shown "0 of 0 present students working" and eight invented periods,
++// one of them marked NOW. Here none of that; the class bar still says there is
++// no class. A teacher with classes has the room as before.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  check((await page.getByRole('heading', { name: 'Live Class', exact: true }).count()) === 1 && (await page.locator('nav[aria-label="Today\'s classes"] button').count()) > 0, `${label}: with classes, the day and the live room are there`);
++  // The same teacher before their first class: no class, no student.
++  await page.addInitScript((key) => {
++    const saved = localStorage.getItem(key);
++    if (saved) localStorage.setItem(key, JSON.stringify(JSON.parse(saved).filter(([where]) => !/^(classes|users|students|grades|assignments|livePresence|presence)\//.test(where))));
++  }, STORE);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('No classes yet.').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(2500);
++  const text = await page.evaluate(() => document.body.innerText);
++  for (const said of ['Choose an active class above', 'present students working', 'Choose a class above', 'NOW']) check(!text.includes(said), `${label}: no "${said}"`);
++  check((await page.locator('nav[aria-label="Today\'s classes"] button').count()) === 0, `${label}: no invented periods`);
++  check(/Submission recovery/.test(text) && /No classes yet\./.test(text), `${label}: the class bar and the rest of Home are there`);
++  await shot(page, `first-day-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nHome asks a new teacher for nothing they cannot do.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..26f7763ec 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk: Home before a teacher's first class.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 024f0262fa4db3216540f55144c386a1bd598468 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:30:15 +0000
+Subject: [PATCH 2/2] Ledger: Home before a teacher's first class, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/TeacherHome.jsx.json | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TeacherHome.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+new file mode 100644
+index 000000000..b89ba8621
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"49ff97e4c4816e10","at":"+50,3","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"8e04b78493b2a666","at":"+309","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"}
++]
+-- 
+2.43.0
+

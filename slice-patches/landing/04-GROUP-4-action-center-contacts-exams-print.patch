@@ -1,0 +1,902 @@
+From 60b0be3c50b7fa0443b838a904ecc738deb7bca9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:43:09 +0000
+Subject: [PATCH] Polish group 4: Action Center, Parent Contacts, Secure Exams,
+ printing
+
+Rows 169, 379, 158, 147, 150 and 153 of the polish list.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/action-center-empty-words.md        | 17 +++++
+ .../notes/action-center-names-the-lesson.md   | 11 +++
+ .../notes/action-center-table.md              | 11 +++
+ .../notes/parent-contacts-form.md             | 11 +++
+ ...polish-top-twenty-no-skip-link-on-paper.md | 13 ++++
+ .../notes/secure-exams-buttons.md             | 11 +++
+ .../switch-ledger/notes/test-checks-fold.md   | 11 +++
+ .../assessment/ProctorLiveMonitor.jsx.json    |  3 +
+ .../TeacherSecureExamDashboard.jsx.json       |  3 +
+ .../teacher/ParentContactCenter.jsx.json      |  8 +++
+ .../teacher/TeacherActionCenter.jsx.json      |  8 +++
+ .../teacher/TestCycleControls.jsx.json        |  5 ++
+ docs/plans/switch-ledger/src/index.css.json   |  5 ++
+ .../assessment/ProctorLiveMonitor.jsx         |  3 +-
+ .../assessment/TeacherSecureExamDashboard.jsx |  2 +-
+ .../teacher/ParentContactCenter.jsx           | 25 ++++---
+ .../teacher/TeacherActionCenter.jsx           | 23 ++++---
+ src/components/teacher/TestCycleControls.jsx  |  7 +-
+ src/index.css                                 | 10 +--
+ .../actionCenterReopenJourneys.mjs            |  8 +--
+ .../platform/actionCenterEmptyWords.test.mjs  | 65 ++++++++++++++++++
+ .../actionCenterNamesTheLesson.test.mjs       | 41 ++++++++++++
+ tests/platform/actionCenterSpeed.test.mjs     |  5 +-
+ tests/platform/actionCenterTable.test.mjs     | 45 +++++++++++++
+ tests/platform/parentContactsForm.test.mjs    | 54 +++++++++++++++
+ tests/platform/secureExamsButtons.test.mjs    | 67 +++++++++++++++++++
+ tests/platform/skipLinkNotPrinted.test.mjs    | 14 ++++
+ tests/platform/testChecksFold.test.mjs        | 53 +++++++++++++++
+ 28 files changed, 505 insertions(+), 34 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-empty-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-table.md
+ create mode 100644 docs/plans/switch-ledger/notes/parent-contacts-form.md
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+ create mode 100644 docs/plans/switch-ledger/notes/secure-exams-buttons.md
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-fold.md
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/index.css.json
+ create mode 100644 tests/platform/actionCenterEmptyWords.test.mjs
+ create mode 100644 tests/platform/actionCenterNamesTheLesson.test.mjs
+ create mode 100644 tests/platform/actionCenterTable.test.mjs
+ create mode 100644 tests/platform/parentContactsForm.test.mjs
+ create mode 100644 tests/platform/secureExamsButtons.test.mjs
+ create mode 100644 tests/platform/skipLinkNotPrinted.test.mjs
+ create mode 100644 tests/platform/testChecksFold.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-empty-words.md b/docs/plans/switch-ledger/notes/action-center-empty-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..92a31ac6fb846b07b0c145e28e409a11112dabd1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-empty-words.md
+@@ -0,0 +1,17 @@
++# An empty Action Center does not speak of filters nobody set (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Action Center, when it has no rows (coordinator's first hour, rank 23).
++
++| | Today | Proposed |
++| --- | --- | --- |
++| No filter chosen | No open actions match these filters. | No open actions to show right now. |
++| A class or an action type chosen | No open actions match these filters. | The same |
++| Completed chosen | No completed actions match these filters. | The same |
++
++The new sentence says only what is on the screen. It does not promise that nothing is waiting: the screen is told when grade exports are still loading, but not when family follow-ups, support events, discipline rows or retests are late or could not be read (audit three).
++
++While grade exports are still being checked, it says neither, as before. `tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs` watches that, and now looks for both sentences. `tests/platform/actionCenterSpeed.test.mjs` holds the wait word for word; its line has the new sentence, after the same wait.
++
++On top of `ACTION-CENTER-TABLE`, which changes the same line. Held by `tests/platform/actionCenterEmptyWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e225e2431112abfd5035a3a193763992e558ae91
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-names-the-lesson.md
+@@ -0,0 +1,11 @@
++# Each row of the Action Center names its lesson (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Prepare grade export" read the same on every row of a class, so a page of them could not be told apart. Which lesson each row was about was known and not shown.
++
++**What changes:** the lesson's own title is under the row's reason.
++
++**What does not:** which rows are listed, their order, what each button does, and every word already there.
++
++Held by `tests/platform/actionCenterNamesTheLesson.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/action-center-table.md b/docs/plans/switch-ledger/notes/action-center-table.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..51c05ebf3c02a788c80137c634a4203ca328e11d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-table.md
+@@ -0,0 +1,11 @@
++# The Action Center's headings stand over their columns (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the table was centred with no space between columns, and its three lists were bare browser boxes.
++
++**What changes:** headings and cells share one left edge and one padding, in a bordered table like the Students list. The lists are styled.
++
++**What does not:** every word, which rows are listed, and what each button does. Today's teacher view only: the new view has its own screen.
++
++Held by `tests/platform/actionCenterTable.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/parent-contacts-form.md b/docs/plans/switch-ledger/notes/parent-contacts-form.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..500cc6277e92590c132510b7c511b77352aa8aca
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-contacts-form.md
+@@ -0,0 +1,11 @@
++# Parent Contacts' form lines up (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** labels were centred against their boxes, the date boxes stuck out of the card, and a full-size button stood in the middle of a sentence.
++
++**What changes:** each name is over its box, each box fits its card, everything starts at the left, and "Message a family" reads as a link inside its sentence.
++
++**What does not:** every word, what is asked for, what is saved, and who can see it.
++
++Held by `tests/platform/parentContactsForm.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md b/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..44fc47cdc67dbf268b9095c5ac4640abd16f289f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-no-skip-link-on-paper.md
+@@ -0,0 +1,13 @@
++# The keyboard link is not printed (lane: polish top twenty)
++
++**One byte for the owner to accept:** this adds 1 compressed byte to each first load (sign-in, student home, teacher home), by content. About a thousand equivalent ways to write the rule were measured and none came to 0.
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 153.
++
++**Where:** Print Home, Grades or Action Center from the browser.
++
++**What was wrong:** "Skip to main content" was printed over the foot of every sheet.
++
++**What changes:** Until a keyboard reaches it, it waits off the left edge instead of above the page: above the top of a page is the foot of the sheet before it.
++
++**What does not:** On screen it still appears top left when a keyboard reaches it, 2 pixels lower than today, with its whole blue ring in view.
+diff --git a/docs/plans/switch-ledger/notes/secure-exams-buttons.md b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8b2ef43416ca74b0646048e897f39b87a23794e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-exams-buttons.md
+@@ -0,0 +1,11 @@
++# Secure Exams wears the product's own boxes and buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** "Question count" was a bare browser box. In the monitor, Pause, +5 min and Submit were small grey browser buttons side by side, and Submit ends a student's test.
++
++**What changes:** the practice test's three boxes look alike, the monitor's buttons are styled, and Submit is in the danger colour with a wider gap before it.
++
++**What does not:** every word, and what each button does. Submit still acts at once, without asking.
++
++Held by `tests/platform/secureExamsButtons.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/test-checks-fold.md b/docs/plans/switch-ledger/notes/test-checks-fold.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..281435ac07c618de20e1762344eb0a8a87f6f8c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-fold.md
+@@ -0,0 +1,11 @@
++# A Test's passed checks fold into one line (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** ten ticks stood above the students of a Test, for a teacher who wants names and scores first.
++
++**What changes:** when every check has passed, the list is closed and opens from its own heading. When any check has not passed, the list is open as before, also when the Test can still be assigned (a Review that is optional and missing). What must be fixed is always in view.
++
++**What does not:** every word, every check, and when a Test can be assigned.
++
++Held by `tests/platform/testChecksFold.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..912830a60c9645c99dca9950f879e0468b9d28ae
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0605d6f5bd654f88","at":"+48,2","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0604c66d66538b752025f42387a845491993327
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..440bf6d76e61b1f61e15911622a7f51edbdbdff4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2655e3ef0d1f4b264ee77b71d3fc37501bbf2cf1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"1d74222e1b848717","at":"+55,2","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"},
++{"key":"a3264fba2df209aa","at":"+80,2","box":"a","what":"The Action Center's headings stand over their columns, and an empty one does not speak of filters nobody set, for the owner's yes (notes/action-center-table.md, notes/action-center-empty-words.md; the two patches' lines joined)"},
++{"key":"a9acd9832239efe0","at":"+83,4","box":"a","what":"The Action Center's headings stand over their columns, and each row names its lesson, for the owner's yes (notes/action-center-table.md, notes/action-center-names-the-lesson.md; the two patches' lines joined)"},
++{"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6a56950aa58f3f2995df11be9c424f4bb84f629
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3a5194baf63b91c8","at":"+537,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"3b51e2335d8c9e63","at":"+541","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"dfcc70f41ea191d7","at":"+550","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..92f55e73c715657fcf60c3e91750e3ba4a9d6468
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,5 @@
++[
++{"key":"500602de1637f864","at":"+520","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"},
++{"key":"522f414b0e018e79","at":"+509,2","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"},
++{"key":"91bb7dca477aee6d","at":"+504,3","box":"a","what":"NEEDS THE OWNER'S YES: The keyboard link is not printed (polish walk row 153)"}
++]
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 8aa9ebe171825b149745917b11149c4700def393..e797043f0d30c18b1682dbc374a764e4ef50ae25 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -45,7 +45,8 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     finally { setBusyId(''); }
+   };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'forceSubmit')}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  // Submit ends the student's test, so it stands apart from Pause and +5 min, in the danger colour.
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => act(session, 'forceSubmit')}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index e09a764e341538b27b584cf03c6f7d028d9cae2f..8a959262fe8f940f151ee41fa5786961667e3404 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -8,7 +8,7 @@ import { describePracticeTestTime } from '../../platform/assessment/secureExamRe
+ import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
+ 
+ const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
+-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
++const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
+ 
+ /*
+  * The teacher side of "Tests & Exams" holds the same two things the student
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 643254023b2231e02baef4fb42036c3a685587bd..dd1aeb3a6a53553dd4d3101ae5a3aa14e26e7524 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -24,6 +24,9 @@ const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', aca
+ const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
+ const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+ const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
++// The form: each name over its box, and each box as wide as its card and no wider.
++const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
++const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
+ 
+ export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
+   const [view, setView] = useState('contacts');
+@@ -136,7 +139,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+   </div>;
+   if (view === 'message') {
+-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+       {viewTabs}
+       {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
+@@ -144,26 +147,26 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     </section>;
+   }
+   if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
+-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
+       {viewTabs}
+       <Suspense fallback={<p>Loading…</p>}><TeamsFailureNotices classes={classes} contacts={contacts} nowValue={nowValue} api={teamsNoticeApi} /></Suspense>
+     </section>;
+   }
+ 
+-  return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
++  return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
+     {viewTabs}
+     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
+     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
+       <form onSubmit={save} style={{ padding: 16, border: '1px solid var(--mm-border)', borderRadius: 12 }}><h3 style={{ marginTop: 0 }}>Record contact</h3>
+-        <label>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={{ display: 'block', width: '100%', padding: 8 }}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
+-        <label>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
+-        <label>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+-        <label>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+-        <label>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ display: 'block', width: '100%', minHeight: 70 }} /></label>
+-        <label>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ display: 'block', width: '100%', minHeight: 55 }} /></label>
+-        <label>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
++        <label style={field}>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={box}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
++        <label style={field}>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={box} /></label>
++        <label style={field}>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={box}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
++        <label style={field}>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={box}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
++        <label style={field}>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ ...box, minHeight: 70 }} /></label>
++        <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
++        <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
+         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+         {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
+         {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
+@@ -175,7 +178,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+           </div>
+         </div>}
+         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+-        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" style={{ ...button, padding: '4px 8px' }} onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
++        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
+       </form>
+       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+     </div>
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index c165d29e5cf0a008c6f22dec3269a3c0c89434d8..f56100dbd14d576f3ccd0af4b42ae8a7fe59c211 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -22,6 +22,7 @@ const workflowLabel = (item) => {
+   if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
+   return 'Open Parent Contacts';
+ };
++const cell = { padding: '10px 11px', verticalAlign: 'top' };
+ const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ const displayActionDate = (value) => {
+   if (!value) return '—';
+@@ -52,6 +53,8 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   // named from the roster by id — projected items may carry no name — and a
+   // student with no name on file reads "Name unavailable" with the id beneath.
+   const identityIndex = useMemo(() => studentIdentityIndexFor(students), [students]);
++  // Which lesson a row is about: without it, every grade export of a class read the same.
++  const lessonTitles = useMemo(() => new Map(assignments.map((assignment) => [String(assignment.id), assignment.title])), [assignments]);
+   const studentCell = (item) => {
+     if (!item.studentId) return <strong>{item.studentName || 'Class-wide'}</strong>;
+     const name = resolveRosterStudentName({ studentId: item.studentId, index: identityIndex, historicalName: item.studentName });
+@@ -61,7 +64,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+     </>;
+   };
+ 
+-  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22 }}>
++  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
+     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
+     {/* The other rows are here at once; grade exports follow when every
+@@ -69,18 +72,18 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+         grade exports from last time show until then (gradeExportsStale). */}
+     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
+     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+-      <label style={{ maxWidth: '100%' }}>Class <select style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Action type <select style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+-      <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
++      <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
++      <label style={{ maxWidth: '100%' }}>Status <select className="tw-select" style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+-    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-      <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
++    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>No open actions to show right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
++      <thead><tr style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
+       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
+-        <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
+-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+-        <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
+-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
++        <td style={cell}>{studentCell(item)}</td><td style={cell}>{item.classLabel || '—'}</td>
++        <td style={cell}><strong>{item.title}</strong>{item.assignmentId && lessonTitles.get(String(item.assignmentId)) ? <div data-action-lesson>{lessonTitles.get(String(item.assignmentId))}</div> : null}<div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
++        <td style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td style={cell}>{item.status}</td>
++        <td style={cell}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+     </table></div>}
+   </section>;
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 26e49ff962446aa160cca3446386cdf7a2194c50..c2df548b54a8507e7ca15ffed50e952db63b555b 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -534,9 +534,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               cannot issue equivalent secure coverage must not reach a classroom. */}
+           {preflight && (
+             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
+-              <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
++              {/* Every check passed: one line, and the list opens from it, so the students come first. Any ✗: the list is open. */}
++              <details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>
++              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+                 {blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+-              </strong>
++              </summary>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                 {(preflight.checks || []).map((check) => (
+@@ -545,6 +547,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   </li>
+                 ))}
+               </ul>
++              </details>
+               {(preflight.errors || []).map((error) => (
+                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
+               ))}
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4f877e4cd1cd752b6bccf914ce9d8e95..5431abf18ab6d1a81f3049b3563628de03b33a3a 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -501,11 +501,13 @@ body :is(
+ }
+ 
+ /* Skip link (src/components/common/pageChrome.jsx): off screen until a
+- * keyboard student Tabs to it, then pinned top-left above everything. */
++ * keyboard student Tabs to it, then pinned top-left above everything. It waits
++ * to the left, never above: above the top of a page is the foot of the sheet
++ * before it, and it was printed there. */
+ .mm-skip-link {
+   position: fixed;
+-  left: 8px;
+-  top: -200px;
++  left: -600px;
++  top: 10px;
+   z-index: 2147483200;
+   padding: 10px 16px;
+   border-radius: 8px;
+@@ -515,7 +517,7 @@ body :is(
+   font-weight: 800;
+   text-decoration: underline;
+ }
+-.mm-skip-link:focus { top: 8px; }
++.mm-skip-link:focus { left: 8px; }
+ #mm-main-content:focus { outline: none; }
+ /* The student navigation on a phone (StudentGlobalNav.jsx, NAV-13): Home,
+    Assignments and Grades (and the current screen) in the row; the rest fold
+diff --git a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+index 46c47c2a048ce88d0b184d78627e7262392b7d36..87c5fa59ba924fb9910defc6ff8e5f482487e64d 100644
+--- a/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+@@ -17,7 +17,7 @@
+ //
+ //   R1  First open, from Home: whenever it shows no rows yet it says grade
+ //       exports are being checked, and it never says "No open actions…"
+-//       before its grade-export rows come.
++//       (either sentence) before its grade-export rows come.
+ //   R2  Back to Home and in again: the same rows are on the screen the moment
+ //       it opens, under "Updating grade exports…"; then the same rows, checked.
+ //   R3  Grade Export -> Grades -> Action Center -> Students: the one listener
+@@ -88,13 +88,13 @@ const watchOpening = (page) => page.evaluate(() => {
+     if (!heading) return null;
+     const section = heading.closest('section');
+     const status = section.querySelector('[data-action-grade-exports-loading]');
+-    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters/.test(p.textContent));
++    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters|No open actions to show right now/.test(p.textContent));
+     const rows = [...section.querySelectorAll('[aria-label="Teacher actions"] tbody tr')]
+       .map((row) => [...row.children].slice(1, 3).map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+     return { checking: status ? status.textContent.trim() : '', none, rows };
+   };
+   // first: the screen when its heading first appeared. none: it said "No open
+-  // actions…" at some point. unexplained: no rows and no word of checking.
++  // actions…", either sentence, at some point. unexplained: no rows and no word of checking.
+   const seen = { first: null, none: false, unexplained: false };
+   window.__mmActionCenterOpening = seen;
+   const observer = new MutationObserver(() => {
+@@ -137,7 +137,7 @@ const run = async (page) => {
+   const checked = gradeRows(first.rows);
+   expect('R1', checked.length >= 5, `grade-export rows once checked (${checked.length})`);
+   expect('R1', !first.unexplained, 'whenever it shows no rows yet, it says grade exports are being checked');
+-  expect('R1', !first.none, 'it never says "No open actions match these filters." before its grade-export rows come');
++  expect('R1', !first.none, 'it never says "No open actions to show right now." or "No open actions match these filters." before its grade-export rows come');
+ 
+   // R2: back to Home, and in again.
+   await sidebar(page, 'Home');
+diff --git a/tests/platform/actionCenterEmptyWords.test.mjs b/tests/platform/actionCenterEmptyWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5dddf77bc6d0766af60cc388f96e7ac7c4eef0a3
+--- /dev/null
++++ b/tests/platform/actionCenterEmptyWords.test.mjs
+@@ -0,0 +1,65 @@
++// "THESE FILTERS" IS FOR A TEACHER WHO SET ONE.
++//
++// Opened with nothing in it, it said "No open actions match these filters." to someone who had chosen no filter.
++// The new sentence says only what is on the screen: it cannot promise that nothing is waiting, because the screen is
++// not told when family follow-ups, support events, discipline rows or retests are late or could not be read.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const NOTHING = 'No open actions to show right now.';
++const open = async (props = {}) => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const screen = mount(ActionCenter, { nowValue: Date.parse('2026-12-22T15:00:00Z'), classes: [{ classId: 'c1', name: 'Class A' }], projectedItems: [], ...props });
++  const said = () => all(screen.output, (element) => element.type === 'p').slice(1).map(words);
++  const choose = (list, value) => { all(screen.output, (element) => element.type === 'select')[list].props.onChange({ target: { value } }); screen.rerender?.(); };
++  return { said, choose };
++};
++
++test('with no filter chosen, it does not speak of filters', async () => {
++  assert.deepEqual((await open()).said(), [NOTHING]);
++});
++
++test('with any one filter chosen it says none match; taken off again, it does not', async () => {
++  for (const [list, value, off, sentence] of [
++    [0, 'c1', '', 'No open actions match these filters.'],
++    [1, 'gradeUpload', '', 'No open actions match these filters.'],
++    [2, 'completed', 'open', 'No completed actions match these filters.'],
++  ]) {
++    const { said, choose } = await open();
++    choose(list, value);
++    assert.deepEqual(said(), [sentence]);
++    choose(list, off);
++    assert.deepEqual(said(), [NOTHING]);
++  }
++});
++
++test('while grade exports are still being checked it says neither', async () => {
++  assert.deepEqual((await open({ gradeExportsLoading: true })).said(), ['Checking grade exports…']);
++});
++
++test('the browser journey that watches for an empty screen knows both sentences', () => {
++  const journey = readFileSync(new URL('../browser/teacherWorkflow/actionCenterReopenJourneys.mjs', import.meta.url), 'utf8');
++  const looksFor = new RegExp(journey.match(/const none = .*\/(.+)\/\.test\(p\.textContent\)/)[1]);
++  for (const sentence of [NOTHING, 'No open actions match these filters.']) assert.match(sentence, looksFor);
++});
+diff --git a/tests/platform/actionCenterNamesTheLesson.test.mjs b/tests/platform/actionCenterNamesTheLesson.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f10574fd098ed14acf5f5b6f7c69984826a39ac2
+--- /dev/null
++++ b/tests/platform/actionCenterNamesTheLesson.test.mjs
+@@ -0,0 +1,41 @@
++// EACH ROW OF THE ACTION CENTER NAMES ITS LESSON.
++//
++// "Prepare grade export" for one class read the same on every row, eighteen of them on one school: which lesson was
++// known and not shown.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const item = (id, assignmentId) => ({ id, kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', assignmentId, createdAt: '2026-12-18', availableActions: [] });
++
++test('two exports for one class can be told apart, and a row about no lesson, or one that is gone, names none', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    assignments: [{ id: 'a1', title: 'Slope Foundations' }, { id: 'a2', title: 'Linear Functions' }],
++    projectedItems: [item('i1', 'a1'), item('i2', 'a2'), item('i3', null), item('i4', 'gone')],
++  });
++  const rows = all(output, (element) => element.type === 'tr').slice(1);
++  const lessons = rows.map((row) => all(row, (element) => 'data-action-lesson' in element.props).map(words));
++  assert.deepEqual(lessons.flat().sort(), ['Linear Functions', 'Slope Foundations']);
++  assert.equal(lessons.filter((names) => names.length === 0).length, 2);
++});
+diff --git a/tests/platform/actionCenterSpeed.test.mjs b/tests/platform/actionCenterSpeed.test.mjs
+index ee431e0205d3dc8c5e8ec593147ded698691dbcf..ea1fb59b52d74c45481df4113e8490dc68aab80b 100644
+--- a/tests/platform/actionCenterSpeed.test.mjs
++++ b/tests/platform/actionCenterSpeed.test.mjs
+@@ -141,7 +141,10 @@ test('while grade exports are checked, the screen says so and the badge keeps it
+   assert.match(executableSource(read('src/app/teacher/TeacherWorkspace.jsx')), /gradeExportsStale=\{actionGradeScope\.stale === true\}/);
+   // It does not say there is nothing while grade exports may still add rows
+   // to what is filtered (open rows, of every kind or grade exports).
+-  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
++  // Words changed (action-center-empty-words): with no filter chosen the empty
++  // screen says "No open actions to show right now."; the wait before either
++  // sentence is the same, and first.
++  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : !classId && !kind && status === 'open' \? <p>No open actions to show right now\.<\/p> : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
+ });
+ 
+ // Reopened (2026-11-29, live): leaving the Action Center lets its export
+diff --git a/tests/platform/actionCenterTable.test.mjs b/tests/platform/actionCenterTable.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c199db74cf1007069f66d5a4566921140f42cde
+--- /dev/null
++++ b/tests/platform/actionCenterTable.test.mjs
+@@ -0,0 +1,45 @@
++// THE ACTION CENTER'S TABLE READS AS A TABLE: ITS HEADINGS STAND OVER THEIR COLUMNS.
++//
++// Everything was centred with no space between columns. Headings and cells share one left edge and one padding.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('every heading and every cell has the same space round it, the headings start where the cells do, and the lists are styled', async () => {
++  const ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++  const { output } = mount(ActionCenter, {
++    nowValue: Date.parse('2026-12-22T15:00:00Z'),
++    projectedItems: [{ id: 'i1', kind: 'gradeUpload', status: 'open', title: 'Prepare grade export', summary: 'Ready.', classLabel: 'Class A', createdAt: '2026-12-18', availableActions: [] }],
++  });
++  assert.equal(output.props.style.textAlign, 'left', 'the app\'s root centres text');
++  const heads = all(output, (element) => element.type === 'th');
++  const cells = all(output, (element) => element.type === 'td');
++  assert.equal(heads.length, 6);
++  assert.equal(cells.length, 6);
++  for (const head of heads) assert.equal(head.props.style.textAlign, 'left', words(head));
++  const [padding] = new Set([...heads, ...cells].map((element) => element.props.style?.padding));
++  assert.match(padding, /^\d+px \d+px$/);
++  for (const element of [...heads, ...cells]) assert.equal(element.props.style?.padding, padding, words(element));
++  const lists = all(output, (element) => element.type === 'select');
++  assert.equal(lists.length, 3);
++  for (const list of lists) assert.equal(list.props.className, 'tw-select');
++});
+diff --git a/tests/platform/parentContactsForm.test.mjs b/tests/platform/parentContactsForm.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e17af2dbd52ad6b1eeec6fe97e78c3498d227a65
+--- /dev/null
++++ b/tests/platform/parentContactsForm.test.mjs
+@@ -0,0 +1,54 @@
++// PARENT CONTACTS: EACH NAME OVER ITS BOX, EACH BOX INSIDE ITS CARD, EVERYTHING FROM ONE LEFT EDGE.
++//
++// The labels were centred against their boxes, the date boxes stuck out of the card, and a full-size button stood in
++// the middle of a sentence.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async () => {
++  const Contacts = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  return mount(Contacts, {});
++};
++
++test('every box of the form is as wide as its card and no wider, under a name of its own', async () => {
++  const { output } = await open();
++  assert.equal(output.props.style.textAlign, 'left');
++  const labels = all(findElement(output, (element) => element.type === 'form'), (element) => element.type === 'label');
++  assert.equal(labels.length, 7);
++  for (const label of labels) {
++    assert.equal(label.props.style?.display, 'block', words(label));
++    const [box] = all(label, (element) => ['input', 'select', 'textarea'].includes(element.type));
++    assert.equal(box.props.style.display, 'block', words(label));
++    assert.equal(box.props.style.width, '100%', words(label));
++    assert.equal(box.props.style.boxSizing, 'border-box', `${words(label)}: its padding is inside its width`);
++  }
++});
++
++test('"Message a family" inside its sentence reads as a link, and still opens the message', async () => {
++  const screen = await open();
++  const form = findElement(screen.output, (element) => element.type === 'form');
++  const link = all(form, (element) => element.type === 'button' && words(element) === 'Message a family')[0];
++  assert.equal(link.props.className, 'tw-link');
++  link.props.onClick();
++  assert.equal(findElement(screen.output, (element) => element.type === 'form'), null, 'the message view has replaced the form');
++});
+diff --git a/tests/platform/secureExamsButtons.test.mjs b/tests/platform/secureExamsButtons.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..06266cfc01ee13b974e351615d862291d5aabd60
+--- /dev/null
++++ b/tests/platform/secureExamsButtons.test.mjs
+@@ -0,0 +1,67 @@
++// SECURE EXAMS' BOXES AND BUTTONS ARE THE PRODUCT'S OWN, AND SUBMIT STANDS APART.
++//
++// "Question count" was a bare browser box, and the monitor's Pause, +5 min and Submit were small grey browser buttons
++// side by side. Submit ends the student's test: it is in the danger colour, with a wider gap before it.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const screens = async () => ({
++  Dashboard: (await loader.ssrLoadModule('/src/components/assessment/TeacherSecureExamDashboard.jsx')).default,
++  Monitor: (await loader.ssrLoadModule('/src/components/assessment/ProctorLiveMonitor.jsx')).default,
++  service: await loader.ssrLoadModule('/src/services/secureExamService.js'),
++});
++
++test('the practice test\'s three boxes look alike', async () => {
++  const { Dashboard } = await screens();
++  const form = findElement(mount(Dashboard, { students: [] }).output, (element) => element.type === 'form');
++  const boxes = all(form, (element) => ['select', 'input'].includes(element.type));
++  assert.equal(boxes.length, 3);
++  for (const box of boxes) {
++    assert.match(box.props.style.border || '', /^1px solid var\(--mm-/);
++    assert.deepEqual(box.props.style, boxes[0].props.style);
++  }
++});
++
++test('in the monitor every button is styled, and Submit is the dangerous one, apart from the rest', async (t) => {
++  const { Monitor, service } = await screens();
++  // The sandbox's own session (secureExamService.js, mockLocal), listed by the monitor as the server's would be.
++  const { session } = await service.createSecureExamSession({ studentId: 's1', examType: 'digitalSAT', questionCount: 2 });
++  assert.ok(session.examSessionId);
++  globalThis.window ??= globalThis;
++  const { output, unmount } = await (async () => {
++    const screen = mount(Monitor, { students: [] });
++    for (let turn = 0; turn < 50 && !findElement(screen.output, (element) => element.type === 'button' && words(element) === 'Submit'); turn += 1) await new Promise((done) => { setTimeout(done, 5); });
++    return { output: screen.output, unmount: screen.unmount };
++  })();
++  t.after(unmount);
++  const buttons = all(output, (element) => element.type === 'button');
++  assert.deepEqual(buttons.map(words), ['Refresh', 'Pause', '+5 min', 'Submit']);
++  for (const button of buttons) {
++    assert.match(button.props.className || '', /\btw-btn\b/, words(button));
++    assert.equal(button.props.type, 'button', words(button));
++  }
++  assert.deepEqual(buttons.filter((button) => /tw-btn--danger/.test(button.props.className)).map(words), ['Submit']);
++  assert.ok(buttons[3].props.style?.marginLeft >= 12, 'a gap wider than the row\'s own');
++  const row = findElement(output, (element) => element.type === 'div' && [].concat(element.props.children).includes(buttons[3]));
++  assert.deepEqual([row.props.style.flexWrap, row.props.style.whiteSpace], ['nowrap', 'nowrap'], 'the three stay side by side: Submit does not drop to a line of its own');
++});
+diff --git a/tests/platform/skipLinkNotPrinted.test.mjs b/tests/platform/skipLinkNotPrinted.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8383c19abab72b1a4aa3b0f959d7555f12b9239
+--- /dev/null
++++ b/tests/platform/skipLinkNotPrinted.test.mjs
+@@ -0,0 +1,14 @@
++// The keyboard link "Skip to main content" is for the screen: it was printed at the foot of every sheet (polish walk row 153).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const css = readFileSync(new URL('../../src/index.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++
++test('the link waits beside the page, never above it, and comes into view when a keyboard reaches it', () => {
++  const rule = css.match(/\.mm-skip-link \{([^}]*)\}/)[1];
++  assert.match(rule, /position: fixed/);
++  assert.ok(Number(rule.match(/left: (-?\d+)px/)[1]) <= -600, 'off the left edge');
++  assert.ok(Number(rule.match(/top: (-?\d+)px/)[1]) >= 0, 'above the top of a page is the foot of the sheet before it');
++  assert.match(css, /\.mm-skip-link:focus \{ left: 8px; \}/);
++});
+diff --git a/tests/platform/testChecksFold.test.mjs b/tests/platform/testChecksFold.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2a81e765585019322d2c07b477b3bec8c2c0d6f
+--- /dev/null
++++ b/tests/platform/testChecksFold.test.mjs
+@@ -0,0 +1,53 @@
++// A TEST'S PASSED CHECKS ARE ONE LINE, SO ITS STUDENTS COME FIRST (Secure Exams).
++//
++// Ten ticks stood above the students. Passed, the heading opens them; with any of them failed, they are open, as before.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const panel = region(executableSource(readFileSync(new URL('../../src/components/teacher/TestCycleControls.jsx', import.meta.url), 'utf8')), '{preflight && (', '{Array.isArray(preflight.secureRendering)', 'the checks panel');
++const fold = region(panel, '<details', '</details>', 'the fold');
++
++test('the list of checks opens from its heading, closed when all passed and open when one has not', () => {
++  assert.match(fold, /^<details open=\{[^}]+\}>\s*<summary /);
++  assert.match(fold, /<summary [^>]*>\s*\{blocked \? '[^']+' : '[^']+'\}\s*<\/summary>\s*(?:\{ \}\s*)?<ul /, 'the heading is what opens it');
++  assert.match(fold, /\{\(preflight\.checks \|\| \[\]\)\.map\(/, 'and the checks are inside');
++});
++
++// The screen's own rule, on what the real checks say about three Tests.
++const drawnOpen = new Function('blocked', 'preflight', `return ${fold.match(/^<details open=\{([^}]+)\}>/)[1]};`);
++const checked = ({ review = {}, sections = ['review'], perTarget = 2 } = {}) => {
++  const ids = ['f1', 'f2', 'f3'];
++  const testBlueprint = { blueprintId: 'b', targets: [{ targetId: 't1', alignmentKey: 'texas:A.5A', questionCount: perTarget, familyIds: ids }] };
++  return preflightTestCycle({
++    assignment: { schemaVersion: 5, assessmentPolicy: { mode: 'testCycle', review }, testBlueprint, sections: sections.map((role) => ({ role, questions: [{ questionId: role }] })) },
++    blueprint: testBlueprint,
++    families: ids.map((id) => ({ id, generator: { parameters: { a: { min: 1, max: 9 } } } })),
++    familyIssuability: Object.fromEntries(ids.map((id) => [id, { issuable: true, reason: null }])),
++  });
++};
++
++test('a check that failed is never folded away, even when the Test can still be assigned', () => {
++  const optional = checked({ review: { required: false }, sections: ['corrections'] });
++  assert.equal(optional.blocked, false, 'a Review that is optional and missing does not stop the Test');
++  assert.deepEqual(optional.checks.filter((check) => !check.passed).map((check) => check.id), ['reviewConfigured']);
++  assert.equal(drawnOpen(optional.blocked, optional), true);
++
++  const passed = checked();
++  assert.ok(!passed.blocked && passed.checks.every((check) => check.passed));
++  assert.equal(drawnOpen(passed.blocked, passed), false);
++
++  const short = checked({ perTarget: 9 });
++  assert.equal(short.blocked, true);
++  assert.equal(drawnOpen(short.blocked, short), true);
++  assert.equal(drawnOpen(true, passed), true, 'blocked for a reason no check names');
++});
++
++test('what a teacher must fix is never folded away', () => {
++  const after = panel.slice(panel.indexOf('</details>'));
++  assert.match(after, /\(preflight\.errors \|\| \[\]\)\.map\(/);
++  assert.match(after, /\(preflight\.warnings \|\| \[\]\)\.map\(/);
++  assert.doesNotMatch(fold, /preflight\.(errors|warnings)/);
++});
+-- 
+2.43.0
+

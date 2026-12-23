@@ -1,0 +1,946 @@
+From fcb17e17c0afac0e6d30d128ba50da07766197cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:43:09 +0000
+Subject: [PATCH] Polish group 1: TEKS & Mastery, Analytics, Students
+
+Rows 4, 372, 38, 154, 47, 155 and 321 of the polish list.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/analytics-fits-the-class.md         | 11 +++
+ ...lish-top-twenty-this-week-for-a-teacher.md | 29 ++++++++
+ .../notes/students-list-reads-clear.md        | 13 ++++
+ .../notes/teks-item-analysis-no-false-zero.md | 11 +++
+ .../notes/teks-opens-on-class-course.md       | 11 +++
+ .../notes/teks-screen-buttons.md              | 11 +++
+ .../src/TexasStandardsDashboard.jsx.json      | 16 +++++
+ .../analytics/DistrictAnalyticsView.jsx.json  |  4 ++
+ .../TeacherAnalyticsDashboard.jsx.json        |  4 ++
+ .../StudentLearningProfileView.jsx.json       |  5 ++
+ .../teacher/StudentsRoster.jsx.json           |  5 ++
+ .../platform/mastery/teksScreenCourse.js.json |  3 +
+ src/TexasStandardsDashboard.jsx               | 62 +++++++++-------
+ .../analytics/DistrictAnalyticsView.jsx       |  5 +-
+ .../analytics/TeacherAnalyticsDashboard.jsx   | 10 ++-
+ .../teacher/StudentLearningProfileView.jsx    | 31 +++++++-
+ src/components/teacher/StudentsRoster.jsx     |  7 +-
+ src/platform/mastery/teksScreenCourse.js      | 26 +++++++
+ .../accessibilityNamedControls.test.mjs       | 13 +++-
+ tests/platform/analyticsFitsTheClass.test.mjs | 58 +++++++++++++++
+ .../platform/studentsListReadsClear.test.mjs  | 63 ++++++++++++++++
+ .../teksItemAnalysisNoFalseZero.test.mjs      | 49 +++++++++++++
+ tests/platform/teksScreenControls.test.mjs    | 62 ++++++++++++++++
+ .../platform/teksScreenOpensOnCourse.test.mjs | 72 +++++++++++++++++++
+ tests/platform/thisWeekForATeacher.test.mjs   | 43 +++++++++++
+ 25 files changed, 587 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
+ create mode 100644 docs/plans/switch-ledger/notes/students-list-reads-clear.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-screen-buttons.md
+ create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+ create mode 100644 src/platform/mastery/teksScreenCourse.js
+ create mode 100644 tests/platform/analyticsFitsTheClass.test.mjs
+ create mode 100644 tests/platform/studentsListReadsClear.test.mjs
+ create mode 100644 tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+ create mode 100644 tests/platform/teksScreenControls.test.mjs
+ create mode 100644 tests/platform/teksScreenOpensOnCourse.test.mjs
+ create mode 100644 tests/platform/thisWeekForATeacher.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/analytics-fits-the-class.md b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bd0ee0ffd4f6fd0f310bcf4c06e0d965dcd31637
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/analytics-fits-the-class.md
+@@ -0,0 +1,11 @@
++# Analytics shows Algebra I strands only to a class with Algebra I in it (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** an Algebra II class was shown a table headed "Algebra I strand", all "Not enough evidence". Row names were centred under headings at the left.
++
++**What changes:** the table is not drawn when nobody shown is in Algebra I and nobody has done Algebra I work. A class in another course that has done some keeps the table and its numbers. Everything on the page starts at the left.
++
++**What does not:** every number, the other boxes, the groups, and every word.
++
++Held by `tests/platform/analyticsFitsTheClass.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..01242457ff800adbc928994da499375275a5598c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-this-week-for-a-teacher.md
+@@ -0,0 +1,29 @@
++# This week, said to the teacher (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 321.
++
++**Where:** Students, a student, This week.
++
++**What was wrong:** Notes written to the student stood on a panel only the teacher reads, beside the planner's own names for its reasons.
++
++| Today | Proposed |
++| --- | --- |
++| This supports what you are learning right now. | It is part of what the class is learning now. |
++| Review, after how your recent work on this went. | Review, after how recent work on this went. |
++| This supports the skill you are working toward. Strengthen it here, then you will go back. | The current work depends on this skill, so it is strengthened first. |
++| A quick check that this one has stuck. | A quick check that this has stuck. |
++| You have shown this, so here is a version that goes further. | Already shown, so this version goes further. |
++| You know this well in class — now try it the way the exam asks it. | Strong on this in class, so now it is asked the way an exam asks it. |
++| Your (test) is coming up, so this practice uses the (test) format. | A test is coming up, so this practice uses its format. |
++| You are preparing for the (test), so this practice uses its format. | The student is preparing for a test, so this practice uses its format. |
++| core expectation at stable band | the level the student is steady at now |
++| retry same standard at a manageable complexity | a step easier, after a miss on a harder question |
++| bridge should be accessible | kept within reach |
++| retention checks what was held | the level the student last held |
++| extension raises demand before complexity | deeper thinking first, harder numbers later |
++| exam style application | asked the way an exam asks it |
++| reasoning evidence supports more demand | deeper thinking, because recent work supports it |
++
++**What does not change:** What a student reads, and what is chosen for them. A reason with no words here is shown as today.
++
++**For the owner to know:** today's sentence names the test that is coming up or that the student is preparing for. The proposed one says "a test" and does not name it. The line above it still shows the test's code name beside the level of depth.
+diff --git a/docs/plans/switch-ledger/notes/students-list-reads-clear.md b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..82f80897fd31b0416fc286fcf81526e40cc22b83
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/students-list-reads-clear.md
+@@ -0,0 +1,13 @@
++# The Students list says "Establishing baseline" once a row (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the headings Supports and Math Path touched. A student with too little work yet read "Establishing baseline" twice on one row, under Mastery and under Math Path.
++
++**What changes:** the middle headings have space round them. Math Path shows a dash until there is something to say; Mastery still says why.
++
++**What does not:** any level, the label itself, and the student's own page.
++
++Cut on main, with lines clear of the first-hour lane's form F (line 279).
++
++Held by `tests/platform/studentsListReadsClear.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md b/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2e424ca4f1cd6c2e8f7a289ec93187fe6c405cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-item-analysis-no-false-zero.md
+@@ -0,0 +1,11 @@
++# Item Analysis shows a dash where nobody has answered (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** on TEKS & Mastery, a question nobody had answered read 0% on the first attempt, 0% in the end and 0 attempts, as if everyone had missed it.
++
++**What changes:** those three cells show a dash until someone answers. A question everyone missed still says 0%.
++
++**What does not:** the exports, which keep their numbers and their Responses column, and every word.
++
++Held by `tests/platform/teksItemAnalysisNoFalseZero.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a163d43bf7761f957b641918c7a013cdde8aa8fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery opens on the course of the class it shows (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the screen opened on Algebra I whatever class was chosen. An Algebra II teacher met another course's standards.
++
++**What changes:** it opens on the course of the class chosen. With several classes shown it opens on Algebra I if one of them teaches it, as before, and otherwise on the first one's course. A course the teacher picks stays until another class is chosen. TEKS Pathway starts at a standard of the course on the screen; under Algebra I it started at an Algebra II standard.
++
++**What does not:** any number, level or export, and which students are shown.
++
++Held by `tests/platform/teksScreenOpensOnCourse.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-screen-buttons.md b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb182d1770ba21cba887b380d4a468ad6b52a56e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery wears the product's own buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the four exports and the six views were the browser's grey boxes. A list reading "All classes" stood under a class already chosen in the class bar.
++
++**What changes:** the exports, the views and the class list look like the rest of the teacher's screens, and the open view is announced as the pressed one. The class list is there only when there are classes to choose among. A class picked in it no longer empties the screen after the class bar moves to another class.
++
++**What does not:** every word, what each button does, and what is in each export.
++
++Held by `tests/platform/teksScreenControls.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ada98803a7bbc1c3492660d088bb5e7d81a8de05
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,16 @@
++[
++{"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
++{"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..06e1efab60c07e18e2b3a53869820c59ef1f2dd9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"567fb68f9dd44514","at":"+8,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..42e3c1db65c24ed4696db8022ef25123e7f0b109
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"da82bc00cbd3efdc","at":"+71,2","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d751d5ed3eb4476cc28143bbdc0d390fcbdb10e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"b4cac5a0020a217a","at":"+81,27","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..961618f25f7ac9a7320e4f662244540c5896c2f5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0d5c05cdb7eab7e8e597f6217aaf3f81d44d23b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"10d37e59c919aaad","at":"+1,26 (added)","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb8be6b0b90c4e34c1f012956114c635c..bb3d5ca6472174e7c572b69f9b7ffd6dc741480e 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -23,6 +23,7 @@ import {
+ } from './platform/mastery/serverMasteryRecord.js';
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
++import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+@@ -147,24 +148,20 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     return () => { live = false; };
+   }, [loadServerMastery]);
+   const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
+-  const [classId, setClassId] = useState('All');
++  const [pickedClassId, setClassId] = useState('All');
+   const [view, setView] = useState('matrix');
+   const [search, setSearch] = useState('');
+   const [readinessOnly, setReadinessOnly] = useState(false);
+   const [selectedStudentId, setSelectedStudentId] = useState('');
+-  const [selectedCourseId, setSelectedCourseId] = useState('algebra1');
+-  const initialPathwayCode = getTexasStandardsForCourse('algebra2').find((item) => item.code === 'A2.4F')?.code
+-    || getTexasStandardsForCourse('algebra2')[0]?.code
+-    || getTexasStandardsForCourse('algebra1')[0]?.code
+-    || '';
+-  const [selectedPathwayCode, setSelectedPathwayCode] = useState(initialPathwayCode);
++  // The course and the pathway's standard the teacher picked, for the classes on the screen when they picked it.
++  const [picked, setPicked] = useState(null);
+ 
+-  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
+-  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const classOptions = useMemo(() => (Array.isArray(classes) ? classes : [])
+     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
+     .slice()
+     .sort((a, b) => String(a.name || a.period || '').localeCompare(String(b.name || b.period || ''), undefined, { numeric: true })), [classes, allStudents]);
++  // A class picked in this screen's own list counts while that class is on the screen; after the class bar moves on, no more.
++  const classId = classOptions.some((entry) => entry.classId === pickedClassId) ? pickedClassId : 'All';
+   // Named students by last name, then any with no name on file (by id).
+   const students = useMemo(
+     () => allStudents
+@@ -177,6 +174,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
++  const oneClass = classOptions.filter((entry) => entry.classId === classId);
++  const shownClasses = oneClass.length ? oneClass : classOptions;
++  const shownKey = shownClasses.map((entry) => entry.classId).join('|');
++  const current = picked?.shownKey === shownKey ? picked : null;
++  if (picked && !current) setPicked(null);
++  const selectedCourseId = current?.courseId || teksCourseForClasses(shownClasses);
++  const selectedPathwayCode = current?.pathwayCode || teksPathwayStart(selectedCourseId);
++  const setSelectedPathwayCode = (pathwayCode, courseId = selectedCourseId) => setPicked({ shownKey, courseId, pathwayCode });
++  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
++  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const courseItemAnalytics = useMemo(
+     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
+     [itemAnalytics, selectedCourseId],
+@@ -219,16 +227,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const priorPath = pathwayStandard ? getTexasVerticalPath(pathwayStandard.code, { direction: 'prior', maxDepth: 4 }) : [];
+ 
+   const handleCourseSelect = (courseId) => {
+-    setSelectedCourseId(courseId);
+     setReadinessOnly(false);
+-    const first = getTexasStandardsForCourse(courseId)[0];
+-    if (first) setSelectedPathwayCode(first.code);
++    setSelectedPathwayCode(getTexasStandardsForCourse(courseId)[0]?.code || selectedPathwayCode, courseId);
+   };
+ 
+   const handlePathwayStandardSelect = (standard) => {
+     if (!standard) return;
+-    setSelectedPathwayCode(standard.code);
+-    if (standard.courseId && getTexasStandardsForCourse(standard.courseId).length) setSelectedCourseId(standard.courseId);
++    setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
+   };
+ 
+   const exportStudentTeks = () => {
+@@ -343,10 +348,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
+-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
+-          <button type="button" onClick={exportItems}>Export Items</button>
+-          <button type="button" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
+         </div>
+       </div>
+ 
+@@ -360,13 +365,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
++        {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
+         ))}
+-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+-          <option value="All">All classes</option>
+-          {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+-        </select>
++        {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}
++        {classOptions.length > 1 && (
++          <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" className="tw-select" style={{ marginLeft: 'auto' }}>
++            <option value="All">All classes</option>
++            {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
++          </select>
++        )}
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+@@ -516,9 +525,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                   <td style={{ padding: '10px' }}>{row.intendedDifficulty} · B{row.generatorBand}</td>
+                   <td style={{ padding: '10px' }}>{row.purpose}</td>
+                   <td style={{ padding: '10px' }}>{row.responseCount}</td>
+-                  <td style={{ padding: '10px' }}>{pct(row.firstAttemptCorrectRate)}</td>
+-                  <td style={{ padding: '10px' }}>{pct(row.eventualCorrectRate)}</td>
+-                  <td style={{ padding: '10px' }}>{row.averageAttempts}</td>
++                  {/* Nobody has answered: no rate to show. A 0% there read as everyone wrong. */}
++                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.firstAttemptCorrectRate) : '—'}</td>
++                  <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.eventualCorrectRate) : '—'}</td>
++                  <td style={{ padding: '10px' }}>{row.responseCount ? row.averageAttempts : '—'}</td>
+                   <td style={{ padding: '10px' }}>{row.observedDifficultyLabel}</td>
+                 </tr>
+               ))}
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 07830d4fafcfbc4caf3b39dc9224e62147bc37b3..a45a5310a751d02cd22e2e0511f83f87dc785248 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,10 +2,11 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
+-export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness' }) => {
++export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
+-  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
++  // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index 35991f6c595697c93c446dfe4c71a01ce82e11b0..73e5346924bbb479845abf738e8c15ea823b390d 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -56,14 +56,20 @@ export const TeacherAnalyticsDashboard = ({
+     [profiles],
+   );
+ 
++  // Each student's course is on their learning profile. Nobody's known yet: as before.
++  const courses = students.map((student) => learningProfilesByStudentId[student.id]?.courseId).filter(Boolean);
++  // A class in another course that has done Algebra I work keeps the table: its numbers are real.
++  const algebraOne = !courses.length || courses.includes('algebra1')
++    || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
++
+   const groups = useMemo(
+     () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
+     [students, learningProfilesByStudentId],
+   );
+ 
+   return (
+-    <div>
+-      <DistrictAnalyticsView analytics={analytics} title="Class analytics & readiness" />
++    <div style={{ textAlign: 'left' }}>
++      <DistrictAnalyticsView analytics={analytics} title="Class analytics & readiness" algebraOne={algebraOne} />
+ 
+       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
+       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 0d8bf594f71c9a924ff7ab60de58c8b2b5bbfd25..66f5da44ad3fc51df4058bbcc062ab5c5a9b3967 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -78,6 +78,33 @@ function DokTable({ dokProfile }) {
+   );
+ }
+ 
++// Why MathMaster chose a session, said to the teacher. The student's own sentence
++// (recommendationV2.js STUDENT_EXPLANATION) says "you", and the engine's reasons are its own names.
++const WHY_THIS_SKILL = Object.freeze({
++  currentLearning: 'It is part of what the class is learning now.',
++  responsiveReview: 'Review, after how recent work on this went.',
++  foundationBridge: 'The current work depends on this skill, so it is strengthened first.',
++  retention: 'A quick check that this has stuck.',
++  extension: 'Already shown, so this version goes further.',
++});
++// The transfer reasons are weeklyTransferFramework.js TRANSFER_FRAMEWORK_REASON's, written out: importing it
++// here split that file into a chunk of its own in every first load.
++const whyThisSkill = (session) => {
++  if (session.purpose !== 'transfer') return WHY_THIS_SKILL[session.purpose] || session.studentExplanation;
++  if (session.transferFrameworkReason === 'testSoon') return 'A test is coming up, so this practice uses its format.';
++  if (['studentGoal', 'goalWithGap'].includes(session.transferFrameworkReason)) return 'The student is preparing for a test, so this practice uses its format.';
++  return 'Strong on this in class, so now it is asked the way an exam asks it.';
++};
++const WHY_THIS_LEVEL = Object.freeze({
++  retry_same_standard_at_a_manageable_complexity: 'a step easier, after a miss on a harder question',
++  bridge_should_be_accessible: 'kept within reach',
++  retention_checks_what_was_held: 'the level the student last held',
++  extension_raises_demand_before_complexity: 'deeper thinking first, harder numbers later',
++  exam_style_application: 'asked the way an exam asks it',
++  reasoning_evidence_supports_more_demand: 'deeper thinking, because recent work supports it',
++  core_expectation_at_stable_band: 'the level the student is steady at now',
++});
++
+ function SessionRow({ session }) {
+   return (
+     <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
+@@ -91,10 +118,10 @@ function SessionRow({ session }) {
+         </div>
+       </div>
+       {/* Why MathMaster chose it — the sentence the teacher will be asked about. */}
+-      <div style={{ ...MUTED, marginTop: 4 }}>{session.studentExplanation}</div>
++      <div style={{ ...MUTED, marginTop: 4 }}>{whyThisSkill(session)}</div>
+       {session.targetReason && (
+         <div style={{ ...MUTED, marginTop: 2, fontStyle: 'italic' }}>
+-          Difficulty and depth: {String(session.targetReason).replace(/_/g, ' ')}
++          Difficulty and depth: {WHY_THIS_LEVEL[session.targetReason] || String(session.targetReason).replace(/_/g, ' ')}
+         </div>
+       )}
+     </li>
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b2437cab3b27d6d272f626b3adc2bffb83..e0f23b4ebbc0ca496128340f2d3e455118114392 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -230,10 +230,11 @@ export default function StudentsRoster({
+   // badge derived from another. When they disagreed, nothing on the screen said
+   // which one to believe. The posture now reads the same Student Learning
+   // Profile the badge does; only the class level is still a class fact.
+-  const pathLabel = (student) => resolveAdaptiveRigorFromProfile({
++  const pathPosture = (student) => resolveAdaptiveRigorFromProfile({
+     courseLevel: courseContextFor(student).courseLevel,
+     profile: learningProfiles[student.id],
+-  }).label;
++  });
++  const pathLabel = (student) => pathPosture(student).label;
+ 
+   if (selected) {
+     const mastery = masterySummary(selected);
+@@ -349,7 +350,7 @@ export default function StudentsRoster({
+           </select>
+         </label>
+       </div></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
+     </div>
+   );
+diff --git a/src/platform/mastery/teksScreenCourse.js b/src/platform/mastery/teksScreenCourse.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..95f79ddef5448e53b71d88ef25641d5a97cb4991
+--- /dev/null
++++ b/src/platform/mastery/teksScreenCourse.js
+@@ -0,0 +1,26 @@
++/*
++ * WHICH COURSE THE TEKS & MASTERY SCREEN OPENS ON.
++ *
++ * It opened on Algebra I whatever class was chosen, so an Algebra II teacher
++ * met another course's standards. It opens on the course of the class (or
++ * classes) it is showing. Several classes: Algebra I if any
++ * of them teaches it, as before, otherwise the first one's course. A class
++ * with no course on file, or one with no standards loaded, says nothing, and
++ * the screen opens on Algebra I as it did.
++ */
++import { TEXAS_MATH_ACTIVE_COURSES, getTexasStandardsForCourse } from '../../texasStandards.js';
++
++const DEFAULT_COURSE = 'algebra1';
++
++export const teksCourseForClasses = (classes) => {
++  const taught = (Array.isArray(classes) ? classes : [])
++    .map((entry) => entry?.course)
++    .filter((course) => TEXAS_MATH_ACTIVE_COURSES.some((active) => active.id === course));
++  return !taught.length || taught.includes(DEFAULT_COURSE) ? DEFAULT_COURSE : taught[0];
++};
++
++// The standard the TEKS Pathway traces before the teacher picks one: of the course on the screen.
++export const teksPathwayStart = (courseId) => {
++  const standards = getTexasStandardsForCourse(courseId);
++  return (standards.find((standard) => standard.code === 'A2.4F') || standards[0])?.code || '';
++};
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111d2997d8e8dbef84bb1f3a35ec7d3690..1759288ff54172f3a7136d1efd82b61214a0a7a0 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -423,8 +423,17 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+   assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+   const teks = read('src/TexasStandardsDashboard.jsx');
+-  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+-  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
++  // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
++  // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
++  const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  for (const [pattern, selector, what] of [
++    [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
++    [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
++  ]) {
++    assert.match(teks, pattern, what);
++    const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
++    assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++  }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+   assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+diff --git a/tests/platform/analyticsFitsTheClass.test.mjs b/tests/platform/analyticsFitsTheClass.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c6f17992c60f22f0f8e052a18a87e99166efeaae
+--- /dev/null
++++ b/tests/platform/analyticsFitsTheClass.test.mjs
+@@ -0,0 +1,58 @@
++// ANALYTICS SHOWS ALGEBRA I'S STRANDS ONLY WHERE SOMEONE IS IN ALGEBRA I OR HAS DONE ITS WORK, AND STARTS EVERYTHING AT THE LEFT.
++//
++// A class in Algebra II was shown a table of Algebra I strands, all "Not enough evidence". Its row names were centred
++// under headings at the left.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async (courses, masteryProfilesByStudentId = {}) => {
++  const Dashboard = (await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
++  const { DistrictAnalyticsView } = await loader.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx');
++  const students = courses.map((_, index) => ({ id: `s${index}` }));
++  const { output } = mount(Dashboard, { students, masteryProfilesByStudentId, learningProfilesByStudentId: Object.fromEntries(courses.map((courseId, index) => [`s${index}`, courseId ? { courseId } : undefined])) });
++  const view = findElement(output, (element) => element.type === DistrictAnalyticsView);
++  return { output, drawn: DistrictAnalyticsView(view.props) };
++};
++const strands = (drawn) => findElement(drawn, (element) => element.props['aria-label'] === 'Estimated mastery by Algebra I strand');
++
++test('the Algebra I table is there for Algebra I, for a mix with it, and while no course is known', async () => {
++  for (const courses of [['algebra1'], ['algebra2', 'algebra1'], [], [null]]) assert.ok(strands((await open(courses)).drawn), JSON.stringify(courses));
++});
++
++test('and not for a class in another course, whose other numbers stay', async () => {
++  const { drawn } = await open(['algebra2', 'algebra2']);
++  assert.equal(strands(drawn), null);
++  assert.ok(all(drawn, (element) => element.props?.label === 'SAT Math on track').length === 1);
++});
++
++test('a class in another course that has done Algebra I work keeps the table, with its numbers', async () => {
++  const { drawn } = await open(['algebra2', 'algebra2'], { s0: { teks: { 'A.5A': { mastery: { estimate: 62 } } } } });
++  assert.ok(strands(drawn), 'the table is there');
++  assert.match(words(strands(drawn)), /62%/);
++});
++
++test('both halves of the page start at the left', async () => {
++  const { output, drawn } = await open(['algebra1']);
++  assert.equal(output.props.style?.textAlign, 'left');
++  assert.equal(drawn.props.style?.textAlign, 'left');
++});
+diff --git a/tests/platform/studentsListReadsClear.test.mjs b/tests/platform/studentsListReadsClear.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b9428a969c988338b63095631604c23a2693ad2
+--- /dev/null
++++ b/tests/platform/studentsListReadsClear.test.mjs
+@@ -0,0 +1,63 @@
++// THE STUDENTS LIST: HEADINGS THAT DO NOT TOUCH, AND "ESTABLISHING BASELINE" SAID ONCE A ROW.
++//
++// "Supports" and "Math Path" ran together, and a student with too little work yet was told so in both the Mastery and
++// the Math Path columns. Math Path shows a dash until there is a posture to show.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const TEKS = ['A.5A', 'A.3B', 'A.2C', 'A.7A'];
++const lesson = (id, activityRole) => ({
++  id, title: id, assignmentType: activityRole === 'dol' ? 'dol' : 'practice', evidencePolicy: { masteryEligible: true },
++  questions: TEKS.flatMap((code) => [1, 2].map((dok) => ({
++    questionId: `${id}-${code}-${dok}`, type: 'stepAlgebra', activityRole, prompt: 'Solve.', dok, difficultyBand: 3,
++    alignments: [{ framework: 'teks', code, role: 'primary', evidenceLevel: 'assessed' }],
++  }))),
++});
++const assignments = [lesson('one', 'practice'), lesson('two', 'dol')];
++const right = { status: 'correct', attemptCount: 1, totalAttempts: 1, lastAttemptAt: '2026-12-01T15:00:00.000Z' };
++const worked = Object.fromEntries(assignments.map((entry) => [entry.id, Object.fromEntries(entry.questions.map((_, index) => [index, right]))]));
++
++const open = async () => {
++  const Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  const { output } = mount(Roster, {
++    classes: [{ classId: 'a', name: 'Class A', course: 'algebra1' }], assignments,
++    students: [{ id: 's1', firstName: 'New', lastName: 'Aa', classId: 'a' }, { id: 's2', firstName: 'Busy', lastName: 'Bb', classId: 'a', gradesByAssignment: worked }],
++  });
++  return findElement(output, (element) => element.props['aria-label'] === 'Students');
++};
++
++test('Mastery, Supports and Math Path each have space on both sides', async () => {
++  const heads = all(await open(), (element) => element.type === 'th');
++  for (const label of ['Mastery', 'Supports', 'Math Path']) {
++    assert.match(heads.find((head) => words(head) === label).props.style?.padding || '', /^0 [1-9]\d*px$/, label);
++  }
++  assert.equal(heads.find((head) => words(head) === 'Math Path').props.style.whiteSpace, 'nowrap', 'over short cells it would break in two');
++});
++
++test('Math Path is a dash until there is enough work to say, and then it says it', async () => {
++  const [, fresh, busy] = all(await open(), (element) => element.type === 'tr');
++  const mathPath = (row) => words(all(row, (element) => element.type === 'td')[4]);
++  assert.equal(mathPath(fresh), '—');
++  assert.notEqual(mathPath(busy), '—');
++  assert.doesNotMatch(mathPath(busy), /baseline/i);
++});
+diff --git a/tests/platform/teksItemAnalysisNoFalseZero.test.mjs b/tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..30b41ccf5e6849ddd14a94d2bda06bd87c0c82fe
+--- /dev/null
++++ b/tests/platform/teksItemAnalysisNoFalseZero.test.mjs
+@@ -0,0 +1,49 @@
++// ITEM ANALYSIS SHOWS A DASH, NOT 0%, WHERE NOBODY HAS ANSWERED (TEKS & Mastery).
++//
++// "0%" on the first attempt read as everyone wrong. A question everyone did miss still says 0%.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const question = (questionId) => ({
++  questionId, type: 'stepAlgebra', activityRole: 'practice', prompt: 'Solve.', dok: 2,
++  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }],
++});
++
++test('a question nobody answered has no rate and no average; one that was missed has its real 0%', async () => {
++  const Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  const missed = { status: 'incorrect', attemptCount: 2, totalAttempts: 2, lastAttemptAt: '2026-12-01T15:00:00.000Z' };
++  const screen = mount(Dashboard, {
++    classes: [], loadServerMastery: async () => [],
++    assignments: [{ id: 'one', title: 'One', evidencePolicy: { masteryEligible: true }, questions: [question('q1'), question('q2')] }],
++    allStudents: [{ id: 's1', classId: 'a', gradesByAssignment: { one: { 0: missed } } }],
++  });
++  findElement(screen.output, (element) => element.type === 'button' && element.props.children === 'Item Analysis').props.onClick();
++  const region = findElement(screen.output, (element) => element.props['aria-label'] === 'Question item analysis');
++  const [heads, first, second] = all(region, (element) => element.type === 'tr');
++  const labels = all(heads, (element) => element.type === 'th').map(words);
++  const cells = (row) => Object.fromEntries(all(row, (element) => element.type === 'td').map((cell, index) => [labels[index], words(cell)]));
++  const { Responses, '1st attempt': firstTry, Eventual, 'Avg attempts': average } = cells(first);
++  assert.deepEqual([Responses, firstTry, Eventual, average], ['1', '0%', '0%', '2']);
++  const empty = cells(second);
++  assert.deepEqual([empty.Responses, empty['1st attempt'], empty.Eventual, empty['Avg attempts']], ['0', '—', '—', '—']);
++});
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..baaf0487042f12cb4d36f0dfc6f10067eb7e4f38
+--- /dev/null
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -0,0 +1,62 @@
++// TEKS & MASTERY'S BUTTONS ARE THE PRODUCT'S OWN, AND ITS CLASS LIST DOES NOT CONTRADICT THE CLASS BAR.
++//
++// The four exports and the six views were the browser's grey boxes, and a list reading "All classes" stood under a
++// class already chosen. The screen is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up
++// classes: another class chosen in the class bar arrives as new props.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++const propsFor = (...classIds) => ({
++  loadServerMastery,
++  classes: classIds.map((classId) => ({ classId, course: 'algebra1', name: `Class ${classId}`, period: 'Period 1' })),
++  allStudents: classIds.map((classId) => ({ id: `s-${classId}`, classId })),
++});
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  return {
++    update: mounted.update,
++    button: (label) => find((element) => element.type === 'button' && element.props.children === label),
++    classList: () => find((element) => element.type === 'select' && element.props['aria-label'] === 'Class'),
++    shown: () => find((element) => Array.isArray(element.props?.students) && 'profilesByStudentId' in element.props).students.map((student) => student.id),
++  };
++};
++const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item Analysis', 'TEKS Registry', 'TEKS Pathway'];
++
++test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
++  const screen = open(propsFor('a', 'b'));
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++    assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
++  }
++  const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
++  for (const label of VIEWS) assert.match(screen.button(label)?.className || '', /\btw-chip\b/, label);
++  assert.deepEqual(pressed(), ['Student Matrix']);
++  screen.button('Item Analysis').onClick();
++  assert.deepEqual(pressed(), ['Item Analysis']);
++});
++
++test('the class list is there to choose among classes, and not when one class is already chosen', () => {
++  assert.equal(open(propsFor('a', 'b')).classList()?.value, 'All');
++  assert.equal(open(propsFor('a')).classList(), undefined);
++});
++
++test('a class picked in the screen\'s own list does not empty the screen after the class bar moves on', () => {
++  const screen = open(propsFor('a', 'b'));
++  screen.button('Demand & Complexity').onClick();
++  screen.classList().onChange({ target: { value: 'b' } });
++  assert.deepEqual(screen.shown(), ['s-b']);
++  screen.update(propsFor('a'));
++  assert.deepEqual(screen.shown(), ['s-a'], 'class b was picked here, and the class bar has since chosen class a');
++});
+diff --git a/tests/platform/teksScreenOpensOnCourse.test.mjs b/tests/platform/teksScreenOpensOnCourse.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d565e752ca7e25ed52dfc5681742b769a6fbda6b
+--- /dev/null
++++ b/tests/platform/teksScreenOpensOnCourse.test.mjs
+@@ -0,0 +1,72 @@
++// TEKS & MASTERY OPENS ON THE COURSE OF THE CLASS IT IS SHOWING.
++//
++// It opened on Algebra I whatever class was chosen: an Algebra II teacher met another course's standards. The screen
++// is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up classes: another class chosen in
++// the class bar arrives as new props. The rule behind it is held on its own.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { getTexasStandard } from '../../src/texasStandards.js';
++import { teksCourseForClasses, teksPathwayStart } from '../../src/platform/mastery/teksScreenCourse.js';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const classOf = (classId, course) => ({ classId, course, name: classId, period: 'Period 1' });
++const loadServerMastery = async () => [];
++const propsFor = (...classes) => ({ classes, loadServerMastery, allStudents: classes.map((entry) => ({ id: `s-${entry.classId}`, classId: entry.classId })) });
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  const courses = () => find((element) => typeof element.props.selectedCourseId === 'string');
++  return { update: mounted.update, find, course: () => courses().selectedCourseId, pick: (courseId) => courses().onSelect(courseId) };
++};
++
++test('the screen opens on the chosen class\'s own course', () => {
++  for (const course of ['algebra2', 'grade7', 'algebra1']) assert.equal(open(propsFor(classOf('a', course))).course(), course);
++});
++
++test('another class chosen brings that class\'s course; the teacher\'s own pick stays until then', () => {
++  const algebra2 = propsFor(classOf('a', 'algebra2'));
++  const screen = open(algebra2);
++  screen.pick('algebra1');
++  assert.equal(screen.course(), 'algebra1');
++  screen.update({ ...algebra2, allStudents: [...algebra2.allStudents] });
++  assert.equal(screen.course(), 'algebra1', 'new work arriving for the same class does not undo the pick');
++  screen.update(propsFor(classOf('b', 'grade6')));
++  assert.equal(screen.course(), 'grade6');
++  screen.update(algebra2);
++  assert.equal(screen.course(), 'algebra2', 'back at the first class, its own course: the old pick ended when the class did');
++});
++
++test('a class picked in the screen\'s own list brings its course too', () => {
++  const screen = open(propsFor(classOf('a', 'algebra1'), classOf('b', 'algebra2')));
++  assert.equal(screen.course(), 'algebra1');
++  screen.find((element) => element.type === 'select' && element.props['aria-label'] === 'Class').onChange({ target: { value: 'b' } });
++  assert.equal(screen.course(), 'algebra2');
++});
++
++test('several classes: Algebra I if one of them teaches it, otherwise the first one\'s course', () => {
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'algebra1')]), 'algebra1');
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'grade8')]), 'algebra2');
++});
++
++test('no class, no course on file, or a course with no standards loaded: Algebra I, as before', () => {
++  for (const classes of [undefined, [], [classOf('a', undefined)], [classOf('a', 'geometry')]]) {
++    assert.equal(teksCourseForClasses(classes), 'algebra1');
++  }
++  assert.equal(teksCourseForClasses([classOf('a', 'geometry'), classOf('b', 'algebra2')]), 'algebra2', 'a class that says nothing is passed over');
++});
++
++test('the pathway starts at a standard of the same course', () => {
++  for (const course of ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2']) {
++    assert.equal(getTexasStandard(teksPathwayStart(course))?.courseId, course);
++  }
++});
+diff --git a/tests/platform/thisWeekForATeacher.test.mjs b/tests/platform/thisWeekForATeacher.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..86f7130e2313a25fe856c4c951e90d84bf92fffd
+--- /dev/null
++++ b/tests/platform/thisWeekForATeacher.test.mjs
+@@ -0,0 +1,43 @@
++// "This week" on a student's profile is read by the teacher (polish walk row 321).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++const row = async (session) => {
++  const { default: View } = await load('/src/components/teacher/StudentLearningProfileView.jsx');
++  const html = renderToStaticMarkup(React.createElement(View, { profile: { baseline: { requirement: {} } }, plan: { sessions: [{ skillId: 's', teksCode: 'A.5A', dok: 2, difficultyBand: 3, context: 'course', ...session }] } }));
++  return html.slice(html.indexOf('A.5A')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
++};
++
++test('no reason speaks to the student, whatever the session is for', async () => {
++  const { PURPOSE, STUDENT_EXPLANATION } = await load('/src/platform/path/recommendationV2.js');
++  const { TRANSFER_FRAMEWORK_REASON } = await load('/src/platform/path/weeklyTransferFramework.js');
++  for (const purpose of Object.values(PURPOSE)) for (const transferFrameworkReason of [null, ...Object.values(TRANSFER_FRAMEWORK_REASON)]) {
++    const words = await row({ purpose, transferFrameworkReason, studentExplanation: `you: ${STUDENT_EXPLANATION[purpose]}` });
++    assert.doesNotMatch(words, /\byou(r|'re)?\b/i, `${purpose} ${transferFrameworkReason}: ${words}`);
++  }
++});
++
++test('a session chosen for a test says so, for each reason the planner names', async () => {
++  const { TRANSFER_FRAMEWORK_REASON: REASON } = await load('/src/platform/path/weeklyTransferFramework.js');
++  assert.match(await row({ purpose: 'transfer', transferFrameworkReason: REASON.TEST_SOON }), /A test is coming up/);
++  for (const reason of [REASON.GOAL, REASON.GOAL_WITH_GAP]) assert.match(await row({ purpose: 'transfer', transferFrameworkReason: reason }), /preparing for a test/);
++});
++
++test('every level reason the planner can give has words of its own; an unknown one is still shown', async () => {
++  const source = (await import('node:fs')).readFileSync(new URL('../../src/platform/path/recommendationV2.js', import.meta.url), 'utf8');
++  const target = source.slice(source.indexOf('export const resolveTarget'), source.indexOf('export const scoreCandidate'));
++  const reasons = [...new Set([...target.matchAll(/'([a-z0-9]+(?:_[a-z0-9]+){2,})'/g)].map(([, reason]) => reason))];
++  assert.ok(reasons.length === 7, String(reasons));
++  for (const targetReason of reasons) assert.ok(!(await row({ purpose: 'retention', targetReason })).includes(targetReason.replace(/_/g, ' ')), targetReason);
++  assert.match(await row({ purpose: 'retention', targetReason: 'something_new' }), /something new/);
++});
+-- 
+2.43.0
+

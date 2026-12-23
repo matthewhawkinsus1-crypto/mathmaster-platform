@@ -1,6 +1,6 @@
 # Polish fixes
 
-- **State (2026-12-23):** thirty-three patches, none merged; every one waits for the owner's own yes. Fourteen are pull request #925. Batch three, seven patches, is "take" at audit eight once its full run is clean. Batch four, twelve patches, passed the full test run and the walks, and is with the auditors.
+- **State (2026-12-23, 06:00 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, eight files in order, is in `slice-patches/landing/`; its full test run is going and audits eight and nine are asked to confirm it. Fourteen of this lane's patches are pull request #925. Batch four: audit eight says "take" to all but `LIVE-TILE-MATH`, which is cut again as it asked. Batches five and six, ten patches, wait for their full run.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -36,15 +36,15 @@
 | List 1, 7 | SCREEN-NAMES | Dropped: the teacher view lane has it |
 | List 1, 13 | EMPTY-ANSWER-BOX | Dropped: the question-screen lane has it. Mine also emptied the answer boxes of the graph question |
 | List 1, 15, 16, 29 | REVIEW-FILLED-EXAMPLE | With audit eight. Goes in after COMBINED-FOURTEEN |
-| List 1, 23 | NO-STAMP-OVER-ANSWER | With audit eight |
-| 45 | PLAIN-HOME-WORDS | With audit eight |
-| 49 | LIVE-TILE-MATH | With audit eight |
-| 196 | WEEKLY-PATH-WEEK | With audit eight |
-| 58 | GAME-OVER-PRIZE-LINE | With audit eight |
-| 86 | SIGN-CHART-WORDS | With audit eight |
-| 89 | REGRESSION-HEADER | With audit eight |
-| 26 | WEEKLY-PATH-READY | With audit eight |
-| 349 | PRINT-FROM-DARK-THEME | With audit eight |
+| List 1, 23 | NO-STAMP-OVER-ANSWER | Audit eight: take. Waits for the owner's yes |
+| 45 | PLAIN-HOME-WORDS | Audit eight: take. Cut again with a stricter check only |
+| 49 | LIVE-TILE-MATH | Cut again as audit eight asked: money stays. With audit eight |
+| 196 | WEEKLY-PATH-WEEK | Audit eight: take. Waits for the owner's yes |
+| 58 | GAME-OVER-PRIZE-LINE | Audit eight: take. Waits for the owner's yes |
+| 86 | SIGN-CHART-WORDS | Audit eight: take. Waits for the owner's yes |
+| 89 | REGRESSION-HEADER | Audit eight: take. Waits for the owner's yes |
+| 26 | WEEKLY-PATH-READY | Audit eight: take. Waits for the owner's yes |
+| 349 | PRINT-FROM-DARK-THEME | Audit eight: take. Waits for the owner's yes |
 | New | QUESTION-OPENS-IN-PLACE | With audit eleven: "take" once a full run is clean |
 | #925 | FIX-925-CREATE-SCENE | On the pull request's branch |
 | 12, 333, 336, 350 | | Dropped: other lanes have them |
@@ -53,6 +53,17 @@
 | List 1, 28 | The red box on a practice lesson | Dropped: the assignments lane has it |
 | List 1, 14 | "6x + 0 = 1x + 15" | Not built: the content fixes lane fixed it in the questions. 19 leftovers sent to them |
 | List 1, 10 | INTEGRITY-BOX-AFTER-WORK | With audit eight. The owner said yes to the move (Q240) |
+| 398 | UPGRADE-SAYS-IT-ONCE, UPGRADE-NAMES-THE-QUESTION | Batches five and six: full run going |
+| 399 | NOTICES-ABOVE-THE-BUTTONS | Batch five: full run going |
+| 115 | PUBLISHED-COMES-FIRST | Batch five: full run going |
+| 338 | MATRIX-TOO-FEW | Batch five: full run going |
+| 57 | HOME-BEFORE-FIRST-CLASS | Batch five: full run going. The words of the "Administration" steps are another lane's |
+| 389 | TOOLS-LIST-STAYS-PUT | Batch five: full run going |
+| 404 | DEMO-PATH-NAMED | Batch six: full run going |
+| 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: full run going |
+| 241 | NO-DATABASE-TEXT | Batch six: full run going |
+| 55, 246 | | Dropped: the student screens lane has them |
+| 371 | | For the owner, below |
 
 ### Landing order in the gradebook
 
@@ -63,6 +74,12 @@
 ### A week that cannot be finished
 
 My Math Path's weekly plan can ask for a skill with no published practice. The student then has no way to finish the week. `WEEKLY-PATH-READY` stops offering Start for it, but does not change what the week asks for. That is a rule, so it is the owner's to decide.
+
+**Ruled:** the week skips a skill with no practice (Q253).
+
+### Only Texas standards (row 371)
+
+A visitor from another state finds only the Texas standards. No other state's standards are built in, and no screen says so. What should the product say to that visitor? The words are the owner's, so nothing is built.
 
 ### New sentences for the owner to read before they ship
 

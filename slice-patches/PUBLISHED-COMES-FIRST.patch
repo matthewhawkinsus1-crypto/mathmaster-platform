@@ -1,0 +1,407 @@
+From 6be39b24c2068b746f885d056ee710dcb97007ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:47:03 +0000
+Subject: [PATCH 1/2] Published comes first after Create & Assign
+
+four notices were up at once: two steps the teacher had already done, a Google Classroom warning, and "Published" last.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/published-comes-first.md            | 11 +++
+ src/app/teacher/AnsweredNotices.jsx           | 28 +++++++
+ src/app/teacher/TeacherWorkspace.jsx          |  8 +-
+ src/app/teacher/workspaceAssignmentActions.js | 31 +++++---
+ .../publishedComesFirstJourneys.mjs           | 77 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 7 files changed, 148 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/published-comes-first.md
+ create mode 100644 src/app/teacher/AnsweredNotices.jsx
+ create mode 100644 tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..0247ecf9f556e3685b9b4a27eac11d24d8f8689d 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Published comes first after Create & Assign
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/published-comes-first.md b/docs/plans/switch-ledger/notes/published-comes-first.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2169128c898f8d1762f79cef5819d25eff384386
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/published-comes-first.md
+@@ -0,0 +1,11 @@
++# Published comes first after Create & Assign (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** four notices were up at once: two steps the teacher had already done, a Google Classroom warning, and "Published" last.
++
++**What changes:** each step's notice goes when the next step begins, and "Published" stands above what Google Classroom said.
++
++**What does not:** every word, what is saved, and what is posted.
++
++Held by `tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs`.
+diff --git a/src/app/teacher/AnsweredNotices.jsx b/src/app/teacher/AnsweredNotices.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..6180775e4857b87a57c7dab82f71744a949bb0cf
+--- /dev/null
++++ b/src/app/teacher/AnsweredNotices.jsx
+@@ -0,0 +1,28 @@
++import { useEffect } from 'react';
++import { useToast } from '../../ui/Toast.jsx';
++
++/*
++ * A NOTICE GOES WHEN THE NEXT STEP ANSWERS IT.
++ *
++ * Assigning a lesson says what to do next, a step at a time. Each step answers
++ * the one before, so the notice before it goes then, and does not stay over
++ * the next one. The workspace draws this once: it holds the pop-ups' own
++ * dismiss, no state, and draws nothing.
++ */
++let dismiss = null;
++let shown = null;
++
++/** Close the last step's notice; `next` is the id of the notice that replaces it. */
++export const answerNotices = (next = null) => {
++  if (shown !== null) dismiss?.(shown);
++  shown = next;
++};
++
++export default function AnsweredNotices() {
++  const { dismissToast } = useToast();
++  useEffect(() => {
++    dismiss = dismissToast;
++    return () => { dismiss = null; };
++  }, [dismissToast]);
++  return null;
++}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957762e4285a605b0205199f5bcf62bf1b..906063c88cf9a29f939fc1ce314ad073de517bab 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -37,6 +37,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+ // The five panels drawn closed on every screen, each mounted when it first
+ // opens (./teacherPanels.js), and their code fetched while the browser is idle.
+ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
++import AnsweredNotices, { answerNotices } from './AnsweredNotices.jsx';
+ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+@@ -321,9 +322,11 @@ export default function TeacherWorkspace({
+   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
+   // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
+   // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
++  // With them, the hold on the last step's notice (./AnsweredNotices.jsx).
+   const connectorBridges = (
+     <Suspense fallback={null}>
+       <DistrictConnectorBridges user={user} classes={classes} students={allStudents} recordAttendance={handleRecordStudentSupportEvent} />
++      <AnsweredNotices />
+     </Suspense>
+   );
+   // "Try the new teacher view" (docs/plans/2026-12-07-teacher-view-redesign.md):
+@@ -371,6 +374,7 @@ export default function TeacherWorkspace({
+     authoringKit,
+     autoPublishAssignmentPackageToClassroom,
+     classes,
++    answerNotices,
+     confirmAction,
+     editingAssignmentDates,
+     fetchAssignments,
+@@ -513,10 +517,10 @@ export default function TeacherWorkspace({
+     setAssignmentSearch('');
+     beginEditAssignmentDates(assignment);
+     setTeacherTab('assignments');
+-    toastInfo(
++    answerNotices(toastInfo(
+       'Choose the class and dates',
+       'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
+-    );
++    ));
+   };
+ 
+   const selectedAssignment = assignments.find((assignment) => assignment.id === gradebookFilter.assignmentId) || null;
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 74ff8bab7dd97b074e8b468254dc958482301ef6..7512c3066f1e49e7929ef4637a022a7cc2902ebe 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -50,6 +50,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
+ export function createAssignmentActions(scope) {
+   const {
++    answerNotices,
+     allStudents,
+     assignmentFolderPaths,
+     assignmentPreflight,
+@@ -260,6 +261,9 @@ export function createAssignmentActions(scope) {
+     // created nothing and leaves the review open to try again; a failure after
+     // it must never read as "not created", or a second press duplicates it.
+     let committed = false;
++    // What Google Classroom said, told after "Published": the lesson is live either way.
++    const classroomNotices = [];
++    answerNotices();
+     try {
+       const {
+         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
+@@ -638,27 +642,27 @@ export function createAssignmentActions(scope) {
+             // eslint-disable-next-line no-await-in-loop
+             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
+             if (classroomResult.status === 'needs-mapping') {
+-              toastWarning(
++              classroomNotices.push(() => toastWarning(
+                 'MathMaster assignment published; Classroom needs a mapping',
+                 `${createdAssignment.title} was assigned in MathMaster, but no saved Google Classroom mapping matches ${createdAssignment.assignedClassPeriods.join(', ')}. Map that class once in Google Classroom Manager and publish/retry there.`,
+-              );
++              ));
+             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
+-              toastWarning(
++              classroomNotices.push(() => toastWarning(
+                 'MathMaster assignment published; Classroom needs attention',
+                 `${createdAssignment.title} is live in MathMaster. Google Classroom published ${classroomResult.published || 0} destination(s) and failed ${classroomResult.failed || 0}. Open Google Classroom Manager for details/retry.`,
+-              );
++              ));
+             } else if (classroomResult.status === 'published') {
+-              toastSuccess(
++              classroomNotices.push(() => toastSuccess(
+                 'Google Classroom published',
+                 `${createdAssignment.title} was posted automatically to ${classroomResult.published} mapped Classroom destination${classroomResult.published === 1 ? '' : 's'}.`,
+-              );
++              ));
+             }
+           } catch (classroomError) {
+             console.error('Automatic Google Classroom publication failed:', classroomError);
+-            toastWarning(
++            classroomNotices.push(() => toastWarning(
+               'MathMaster assignment published; Classroom did not post',
+               `${createdAssignment.title} is live in MathMaster, but Google Classroom returned: ${classroomError.message}`,
+-            );
++            ));
+           }
+         }
+       }
+@@ -690,12 +694,14 @@ export function createAssignmentActions(scope) {
+ 
+       const repairMessage = '';
+       const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
++      // Published first, then what Google Classroom said about it.
+       toastSuccess(
+         creationMode === 'library' ? `Saved “${title}” to the library` : `Published “${title}”`,
+         creationMode === 'library'
+           ? `${sourceMessage} Not assigned to any class yet, so it has no due date. Assign it when you are ready.${folder ? `\nFolder: ${folder}` : ''}${repairMessage}`
+           : `${sourceMessage} Assigned to ${assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
+       );
++      classroomNotices.forEach((tell) => tell());
+ 
+     } catch (error) {
+       if (committed) {
+@@ -704,6 +710,7 @@ export function createAssignmentActions(scope) {
+         console.error('Created the assignment, but a step after saving it failed:', error);
+         setAssignmentPreflight(null);
+         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
++        classroomNotices.forEach((tell) => tell());
+       } else {
+         toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
+       }
+@@ -1419,10 +1426,10 @@ export function createAssignmentActions(scope) {
+           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
+         });
+         setEditingAssignmentId(null);
+-        toastInfo(
++        answerNotices(toastInfo(
+           'Review before assigning',
+           'The library template is staying unchanged. Preflight will create the correct destination version(s) for the classes you selected.',
+-        );
++        ));
+       } catch (error) {
+         toastError('Could not open assignment Preflight', error.message);
+       }
+@@ -1456,10 +1463,10 @@ export function createAssignmentActions(scope) {
+           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
+         });
+         setEditingAssignmentId(null);
+-        toastInfo(
++        answerNotices(toastInfo(
+           'Review the added class delivery',
+           'The current class assignment and its dates stay unchanged. MathMaster reused the assignment for only the new class(es), so their due date and Standard/Honors depth can be managed independently.',
+-        );
++        ));
+       } catch (error) {
+         toastError('Could not prepare the added class', error.message);
+       }
+diff --git a/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..10d9cacbe12b43838975302b877b016aea1aeb50
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+@@ -0,0 +1,77 @@
++// A LESSON IS PUBLISHED: THAT COMES FIRST, AND ALONE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// After "Create & Assign", four notices were up at once: two steps the teacher
++// had already done, a Google Classroom warning, and "Published" last. Here:
++// each step's notice goes when the next begins, and "Published" stands above
++// what Google Classroom said. The lesson is stored once either way.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const titles = (page) => page.locator('.mm-toast__title').allTextContents();
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${PAGE}?reset=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++await page.addInitScript((key) => {
++  // Two of the harness's lessons, with the course and answers the editor and Assignment Review ask for.
++  const saved = localStorage.getItem(key);
++  if (!saved || saved.includes('"courseId":"algebra2"')) return;
++  localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => (!['assignments/a-library', 'assignments/a-today'].includes(where) ? [where, data] : [where, {
++    ...data, courseId: 'algebra2', standards: ['A2.6E'],
++    sections: data.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++  }]))));
++}, STORE);
++await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++// Notices stay up through the whole journey, so an answered one can only have been taken away.
++await page.evaluate(() => { const real = window.setTimeout; window.setTimeout = (run, ms, ...rest) => real(run, ms >= 5000 && ms <= 10000 ? 600000 : ms, ...rest); });
++await open(page, /Library$/);
++await page.getByRole('button', { name: 'Assign to class' }).first().click();
++await page.locator('label', { hasText: 'Algebra II Lab — Period 3' }).locator('input[type="checkbox"]').last().check();
++check((await titles(page)).join() === 'Choose the class and dates', 'assigning says what to do first', (await titles(page)).join(' | '));
++await page.getByRole('button', { name: 'Save Dates' }).click();
++await page.locator('.mm-toast', { hasText: 'Review before assigning' }).waitFor({ timeout: 60000 });
++check((await titles(page)).join() === 'Review before assigning', 'the review takes the place of the step before it', (await titles(page)).join(' | '));
++const before = await page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length);
++await page.getByRole('dialog', { name: 'Lesson pre-flight review' }).getByRole('button', { name: 'Create & Assign' }).click({ force: true });
++await page.locator('.mm-toast', { hasText: 'Published “' }).waitFor({ timeout: 60000 });
++await page.waitForTimeout(500);
++const after = await titles(page);
++check(after.length === 2 && /^Published “/.test(after[0]) && /Classroom needs a mapping/.test(after[1]), 'then "Published", with what Google Classroom said under it', after.join(' | '));
++check((await page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length)) === before + 1, 'one assignment is stored');
++await shot(page, 'published');
++await context.close();
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nPublished comes first, and no answered step is left up.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..596dc43ad2bbd2851140cbe12767a8dfd977b7f9 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk: Published comes first after Create & Assign.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 5a60752c0ca17fbdde5046a8bd44a732fc1f8631 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:47:04 +0000
+Subject: [PATCH 2/2] Ledger: Published comes first after Create & Assign, box
+ a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/app/teacher/AnsweredNotices.jsx.json  |  3 +++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  8 ++++++++
+ .../workspaceAssignmentActions.js.json        | 19 +++++++++++++++++++
+ 3 files changed, 30 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf753406ac8b5c5e53bf8b4367797a646b1c7180
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7ecf3ad58da751ff","at":"+1,28 (added)","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..43e60e602ae1dc87246b1241d60bd960627a4bca
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..84effaef054b35c458f1f5f586bc3a4e7d94e3b5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -0,0 +1,19 @@
++[
++{"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3d5a0967a3bd96c5","at":"+648","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"ec076468762065b2#2","at":"+650","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
++]
+-- 
+2.43.0
+

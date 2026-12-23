@@ -1,3 +1,24 @@
+From 2d874521a259d24433d721d69a4d5a5f11b9b4ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:16:07 +0000
+Subject: [PATCH 1/2] Home and the class page do not explain the program
+
+the foot of Home and the class page told a teacher how the program loads.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/plain-home-words.md   | 13 ++++
+ src/ClassesWorkspace.jsx                      |  5 +-
+ .../teacher/NeedsAttentionQueue.jsx           | 11 ++--
+ .../plainHomeWordsJourneys.mjs                | 62 +++++++++++++++++++
+ .../teacherWorkflow/studentNameJourneys.mjs   |  2 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ .../platform/teacherMemoryFootprint.test.mjs  |  2 +-
+ 8 files changed, 93 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/plain-home-words.md
+ create mode 100644 tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..9684fa53a0cb99cd002e68fa2ffd887ea9b732a2 100644
 --- a/.github/workflows/student-teacher-journeys.yml
@@ -33,28 +54,6 @@ index 0000000000000000000000000000000000000000..4a17dfe2a0ccc617ebf5bedd65f6faa8
 +**What does not:** what each page loads, checks or lists.
 +
 +Held by `tests/platform/teacherMemoryFootprint.test.mjs` and `tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs`.
-diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..0762ec9f2da18a06fac0fda928d81d6e99e65e50
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
-+{"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..6a1574e5edadfc54cb19d544056287a724d7464f
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
-+{"key":"0cc4267d7bf6d422","at":"+72,3","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
-+{"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
-+{"key":"cfc87a7ba49f2240","at":"+157","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
-+]
 diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
 index 4a7d3ecfc00dac7b41600a9f65f32ede03fb9ff5..8122f74fc447fa5dc456466c352462d07f70ccc0 100644
 --- a/src/ClassesWorkspace.jsx
@@ -113,7 +112,7 @@ index 6c2b6c806df35a0211a7ca5053341436180957ca..c918132d8333c205b8751f13d8387cfa
          )}
 diff --git a/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..78cfd45400490334ac4a95eae0bd7caa4f4d9d8b
+index 0000000000000000000000000000000000000000..4984304a091ad170bfc2fdbe641514bb01498051
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
 @@ -0,0 +1,62 @@
@@ -148,7 +147,7 @@ index 0000000000000000000000000000000000000000..78cfd45400490334ac4a95eae0bd7caa
 +  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
 +  if (!ok) failures.push(label);
 +};
-+const INSIDES = /lightweight|in memory|live roster|academic-history/gi;
++const INSIDES = /Live classroom ready|lightweight|in memory|live roster|academic-history/gi;
 +
 +for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
 +  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
@@ -218,3 +217,46 @@ index e40bbb0b6e41c5aa9c7508cb07a77d7c127c269a..8e9650c162d6bf88193c9d1e2ba3e68d
  });
  
  test('Parent Contacts opts into complete academic detail only while that tab is open', () => {
+-- 
+2.43.0
+
+
+From edb6aadecdaa540cf9e2db004408e77e33a1d41b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:16:08 +0000
+Subject: [PATCH 2/2] Ledger: Home and the class page do not explain the
+ program, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json      | 4 ++++
+ .../src/components/teacher/NeedsAttentionQueue.jsx.json     | 6 ++++++
+ 2 files changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0762ec9f2da18a06fac0fda928d81d6e99e65e50
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a1574e5edadfc54cb19d544056287a724d7464f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"0cc4267d7bf6d422","at":"+72,3","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"cfc87a7ba49f2240","at":"+157","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"}
++]
+-- 
+2.43.0
+

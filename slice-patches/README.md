@@ -2,6 +2,142 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch six
+
+Four patches on main `e9327740c`. No new sentence: "Question 1", "For example:", "VIEW AS DEMO STUDENT" and both "unavailable" sentences are already in the product or in a patch here.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `DEMO-PATH-NAMED` | 404 | In the demo school, a My Math Path session is headed with its skill, not "this skill", and "CLIENT ONLY · NO SERVER DATA" is gone. | Visitors and teachers, laptop and phone |
+| `UPGRADE-NAMES-THE-QUESTION` | 398, the rest | "Upgrade to Content V2" says "Question 1" and shows an example equation, not "m3l1-dol-1" and "Solve {{equation}}". | Teachers, both views, laptop and phone |
+| `ACCOUNTS-TAB-NAMED` | 380, the name | Administration, Classes & rosters, names the "Accounts & sign-in" tab by its own name. | Administrators |
+| `NO-DATABASE-TEXT` | 241 | When the server refuses, My Math Path says "Mastery data is unavailable.", not "evaluation error at L1204". | Teachers and students, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `e9327740c` |
+| --- | --- | --- |
+| `DEMO-PATH-NAMED` | `5eef9f58acd01f36ec3e9cd48d3c7d752684fa64cf7a60f1156f580a276dffbb` | `17744838c5957048893315e2c771aa484bddfed3` |
+| `UPGRADE-NAMES-THE-QUESTION` | `d55d617b1e38359c891c64e99acc96007df877279a57e7a2bf3a52d39a92697d` | `8626838e9a42e84b964034992ddf50d5af4a25fc` |
+| `ACCOUNTS-TAB-NAMED` | `8683e4d17f6e3e505555116346477e2fb637e44dbf8f6006c719e3d86b9b5a90` | `ad322fab312fc071933f31621734ba53966d86e3` |
+| `NO-DATABASE-TEXT` | `99dbf60ede8b01a4d75bd0e6a5b5cec4bba386f8ff367b0020522590fc7d5c68` | `68f80f844c850e40cce205373d22f6aa5cca6a2f` |
+
+Checked together with batch five; the numbers are there.
+
+| Patch | Browser check |
+| --- | --- |
+| `DEMO-PATH-NAMED` | `demoPathNamedJourneys.mjs` |
+| `UPGRADE-NAMES-THE-QUESTION` | `upgradeNamesTheQuestionJourneys.mjs` |
+| `ACCOUNTS-TAB-NAMED` | `accountsTabNamedJourneys.mjs` |
+| `NO-DATABASE-TEXT` | `noDatabaseTextJourneys.mjs` |
+
+`DEMO-PATH-NAMED` changes one platform test: it asked for the words "CLIENT ONLY" on the screen. It now asks for the sentence that says the demo runs only in this browser, and that the programmer's labels are gone.
+
+**Of these rows, not done here:** 380 also asks for a search and an "add a student" on Classes & rosters, which is a feature. Rows 55 and 246 are the student screens lane's, which built them first; my two patches for them are dropped.
+
+**DEMO-PATH-NAMED**
+
+![In the demo school, a My Math Path session is headed with its skill, not "this skill", and "CLIENT ONLY · NO SERVER DATA" is gone](pictures/demo-path-named.jpg)
+
+**UPGRADE-NAMES-THE-QUESTION**
+
+!["Upgrade to Content V2" says "Question 1" and shows an example equation, not "m3l1-dol-1" and "Solve {{equation}}"](pictures/upgrade-names-the-question.jpg)
+
+**ACCOUNTS-TAB-NAMED**
+
+![Administration, Classes & rosters, names the "Accounts & sign-in" tab by its own name](pictures/accounts-tab-named.jpg)
+
+**NO-DATABASE-TEXT**
+
+![When the server refuses, My Math Path says "Mastery data is unavailable.", not "evaluation error at L1204"](pictures/no-database-text.jpg)
+
+
+## Batch five
+
+Six patches on main `e9327740c`. Every word in them is already in the product.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `UPGRADE-SAYS-IT-ONCE` | 398, half | After "Upgrade to Content V2" the dialog says it saved once, and nothing covers its Done button. | Teachers, both views, laptop and phone |
+| `NOTICES-ABOVE-THE-BUTTONS` | 399 | A notice sits above the buttons of the question editor and of Assignment Review, not over them. | Teachers, both views, laptop and phone |
+| `PUBLISHED-COMES-FIRST` | 115 | After Create & Assign, "Published" comes first, then what Google Classroom said. The notices of the steps already done are gone. | Teachers, both views, laptop and phone |
+| `MATRIX-TOO-FEW` | 338 | In the TEKS matrix, a student with too few questions reads "Insufficient Evidence" first, with the percent small under it. | Teachers, both views, laptop and phone |
+| `HOME-BEFORE-FIRST-CLASS` | 57 | Home for a teacher with no class yet shows no live room and no invented periods. | Teachers, today's view, laptop and phone |
+| `TOOLS-LIST-STAYS-PUT` | 389 | In the Math Tools Lab at 1100 wide and under, the list of tools stays above the tool; before, the tool slid under it. | Teachers, tablet and phone widths |
+
+| Patch | sha256 | Tree it gives on `e9327740c` |
+| --- | --- | --- |
+| `UPGRADE-SAYS-IT-ONCE` | `c20f2efde84a6515d1087b329464070218cfe9e81a7658a9c9d838138a530e4a` | `c84d53f6edd47c098268651683113f49d9a5c50d` |
+| `NOTICES-ABOVE-THE-BUTTONS` | `524258a3a257a53d54a6c67eb949f2ea4fb3969bb61315b0ac0301a530d4c06c` | `6f59f3ae8ae34c43fc7238cf50d1274900bd5a03` |
+| `PUBLISHED-COMES-FIRST` | `5dbab76735c3a6da1e821f3682bc3eb7028970e36004cc00eacb9dfb4576728c` | `65aac54ef4366ad256e661e2e25b72d34fd487f9` |
+| `MATRIX-TOO-FEW` | `900f036160258c7fe70e4e99afd96df51cea06342927e8d4c62b47b9c2ab40b3` | `a9e01e0d0f75226a54f338008462c9a404136e88` |
+| `HOME-BEFORE-FIRST-CLASS` | `8459e0e5ec7f891523615e08f7df1ac08e2b56b937decf4db8bdfa82b275974d` | `64164bc48c45077b4492c8759f102b9acc051d03` |
+| `TOOLS-LIST-STAYS-PUT` | `9021b0ce57ca7a8b25ae10a014bb613b5de9d3d8db5550f1ef477dce3e0dad78` | `7b5e2c89e9da938d9774193e59110cfbae595d98` |
+
+| Check, on all six with batch six's four (tree `c59c2709a079`) | Result |
+| --- | --- |
+| Platform tests | Running |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | Each patch's own passes there, and failed on the old code |
+| Shared walks | On an earlier cut of these six: forced colors, large text for teachers and the teacher screen sweep pass. The accessibility check is running |
+
+**First load, these six and batch six's four together:** 0 bytes as written on sign-in, student home and teacher home.
+
+`PUBLISHED-COMES-FIRST` was cut again after a full run: two tests hold where the TEAMS bridges are drawn, and the first cut moved them. It now leaves them where they were. No test was changed for it.
+
+| Patch | Browser check |
+| --- | --- |
+| `UPGRADE-SAYS-IT-ONCE` | `contentUpgradeSaidOnceJourneys.mjs` |
+| `NOTICES-ABOVE-THE-BUTTONS` | `noticesAboveFooterJourneys.mjs` |
+| `PUBLISHED-COMES-FIRST` | `publishedComesFirstJourneys.mjs` |
+| `MATRIX-TOO-FEW` | `matrixTooFewQuestionsJourneys.mjs` |
+| `HOME-BEFORE-FIRST-CLASS` | `homeBeforeFirstClassJourneys.mjs` |
+| `TOOLS-LIST-STAYS-PUT` | `mathToolsListStaysPutJourneys.mjs` |
+
+Two of them, `UPGRADE-SAYS-IT-ONCE` and `UPGRADE-NAMES-THE-QUESTION` of batch six, change the same dialog in different places. `UPGRADE-SAYS-IT-ONCE` moves one platform test with it: the test looked for the first line of the code the patch rewrites. It now looks for the new line, and also checks that a refresh that failed is reported as "the save succeeded, but…".
+
+**UPGRADE-SAYS-IT-ONCE**
+
+![After "Upgrade to Content V2" the dialog says it saved once, and nothing covers its Done button](pictures/upgrade-says-it-once.jpg)
+
+**NOTICES-ABOVE-THE-BUTTONS**
+
+![A notice sits above the buttons of the question editor and of Assignment Review, not over them](pictures/notices-above-the-buttons.jpg)
+
+**PUBLISHED-COMES-FIRST**
+
+![After Create & Assign, "Published" comes first, then what Google Classroom said. The notices of the steps already done are gone](pictures/published-comes-first.jpg)
+
+**MATRIX-TOO-FEW**
+
+![In the TEKS matrix, a student with too few questions reads "Insufficient Evidence" first, with the percent small under it](pictures/matrix-too-few.jpg)
+
+**HOME-BEFORE-FIRST-CLASS**
+
+![Home for a teacher with no class yet shows no live room and no invented periods](pictures/home-before-first-class.jpg)
+
+**TOOLS-LIST-STAYS-PUT**
+
+![In the Math Tools Lab at 1100 wide and under, the list of tools stays above the tool; before, the tool slid under it](pictures/tools-list-stays-put.jpg)
+
+
+## Which patches add to a student's first load
+
+Each patch alone on main `e9327740c`, bytes as written, which repeat exactly. Downloaded sizes wander by up to about 30 bytes when nothing changed, so only the larger ones mean anything.
+
+| Patch | As written | Downloaded, about |
+| --- | --- | --- |
+| `TEACHER-NOT-ADDED-YET` | +325 | +97 |
+| `WARMUP-BAND-COVERS-NOTHING` (in the fourteen) | +253 | +75 |
+| `TIMED-NOTICES-CLOSE` (in the fourteen) | +218 | +78 |
+| `QUESTION-OPENS-IN-PLACE` | +187 | +74 |
+| `ACCOUNT-ERROR-TITLE` (in the fourteen) | +106 | +24 |
+| `SUPPORT-REPORT-PRINTS` (in the fourteen) | +100 | +61 |
+| `VIEW-STUDENT-WORK` | +55 | +42 |
+| `GAME-OVER-PRIZE-LINE` | +29 | +16 |
+| `PRINT-FROM-DARK-THEME` | -253 | -2 |
+| `PINNED-BARS-CLEAN-EDGES` (in the fourteen) | -268 | -69 |
+
+`LIVE-TILE-MATH` takes 11 off. Every other patch adds 0 as written. Not measured alone: `GRADE-EXPORT-WITHOUT-TEAMS`, which is held, and `REVIEW-FILLED-EXAMPLE`, which needs the fourteen first.
+
 ## Batch four
 
 Twelve patches.
@@ -26,8 +162,8 @@ Twelve patches.
 | `NO-STAMP-OVER-ANSWER` | `59c3babfa76ae3502f83bbbd1427b705be8262e764123f167a250b32b9cca9e4` | `32a5b9bb4` | `db0861efcfecd0afa18e66df17a21d880b1d065a` |
 | `REVIEW-FILLED-EXAMPLE` | `dbdd30f679a1c9eb65f63ea91b6127db37ee6bde5b93e296dfc437b59bb57da0` | the fourteen (`63a1f35add8d`) | `5ad412b0161b26fd87ebae15a37fa701fd0a4348` |
 | `WEEKLY-PATH-WEEK` | `c0412f64e661629091439e1960191f298447dd6d1046e34876c2469edbdb8694` | `870b3d781` | `7a343388f65aa305e04212370a96c619b2c2891a` |
-| `PLAIN-HOME-WORDS` | `f6840348f7239002af736f664469fc1dce037e73b91f7de0f9ccccb1cd0759f1` | `870b3d781` | `99a42654c2992ba4106a2240b497dc63da163700` |
-| `LIVE-TILE-MATH` | `1d9591b26ca5ffea4b20f9be0cd901a8ec48da482232779b2f5dfc2d74895e5d` | `870b3d781` | `95fbdb0fe059bc459acb6cf45ec7962f766c4540` |
+| `PLAIN-HOME-WORDS` | `97a2faaba1da86a3208f3d91ca8a2a4791e87fbb786bff2e2f5718b5e2548bc4` | `870b3d781` | `f58fb566498feb87741a772bf1e316b3de8bbbc2` |
+| `LIVE-TILE-MATH` | `5726c7b2cbe48c3d9bc2ecd784d9f0742b7fd2a0a6af32ecfce9a579efb2b8b0` | `870b3d781` | `dcab0ae0a46d19629a2995938c34f50fcfc68b66` |
 | `GAME-OVER-PRIZE-LINE` | `13d29cf329397ef106a1d0bd3655c6e0b79fa9b3a58b926c11fa9d51811a0fe0` | `870b3d781` | `c29db6ad726a5fadf0f3349516671e5c8c4a8c69` |
 | `SIGN-CHART-WORDS` | `7b59f650e0d6bc4686a04154e71ff8e39d577c0762667174e6c301ece44b5118` | `870b3d781` | `de0b280fdb87322991f815d187cfb0980703c409` |
 | `REGRESSION-HEADER` | `571af19472cde46b4df70b188f5624357203c938d1701d28896a2a1064618730` | `870b3d781` | `05e97626079ab01041119b396af48781abcc793d` |
@@ -37,6 +173,8 @@ Twelve patches.
 | `QUESTION-OPENS-IN-PLACE` | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` | `5f52032a5` | `39760e9cbefc835f6a2d542c0df13a6580b484bd` |
 
 Each applies alone on main `5f52032a5`, except `REVIEW-FILLED-EXAMPLE`, which needs `COMBINED-FOURTEEN` first: it carries on from `DIFFERENT-VERSIONS-SAID`.
+
+`LIVE-TILE-MATH` was cut again after audit eight: an amount of money stays on a tile ("each have $40 left"), and a fraction that holds a root or a power is still a fraction. `PLAIN-HOME-WORDS` was cut again with a stricter browser check; what people see is the same.
 
 `LIVE-TILE-MATH` and `VIEW-STUDENT-WORK` (batch three) each add a name to one list in `src/app/teacher/teacherPanelPrefetch.js`. Whichever lands second joins the two lists by hand.
 

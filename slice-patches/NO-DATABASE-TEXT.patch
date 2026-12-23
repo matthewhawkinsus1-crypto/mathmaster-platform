@@ -1,0 +1,201 @@
+From 9bc007d04626bea315a5ac37f9066ade8372c07a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:14:47 +0000
+Subject: [PATCH 1/2] My Math Path shows no database text
+
+a refused read showed "evaluation error at L1204" in a red box.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/no-database-text.md   | 11 +++
+ src/components/student/MyMathPathApp.jsx      | 12 +++-
+ .../noDatabaseTextJourneys.mjs                | 71 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 99 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/no-database-text.md
+ create mode 100644 tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..6357f89d6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: My Math Path, when the server refuses
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/no-database-text.md b/docs/plans/switch-ledger/notes/no-database-text.md
+new file mode 100644
+index 000000000..683a56e3c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-database-text.md
+@@ -0,0 +1,11 @@
++# My Math Path shows no database text (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** when the server refused to give a student's mastery record or practice history, My Math Path showed the database's own words ("evaluation error at L1204:26…") to the teacher and to the student.
++
++**What changes:** the red box says "Mastery data is unavailable." or "Practice history is temporarily unavailable.", sentences these screens already had. With no Wi-Fi it says so. The raw text goes to the browser console, for support.
++
++**What does not:** what is read, who may read it, and the rest of the screen.
++
++Held by `tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs`.
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d..c4935e0b6 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -9,6 +9,7 @@ import MyMathPathProgress from './MyMathPathProgress.jsx';
+ import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
+ import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
++import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+ import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+ import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
+@@ -961,9 +962,16 @@ export const MyMathPathApp = (props) => {
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+     ]);
+     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
+-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
++    else {
++      // The database's own words ("evaluation error at L1204") are for support, not for the page.
++      console.error('Could not load the mastery state:', masteryResult.reason);
++      setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
++    }
+     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
+-    else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
++    else {
++      console.error('Could not load the practice history:', historyResult.reason);
++      setHistoryError(studentErrorSentence(historyResult.reason, 'Practice history is temporarily unavailable.'));
++    }
+     if (passProgressResult.status === 'fulfilled') {
+       setSkillProgressByTEKS(passProgressResult.value?.byTeksCode || {});
+     } else {
+diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+new file mode 100644
+index 000000000..d6c92af30
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+@@ -0,0 +1,71 @@
++// NO DATABASE TEXT ON A MATH PATH.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// When the server refused to give a student's mastery record, My Math Path showed
++// the database's own words in a red box ("evaluation error at L1204:26"). Here:
++// the screen's own sentence, for the teacher and for the student.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const RAW = "evaluation error at L1204:26 for 'get' @ L1204, false for 'get' @ L1311";
++const refuse = async (page) => page.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
++  const response = await route.fetch();
++  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
++  await route.fulfill({ response, body });
++});
++for (const who of ['teacher', 'student']) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${who}: page error ${error.message}`));
++  await refuse(page);
++  if (who === 'teacher') {
++    await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    await open(page, /Students$/);
++    await page.locator('table tbody tr').filter({ hasText: 'Harper' }).first().getByRole('button', { name: 'Open', exact: true }).click({ timeout: 30000 });
++    await page.getByRole('tab', { name: 'My Math Path', exact: true }).click({ timeout: 30000 });
++  } else {
++    await page.goto(`${PAGE}?reset=1&as=student&studentId=910001&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText(/Welcome, /).first().waitFor({ timeout: 60000 });
++    await page.getByRole('link', { name: /My Math Path/ }).or(page.getByRole('button', { name: /My Math Path/ })).first().click();
++  }
++  const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
++  await alert.waitFor({ timeout: 45000 }).catch(() => {});
++  const words = (await page.locator('main').last().innerText());
++  check(!/evaluation error|@ L\d/.test(words), `${who}: no database text`, (words.match(/.*evaluation error.*/) || [''])[0]);
++  check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
++  await alert.scrollIntoViewIfNeeded().catch(() => {});
++  await shot(page, `path-refused-${who}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA refusal is said in words.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..f092b4657 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A refused My Math Path read is said in words.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 96d150394e8c9888f0c11c3bb902a1308f16ee4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:14:49 +0000
+Subject: [PATCH 2/2] Ledger: My Math Path shows no database text, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/student/MyMathPathApp.jsx.json            | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 000000000..c1da54c82
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"}
++]
+-- 
+2.43.0
+

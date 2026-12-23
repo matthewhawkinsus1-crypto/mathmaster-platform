@@ -1,0 +1,1403 @@
+From 685e1df96c30f3a232b9dd013d4653d416ee4ed3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:43:09 +0000
+Subject: [PATCH] Polish group 3: Assignments, and the review before assigning
+
+Rows 32, 12 (part), 28, 340, 44, 156 and 392 of the polish list.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/assignment-menu-edit-questions.md   |  11 ++
+ .../notes/assignment-menu-fits.md             |  11 ++
+ .../notes/exit-ticket-timing-ends.md          |  13 ++
+ .../switch-ledger/notes/older-lesson-words.md |  13 ++
+ .../switch-ledger/notes/pacing-plain-words.md |   9 +
+ .../notes/representation-audit-quiet.md       |  11 ++
+ .../notes/representation-audit-words.md       |  11 ++
+ .../switch-ledger/notes/review-asks-first.md  |  13 ++
+ .../switch-ledger/notes/review-title-once.md  |  11 ++
+ .../src/AssignmentCardMenu.jsx.json           |  12 ++
+ .../workspaceAssignmentActions.js.json        |   8 +
+ .../teacher/LessonPreflightModal.jsx.json     |   5 +-
+ .../teacher/PacingControls.jsx.json           |  11 ++
+ .../teacher/RepresentationAudit.jsx.json      |   7 +
+ .../contract/storedAssignmentV5.js.json       |   3 +
+ .../interaction/cardMenuPlacement.js.json     |   3 +
+ src/AssignmentCardMenu.jsx                    |  24 ++-
+ src/app/teacher/workspaceAssignmentActions.js |  24 ++-
+ .../teacher/LessonPreflightModal.jsx          |  20 +--
+ src/components/teacher/PacingControls.jsx     |  28 +--
+ .../teacher/RepresentationAudit.jsx           |  17 +-
+ src/platform/contract/storedAssignmentV5.js   |   2 +-
+ src/platform/interaction/cardMenuPlacement.js |  36 ++++
+ tests/browser/accessibilityTeacherScreens.mjs |   4 +-
+ tests/browser/teacherWorkflow/journeys.mjs    |  34 ++++
+ .../accessibilityNamedControls.test.mjs       |   9 +-
+ tests/platform/assignmentCardMenu.test.mjs    |   8 +
+ tests/platform/cardMenuPlacement.test.mjs     |  65 +++++++
+ tests/platform/districtDOL2Import.test.mjs    |   9 +-
+ .../exitTicketTimingAfterEdit.test.mjs        | 167 ++++++++++++++++++
+ tests/platform/helpers/preflightOpenPaths.mjs |   2 +-
+ .../helpers/recordingWritesFirebase.mjs       |   8 +
+ tests/platform/pacingPlainWords.test.mjs      |  76 ++++++++
+ .../repairCenterLegacyAssignment.test.mjs     |  15 +-
+ .../platform/representationAuditTone.test.mjs |  49 +++++
+ tests/platform/reviewAsksFirst.test.mjs       |  38 ++++
+ .../platform/reviewHeadingTitleOnce.test.mjs  |  23 +++
+ tests/platform/storedAssignmentV5.test.mjs    |   3 +-
+ .../threePlaneWorkspacePreflight.test.mjs     |   2 +-
+ 39 files changed, 754 insertions(+), 61 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+ create mode 100644 docs/plans/switch-ledger/notes/assignment-menu-fits.md
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+ create mode 100644 docs/plans/switch-ledger/notes/older-lesson-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/pacing-plain-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/representation-audit-quiet.md
+ create mode 100644 docs/plans/switch-ledger/notes/representation-audit-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/review-asks-first.md
+ create mode 100644 docs/plans/switch-ledger/notes/review-title-once.md
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+ create mode 100644 src/platform/interaction/cardMenuPlacement.js
+ create mode 100644 tests/platform/cardMenuPlacement.test.mjs
+ create mode 100644 tests/platform/exitTicketTimingAfterEdit.test.mjs
+ create mode 100644 tests/platform/pacingPlainWords.test.mjs
+ create mode 100644 tests/platform/representationAuditTone.test.mjs
+ create mode 100644 tests/platform/reviewAsksFirst.test.mjs
+ create mode 100644 tests/platform/reviewHeadingTitleOnce.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9cae98936fc7cf535b09529fdea3cf7791b83433
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-menu-edit-questions.md
+@@ -0,0 +1,11 @@
++# The ⋮ menu says "Edit Questions" (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**What was wrong:** the menu renamed one action. The list calls it "Edit Questions"; the menu wrote "Repair Center / Edit Questions", so a teacher had to choose a repair to edit a question.
++
++**What changes:** the menu uses the list's own name.
++
++**What does not:** what the action opens. The Library's Repair Center panel still has the old name in two messages, which its own fix (walk row 43, held) should change.
++
++Held by `tests/platform/assignmentCardMenu.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/assignment-menu-fits.md b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1829c9223d5716d5d02b5e012817cacff65b8900
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-menu-fits.md
+@@ -0,0 +1,11 @@
++# An assignment's ⋮ menu opens where all of it can be seen (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the menu opened under or over its button wherever 260 px were free. At 1366 x 768 its sixteen actions ran past the bottom of the window, or the last of them, Delete included, were cut off inside it.
++
++**What changes:** it opens under the button if all of it fits there, else over it, else beside it. It scrolls only when the window is too small for all of it.
++
++**What does not:** the actions, their words and order, the keys, and the sheet on a phone.
++
++Held by `tests/platform/cardMenuPlacement.test.mjs` and journey L of `tests/browser/teacherWorkflow/journeys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebe08a895c6252ff95d515f97b39eb3a159b47fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+@@ -0,0 +1,13 @@
++# Taking out a lesson's last exit ticket turns its timing off (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
++
++**What was wrong:** a teacher could take out a lesson's last exit ticket question in the question editor, and its exit ticket timing stayed on. The timer then timed another question: in the 3x3 Systems lesson Practice 1 was locked for students until the last minutes of class, then opened as a ten-minute exit ticket. Nothing told the teacher.
++
++**What changes:** the save turns the timing off, and says: "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup."
++
++The same on every save from the editor: also one that changes a grade weight or carries a live repair, which then says both things. A student who is in the exit ticket as the teacher saves is moved to the lesson's last question that is left, as before; the timer band and the "exit ticket is open" banner go.
++
++**What does not:** a lesson that keeps an exit ticket question; an older lesson with no exit ticket section, which may time one question on purpose; the timer itself, and grading. A lesson already left this way before this change stays so until its setup is saved again.
++
++Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/older-lesson-words.md b/docs/plans/switch-ledger/notes/older-lesson-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..19ec7be1495a959b5133483e6dac66d969b25b1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/older-lesson-words.md
+@@ -0,0 +1,13 @@
++# A lesson with no course says so in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**Before:** "This saved assignment does not contain enough course/TEKS information to reconstruct Assignment V5 safely. Reopen it from its original V5 source before editing, duplicating, or exporting it."
++
++**After:** "This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again."
++
++**What does not change:** which lessons are turned away.
++
++The sentence is in a file every page loads, so the first load gets 40 bytes smaller as written.
++
++Held by `tests/platform/repairCenterLegacyAssignment.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/pacing-plain-words.md b/docs/plans/switch-ledger/notes/pacing-plain-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..65dbd999199ede24a26c00e752472e7339015f5c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-plain-words.md
+@@ -0,0 +1,9 @@
++# Curriculum Pacing speaks to a teacher (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**What changes:** "Windows in the course" is "Parts in the course", "Acceleration radius" is "How far ahead, in parts", and the rest of the page uses "part" too. With a calendar in use, the page now says that its two numbers do not count, which was already so. For a class with saved numbers and a calendar in use, the top of the page says "Your own numbers are saved, but not in use"; it said the override was active, which was not true.
++
++**What does not:** any setting, what it does, or what a student is offered.
++
++Held by `tests/platform/pacingPlainWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/representation-audit-quiet.md b/docs/plans/switch-ledger/notes/representation-audit-quiet.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..357c818ac647e3a52b8314e5323c9ed96b0ef61c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/representation-audit-quiet.md
+@@ -0,0 +1,11 @@
++# The review does not open with an alarm on a good lesson (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** "What students will actually do" was red for a practice of equations with no picture, and yellow for a lesson with a few.
++
++**What changes:** both are drawn in quiet grey. Yellow is left for notes from the import.
++
++**What does not:** the words, and when each line is shown.
++
++Held by `tests/platform/representationAuditTone.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/representation-audit-words.md b/docs/plans/switch-ledger/notes/representation-audit-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e28e310dde1f8a4ad77a17407580d647c94d5a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/representation-audit-words.md
+@@ -0,0 +1,11 @@
++# The review says what a lesson without pictures is, in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**, new words with no switch. **Waits for the owner's yes on the words.**
++
++**Before:** "No visual questions. Every question in this assignment is text or symbols. If the source material teaches with graphs, tables or number lines, this assignment has flattened them into prose — ask the AI to rebuild those questions with real graphs."
++
++**After:** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here."
++
++**What does not change:** when the line is shown, and its colour (a patch of its own).
++
++Held by `tests/platform/districtDOL2Import.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/review-asks-first.md b/docs/plans/switch-ledger/notes/review-asks-first.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a800076fce9aabe1a5f90dd34cda5537c0bdd704
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-asks-first.md
+@@ -0,0 +1,13 @@
++# The review before assigning asks before it advises (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** two panels of advice about the lesson filled the first screen of the review, above the title, the dates and the classes.
++
++**What changes:** the title, folder and dates come first. "What students will actually do" and "Section Balance & Rigor" open the last step, Check. On a phone, where each step is its own page, they move from the first page to the last.
++
++For a screen reader, the first panel's heading is one below the step's, as the warnings beside it are.
++
++**What does not:** any word, any check, what stops a lesson being created, and how classes are listed.
++
++Held by `tests/platform/reviewAsksFirst.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/review-title-once.md b/docs/plans/switch-ledger/notes/review-title-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c2f2a0360532c474a1a1711146d99cba94668ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-title-once.md
+@@ -0,0 +1,11 @@
++# The review says a Library lesson's title once (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the review's heading read "Two-Step Equations · Library · Two-Step Equations".
++
++**What changes:** it reads "Two-Step Equations · Library".
++
++**What does not:** the heading of an uploaded or pasted lesson, and what is reviewed or created.
++
++Held by `tests/platform/reviewHeadingTitleOnce.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b857d3388553d260c625b6aa69d5ed0c6689020
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentCardMenu.jsx.json
+@@ -0,0 +1,12 @@
++[
++{"key":"2944b368a2b83a91","at":"+120","box":"a","what":"The ⋮ menu says Edit Questions, words for the owner's yes (notes/assignment-menu-edit-questions.md)"},
++{"key":"3138b214166c0b95","at":"+43,0","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"3d9d388402165ae9","at":"+55,2","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"488a44e751272000","at":"+95,0","box":"a","what":"The ⋮ menu says Edit Questions, words for the owner's yes (notes/assignment-menu-edit-questions.md)"},
++{"key":"50de5dcef42792fc","at":"+50","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"759ccd1654de428f","at":"+62","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"903bf5907d295b77","at":"+5","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"9b9452bf5d4f65c2","at":"+34,3","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"af705c4ddb3a648e","at":"+90,4","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"},
++{"key":"b762526c1023d30f","at":"+9,3","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..811faea341871a159c3fa6beb110987e2a0e09d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
++{"key":"beacd63ea3cab780","at":"+34","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"c621c5a195d4e878","at":"+52,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 2386ec03102c8c130ee5b045878d645b534833e6..a5861fda12d5fa57de81abac63d40442aa2d88e9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,9 +1,12 @@
+ [
++{"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+-{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
++{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"ba6f39c5e557ad28","at":"+1353,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"ec085c3e8a920afc","at":"+1412,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb1bff2fc2dadef87f702a176e0cef59705b62e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -0,0 +1,11 @@
++[
++{"key":"010ef4a066d24974","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"b63797bbef1d9777","at":"+201","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"b73716cf87752b46","at":"+292,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"e5dc07ad604209c7","at":"+385","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d625dce2a784e3bd8e877271c8f845c832d983ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"087d89d9e7f24d1a","at":"+61,2","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"695ba94e2c144efc","at":"+52,3","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
++{"key":"7992098f6aca717a","at":"+58","box":"a","what":"The review's first box is quiet, for the owner's yes (notes/representation-audit-quiet.md)"},
++{"key":"8b2395a2727e95e0","at":"+76,2","box":"a","what":"New words in the review's first box, for the owner's yes (notes/representation-audit-words.md)"},
++{"key":"e462e7c7cc3702d1","at":"+43","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6786c946b34ccef16a0ba171aafcb518e4471459
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/storedAssignmentV5.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"041630ad630a426c","at":"+259","box":"a","what":"New words for a lesson with no course, for the owner's yes (notes/older-lesson-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..29bbe26e04befa51d504fd0a89f5287b2763f8a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/cardMenuPlacement.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5742409a97bebbe5","at":"+1,36 (added)","box":"a","what":"The ⋮ menu opens where all of it can be seen, for the owner's yes (notes/assignment-menu-fits.md)"}
++]
+diff --git a/src/AssignmentCardMenu.jsx b/src/AssignmentCardMenu.jsx
+index a1b651ea105aaca3074faf2943ed00c8012e5e5b..9965c8d12502abf3c861e16211ddb5c857871bbe 100644
+--- a/src/AssignmentCardMenu.jsx
++++ b/src/AssignmentCardMenu.jsx
+@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import useMobileInteractionMode from './platform/mobile/useMobileInteractionMode.js';
+ import { getViewportSafePopoverLayout } from './platform/mobile/mobileInteractionFoundation.js';
++import { cardMenuPlacement } from './platform/interaction/cardMenuPlacement.js';
+ import { usePopupMenu } from './platform/interaction/popupMenu.js';
+ import './platform/mobile/MobileInteractionFoundation.css';
+ 
++// The popover's padding and border, top and bottom (and left and right) together.
++const POPOVER_EDGES = 14;
++
+ // A small "⋯" action menu. On desktop it remains a compact popover. On a
+ // phone it becomes a bottom action sheet so a card near the left/right edge can
+ // never render its menu outside the visual viewport.
+@@ -27,6 +31,9 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+       const anchorRect = containerRef.current?.getBoundingClientRect?.() || null;
+       const viewportHeight = Number(visual?.height || window.innerHeight || 1);
+       const preferredHeight = Math.min(420, 54 + items.length * 48);
++      // The menu as it is drawn, at this teacher's text size; before its first drawing, its items' least height.
++      const list = containerRef.current?.querySelector('[role="menu"]');
++      const menuHeight = (list ? list.offsetHeight : items.length * 40) + POPOVER_EDGES;
+       const next = getViewportSafePopoverLayout({
+         viewportWidth: Number(visual?.width || window.innerWidth || 1),
+         viewportHeight,
+@@ -34,24 +41,25 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+         preferredWidth: 220,
+         preferredHeight,
+       });
+-      const roomBelow = anchorRect ? viewportHeight - Number(anchorRect.bottom || 0) : viewportHeight;
+-      const roomAbove = anchorRect ? Number(anchorRect.top || 0) : 0;
+       setLayout({
+         ...next,
+         // Desktop popovers stay in the same local coordinate system as their
+         // three-dot button. Portaling a fixed-position popover to <body> can be
+         // displaced by browser zoom / visualViewport panning, which is exactly
+         // how a menu beside a card ended up hundreds of pixels away from it.
+-        openUp: next.mode === 'popover' && roomBelow < Math.min(preferredHeight, 260) && roomAbove > roomBelow,
++        ...(next.mode === 'popover' && anchorRect && cardMenuPlacement({ anchor: anchorRect, menuHeight, menuWidth: next.width + POPOVER_EDGES, viewportHeight })),
+       });
+     };
+ 
+     updateLayout();
++    // Once more when it is drawn: larger text makes its items taller than their least height.
++    const drawn = window.requestAnimationFrame(updateLayout);
+     window.addEventListener('resize', updateLayout);
+     window.addEventListener('orientationchange', updateLayout);
+     window.visualViewport?.addEventListener('resize', updateLayout);
+     window.visualViewport?.addEventListener('scroll', updateLayout);
+     return () => {
++      window.cancelAnimationFrame(drawn);
+       window.removeEventListener('resize', updateLayout);
+       window.removeEventListener('orientationchange', updateLayout);
+       window.visualViewport?.removeEventListener('resize', updateLayout);
+@@ -79,9 +87,10 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+         position: 'absolute',
+         width: `${layout.width}px`,
+         right: 0,
+-        top: layout.openUp ? 'auto' : 'calc(100% + 4px)',
+-        bottom: layout.openUp ? 'calc(100% + 4px)' : 'auto',
+-        maxHeight: `${layout.maxHeight}px`,
++        ...(layout.right !== undefined && { right: `${layout.right}px` }),
++        top: layout.side === 'above' ? 'auto' : `${layout.top}px`,
++        bottom: layout.side === 'above' ? `${layout.bottom}px` : 'auto',
++        maxHeight: `${layout.maxHeight - POPOVER_EDGES}px`,
+         padding: '6px',
+       } : undefined}
+     >
+@@ -93,7 +102,6 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+       )}
+       <div role="menu" aria-label={ariaLabel}>
+         {items.map((item) => {
+-          const label = item.key === 'edit-questions' ? 'Repair Center / Edit Questions' : item.label;
+           return (
+             <button
+               key={item.key}
+@@ -118,7 +126,7 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
+               onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.background = 'var(--mm-surface-hover)'; }}
+               onMouseLeave={(event) => { event.currentTarget.style.background = 'transparent'; }}
+             >
+-              {label}
++              {item.label}
+             </button>
+           );
+         })}
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 74ff8bab7dd97b074e8b468254dc958482301ef6..017b032ef43b6f09bb4f8b15fcde7a6114ef929f 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -31,6 +31,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
+ import { normalizeFolderPath } from '../../assignmentFolders';
+ import { buildDestinationGroups, destinationAssignmentKey, findAssignmentKeyConflict, isLibraryAssignment, resolveAssignmentDates, resolveCreationMode } from '../../assignmentDestinations';
+ import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platform/contract/assignmentSchemaV5.js';
++import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
+ import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
+ import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+@@ -48,6 +49,12 @@ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewa
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
++// Does the lesson, as students get it, hold an exit ticket question? What the timer itself looks for first
++// (assignmentLifecycle.js resolveDOLQuestionIndices).
++const hasExitTicket = (assignment) => projectCurrentAssignmentContent(assignment).entries.some((entry) => (
++  entry.logicalRole === 'dol' || entry.question?.isDOL === true
++));
++
+ export function createAssignmentActions(scope) {
+   const {
+     allStudents,
+@@ -984,9 +991,16 @@ export function createAssignmentActions(scope) {
+       questions: persistedQuestions,
+     });
+     const correctedAt = new Date().toISOString();
++    // THE LAST EXIT TICKET QUESTION WAS JUST TAKEN OUT, AND ITS TIMING IS STILL ON. The timer would pick some other
++    // question, lock it until the end of class, and time it as the exit ticket. So the timing goes off with it. Only
++    // when this edit took it out: an older lesson with no exit ticket section may time one question on purpose.
++    const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
++      && hasExitTicket(questionEditorAssignment)
++      && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
+     const assignmentPatch = {
+       ...persistence,
+-      'dol.questionIndex': dolIndex >= 0 ? dolIndex : null,
++      'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
++      ...(exitTicketTimingEnds ? { 'dol.enabled': false } : {}),
+       updatedAt: correctedAt,
+     };
+ 
+@@ -1195,6 +1209,12 @@ export function createAssignmentActions(scope) {
+     } else {
+       await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
+     }
++    if (exitTicketTimingEnds) {
++      toastInfo(
++        'Exit ticket timing is off',
++        'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
++      );
++    }
+ 
+     setQuestionEditorAssignment(null);
+     await fetchAssignments();
+@@ -1293,7 +1313,7 @@ export function createAssignmentActions(scope) {
+         questions: prepared.questions,
+         authoringWarnings: prepared.warnings,
+       },
+-      `Library · ${assignment.title}`,
++      'Library',
+       draftOverrides,
+       { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
+     );
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5a13afb5ff3ec1073a94bdbe7f53661e7ef1e6ad..cbc2efd77914cd446c5398c0168d442d17b9974b 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1350,8 +1350,13 @@ export const LessonPreflightModal = ({
+   const renderDetails = () => (
+     <section aria-label="Details">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
+-      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
+-      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
++      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14, marginBottom: 16 }}>
++        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
++        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
++      </div>
+ 
+       <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+         <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
+@@ -1405,14 +1410,6 @@ export const LessonPreflightModal = ({
+           </div>
+         )}
+       </div>
+-
+-      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
+-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
+-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
+-      </div>
+     </section>
+   );
+ 
+@@ -2122,6 +2119,9 @@ export const LessonPreflightModal = ({
+   const renderCheck = () => (
+     <section aria-label="Check">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
++      {/* Advice on the lesson itself: after what a teacher must choose (title, dates, classes), before the preview. */}
++      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />
++      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
+ 
+       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
+         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index d7543b5e4bdeec278a70a8601ebc4d8ea8f3833d..e926e68bbb329db2d98c2e10d3a41b3856929c03 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -198,10 +198,10 @@ export default function PacingControls({
+           where the class sits in the course. Pacing affects timing; prerequisites and mastery still decide readiness.
+         </p>
+         <div style={{ padding: '10px 12px', borderRadius: 8, background: storedPacing ? 'var(--mm-primary-subtle)' : 'var(--mm-success-bg)', color: storedPacing ? 'var(--mm-primary-text)' : 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+-          <strong>{storedPacing ? 'Manual pacing override is active.' : 'Automatic pacing is active.'}</strong>{' '}
++          <strong>{!storedPacing ? 'Automatic pacing is active.' : isProvisional ? 'Manual pacing override is active.' : 'Your own numbers are saved, but not in use.'}</strong>{' '}
+           {storedPacing
+-            ? 'Students still route autonomously from mastery and prerequisites; this class position only changes the timing window.'
+-            : 'No setup is required. MathMaster uses the district calendar when available and otherwise anchors provisional pacing to open assignment TEKS.'}
++            ? (isProvisional ? 'Students still get work that fits what they know. The part you choose changes only the timing.' : 'The district calendar sets the timing for this class.')
++            : 'No setup is required. MathMaster follows the district calendar when there is one, and otherwise the lessons you have open.'}
+           {storedPacing && normalizePacingByClass(pacingByClass)[classId] && (
+             <button type="button" disabled={busy} onClick={() => {
+               const next = { ...pacingByClass };
+@@ -214,16 +214,16 @@ export default function PacingControls({
+         </div>
+         {isProvisional ? (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+-            <strong>Provisional pacing.</strong> No district scope-and-sequence is loaded for this
+-            course, so windows are spread evenly as a placeholder. Positions you set here are real;
+-            the skill-to-window map underneath is not.
++            <strong>No district calendar is in use for this course right now.</strong> MathMaster has
++            split its skills evenly into parts. The part you choose here counts; which skills fall in
++            it is an estimate until a calendar is in use.
+           </div>
+         ) : (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+             <strong>2026-27 district calendar is active.</strong>
+             {calendarToday?.current?.length
+               ? ` Today your classes are on ${calendarToday.current.filter((w) => w.curriculumType === 'module' || w.curriculumType === 'review').map((w) => w.title).join(', ') || 'scheduled work'}.`
+-              : ' No instructional window is scheduled for today.'}
++              : ' No teaching is scheduled for today.'}
+             {calendarToday?.upcoming?.length
+               ? ` Opening early: ${calendarToday.upcoming.map((w) => w.title).join(', ')}.`
+               : ''}
+@@ -250,14 +250,14 @@ export default function PacingControls({
+                 : 'No course set for this class, so Algebra I is assumed.'}
+             </span>
+           </label>
+-          <label style={{ fontWeight: 800 }}>Windows in the course
++          <label style={{ fontWeight: 800 }}>Parts in the course
+             <input
+               type="number" min="1" max="40" value={pacing.windowCount} disabled={busy}
+               onChange={(event) => setPacingField('windowCount', Number(event.target.value))}
+               style={{ ...control, width: '100%', marginTop: 6 }}
+             />
+           </label>
+-          <label style={{ fontWeight: 800 }}>Acceleration radius
++          <label style={{ fontWeight: 800 }}>How far ahead, in parts
+             <input
+               type="number" min="0" max="6" value={pacing.accelerationRadius} disabled={busy}
+               onChange={(event) => setPacingField('accelerationRadius', Number(event.target.value))}
+@@ -268,7 +268,7 @@ export default function PacingControls({
+ 
+         {isProvisional && <div style={{ marginTop: 16 }}>
+           <div style={{ fontWeight: 800, marginBottom: 8 }}>
+-            Current position — window {pacing.currentWindow} of {pacing.windowCount}
++            Current position — part {pacing.currentWindow} of {pacing.windowCount}
+           </div>
+           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+             {Array.from({ length: pacing.windowCount }, (_, index) => index + 1).map((window) => (
+@@ -289,9 +289,9 @@ export default function PacingControls({
+         </div>}
+         {!isProvisional && (
+           <p style={{ ...note, margin: '14px 0 0' }}>
+-            Position comes from the district calendar and today&apos;s date, so there is no window to
+-            set by hand. Use the overrides below to open, delay or prioritise individual skills for
+-            this class.
++            The district calendar and today&apos;s date say where this class is, so there is nothing to
++            set by hand. The two numbers above count only when no calendar is in use. Use the overrides
++            below to open, delay or prioritise individual skills for this class.
+           </p>
+         )}
+       </div>
+@@ -382,7 +382,7 @@ export default function PacingControls({
+                     {rows.slice(0, 6).map((row) => (
+                       <li key={row.skillId}>
+                         <strong>{describeSkill(row.skillId).shortLabel}</strong> — {explainForStudent(row)}
+-                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', provisional pacing' : ''})</span>
++                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', no calendar in use' : ''})</span>
+                       </li>
+                     ))}
+                     {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}
+diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
+index 05894b77f670b0798953cd5fdc0c66799638bf21..6bffb0af37f0e792097ff3ed25855a6bb26dd8b7 100644
+--- a/src/components/teacher/RepresentationAudit.jsx
++++ b/src/components/teacher/RepresentationAudit.jsx
+@@ -40,7 +40,7 @@ export const summarizeRepresentations = (questions = []) => {
+   return { counts, total, visualCount, textOnly, visualShare: total ? visualCount / total : 0 };
+ };
+ 
+-export default function RepresentationAudit({ questions = [], warnings = [] }) {
++export default function RepresentationAudit({ questions = [], warnings = [], headingLevel = 3 }) {
+   const summary = useMemo(() => summarizeRepresentations(questions), [questions]);
+   if (!summary.total) return null;
+ 
+@@ -49,17 +49,19 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+   const mostlyText = summary.total >= 4 && summary.visualShare < 0.25;
+   const noVisuals = summary.total >= 4 && summary.visualCount === 0;
+ 
+-  const tone = noVisuals ? 'alert' : mostlyText || warnings.length ? 'warn' : 'ok';
++  // What a lesson is made of is news, not a fault: practice with equations is meant to be symbols. So it is said
++  // quietly, whether few of its questions have a picture or none has. Notes from the import keep their colour.
++  const tone = warnings.length ? 'warn' : noVisuals || mostlyText ? 'note' : 'ok';
+   const palette = {
+     ok: { bg: 'var(--mm-success-bg)', border: 'var(--mm-success-border)', text: 'var(--mm-success-text)' },
+     warn: { bg: 'var(--mm-warning-bg)', border: '#f0c761', text: 'var(--mm-warning-text)' },
+-    alert: { bg: 'var(--mm-error-bg)', border: 'var(--mm-error-border-soft)', text: 'var(--mm-error-text)' },
++    note: { bg: 'var(--mm-surface-sunken)', border: 'var(--mm-border)', text: 'var(--mm-text)' },
+   }[tone];
+ 
+   return (
+     <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
+-      {/* Level 3 for a screen reader: a part of the lesson review's Details step (LessonPreflightModal.jsx). */}
+-      <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
++      {/* For a screen reader, one below the lesson review's Check step, which has a heading on a laptop and none on a phone (LessonPreflightModal.jsx). */}
++      <h4 aria-level={headingLevel} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
+         What students will actually do
+       </h4>
+ 
+@@ -73,9 +75,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+ 
+       {noVisuals && (
+         <p style={{ margin: '0 0 6px', fontSize: 'calc(13 * var(--mm-px))', color: palette.text, lineHeight: 1.55 }}>
+-          <strong>No visual questions.</strong> Every question in this assignment is text or symbols.
+-          If the source material teaches with graphs, tables or number lines, this assignment has
+-          flattened them into prose — ask the AI to rebuild those questions with real graphs.
++          Every question here is words or symbols. That suits practice with equations. If your
++          lesson teaches with graphs, tables or number lines, check that they are here.
+         </p>
+       )}
+ 
+diff --git a/src/platform/contract/storedAssignmentV5.js b/src/platform/contract/storedAssignmentV5.js
+index 12f4150d04f1a9dda2f7f72e0ee9211ae15625cf..5375e4af65639d89c55955bbc5fea7a57610832f 100644
+--- a/src/platform/contract/storedAssignmentV5.js
++++ b/src/platform/contract/storedAssignmentV5.js
+@@ -256,7 +256,7 @@ export const storedAssignmentToV5 = (assignment = {}, {
+   const courseId = inferStoredAssignmentCourseId(assignment, sourceQuestions);
+   if (!courseId) {
+     throw new Error(
+-      'This saved assignment does not contain enough course/TEKS information to reconstruct Assignment V5 safely. Reopen it from its original V5 source before editing, duplicating, or exporting it.',
++      'This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again.',
+     );
+   }
+ 
+diff --git a/src/platform/interaction/cardMenuPlacement.js b/src/platform/interaction/cardMenuPlacement.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..41bca5a842d37d9587f6c874da973c5ee67e10ab
+--- /dev/null
++++ b/src/platform/interaction/cardMenuPlacement.js
+@@ -0,0 +1,36 @@
++/*
++ * WHERE A CARD'S ⋮ MENU OPENS, so that all of it is on the screen.
++ *
++ * An assignment's menu has up to sixteen actions. On a school laptop
++ * (1366 x 768) it used to open under or over its button wherever 260 px were
++ * free: it ran past the bottom of the window, or its last actions, Delete
++ * among them, were cut off inside it. Now, in this order:
++ *
++ *   below    under the button, when all of it fits there;
++ *   above    over the button, when all of it fits there;
++ *   beside   to the left of the button, moved up as far as it must be to fit;
++ *   scroll   no place shows all of it: the roomiest one, and it scrolls.
++ *
++ * `top` and `bottom` are measured from the button's own box, which the menu
++ * is positioned in (AssignmentCardMenu.jsx).
++ */
++import { MOBILE_VIEWPORT_MARGIN_PX as MARGIN } from '../mobile/mobileInteractionFoundation.js';
++
++const GAP = 4;
++
++export const cardMenuPlacement = ({ anchor, menuHeight, menuWidth, viewportHeight }) => {
++  const below = viewportHeight - MARGIN - (anchor.bottom + GAP);
++  const above = anchor.top - GAP - MARGIN;
++  const whole = viewportHeight - MARGIN * 2;
++  const under = { side: 'below', top: anchor.height + GAP, maxHeight: below };
++  const over = { side: 'above', bottom: anchor.height + GAP, maxHeight: above };
++
++  if (menuHeight <= below) return under;
++  if (menuHeight <= above) return over;
++  if (anchor.left - GAP - menuWidth >= MARGIN) {
++    const height = Math.min(menuHeight, whole);
++    const top = Math.max(MARGIN, Math.min(anchor.top, viewportHeight - MARGIN - height));
++    return { side: 'beside', right: anchor.width + GAP, top: top - anchor.top, maxHeight: height };
++  }
++  return above > below ? over : under;
++};
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 0941d2f9cae433d6fe7880355bc5a6b0c89da012..ef590115d882756d9d494058ace667c20bd50fe0 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -100,8 +100,8 @@ const repo = path.resolve(here, '../..');
+ 
+ // The smallest importable lesson in the repository (10 KB). Importing it opens
+ // the Pre-Flight review in about two seconds; the fixture's own assignments
+-// cannot ("This saved assignment does not contain enough course/TEKS
+-// information to reconstruct Assignment V5 safely").
++// cannot ("This older lesson has no course saved with it, so it cannot be
++// edited, copied or exported here").
+ const LESSON_NAME = 'L1_Day1_Interval_Domain_Range.json';
+ const LESSON_PATH = path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', LESSON_NAME);
+ 
+diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
+index c70aed9b50a9e3f94959a4ff4ca8dc751691aa5a..6830009437df7f73e32e7e1e9a7696ef444e445c 100644
+--- a/tests/browser/teacherWorkflow/journeys.mjs
++++ b/tests/browser/teacherWorkflow/journeys.mjs
+@@ -25,6 +25,7 @@
+ //   I  the file is lost: download the exact file again
+ //   J  export selected classes, not every class
+ //   K  an assignment's "Export grades" arrives pre-scoped
++//   L  every action of an assignment's ⋮ menu is on the screen
+ //   +  a partial save failure stops the download and retries safely
+ //
+ // Exit code 1 on any finding. Screenshots in
+@@ -361,6 +362,39 @@ const journeys = {
+     expect('K', /Assignment: Linear Functions — Review/.test(await text(page.locator('[aria-label="Export scope"]'))), 'the scope names the assignment');
+   },
+ 
++  // The ⋮ menu opened wherever 260 px were free, so on a laptop it ran past the bottom of the window, or
++  // cut its own last actions off (Delete among them). Its place is worked out in cardMenuPlacement.js.
++  async L(page) {
++    const { width } = page.viewportSize();
++    await page.setViewportSize({ width, height: 768 });
++    await sidebar(page, 'Assignments');
++    const buttons = page.getByRole('button', { name: /^More actions for/ });
++    await buttons.first().waitFor();
++    const count = await buttons.count();
++    expect('L', count >= 3, `there are assignments to open the menu on (${count})`);
++    for (let index = 0; index < count; index += 1) {
++      for (const block of ['start', 'center', 'end']) {
++        await buttons.nth(index).evaluate((element, place) => element.scrollIntoView({ block: place }), block);
++        await buttons.nth(index).click();
++        const menu = page.locator('[data-assignment-menu]');
++        await menu.waitFor();
++        const cut = () => menu.evaluate((element) => {
++          const box = element.getBoundingClientRect();
++          return [...element.querySelectorAll('[role="menuitem"]')].filter((item) => {
++            const { top, bottom } = item.getBoundingClientRect();
++            return top < Math.max(0, box.top) || bottom > Math.min(window.innerHeight, box.bottom);
++          }).map((item) => item.innerText.trim());
++        });
++        await settle(async () => (await cut()).length === 0);
++        const missing = await cut();
++        // One is enough to fail on: each more would wait its ten seconds.
++        if (!expect('L', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
++        await page.keyboard.press('Escape');
++        await settle(async () => await menu.count() === 0);
++      }
++    }
++  },
++
+   async retry(page) {
+     await sidebar(page, 'Grade Export');
+     let downloads = 0;
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index 1759288ff54172f3a7136d1efd82b61214a0a7a0..931cf1168c38e31747e98b02969737e5783b46ed 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -269,17 +269,18 @@ test('the lesson review dialog starts at level 2 and goes down one level at a ti
+   const modal = read('src/components/teacher/LessonPreflightModal.jsx');
+   assert.equal(headingHolding(modal, "'Review assignment'"), 2, 'the dialog\'s title is level 2 under the page\'s level 1');
+   assert.equal(headingHolding(modal, 'PREFLIGHT_STEPS[index]?.label'), 3, 'each step\'s heading is one below the title');
+-  // The two warning panels draw their heading at the level they are given: one below the step's heading, which a
++  // These panels, all under Check, draw their heading at the level they are given: one below the step's heading, which a
+   // phone does not draw, so one below the title there.
+-  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel']) {
++  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel', 'RepresentationAudit']) {
+     const tag = openingTags(modal, panel);
+     assert.equal(tag.length, 1, `${panel} is drawn once`);
+     const level = /headingLevel=\{isNarrow \? (\d) : (\d)\}/.exec(tag[0].attributes);
+     assert.ok(level, `${panel} is given its heading level`);
+     assert.deepEqual([Number(level[1]), Number(level[2])], [3, 4], `${panel}: level 3 on a phone (under the title), 4 on a laptop (under the step)`);
+   }
+-  // Two parts of the steps, drawn by components of their own (each only inside this dialog).
+-  for (const file of ['src/components/teacher/RepresentationAudit.jsx', 'src/components/teacher/AdaptivePreview.jsx']) {
++  // A part of a step, drawn by a component of its own (only inside this dialog). RepresentationAudit was held here too
++  // while it was in step 1, where no heading followed it; under Check, warnings do, so it is one of the panels above.
++  for (const file of ['src/components/teacher/AdaptivePreview.jsx']) {
+     const levels = headingLevels(read(file));
+     assert.ok(levels.length > 0, `${file} draws a heading`);
+     levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
+diff --git a/tests/platform/assignmentCardMenu.test.mjs b/tests/platform/assignmentCardMenu.test.mjs
+index 8cce4fe4368ed0f31b954fda2a84af60372340b4..056cb13cd12892cc6ec4ec67cd69bd6e15e51219 100644
+--- a/tests/platform/assignmentCardMenu.test.mjs
++++ b/tests/platform/assignmentCardMenu.test.mjs
+@@ -10,3 +10,11 @@ test('desktop assignment menu stays in the three-dot button coordinate system',
+   assert.match(source, /open && layout\?\.mode === 'popover' \? menuItems : null/);
+   assert.match(source, /open && layout\?\.mode === 'sheet'[\s\S]*createPortal\([\s\S]*document\.body/s);
+ });
++
++test('an assignment menu says each action by the name its list gives it: "Edit Questions" is not called a repair', () => {
++  const menu = readFileSync('src/AssignmentCardMenu.jsx', 'utf8');
++  assert.match(menu.slice(menu.indexOf('{items.map(')), />\s*\{item\.label\}\s*<\/button>/, 'the button is named by its item, and by nothing else');
++  assert.doesNotMatch(menu, /item\.key ===/, 'no action is renamed here');
++  const list = readFileSync('src/app/teacher/assignmentsTabView.jsx', 'utf8');
++  assert.match(list, /\{ key: 'edit-questions', label: 'Edit Questions', onClick: \(\) => openQuestionEditor\(assignment\) \}/);
++});
+diff --git a/tests/platform/cardMenuPlacement.test.mjs b/tests/platform/cardMenuPlacement.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d9f5633afc9de556801b52e9919a153752092d4
+--- /dev/null
++++ b/tests/platform/cardMenuPlacement.test.mjs
+@@ -0,0 +1,65 @@
++/*
++ * AN ASSIGNMENT'S ⋮ MENU OPENS WHERE ALL OF IT CAN BE SEEN.
++ *
++ * On a 1366 x 768 laptop the menu used to open wherever 260 px were free: it
++ * ran past the bottom of the window, or cut its last actions off. The place is
++ * worked out by cardMenuPlacement; the real menu, on every lesson, is held by
++ * journey L of tests/browser/teacherWorkflow/journeys.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { cardMenuPlacement } from '../../src/platform/interaction/cardMenuPlacement.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const VIEW = 768;
++const button = (top) => ({ top, bottom: top + 44, left: 1132, width: 44, height: 44 });
++// Where the menu ends up in the window, from the offsets it is given.
++const onScreen = (anchor, place, menuHeight) => {
++  const height = Math.min(menuHeight, place.maxHeight);
++  const top = place.side === 'above' ? anchor.top + anchor.height - place.bottom - height : anchor.top + place.top;
++  return { top, bottom: top + height };
++};
++const placed = (top, menuHeight = 654, extra = {}) => {
++  const anchor = { ...button(top), ...extra };
++  const place = cardMenuPlacement({ anchor, menuHeight, menuWidth: 234, viewportHeight: VIEW });
++  return { place, box: onScreen(anchor, place, menuHeight) };
++};
++
++test('sixteen actions are all on the screen, wherever the button is', () => {
++  for (let top = 0; top <= VIEW - 44; top += 4) {
++    const { place, box } = placed(top);
++    assert.ok(place.maxHeight >= 654, `at ${top}: nothing is scrolled away (${place.side}, ${place.maxHeight})`);
++    assert.ok(box.top >= 8 && box.bottom <= VIEW - 8, `at ${top}: inside the window (${place.side}, ${box.top} to ${box.bottom})`);
++  }
++});
++
++test('a menu that fits under its button opens there, and over it only when it does not', () => {
++  assert.equal(placed(200, 300).place.side, 'below');
++  assert.equal(placed(600, 300).place.side, 'above');
++});
++
++test('beside the button it never covers the button', () => {
++  const { place } = placed(362);
++  assert.equal(place.side, 'beside');
++  assert.ok(place.right >= 44, 'its right edge is left of the button');
++});
++
++test('with no room beside it, the menu takes the roomier side and scrolls', () => {
++  assert.deepEqual([placed(500, 654, { left: 100 }).place.side, placed(200, 654, { left: 100 }).place.side], ['above', 'below']);
++  for (const top of [0, 200, 362, 500, 724]) {
++    const { box } = placed(top, 654, { left: 100 });
++    assert.ok(box.top >= 8 && box.bottom <= VIEW - 8, `at ${top}: ${box.top} to ${box.bottom}`);
++  }
++});
++
++test('a menu taller than the window keeps inside it', () => {
++  const { box } = placed(362, 900);
++  assert.deepEqual([box.top, box.bottom], [8, VIEW - 8]);
++});
++
++test('the card menu is drawn where the placement says', () => {
++  const source = executableSource(readFileSync('src/AssignmentCardMenu.jsx', 'utf8'));
++  assert.match(source, /\.\.\.\(next\.mode === 'popover' && anchorRect && cardMenuPlacement\(\{/);
++  assert.match(source, /top: layout\.side === 'above' \? 'auto' : `\$\{layout\.top\}px`/);
++});
+diff --git a/tests/platform/districtDOL2Import.test.mjs b/tests/platform/districtDOL2Import.test.mjs
+index 8aa993715efd5def16507d642e84e699a73f34b0..40050125783bea6d9cdd08c2a022458e31c067bf 100644
+--- a/tests/platform/districtDOL2Import.test.mjs
++++ b/tests/platform/districtDOL2Import.test.mjs
+@@ -75,7 +75,14 @@ test('the teacher representation audit renders the real nested graphs and tables
+     const summary = summarizeRepresentations(questions);
+     assert.equal(summary.visualCount, 5);
+     const html = renderToStaticMarkup(React.createElement(Audit, { questions }));
+-    assert.doesNotMatch(html, /No visual questions|Mostly text/);
++    // "Every question here is words or symbols" is what the panel says of a lesson with nothing to look at
++    // (it said "No visual questions" until the review was put in a teacher's words).
++    assert.doesNotMatch(html, /Every question here is words or symbols|Mostly text/);
++    // The same panel does say it of equations alone, so the line above can fail.
++    const equation = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
++    const plain = renderToStaticMarkup(React.createElement(Audit, { questions: [equation, equation, equation, equation] })).replace(/\s+/g, ' ');
++    assert.match(plain, /Every question here is words or symbols\. That suits practice with equations\./);
++    assert.doesNotMatch(plain, /ask the AI|flattened|source material/, 'nothing tells a teacher to have a good practice rebuilt');
+     assert.match(html, /Graphs/);
+     assert.match(html, /Tables/);
+   } finally { await server.close(); }
+diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a22961415370e62c36868d68d366aa1226b2daec
+--- /dev/null
++++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+@@ -0,0 +1,167 @@
++/*
++ * A LESSON WITH NO EXIT TICKET LEFT IS NOT TIMED AS IF IT HAD ONE.
++ *
++ * The question editor can take out a lesson's last exit ticket question. The
++ * lesson's timing (`dol.enabled`) stayed on, and the timer, finding no exit
++ * ticket, timed another question in its place: in the 3x3 Systems lesson,
++ * Practice 1 was locked for students until the last minutes of class and then
++ * opened as a ten-minute exit ticket. Save turns the timing off now, and says
++ * so.
++ *
++ * The question editor's Save runs as written, loaded through Vite with
++ * Firebase replaced by a recorder (as answerFormKeyWrites.test.mjs does), and
++ * what it wrote is read by the student's own timer.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { getDOLState } from '../../src/assignmentLifecycle.js';
++import { canonicalV5PersistencePatch, getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../..');
++const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
++const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
++const NOTICE = ['Exit ticket timing is off', 'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.'];
++
++let app;
++let compiledPatch;
++before(async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({
++    configFile: false, root: repo, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: recorder }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder }] },
++  });
++  app = {
++    server,
++    recording: await server.ssrLoadModule(recorder),
++    actionsModule: await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js'),
++    kit: await server.ssrLoadModule('/src/app/teacher/teacherAuthoringKit.js'),
++  };
++  const compiled = compileTeacherImport(LESSON);
++  assert.equal(compiled.model.isValid, true, compiled.model.errors.join('\n'));
++  compiledPatch = canonicalV5PersistencePatch(compiled.model.assignmentV5);
++});
++after(() => app?.server.close());
++
++const DAY = '2026-10-20';
++const lesson = (extra = {}) => ({
++  ...structuredClone(compiledPatch), id: 'lesson-1', assignedClassIds: ['c1'], assignedClassPeriods: ['Period 1'],
++  dol: { enabled: true, instructionDate: DAY, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 }, ...extra,
++});
++const roleOf = (question) => question.activityRole;
++const save = async (assignment, change, { liveRepairs = [] } = {}) => {
++  const notices = [];
++  const successes = [];
++  const { id, ...held } = assignment;
++  app.recording.held.set(`assignments/${id}`, structuredClone(held));
++  const actions = app.actionsModule.createAssignmentActions({
++    authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
++    toastSuccess: (title) => successes.push(title), toastError: () => {}, toastWarning: () => {}, toastInfo: (...said) => notices.push(said),
++    setQuestionEditorAssignment: () => {}, questionEditorAssignment: assignment,
++    user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments: [assignment], allStudents: [], classes: [],
++  });
++  const count = app.recording.updated.length;
++  await actions.saveQuestionEditor({ title: assignment.title, questions: change(getStoredAssignmentQuestions(assignment)), liveRepairs });
++  const writes = app.recording.updated.slice(count);
++  assert.equal(writes.length, 1, 'one write');
++  const { data } = writes[0];
++  // The lesson as stored after the write: dotted fields change one entry of `dol`.
++  const after_ = { ...assignment, dol: { ...assignment.dol } };
++  for (const [key, value] of Object.entries(data)) { if (key.startsWith('dol.')) after_.dol[key.slice(4)] = value; else after_[key] = value; }
++  return { data, notices, successes, after: after_ };
++};
++const exclude = (pick) => (questions) => { let seen = -1; return questions.map((question) => (roleOf(question) === 'dol' && pick(seen += 1) ? { ...question, teacherExcluded: true } : question)); };
++const timerSees = (assignment) => getDOLState({ assignment, schedule: { periods: { 'Period 1': { start: '09:00', end: '09:50' } } }, classId: 'c1', classPeriod: 'Period 1', nowValue: new Date(`${DAY}T09:10:00`) });
++
++test('the lesson used here has its exit ticket questions, and the timer times those and no other', () => {
++  const stored = lesson();
++  const roles = getStoredAssignmentQuestions(stored).map(roleOf);
++  assert.ok(roles.filter((role) => role === 'dol').length >= 2, 'two or more');
++  const timed = timerSees(stored);
++  assert.equal(timed.enabled, true);
++  assert.deepEqual(timed.questionIndices.map((index) => roles[index]).filter((role) => role !== 'dol'), []);
++});
++
++test('the last exit ticket question excluded: the timing goes off, no question is timed in its place, and the teacher is told once', async () => {
++  const saved = await save(lesson(), exclude(() => true));
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.equal(saved.data['dol.questionIndex'], null);
++  assert.deepEqual(saved.notices, [NOTICE]);
++  assert.equal(timerSees(saved.after).enabled, false, 'the student\'s timer is off');
++  assert.equal(saved.after.dol.instructionDate, DAY, 'the date and minutes are kept for when an exit ticket comes back');
++  assert.equal(saved.after.dol.minutesBeforeEnd, 10);
++});
++
++test('removed for good, in a lesson no student has begun: the same', async () => {
++  const saved = await save(lesson(), (questions) => questions.filter((question) => roleOf(question) !== 'dol'));
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.deepEqual(saved.notices, [NOTICE]);
++  assert.equal(timerSees(saved.after).enabled, false);
++});
++
++test('one exit ticket question left: its timing stays, and nothing is said', async () => {
++  const saved = await save(lesson(), exclude((position) => position === 0));
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.deepEqual(saved.notices, []);
++  const timed = timerSees(saved.after);
++  assert.equal(timed.enabled, true);
++  assert.equal(timed.questionIndices.length >= 1, true);
++});
++
++test('an edit that touches no exit ticket question changes no timing', async () => {
++  const saved = await save(lesson(), (questions) => questions);
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.deepEqual(saved.notices, []);
++});
++
++test('timing that was off already is left as it was, without a word', async () => {
++  const saved = await save(lesson({ dol: { enabled: false, instructionDate: DAY } }), exclude(() => true));
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.deepEqual(saved.notices, []);
++});
++
++test('an older lesson with no exit ticket section, timing one question on purpose, keeps its timing', async () => {
++  const older = lesson({ dol: { enabled: true, instructionDate: DAY, questionIndex: 1 } });
++  older.sections = older.sections.filter((section) => section.role !== 'dol');
++  const saved = await save(older, (questions) => questions);
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.equal(saved.data['dol.questionIndex'], 1);
++  assert.deepEqual(saved.notices, []);
++  assert.deepEqual(timerSees(saved.after).questionIndices, [1]);
++});
++
++// A save that changes a grade weight, or carries a live repair, writes the lesson inside a transaction with the
++// students' grades: another road to the same store.
++const heavier = (questions) => questions.map((question, index) => (index === 0 ? { ...question, questionWeight: 3 } : question));
++
++test('taken out in the same save as a changed grade weight: the timing goes off there too, and both things are said', async () => {
++  const saved = await save(lesson(), (questions) => heavier(exclude(() => true)(questions)));
++  assert.deepEqual(saved.successes, ['Grade weights saved'], 'it went by the transaction');
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.equal(saved.data['dol.questionIndex'], null);
++  assert.deepEqual(saved.notices, [NOTICE]);
++  assert.equal(timerSees(saved.after).enabled, false);
++});
++
++test('taken out in the same save as a live repair: the same', async () => {
++  const stored = lesson();
++  const repaired = getStoredAssignmentQuestions(stored)[0];
++  const saved = await save(stored, exclude(() => true), { liveRepairs: [{ questionIndex: 0, questionId: repaired.questionId }] });
++  assert.deepEqual(saved.successes, ['Safe live repair saved']);
++  assert.equal(saved.data.liveRepairHistory?.length, 1, 'the repair is on the record');
++  assert.equal(saved.data['dol.enabled'], false);
++  assert.deepEqual(saved.notices, [NOTICE]);
++});
++
++test('a changed grade weight with the exit ticket kept: its timing stays, and only the weights are spoken of', async () => {
++  const saved = await save(lesson(), heavier);
++  assert.deepEqual(saved.successes, ['Grade weights saved']);
++  assert.equal('dol.enabled' in saved.data, false);
++  assert.deepEqual(saved.notices, []);
++});
+diff --git a/tests/platform/helpers/preflightOpenPaths.mjs b/tests/platform/helpers/preflightOpenPaths.mjs
+index e6fafcd883ef7cf3bcea7dc0fe5b7c68e62858e2..cbab9487d633ce9ad553afb1b40426360c90cb2a 100644
+--- a/tests/platform/helpers/preflightOpenPaths.mjs
++++ b/tests/platform/helpers/preflightOpenPaths.mjs
+@@ -61,7 +61,7 @@ export const openedByLibraryReuse = (open, assignment, draftOverrides = { assign
+   const prepared = prepareStoredAssignmentForReuse(assignment, { resetAssignmentKey: true });
+   return open(
+     { assignmentV5: prepared.assignmentV5, questions: prepared.questions, authoringWarnings: prepared.warnings },
+-    `Library · ${assignment.title}`,
++    'Library',
+     draftOverrides,
+     { sourceContentLineage: assignment.contentLineage || null },
+   );
+diff --git a/tests/platform/helpers/recordingWritesFirebase.mjs b/tests/platform/helpers/recordingWritesFirebase.mjs
+index 5d76d23e861486e037be86315adcec4379a95c04..14d04471f2b1d6342cfebef2440625e32a4220e1 100644
+--- a/tests/platform/helpers/recordingWritesFirebase.mjs
++++ b/tests/platform/helpers/recordingWritesFirebase.mjs
+@@ -9,3 +9,11 @@ export const updateDoc = async (reference, data) => {
+   updated.push({ path: reference.path, data });
+ };
+ export const deleteField = () => ({ deleteField: true });
++
++// A transaction, for a Save that recalculates grades (exitTicketTimingAfterEdit.test.mjs): it reads what the test
++// put in `held` by path, and its updates are kept with the others.
++export const held = new Map();
++export const runTransaction = async (_db, run) => run({
++  get: async (reference) => ({ id: reference.path.split('/').pop(), exists: () => held.has(reference.path), data: () => held.get(reference.path) }),
++  update: (reference, data) => { updated.push({ path: reference.path, data }); },
++});
+diff --git a/tests/platform/pacingPlainWords.test.mjs b/tests/platform/pacingPlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..45c4d9db9e8ccd39fad9549702b9c36d700aa2d9
+--- /dev/null
++++ b/tests/platform/pacingPlainWords.test.mjs
+@@ -0,0 +1,76 @@
++/*
++ * CURRICULUM PACING SPEAKS TO A TEACHER.
++ *
++ * "Acceleration radius", "Windows in the course" and "anchors provisional
++ * pacing to open assignment TEKS" were words only their author knew. The page
++ * calls a stretch of the course a part, everywhere, with a calendar in use and
++ * without one, and says when its two numbers do nothing.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { classifySkillTiming } from '../../src/platform/path/curriculumPacing.js';
++import { resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
++import { getSkillGraph } from '../../src/platform/path/skillGraph.js';
++
++let server;
++let Pacing;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: Pacing } = await server.ssrLoadModule('/src/components/teacher/PacingControls.jsx'));
++});
++after(() => server?.close());
++
++const IN_THE_YEAR = Date.parse('2026-10-20T15:00:00Z');
++const BEFORE_IT_STARTS = Date.parse('2026-06-20T15:00:00Z');
++const classRecord = { classId: 'c1', name: 'Algebra I — Period 1', period: 'Period 1', course: 'algebra1' };
++const page = (nowValue, pacingByClass = {}) => renderToStaticMarkup(React.createElement(Pacing, {
++  classes: [classRecord], classId: 'c1', activeClassId: 'c1', assignments: [], overrides: [], pacingByClass, nowValue,
++})).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++
++const AUTHORS_WORDS = /acceleration radius|\bwindows?\b|provisional|anchors|scope-and-sequence|route autonomously/i;
++
++test('with the calendar in use, before it starts, and with a teacher\'s own choice, no word only its author knows', () => {
++  for (const [name, html] of [
++    ['calendar', page(IN_THE_YEAR)],
++    ['no calendar yet', page(BEFORE_IT_STARTS)],
++    ['chosen by the teacher', page(BEFORE_IT_STARTS, { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } })],
++  ]) {
++    assert.match(html, /Parts in the course/, name);
++    assert.match(html, /How far ahead, in parts/, name);
++    assert.equal(html.match(AUTHORS_WORDS)?.[0], undefined, name);
++  }
++});
++
++test('the position is said in the same word as the numbers', () => {
++  assert.match(page(BEFORE_IT_STARTS, { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } }), /Current position — part 3 of 8/);
++});
++
++test('with a calendar in use the page says the two numbers do not count, and they do not', () => {
++  assert.match(page(IN_THE_YEAR), /The two numbers above count only when no calendar is in use\./);
++  assert.doesNotMatch(page(BEFORE_IT_STARTS), /The two numbers above count only/);
++  const skills = getSkillGraph('algebra1');
++  const timings = (nowValue, windowCount, accelerationRadius) => {
++    const pacing = { windowCount, accelerationRadius, currentWindow: 1 };
++    const provider = resolvePacingProvider({ courseId: 'algebra1', skills, pacing, nowValue });
++    return skills.map(({ skillId }) => classifySkillTiming({ skillId, provider, pacing }).timing).join();
++  };
++  assert.equal(timings(IN_THE_YEAR, 8, 1), timings(IN_THE_YEAR, 3, 6));
++  assert.notEqual(timings(BEFORE_IT_STARTS, 8, 1), timings(BEFORE_IT_STARTS, 3, 6));
++});
++
++test('a class with saved numbers is told whether they are in use: not while the calendar is, and yes when it is not', () => {
++  const saved = { c1: { currentWindow: 3, windowCount: 8, accelerationRadius: 1 } };
++  const inTheYear = page(IN_THE_YEAR, saved);
++  assert.match(inTheYear, /Your own numbers are saved, but not in use\. The district calendar sets the timing for this class\./);
++  assert.doesNotMatch(inTheYear, /override is active|The part you choose changes|Automatic pacing is active/);
++  assert.match(inTheYear, /Return to automatic/, 'and can still let them go');
++
++  const noCalendar = page(BEFORE_IT_STARTS, saved);
++  assert.match(noCalendar, /Manual pacing override is active\. Students still get work that fits what they know\. The part you choose changes only the timing\./);
++  assert.doesNotMatch(noCalendar, /not in use\./);
++
++  assert.match(page(IN_THE_YEAR), /Automatic pacing is active\./);
++});
+diff --git a/tests/platform/repairCenterLegacyAssignment.test.mjs b/tests/platform/repairCenterLegacyAssignment.test.mjs
+index 010fe9af71ca9aecd3c009b6a80a4506efcf2edb..58d6e804e5cb9e272b3797b6ac3d72affc0e318c 100644
+--- a/tests/platform/repairCenterLegacyAssignment.test.mjs
++++ b/tests/platform/repairCenterLegacyAssignment.test.mjs
+@@ -1,12 +1,12 @@
+ /*
+- * TT24 — "Repair Center / Edit Questions" on a legacy assignment.
++ * TT24 — "Edit Questions" on a legacy assignment.
+  *
+  * The question editor rebuilds the stored assignment as Assignment V5 while it
+  * renders (AssignmentQuestionEditor.jsx). An assignment saved before course and
+  * TEKS were recorded on it cannot be rebuilt, and that throw landed in the
+  * app's error screen ("Something went wrong on this screen") and took the whole
+  * teacher workspace with it. Reproduced in the teacher harness first: the
+- * Assignments list, "More actions", "Repair Center / Edit Questions".
++ * Assignments list, "More actions", "Edit Questions".
+  *
+  * What this holds: the editor is only opened for an assignment that can be
+  * rebuilt; for one that cannot, the teacher gets a toast that says why and
+@@ -39,10 +39,11 @@ const legacyAssignment = () => ({
+ });
+ 
+ test('a legacy assignment with no course cannot be rebuilt as V5, and says why in plain words', () => {
+-  assert.throws(
+-    () => storedAssignmentToV5(legacyAssignment()),
+-    /does not contain enough course\/TEKS information/,
+-  );
++  // The sentence itself, because a teacher reads it as it is (the notice below shows error.message). It was "does
++  // not contain enough course/TEKS information to reconstruct Assignment V5 safely", in words only its author knew.
++  assert.throws(() => storedAssignmentToV5(legacyAssignment()), {
++    message: 'This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again.',
++  });
+   // The same record, once it names its course, rebuilds: the guard turns away
+   // only what the editor itself could not open.
+   const rebuilt = storedAssignmentToV5({ ...legacyAssignment(), courseId: 'algebra1' });
+@@ -58,7 +59,7 @@ test('Edit Questions rebuilds the assignment first and opens the editor only if
+   assert.ok(open > guard, 'the editor is opened only after the rebuild succeeded');
+   // The failure is a toast and a return: it never reaches the open call.
+   const failure = region(handler, 'catch (error) {', '}\n    setQuestionEditorAssignment', 'the failure branch');
+-  assert.match(failure, /toastError\(/);
++  assert.match(failure, /toastError\('Could not open the question editor', error\.message\)/, 'the notice shows the sentence above, unchanged');
+   assert.match(failure, /return false;/);
+   assert.match(handler, /return true;\s*\};\s*$/);
+ });
+diff --git a/tests/platform/representationAuditTone.test.mjs b/tests/platform/representationAuditTone.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..64cb6f2c3881fb6e48444dec4d73e0604bb4b7fe
+--- /dev/null
++++ b/tests/platform/representationAuditTone.test.mjs
+@@ -0,0 +1,49 @@
++/*
++ * THE REVIEW DOES NOT GREET A GOOD LESSON WITH AN ALARM.
++ *
++ * "What students will actually do" opens the review before assigning. A
++ * practice of equations has no picture in it, as it should be, and the box
++ * was red. It is drawn quietly now; notes from the import still stand out.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let server;
++let Audit;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: Audit } = await server.ssrLoadModule('/src/components/teacher/RepresentationAudit.jsx'));
++});
++after(() => server?.close());
++
++const equation = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
++const picture = { type: 'multiAnswer', stimulus: { panels: [{ table: { rows: [{ cells: [1, 2] }] } }] } };
++const drawn = (questions, warnings = []) => renderToStaticMarkup(React.createElement(Audit, { questions, warnings }));
++const QUIET = /<section style="[^"]*background:var\(--mm-surface-sunken\)/;
++
++test('a practice with no picture in it is not shown in the colours of an error or a warning', () => {
++  const html = drawn([equation, equation, equation, equation]);
++  assert.match(html, QUIET);
++  assert.doesNotMatch(html, /--mm-(error|danger|warning)/);
++});
++
++test('nor is a lesson with a few: having some pictures never looks worse than having none', () => {
++  const html = drawn([picture, equation, equation, equation, equation]);
++  assert.match(html, QUIET);
++  assert.doesNotMatch(html, /--mm-(error|danger|warning)/);
++});
++
++test('notes from the import still stand out, with pictures and without', () => {
++  for (const questions of [[picture, picture], [equation, equation, equation, equation]]) {
++    const html = drawn(questions, ['Question 1 has no worked solution.']);
++    assert.match(html, /<section style="[^"]*background:var\(--mm-warning-bg\)/);
++    assert.match(html, /1 authoring note/);
++  }
++});
++
++test('a lesson whose questions show something keeps its green', () => {
++  assert.match(drawn([picture, picture]), /<section style="[^"]*background:var\(--mm-success-bg\)/);
++});
+diff --git a/tests/platform/reviewAsksFirst.test.mjs b/tests/platform/reviewAsksFirst.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad131edc5a04b93bd8701cf0d449efe8fb00b7cc
+--- /dev/null
++++ b/tests/platform/reviewAsksFirst.test.mjs
+@@ -0,0 +1,38 @@
++/*
++ * THE REVIEW BEFORE ASSIGNING ASKS BEFORE IT ADVISES.
++ *
++ * A teacher needs a title, two dates and a class. Two panels of advice about
++ * the lesson ("What students will actually do", "Section Balance & Rigor")
++ * filled the first screen, above all of them. They open the last step now,
++ * Check, beside the review's other advice.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
++const step = (name) => region(modal, `const render${name} = () => (`, '\n  );\n', `the ${name} step`);
++const FIELDS = ['Assignment title<input', 'Library folder<input', 'Regular due date<input', 'Final late due date<input', 'Automatic release (optional)<input'];
++const ADVICE = ['<RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />', '<SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />'];
++
++test('step 1 opens on the title, folder and dates: nothing but a phone\'s list of what to fix comes before them', () => {
++  const details = step('Details');
++  const title = details.indexOf(FIELDS[0]);
++  assert.ok(title > 0);
++  const above = details.slice(0, title);
++  assert.deepEqual([...above.matchAll(/<([A-Z]\w+)/g)].map((match) => match[1]), ['StepBlockers']);
++  assert.doesNotMatch(above, /<(strong|h\d|p)\b/, 'no panel of words');
++  for (const field of FIELDS) assert.equal(details.split(field).length, 2, `${field} is there, once`);
++});
++
++test('the advice is kept, once, at the start of the last step', () => {
++  const check = step('Check');
++  for (const panel of ADVICE) {
++    assert.equal(modal.split(panel).length, 2, `${panel} is drawn once`);
++    assert.ok(check.includes(panel), `${panel} is in Check`);
++    assert.ok(check.indexOf(panel) < check.indexOf('preflightModel.questionGeneration'), 'before the other checks');
++  }
++  const audit = executableSource(readFileSync('src/components/teacher/RepresentationAudit.jsx', 'utf8'));
++  assert.match(audit, /<h4 aria-level=\{headingLevel\}[^>]*>\s*What students will actually do/, 'its heading is at the level the review gives it');
++});
+diff --git a/tests/platform/reviewHeadingTitleOnce.test.mjs b/tests/platform/reviewHeadingTitleOnce.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb920dffd71011785f0fdc267d461b19bbed1fb3
+--- /dev/null
++++ b/tests/platform/reviewHeadingTitleOnce.test.mjs
+@@ -0,0 +1,23 @@
++/*
++ * THE REVIEW SAYS A LIBRARY LESSON'S TITLE ONCE.
++ *
++ * Its heading is the lesson's title, then where the lesson came from. For a
++ * Library lesson "where" held the title again: "Two-Step Equations · Library ·
++ * Two-Step Equations". It is "Two-Step Equations · Library" now.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (path) => executableSource(readFileSync(path, 'utf8'));
++
++test('a lesson opened from the Library is named by its title, then "Library", and nothing more', () => {
++  const opener = region(read('src/app/teacher/workspaceAssignmentActions.js'), 'const openStoredAssignmentForPreflight = async', '\n  };', 'the Library lesson\'s way into the review');
++  assert.match(opener, /openAssignmentPreflight\(\s*\{[^}]*\},\s*'Library',\s*draftOverrides,/, 'the source is "Library", without the title');
++
++  const controls = read('src/app/teacher/controls/assignmentPreflightControls.js');
++  assert.match(controls, /sourceLabel: `\$\{sourceName \|\| 'Imported assignment'\}`/, 'the source reaches the review as it is given');
++  const review = read('src/components/teacher/LessonPreflightModal.jsx');
++  assert.match(review, /\{draft\.title \|\| 'Untitled assignment'\}\{sourceLabel \? ` · \$\{sourceLabel\}` : ''\}/, 'the heading puts the title first, so the source must not repeat it');
++});
+diff --git a/tests/platform/storedAssignmentV5.test.mjs b/tests/platform/storedAssignmentV5.test.mjs
+index 5debeb68ac7355aa5d73a8d151fdcaef3c875dbf..8388073c34c281a678bd32476fd6da79e7534c7f 100644
+--- a/tests/platform/storedAssignmentV5.test.mjs
++++ b/tests/platform/storedAssignmentV5.test.mjs
+@@ -111,7 +111,8 @@ test('course reconstruction fails closed rather than guessing the wrong course',
+       }],
+     }],
+   });
+-  assert.throws(() => storedAssignmentToV5(old), /does not contain enough course\/TEKS information/);
++  // The refusal in a teacher's words (it was "does not contain enough course/TEKS information…"); the sentence is held in repairCenterLegacyAssignment.test.mjs.
++  assert.throws(() => storedAssignmentToV5(old), /has no course saved with it/);
+ });
+ 
+ test('portable reconstruction can reset assignmentKey without changing content', () => {
+diff --git a/tests/platform/threePlaneWorkspacePreflight.test.mjs b/tests/platform/threePlaneWorkspacePreflight.test.mjs
+index ebd34e165ee7b0003c1025203cace43d2e7b3f71..3968b96c60179e2222d25db5152aa35dfa700496 100644
+--- a/tests/platform/threePlaneWorkspacePreflight.test.mjs
++++ b/tests/platform/threePlaneWorkspacePreflight.test.mjs
+@@ -103,7 +103,7 @@ test('the teacher Preflight "What students will actually do" panel counts a comp
+   const filler = { type: 'stepAlgebra', prompt: 'Solve.', equationLatex: '3x + 6 = 21' };
+   const summary = summarizeRepresentations([question, filler, filler, filler]);
+   assert.equal(summary.visualCount, 1);
+-  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never show "No visual questions"');
++  assert.ok(summary.visualShare > 0, 'a lesson with a three-plane question must never be called words or symbols only');
+ });
+ 
+ test('the teacher Preflight panel also counts a compiled 3×3 algebraic systemsWorkspace question (substitution or elimination) as visual', () => {
+-- 
+2.43.0
+

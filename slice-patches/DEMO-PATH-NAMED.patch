@@ -1,0 +1,241 @@
+From 93d556df76701543853a7ab9f9536a3bb4de1a15 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:14:39 +0000
+Subject: [PATCH 1/2] The demo school names the skill
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+a visitor saw "this skill" and "LIVE · CLIENT ONLY · NO SERVER DATA".
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/demo-path-named.md    | 11 +++
+ src/components/demo/DemoExperience.jsx        |  6 +-
+ src/components/student/PathSessionPlayer.jsx  |  2 +
+ .../teacherWorkflow/demoPathNamedJourneys.mjs | 71 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ .../platform/phase8DemoAdminPractice.test.mjs |  4 +-
+ 7 files changed, 97 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/demo-path-named.md
+ create mode 100644 tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..b1bd21cea 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: Demo school, a student's My Math Path
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/demo-path-named.md b/docs/plans/switch-ledger/notes/demo-path-named.md
+new file mode 100644
+index 000000000..f8c4dd941
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-path-named.md
+@@ -0,0 +1,11 @@
++# The demo school names the skill (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the demo school, a student's My Math Path session was headed "this skill" and labelled "LIVE · CLIENT ONLY · NO SERVER DATA". Its last screen spoke of server requests and recommendation writes.
++
++**What changes:** the session is headed with the skill's own name ("Systems of Equations"), and both screens carry the label the rest of the demo student view has, "VIEW AS DEMO STUDENT". The last screen says how many were correct. No new words.
++
++**What does not:** the questions, the marking, a real student's My Math Path. The page before it still says the session runs only in this browser.
++
++Held by `tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs`.
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index bec00508b..2fbc7f2fb 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -132,7 +132,7 @@ function DemoMathPathSession({ student, onBack, onUpdate }) {
+   const [grading, setGrading] = useState(null);
+   const current = questions[index];
+   const finished = completed >= questions.length && questions.length > 0;
+-  const session = { sessionKind: 'practice', requiredQuestions: questions.length, target: { alignmentKey: student.mathPath.current }, summary: { completedQuestions: completed, correctQuestions: correct, independentSuccesses: correct } };
++  const session = { sessionKind: 'practice', requiredQuestions: questions.length, skillName: student.mathPath.current, target: { alignmentKey: student.mathPath.current }, summary: { completedQuestions: completed, correctQuestions: correct, independentSuccesses: correct } };
+ 
+   const persist = (patch) => onUpdate({ demoSession: { index, attempts, completed, correct, ...patch } });
+   const submit = async (payload) => {
+@@ -161,11 +161,11 @@ function DemoMathPathSession({ student, onBack, onUpdate }) {
+   };
+ 
+   if (!questions.length) return <section style={card}><button type="button" onClick={onBack} style={button}>← Back</button><p>No demo path questions are configured.</p></section>;
+-  if (finished) return <section style={{ ...card, textAlign: 'center', maxWidth: 620, margin: '0 auto' }}><span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>CLIENT-ONLY DEMO PATH</span><h2>Path session complete</h2><p>{correct} of {questions.length} questions were completed correctly. No server request, mastery evidence, or recommendation write was created.</p><button type="button" onClick={onBack} style={primaryButton}>Return to My Math Path</button></section>;
++  if (finished) return <section style={{ ...card, textAlign: 'center', maxWidth: 620, margin: '0 auto' }}><span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>VIEW AS DEMO STUDENT</span><h2>Path session complete</h2><p>{correct} of {questions.length} questions were completed correctly.</p><button type="button" onClick={onBack} style={primaryButton}>Return to My Math Path</button></section>;
+ 
+   return (
+     <div>
+-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="button" onClick={onBack} style={{ ...button, border: 0, color: 'var(--mm-primary)' }}>← Back to My Math Path</button><span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>LIVE · CLIENT ONLY · NO SERVER DATA</span></div>
++      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="button" onClick={onBack} style={{ ...button, border: 0, color: 'var(--mm-primary)' }}>← Back to My Math Path</button><span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>VIEW AS DEMO STUDENT</span></div>
+       <PathSessionPlayer
+         key={current.questionInstanceId}
+         // The teacher's page has its main; the student's session inside it is not a second (TT27).
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a..21017cab9 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -85,6 +85,8 @@ const DECISION_TONE = {
+ 
+ /** The skill a student is working on, named the way a student names it. */
+ const skillNameFor = (questionInstance, session) => {
++  // The demo school's skills are named, not standards with a code to look up.
++  if (session?.skillName) return session.skillName;
+   const code = toDisplayCode(
+     questionInstance?.teksCode
+     || questionInstance?.alignmentKey
+diff --git a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+new file mode 100644
+index 000000000..2903aaa08
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+@@ -0,0 +1,71 @@
++// THE DEMO SCHOOL NAMES THE SKILL.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// In the demo school a visitor opens a student's My Math Path. The session was
++// headed "this skill" and labelled "LIVE · CLIENT ONLY · NO SERVER DATA", and its
++// last screen spoke of servers and writes. Here: the skill's own name, and no
++// programmer's label, from the first question to the last screen.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++await open(page, /Demo Experience/);
++await page.getByRole('button', { name: 'Students', exact: true }).last().click();
++await page.getByRole('button', { name: /View as/ }).first().click();
++await page.getByRole('navigation', { name: 'Demo student sections' }).getByRole('button', { name: 'My Math Path' }).click();
++const skill = (await page.getByText('CURRENT PATH').locator('xpath=following-sibling::h3').innerText()).trim();
++await page.getByRole('button', { name: /(Start|Continue) live path/ }).click();
++const heading = page.locator('main header strong').first();
++await heading.waitFor({ timeout: 30000 });
++await page.waitForTimeout(800);
++check((await heading.innerText()).trim() === skill, `the session is headed with the skill, ${skill}`, await heading.innerText());
++const LABEL = /CLIENT[- ]ONLY|SERVER DATA|server request|recommendation write/i;
++const main = page.locator('main').last();
++check(!LABEL.test(await main.innerText()), 'no programmer\'s label on the session');
++await shot(page, 'demo-path');
++// Every question, answered wrongly until it closes, to the last screen.
++const over = page.getByRole('heading', { name: 'Path session complete' });
++for (let press = 0; press < 40 && !(await over.isVisible()); press += 1) {
++  const box = page.getByRole('textbox').last();
++  if (await box.isVisible().catch(() => false)) await box.fill('0').catch(() => {});
++  await page.getByRole('button', { name: /^(Check|Submit|Next|Try)/ }).first().click({ timeout: 3000 }).catch(() => {});
++  await page.waitForTimeout(150);
++}
++check(await over.isVisible(), 'the last screen is reached');
++check(!LABEL.test(await main.innerText()), 'no programmer\'s label on the last screen');
++await shot(page, 'demo-path-over');
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe demo session is named for its skill.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..b20038571 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The demo school names the skill.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/phase8DemoAdminPractice.test.mjs b/tests/platform/phase8DemoAdminPractice.test.mjs
+index 4164dff20..e958fc9bd 100644
+--- a/tests/platform/phase8DemoAdminPractice.test.mjs
++++ b/tests/platform/phase8DemoAdminPractice.test.mjs
+@@ -45,7 +45,9 @@ test('blank demo student has a fresh experience and at least one current live as
+ test('demo uses the real question renderer and live client-only Path player instead of a hard-coded showcase equation', () => {
+   assert.match(demoSource, /QuestionEngine/);
+   assert.match(demoSource, /PathSessionPlayer/);
+-  assert.match(demoSource, /CLIENT-ONLY DEMO PATH|CLIENT ONLY/);
++  // Said in a visitor's words, beside the button that starts the session. The programmer's labels are gone.
++  assert.match(demoSource, /Demo path sessions run entirely in this browser/);
++  assert.doesNotMatch(demoSource, /CLIENT[- ]ONLY|NO SERVER DATA|No server request/);
+   assert.match(demoSource, /Start Guided Presentation/);
+   assert.match(demoSource, /DEMO TEACHER ACCOUNT/);
+   assert.doesNotMatch(demoSource, /pathSessionService|submitPathResponse|startMyMathPathSession/);
+-- 
+2.43.0
+
+
+From b8d14ae23393ad5e61a90770442a4efadbd6f80f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:14:40 +0000
+Subject: [PATCH 2/2] Ledger: The demo school names the skill, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/demo/DemoExperience.jsx.json              | 5 +++++
+ .../src/components/student/PathSessionPlayer.jsx.json        | 3 +++
+ 2 files changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+new file mode 100644
+index 000000000..342dd3530
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..846c7c574
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
++]
+-- 
+2.43.0
+

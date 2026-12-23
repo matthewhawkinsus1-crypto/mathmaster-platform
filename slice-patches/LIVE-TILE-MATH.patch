@@ -1,3 +1,32 @@
+From 6cd5de15615f64a91212c80a75daf39c39b3d9d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:15:47 +0000
+Subject: [PATCH 1/2] Live tiles and the inspector show maths as maths
+
+a tile showed a formula as code, and named one question two ways.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../switch-ledger/notes/live-tile-math.md     | 16 ++++
+ src/app/teacher/teacherPanelPrefetch.js       |  4 +-
+ src/app/teacher/teacherPanels.js              |  2 +
+ src/components/teacher/LiveClassMonitor.jsx   | 12 +--
+ src/components/teacher/PromptLine.jsx         |  6 ++
+ .../teacher/StudentResponseInspector.jsx      |  3 +-
+ src/livePresence.js                           | 10 ++-
+ src/platform/teacher/promptWords.js           | 47 +++++++++++
+ .../teacherWorkflow/liveTileMathJourneys.mjs  | 80 +++++++++++++++++++
+ tests/platform/livePresence.test.mjs          |  2 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ tests/platform/promptWords.test.mjs           | 60 ++++++++++++++
+ 13 files changed, 235 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-tile-math.md
+ create mode 100644 src/components/teacher/PromptLine.jsx
+ create mode 100644 src/platform/teacher/promptWords.js
+ create mode 100644 tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+ create mode 100644 tests/platform/promptWords.test.mjs
+
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..adc483a5ecd9a93ba26f02a1c218521c272ea87d 100644
 --- a/.github/workflows/student-teacher-journeys.yml
@@ -16,10 +45,10 @@ index 791125b16aa0b1c8ec47cd59677f9e9100bdde23..adc483a5ecd9a93ba26f02a1c218521c
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/live-tile-math.md b/docs/plans/switch-ledger/notes/live-tile-math.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..263aee9fa89ae81beff556e5e6de6209b941229c
+index 0000000000000000000000000000000000000000..fb31a43082af96ccf44911708da0ef009f90f54e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-tile-math.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,16 @@
 +# The live view shows maths as maths (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -28,6 +57,7 @@ index 0000000000000000000000000000000000000000..263aee9fa89ae81beff556e5e6de6209
 +
 +**What changes, for a teacher:**
 +- The tile reads "Isaiah says √20 = 10". A formula that would be cut in half is left out and the line ends in "…". The walkthrough's "Teacher is on Classwork Q…" line reads the same way.
++- An amount of money stays: "each have $40 left".
 +- The "¶" is gone.
 +- The corner uses the same number as the line under it: the question's place in its section ("Working · Q1" over "CLASSWORK Q1").
 +- "Inspect answer" typesets the question.
@@ -35,78 +65,6 @@ index 0000000000000000000000000000000000000000..263aee9fa89ae81beff556e5e6de6209
 +**What does not:** when a student counts as stuck, behind or working, what a student's device sends, and every grade.
 +
 +Held by `tests/platform/promptWords.test.mjs`, `tests/platform/livePresence.test.mjs` and `tests/browser/teacherWorkflow/liveTileMathJourneys.mjs`. The "stuck" test's sample student now sends both numbers, as a real device does.
-diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..0cffd290fbf889a0c639655416d128392db68d18
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"c6d878a9ef15c918","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"fb1b6e9f73cdffee","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..d67cad8f125e2d7e036fd388f4e791cbb15f4d42
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"3c8c7c2ed780a01f","at":"+56,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index 5dab8658d3d40c0c72458c16599aabefeb339578..ea4b4675d0bf6ae4b80ecc4d5571f3953da29e4c 100644
---- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -1,4 +1,9 @@
- [
-+{"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"1769257acc4ca7d4","at":"+1345","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
- {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
-+{"key":"9980ba240fb326ed","at":"+264,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
- {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
- ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..ddf0f168de127f45b220651049319f9779b20f0f
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"b6d3ac272ca61a31","at":"+1,6 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..26c974989ae50c045b4b44cab0869d366fdea509
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"5fd2d0eb0fa68388","at":"+6","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"8041c3b5446b4f96","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..8dc643c9cce1acb1345ea4ab7d3a1c2493b95607
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/livePresence.js.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"228a9f236a73e611","at":"+325,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"c4fbb43971508e2c","at":"+333,3","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"e9bee5b5aaf340b1","at":"+330","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..f51a409e17759a540630b8b03eacc5bb8b6645d3
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"2ff801ecb816c857","at":"+1,28 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
-+]
 diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
 index f042c092e2adb6859e25336ffa187149cd0fb1b9..e46149f8031dee77e0298b73bcace04a3da4512d 100644
 --- a/src/app/teacher/teacherPanelPrefetch.js
@@ -253,36 +211,55 @@ index 6953c7405acc92d6e9a33c3ab88ed3e70baeabf2..c462ed83018acbabe41f4207d1fe84cd
  /**
 diff --git a/src/platform/teacher/promptWords.js b/src/platform/teacher/promptWords.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..203000795504261d3fcd55e3db21126cf547e55b
+index 0000000000000000000000000000000000000000..c9497672a34d1296f859d7b087fbe48ceb7183db
 --- /dev/null
 +++ b/src/platform/teacher/promptWords.js
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,47 @@
 +// A question's prompt on one line of plain characters, for a teacher's live tile.
 +//
 +// A tile shows the first 80 characters the student's device sent, so the code
 +// for a formula stood there as code ("$\sqrt{20} = 10$"), often cut in half.
 +// Plain characters, on one line, without the maths editor. This arrives after
 +// Home has drawn (components/teacher/PromptLine.jsx, app/teacher/teacherPanels.js).
-+import { toPlainMath } from '../../components/common/mathSegments.js';
++import { isMathSegment, splitMathSegments, toPlainMath } from '../../components/common/mathSegments.js';
 +
 +const simple = (text) => /^\s*-?(?:\d+(?:\.\d+)?|[A-Za-z])\s*$/.test(text);
 +const bracketed = (text) => (simple(text) ? text.trim() : `(${text.trim()})`);
++
++// An amount of money keeps its "$"; any other "$" left alone opens a formula cut before its end.
++const HALF_FORMULA = /(?<!\\)\$(?!\d[\d,]*(?:\.\d+)?(?![\w^\\])).*$/s;
++
++// Roots and powers first, so a fraction that holds one is still read as a fraction.
++// One fraction stays one: (x + 1)/2, never x + 1/2; and (1/2)x, never 1/2x.
++const oneLine = (formula) => {
++  let text = formula.replace(/\{\{[^{}]*\}\}/g, '____').replace(/\^\{(\w+)\}/g, '^$1');
++  for (let before = ''; before !== text;) {
++    before = text;
++    text = text
++      .replace(/\\sqrt\s*\{(\d+|[A-Za-z])\}/g, '√$1')
++      .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
++      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}(\s*[A-Za-z0-9(])?/g, (match, over, under, next) => {
++        const fraction = `${bracketed(over)}/${bracketed(under)}`;
++        return next ? `(${fraction})${next.trim()}` : fraction;
++      });
++  }
++  // A formula one line cannot hold is left out, not shown as code.
++  return /\\(?:[dt]?frac|sqrt)/.test(text) ? '…' : text;
++};
 +
 +export const promptWords = (prompt, { limit = 0 } = {}) => {
 +  let text = String(prompt ?? '');
 +  const cut = limit > 0 && text.length >= limit;
 +  if (cut) text = text.slice(0, limit);
-+  // A formula cut before its closing "$" is left out whole.
-+  if ((text.match(/(?<!\\)\$/g) || []).length % 2) text = text.slice(0, text.lastIndexOf('$'));
-+  // One fraction stays one: (x + 1)/2, never x + 1/2; and (1/2)x, never 1/2x.
-+  text = text
-+    .replace(/\{\{[^{}]*\}\}/g, '____')
-+    .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}(\s*[A-Za-z0-9(])?/g, (match, over, under, next) => {
-+      const fraction = `${bracketed(over)}/${bracketed(under)}`;
-+      return next ? `(${fraction})${next.trim()}` : fraction;
++  const segments = splitMathSegments(text);
++  text = segments
++    .map((segment, index) => {
++      if (isMathSegment(segment)) return oneLine(segment);
++      const words = index === segments.length - 1 ? segment.replace(HALF_FORMULA, '') : segment;
++      return words.replace(/\{\{[^{}]*\}\}/g, '____');
 +    })
-+    .replace(/\\sqrt\s*\{(\d+|[A-Za-z])\}/g, '√$1');
-+  const words = toPlainMath(text).replace(/\s+/g, ' ').trim();
++    .join('');
++  const words = toPlainMath(text).replace(/\\\$/g, '$').replace(/\s+/g, ' ').trim();
 +  return cut && words ? `${words}…` : words;
 +};
 diff --git a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
@@ -399,10 +376,10 @@ index d7a4a871eed9985f8c60028db78f950409fc81ee..1b768b9f864a652cd66805f505d159ed
    ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
 diff --git a/tests/platform/promptWords.test.mjs b/tests/platform/promptWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7ff5e1b9cc1d3ab5ac36ac4b23e2747895ea73cd
+index 0000000000000000000000000000000000000000..30b812ad530cfdb5f936a26167cf9b9d1cd79615
 --- /dev/null
 +++ b/tests/platform/promptWords.test.mjs
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,60 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -429,6 +406,21 @@ index 0000000000000000000000000000000000000000..7ff5e1b9cc1d3ab5ac36ac4b23e27478
 +  assert.equal(promptWords('Short.', { limit: 80 }), 'Short.');
 +});
 +
++test('an amount of money is not half a formula', () => {
++  const each = 'Diego and Isabella each have $40 left. Diego still saves';
++  assert.equal(promptWords(each), each);
++  assert.equal(promptWords(`${each} for a week, and Isabella does too, every day.`.slice(0, 80), { limit: 80 }), `${each} for a week, and Isabella`.slice(0, 80).trim() + '…');
++  assert.equal(promptWords('A ticket is $1,200.50 today.'), 'A ticket is $1,200.50 today.');
++  assert.equal(promptWords('It costs $40. Solve $x + 1 = 3$ now.'), 'It costs $40. Solve x + 1 = 3 now.');
++  assert.equal(promptWords('It costs $40. Solve $3x + 1'), 'It costs $40. Solve');
++});
++
++test('a fraction that holds a root or a power is still a fraction', () => {
++  assert.equal(promptWords('$\\frac{\\sqrt{2x^2}}{3}$'), '(√(2x²))/3');
++  assert.equal(promptWords('Find $\\frac{x^{2}}{4}$.'), 'Find (x²)/4.');
++  assert.equal(promptWords('Find $\\sqrt[3]{8}$ now.'), 'Find … now.');
++});
++
 +test('a tile names one question one way: by its place in its section', () => {
 +  const live = { questionIndex: 3, sectionQuestionIndex: 0 };
 +  const said = (flags, activityState) => describeLiveStudent({ isOnline: true, idleMs: 0, flags, counts: {}, live, activityState });
@@ -448,3 +440,105 @@ index 0000000000000000000000000000000000000000..7ff5e1b9cc1d3ab5ac36ac4b23e27478
 +  assert.doesNotMatch(live, /\{live\.questionLabel \|\||'¶'/);
 +  assert.match(read('StudentResponseInspector.jsx'), /<MathText>\{model\.question\.prompt\}<\/MathText>/);
 +});
+-- 
+2.43.0
+
+
+From f2b9d645dc19e06a91e5c06238724d1a748323a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:15:48 +0000
+Subject: [PATCH 2/2] Ledger: Live tiles and the inspector show maths as maths,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/app/teacher/teacherPanelPrefetch.js.json             | 4 ++++
+ .../switch-ledger/src/app/teacher/teacherPanels.js.json      | 3 +++
+ .../src/components/teacher/LiveClassMonitor.jsx.json         | 5 +++++
+ .../switch-ledger/src/components/teacher/PromptLine.jsx.json | 3 +++
+ .../src/components/teacher/StudentResponseInspector.jsx.json | 4 ++++
+ docs/plans/switch-ledger/src/livePresence.js.json            | 5 +++++
+ .../switch-ledger/src/platform/teacher/promptWords.js.json   | 3 +++
+ 7 files changed, 27 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/livePresence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cffd290fbf889a0c639655416d128392db68d18
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c6d878a9ef15c918","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"fb1b6e9f73cdffee","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d67cad8f125e2d7e036fd388f4e791cbb15f4d42
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3c8c7c2ed780a01f","at":"+56,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d3d40c0c72458c16599aabefeb339578..ea4b4675d0bf6ae4b80ecc4d5571f3953da29e4c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,9 @@
+ [
++{"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"1769257acc4ca7d4","at":"+1345","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"9980ba240fb326ed","at":"+264,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddf0f168de127f45b220651049319f9779b20f0f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6d3ac272ca61a31","at":"+1,6 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..26c974989ae50c045b4b44cab0869d366fdea509
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5fd2d0eb0fa68388","at":"+6","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"8041c3b5446b4f96","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dc643c9cce1acb1345ea4ab7d3a1c2493b95607
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"228a9f236a73e611","at":"+325,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"c4fbb43971508e2c","at":"+333,3","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"e9bee5b5aaf340b1","at":"+330","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c006ca4eaebdf7b855caf08073333a185d2350b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"df468da99c0a8f31","at":"+1,47 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++]
+-- 
+2.43.0
+

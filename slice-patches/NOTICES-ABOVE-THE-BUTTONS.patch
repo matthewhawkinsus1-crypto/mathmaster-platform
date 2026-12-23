@@ -1,0 +1,313 @@
+From fb0510be0e75b3a0908d119107f46b2919e591ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:31:33 +0000
+Subject: [PATCH 1/2] A notice never covers a dialog's buttons
+
+in the question editor the notice that says to save lay over "Save Assignment Questions". In Assignment Review on a small laptop it lay over "Create & Assign".
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/notices-above-the-buttons.md        |  11 ++
+ src/AssignmentQuestionEditorBase.jsx          |   3 +-
+ .../teacher/LessonPreflightModal.jsx          |   3 +-
+ src/ui/noticesAboveFooter.js                  |  35 ++++++
+ .../noticesAboveFooterJourneys.mjs            | 100 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 7 files changed, 157 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+ create mode 100644 src/ui/noticesAboveFooter.js
+ create mode 100644 tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..02f6d5a9c 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A notice never covers a dialog's buttons
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/notices-above-the-buttons.md b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+new file mode 100644
+index 000000000..a23b8ed8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
+@@ -0,0 +1,11 @@
++# A notice never covers a dialog's buttons (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the question editor the notice that says to save lay over "Save Assignment Questions". In Assignment Review on a small laptop it lay over "Create & Assign".
++
++**What changes:** in both dialogs the notice stands above the row of buttons.
++
++**What does not:** every notice's words and how long it stays, and where notices stand everywhere else.
++
++Held by `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 13d3ac2e5..e69f003ef 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -3,6 +3,7 @@ import QuestionStandardsEditor from './QuestionStandardsEditor';
+ import { getQuestionMetadataSummary } from './questionMetadata.js';
+ import { useToast } from './ui/Toast';
+ import Dialog from './ui/Dialog.jsx';
++import { noticesAboveFooter } from './ui/noticesAboveFooter.js';
+ import { buildQuestionRepairRequest, parseQuestionRepairResponse } from './platform/contract/questionRepairRequest.js';
+ import { buildSafeLiveRepairPackRequest } from './platform/contract/safeLiveRepairPackContract.js';
+ import {
+@@ -902,7 +903,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+           </div>
+           {error && <div style={{ marginTop: '15px', padding: '12px', borderRadius: '8px', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</div>}
+         </div>
+-        <footer style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
++        <footer ref={noticesAboveFooter} style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
+       </Dialog>
+     </div>
+   );
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5a13afb5f..08ea61d1b 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -68,6 +68,7 @@ import {
+   unavailableTestCycleFamilies,
+ } from '../../platform/teacher/testCycleFamilyRegistration.js';
+ import Dialog from '../../ui/Dialog.jsx';
++import { noticesAboveFooter } from '../../ui/noticesAboveFooter.js';
+ import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import RepresentationAudit from './RepresentationAudit';
+@@ -2740,7 +2741,7 @@ export const LessonPreflightModal = ({
+           ))}
+         </div>
+ 
+-        <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
++        <footer ref={noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+           <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+               // While the form gate holds Create back, its line, never "Ready to create".
+diff --git a/src/ui/noticesAboveFooter.js b/src/ui/noticesAboveFooter.js
+new file mode 100644
+index 000000000..d5ff9784e
+--- /dev/null
++++ b/src/ui/noticesAboveFooter.js
+@@ -0,0 +1,35 @@
++/*
++ * A NOTICE NEVER COVERS THE BUTTONS IT TALKS ABOUT.
++ *
++ * Notices sit in the bottom right corner (uiKit.css), and a teacher's tall
++ * dialog keeps its buttons there: "Save Assignment Questions when you are
++ * ready" lay over "Save Assignment Questions". The corner already lifts above
++ * a question's Submit bar by that bar's published height, so a dialog's
++ * footer publishes its room the same way: from the footer's top edge to the
++ * bottom of the window. As `ref={noticesAboveFooter}` on the footer.
++ */
++// The name is written out, not taken from stickyHeightRef.js: that file is a student's, and sharing it with
++// a teacher's dialog cut a student's first load into one more piece.
++const ACTION_BAR_HEIGHT_VAR = '--mm-action-bar-height';
++
++export const noticesAboveFooter = (footer) => {
++  if (!footer) return undefined;
++  const { style } = document.documentElement;
++  const before = style.getPropertyValue(ACTION_BAR_HEIGHT_VAR);
++  const publish = () => {
++    const room = Math.max(0, Math.ceil(window.innerHeight - footer.getBoundingClientRect().top));
++    style.setProperty(ACTION_BAR_HEIGHT_VAR, `${room}px`);
++  };
++  // The dialog is centred: a list that grows moves the footer without resizing it.
++  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null;
++  observer?.observe(footer);
++  if (footer.parentElement) observer?.observe(footer.parentElement);
++  window.addEventListener('resize', publish);
++  publish();
++  return () => {
++    observer?.disconnect();
++    window.removeEventListener('resize', publish);
++    if (before) style.setProperty(ACTION_BAR_HEIGHT_VAR, before);
++    else style.removeProperty(ACTION_BAR_HEIGHT_VAR);
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+new file mode 100644
+index 000000000..d969a0d00
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+@@ -0,0 +1,100 @@
++// A NOTICE NEVER COVERS THE BUTTONS OF THE DIALOG IT IS ABOUT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// "Save Assignment Questions when you are ready" lay over "Save Assignment
++// Questions", and "Review before assigning" over "Create & Assign". At three
++// sizes, in both dialogs: a press on each footer button reaches that button,
++// with the notice on screen. Closed again, the notices are back in the corner.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const reachable = (page, name) => page.evaluate((label) => {
++  const footer = document.querySelector(`[role="dialog"][aria-label="${label}"] footer`) || [...document.querySelectorAll('[role="dialog"] footer')].at(-1);
++  const toasts = [...document.querySelectorAll('.mm-toast')].map((toast) => toast.getBoundingClientRect());
++  const buttons = [...footer.querySelectorAll('button')].map((button) => {
++    const at = button.getBoundingClientRect();
++    return { text: button.textContent.trim(), covered: toasts.some((toast) => toast.left < at.right && toast.right > at.left && toast.top < at.bottom && toast.bottom > at.top) };
++  });
++  return { toasts: toasts.length, onScreen: toasts.every((toast) => toast.top >= 0), buttons, covered: buttons.filter((button) => button.covered).map((button) => button.text) };
++}, name);
++
++for (const [width, height] of [[1366, 768], [1024, 768], [1920, 1080]]) {
++  const label = `${width}x${height}`;
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }); });
++  await page.goto(`${PAGE}?reset=1&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.addInitScript((key) => {
++    // Two of the harness's lessons, with the course and answers the editor and Assignment Review ask for.
++    const saved = localStorage.getItem(key);
++    if (!saved || saved.includes('"courseId":"algebra2"')) return;
++    localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => (!['assignments/a-library', 'assignments/a-today'].includes(where) ? [where, data] : [where, {
++      ...data, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: data.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++    }]))));
++  }, STORE);
++  await page.goto(`${PAGE}?questions=real`, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  const editor = page.getByRole('dialog', { name: 'Edit assignment questions' });
++  await editor.waitFor({ timeout: 30000 });
++  await editor.getByRole('button', { name: /Copy Safe Repair Pack Prompt|Copy AI Weight Review/ }).first().click();
++  await page.locator('.mm-toast').first().waitFor({ timeout: 10000 });
++  await page.waitForTimeout(500);
++  const inEditor = await reachable(page, 'Edit assignment questions');
++  check(inEditor.toasts > 0 && inEditor.onScreen && inEditor.buttons.length === 2 && !inEditor.covered.length, `${label}: the question editor's buttons are clear of its notice`, JSON.stringify(inEditor));
++  await shot(page, `editor-${label}`);
++  await editor.getByRole('button', { name: 'Close', exact: true }).click();
++  await editor.waitFor({ state: 'detached' });
++  check((await page.evaluate(() => document.documentElement.style.getPropertyValue('--mm-action-bar-height'))) === '', `${label}: closed, the notices are back in the corner`);
++  await page.locator('.mm-toast').first().waitFor({ state: 'detached', timeout: 15000 });
++
++  await open(page, /Library$/);
++  await page.getByRole('button', { name: 'Assign to class' }).first().click();
++  await page.locator('label', { hasText: 'Algebra II Lab — Period 3' }).locator('input[type="checkbox"]').last().check();
++  await page.getByRole('button', { name: 'Save Dates' }).click();
++  await page.getByRole('dialog', { name: 'Lesson pre-flight review' }).getByRole('button', { name: 'Create & Assign' }).waitFor({ timeout: 60000 });
++  await page.locator('.mm-toast', { hasText: 'Review before assigning' }).waitFor({ timeout: 10000 });
++  await page.waitForTimeout(500);
++  const inReview = await reachable(page, 'Lesson pre-flight review');
++  check(inReview.toasts > 0 && inReview.onScreen && inReview.buttons.length >= 2 && !inReview.covered.length, `${label}: Assignment Review's buttons are clear of its notice`, JSON.stringify(inReview));
++  await shot(page, `review-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery notice is clear of the dialog\'s buttons.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..ff2a888f8 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk: A notice never covers a dialog's buttons.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noticesAboveFooterJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 4c986e1bf352a040db5b9c8f45d194a4d4170f0c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:31:34 +0000
+Subject: [PATCH 2/2] Ledger: A notice never covers a dialog's buttons, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json   | 4 ++++
+ .../src/components/teacher/LessonPreflightModal.jsx.json      | 4 +++-
+ docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json    | 3 +++
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+new file mode 100644
+index 000000000..2ed0073b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 2386ec031..f75238208 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"1ed7f612c4906727","at":"+2744","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+-{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"}
++{"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+new file mode 100644
+index 000000000..7b08c1752
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ca351d47056395e9","at":"+1,35 (added)","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
++]
+-- 
+2.43.0
+
