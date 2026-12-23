@@ -15,7 +15,7 @@ Design: `docs/plans/2026-12-23-worksheet-real-text.md`. Measurements: `worksheet
 
 | Patch | Cut on | Tree after | sha256 | What ran |
 | --- | --- | --- | --- | --- |
-| `slice-patches/PAPER-1-WRITER.R2.patch`, the PDF writer and its fonts, called by nothing | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | In `slice-patches/README.md`. **The full suite is still running** |
+| `slice-patches/PAPER-1-WRITER.R2.patch`, the PDF writer and its fonts, called by nothing | `main` `2e9ff54b9927` | `4fff3dbd169b77f0647a3af66d489c1a4a303e8f` | `64dd7fcb978956751cab3c3c9b134b1cc41052fb36dd8e8f6afb74cb366775eb` | In `slice-patches/README.md`. Full suite: 22,200 tests, 22,196 pass, 0 fail, 4 skipped |
 
 **In scratch, on the worksheet lane's tree `ac2f9de250e4` (patch 12):** all 171 sheets break exactly as today, with no page falling back. The whole-file fallback was tried on one lesson, once with no frame and once with the writer broken: today's 12-page image PDF came out both times.
 
