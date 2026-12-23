@@ -23,12 +23,9 @@ itself, by Pre-Flight's own rule and in its words, before anything is written.
 
 ## Checks
 
-- Full platform suite: run once on all of this lane's patches together: 22,165 tests, 22,158 pass, 2 skipped,
-  5 failed. Four were the older fixtures of DOL-QUIZ-SERVER-MARKED-ONLY, since corrected (tests only): those files
-  now pass on the same combined code, and the whole suite was not run again. The fifth is the order of ledger
-  lines where patches were merged side by side; it passes on each patch alone.
-  The earlier cut
-  (combined tree `5290b92e0b01`): 22,117 tests, 22,115 pass, 2 skipped, 0 failed.
+- Full platform suite, once on all of this lane's patches together: 22,166 tests, 22,164 pass, 2 skipped,
+  0 failed.
+  Audit ten's own run on this patch and its pair: 22,109 tests, 22,107 pass, 2 skipped, 0 failed.
 - Signed-in callable suite with this cut and its neighbours: 117 of 117, 10 of them new
   (`serverMarkedRepair.test.mjs`: both callables, DOL and Quiz, nothing written anywhere).
 - A generated test asks Pre-Flight and the repair rule about each kind of question in five sections: the
