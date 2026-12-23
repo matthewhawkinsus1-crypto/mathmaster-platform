@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Plane Space 5, the teacher's side: the screen half (Plane Space lane) | `6d081171ab6221ca1c985ca284138c37f6a2ea19432492dc2d3a9fa84051c302` (it replaces `6b5bef1e2bc8`, not read) | Plane Space 4 (`b67f8c7e1896`) | `e43b3cb7b34e` (matches) | Screen half: **TAKE WITH CHANGES**, switch off: one test owed (twenty-second round), which may follow. Full suite on this exact tree, the lane's own run as the lane reports it: 22,137 tests, 22,135 pass, 0 fail, 2 skipped; I ran none. Switch off: 0 bytes, the build is main's. The note's words are new for the owner. The other half is audit ten's |
 | SV-4-5, the test owed on SV-4-4: an open assignment is never mounted again (screens lane) | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | the landing set's end, `86cdc22228d8` | `b65914de8d58` (matches) | **TAKE**. One test file, no product line. No full suite run with it by anyone |
 | LC-SHARED-DEVICE-CI-FIX, the keyboard driver reads the new storage name (Live Challenge lane) | `a159f87339745aa3df7c702b651ca7cc54d18a3cca3425e5a5aaa3b115278b4a` | pull request 936's head `a2a7c7f78f94` | `4873b50e687f` (matches) | **TAKE**. One test file, no app line. No full suite run on it by anyone |
 | SV-4-4, the new view's first load (screens lane; the places lane's group 9) | landing file `2ea8fc462359f9c877af39d89ef2613f65a667df9b16383aa2c92202fc202d8f`; as its lane wrote it `1bff40b81537` (same lines outside the ledger records) | main `c9734b4b6bbe` with groups 1 to 8 (`661dd5dc0d09`) | `86cdc22228d8` (matches) | **TAKE**, switch off. The one test owed is made, in SV-4-5 (row above). Full suite on this exact tree, the places lane's own run as the lane reports it: 22,386 tests, 22,384 pass, 0 fail, 2 skipped, and its browser driver 480 of 480; I ran no full suite on it. Switch off the build is main's. **For the owner, exact gzip bytes with the switch ON against today's:** student first load +696 (702,519 to 703,215; it was +30,768 before this patch), sign-in +322, teacher 28,914 fewer |
@@ -1306,6 +1307,64 @@ product lines are line for line the ones audited as `139ed7d82d56`.
 - Lint 0, ledger 0.
 
 **Verdict: TAKE.** Not run: the full platform suite on this commit.
+
+## Twenty-second round, 23 December: Plane Space 5, the teacher's side (the screen half)
+
+`6d081171ab62` on my tree of patch 4 (`b67f8c7e1896`) gives `e43b3cb7b34e`, as the lane says. Behind `PLANE_SPACE`, off.
+Mine is the screen: `PlaneSpace.jsx` (a "For the teacher" note under the buttons), `planeSpace.css`,
+`planeSpaceToolLoader.js` (the lab sample names its planes A, B, C), and the browser page and check. Pre-Flight, the
+authoring contract, View Student Work and the maths are audit ten's; I read them only as far as the screen uses them.
+
+**As read.** The note is drawn when the question engine says the viewer is a teacher: a teacher's preview that is not
+"view as student", or a repair preview. A student's run and a teacher viewing as a student get nothing. The note has no
+live region, so a screen reader is not interrupted by it. It names no answer: it says the item has no key and how the
+server marks it.
+
+| Check | Result |
+| --- | --- |
+| Ledger against patch 4 | exit 0 |
+| Lint | exit 0 |
+| Switch-off build against main `32a5b9bb4` | identical, 783 files |
+| First-load budget | within baseline |
+| Its node tests (four files) | 43 of 43 |
+| The lane's four browser checks, on my harness | all exit 0 |
+
+**Driven in Chromium, switch on, 1366x768 and 390 wide, Build it and Turn the planes:**
+
+- A student in practice, in an Exit Ticket and in a Test: no note, at either size.
+- The teacher's preview: the note is there, 93 px tall at 1366 and 150 to 169 px at 390, no word cut off, nothing
+  scrolling sideways. It makes the tool 24 px taller (Build it) and 45 px taller (Turn) at 1366.
+- **Fit at 1366x768:** with the tool scrolled up under the app's bars, as the lane's own fit check places it, every
+  control and the whole note are inside the room the bars leave (207 or 183 to 703), for both items at rest. The lane
+  warned it might not fit; at rest it does. Not measured: Turn at its fullest (seven moves and a multiple being tried)
+  in the teacher's preview.
+- Keyboard: 30 Tab presses from the tool reach every control and leave it once, as for a student; the note takes no
+  Tab stop.
+
+**Faults planted: 6, of which 4 red, and those only in the browser check.**
+
+| Fault | Node tests | `planeSpaceFit.mjs` |
+| --- | --- | --- |
+| The teacher's note shown to a student | green | red |
+| The note never shown | green | red |
+| The two items' words swapped | green | red |
+| View Student Work not named | green | red |
+| The lab sample back to a list of lists | green | green |
+| The note's box style lost | green | green |
+
+1. **Change owed: a test in the platform suite that a student's screen never carries the teacher's note, and a teacher's
+   preview does.** Today only `tests/browser/planeSpaceFit.mjs` holds it, and no workflow or script runs that file: it
+   is run by hand.
+2. The lab sample's shape: harmless as far as I can see. The tool reads a list or names, the sample is used only by the
+   tools lab in memory, and the stored item has its own test against a list inside a list.
+3. The box style: a look, not a rule. No change asked.
+
+**Verdict, screen half: TAKE WITH CHANGES, switch off.** One test (item 1), which may come in a later patch. The note's
+two sentences are new words for the owner.
+
+**Not checked:** the teacher's preview inside the signed-in app (the lane did not render it either; the page here is the
+harness with the teacher's scope); the note in the dark theme and high contrast; View Student Work on a screen;
+everything on audit ten's side. I ran no full suite on this tree.
 
 ## Polish notes
 
