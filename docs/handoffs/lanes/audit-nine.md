@@ -75,7 +75,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - The two new merges change none of the files listed for the waiting pull requests, and not `firestore.rules`. **The verdicts stand.**
 - **Ran:** ledger exit 0 at each step; on the last, lint and build exit 0 and 858 related tests pass, 0 fail. No full suite and no browser journey on these trees.
 
-- **Once #952 is merged** (`c49a70ca53db`; main then has tree `7b4bc0b76074`), the four are `1fa00a636cce`, `60e66bde2625`, `132790d089cc` and `8eaef71c3c09`. It shares one file with #901, `singleClassGuard.test.mjs`; git joins it, and it passes on all four. Ledger exit 0 at each step; on the last, lint and build exit 0 and 235 related tests pass. The verdicts stand. The teacher view lane has yet to confirm these. I have not audited #952.
+- **Once #952 is merged** (`c49a70ca53db`; main then has tree `7b4bc0b76074`), the four are `1fa00a636cce`, `60e66bde2625`, `132790d089cc` and `8eaef71c3c09`. It shares one file with #901, `singleClassGuard.test.mjs`; git joins it, and it passes on all four. Ledger exit 0 at each step; on the last, lint and build exit 0 and 235 related tests pass. The verdicts stand. The teacher view lane has the same four. I have not audited #952.
 
 **Before that, main `dc8f618d28a3` (#936 and #946 in). Void as trees:**
 
