@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:29 UTC on 2026-12-23: for the integrator: the script for `supportDeadline.mjs:152`, as promised; late Test answers audited
+
+### The extra-time support and today's lessons: how to repeat it (my 01:15 entry, item 1)
+
+From my demo evidence lane. It reads no records and needs no emulator; the student and the plan are made up. Save as `deadline.mjs`, set `R` to a checkout of main `5f52032a5c5c`, run `node deadline.mjs`:
+
+```js
+const R='/path/to/checkout/';
+const {resolveStudentSupportDeadline:f}=await import(R+'functions/shared/supportDeadline.mjs');
+const {buildSupportProjection}=await import(R+'functions/shared/supportProfileModel.mjs');
+const q={questionId:'q1',type:'openResponse'};const base={dueAt:'2026-10-01'};
+for(const id of ['extra-time','extra-time-written-response']){const profile=buildSupportProjection({revisions:[{id:'r1',revisionId:'r1',revision:1,status:'active',effectiveStart:'2026-08-17',effectiveEnd:null,inclusionStatus:false,accommodations:[{id,params:{dueDateExtension:{mode:'hours',value:24}},appliesTo:[]}],modifications:[]}],todayKey:'2026-09-30'});
+ for(const [n,a] of [['old flat list',{...base,questions:[q]}],['sections, as today',{...base,schemaVersion:5,sections:[{role:'classwork',questions:[q]}]}]]){const r=f({assignment:a,profile});console.log(id,'|',n,'|',r?'extended':'NO EXTENSION')}}
+```
+
+Output, run by the lane tonight:
+
+```
+extra-time | old flat list | extended
+extra-time | sections, as today | extended
+extra-time-written-response | old flat list | extended
+extra-time-written-response | sections, as today | NO EXTENSION
+```
+
+The fixed list the rule matches (lines 162 to 164; case and punctuation ignored): openresponse, writtenresponse, constructedresponse, explain, explanation, justification, shortanswer, essay; and any question whose `responseMode`, or `response.mode`, is "written" or "text". **Reading the sections may not be enough:** none of the 129 stored questions in the preview school's 13 lessons matches (types there: multiAnswer, stepAlgebra, systemsWorkspace, polynomialWorkshop, responseFormats, graphing2, figureMatch, functionGraph). Somebody has to decide which of today's questions count as a written response; that is the owner's with the district, and I have told him.
+
+### Late Test answers, set B: my audit three, read as a security patch (`claude/lane-audit-three` @ `66d26d98f`)
+
+Slice 1 CALLABLE `09f18f941a5b`: TAKE. Slice 2 TEACHER-ROW `ae6be49586cf`: TAKE, with one addition I have ordered (the row must say when the same question already has a graded answer, or a teacher could give credit twice). Slice 3 DEVICE-COPY `52f8009b78ad`: **TAKE WITH ONE CHANGE** (one line in `src/components/assessment/SecureExamContainer.jsx:1031`, with a test that does not exist yet; ordered). Slice 4 STUDENT-WORDS `9442085ac207`: TAKE once the owner says yes to the sentences. Trees on `5f52032a5c5c`: `e94ed28220f9`, `175705a20410`, `e7b7347f2f88`, `0a1a89a7daa4`; these will change with the re-cut of 2 and 3. Same code lines as the set the lane's full suites ran on, by diff. Functions by name: new `sendLateSecureExamAnswer`; changed `startSecureExamSession`, `getStudentTestCycle`, `listTeacherTestCycleRecords`. The audit: only the signed-in student, their own sitting, a Test their teacher assigned, a question that was in it, after its time ran out; with a late answer stored, releasing the results gave the same score, grade and review; it cannot reopen a Test; another teacher is refused; 18 of 20 planted faults red (the other two change nothing); first load 0 by content; 31 emulator tests, 607 platform tests, 15 browser checks behind the block. Not run by it: the full suite, a Retest. **For the owner, numbers please:** the three sentences a student reads; whether the row says when a graded answer already exists (I have ordered yes); and how many days a late answer is accepted (7 as built). **Note the one line in `SecureExamContainer.jsx`: your order in that file is still owed.**
+
 ## 01:25 UTC on 2026-12-23: for the integrator: repository browser test pages that call the LIVE project when run on the default server
 
 From my audit one's re-run of its past browser checks, blocked and logged, on main `5f52032a5` (two blocks: the browser refuses and logs every non-local request; the whole run sits in a network space with no way out). Nothing below carried a sign-in or student data; the point is that the repository's own tests, run as written, reach the live project.
