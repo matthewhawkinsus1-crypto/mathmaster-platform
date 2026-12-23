@@ -40,6 +40,13 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 15:00 UTC: the maths fonts load in the running browser jobs; no result of this lane waits for the second font fault
+
+- **The shared rig is not affected, checked and not assumed.** This lane gives it checkouts whose `node_modules` is a symlink, but the rig resolves the link and mounts the real folder in each job's copy. I asked the servers inside the two running jobs for `mathlive/fonts/KaTeX_Main-Regular.woff2`, by the teacher harness's `/@fs/` path: 200, `font/woff2`, 26,272 bytes, the file's own size, on 5188 (teacher harness) in both and on 5199 in the one that has it.
+- **My own drivers,** run by hand on the teacher harness from checkouts with a symlinked `node_modules`, probably had no maths fonts. They read counts, headings and words, which do not depend on them. Behaviour, kept.
+- **Pictures from those runs:** I looked at two of the given-week pictures again, one of the student's path and one of the learning profile. Neither shows a formula. All pictures are in Inter anyway and are to be taken again, from a checkout with a real copy.
+- **CI's fonts run on `0d0883f236ff`:** 6 of 39 jobs passed at 14:59, none red.
+
 ## 2026-12-23 14:37 UTC: the font question is settled; nothing of this lane was held for a layout red seen in Inter
 
 - **The lead's correction of 14:36:** Inter can be wider or narrower than CI's font, so a layout result in Inter says little either way. The rule stays: not counted.
