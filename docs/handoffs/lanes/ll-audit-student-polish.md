@@ -21,6 +21,8 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 - **The bar patch `e8004ab9…` is TAKE, once the owner says yes.** The lane's full suite on the whole order, on `0d0883f236ff`: 22,323 run, 22,321 passed, 0 failed, 2 skipped.
 - **The three sheet patches wait** for the patch that fits their formulas. FILL-THE-WINDOW and POLISH-33 still need new cuts.
 
+**The whole order on this main, tree `20d09d1732c8`, run by me with the right fonts:** the Live Challenge check 46, the bar 12, the last-try line at 1366 by 633 35 and on a phone at 390 4, all exit 0; `tests/tools` 2,031 of 2,031; the sixteen plain checks each exit 0; first load by content 0 at sign-in, −74 on student Home, −74 on teacher Home. **Nobody has a full platform suite on this exact tree yet,** nor CI's browser jobs; the last full suite is on `0d0883f236ff`.
+
 **The font hold is lifted,** for everything below. Each was run again by me with CI's text fonts and the real math fonts, on the whole landing order on `0d0883f236ff`:
 
 | What | Result |
@@ -31,6 +33,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 | the sheets' room | 36 of 36, but see the hold on the sheets below |
 | PATH-MENU, my own measure against main | the menu starts at 21px (main: 99 at 390 wide, 69 at 360); the header is 16px taller on phones and at 820; nothing moves at 1366 |
 | HINT-LINES, my own measure against main | both lines from centred to left at every size, dark, 200% |
+| LABEL, my own measure against main | at 1366 "y =" stands 15px from its box (main 238); at 820 15px (main 85); on phones nothing moves; the box is in the same place at every size |
 | the journeys and tools the 26 touch: the last miss 328, step by step 155, radicals 188, restored draft 171, back buttons 172, finding the work 78, submit and finish 61, Live Challenge 46, landmarks 25, My Math Path 18, session end 14, phone keyboard 9, LABEL 3, Home, Grades, spoken math | all exit 0 |
 
 The student screens lane reports its own 16 checks in CI's fonts: each passes on the stack and is red on main at its own fault. The row 167 lane reports B2 110 of 110 and C 16 of 16. Pictures on this page made before 14:20 UTC are still in the old font.
