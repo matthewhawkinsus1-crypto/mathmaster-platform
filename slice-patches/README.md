@@ -103,7 +103,7 @@ On main `0d0883f236ff`. Each patch is one row, stands alone, and waits for the o
 
 Each has its own browser check, which passes with the patch, fails on main, and is in the workflow. Planted faults are red for all but `TOOL-BENCH-TITLE`, whose fault is main's own code (one line). Ledger exit 0 and lint clean on each. The full run and the shared walks are still to do. The Live Challenge emulator check was not run for rows 83 and 244; the platform tests for Live Challenge pass (885).
 
-Audit eleven: seven of these nine (batches fifteen and sixteen) TAKE, once a full run is clean. `LOWEST-DOLS-BELOW-FULL` and `TOOL-BENCH-TITLE` are second cuts and are back with the audit. The first gained a test of where the line is (99 and 99.6 are listed, 100 is not). The second lost a test file that belonged to another patch. The program is the same in both.
+Audit eleven: all nine (batches fifteen and sixteen) TAKE, once a full run is clean. `LOWEST-DOLS-BELOW-FULL` and `TOOL-BENCH-TITLE` are second cuts.
 
 ### New words in `LOWEST-DOLS-BELOW-FULL`, for the owner to choose
 
@@ -174,7 +174,7 @@ The second one takes away a true fact: the files are made for TEAMS. A district 
 
 ## Batch thirteen
 
-On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs from it by #940 only. No new words.
+On main `c9734b4b6bbe`. No new words.
 
 **Row 493 is withdrawn.** The goal setting lane already has it, as `WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK`. This lane's cut is not published.
 
@@ -183,7 +183,6 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 | `ONE-NEXT-BUTTON` | 415 | A closed question has one Next button, in the bar where Submit was. Before, a big "Next Question" card stood just above it with the same job. Enter still goes on. | Students, laptop, tablet and phone, light and dark |
 | `PATH-WRONG-CHOICE-NO-TICK` | 498 | On My Math Path, a choice marked wrong shows a red ✗. Before, it kept the ✓ that means "you chose this one", and read as right. | Students, laptop, tablet and phone, light and dark |
 | `HOME-LEVEL-ONLY-WHEN-KNOWN` | 477 | Home and the live room no longer say "Establishing Baseline" beside every student. Those screens do not load the level, so the words were not a fact about the student. Screens that load it still show it. | Teachers, today's and new view, laptop and phone |
-| `SUBMIT-STAYS-READY` | 499 | On a question with the student's own numbers, Submit stays on once the answer is finished. Before, it went gray about a second later, when the draft was saved, and nothing said why. | Students, laptop and phone |
 | `GRADES-OPENS-ON-WORK` | 439 | Grades opens on the first lesson someone in the class has begun. Before, it could open on one where all 8 students were "not started". | Teachers, laptop and phone |
 
 | Patch | sha256 | Tree it gives on `c9734b4b6bbe` |
@@ -191,7 +190,6 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 | `ONE-NEXT-BUTTON` | `a9a29c5a2d55d54ff35bf87b6eef5a4f3e3554e2bf94f4c9b4528993205f5a48` | `017edc852c82f91f2bbc17f0a6d260729dcbe17c` |
 | `PATH-WRONG-CHOICE-NO-TICK` | `5e6aa941a7da6c53b8cad9fd1f411d46b057c53c386eed42e11c234d9b33f69b` | `b3e8179ed74c089ed95d2bd12a31ce50dedf1c41` |
 | `HOME-LEVEL-ONLY-WHEN-KNOWN` | `54bafdab66226c54f3dc2a64626d65478c50f7a548abd0c157b707b09d416450` | `b478824d1299500ab7c9030000744cd152b4342e` |
-| `SUBMIT-STAYS-READY` | `95d7958ae83c5093534507eeb93088d6696f090fea9c182c26dab0440447fbc5` | `671dfbf906f68adb150229ab21ce78ca0642886f`, on `5e709c6d28ac` |
 | `GRADES-OPENS-ON-WORK` | `9ee8cc3736f6abf7e728adf006538616988cd0abc8666c871726d8487f3573bf` | `a091f19fb9dd8450fac39311f88041278da6894d` |
 
 | First load, against main, as written / as downloaded | Sign-in | Student home | Teacher home |
@@ -199,7 +197,6 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 | `ONE-NEXT-BUTTON` | −426 / −101 | −505 / −134 | −505 / −163 |
 | `PATH-WRONG-CHOICE-NO-TICK` | 0 / −2 | 0 / −3 | 0 / −29 |
 | `HOME-LEVEL-ONLY-WHEN-KNOWN` | 0 / 0 | 0 / 0 | +3 / −24 |
-| `SUBMIT-STAYS-READY` | 0 / −6 | 0 / +1 | 0 / −7 |
 | `GRADES-OPENS-ON-WORK` | 0 / −5 | 0 / −16 | +178 / +27 |
 
 **`ONE-NEXT-BUTTON` changes tests, because the design changes, not to get them to pass.** Six test files held the big card, not three. Each now asks for exactly one way on, or no longer names the card. The patch's note lists each one, before and now. Three things the card said go with it: "keep going", which question is next, and "Shortcut: press Enter again to continue." The student screens lane's `ROW-23-ONE-CONTINUE` does the same for the card at the end of a section, on nearby lines.
@@ -208,7 +205,9 @@ On main `c9734b4b6bbe`; `SUBMIT-STAYS-READY` on `5e709c6d28ac`, which differs fr
 
 **`PATH-WRONG-CHOICE-NO-TICK` changes no grade.** The grade was always right. The right choice is still not marked among the cards: the server does not say which one it is. The letters B, C and D, white on white today, are fixed by the accessibility lane's `02-A11Y-K-PATH-LETTERS`.
 
-**`SUBMIT-STAYS-READY` compares, and resets on any difference.** The first saved draft pins the version on screen, and the question is dealt again. If everything dealt is the same (words, numbers, answers and version), the engine keeps the student's answer. If anything differs, it resets as before. It does not meet `GREYED-SUBMIT-IS-REACHABLE`, which changes the tools' own Submit button and never `QuestionEngine.jsx`. Its check fails on main (6 checks) and on the opposite fault: when every deal is taken for the same, a new version keeps the old numbers and the old answer can be submitted (4 checks). The last cut has the same program as the one audits ten and eleven took, and two more checks: a question that changes under the same pin, and a new version in the same sentence. Each is red on its own planted fault.
+**`SUBMIT-STAYS-READY` is withdrawn (row 499).** Where a class has more students than a question has versions, Submit still went gray. Audit ten found it. The Chromebook day lane's `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (sha256 `8e74bf19423f`) covers that case too and is the one to land, if the integrator agrees.
+
+`SUBMIT-STAYS-READY-TESTS` is this lane's browser check alone, with its workflow line. It goes on top of that patch and does not stand alone: on main it is red. All 44 checks pass on that patch, on main `0d0883f236ff`. sha256 `7dbafcfd0c7838ed478e0303f33cf7df8837df9ce1a14b73c843ef2150fa156c`, tree `141f4b69b572aea3def4b1a8cfb7365dad64d554`. Ledger exit 0, lint clean. No one sees a change.
 
 **Seen on the way, not changed:** if one engine is handed a new version in place, the old answer is dropped and Submit goes off, but the old text stays in its box. Main does the same. In an assignment the app starts a new engine for a new version, so a student does not meet this there.
 

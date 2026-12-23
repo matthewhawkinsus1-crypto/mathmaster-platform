@@ -107,7 +107,7 @@
 | 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: audited, TAKE once a full run is clean |
 | 477 | HOME-LEVEL-ONLY-WHEN-KNOWN | Batch thirteen: audited, TAKE once a full run is clean |
 | 493 | none | Withdrawn: the goal setting lane has it (WEEKLY-PATH-TEACHER-SEES-THE-GIVEN-WEEK) |
-| 499 | SUBMIT-STAYS-READY | Batch thirteen: audited, TAKE once a full run is clean |
+| 499 | SUBMIT-STAYS-READY-TESTS | Engine change withdrawn: the Chromebook day lane's patch covers more. Only the browser check is offered, on top of theirs |
 | 439 | GRADES-OPENS-ON-WORK | Batch thirteen: audited, TAKE once a full run is clean |
 | 157 | STUDENT-ACCESS-READS-LEFT | Batch fourteen: audited, TAKE once a full run is clean. Explaining the whole way of getting students in needs words from the owner |
 | 482 | REFERENCE-CLOSE-FITS | Batch fourteen: audited, TAKE once a full run is clean |
@@ -115,9 +115,9 @@
 | 462 | INSPECTOR-SAYS-WHO-GRADED | Batch fourteen: audited, TAKE once a full run is clean |
 | 378 | CONDUCT-FORM-WORDS, GRADE-EXPORT-WORDS | Batch sixteen: the owner's words (Q292, Q293); audited, TAKE once a full run is clean |
 | 254 | TEKS-AND-TEST-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
-| 252 | TOOL-BENCH-TITLE | Batch fifteen: second cut, with audit eleven |
+| 252 | TOOL-BENCH-TITLE | Batch fifteen: audited, TAKE once a full run is clean |
 | 127, 390 | TIMERS-NAME-THEIR-LESSONS | Batch fifteen: audited, TAKE once a full run is clean |
-| 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: second cut, with audit eleven. Two sentences for the owner |
+| 248 | LOWEST-DOLS-BELOW-FULL | Batch fifteen: audited, TAKE once a full run is clean. Two sentences for the owner |
 | 83 | COUNTDOWN-IN-ITS-BOX | Batch fifteen: audited, TAKE once a full run is clean |
 | 244 | OFFLINE-WORDS-CLEAR-OF-BUTTONS | Batch fifteen: audited, TAKE once a full run is clean |
 | 177 | none | Not mine: polish top twenty holds part of it, and the rest needs words from the owner |
