@@ -4,7 +4,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 ## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
 
-These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is wider. A word that fits here can clip or wrap on CI. **So no browser job that measures anything counts until it has run again in CI's fonts.** No red has come from this so far.
+These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is wider. A word that fits here can clip or wrap on CI. **So no browser job that measures anything counts until it has run again in CI's fonts.** One red here was probably the font: `pass3-graph-feature-rush` failed with the twelve, and the runner's lane saw the same job fail on `main` alone in Inter and pass whole in CI's fonts. It is in the list to run again.
 
 | Results, on both `2e9ff54b9927` and `c9734b4b6bbe` | Standing |
 | --- | --- |
