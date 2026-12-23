@@ -16,7 +16,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SECURE-TEST-ON-HOLD, fifth cut `cb92e691ea4c…`, on main `e9327740c` | **TAKE**, final: the lane's full run is clean, 22,178 tests, 0 fail, with TEST-SERVER-MARKED-ONLY, and 162 of 162 on the emulator. It also applies on main `2e9ff54b9`. Replaces every earlier cut, `d61a97231f16…` and `2ab1ae2fd3dd…` included |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | STEP-CREDIT-FOR-PROGRESS, second cut `87446024a70f…`, on SERVER-DECIDES-EVERY-MARK | **TAKE**, once the owner says yes to the rule: the lane's full run is clean, 22,207 tests, 0 fail. It changes step credit from the deploy on. Replaces `e6dede758ba4…` |
-| REOPENED-WARM-UP `2af53d5195f3…`, on main `c9734b4b6bbe` | **TAKE WITH CHANGES**, one small one, sent to the lane by message. Second reader: audit four |
+| REOPENED-WARM-UP, second cut `f7b5cfe59056…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean and audit four has read it. The one thing owed is paid. Needs a Functions deploy. Replaces `2af53d5195f3…` |
 | BLANK-SUBMIT-NEW-COURSES `adaa36ace8ab…`, on PRECALCULUS-E2, TOOL-FEEDBACK and BLANK-SUBMIT | **TAKE**, final: the lane's full run is clean, 22,280 tests, 0 fail. Off with the new courses |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -28,13 +28,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, once the whole set's full run is clean. Only their ledger records differ from the cuts taken before |
+| Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, once the full run is clean. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, once the full run is clean. The one thing owed is paid. Replaces `43e6fd26d09f…` |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, once the full run is clean. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, once the owner says yes to the added marks and the full run is clean. It adds no wrong one |
-| Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, once the whole set's full run is clean. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
-| Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the whole set's full run is clean. The same file goes on the new main |
+| Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
+| Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The same file goes on the new main |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1221,6 +1221,7 @@ All 14 trees are the ones the lane names, the last one `208d7f2d8461`. For each 
 - **DOL-QUIZ, then AUDIT:** trees `88160d470f66` and `07540531fa9e`, as the lane says. Ledger 0 for each on its own base, lint 0, 2,650 nearby tests, 0 fail. If the two go in one pull request, the ledger needs its records written again: against main the pair exits 1.
 - **STEP-CREDIT-FOR-PROGRESS:** the same file, tree `e192ce39cde8`. Every product file and test it leaves behind is byte for byte the one I audited. Ledger 0, lint 0. It still waits for the owner's yes.
 - **REOPENED-WARM-UP:** tree `b1cecbe7e645`, ledger 0, lint 0. 4,565 nearby tests, 0 fail. On the emulator, 112 of 112 signed in and 128 of 128 in the other files that send answers. 11 of 11 faults of mine red. It needs a Functions deploy.
+- **REOPENED-WARM-UP, second cut** (tree `c7e30f6340f0`): the change asked for, and nothing else. Ledger 0, lint 0, 4,566 nearby tests, 0 fail, 113 of 113 signed in on the emulator, 13 of 13 faults of mine red.
 - **Not run by me:** the full suite, which the lane is running with all of them together.
 
 ## The tool-sample set on the new main (`c9734b4b6bbe`)
