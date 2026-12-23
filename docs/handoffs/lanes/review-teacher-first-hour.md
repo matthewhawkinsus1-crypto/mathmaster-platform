@@ -696,7 +696,9 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 - **Stand as they are, drawn in Inter** (they read behaviour or data and measure no box): `teacherSignalsJourneys`, `walkthroughJourneys`, `prerequisiteEarlyJourneys`, `askMyTeacherJourneys`, `draftSaveNoticeReloadJourneys`, `resizeLoopJourneys`, `studentNameJourneys`; and finding 77's typed runs, exit codes and planted faults, which read values and where the cursor is.
 - **Not counted, being run again on the nine in CI's fonts:** every other browser command above. Each measures at least one box: the rest of the `teacher`, `teacher-case-review` and `pass3-student-journeys` jobs, `pass3-student-screens-2`, `pass3-secure-screens`, both Test Cycle jobs and `browser-accessibility-keyboard-and-names`.
 
-### `step-keeps-the-cursor` (`f049628af943`), the cure of finding 77, HELD
+### `step-keeps-the-cursor` (`f049628af943`), the cure of finding 77, in pull request #961
+
+**Read at 21:49 UTC 23 December.** The integrator's page records the owner's yes (Q313, polish row 522). Pull request #961 carries this patch, the same in every file, plus one new unit test; it is open, not merged. The question screen lane's `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`eb84fdc7f1a2`) cures another fault: no file in common, and both apply on `5083a3cd6aac` in either order. The two have not been driven together.
 
 The answer box asks the step whether it may take the cursor. Yes as a part opens and after "Check my step"; no while the student is still in the step. **My Math Path, driven on main and patched:** a run of 125 typed key by key stays whole on both, since its box waits for "Check my step"; but a digit typed and taken back after a right step opened the box and took the cursor on main. Cured too. Exit codes and planted faults are in the patch's note.
 
