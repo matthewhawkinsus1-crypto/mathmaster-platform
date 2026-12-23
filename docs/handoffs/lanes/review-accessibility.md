@@ -1321,6 +1321,44 @@ Under "Keep it open" the question goes unread on main; with the patches it still
 
 `QUESTION-TAKES-NO-EARLY-PRESS` cures it as it stands: nothing to cut.
 
+# Part 24: measured again in CI's fonts (23 December)
+
+**Everything on this page before this part was drawn in this container's font, Inter. CI draws text in DejaVu Sans, which is wider.** Found by the shared rig's lane; the rig is cured at `933dde7ac`. Below, "CI's fonts" means `tests/browser/support/ciFonts.conf`, and the browser was asked what it drew: DejaVu Sans for text, Liberation Sans for the Test screen's buttons, which name no font. Teachers' and students' own devices have neither font, so a share like 34% is a guide, not a promise.
+
+**My measured faults all stand.** On main `0d0883f236ff`:
+
+| Fault | In Inter | In CI's fonts |
+|---|---|---|
+| F65, real teacher app: "yes" over "Reset Test session", student passed | 34% at 1366 and 1440, 31% at 820, 12% at 390 | 34%, 31%, 8% |
+| F65, "Reset Retest session", taking the retest | 40%, 36% at 820 | the same |
+| F65, "Reset Test session", ready for the retest | 34%, 31%, 7% | the same |
+| F65, "Reset Test session", waiting for a result | 21% at 1366 and 1440, 26% at 820 | **5%**, 26% |
+| F66, by scrolling at 390: Cancel Session 59%, End Game 12%, Send texts 20% | as said | the same |
+| F64, "Submit the test" over the monitor's Submit, 390, eight tests | all of it; the test is ended | the same |
+| F63, four marks stack four messages; what they cover on Attendance History | as in its row | the same |
+
+F65's earlier table came from a stand-in page; this one is the real app.
+
+**What does not count as passed until it is run in CI's fonts:**
+- Of the 27 browser jobs for the eleven on `c9734b4b6bbe`: accessibility ratchet, contrast and targets, contrast dark, keyboard and names, teacher large text 1 to 3, teacher screens sweep 1 to 3, math tools lab contrast, new teacher view, readability, both forced-colours jobs, Live Challenge, and any step of the journeys that measures a box.
+- Every earlier layout check on this page by large text, text spacing, target size or clipping, F19 and P51 among them. **Not measured again yet.**
+
+**What keeps its result, drawn in Inter:** private-controls (presses, requests and records; its P7 and P8 find the button's place each time, in whatever font); the STAAR graph rerun; every held-key, focus and saved-record check. `tests/platform`, `tests/tools`, the plain checks and the emulator suites draw nothing.
+
+**Pictures** on this page are in Inter, except `f63-four-marks-in-a-row.png`, taken again in CI's fonts.
+
+**Run on all fourteen, tree `d318b1e43175`, main `0d0883f236ff`:**
+
+| Check | Result |
+|---|---|
+| `tests/platform` | **22,333 pass, 0 fail,** 2 skipped, exit 0. Not alone the whole time: a few short browser probes ran beside it |
+| `test:rules` | 481 pass, exit 0 |
+| `test:callable-isolation:emulator` | 5 pass, exit 0 |
+| `test:test-cycle-certification`, `tests/tools`, plain checks, first load by content | running |
+| 38 of CI's browser jobs, in CI's fonts (the 27 and the 17, joined) | queued |
+
+The 38 run on the fourteen and today's main, not again on the eleven and `c9734b4b6bbe`: it is the tree that would land. A red will be split down to its patch and to main alone.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
