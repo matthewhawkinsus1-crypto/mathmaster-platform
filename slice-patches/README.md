@@ -45,9 +45,9 @@ Needed before the switch goes on. Audit ten found that the first patch left out 
 
 Asked for by audit eleven. It changes only `tests/browser/grabTheGraph.mjs`: an arrow key on a focused handle moves the handle and does not scroll the page. The check goes red when the handler stops keeping the key from the page.
 
-## Re-cut on main `06dfdc163`, and equal units
+## Re-cut on main `44403d0d1`, and equal units
 
-The four patches above are re-cut on main `06dfdc163`; only the first changed. A fifth, `05-grab-the-graph-equal-units.patch`, and the lab's own change in `lab-equal-units/` are new. The order, sha256s and trees to use now are in `docs/handoffs/lanes/lab-equal-units.md`; the ones in the sections above are the earlier cut on `32a5b9bb4`.
+Use the order, sha256s and trees in `docs/handoffs/lanes/lab-equal-units.md`; the ones in the sections above are the first cut, on `32a5b9bb4`. The lab's own change is in `lab-equal-units/`. The forms to use after GREYED-SUBMIT-IS-REACHABLE are in `after-greyed-submit/`.
 
 ## Inspect Response on a right answer
 

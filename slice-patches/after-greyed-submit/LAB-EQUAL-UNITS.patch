@@ -14,19 +14,19 @@ index 0000000000000000000000000000000000000000..63f7fe2834da53db1657c19c687e0d1e
 +
 +**What does not:** a window whose axes measure different things (0 to 100 against 10 across) is drawn as before. The window, the grid snap, the answer sent and the grading are the same, and `CoordinatePlane.jsx` is not touched.
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-index 576f97c746f9b4069bcec422756c821fa3c6c6de..04ad90ce72b578c3a6bedc61d9de64a5a7829ada 100644
+index 5e52840efb89dc30d04250622eea389ffaf7478e..5ac1d792370b8c6d48319caa772897823fba2017 100644
 --- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 @@ -1,5 +1,10 @@
  [
- {"key":"3f77a2ecf5542eab","at":"+448","box":"b","what":"The closing brace of the fold above. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"1412646d61af9568","at":"+24","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"50a30b5b814fca86","at":"+351","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+-{"key":"b28c0fe744228713","at":"+407","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
 +{"key":"61bcefa491a5038d","at":"+404","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
 +{"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
 +{"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
 +{"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
- {"key":"7ea4de1da9387296","at":"+28,2","box":"b","what":"The two imports for the panel and the rule for when it is offered. Both are used only inside the fold, and neither file runs anything when it loads, so both drop out of the build. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
--{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
-+{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"b28c0fe744228713","at":"+407","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/labPlaneShape.js.json b/docs/plans/switch-ledger/src/tools/transformations/labPlaneShape.js.json
@@ -39,7 +39,7 @@ index 0000000000000000000000000000000000000000..c19440c755c59f5ddde94c911ed18149
 +{"key":"36b3b9256ea893e4","at":"+1,46 (added)","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
 +]
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index cf39a1ab554289caac09dafa66a0aa53451a5768..969777265aef371897863c5835682d4288604aac 100644
+index 4e4519551f42bf98f7810a8b71489ebb964079b2..9146d57806d7606e62401e7ead559c5d4636b621 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
 @@ -12,6 +12,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
@@ -50,7 +50,7 @@ index cf39a1ab554289caac09dafa66a0aa53451a5768..969777265aef371897863c5835682d42
  import { plotTransformFallbackMessage, plotTransformMissMessage } from './plotTransformFeedback.js';
  import {
    TRANSFORMATION_FAMILY_LABELS,
-@@ -231,7 +232,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -229,7 +230,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
    // `enlargeable={false}`: this lab wraps its WHOLE split in Work View, so a
    // second enlarge button on the plane inside it would open a shell within a
    // shell and leave the parameter fields behind the inner backdrop.
@@ -61,7 +61,7 @@ index cf39a1ab554289caac09dafa66a0aa53451a5768..969777265aef371897863c5835682d42
    const feedbackParts = Array.isArray(feedback?.metadata?.parts) ? feedback.metadata.parts : [];
    const feedbackPartCorrect = (id) => feedbackParts.some((part) => part.id === id && part.isCorrect);
    const feedbackPartsCorrect = feedbackParts.filter((part) => part.isCorrect).length;
-@@ -376,8 +379,10 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -361,8 +364,10 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
  
          {mode === 'plotTransform' ? <>
            <p style={{ marginTop: 0 }}>Map <strong>S1 → P1, S2 → P2</strong>, and so on. Plot the transformed defining points in source order; the source graph stays visible while you work, its points squares and yours dots.</p>
@@ -72,7 +72,7 @@ index cf39a1ab554289caac09dafa66a0aa53451a5768..969777265aef371897863c5835682d42
              snapStep={questionData.snapStep || 1}
              viewResetKey={questionData?.id ?? questionData?.prompt ?? null}
              onPlot={(point) => {
-@@ -411,6 +416,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -396,6 +401,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
              ariaLabel="Source graph and transformed-point plotting grid"
              enlargeable={false}
            />

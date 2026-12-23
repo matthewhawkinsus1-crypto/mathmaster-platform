@@ -1,0 +1,1454 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 3dd4620db353d176321da0e96d75643372c4e765..a7f554da7efc89f2e4b2d01251ec90c738fea1d3 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
++| `GRAB_THE_GRAPH` | `src/tools/transformations/grabTheGraphSwitch.js` (the build defines `globalThis.__GRAB_THE_GRAPH__` from it, `vite.config.js`; the owner's yes to Q211, 2026-12-22) | off | in the Transformations Lab's "match" of an absolute value graph whose target is on the grid (A2.6C), let a student drag the vertex and an arm, by mouse or arrow keys, with the equation rewriting itself; the a, h and k boxes stay as the equal way in, and what is sent and graded does not change | `grabTheGraphFold.test.mjs` (the shape of the fold); the build is byte for byte `main`'s (`diff -r` of two exact builds, `slice-patches/README.md` on `claude/lane-build-grab-the-graph`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+@@ -191,6 +192,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
+ | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
+ | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
++| `vite.config.js` | one `define` entry, `globalThis.__GRAB_THE_GRAPH__` from `GRAB_THE_GRAPH`, and its import (Grab the Graph) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `grabTheGraphFold.test.mjs` |
+ | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+ | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+ | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/notes/grab-the-graph.md b/docs/plans/switch-ledger/notes/grab-the-graph.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a56a52ae8e70fb188330fbf905b3cf2cac0a181
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grab-the-graph.md
+@@ -0,0 +1,9 @@
++# Grab the Graph (lane: build grab the graph)
++
++Six hunks in `src/tools/transformations/`, all box **b (behind the build switch `GRAB_THE_GRAPH`, off)**.
++
++With the switch on, matching an absolute value graph in the Transformations Lab gives the student two handles on the grid: the vertex slides the graph, the arm makes it steeper or flips it. The a, h and k boxes stay beside the equation. With the switch off the student sees today's panel.
++
++`vite.config.js` turns `globalThis.__GRAB_THE_GRAPH__` into `false`, so the build drops the panel, its arithmetic and both imports. Shown two ways: two exact builds (same commit stamp and time), main and this change with the switch off, have no difference under `diff -r`; and `tests/platform/grabTheGraphFold.test.mjs` reads the source and holds the shape that makes it fold: one use of the panel, behind the constant, and nothing in the new files that runs on load.
++
++Nothing on the server changes. The answer sent is still a, h and k, and `tests/platform/grabTheGraphModel.test.mjs` puts what the handles give through the real grader. `src/components/CoordinatePlane.jsx` is not touched.
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+index 5ac1d792370b8c6d48319caa772897823fba2017..426193511c690dce371872c699cdf6e9a1a18adb 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"1412646d61af9568","at":"+24","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"3f77a2ecf5542eab","at":"+448","box":"b","what":"The closing brace of the fold above. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"50a30b5b814fca86","at":"+351","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"61bcefa491a5038d","at":"+404","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
++{"key":"7ea4de1da9387296","at":"+28,2","box":"b","what":"The two imports for the panel and the rule for when it is offered. Both are used only inside the fold, and neither file runs anything when it loads, so both drop out of the build. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"a27214f7633ac512","at":"+337,11","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"b28c0fe744228713","at":"+407","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5de533525b5e5c157127965938edc8c1bbf313e6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e5863ba6b9832785","at":"+1,291 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation and the a, h and k boxes. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b76c93df0c637738d6f206c7e7fc847c4f0bb81e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"70c7ae0ca050a593","at":"+1,222 (added)","box":"b","what":"The new arithmetic for the handles and the words for the equation. Only the new panel and the fold import it, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphSwitch.js.json b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..092df45339fa29409205f9452cfbc7d042b7cc4d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c2c02d08acba904f","at":"+1,16 (added)","box":"b","what":"The switch, false. Only vite.config.js reads it, at build time. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++]
+diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
+index 9146d57806d7606e62401e7ead559c5d4636b621..7221505f1c974f4b722c8217b940541cb14e4855 100644
+--- a/src/tools/transformations/TransformationsLab.jsx
++++ b/src/tools/transformations/TransformationsLab.jsx
+@@ -26,6 +26,8 @@ import { SubmitButton, SubmitText, useSubmitActionName } from '../shared/ToolRun
+ import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
+ import { labGuidanceFor, labTaskFor, parameterKeysFor, parameterMissMessage } from './transformationsGuidance.js';
+ import { START_OVER } from '../../platform/student/studentWords.js';
++import GrabTheGraph from './grab/GrabTheGraph.jsx';
++import { canGrab } from './grabTheGraphModel.js';
+ 
+ const inputStyle = { width: '100%', padding: 9, marginTop: 5, border: '1px solid var(--mm-tint-border)', borderRadius: 8 };
+ const buttonStyle = { padding: '11px 18px', background: '#1a73e8', color: '#fff', border: 0, borderRadius: 9, fontWeight: 800, cursor: 'pointer', minHeight: 44 };
+@@ -335,7 +337,17 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+         capabilities={workspaceCapabilities}
+       >
+     <ToolSplit>
+-      <Panel title={familyLabel + ' transformation'}>
++      {globalThis.__GRAB_THE_GRAPH__ && canGrab(questionData) ? <Panel title={familyLabel + ' transformation'}>
++        <GrabTheGraph
++          key={questionUndoResetKey(questionData)}
++          values={{ a, h, k }}
++          setters={{ a: setA, h: setH, k: setK }}
++          target={targetSpec}
++          bounds={graphBounds}
++          onCheck={check}
++          buttonStyle={buttonStyle}
++        />
++      </Panel> : <Panel title={familyLabel + ' transformation'}>
+         {mode === 'match' ? <>
+           <p style={{ marginTop: 0 }}>Adjust <strong>{parameterKeys.join(', ')}</strong> until your solid blue graph lands exactly on the dashed red target.</p>
+           {parameterFields(parameterValues, parameterSetters, parameterKeys)}
+@@ -439,7 +451,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+         </> : null}
+         {feedbackBlock}
+         <HintPanel hints={HINTS[mode] || HINTS.match} onHintUsed={() => onAction?.('HINT_USED')} />
+-      </Panel>
++      </Panel>}
+ 
+       {methodWithheld || BRIDGE_IN_HELP_ONLY.includes(mode) ? null : (
+         <div className="mathmaster-work-view-secondary">
+diff --git a/src/tools/transformations/grab/GrabTheGraph.jsx b/src/tools/transformations/grab/GrabTheGraph.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d839bd1a5d469ffefc0a63ece7c17b343d9adf6
+--- /dev/null
++++ b/src/tools/transformations/grab/GrabTheGraph.jsx
+@@ -0,0 +1,291 @@
++import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
++import CoordinatePlane from '../../shared/CoordinatePlane';
++import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
++import { SubmitText } from '../../shared/ToolRuntimeContext';
++import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
++import {
++  GRAB_STEP, armHandle, armsPath, arrowSteps, drawnValues, equationText, equationWords, gridPoint, moveArm, moveVertex, nudgeArm, nudgeVertex, pointWords,
++} from '../grabTheGraphModel.js';
++
++/*
++ * GRAB THE GRAPH (behind GRAB_THE_GRAPH, grabTheGraphSwitch.js).
++ *
++ * The "match" panel for an absolute value graph whose target is on the grid
++ * (grabTheGraphModel.js, canGrab): the same plane, the same boxes and the same
++ * Check, and two handles on the student's own graph. The vertex slides it; the
++ * arm changes a. The boxes and the equation rewrite as the student drags.
++ *
++ * THE PLANE IS NOT CHANGED. CoordinatePlane draws the picture read-only, as it
++ * does today, and the handles are a second drawing of the same size laid over
++ * it. Its own drag reports a point only when it is let go, so the equation
++ * could not follow the hand; and it is the plane of fifteen other tools.
++ *
++ * ONE DRAG IS ONE EDIT. While a handle is held the new numbers live here; they
++ * reach the lab's state when it is let go, so Undo takes back the whole drag
++ * and a cancelled one leaves nothing behind. An arrow key is an edit at once.
++ *
++ * What is sent is what the boxes hold: a, h and k as text. Nothing about the
++ * handles is saved or sent.
++ *
++ * In a folder of its own: the enlarged-view tests read a tool's folder as the
++ * one file that draws its figure (enlargedToolPresentation.test.mjs).
++ */
++
++// The drawing's size, handed to the plane and used for the handles, and the
++// plane's own padding (CoordinatePlane.jsx, `pad`). A little shorter than the
++// plane's default 380, so the boxes, the whole grid and the button are on a
++// 768px-high screen together, between the pinned task and the bar. The browser
++// check (tests/browser/grabTheGraph.mjs) holds each handle to its curve.
++// Plain objects at the top of both files, never Object.freeze(…): a call there
++// is code the build keeps even with the switch off.
++export const PLANE_BOX = { width: 560, height: 340, pad: 42 };
++
++// How near a press must be to take hold, in drawing units: a handle, and an arm.
++const HANDLE_REACH = 18;
++const ARM_REACH = 9;
++const YOURS = '#1a73e8';
++const TARGET = '#d93025';
++
++const LABEL = { fill: 'var(--mm-graph-label)', stroke: 'var(--mm-graph-bg)', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' };
++
++const legendLine = (stroke, dash) => (
++  <svg width="26" height="8" style={{ verticalAlign: 'middle', marginRight: 5 }} aria-hidden="true" data-mm-plane-key="">
++    <line x1="0" y1="4" x2="26" y2="4" stroke={stroke} strokeWidth="3" strokeDasharray={dash} />
++  </svg>
++);
++
++export default function GrabTheGraph({ values, setters, target, bounds, onCheck, buttonStyle }) {
++  const uid = useId();
++  const layerRef = useRef(null);
++  // The hold: which handle, and the numbers while it is held. A ref beside the
++  // state, so the release reads the last move and not the last drawing.
++  const holdRef = useRef(null);
++  const [held, setHeld] = useState(null);
++  const [run, setRun] = useState(null);
++  const [keyboardOn, setKeyboardOn] = useState(null);
++
++  const shown = held ? { ...values, ...held.values } : values;
++  const numbers = drawnValues(shown);
++  const arm = armHandle(numbers, bounds, held?.run ?? run);
++  const vertexAt = [Math.min(bounds.xMax, Math.max(bounds.xMin, numbers.h)), Math.min(bounds.yMax, Math.max(bounds.yMin, numbers.k))];
++  const at = { vertex: vertexAt, arm: [arm.x, arm.y] };
++
++  // The equation in words, said once the graph has stopped changing: not for
++  // every grid line a drag crosses, nor for every key held down.
++  const words = `${equationWords(shown)}. Vertex ${pointWords([numbers.h, numbers.k])}.`;
++  const [said, setSaid] = useState('');
++  const firstWords = useRef(words);
++  useEffect(() => {
++    if (firstWords.current === words && !said) return undefined;
++    const timer = setTimeout(() => setSaid(words), 350);
++    return () => clearTimeout(timer);
++  }, [words, said]);
++
++  const { width, height, pad } = PLANE_BOX;
++  // On a narrow screen the handles and their names grow as the plane's own dots and text do.
++  const [drawnWidth, setDrawnWidth] = useState(null);
++  useLayoutEffect(() => {
++    const layer = layerRef.current;
++    const measure = () => { const next = layer?.getBoundingClientRect().width; if (next) setDrawnWidth(next); };
++    measure();
++    if (!layer || typeof ResizeObserver === 'undefined') return undefined;
++    const observer = new ResizeObserver(measure);
++    observer.observe(layer);
++    return () => observer.disconnect();
++  }, []);
++  const grow = planeDotGrowth(width, drawnWidth);
++  const reach = HANDLE_REACH * grow;
++  const innerW = width - pad * 2;
++  const innerH = height - pad * 2;
++  const sx = (x) => pad + ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * innerW;
++  const sy = (y) => height - pad - ((y - bounds.yMin) / (bounds.yMax - bounds.yMin)) * innerH;
++
++  // A press in the drawing's own units, whatever size the page draws it at.
++  const drawingPoint = (event) => {
++    const matrix = layerRef.current?.getScreenCTM?.();
++    if (!matrix) return null;
++    const spot = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
++    return [spot.x, spot.y];
++  };
++  const graphPoint = ([px, py]) => [
++    bounds.xMin + ((px - pad) / innerW) * (bounds.xMax - bounds.xMin),
++    bounds.yMin + ((height - pad - py) / innerH) * (bounds.yMax - bounds.yMin),
++  ];
++
++  const save = (next) => ['a', 'h', 'k'].forEach((key) => { if (next[key] !== undefined && next[key] !== values[key]) setters[key](next[key]); });
++
++  const takeHold = (event) => {
++    if (event.button > 0 || holdRef.current) return;
++    const spot = drawingPoint(event);
++    if (!spot) return;
++    // The nearer handle: with the arm half a unit from the vertex they overlap.
++    const away = (name) => Math.hypot(spot[0] - sx(at[name][0]), spot[1] - sy(at[name][1]));
++    const nearer = away('arm') < away('vertex') ? 'arm' : 'vertex';
++    const onHandle = away(nearer) <= reach;
++    const name = onHandle ? nearer : 'arm';
++    const [px, py] = onHandle ? [sx(at[name][0]) - spot[0], sy(at[name][1]) - spot[1]] : [0, 0];
++    holdRef.current = { name, pointerId: event.pointerId, offset: [px, py], from: gridPoint(graphPoint([spot[0] + px, spot[1] + py]), bounds), run: arm.run, moved: false };
++    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* the drag still works inside the grid */ }
++    event.preventDefault();
++    setKeyboardOn(null);
++    layerRef.current.querySelector(`[data-grab-handle="${name}"]`)?.focus({ preventScroll: true });
++    setHeld({ name, values: {}, run: null });
++  };
++
++  const drag = (event) => {
++    const hold = holdRef.current;
++    if (!hold || hold.pointerId !== event.pointerId) return;
++    const spot = drawingPoint(event);
++    if (!spot) return;
++    const point = graphPoint([spot[0] + hold.offset[0], spot[1] + hold.offset[1]]);
++    // A press that has not reached another grid point has moved nothing.
++    if (!hold.moved && gridPoint(point, bounds).every((value, index) => value === hold.from[index])) return;
++    hold.moved = true;
++    if (hold.name === 'vertex') hold.values = moveVertex(point, bounds);
++    else {
++      const next = moveArm(point, values, bounds, hold.run);
++      hold.values = { a: next.a };
++      hold.run = next.run;
++    }
++    setHeld({ name: hold.name, values: hold.values, run: hold.name === 'arm' ? hold.run : null });
++  };
++
++  const letGo = (event) => {
++    const hold = holdRef.current;
++    if (!hold || hold.pointerId !== event.pointerId) return;
++    holdRef.current = null;
++    setHeld(null);
++    if (!hold.moved || event.type === 'pointercancel') return;
++    if (hold.name === 'arm') setRun(hold.run);
++    save(hold.values);
++  };
++
++  const press = (name) => (event) => {
++    if (event.altKey || event.ctrlKey || event.metaKey) return;
++    // Escape puts a held handle back, and only that: Work View stays open.
++    if (event.key === 'Escape' && holdRef.current) {
++      event.preventDefault();
++      event.stopPropagation();
++      holdRef.current = null;
++      setHeld(null);
++      return;
++    }
++    const steps = arrowSteps(event.key, event.shiftKey);
++    if (!steps) return;
++    event.preventDefault();
++    if (holdRef.current) return;
++    setKeyboardOn(name);
++    if (name === 'vertex') { save(nudgeVertex(values, steps, bounds)); return; }
++    const next = nudgeArm(values, steps, bounds, run);
++    setRun(next.run);
++    save({ a: next.a });
++  };
++
++  const handle = (name, label, help) => {
++    const [x, y] = [sx(at[name][0]), sy(at[name][1])];
++    const holding = held?.name === name;
++    const keyed = keyboardOn === name;
++    const size = (holding ? 9 : 7) * grow;
++    // Outside the V, where the student's own graph never runs: below it, or above it upside down.
++    const left = (name === 'arm' ? arm.run < 0 : false) || x > width - pad - 40;
++    const place = { x: x + (left ? -12 : 12) * grow, y: y + (numbers.a < 0 ? -12 : 22) * grow, textAnchor: left ? 'end' : 'start' };
++    return (
++      <g
++        data-grab-handle={name}
++        data-focus-ring="own"
++        role="application"
++        tabIndex={0}
++        aria-label={label}
++        aria-describedby={`${uid}-${name}`}
++        onKeyDown={press(name)}
++        onFocus={(event) => { if (!holdRef.current && event.currentTarget.matches(':focus-visible')) setKeyboardOn(name); }}
++        onBlur={() => setKeyboardOn((current) => (current === name ? null : current))}
++        style={{ cursor: holding ? 'grabbing' : 'grab', outline: 'none', touchAction: 'none' }}
++      >
++        <desc id={`${uid}-${name}`}>{`Now at ${pointWords(at[name])}. ${help}`}</desc>
++        {holding || keyed ? (
++          <g pointerEvents="none">
++            <line x1={x} x2={x} y1={pad} y2={height - pad} stroke={YOURS} strokeDasharray="4 4" strokeWidth="1.5" opacity="0.55" data-mm-plane-part="cursor" />
++            <line x1={pad} x2={width - pad} y1={y} y2={y} stroke={YOURS} strokeDasharray="4 4" strokeWidth="1.5" opacity="0.55" data-mm-plane-part="cursor" />
++          </g>
++        ) : null}
++        <circle cx={x} cy={y} r={reach} fill="transparent" stroke="none" />
++        {keyed ? <circle data-grab-focus="" cx={x} cy={y} r={14 * grow} fill="none" stroke="var(--mm-focus)" strokeWidth="3" pointerEvents="none" data-mm-plane-part="cursor" /> : null}
++        {name === 'vertex'
++          ? <circle cx={x} cy={y} r={size + 1} fill={YOURS} stroke="var(--mm-graph-bg)" strokeWidth="2" data-mm-plane-part={holding || keyed ? 'held' : 'point'} />
++          : <rect x={x - size} y={y - size} width={size * 2} height={size * 2} rx="2" transform={`rotate(45 ${x} ${y})`} fill={YOURS} stroke="var(--mm-graph-bg)" strokeWidth="2" data-mm-plane-part={holding || keyed ? 'held' : 'point'} />}
++        <text {...place} fontSize={planeFontSize(12, width, drawnWidth)} fontWeight="700" style={LABEL} aria-hidden="true" pointerEvents="none">{name}</text>
++      </g>
++    );
++  };
++
++  const mine = normalizeTransformationSpec({ type: 'absolute', ...numbers }, 'absolute');
++  const clipId = `mm-grab-clip-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}`;
++
++  return (
++    <div data-grab-the-graph="">
++      <p style={{ margin: '0 0 8px', fontSize: 'calc(16 * var(--mm-px))' }}>
++        Drag the <strong>vertex</strong> or an <strong>arm</strong> onto the target, or type in the boxes.
++      </p>
++      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 12px', marginBottom: 8 }}>
++        <div data-grab-equation="" aria-hidden="true" style={{ margin: 0, flex: '1 1 200px', textAlign: 'center', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' }}>{equationText(shown)}</div>
++        {/* a has the wider box: 1/3 is 0.3333 in it. */}
++        <div style={{ display: 'flex', flex: '1 1 290px', gap: 10 }}>
++          {['a', 'h', 'k'].map((key) => (
++            <label key={key} style={{ display: 'flex', flex: key === 'a' ? '1.35 1 0' : '1 1 0', minWidth: 0, alignItems: 'center', gap: 6 }}>
++              <strong>{key}</strong>
++              <input type="number" step="0.5" value={shown[key]} onChange={(event) => setters[key](event.target.value)} style={{ flex: '1 1 0', width: '100%', minWidth: 0, minHeight: 44, padding: '4px 8px', border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' }} />
++            </label>
++          ))}
++        </div>
++      </div>
++      <p className="mm-sr-only">Your equation: {words}</p>
++      <p className="mm-sr-only" aria-live="polite" data-grab-said="">{said}</p>
++      <div style={{ position: 'relative' }}>
++        <CoordinatePlane
++          {...bounds}
++          width={width}
++          height={height}
++          functions={[(x) => evaluateTransformedFunction(mine, x), (x) => evaluateTransformedFunction(target, x)]}
++          snapStep={GRAB_STEP}
++          readableGrid
++          enlargeable={false}
++        />
++        {/* The same class, view box and border as the plane's own drawing, so
++            every rule that sizes one sizes the other. */}
++        <svg
++          ref={layerRef}
++          className="mathmaster-responsive-canvas"
++          viewBox={`0 0 ${width} ${height}`}
++          preserveAspectRatio="xMidYMid meet"
++          role="group"
++          aria-label="Handles on your graph"
++          onPointerDown={(event) => { if (event.target !== event.currentTarget) takeHold(event); }}
++          onPointerMove={drag}
++          onPointerUp={letGo}
++          onPointerCancel={letGo}
++          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 'auto', maxWidth: '100%', border: '1px solid transparent', userSelect: 'none' }}
++          data-mm-drawing="overlay"
++        >
++          <defs><clipPath id={clipId}><rect x={pad} y={pad} width={innerW} height={innerH} /></clipPath></defs>
++          <polyline
++            data-grab-arms=""
++            points={armsPath(numbers, bounds).map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')}
++            clipPath={`url(#${clipId})`}
++            fill="none"
++            stroke="transparent"
++            strokeWidth={ARM_REACH * 2 * grow}
++            style={{ cursor: held ? 'grabbing' : 'grab', touchAction: 'none' }}
++          />
++          {handle('vertex', 'Vertex', 'Use the arrow keys to slide your graph.')}
++          {handle('arm', 'Arm', 'Use the arrow keys to change a: how steep your graph is, and which way it opens.')}
++        </svg>
++      </div>
++      <div style={{ display: 'flex', gap: '6px 16px', flexWrap: 'wrap', alignItems: 'center', marginTop: 8, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }}>
++        <span>{legendLine(YOURS)}<strong>Your graph</strong> — blue</span>
++        <span>{legendLine(TARGET, '8 5')}<strong>Target</strong> — red dashes</span>
++        <button type="button" onClick={onCheck} style={{ ...buttonStyle, marginInlineStart: 'auto' }}><SubmitText>Check transformation</SubmitText></button>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/tools/transformations/grabTheGraphModel.js b/src/tools/transformations/grabTheGraphModel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f86176debb03316b41614a0830f10f628815f18d
+--- /dev/null
++++ b/src/tools/transformations/grabTheGraphModel.js
+@@ -0,0 +1,222 @@
++/*
++ * GRAB THE GRAPH: WHERE THE HANDLES ARE, AND WHAT MOVING ONE DOES TO a, h, k.
++ *
++ * No React, no page. The student's graph is y = a|x − h| + k, held as the same
++ * three numbers the parameter boxes hold. Two handles stand on it:
++ *
++ *   the vertex   at (h, k). Moving it changes h and k only.
++ *   the arm      at (h + run, k + a·|run|). Moving it changes a only, to the
++ *                rise over the run from the vertex to where the handle is put.
++ *
++ * Both are put down on the half-unit grid. That is why a is a rise over a run
++ * and not itself a half: 1/3 (3 across, 1 up) is a point on the grid, and the
++ * lab's generated A2.6C items ask for 1/3 and 1/4.
++ *
++ * The run is where the handle stands, not part of the answer. It is never
++ * saved or sent; without one the handle stands on the nearest grid point of
++ * its arm (armHandle).
++ */
++import { evaluateTransformedFunction, normalizeTransformationSpec, resolveTransformationsQuestion } from './transformationsMath.js';
++
++export const GRAB_STEP = 0.5;
++/** Shift with an arrow key: the grid's own large step (CoordinatePlane.jsx). */
++export const GRAB_LARGE = 5;
++
++const EPS = 1e-6;
++const tidy = (value) => Number(Number(value).toFixed(6)) + 0;
++const snap = (value) => tidy(Math.round(value / GRAB_STEP) * GRAB_STEP);
++const onGrid = (value) => Math.abs(value - snap(value)) < EPS;
++const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
++const inWindow = ([x, y], bounds) => x >= bounds.xMin - EPS && x <= bounds.xMax + EPS && y >= bounds.yMin - EPS && y <= bounds.yMax + EPS;
++
++/** The grid point nearest `value` that is inside the window drawn. */
++const snapInside = (value, low, high) => clamp(
++  snap(value),
++  tidy(Math.ceil((low - EPS) / GRAB_STEP) * GRAB_STEP),
++  tidy(Math.floor((high + EPS) / GRAB_STEP) * GRAB_STEP),
++);
++export const gridPoint = ([x, y], bounds) => [snapInside(x, bounds.xMin, bounds.xMax), snapInside(y, bounds.yMin, bounds.yMax)];
++
++/** What a box holds, as the number the lab draws: an empty box draws as 0. */
++const drawn = (text) => (Number.isFinite(Number(text)) ? Number(text) : 0);
++export const drawnValues = ({ a, h, k }) => ({ a: drawn(a), h: drawn(h), k: drawn(k) });
++
++/** A value as a box holds it: four decimals at most, so 1/3 is "0.3333". */
++export const boxText = (value) => String(Number(Number(value).toFixed(4)) + 0);
++
++const armPoint = ({ a, h, k }, run) => [h + run, k + a * Math.abs(run)];
++// a comes back from a box as 0.3333, so a point three across is a hair off the
++// grid: within the box's own rounding it stands on it.
++const nearGrid = (value) => Math.abs(value - snap(value)) <= 0.001;
++const halfSteps = (bounds) => {
++  const runs = [];
++  for (let run = GRAB_STEP; run <= bounds.xMax - bounds.xMin && runs.length < 400; run = tidy(run + GRAB_STEP)) runs.push(run);
++  return runs;
++};
++
++/**
++ * Where the arm's handle stands: [x, y] and its run from the vertex. The run
++ * the student left it at while that is inside the window; otherwise a grid
++ * point of an arm (one unit out if it can, then the nearest beyond, then the
++ * half before, right before left); otherwise where the arm leaves the window.
++ */
++export const armHandle = (values, bounds, run = null) => {
++  const at = (candidate) => {
++    const [x, y] = armPoint(values, candidate);
++    return { x: nearGrid(x) ? snap(x) : x, y: nearGrid(y) ? snap(y) : y, run: candidate };
++  };
++  const shows = (candidate) => inWindow(armPoint(values, candidate), bounds);
++  if (run && shows(run)) return at(run);
++  const runs = halfSteps(bounds);
++  const ordered = [...runs.filter((value) => value >= 1), ...runs.filter((value) => value < 1)].flatMap((value) => [value, -value]);
++  const best = ordered.find((candidate) => shows(candidate) && armPoint(values, candidate).every(nearGrid));
++  if (best) return at(best);
++  const visible = [1, -1, GRAB_STEP, -GRAB_STEP].find(shows);
++  if (visible) return at(visible);
++  const side = values.h + GRAB_STEP <= bounds.xMax ? 1 : -1;
++  const edge = values.a > 0 ? bounds.yMax : bounds.yMin;
++  const room = values.a ? (edge - values.k) / values.a : 0;
++  // A vertex on the window's edge with its arms opening out of it: just outside, where it can still be pulled in.
++  return at(side * (room > EPS ? Math.min(room, GRAB_STEP) : GRAB_STEP));
++};
++
++/** The vertex put down at `point` (any point): h and k, and nothing else. */
++export const moveVertex = (point, bounds) => {
++  const [h, k] = gridPoint(point, bounds);
++  return { h: boxText(h), k: boxText(k) };
++};
++
++/**
++ * The arm's handle put down at `point` (any point): a, and where the handle
++ * now stands. Straight above or below the vertex there is no slope, and level
++ * with it the V is flat: the handle stops a half unit short of both, on the
++ * side it came from (`lastRun`) and the side the pointer is on.
++ */
++export const moveArm = (point, values, bounds, lastRun = 1) => {
++  const { a, h, k } = drawnValues(values);
++  const [x, y] = gridPoint(point, bounds);
++  let run = tidy(x - h);
++  if (Math.abs(run) < GRAB_STEP - EPS) {
++    const side = Math.abs(point[0] - h) > EPS ? Math.sign(point[0] - h) : Math.sign(lastRun) || 1;
++    run = side * GRAB_STEP;
++    if (h + run > bounds.xMax + EPS || h + run < bounds.xMin - EPS) run = -run;
++  }
++  let rise = tidy(y - k);
++  if (Math.abs(rise) < GRAB_STEP - EPS) {
++    const side = Math.abs(point[1] - k) > EPS ? Math.sign(point[1] - k) : Math.sign(a) || 1;
++    rise = side * GRAB_STEP;
++    if (k + rise > bounds.yMax + EPS || k + rise < bounds.yMin - EPS) rise = -rise;
++  }
++  return { a: boxText(rise / Math.abs(run)), run };
++};
++
++const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
++
++/** An arrow key as steps on the grid, or null for any other key. */
++export const arrowSteps = (key, large = false) => {
++  const steps = ARROWS[key];
++  return steps ? steps.map((step) => step * GRAB_STEP * (large ? GRAB_LARGE : 1)) : null;
++};
++
++/** The next grid value from `from` in a step's direction: off the grid, the first grid line that way. */
++const stepFrom = (from, step) => {
++  if (!step || onGrid(from) || nearGrid(from)) return tidy((nearGrid(from) ? snap(from) : from) + step);
++  const next = step > 0 ? Math.ceil(from / GRAB_STEP) * GRAB_STEP : Math.floor(from / GRAB_STEP) * GRAB_STEP;
++  return tidy(next + step - Math.sign(step) * GRAB_STEP);
++};
++
++/** An arrow key on the vertex. Only the coordinate it moves is rewritten. */
++export const nudgeVertex = (values, [dx, dy], bounds) => {
++  const { h, k } = drawnValues(values);
++  const moved = moveVertex([stepFrom(h, dx), stepFrom(k, dy)], bounds);
++  return dx ? { h: moved.h } : { k: moved.k };
++};
++
++/** An arrow key on the arm's handle, over the vertex's column or row in one press. */
++export const nudgeArm = (values, [dx, dy], bounds, run = null) => {
++  const { a, h, k } = drawnValues(values);
++  const handle = armHandle({ a, h, k }, bounds, run);
++  let x = stepFrom(handle.x, dx);
++  let y = stepFrom(handle.y, dy);
++  if (dx && Math.abs(x - h) < EPS) x = tidy(x + Math.sign(dx) * GRAB_STEP);
++  if (dy && Math.abs(y - k) < EPS) y = tidy(y + Math.sign(dy) * GRAB_STEP);
++  // At an edge with no grid point past the vertex, the handle stays where it is.
++  if (!inWindow([x, y], bounds)) {
++    const [insideX, insideY] = gridPoint([x, y], bounds);
++    if (Math.abs(insideX - h) < EPS || Math.abs(insideY - k) < EPS) return { a: String(values.a), run: handle.run };
++    x = insideX; y = insideY;
++  }
++  return moveArm([x, y], values, bounds, handle.run);
++};
++
++/* ------------------------------------------------------------------ words */
++
++const MINUS = '\u2212';
++
++/** 0.3333 as { top: 1, bottom: 3 }: a rise over a run in half units; null when it is neither. */
++export const asFraction = (value) => {
++  const size = Math.abs(value);
++  for (let bottom = 1; bottom <= 40; bottom += 1) {
++    const top = Math.round(size * bottom);
++    if (top > 0 && Math.abs(size - top / bottom) <= 0.00005 + EPS) return { top, bottom };
++  }
++  return null;
++};
++// h and k as the axes show them (2.5); a as a rise over a run (1/2).
++const plain = (value) => String(tidy(Math.abs(value)));
++const slope = (value) => {
++  const fraction = asFraction(value);
++  return fraction && fraction.bottom > 1 ? `${fraction.top}/${fraction.bottom}` : plain(value);
++};
++
++/** The student's equation as it is written: "y = (1/3)|x − 2| + 1". */
++export const equationText = (values) => {
++  const { a, h, k } = drawnValues(values);
++  const size = slope(a);
++  const front = `${a < 0 ? MINUS : ''}${size === '1' ? '' : size.includes('/') ? `(${size})` : size}`;
++  const inside = Math.abs(h) < EPS ? 'x' : `x ${h > 0 ? MINUS : '+'} ${plain(h)}`;
++  const end = Math.abs(k) < EPS ? '' : ` ${k > 0 ? '+' : MINUS} ${plain(k)}`;
++  return `y = ${front}|${inside}|${end}`;
++};
++
++/** The same equation in words a screen reader says whole. */
++export const equationWords = (values) => {
++  const { a, h, k } = drawnValues(values);
++  const size = slope(a);
++  const front = `${a < 0 ? 'negative ' : ''}${size === '1' ? '' : `${size.replace('/', ' over ')}${size.includes('/') ? ',' : ''} times `}`;
++  const inside = Math.abs(h) < EPS ? 'x' : `x ${h > 0 ? 'minus' : 'plus'} ${plain(h)}`;
++  const end = Math.abs(k) < EPS ? '' : `, ${k > 0 ? 'plus' : 'minus'} ${plain(k)}`;
++  return `y equals ${front}the absolute value of ${inside}${end}`;
++};
++
++export const pointWords = ([x, y]) => `(${tidy(Number(x).toFixed(2))}, ${tidy(Number(y).toFixed(2))})`;
++
++/* ------------------------------------------------------------- where it is */
++
++/**
++ * Whether this question's graph can be grabbed: a "match" of an absolute value
++ * with no b box, whose target the handles can reach. A target between the grid
++ * lines keeps the boxes alone: handles that can never land on it would send a
++ * student round in circles.
++ */
++export const canGrab = (questionData = {}) => {
++  const { mode = 'match' } = questionData || {};
++  if ((mode || 'match') !== 'match') return false;
++  const { family, showB, targetSpec, graphBounds } = resolveTransformationsQuestion(questionData);
++  if (family !== 'absolute' || showB) return false;
++  const { a, h, k } = targetSpec;
++  const window = ['xMin', 'xMax', 'yMin', 'yMax'].map((key) => Number(graphBounds?.[key]));
++  if (![a, h, k, ...window].every(Number.isFinite) || Math.abs(a) < EPS || window[0] >= window[1] || window[2] >= window[3]) return false;
++  const bounds = { xMin: window[0], xMax: window[1], yMin: window[2], yMax: window[3] };
++  if (!inWindow([h, k], bounds) || !onGrid(h) || !onGrid(k)) return false;
++  return halfSteps(bounds).flatMap((run) => [run, -run]).some((run) => {
++    const point = armPoint({ a, h, k }, run);
++    return inWindow(point, bounds) && onGrid(point[1]);
++  });
++};
++
++/** The arms, from the vertex to the window's edges, as graph points (what a press may take hold of). */
++export const armsPath = (values, bounds) => {
++  const spec = normalizeTransformationSpec({ type: 'absolute', ...drawnValues(values) }, 'absolute');
++  return [bounds.xMin, clamp(spec.h, bounds.xMin, bounds.xMax), bounds.xMax].map((x) => [x, evaluateTransformedFunction(spec, x)]);
++};
+diff --git a/src/tools/transformations/grabTheGraphSwitch.js b/src/tools/transformations/grabTheGraphSwitch.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e4797bf039776efcb0b30db71b092975ac0c085
+--- /dev/null
++++ b/src/tools/transformations/grabTheGraphSwitch.js
+@@ -0,0 +1,16 @@
++/*
++ * GRAB THE GRAPH: ITS ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__GRAB_THE_GRAPH__ (vite.config.js). The Transformations Lab asks
++ * that constant in one place (TransformationsLab.jsx, the "match" panel), so
++ * set to false the built files are byte for byte what they were before the
++ * handles existed. In node, where nothing defines it, it reads undefined: off
++ * as well.
++ *
++ * On, a student matching an absolute value graph can drag its vertex (h, k)
++ * and an arm (a), or type in the same boxes as before; what is sent and how it
++ * is graded do not change. Turning it on in a release is the owner's decision.
++ * tests/platform/grabTheGraphFold.test.mjs holds it false.
++ */
++export const GRAB_THE_GRAPH = false;
+diff --git a/tests/browser/grabTheGraph.html b/tests/browser/grabTheGraph.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..29eff664e5ed48d5eb29ee45c40df26b0f4be807
+--- /dev/null
++++ b/tests/browser/grabTheGraph.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Grab the Graph</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/grabTheGraphMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/grabTheGraph.mjs b/tests/browser/grabTheGraph.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b3c32963970fb91cf16269753990d4c932eca69
+--- /dev/null
++++ b/tests/browser/grabTheGraph.mjs
+@@ -0,0 +1,320 @@
++/*
++ * GRAB THE GRAPH, BY MOUSE AND BY KEYBOARD ALONE, AT 1366x768.
++ *
++ *   node tests/browser/grabTheGraph.mjs [--shots=<dir>]
++ *
++ * The switch ships off, so this starts its own two servers with it on, for
++ * this test only, and stops them at the end:
++ *   grabTheGraphOn.vite.config.mjs    one question in the real QuestionEngine
++ *   grabTheGraphApp.vite.config.mjs   the real app, its bars around the panel
++ *
++ *   mouse      the equation, the boxes and the curve follow the drag before it
++ *              is let go; one Undo takes back one drag; Escape puts a held
++ *              handle back; an arm is taken hold of anywhere along it; an arm
++ *              dragged under the vertex flips the graph; Submit marks it right
++ *   keyboard   from the boxes to Submit with no pointer: a drawn focus ring,
++ *              arrows on both handles, the equation said once it settles
++ *   typing     the boxes move the handles, and what is sent is, character for
++ *              character, what dragging to the same graph sends
++ *   reload     the graph comes back where it was left
++ *   looks      handles on the curve at every size; dark, forced colours,
++ *              reduced motion; no sideways scroll on a phone
++ *   workView   the same handles in Work View, which Escape still closes
++ *   elsewhere  another family, a target off the grid: today's panel
++ *   app        between the pinned task and the bar, the boxes, the whole grid
++ *              and Submit are on the screen together; a finished question's
++ *              handles do nothing
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const SHOTS = process.argv.find((arg) => arg.startsWith('--shots='))?.slice('--shots='.length) || null;
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++
++const servers = [];
++process.on('exit', () => servers.forEach((server) => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } }));
++for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++const serve = async (config, port, page) => {
++  servers.push(spawn('npx', ['vite', '--config', `tests/browser/${config}`, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true }));
++  for (let attempt = 0; attempt < 240; attempt += 1) {
++    try { if ((await fetch(`http://127.0.0.1:${port}${page}`)).ok) return `http://127.0.0.1:${port}${page}`; } catch { /* not up yet */ }
++    await wait(500);
++  }
++  throw new Error(`${config} did not start on ${port}`);
++};
++const [ONE, APP] = await Promise.all([
++  serve('grabTheGraphOn.vite.config.mjs', 5291, '/tests/browser/grabTheGraph.html'),
++  serve('grabTheGraphApp.vite.config.mjs', 5292, '/tests/browser/teacherWorkflow/index.html'),
++]);
++
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const same = (actual, wanted, label) => check(JSON.stringify(actual) === JSON.stringify(wanted), label, `${JSON.stringify(actual)}${JSON.stringify(actual) === JSON.stringify(wanted) ? '' : `, wanted ${JSON.stringify(wanted)}`}`);
++
++const CHROMEBOOK = { viewport: { width: 1366, height: 768 } };
++const THIRD = { mode: 'match', family: 'absolute', target: { a: 1 / 3, h: 2, k: -3 }, initial: { a: 1, h: 0, k: 0 }, graphBounds: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 }, prompt: 'Match the target graph.' };
++let runs = 0;
++const open = async (spec = THIRD, options = CHROMEBOOK, run = null) => {
++  const context = await browser.newContext(options);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => { check(false, 'no page error', error.message); });
++  runs += 1;
++  await page.goto(`${ONE}?run=${run || `r${runs}`}&spec=${encodeURIComponent(JSON.stringify(spec))}`, { waitUntil: 'networkidle' });
++  await page.locator('svg.mathmaster-responsive-canvas').first().waitFor();
++  await page.waitForTimeout(300);
++  return page;
++};
++const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
++const equation = (page) => page.locator('[data-grab-equation]').innerText();
++const boxes = (page) => page.locator('[data-grab-the-graph] input[type="number"]').evaluateAll((list) => list.map((box) => box.value));
++const sent = (page) => page.evaluate(() => window.__GRADES__.map((args) => ({ right: args[0], value: args[5]?.toolResponse?.value })));
++const submit = (page) => page.locator('[data-grab-the-graph] button').click();
++
++/** Where a point of the grid is on the screen, read from the plane's own drawing. */
++const onScreen = (page, x, y, bounds = THIRD.graphBounds) => page.evaluate(([gx, gy, b]) => {
++  const plane = document.querySelector('[data-grab-the-graph] svg[data-mm-plane]');
++  const paper = plane.querySelector('[data-mm-plane-part="paper"]').getBoundingClientRect();
++  return [paper.left + ((gx - b.xMin) / (b.xMax - b.xMin)) * paper.width, paper.bottom - ((gy - b.yMin) / (b.yMax - b.yMin)) * paper.height];
++}, [x, y, bounds]);
++const dragTo = async (page, from, to, { release = true } = {}) => {
++  await page.mouse.move(...await onScreen(page, ...from));
++  await page.mouse.down();
++  await page.mouse.move(...await onScreen(page, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2), { steps: 4 });
++  await page.mouse.move(...await onScreen(page, ...to), { steps: 6 });
++  if (release) await page.mouse.up();
++  await page.waitForTimeout(60);
++};
++/** How far each handle's middle is from where the plane draws (h, k) and the arm's point. */
++const handleGap = async (page, name, x, y, bounds) => {
++  const box = await page.locator(`[data-grab-handle="${name}"] [data-mm-plane-part]:not([data-mm-plane-part="cursor"])`).first().boundingBox();
++  const [wx, wy] = await onScreen(page, x, y, bounds);
++  return Math.hypot(box.x + box.width / 2 - wx, box.y + box.height / 2 - wy);
++};
++
++const mouse = async () => {
++  const page = await open();
++  await shot(page, 'mouse-1-open');
++  same([await equation(page), await boxes(page)], ['y = |x|', ['1', '0', '0']], 'mouse: opens at y = |x|');
++  await dragTo(page, [0, 0], [2, -3], { release: false });
++  same([await equation(page), await boxes(page)], ['y = |x − 2| − 3', ['1', '2', '-3']], 'mouse: held, the equation and the boxes already follow the vertex');
++  check(await handleGap(page, 'vertex', 2, -3) < 1.5, 'mouse: held, the vertex is on the grid point under the pointer');
++  await shot(page, 'mouse-2-vertex-held');
++  await page.mouse.up();
++  same(await equation(page), 'y = |x − 2| − 3', 'mouse: let go, it stays');
++  await dragTo(page, [3, -2], [5, -2]);
++  same([await equation(page), await boxes(page)], ['y = (1/3)|x − 2| − 3', ['0.3333', '2', '-3']], 'mouse: the arm 3 across and 1 up makes a one third');
++  await shot(page, 'mouse-3-matched');
++
++  const undo = page.locator('.mathmaster-universal-undo:visible').first();
++  await undo.click();
++  same(await boxes(page), ['1', '2', '-3'], 'mouse: one Undo takes back the whole arm drag');
++  await undo.click();
++  same(await boxes(page), ['1', '0', '0'], 'mouse: the next takes back the whole vertex drag');
++
++  await dragTo(page, [0, 0], [4, 4], { release: false });
++  await page.keyboard.press('Escape');
++  await page.mouse.up();
++  same(await boxes(page), ['1', '0', '0'], 'mouse: Escape puts a held handle back');
++
++  await dragTo(page, [-6, 6], [-6, 3]);
++  same(await equation(page), 'y = (1/2)|x|', 'mouse: the left arm is taken hold of far from its handle');
++  await dragTo(page, [-6, 3], [-3, -6]);
++  same(await equation(page), 'y = −2|x|', 'mouse: an arm dragged below the vertex flips the graph');
++  await shot(page, 'mouse-4-flipped');
++  await page.mouse.click(...await onScreen(page, 6, 6));
++  same(await equation(page), 'y = −2|x|', 'mouse: a press on the empty grid changes nothing');
++
++  await dragTo(page, [0, 0], [2, -3]);
++  // The handle kept its run (3 to the left), so it is now at (-1, -9), off the grid: take the arm itself.
++  await dragTo(page, [4, -7], [5, -2]);
++  await submit(page);
++  await page.waitForTimeout(500);
++  same(await sent(page), [{ right: true, value: '{"a":"0.3333","h":"2","k":"-3"}' }], 'mouse: Submit is marked right and sends a, h and k as text');
++  await page.context().close();
++};
++
++const keyboard = async () => {
++  const page = await open();
++  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-grab-handle') || document.activeElement?.tagName.toLowerCase());
++  const keys = async (list) => { for (const key of list) await page.keyboard.press(key); };
++  let tabs = 0;
++  while (await focused() !== 'vertex' && tabs < 60) { await page.keyboard.press('Tab'); tabs += 1; }
++  check(await focused() === 'vertex', 'keyboard: Tab reaches the vertex', `${tabs} presses`);
++  check(await page.locator('[data-grab-handle="vertex"] [data-grab-focus]').isVisible(), 'keyboard: the focused vertex has a drawn ring');
++  same(await page.locator('[data-grab-said]').textContent(), '', 'keyboard: nothing is announced before a change');
++  await keys(['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Shift+ArrowDown', 'ArrowDown']);
++  same(await boxes(page), ['1', '2', '-3'], 'keyboard: arrows move half a unit, Shift with an arrow five steps');
++  await page.waitForTimeout(600);
++  same(await page.locator('[data-grab-said]').textContent(), 'y equals the absolute value of x minus 2, minus 3. Vertex (2, -3).', 'keyboard: the equation is said once it settles');
++  await page.keyboard.press('Tab');
++  check(await focused() === 'arm', 'keyboard: the next Tab is the arm');
++  check(await page.locator('[data-grab-handle="arm"] [data-grab-focus]').isVisible() && !(await page.locator('[data-grab-handle="vertex"] [data-grab-focus]').count()), 'keyboard: the ring moved with the focus');
++  await keys(['ArrowDown', 'ArrowDown']);
++  same(await equation(page), 'y = −(1/2)|x − 2| − 3', 'keyboard: down past the vertex flips the graph, never flat');
++  await keys(['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']);
++  same(await equation(page), 'y = (1/3)|x − 2| − 3', 'keyboard: the arm to 3 across and 1 up is one third');
++  await shot(page, 'keyboard-matched');
++  await page.waitForTimeout(600);
++  same(await page.locator('[data-grab-said]').textContent(), 'y equals 1 over 3, times the absolute value of x minus 2, minus 3. Vertex (2, -3).', 'keyboard: one third is said');
++  await page.keyboard.press('Tab');
++  check(await page.evaluate(() => document.activeElement?.closest('[data-grab-the-graph]') && document.activeElement.tagName === 'BUTTON'), 'keyboard: the next Tab is Submit, and focus is not trapped');
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(500);
++  same(await sent(page), [{ right: true, value: '{"a":"0.3333","h":"2","k":"-3"}' }], 'keyboard: Submit sends what the mouse sent');
++  await page.context().close();
++};
++
++const typing = async () => {
++  const page = await open();
++  const fields = page.locator('[data-grab-the-graph] input[type="number"]');
++  await fields.nth(0).fill('0.3333');
++  await fields.nth(1).fill('2');
++  await fields.nth(2).fill('-3');
++  same(await equation(page), 'y = (1/3)|x − 2| − 3', 'typing: the equation follows the boxes');
++  // No run to keep: the arm's handle takes the nearest grid point of the arm, 1.5 across and half up.
++  check(await handleGap(page, 'vertex', 2, -3) < 1.5 && await handleGap(page, 'arm', 3.5, -2.5) < 1.5, 'typing: the handles follow the boxes');
++  await page.reload({ waitUntil: 'networkidle' });
++  await page.waitForTimeout(500);
++  same([await equation(page), await boxes(page)], ['y = (1/3)|x − 2| − 3', ['0.3333', '2', '-3']], 'reload: the graph comes back where it was left');
++  await submit(page);
++  await page.waitForTimeout(500);
++  same(await sent(page), [{ right: true, value: '{"a":"0.3333","h":"2","k":"-3"}' }], 'typing: sends what dragging sent');
++  await page.context().close();
++
++  const wrong = await open();
++  await dragTo(wrong, [0, 0], [1, 1]);
++  await submit(wrong);
++  await wrong.waitForTimeout(500);
++  same((await sent(wrong)).map((entry) => entry.right), [false], 'a graph that is not on the target is marked wrong');
++  await wrong.context().close();
++};
++
++const looks = async () => {
++  for (const [name, options] of [
++    ['dark', { ...CHROMEBOOK, colorScheme: 'dark' }],
++    ['forced', { ...CHROMEBOOK, forcedColors: 'active', reducedMotion: 'reduce' }],
++    ['forced-dark', { ...CHROMEBOOK, forcedColors: 'active', colorScheme: 'dark' }],
++    ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
++  ]) {
++    const page = await open(THIRD, options);
++    if (name === 'dark') await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
++    await page.locator('[data-grab-handle="vertex"]').focus();
++    await page.keyboard.press('ArrowRight');
++    await page.waitForTimeout(150);
++    check(await handleGap(page, 'vertex', 0.5, 0) < 1.5, `${name}: the vertex is on the curve's corner`);
++    const seen = await page.evaluate(() => {
++      const paint = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
++      return {
++        paper: paint('[data-grab-the-graph] [data-mm-plane-part="paper"]', 'fill'),
++        ring: paint('[data-grab-focus]', 'stroke'),
++        arm: paint('[data-grab-handle="arm"] rect', 'fill'),
++        layer: paint('[data-grab-the-graph] svg[role="group"]', 'backgroundColor'),
++        moving: document.querySelector('[data-grab-the-graph]').getAnimations({ subtree: true }).length,
++        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++      };
++    });
++    check(seen.ring !== seen.paper && seen.arm !== seen.paper && seen.layer === 'rgba(0, 0, 0, 0)', `${name}: ring and handles show on the grid, and the layer hides nothing`, JSON.stringify(seen));
++    check(seen.moving === 0, `${name}: nothing animates`);
++    check(seen.sideways <= 0, `${name}: no sideways scroll`);
++    await shot(page, `looks-${name}`);
++    await page.context().close();
++  }
++};
++
++const workView = async () => {
++  const page = await open();
++  await page.getByRole('button', { name: 'Open Work View' }).first().click();
++  await page.locator('.mathmaster-work-view-host[data-open="true"] [data-grab-the-graph]').waitFor();
++  await page.waitForTimeout(500);
++  await dragTo(page, [0, 0], [2, -3]);
++  await page.locator('[data-grab-handle="arm"]').focus();
++  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']) await page.keyboard.press(key);
++  same(await equation(page), 'y = (1/3)|x − 2| − 3', 'workView: the vertex drags and the arm takes the arrow keys');
++  check(await handleGap(page, 'vertex', 2, -3) < 1.5 && await handleGap(page, 'arm', 5, -2) < 1.5, 'workView: the handles are on the curve at its larger size');
++  await shot(page, 'work-view');
++  await page.keyboard.press('Escape');
++  await page.waitForTimeout(500);
++  check(await page.locator('.mathmaster-work-view-host[data-open="true"]').count() === 0, 'workView: Escape closes it when nothing is held');
++  same(await boxes(page), ['0.3333', '2', '-3'], 'workView: closing it keeps the graph');
++  await page.context().close();
++};
++
++const elsewhere = async () => {
++  for (const [name, spec] of [
++    ['a quadratic', { ...THIRD, family: 'quadratic', target: { a: 2, h: 1, k: 1 } }],
++    ['a target off the grid', { ...THIRD, target: { a: 1, h: 0.3, k: 1 } }],
++    ['a b box', { ...THIRD, target: { a: 1, b: 2, h: 1, k: 1 } }],
++    ['identify', { ...THIRD, mode: 'identify', function: { type: 'absolute', a: 2, h: 1, k: 1 } }],
++  ]) {
++    const page = await open(spec);
++    check(await page.locator('[data-grab-the-graph], [data-grab-handle]').count() === 0 && await page.locator('input[type="number"]').count() >= 3, `elsewhere: ${name} keeps today's panel`);
++    await page.context().close();
++  }
++};
++
++const inTheApp = async () => {
++  const context = await newSchoolContext(browser, CHROMEBOOK);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => { check(false, 'app: no page error', error.message); });
++  await page.goto(`${APP}?${new URLSearchParams({ reset: '1', as: 'student', studentId: '910002', questions: 'dividing', p3StartMin: '40' })}`, { timeout: 120000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 120000 });
++  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  await page.locator('[data-grab-the-graph]').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1200);
++  await shot(page, 'app-1-open');
++  const bounds = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
++  // What a student does: scroll the panel to the middle of the free space, once.
++  await page.locator('[data-grab-the-graph]').evaluate((panel) => {
++    const free = (window.innerHeight - 65 + 200) / 2;
++    const box = panel.getBoundingClientRect();
++    window.scrollBy(0, box.top + box.height / 2 - free);
++  });
++  await page.waitForTimeout(500);
++  await shot(page, 'app-2-scrolled');
++  // On the screen and not under a bar: the topmost element at each spot is the panel's own.
++  const covered = await page.evaluate(() => {
++    const panel = document.querySelector('[data-grab-the-graph]');
++    const paper = panel.querySelector('[data-mm-plane-part="paper"]').getBoundingClientRect();
++    const spots = [...panel.querySelectorAll('input, button, [data-grab-equation]')].map((node) => { const r = node.getBoundingClientRect(); return [node.textContent || node.tagName, r.left + r.width / 2, r.top + 2, r.bottom - 2]; });
++    const seen = (x, y) => y >= 0 && y < window.innerHeight && panel.contains(document.elementFromPoint(x, y));
++    const hidden = spots.filter(([, x, top, bottom]) => !seen(x, top) || !seen(x, bottom)).map(([name]) => name);
++    if (!seen(paper.left + 3, paper.top + 3) || !seen(paper.right - 3, paper.bottom - 3) || !seen(paper.left + 3, paper.bottom - 3)) hidden.push('the grid');
++    return hidden;
++  });
++  same(covered, [], 'app: boxes, equation, whole grid and Submit are on a 1366x768 screen together');
++  await dragTo(page, [0, 0], [3, -2]);
++  same(await equation(page), 'y = |x − 3| − 2', 'app: the vertex drags');
++  await page.locator('[data-grab-handle="arm"]').focus();
++  for (const key of ['ArrowRight', 'ArrowRight']) await page.keyboard.press(key);
++  same(await equation(page), 'y = (1/2)|x − 3| − 2', 'app: the arm takes the arrow keys');
++  check(await handleGap(page, 'arm', 5, -1, bounds) < 1.5, 'app: the arm stands on the curve');
++  await submit(page);
++  await page.locator('[data-work-read-only="true"]').waitFor({ timeout: 30000 });
++  await page.waitForTimeout(500);
++  await shot(page, 'app-3-finished');
++  const before = await equation(page);
++  await page.locator('[data-grab-handle="vertex"]').focus();
++  await page.keyboard.press('ArrowRight');
++  await dragTo(page, [3, -2], [0, 0]);
++  same(await equation(page), before, 'app: a finished question\'s handles do nothing');
++  await context.close();
++};
++
++const scenes = { mouse, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
++// Side by side, each in its own browser context.
++await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nAll Grab the Graph checks passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/grabTheGraphApp.vite.config.mjs b/tests/browser/grabTheGraphApp.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a5db90538ee1ce5b0e485d11989fa27ea7ce6ae
+--- /dev/null
++++ b/tests/browser/grabTheGraphApp.vite.config.mjs
+@@ -0,0 +1,39 @@
++/*
++ * The real app with in-memory fakes (teacherWorkflow/vite.config.mjs), the
++ * Grab the Graph switch ON, and today's lesson replaced by one made-up lesson
++ * whose only question is an absolute value match: the app's own bars around
++ * the panel, for tests/browser/grabTheGraph.mjs. Open it with
++ * `?questions=dividing`, the lesson this config stands in for.
++ *
++ *   npx vite --config tests/browser/grabTheGraphApp.vite.config.mjs --port 5296 --strictPort
++ */
++import base from './teacherWorkflow/vite.config.mjs';
++
++export const APP_QUESTION = {
++  questionId: 'grab-app-1', id: 'grab-app-1', type: 'transformationsLab', toolId: 'transformationsLab', mode: 'match', family: 'absolute',
++  target: { a: 0.5, h: 3, k: -2 }, initial: { a: 1, h: 0, k: 0 }, graphBounds: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 },
++  prompt: 'Match the target graph of a transformed absolute value function.',
++};
++
++const LESSON = /lessonFixtures\.js$/;
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__GRAB_THE_GRAPH__': 'true' },
++  cacheDir: `${base.cacheDir}-grab-the-graph`,
++  plugins: [
++    {
++      name: 'mm-grab-the-graph-lesson',
++      enforce: 'pre',
++      transform(code, id) {
++        if (!LESSON.test(id.split('?')[0])) return null;
++        // Every section of the stand-in lesson keeps its own shape and asks this one question.
++        const line = 'return JSON.parse(JSON.stringify(compiled.get(name)));';
++        if (!code.includes(line)) throw new Error('lessonFixtures.js changed: grabTheGraphApp.vite.config.mjs needs its copy line');
++        return code.replace(line, `const sections = JSON.parse(JSON.stringify(compiled.get(name)));
++  return sections.map((section, at) => ({ ...section, questions: [{ ...${JSON.stringify(APP_QUESTION)}, questionId: 'grab-app-' + at, id: 'grab-app-' + at }] }));`);
++      },
++    },
++    ...base.plugins,
++  ],
++};
+diff --git a/tests/browser/grabTheGraphMain.jsx b/tests/browser/grabTheGraphMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b21de388f57a36ab1644c7cb96b8766eed21edb3
+--- /dev/null
++++ b/tests/browser/grabTheGraphMain.jsx
+@@ -0,0 +1,34 @@
++// One Transformations Lab question in the real QuestionEngine, with what it
++// sends kept for the driver (tests/browser/grabTheGraph.mjs).
++//
++//   ?spec=<url-encoded JSON>  the question
++//   ?run=<id>                 the draft key: the same run after a reload is the
++//                             same student back at the same question
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import '../../src/index.css';
++import '../../src/App.css';
++
++const params = new URLSearchParams(window.location.search);
++const question = { questionId: 'grab-the-graph', type: 'transformationsLab', ...JSON.parse(params.get('spec') || '{}') };
++
++window.__GRADES__ = [];
++const onGrade = async (...args) => {
++  window.__GRADES__.push(JSON.parse(JSON.stringify(args)));
++  const isCorrect = args[0]?.isCorrect === true;
++  return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: window.__GRADES__.length, remainingAttempts: 3 - window.__GRADES__.length };
++};
++
++createRoot(document.getElementById('root')).render(
++  <div style={{ padding: 16, fontFamily: 'system-ui' }}>
++    <QuestionEngine
++      question={question}
++      questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++      maximumAttempts={3}
++      activityRole="practice"
++      draftKey={`grab-the-graph-${params.get('run') || 'a'}`}
++      onGrade={onGrade}
++    />
++  </div>,
++);
+diff --git a/tests/browser/grabTheGraphOn.vite.config.mjs b/tests/browser/grabTheGraphOn.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f816bd5ae60ff97688c845053584c3f61aad27b9
+--- /dev/null
++++ b/tests/browser/grabTheGraphOn.vite.config.mjs
+@@ -0,0 +1,25 @@
++/*
++ * The app's own Vite config with ONE change: the Grab the Graph switch ON
++ * (globalThis.__GRAB_THE_GRAPH__ = true), as a build would be after the owner
++ * flips src/tools/transformations/grabTheGraphSwitch.js. Used only by
++ * tests/browser/grabTheGraph.mjs; the shipped constant is not touched.
++ *
++ *   npx vite --config tests/browser/grabTheGraphOn.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-grab-the-graph-on'),
++    define: { ...base.define, 'globalThis.__GRAB_THE_GRAPH__': 'true' },
++  };
++});
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 4ac9bbb610e3b0d4a111bdcd4d2e03529bd865c6..cd6cc4f30ff6bd87cba5f5af568fd1b5b8975ee9 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -487,6 +487,7 @@ const DRAWINGS = [
+   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
+   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
+   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
++  ['src/tools/transformations/grab/GrabTheGraph.jsx', 'svg', 'aria-label="Handles on your graph"', 'overlay'],
+   ['src/GraphScenarioMatch.jsx', 'svg', 'graph-scenario-connector-layer', 'overlay'],
+   ['src/StepByStepAlgebraCore.jsx', 'svg', 'zIndex: 5', 'overlay'],
+   ['src/MultiRelationAlgebraCore.jsx', 'svg', 'zIndex: 9999', 'overlay'],
+diff --git a/tests/platform/grabTheGraphFold.test.mjs b/tests/platform/grabTheGraphFold.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..200ccdfba82e13c6596978a7e88a9bf811b22b8c
+--- /dev/null
++++ b/tests/platform/grabTheGraphFold.test.mjs
+@@ -0,0 +1,100 @@
++// GRAB THE GRAPH'S SWITCH AND ITS FOLD.
++//
++// Off, the built app must be byte for byte main's. The proof is the build (the
++// slice's report carries the two-build `diff -r`); this holds the shape that
++// makes it so, read from the syntax tree:
++//
++// - GRAB_THE_GRAPH is false, and vite.config.js defines the constant from it;
++// - the lab reaches the handles once, in the consequent of
++//   `globalThis.__GRAB_THE_GRAPH__ && canGrab(…) ?`, whose other branch is
++//   today's "match" panel;
++// - the two later files run nothing when loaded and import nothing the lab
++//   does not already load: a top-level Object.freeze(…) and an import of
++//   ui/srOnly.js each left code in the lab's chunk with the switch off (tried).
++//
++// And the plane behind fifteen tools is used as it is: it knows nothing of the
++// handles, and the padding they are laid out from is still its own.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { GRAB_THE_GRAPH } from '../../src/tools/transformations/grabTheGraphSwitch.js';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = new URL('../../', import.meta.url);
++const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++const DIR = 'src/tools/transformations/';
++const LAB = `${DIR}TransformationsLab.jsx`;
++const PANEL = `${DIR}grab/GrabTheGraph.jsx`;
++const MODEL = `${DIR}grabTheGraphModel.js`;
++const PLANE = 'src/tools/shared/CoordinatePlane.jsx';
++const parse = (source) => parseAst(source, { lang: 'jsx', sourceType: 'module' });
++
++const walk = (node, visit, parents = []) => {
++  if (!node || typeof node.type !== 'string') return;
++  visit(node, parents);
++  for (const value of Object.values(node)) {
++    for (const child of Array.isArray(value) ? value : [value]) if (child && typeof child.type === 'string') walk(child, visit, [...parents, node]);
++  }
++};
++const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__GRAB_THE_GRAPH__';
++const guards = (test_) => isSwitch(test_) || (test_?.type === 'LogicalExpression' && test_.operator === '&&' && guards(test_.left));
++
++test('GRAB_THE_GRAPH is off as shipped, and the build folds it', () => {
++  assert.equal(GRAB_THE_GRAPH, false, 'turning it on is the owner\'s decision, asked by the integrator');
++  const config = raw('vite.config.js');
++  assert.match(config, /^import \{ GRAB_THE_GRAPH \} from '\.\/src\/tools\/transformations\/grabTheGraphSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__GRAB_THE_GRAPH__': JSON\.stringify\(GRAB_THE_GRAPH\),$/m);
++});
++
++test('the lab reaches the handles in one folded place, with today\'s panel as the other branch', () => {
++  const source = raw(LAB);
++  const uses = [];
++  walk(parse(source), (node, parents) => {
++    if (['Identifier', 'JSXIdentifier'].includes(node.type) && ['GrabTheGraph', 'canGrab'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration')) uses.push({ node, parents });
++  });
++  assert.deepEqual(uses.map(({ node }) => node.name).sort(), ['GrabTheGraph', 'canGrab']);
++  for (const { node, parents } of uses) {
++    const fold = parents.find((parent) => parent.type === 'ConditionalExpression' && guards(parent.test));
++    assert.ok(fold, `${node.name} is behind the switch`);
++    const inside = (part) => node.start >= part.start && node.end <= part.end;
++    assert.ok(node.name === 'canGrab' ? inside(fold.test) && !isSwitch(fold.test) : inside(fold.consequent));
++    assert.match(source.slice(fold.alternate.start, fold.alternate.end), /^<Panel title=\{familyLabel \+ ' transformation'\}>\s*\{mode === 'match' \? <>[\s\S]*Adjust <strong>/, 'today\'s match panel is the other branch');
++  }
++});
++
++test('the later files run nothing on load and bring no new import', () => {
++  const resolve = (from, specifier) => {
++    if (!specifier.startsWith('.')) return specifier;
++    const url = new URL(specifier, new URL(from, root));
++    return ['', '.js', '.jsx'].map((end) => `${url.href}${end}`).find((href) => existsSync(new URL(href)));
++  };
++  const importsOf = (file) => parse(raw(file)).body.filter((node) => node.type === 'ImportDeclaration').map((node) => resolve(file, node.source.value));
++  const loaded = new Set([...importsOf(LAB), ...importsOf(PLANE)]);
++  for (const file of [PANEL, MODEL]) {
++    const stray = importsOf(file).filter((href) => !loaded.has(href));
++    assert.deepEqual(stray, [], `${file} imports only what the lab or the plane already loads`);
++    const running = parse(raw(file)).body.map((node) => (node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration' ? node.declaration : node)).filter((node) => {
++      if (['ImportDeclaration', 'FunctionDeclaration'].includes(node.type)) return false;
++      if (node.type !== 'VariableDeclaration') return true;
++      return node.declarations.some(({ init }) => {
++        let calls = false;
++        walk(init, (inner, parents) => {
++          if (['CallExpression', 'NewExpression'].includes(inner.type) && !parents.some((parent) => /Function/.test(parent.type))) calls = true;
++        });
++        return calls;
++      });
++    });
++    assert.deepEqual(running.map((node) => raw(file).slice(node.start, node.start + 60)), [], `${file}: only declarations with nothing to run`);
++  }
++});
++
++test('the shared plane is drawn as every other tool draws it', () => {
++  const plane = raw(PLANE);
++  assert.doesNotMatch(plane, /grab/i, 'CoordinatePlane.jsx knows nothing of the handles');
++  assert.match(plane, /^ {2}const pad = 42;$/m, 'the plane\'s padding is the one PLANE_BOX lays the handles out from');
++  assert.match(raw(PANEL), /PLANE_BOX = \{ width: 560, height: \d+, pad: 42 \}/);
++  // Read-only: no onPlot, so the plane has no pointer, key or zoom of its own.
++  const element = raw(PANEL).match(/<CoordinatePlane[\s\S]*?\/>/)[0];
++  assert.doesNotMatch(element, /onPlot|onMovePoint/);
++});
+diff --git a/tests/platform/grabTheGraphModel.test.mjs b/tests/platform/grabTheGraphModel.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d1b0e33ca85df1c1b3dfb5d97b1a9537a8ad3d7
+--- /dev/null
++++ b/tests/platform/grabTheGraphModel.test.mjs
+@@ -0,0 +1,185 @@
++// GRAB THE GRAPH: what the handles do to a, h and k, held to the grader the
++// server runs (functions/shared/serverGrading/tools/transformationsLab.mjs).
++//
++// The one promise: for every question that offers handles, dragging can reach a
++// graph the grader marks right, and what is sent is what the boxes would send.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  armHandle, armsPath, arrowSteps, boxText, canGrab, drawnValues, equationText, equationWords, moveArm, moveVertex, nudgeArm, nudgeVertex,
++} from '../../src/tools/transformations/grabTheGraphModel.js';
++import { evaluateTransformedFunction } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import grader from '../../functions/shared/serverGrading/tools/transformationsLab.mjs';
++import { matchAbsoluteValueFamily } from '../../functions/shared/questionFamiliesTransformationLanguage.mjs';
++
++const BOUNDS = { xMin: -8, xMax: 8, yMin: -8, yMax: 8 };
++const START = { a: '1', h: '0', k: '0' };
++const question = (target, more = {}) => ({ type: 'transformationsLab', mode: 'match', family: 'absolute', target, initial: { a: 1, h: 0, k: 0 }, graphBounds: BOUNDS, ...more });
++const isHalf = (value) => Number.isInteger(Number(value) * 2);
++
++const allTargets = () => {
++  const targets = [];
++  for (const n of [2, 3, 4]) for (let h = -5; h <= 5; h += 1) for (let k = -5; k <= 5; k += 1) if (h && k) targets.push({ n, h, k });
++  return targets;
++};
++
++test('every generated A2.6C match item can be dragged to, and the grader marks it right', () => {
++  const targets = allTargets();
++  assert.equal(targets.length, 300);
++  for (const values of targets) {
++    const item = matchAbsoluteValueFamily.tools.transformationsLab(values);
++    assert.equal(canGrab(item), true, JSON.stringify(values));
++    const vertex = moveVertex([values.h, values.k], item.graphBounds);
++    // The arm to the first grid point its target passes through: n across and 1 up.
++    const side = values.h + values.n <= 8 ? 1 : -1;
++    const arm = moveArm([values.h + side * values.n, values.k + 1], { ...START, ...vertex }, item.graphBounds, 1);
++    const work = { a: arm.a, ...vertex };
++    const verdict = gradeToolCheck(grader, item, work);
++    assert.equal(verdict.isCorrect, true, `${JSON.stringify(values)} sent ${JSON.stringify(work)}`);
++    assert.equal(verdict.score, 1);
++  }
++});
++
++test('a near miss is still refused: one grid step off with either handle, or a rounded slope', () => {
++  const right = { 2: '0.5', 3: '0.3333', 4: '0.25' };
++  for (const n of [2, 3, 4]) {
++    const item = matchAbsoluteValueFamily.tools.transformationsLab({ n, h: 3, k: -2 });
++    const marked = (work) => gradeToolCheck(grader, item, work).isCorrect;
++    const vertex = { h: '3', k: '-2' };
++    assert.equal(marked({ a: right[n], ...vertex }), true);
++    // The arm one grid step from its place, each way, and flipped.
++    const place = [3 + n, -1];
++    for (const [dx, dy] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0, -2]]) {
++      const { a } = moveArm([place[0] + dx, place[1] + dy], { ...START, ...vertex }, item.graphBounds, 1);
++      assert.notEqual(a, right[n]);
++      assert.equal(marked({ a, ...vertex }), false, `1/${n}: a ${a}`);
++    }
++    // The vertex one grid step off, each way.
++    for (const [dx, dy] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
++      assert.equal(marked({ a: right[n], ...moveVertex([3 + dx, -2 + dy], item.graphBounds) }), false, `1/${n}: vertex off by ${dx}, ${dy}`);
++    }
++  }
++  const third = matchAbsoluteValueFamily.tools.transformationsLab({ n: 3, h: 3, k: -2 });
++  for (const a of ['0.3', '0.33', '0.34', '-0.3333']) assert.equal(gradeToolCheck(grader, third, { a, h: '3', k: '-2' }).isCorrect, false, a);
++});
++
++test('the arrow keys alone reach every generated item too', () => {
++  for (const { n, h, k } of allTargets()) {
++    const item = matchAbsoluteValueFamily.tools.transformationsLab({ n, h, k });
++    let work = { ...START };
++    const press = (key) => { work = { ...work, ...nudgeVertex(work, arrowSteps(key), BOUNDS) }; };
++    for (let i = 0; i < Math.abs(h) * 2; i += 1) press(h > 0 ? 'ArrowRight' : 'ArrowLeft');
++    for (let i = 0; i < Math.abs(k) * 2; i += 1) press(k > 0 ? 'ArrowUp' : 'ArrowDown');
++    assert.deepEqual(work, { a: '1', h: String(h), k: String(k) });
++    let run = null;
++    const pressArm = (key) => { const next = nudgeArm(work, arrowSteps(key), BOUNDS, run); run = next.run; work = { ...work, a: next.a }; };
++    // The handle opens 1 across and 1 up. Every key moves it one grid step.
++    const across = h + n <= 8 ? 1 : -1;
++    // To the left it steps over the vertex's column, where no arm can stand.
++    const presses = across > 0 ? (n - 1) * 2 : n * 2 + 1;
++    for (let i = 0; i < presses; i += 1) pressArm(across > 0 ? 'ArrowRight' : 'ArrowLeft');
++    assert.equal(gradeToolCheck(grader, item, work).isCorrect, true, `${JSON.stringify({ n, h, k })} sent ${JSON.stringify(work)}`);
++  }
++});
++
++test('a handle always lands on the half-unit grid inside the window', () => {
++  for (let i = 0; i < 4000; i += 1) {
++    // A fixed scatter, inside and well outside the window.
++    const point = [((i * 37) % 401) / 401 * 26 - 13, ((i * 91) % 397) / 397 * 26 - 13];
++    const vertex = moveVertex(point, BOUNDS);
++    assert.ok(isHalf(vertex.h) && isHalf(vertex.k), JSON.stringify(vertex));
++    assert.ok(Math.abs(vertex.h) <= 8 && Math.abs(vertex.k) <= 8);
++    assert.deepEqual(Object.keys(vertex), ['h', 'k'], 'the vertex never changes a');
++    const at = [((i * 53) % 389) / 389 * 26 - 13, ((i * 71) % 383) / 383 * 26 - 13];
++    const arm = moveArm(at, { a: '1', ...vertex }, BOUNDS, 1);
++    assert.deepEqual(Object.keys(arm), ['a', 'run'], 'the arm never changes h or k');
++    assert.ok(Number(arm.a) !== 0 && Number.isFinite(Number(arm.a)), `never flat, never upright: ${arm.a}`);
++    assert.ok(isHalf(arm.run) && arm.run !== 0);
++    const rise = Number(arm.a) * Math.abs(arm.run);
++    assert.ok(Math.abs(rise * 2 - Math.round(rise * 2)) < 0.01, `on a grid line: ${rise}`);
++  }
++});
++
++test('the arm flips below the vertex and skips flat, by hand and by key', () => {
++  assert.deepEqual(moveArm([2, -4], START, BOUNDS), { a: '-2', run: 2 });
++  assert.deepEqual(moveArm([-2, 1], START, BOUNDS), { a: '0.5', run: -2 });
++  assert.equal(moveArm([1, 0.1], START, BOUNDS).a, '0.5');
++  assert.equal(moveArm([1, -0.1], START, BOUNDS).a, '-0.5');
++  const keys = (list) => list.reduce(({ a, run }, key) => nudgeArm({ ...START, a }, arrowSteps(key), BOUNDS, run), { a: '1', run: 1 });
++  assert.equal(keys(['ArrowDown']).a, '0.5');
++  assert.equal(keys(['ArrowDown', 'ArrowDown']).a, '-0.5');
++  assert.equal(keys(['ArrowDown', 'ArrowDown', 'ArrowUp']).a, '0.5');
++  assert.equal(keys(['ArrowLeft', 'ArrowLeft']).run, -0.5, 'over the vertex to the other arm');
++  // The vertex on the window's floor: down has nowhere to go, and changes nothing.
++  const floor = { a: '0.5', h: '0', k: '-8' };
++  assert.deepEqual(nudgeArm(floor, arrowSteps('ArrowDown'), BOUNDS, 1), { a: '0.5', run: 1 });
++});
++
++test('the vertex by key: one coordinate at a time, five steps with Shift, stopped at the window', () => {
++  assert.deepEqual(nudgeVertex(START, arrowSteps('ArrowRight'), BOUNDS), { h: '0.5' });
++  assert.deepEqual(nudgeVertex(START, arrowSteps('ArrowDown', true), BOUNDS), { k: '-2.5' });
++  assert.deepEqual(nudgeVertex({ ...START, h: '8' }, arrowSteps('ArrowRight'), BOUNDS), { h: '8' });
++  assert.deepEqual(nudgeVertex({ ...START, h: '0.3' }, arrowSteps('ArrowRight'), BOUNDS), { h: '0.5' }, 'off the grid, the next line that way');
++  assert.deepEqual(nudgeVertex({ ...START, h: '0.3' }, arrowSteps('ArrowLeft'), BOUNDS), { h: '0' });
++  assert.equal(arrowSteps('Enter'), null);
++});
++
++test('the arm\'s handle is always on the curve and in the window', () => {
++  for (const a of ['3', '-3', '0.5', '0.3333', '0.25', '-0.7', '12', '-40']) {
++    for (const h of ['0', '7.5', '8', '-8', '2.2']) {
++      for (const k of ['0', '8', '-8', '7.5']) {
++        const numbers = drawnValues({ a, h, k });
++        const opensOut = (numbers.k === 8 && numbers.a > 0) || (numbers.k === -8 && numbers.a < 0);
++        const handle = armHandle(numbers, BOUNDS);
++        assert.ok(Math.abs(handle.y - (numbers.k + numbers.a * Math.abs(handle.run))) < 0.002, `on the curve: ${JSON.stringify({ a, h, k, handle })}`);
++        if (!opensOut) assert.ok(Math.abs(handle.x) <= 8.001 && Math.abs(handle.y) <= 8.001, `in the window: ${JSON.stringify({ a, h, k, handle })}`);
++      }
++    }
++  }
++  assert.equal(armHandle(drawnValues(START), BOUNDS, 3).x, 3, 'it stays where it was left');
++});
++
++test('the equation, written and said', () => {
++  const cases = [
++    [START, 'y = |x|', 'y equals the absolute value of x'],
++    [{ a: '-1', h: '-3', k: '0.5' }, 'y = −|x + 3| + 0.5', 'y equals negative the absolute value of x plus 3, plus 0.5'],
++    [{ a: '0.3333', h: '2', k: '-1' }, 'y = (1/3)|x − 2| − 1', 'y equals 1 over 3, times the absolute value of x minus 2, minus 1'],
++    [{ a: '-0.5', h: '0', k: '0' }, 'y = −(1/2)|x|', 'y equals negative 1 over 2, times the absolute value of x'],
++    [{ a: '2', h: '0.5', k: '0' }, 'y = 2|x − 0.5|', 'y equals 2 times the absolute value of x minus 0.5'],
++    [{ a: '', h: '', k: '' }, 'y = 0|x|', 'y equals 0 times the absolute value of x'],
++  ];
++  for (const [values, written, said] of cases) {
++    assert.equal(equationText(values), written);
++    assert.equal(equationWords(values), said);
++  }
++});
++
++test('the boxes hold plain numbers, never "-0" or sixteen decimals', () => {
++  assert.equal(boxText(-0), '0');
++  assert.equal(boxText(1 / 3), '0.3333');
++  assert.equal(boxText(-2.5), '-2.5');
++});
++
++test('the arms a press takes hold of are the student\'s own curve', () => {
++  for (const values of [START, { a: '-2', h: '3', k: '1.5' }]) {
++    const spec = { type: 'absolute', ...drawnValues(values) };
++    for (const [x, y] of armsPath(values, BOUNDS)) assert.equal(y, evaluateTransformedFunction(spec, x));
++  }
++});
++
++test('handles are offered only where they can reach the target', () => {
++  assert.equal(canGrab(question({ a: 0.5, h: 3, k: -2 })), true);
++  assert.equal(canGrab({ ...question({ a: 0.5, h: 3, k: -2 }), mode: undefined }), true, 'no mode is match, as in the lab');
++  assert.equal(canGrab(question({ a: 0.5, h: 0.3, k: 0 })), false, 'a vertex between the grid lines');
++  assert.equal(canGrab(question({ a: 0.37, h: 0, k: 0 })), false, 'a slope no grid point is on');
++  assert.equal(canGrab(question({ a: 0, h: 0, k: 0 })), false);
++  assert.equal(canGrab(question({ a: 1, h: 9, k: 0 })), false, 'a vertex off the grid drawn');
++  assert.equal(canGrab(question({ a: 1, b: 2, h: 0, k: 0 })), false, 'a b box');
++  assert.equal(canGrab(question({ a: 1, h: 0, k: 0 }, { family: 'quadratic' })), false);
++  for (const mode of ['identify', 'pointMap', 'plotTransform', 'describe', 'anchor']) {
++    assert.equal(canGrab(question({ a: 1, h: 0, k: 0 }, { mode, function: { type: 'absolute', a: 1, h: 0, k: 0 } })), false, mode);
++  }
++  assert.equal(canGrab(question({ a: 1, h: 0, k: 0 }, { graphBounds: { xMin: 0, xMax: 0, yMin: 0, yMax: 1 } })), false);
++  assert.equal(canGrab(undefined), false);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 06c878d4c556f065ac048ed2e9e9b82441276d6e..27f17c629ea63e036eb7418dc0b26eec0efbc8fb 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -8,6 +8,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -59,6 +60,8 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
++      // Grab the Graph (src/tools/transformations/grabTheGraphSwitch.js), OFF as shipped.
++      'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student

@@ -34,37 +34,53 @@ What stays the same: the window, the grid snap, the answer sent, the grading, an
 | Phone, sideways | 19.5 and 10.6 | 11.6 and 11.6 | not measured; the graph is 240 px tall, was 220 |
 | Grab the Graph, 1366 by 768 | 33.8 and 15.9 | 15.9 and 15.9 | yes, with the boxes and Submit |
 
-## The patches, on main `06dfdc163`
+## The patches, on main `44403d0d1`
 
-The four Grab the Graph patches are re-cut on this main. Only the first changed; the other three are the same files as before.
+The integrator's order: greyed Submit, then the lab, then Grab the Graph. Greyed Submit and the lab both start the ledger record `TransformationsLab.jsx.json`, so three patches have a second form. The code is the same in both forms; only that record differs.
+
+**Without greyed Submit**
 
 | Order | File in `slice-patches/` | sha256 | Tree after |
 | --- | --- | --- | --- |
-| A alone | `lab-equal-units/LAB-EQUAL-UNITS.patch` | `e709a99d7d2661050166aaa774d1314792327bd9e76d6d66c7e7482545b3f2c4` | `69b4c19d3250128975b00be84c2ded9393e19a0b` |
-| 1 | `01-grab-the-graph.patch` | `69910ab9b8e5f7d2bec36c78d2fc2659fe574baae7b9fd0a5eee0b97b4e118a6` | `57476ff3a6ea6db07f5560694402bf6e7e6623ee` |
-| 2 | `02-grab-the-graph-in-ci.patch` | `35f2d278e973e2d5596837ea8f7eec0492f8d992c03347ea40f07f1366ea8a6d` | `2efa41d142abf826e6ced77c1bb804666e10e85f` |
-| 3 | `03-grab-the-graph-message-and-hints.patch` | `2350efb2d4fcd8e182b35696edcabd5c679458828e0ac5ad9848769e304542f7` | `dc4aeee4e1951122acaf2bbcc8b6ff3643c61ec8` |
-| 4 | `04-grab-the-graph-arrow-keys-do-not-scroll.patch` | `c47b180284d141c9745b0bb5925a1d3a0727a353d77127f6b8b44de113dbcc4f` | `bda55aa9a86201b5c951ed34b79c1e4a42259ecc` |
-| 5 | `lab-equal-units/LAB-EQUAL-UNITS-after-grab.patch` | `a28611430eb58487f46acbc033b75d13be248550f7f3f24cc6b15d5564f1f2df` | `0afa3ff2e52a7d222ecbe33a85ff5159e7074869` |
-| 6 | `05-grab-the-graph-equal-units.patch` | `0efda4d7e61a8b64f7b9394ac25d9eab370e4a78b16c189796c27cd682cbd0f0` | `ae215adec27189fecdac18226ddbd80400fdfdfa` |
+| 1 | `lab-equal-units/LAB-EQUAL-UNITS.patch` | `e709a99d7d2661050166aaa774d1314792327bd9e76d6d66c7e7482545b3f2c4` | `d6147c4064c891cdd9d792d28c486805ae92e09d` |
+| 2 | `lab-equal-units/LAB-EQUAL-UNITS-bar-names-test.patch` | `53ebc31ea676f151efc67b5e7b6368af4f4964963882fee0c91ba1a2549e9881` | `975056ce7fda1221f5997352dece788af7d87fbd` |
+| 3 | `01-grab-the-graph.patch` | `c881ba3e1a59ffb97a8a2aae7434fb4bcf26198d2583d1dcdbe766a3e80585ae` | `430991e93a2a5f9a3cd7df536a0169fb0bb90f21` |
+| 4 | `02-grab-the-graph-in-ci.patch` | `35f2d278e973e2d5596837ea8f7eec0492f8d992c03347ea40f07f1366ea8a6d` | `f482e1b73b94b7d391e0b982387ac261570d0a9d` |
+| 5 | `03-grab-the-graph-message-and-hints.patch` | `75ce6a2a36591e3511331263ee7332cee2088470deb7a12bee7eb3a8ddc25535` | `54eb8446cd4c0c549f5367205903e331c0c5fcbd` |
+| 6 | `04-grab-the-graph-arrow-keys-do-not-scroll.patch` | `c47b180284d141c9745b0bb5925a1d3a0727a353d77127f6b8b44de113dbcc4f` | `4997261f0d22638af7c41c77fe93c38e76a48f29` |
+| 7 | `05-grab-the-graph-equal-units.patch` | `0efda4d7e61a8b64f7b9394ac25d9eab370e4a78b16c189796c27cd682cbd0f0` | `a58b75771e15a39505f24cea6aac93adf6d024ce` |
 
-Patch A comes in two forms, because it and patch 1 both start the lab's switch ledger record. The code is the same. Use the first on main and the second after the four Grab the Graph patches. Patch 1 does not apply after the first form; if A merges first, I re-cut it. `05-grab-the-graph-equal-units.patch` needs A.
+**After greyed Submit**, the order planned
 
-Main has since moved to `44403d0d1`. A still applies there. Patch 1 needs a small re-cut in one table of `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`; no code conflicts.
+| Order | File in `slice-patches/` | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 1 | `after-greyed-submit/LAB-EQUAL-UNITS.patch` | `f5d4695d579f1ed460765c9fdd6ffae86bb54b5aa2812a236c6ff5a835a1d1cc` | `751a8e6fbef40332b96ce1d67a267e2eead942ce` |
+| 2 | `lab-equal-units/LAB-EQUAL-UNITS-bar-names-test.patch` | `53ebc31ea676f151efc67b5e7b6368af4f4964963882fee0c91ba1a2549e9881` | `c077528b085e7b6fdbeb29056d647592868fc68e` |
+| 3 | `after-greyed-submit/01-grab-the-graph.patch` | `9a809caf435d2f40858d1d3bba8fa16ea076eb62359115e9eb8643e4acc9338b` | `75d38db1dddc14ce9dbf38c02b17fbefb96372c5` |
+| 4 | `02-grab-the-graph-in-ci.patch` | `35f2d278e973e2d5596837ea8f7eec0492f8d992c03347ea40f07f1366ea8a6d` | `4c1dc8dbe1a853440069a18943099de6ded45be8` |
+| 5 | `after-greyed-submit/03-grab-the-graph-message-and-hints.patch` | `df1d3ad3d6cfb326ada818864f099c137e8780143d6dd5ff4b01c252a57734ad` | `83966a6aeff6265c4fa0d6f38974323717445fe4` |
+| 6 | `04-grab-the-graph-arrow-keys-do-not-scroll.patch` | `c47b180284d141c9745b0bb5925a1d3a0727a353d77127f6b8b44de113dbcc4f` | `ff6f9de0122258c339b02ced5d1bf7cf5100e7b6` |
+| 7 | `05-grab-the-graph-equal-units.patch` | `0efda4d7e61a8b64f7b9394ac25d9eab370e4a78b16c189796c27cd682cbd0f0` | `a7b60e151e145e466044762757e49ac36681510f` |
+
+The joined record for the lab on top of greyed Submit is `after-greyed-submit/TransformationsLab.jsx.json`, sha256 `074a18adac6752ae18bc997ef1108eee1cf12600801b40a7a000605c2ba16a1b`. The first patch of the second table writes the same file.
+
+**The trees in the second table are for a stand-in,** tree `12716226a6eebafb60b1b9fb418bcdcbc9fe634f`: main `44403d0d1` with only greyed Submit's change to this lab and its record. The whole of greyed Submit sits on patches that are not on main and does not apply to `44403d0d1` as it is. None of the patches under it that I could read touches this lab. On the real merge the tree will differ, but these files should apply as they are if greyed Submit's part in this lab does not change.
+
+What changed in this cut: patches 01 and 03, for the ledger record and one documentation table. The code is what audit eight accepted. The switch ledger exits 0 after every step of both tables.
+
+### The earlier cut
+
+The checks below ran on main `06dfdc163`. On this cut I ran again, with everything in the first table applied: the tests that name a changed file (732 of 732), Grab the Graph's browser check (83 of 83), lint, the writing standard, and two exact builds (with the switch off, Grab the Graph adds nothing to the lab patch's build). The full platform suite was not run again on `44403d0d1`, and the second table was checked for its trees and ledger only.
 
 ### One more test, asked for by audit eight
 
-Audit eight's verdict on A and on patch 5 of Grab the Graph is TAKE, A with the owner's yes. It misspelt one of the measured bars' names and every test stayed green. `lab-equal-units/LAB-EQUAL-UNITS-bar-names-test.patch` closes that. It changes one test file and goes on after either form of A.
+Audit eight's verdict on A and on patch 5 of Grab the Graph is TAKE, A with the owner's yes. It misspelt one of the measured bars' names and every test stayed green. `lab-equal-units/LAB-EQUAL-UNITS-bar-names-test.patch` closes that. It changes one test file and goes on straight after either form of A.
 
 | | |
 | --- | --- |
 | sha256 | `53ebc31ea676f151efc67b5e7b6368af4f4964963882fee0c91ba1a2549e9881` |
-| Tree after, on A alone | `de6550bd2795bedbf0b9fe40281d406b1a046753` |
-| Tree after, on everything | `3ca260dfc7b6189507b849933ff9432dc5f4ccc9` |
 
 The file's 4 tests pass, and each of the three names misspelt, or the setting renamed in `App.css`, turns it red. The full suites were not run again for it.
-
-**When merging:** A and the patch GREYED-SUBMIT-IS-REACHABLE both start the ledger record `TransformationsLab.jsx.json`. The code does not clash; whichever lands second needs the two records joined (audit eight).
 
 ## Checks
 

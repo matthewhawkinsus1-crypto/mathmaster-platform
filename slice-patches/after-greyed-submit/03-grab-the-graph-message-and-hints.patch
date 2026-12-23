@@ -1,0 +1,189 @@
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+index 426193511c690dce371872c699cdf6e9a1a18adb..47ff127d87ecf90779717698f2c017a16757fa2b 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
+@@ -7,7 +7,7 @@
+ {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7ea4de1da9387296","at":"+28,2","box":"b","what":"The two imports for the panel and the rule for when it is offered. Both are used only inside the fold, and neither file runs anything when it loads, so both drop out of the build. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+-{"key":"a27214f7633ac512","at":"+337,11","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"b28c0fe744228713","at":"+407","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+index 5de533525b5e5c157127965938edc8c1bbf313e6..3cf8bff5bcf66d60dd8ddba737f3e5250fa5ceb7 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e5863ba6b9832785","at":"+1,291 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation and the a, h and k boxes. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++{"key":"3b5e42647c79934f","at":"+1,295 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
+ ]
+diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
+index 7221505f1c974f4b722c8217b940541cb14e4855..1412585ad667ce2ffe5f9b1d20067eb786becc08 100644
+--- a/src/tools/transformations/TransformationsLab.jsx
++++ b/src/tools/transformations/TransformationsLab.jsx
+@@ -346,6 +346,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+           bounds={graphBounds}
+           onCheck={check}
+           buttonStyle={buttonStyle}
++          feedback={feedbackBlock}
++          hints={HINTS[mode] || HINTS.match}
++          onHintUsed={() => onAction?.('HINT_USED')}
+         />
+       </Panel> : <Panel title={familyLabel + ' transformation'}>
+         {mode === 'match' ? <>
+diff --git a/src/tools/transformations/grab/GrabTheGraph.jsx b/src/tools/transformations/grab/GrabTheGraph.jsx
+index 2d839bd1a5d469ffefc0a63ece7c17b343d9adf6..ae0045fb91b07bbd817190ab09e46e8fe76c22ab 100644
+--- a/src/tools/transformations/grab/GrabTheGraph.jsx
++++ b/src/tools/transformations/grab/GrabTheGraph.jsx
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+ import CoordinatePlane from '../../shared/CoordinatePlane';
+ import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
++import { HintPanel } from '../../shared/ToolShell';
+ import { SubmitText } from '../../shared/ToolRuntimeContext';
+ import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
+ import {
+@@ -54,7 +55,7 @@ const legendLine = (stroke, dash) => (
+   </svg>
+ );
+ 
+-export default function GrabTheGraph({ values, setters, target, bounds, onCheck, buttonStyle }) {
++export default function GrabTheGraph({ values, setters, target, bounds, onCheck, buttonStyle, feedback, hints, onHintUsed }) {
+   const uid = useId();
+   const layerRef = useRef(null);
+   // The hold: which handle, and the numbers while it is held. A ref beside the
+@@ -286,6 +287,9 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
+         <span>{legendLine(TARGET, '8 5')}<strong>Target</strong> — red dashes</span>
+         <button type="button" onClick={onCheck} style={{ ...buttonStyle, marginInlineStart: 'auto' }}><SubmitText>Check transformation</SubmitText></button>
+       </div>
++      {/* The lab's own, as under each of its modes: what it says after Submit, and its hints. */}
++      {feedback}
++      <HintPanel hints={hints} onHintUsed={onHintUsed} />
+     </div>
+   );
+ }
+diff --git a/tests/browser/grabTheGraph.mjs b/tests/browser/grabTheGraph.mjs
+index 7b3c32963970fb91cf16269753990d4c932eca69..91894c19cd26d3e6c87b22e67d419333aa84de7a 100644
+--- a/tests/browser/grabTheGraph.mjs
++++ b/tests/browser/grabTheGraph.mjs
+@@ -12,6 +12,7 @@
+  *              is let go; one Undo takes back one drag; Escape puts a held
+  *              handle back; an arm is taken hold of anywhere along it; an arm
+  *              dragged under the vertex flips the graph; Submit marks it right
++ *   feedback   after Submit the lab says what to compare, or that it matches
+  *   keyboard   from the boxes to Submit with no pointer: a drawn focus ring,
+  *              arrows on both handles, the equation said once it settles
+  *   typing     the boxes move the handles, and what is sent is, character for
+@@ -80,7 +81,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
+ const equation = (page) => page.locator('[data-grab-equation]').innerText();
+ const boxes = (page) => page.locator('[data-grab-the-graph] input[type="number"]').evaluateAll((list) => list.map((box) => box.value));
+ const sent = (page) => page.evaluate(() => window.__GRADES__.map((args) => ({ right: args[0], value: args[5]?.toolResponse?.value })));
+-const submit = (page) => page.locator('[data-grab-the-graph] button').click();
++const submit = (page) => page.locator('[data-grab-the-graph]').getByRole('button', { name: /^(Submit|Check)/ }).click();
+ 
+ /** Where a point of the grid is on the screen, read from the plane's own drawing. */
+ const onScreen = (page, x, y, bounds = THIRD.graphBounds) => page.evaluate(([gx, gy, b]) => {
+@@ -128,6 +129,12 @@ const mouse = async () => {
+   await page.mouse.up();
+   same(await boxes(page), ['1', '0', '0'], 'mouse: Escape puts a held handle back');
+ 
++  await dragTo(page, [0, 0], [4, 4], { release: false });
++  await page.locator('[data-grab-handle="vertex"]').evaluate((node) => node.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, bubbles: true })));
++  await page.waitForTimeout(60);
++  await page.mouse.up();
++  same(await boxes(page), ['1', '0', '0'], 'mouse: a drag the browser cancels leaves nothing behind');
++
+   await dragTo(page, [-6, 6], [-6, 3]);
+   same(await equation(page), 'y = (1/2)|x|', 'mouse: the left arm is taken hold of far from its handle');
+   await dragTo(page, [-6, 3], [-3, -6]);
+@@ -251,6 +258,24 @@ const workView = async () => {
+   await page.context().close();
+ };
+ 
++const feedback = async () => {
++  const page = await open();
++  const said = (words) => page.locator('[data-grab-the-graph] *', { hasText: words });
++  const [notYet, correct] = ['Compare one parameter at a time', 'every transformation feature matches'];
++  check(await said(notYet).count() === 0 && await said(correct).count() === 0, 'feedback: no message before Submit');
++  await dragTo(page, [0, 0], [2, -3]);
++  await submit(page);
++  check(await said(notYet).first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'feedback: a wrong answer says what to compare');
++  await shot(page, 'feedback-1-wrong');
++  await dragTo(page, [3, -2], [5, -2]);
++  await submit(page);
++  check(await said(correct).first().waitFor({ timeout: 5000 }).then(() => true, () => false), 'feedback: a right answer is said to match');
++  await shot(page, 'feedback-2-right');
++  check(await page.getByText(/^Not (quite|yet)/).count() === 0, 'feedback: nothing on the page still says it is wrong');
++  same((await sent(page)).map(({ right }) => right), [false, true], 'feedback: the two answers sent');
++  await page.context().close();
++};
++
+ const elsewhere = async () => {
+   for (const [name, spec] of [
+     ['a quadratic', { ...THIRD, family: 'quadratic', target: { a: 2, h: 1, k: 1 } }],
+@@ -312,7 +337,7 @@ const inTheApp = async () => {
+   await context.close();
+ };
+ 
+-const scenes = { mouse, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
++const scenes = { mouse, feedback, keyboard, typing, looks, workView, elsewhere, app: inTheApp };
+ // Side by side, each in its own browser context.
+ await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
+ await browser.close();
+diff --git a/tests/browser/grabTheGraphMain.jsx b/tests/browser/grabTheGraphMain.jsx
+index b21de388f57a36ab1644c7cb96b8766eed21edb3..614decd5c4874aa99a374de10287b63e8f7697c2 100644
+--- a/tests/browser/grabTheGraphMain.jsx
++++ b/tests/browser/grabTheGraphMain.jsx
+@@ -16,7 +16,7 @@ const question = { questionId: 'grab-the-graph', type: 'transformationsLab', ...
+ window.__GRADES__ = [];
+ const onGrade = async (...args) => {
+   window.__GRADES__.push(JSON.parse(JSON.stringify(args)));
+-  const isCorrect = args[0]?.isCorrect === true;
++  const isCorrect = args[0] === true;
+   return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: window.__GRADES__.length, remainingAttempts: 3 - window.__GRADES__.length };
+ };
+ 
+diff --git a/tests/platform/grabTheGraphFold.test.mjs b/tests/platform/grabTheGraphFold.test.mjs
+index 200ccdfba82e13c6596978a7e88a9bf811b22b8c..c165150806e7f9eec94324e8b48607fa6c227c93 100644
+--- a/tests/platform/grabTheGraphFold.test.mjs
++++ b/tests/platform/grabTheGraphFold.test.mjs
+@@ -63,6 +63,24 @@ test('the lab reaches the handles in one folded place, with today\'s panel as th
+   }
+ });
+ 
++test('the message after Submit and the hints, under every mode\'s panel today, are under the handles too', () => {
++  const source = raw(LAB);
++  let fold = null;
++  walk(parse(source), (node) => { if (node.type === 'ConditionalExpression' && guards(node.test)) fold = node; });
++  const text = (node) => source.slice(node.start, node.end);
++  // Today: the last two things in the lab's panel, after its six modes.
++  const [message, hintPanel] = fold.alternate.children.filter((child) => child.type !== 'JSXText').slice(-2);
++  assert.equal(text(message), '{feedbackBlock}');
++  assert.equal(hintPanel.openingElement.name.name, 'HintPanel');
++  const attributes = (element) => Object.fromEntries(element.openingElement.attributes.map((attribute) => [attribute.name.name, text(attribute.value)]));
++  let handles = null;
++  walk(fold.consequent, (node) => { if (node.type === 'JSXElement' && node.openingElement.name.name === 'GrabTheGraph') handles = attributes(node); });
++  assert.equal(handles.feedback, text(message), 'the same message');
++  const { hints, onHintUsed } = attributes(hintPanel);
++  assert.deepEqual([handles.hints, handles.onHintUsed], [hints, onHintUsed], 'the same hints');
++  assert.match(raw(PANEL), /^ {6}\{feedback\}\n {6}<HintPanel hints=\{hints\} onHintUsed=\{onHintUsed\} \/>$/m, 'and the panel draws both');
++});
++
+ test('the later files run nothing on load and bring no new import', () => {
+   const resolve = (from, specifier) => {
+     if (!specifier.startsWith('.')) return specifier;
+diff --git a/tests/platform/grabTheGraphModel.test.mjs b/tests/platform/grabTheGraphModel.test.mjs
+index 4d1b0e33ca85df1c1b3dfb5d97b1a9537a8ad3d7..04254b7d3ecdb400e0df4de462ed8d4f1f65bba0 100644
+--- a/tests/platform/grabTheGraphModel.test.mjs
++++ b/tests/platform/grabTheGraphModel.test.mjs
+@@ -172,6 +172,7 @@ test('handles are offered only where they can reach the target', () => {
+   assert.equal(canGrab(question({ a: 0.5, h: 3, k: -2 })), true);
+   assert.equal(canGrab({ ...question({ a: 0.5, h: 3, k: -2 }), mode: undefined }), true, 'no mode is match, as in the lab');
+   assert.equal(canGrab(question({ a: 0.5, h: 0.3, k: 0 })), false, 'a vertex between the grid lines');
++  assert.equal(canGrab(question({ a: 0.5, h: 0, k: 0.25 })), false, 'a vertex between the grid lines, whose arms do cross grid points');
+   assert.equal(canGrab(question({ a: 0.37, h: 0, k: 0 })), false, 'a slope no grid point is on');
+   assert.equal(canGrab(question({ a: 0, h: 0, k: 0 })), false);
+   assert.equal(canGrab(question({ a: 1, h: 9, k: 0 })), false, 'a vertex off the grid drawn');

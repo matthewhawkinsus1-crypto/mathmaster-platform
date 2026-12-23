@@ -1,13 +1,14 @@
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-index aba0ac4c02067358c0a4e8f1bcc74ec78292b74c..576f97c746f9b4069bcec422756c821fa3c6c6de 100644
+index 6ea950b7faf7855db930159d6cf6306ee84755d7..04ad90ce72b578c3a6bedc61d9de64a5a7829ada 100644
 --- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-@@ -1,5 +1,5 @@
- [
- {"key":"3f77a2ecf5542eab","at":"+448","box":"b","what":"The closing brace of the fold above. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+@@ -5,6 +5,6 @@
+ {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
+ {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
  {"key":"7ea4de1da9387296","at":"+28,2","box":"b","what":"The two imports for the panel and the rule for when it is offered. Both are used only inside the fold, and neither file runs anything when it loads, so both drop out of the build. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
--{"key":"a27214f7633ac512","at":"+337,11","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
-+{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
+-{"key":"a27214f7633ac512","at":"+337,11","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"b2d1072f36980831","at":"+337,14","box":"b","what":"The fold itself: the new panel, or today's whole panel with its six modes, unchanged. With the switch off only today's panel is built. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
+ {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
 index 5de533525b5e5c157127965938edc8c1bbf313e6..3cf8bff5bcf66d60dd8ddba737f3e5250fa5ceb7 100644
@@ -19,10 +20,10 @@ index 5de533525b5e5c157127965938edc8c1bbf313e6..3cf8bff5bcf66d60dd8ddba737f3e525
 +{"key":"3b5e42647c79934f","at":"+1,295 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, main and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
  ]
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index f2452d06a03b0996cea201b69d7cfaeda20fd267..cf39a1ab554289caac09dafa66a0aa53451a5768 100644
+index e1195eb0393683dc41f1f6878eadc9035202377a..969777265aef371897863c5835682d4288604aac 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
-@@ -343,6 +343,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
+@@ -346,6 +346,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
            bounds={graphBounds}
            onCheck={check}
            buttonStyle={buttonStyle}
