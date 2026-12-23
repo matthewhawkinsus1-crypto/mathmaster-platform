@@ -116,20 +116,20 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Row 546: absolute value bars typed with spaces
 
-`ROW-546.patch` (`9aa5daa35d36`, the second cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `353ece1ef45e`; with #954 under both, `a0390553dbea`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+`ROW-546.patch` (`530dd48db109`, the third cut), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `ee574ea4a09a`; on #954's join (`29a1c4f6fc05`), `d9c93a986d5a`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
 
 - **True on main:** `y = 2|x - 3| + 4`, `|T - 37| = 3` and `|x + 2| = 5`, typed with spaces, are marked wrong. The space after the x left the bars and the closing bar opened an empty pair.
 - **The fix is only in what the box holds.** The space still leaves the bars, because `|x +3` for |x| + 3 is right today. A closing bar now takes in what was typed since. In a set, a bar that starts an item opens an absolute value, which closes the one case audit ten found, `{1, |x+1|}`; the bar of `{x | x > 3}` is unchanged.
-- **The second cut** answers audit ten. One more bar straight after an item, `|x + 2|y|`, pairs the bars as |x| + 2|y|, as main does. The bar of a set rule stays after an item with a variable, `{x^2|x>1}`, and `{x |x|, 2}` is an absolute value.
-- **Typed into the real box, main against both patches:** the 61 built-in answers with bars, 1,059 ways: 379 wrong to right, 0 right to wrong. 53 answers of my own with bars, 991 ways: 537 and **11**. The 277 of rows 533 and 534 again: 39 and 0.
-- **Those 11, for the owner to know,** are one kind: three bars with the last left open, `|x + 2|y` meant as |x| + 2|y|. It is now held as |x + 2|y, the plain reading of the same characters. No rule gives both.
+- **The third cut** answers audit ten. One more bar straight after an item, `|x + 2|y|`, pairs the bars as |x| + 2|y|, as main does; after an operator or a power, `3|x + 1| - 2|y - 4|`, both pairs stay whole. The bar of a set rule stays after an item with a variable, `{x^2|x>1}` and `{(x,2)|x>1}`, and `{x |x|, 2}` is an absolute value.
+- **Typed into the real box, main against both patches:** the 61 built-in answers with bars, 1,059 ways: 379 wrong to right, 0 right to wrong. 61 answers of my own with bars, 1,168 ways: 631 and **17**. The 277 of rows 533 and 534 again: 39 and 0.
+- **Those 17, for the owner to know,** are one kind: absolute values the student never closes, `|x + 2|y` meant as |x| + 2|y|. It is now held as |x + 2|y, the plain reading of the same characters. No rule gives both.
 - **Seen, not fixed, wrong before and after:** bars typed straight into a denominator or root, `1/|x|` and `sqrt|x|`, land outside it, with or without spaces; bars inside bars with spaces, `|x - |y - 1||`; a mixed number in bars, `|3 1/2|`.
 - **Land it in the same pull request as rows 533 and 534.** The ledger is 0 for the pair against main, with and without #954. If the first patch is merged alone, this one's ledger files must be written again first (nine changes in `src/MathInput.jsx`).
-- **Held by:** `typedBarsEntry.test.mjs` (4) and 21 new cases in `mathEntryContract.mjs`.
+- **Held by:** `typedBarsEntry.test.mjs` (4) and 26 new cases in `mathEntryContract.mjs`.
 
 ## Row 549: a key that is an absolute value over a number
 
-`ROW-549.patch` (`c9da5983f479`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `47cefff91ae9`; after rows 533, 534 and 546, `2c282bdaa73e`. **Needs a Functions deploy. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
+`ROW-549.patch` (`c9da5983f479`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `47cefff91ae9`; after rows 533, 534 and 546, `0657a39b6083`. **Needs a Functions deploy. It waits for audit ten and the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** in the assignment grader, the server's grader and My Math Path's server function: for the key `|x-3|/2` the student who types exactly that is marked wrong, because the box makes it a fraction and the marking did not match it. Also `|x|/2`, `y=|x|/2`, `3/|x|`, `|x+1|/|x|`, `2|x|/3`. For the key `|x|*|y|`, `|x||y|` was refused; typed with its sign it was already right.
 - **No built-in key has either shape:** teacher-written questions only.

@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/bars-typed-with-spaces.md b/docs/plans/switch-ledger/notes/bars-typed-with-spaces.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..55a7da0dd89494155ea5ec870e4b44767218d7e5
+index 0000000000000000000000000000000000000000..0f9e63ccd05655d9d95775ba5ed6e3cac2d680dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bars-typed-with-spaces.md
 @@ -0,0 +1,11 @@
@@ -12,7 +12,7 @@ index 0000000000000000000000000000000000000000..55a7da0dd89494155ea5ec870e4b4476
 +
 +If one more bar follows an item, `|x + 2|y|`, the bars are paired as |x| + 2|y|, as today.
 +
-+**Read the other way now:** three bars with the last left open, `|x + 2|y` for |x| + 2|y|, is held as |x + 2|y, the plain reading of the same characters.
++**Read the other way now:** absolute values the student never closes, `|x + 2|y` for |x| + 2|y|, are held as |x + 2|y, the plain reading of the same characters.
 +
 +**Held by:** `typedBarsEntry.test.mjs`, and `mathEntryContract.mjs` typed into the real box.
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
@@ -45,12 +45,12 @@ index 02fa47ca224800158472a69e8ff2fbad52028436..51a7ca8a11d3f80c0e3700c106826a19
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/math/typedBarsEntry.js.json b/docs/plans/switch-ledger/src/platform/math/typedBarsEntry.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..8b7b7101136b8aa14c9add7ed23180d97d9e1163
+index 0000000000000000000000000000000000000000..f7d604504053c7a9fc326f014bd9775bff447043
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/math/typedBarsEntry.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4dc8080b60f76e78","at":"+1,143 (added)","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"}
++{"key":"875da40512aafe9f","at":"+1,157 (added)","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"}
 +]
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
 index f5800e31a58ff3a42d8589b1dc971201649b6465..03c25d1ab9c5e65cd7732384a1dc9e8b0fb34150 100644
@@ -145,10 +145,10 @@ index f5800e31a58ff3a42d8589b1dc971201649b6465..03c25d1ab9c5e65cd7732384a1dc9e8b
      // after its `)` a keypad key goes after the root (x² squares the root).
 diff --git a/src/platform/math/typedBarsEntry.js b/src/platform/math/typedBarsEntry.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b4e5ff860
+index 0000000000000000000000000000000000000000..214db55315cfe69db1a4a5636c59bf594ff76ffe
 --- /dev/null
 +++ b/src/platform/math/typedBarsEntry.js
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,157 @@
 +/*
 + * WHAT TYPED ABSOLUTE VALUE BARS MEAN.
 + *
@@ -161,7 +161,7 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 + * opens new bars. Where nobody can mean to leave, in empty bars or after an
 + * operator, the space stays in them: | x- 3|. And if one more `|` then follows
 + * an item, |x + 2|y|, the bars pair up as |x| + 2|y| after all, so what was
-+ * taken in is put back.
++ * taken in is put back. Not after an operator: 3|x + 1| - 2|y| was two pairs.
 + *
 + * Inside braces MathLive reads every `|` as the bar of {x | x > 3}, so a set
 + * could not hold |x+1|. There a `|` that starts an item, or follows a number in
@@ -175,6 +175,7 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 +const BRACES = /^\\left\s*(?:\\lbrace|\\\{)/;
 +const BRACKET = /^\\left/;
 +const UNFINISHED = /(?:^|[,+\-−*/=<>≤≥([]|\\(?:cdot|times|div|leq?|geq?|neq?|pm|in|lbrace|lbrack)|\\\{|\\middle\s*(?:\||\{?\\vert\}?)(?:\\,|\s)*)\s*$/;
++const AFTER_WHOLE_BARS = /^\s*(?:[+\-−*/^]|\\(?:cdot|times|div|pm)(?![A-Za-z]))/;
 +const RELATION_OR_LIST = /[,=<>≤≥]|\\(?:leq?|geq?|neq?|lt|gt)(?![A-Za-z])/;
 +
 +const latexLeftOf = (field, position = field.position) => String(field.getElementInfo?.(position)?.latex ?? '');
@@ -253,6 +254,18 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 +  return true;
 +};
 +
++/** The item of the set being typed: a comma in a bracket, {(x,2) | , starts none. */
++const itemOf = (typed) => {
++  let depth = 0;
++  let start = 0;
++  for (let at = 0; at < typed.length; at += 1) {
++    if ('([{'.includes(typed[at])) depth += 1;
++    else if (')]}'.includes(typed[at])) depth -= 1;
++    else if (typed[at] === ',' && depth === 0 && typed[at - 1] !== '\\') start = at + 1;
++  }
++  return typed.slice(start).split(/\\middle/).pop();
++};
++
 +const hasNoVariable = (item) => item.trim() !== '' && !/[A-Za-z]/.test(item.replace(/\\[A-Za-z]+/g, ''));
 +
 +/**
@@ -273,7 +286,8 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 +        rewrite(field, left, `\\left|${inside}${rest}\\right|`);
 +        return { left: { end: field.position, latex: latexLeftOf(field), was: `${left.latex}${rest}` } };
 +      }
-+      if (rest) {
++      // An operator or a power first: |x + 1| - 2|y| is two whole absolute values.
++      if (rest && !AFTER_WHOLE_BARS.test(rest)) {
 +        rewrite(field, left, `${left.was}\\left|${rest}\\right|`);
 +        return { left: null };
 +      }
@@ -283,7 +297,7 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 +  if (!BRACES.test(groupAround(field))) return null;
 +  if (closeRuleBar(field)) return { left: null };
 +  const typed = typedInGroup(field);
-+  if (!UNFINISHED.test(typed) && !hasNoVariable(typed.split(/,|\\middle/).pop())) return null;
++  if (!UNFINISHED.test(typed) && !hasNoVariable(itemOf(typed))) return null;
 +  field.insert('\\left|\\right|', { selectionMode: 'after', format: 'latex' });
 +  field.position -= 1;
 +  return { left: null };
@@ -293,10 +307,10 @@ index 0000000000000000000000000000000000000000..cb2e779e371b919a637d29774d17316b
 +export const forgetsBars = (event) => Boolean(event.ctrlKey || event.metaKey || event.altKey)
 +  || (event.key.length > 1 && !['Shift', 'CapsLock', 'NumLock', 'Backspace'].includes(event.key));
 diff --git a/tests/browser/mathEntryContract.mjs b/tests/browser/mathEntryContract.mjs
-index 49268f71770d5421200a26afbead5de8c771ab69..9d9a5b719353e3f19575ff9119d99d0a98123619 100644
+index 49268f71770d5421200a26afbead5de8c771ab69..d74aa2bbe9aee9f35ddf4d1164824cc0d11e5ac6 100644
 --- a/tests/browser/mathEntryContract.mjs
 +++ b/tests/browser/mathEntryContract.mjs
-@@ -135,6 +135,23 @@ const ANSWER_CASES = [
+@@ -135,6 +135,26 @@ const ANSWER_CASES = [
    ['(1,2 ,(3,4', '\\left(1,2\\right),\\left(3,4\\right)'],
    ['(1, 2 , (3, 4', '\\left(1,2\\right),\\left(3,4\\right)'],
    ['(-3,1 U (2,5', '\\left(-3,1\\right)U\\left(2,5\\right)'],
@@ -314,13 +328,16 @@ index 49268f71770d5421200a26afbead5de8c771ab69..9d9a5b719353e3f19575ff9119d99d0a
 +  ['|x + 2|y|', '\\left|x\\right|+2\\left|y\\right|'],
 +  ['2|x + 3|y| = 6', '2\\left|x\\right|+3\\left|y\\right|=6'],
 +  ['|x + (2|y|)', '\\left|x\\right|+\\left(2\\left|y\\right|\\right)'],
++  // But not after an operator or a power: these are two whole absolute values.
++  ['3|x + 1| - 2|y - 4|', '3\\left|x+1\\right|-2\\left|y-4\\right|'],
++  ['|x + 1|^2|y|', '\\left|x+1\\right|^2\\left|y\\right|'],
 +  // Bars left with a space on purpose, and never closed, stay left.
 +  ['|x +3', '\\left|x\\right|+3'],
 +  ['|x + |y - 2|', '\\left|x\\right|+\\left|y-2\\right|'],
  ];
  
  // A set typed the way the box shows it, with spaces and with fractions, powers
-@@ -152,6 +169,15 @@ const SET_ANSWERS = [
+@@ -152,6 +172,18 @@ const SET_ANSWERS = [
    ['{3,-2,1}', '{3, -2, 1}', '\\left\\lbrace3,-2,1\\right\\rbrace', true],
    ['{1,1/x}', '{1, 1/x}', '\\left\\lbrace1,\\frac{1}{x}\\right\\rbrace', true],
    ['{1,sqrt(2)}', '{1, sqrt 2}', '\\left\\lbrace1,\\sqrt2\\right\\rbrace', true],
@@ -330,13 +347,16 @@ index 49268f71770d5421200a26afbead5de8c771ab69..9d9a5b719353e3f19575ff9119d99d0a
 +  ['{2|x|,1}', '{2|x|, 1}', '\\left\\lbrace2\\left|x\\right|,1\\right\\rbrace', true],
 +  ['{x|x|,2}', '{x |x|, 2}', '\\left\\lbrace x\\left|x\\right|,2\\right\\rbrace', true],
 +  ['{1,x}', '{x | x > 3|x|}', '\\left\\lbrace x\\,\\middle{\\vert}\\,x>3\\left|x\\right|\\right\\rbrace', false],
++  ['{1,x}', '{(x,2)|x>1}', '\\left\\lbrace\\left(x,2\\right)\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
++  ['{1,x}', '{x | 2|x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,2\\left|x\\right|>3\\right\\rbrace', false],
++  ['{1,x}', '{n | n in Z|}', '\\left\\lbrace n\\,\\middle{\\vert}\\,n\\in Z\\,\\middle{\\vert}\\,\\right\\rbrace', false],
 +  ['{1,x}', '{x^2|x>1}', '\\left\\lbrace x^2\\,\\middle{\\vert}\\,x>1\\right\\rbrace', false],
 +  ['{1,x}', '{x+1|x>3}', '\\left\\lbrace x+1\\,\\middle{\\vert}\\,x>3\\right\\rbrace', false],
 +  ['{1,x}', '{x | |x| > 3}', '\\left\\lbrace x\\,\\middle{\\vert}\\,\\left|x\\right|>3\\right\\rbrace', false],
    // A mixed number in a set is one number (GR33), not 31/2. What the box holds:
    // the set's marking does not read a mixed number yet.
    ['{3 1/2,1}', '{3 1/2, 1}', '\\left\\lbrace3\\frac12,1\\right\\rbrace', null],
-@@ -294,8 +320,10 @@ const typeInto = async (selector, text) => {
+@@ -294,8 +326,10 @@ const typeInto = async (selector, text) => {
    await page.evaluate((sel) => { document.querySelector(sel).value = ''; }, selector);
    await page.click(selector);
    await page.waitForTimeout(120);
@@ -351,10 +371,10 @@ index 49268f71770d5421200a26afbead5de8c771ab69..9d9a5b719353e3f19575ff9119d99d0a
    await page.waitForTimeout(80);
 diff --git a/tests/platform/typedBarsEntry.test.mjs b/tests/platform/typedBarsEntry.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b302bdcf1bbf5f4117a4eacf60f8568665475f71
+index 0000000000000000000000000000000000000000..c18254869b0661ed9e0863e25291958b246982b3
 --- /dev/null
 +++ b/tests/platform/typedBarsEntry.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,90 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -421,6 +441,7 @@ index 0000000000000000000000000000000000000000..b302bdcf1bbf5f4117a4eacf60f85686
 +  assert.equal(close('y', pulled), '\\left|x\\right|+2\\left|y\\right|', 'one more bar after an item: |x + 2|y|');
 +  assert.equal(close('', pulled), null, '|x + 1||x - 2|: the next bars open');
 +  assert.equal(close('+', pulled), null, '|x + 1| + |y|: the next bars open');
++  assert.equal(close('-2', pulled), null, '3|x + 1| - 2|y|: the next bars open');
 +  assert.equal(close('+'), null, 'after an operator a bar opens: |x + |y|');
 +  assert.equal(close('=3'), null, 'nothing is taken across an equals sign');
 +  assert.equal(close(',3'), null, 'nor a comma');

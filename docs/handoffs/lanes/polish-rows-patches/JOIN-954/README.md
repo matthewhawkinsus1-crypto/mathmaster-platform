@@ -26,4 +26,4 @@ Fourteen files conflict, all switch-ledger records (`docs/plans/switch-ledger/`)
 
 If main has anything else in it by then, the tree will differ and the join must be cut again.
 
-`ROW-533-534.patch` and `ROW-546.patch` apply to this tree unchanged, in that order: `a4829086506c`.
+`ROW-533-534.patch` and `ROW-546.patch` apply to this tree unchanged, in that order: `d9c93a986d5a`.
