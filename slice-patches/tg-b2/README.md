@@ -19,4 +19,6 @@ From the guides lane's `TG-B2-on-TG-B1.patch` (sha256 `00ee5dbe5f63`, audit eigh
 | `walk.mjs`, new view and usual view | 10 guides, 0 problems in each | 10 guides, 0 problems in each |
 | `panel.mjs` | 0 problems | 0 problems |
 
+Audit nine: TAKE, either cut. Two notes for the next change to its tests: `walk.mjs` should wait for "DOL reopened" before the press (it can miss it on a busy machine), and `panel.mjs` should look at storage right after the secret is typed as well as at the end.
+
 Not run: the full platform suite on either. If TG-B2 and #926 ever go to main in one pull request, one ledger record of `TeacherTopBar.jsx` (the import rows) has to be cut again.

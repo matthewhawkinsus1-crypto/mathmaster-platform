@@ -1,6 +1,36 @@
 # Bringing main into pull request 926
 
-**Read this part first: main `44403d0d1` (it holds #918 and #911).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+**Read this part first: main `e9327740c` (it holds #913, #914 and #924).** The parts below it are earlier rehearsals on older mains, kept for their reasons.
+
+## On main `e9327740c`, 23 December
+
+Every merge is main into the pull request's own branch. Heads: #901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`, #923 `978199603`. Ledger exit 0 for every row, and nothing had to be cut again.
+
+| Merge | Git stops at | Resulting tree |
+|---|---|---|
+| **main into #901** | the ledger record of `App.jsx` | `3d2ae7830b55a8dc2974d484393af3a1c76420ac` |
+| **main into #925** | the ledger record of `App.jsx` | `a4c395506f238c0a8dd82366c2a6fb24946a7a84` |
+| **main into #926** | the ledger record of `LessonPreflightModal.jsx` | `4d15bdab9091099168615f0d45d4cc604e78fbcb` |
+| main into #923 | nothing | `fe553e7de903ef08a30edfc60835fb8c34b6b1ae` |
+| #901 lands, then into #925 | the ledger records of `App.jsx`, `TeacherWorkspace.jsx` and `assignmentsTabView.jsx`; `student-teacher-journeys.yml` (one place) | `dece82eb19a5c1b18ce6c0936bf89f9af2e86314` |
+| #925 lands, then into #901 | the same four | `b13f35dab93dca5b4bc5577659c77f67c9d877fe` |
+| #901 lands, then into #926, **with the roster fix** | four ledger records and `fixture.js` | `5b6af36a5980560c12f581d3accb96f11b5a5624` |
+| #925 lands, then into #926 | four ledger records and `student-teacher-journeys.yml` | `cece3a6b8f40089a5169b842281e9250fdf8b164` |
+
+**The resolution:** every ledger record of both sides stays, in key order. In `student-teacher-journeys.yml` #901 and #925 each add one step at the same spot of the same job; both steps stay, the landed one first. That order is the only difference between the two trees of that pair. In the first three rows only one product file was changed by both sides (`src/App.jsx` for #901 and #925, `LessonPreflightModal.jsx` for #926); git joined it without stopping. Every file that only one side changed is exactly that side's.
+
+**Checked:**
+
+| Tree | Related tests | Lint, build | Browser checks that pass |
+|---|---|---|---|
+| #901 | 5,005 pass, 0 fail | exit 0 | `colleagueClassJourneys` C1 to C12, teacher `journeys`, main's `newStudentViewSecureTest` |
+| #925 | 5,001 pass, 0 fail | exit 0 | `calculatorKeypad`, `fullStudentRecord`, `supportReportPrint`, `createAndAssignWords`, `classroomSteps`, `assignmentChrome`, `dol2ReviewHonors`, `staarMode`, `studentName`, `testCycleDevice`, main's `newStudentViewSecureTest` |
+| #926 | 5,016 pass, 0 fail | exit 0 | `newTeacherViewParity`, `plainDistrictWalk`, teacher `journeys`, `caseReview`, `warmupReopen`, `supportEvidence`, `dol2ReviewHonors`, main's `newStudentViewSecureTest` |
+| #925 after #901 | 5,009 pass, 0 fail | exit 0 | `colleagueClass`, `fullStudentRecord`, `calculatorKeypad` |
+
+- **`secureExamNavigation` exits 1 here on #925, and on plain main too**, with the same 33 failures (files this machine's linked `node_modules` may not serve, and a window that cannot be resized). It passes no judgement on the merge; CI has to.
+- **First load, #926 against main:** sign-in 0 and 0, student 0 as written and 2 fewer as downloaded, teacher Home 180 and 106 fewer.
+- **Not run:** the full platform suite on any tree of this main, `accessibilityTeacherScreens` on #925, and anything but the ledger on #901 after #925, #923, and #926 after #901 or #925. #926 with main `44403d0d1` (tree `fa9e13d4a546`) had its full suite: 22,200 tests, 22,198 pass, 0 fail, 2 skipped.
 
 ## On main `44403d0d1`, 23 December
 
@@ -27,7 +57,7 @@ Every merge is main into the pull request's own branch. Heads: #901 `b73bf72a2`,
 | #923 | 946 pass, 0 fail | exit 0 | `classworkNotes`, `planeReplayMoving`, `stepAlgebraReplayMoving` pass |
 | #901 | 857 pass, 0 fail | exit 0 | `colleagueClassJourneys` C1 to C12 pass |
 | #901 with #923 | 961 pass, 0 fail | exit 0 | all four of those pass |
-| #926 | full suite running | exit 0 | new-view parity, plain district, teacher journeys, Honors review pass |
+| #926 | full suite: 22,198 pass, 0 fail, 2 skipped | exit 0 | new-view parity, plain district, teacher journeys, Honors review, support evidence pass |
 | #926 after #901, #923, #925, both | 109, 205, 274, 221 pass, 0 fail | not run | not run |
 
 `tests/integration/studentPurge` (on main since #927) runs only inside the emulators and was not run; it refuses to start outside them on main too. Not run: the full platform suite on #901, #923 or the two together. First load for #926 against main: sign-in 0, student 0 as written and 2 fewer as downloaded, teacher Home 180 and 106 fewer.
