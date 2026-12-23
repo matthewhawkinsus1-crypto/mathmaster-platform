@@ -29,9 +29,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
 | Plane Space 4, Fit, final cut: focus, withheld words, sound, fit (Plane Space lane) | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` (earlier cuts `e6d92a531952`, `1a335c55f882`) | Plane Space 3 | `b67f8c7e1896` (matches) | **TAKE** when a full suite ends (queued here on this tree; the lane's is running); both changes are made (fifteenth round). Switch off. Patches 2, 3 and 4 land together: 4 mends the focus losses of 2 and 3. Switch off: 0 bytes, the build is main's |
-| TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
+| TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE**. Full suite: the lane's own run on this exact tree, as the lane reports it: 22,125 tests, 22,123 pass, 0 fail, 2 skipped; the integrator counts CI on its pull request as the second run. My own run is last in my queue and not yet made. No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
-| LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
+| LC-SHARED-DEVICE, second cut (Live Challenge lane) | `139ed7d82d56f8ddda6cb46b9a1b596f188108830b2b831074893b68615dbd7c` (first read `324706421b5d`) | main `06dfdc163` | `ac97d83bd372` (mine; only the browser driver differs from `ae2f4d02481d`) | **TAKE** when the full suite running here on this tree ends. No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
 | FL-1, bytes off today's student Home (screens lane), the cut to land | `bdbbf151f5e1e4d3ad1517fa8e496ee1508bbb5791db4936bc28e37ab50d9659` (gated cut `5f453c2b27b5` on main `44403d0d1`, tree `b1b65a6a534b`, matches) | main `e9327740c` | `a22517f78a15` (matches) | **TAKE** when a full suite ends on this cut (queued here; the lane's ran on the gated cut). No switch. First load, gzip bytes: **student 6,961 fewer**, teacher 6,908 fewer, sign-in 44 fewer (seventeenth round) |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
 | LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
@@ -967,6 +967,22 @@ a round forgets an unsent answer kept under the old key.
 Not checked: a real sign-out and sign-in between two students in a browser; the production build (the driver runs a
 development server; the fault is in how keys are named, which a build does not change); the repository's whole-game
 drivers; the full suite (queued here).
+
+### The second cut, `139ed7d82d56`: the driver only
+
+Lane branch at `cc0ec7a66`. On main `06dfdc163` my tree is `ac97d83bd372`. Against the cut above, one file differs,
+`liveChallengeSharedDeviceQa.mjs` (+18, -9): the first wait is 120 s, a scene that throws ends its room, rounds are 180 s.
+No product line differs, so the reproduction, the read, the first-load count and the 14 planted faults stand. Ledger 0. I
+did not run the new driver again. The full suite runs here on this tree.
+
+### A note on full suites, 05:05Z
+
+My container restarted at about 05:02Z and ended the suites I had chained; none of them gave a count. They run again, one at
+a time, in the integrator's order: LC-SHARED-DEVICE `ac97d83bd372`; QUESTION-OPENS-IN-PLACE `39760e9cbefc`; Plane Space
+`b67f8c7e1896` (patches 1 to 4 together); Live Challenge `a2fb415cde72` (LC-19 steps 1, 2, 3, LC-23 and the follow-up
+together); SV-2g `7b0bf3998979`; the secure-Test warning `977751518f45`. FL-1's suite is audit four's. The integrator's
+rule from here: where a lane's full run on the exact tree is clean and written down, a TAKE need not wait for a second
+local run, and CI is the second run. Where I rest on that, the row says whose run it is.
 
 ## Fifteenth round, 23 December: Plane Space 4, Fit
 
