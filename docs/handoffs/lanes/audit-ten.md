@@ -17,6 +17,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-2, 3, 4 and 6 (`594119073403…`, `02b957093413…`, `5391e9cb8f62…`, `dc9dc8c2bfeb…`) | **TAKE** for the marking, switch off. The screens are audit eight's |
 | PLANE-SPACE-5-TEACHER `11d9c955c56c…` | **TAKE WITH CHANGES**: with the switch off, the build is not today's |
 | PLANE-SPACE-7-LESSON `3216dd981e43…` | **TAKE** for the marking, last, after SYSTEMS-3X3-LESSON |
+| ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, once the lane's full run is clean |
+| ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
+| CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -211,6 +214,34 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## ADDITIVE-INVERSE-QUESTION (sha256 `fbce7ccd2416…`, on main `870b3d781`, tree `dc2dc0b78`): TAKE once the full run is clean
+
+Grade 6 students are asked today for the multiplicative inverse property of a number, and none of the three choices shows it. The patch asks for the additive one, which the key and the solution were always about.
+
+The key does not change, and a student with the question already open is marked as before. One choice shows the property for every number it can draw (2 to 30), and the served question marks that one right and the other two wrong. The new test reads each statement by its mathematics, in every question of every bank that asks for a property. Ledger 0, 3 of 3. The lane's full run had not ended when it wrote.
+
+## ANSWER-CHECK (sha256 `97d5c7d44137…`, on main `3c11bfcef`, tree `3e1b518befcf`): TAKE
+
+It says whether MathMaster could solve a lesson's question itself. No screen or function loads it, so it can land. It must not be shown to a teacher yet. The lane asked me to make it say "checked" about a wrong question. It does, in these ways.
+
+**Owed before a screen shows "checked"**
+
+1. **A graphed system's own answer is never read.** Lines y = x + 2 and y = −x + 4, stored answer (9, 9): "checked, (1, 3)". The other two kinds do read it.
+2. **A system's words are never compared.** Words "x + y = 9 and x − y = 1", equations x + y = 5 and x − y = 1: "checked". The same for "Graph y = 2x + 2" over a stored slope of 1.
+3. **A wrong answer under another name is not seen.** For 2x + 3 = 7: `acceptedAnswers`, `correctAnswer`, `expectedAnswer`, or a solution review that says x = 5. All "checked, x = 2".
+4. **It cannot tell what is asked.** "If 2x + 3 = 7, what is x + 10?", "Is x = 5 a solution?", "Solve 2y + 3 = 9 for y" and "Solve 2x + 3 < 9" over 2x + 3 = 7 are all "checked". Safer: "checked" only when the prompt is a plain request to solve and any mathematics in it is the stored equation. Everything else needs a look.
+
+- **What held:** an equation undefined at its own solution, |x − 1200| = 50, a small cubic term, lines that differ in the tenth decimal place. None is "checked".
+- **Planted faults:** 16, all red. **Gates here:** ledger 0, lint 0, 23 of 23. **Not run by me:** the full suite; the lane's is clean, from before one sentence changed.
+
+## CARDS-CORRECTIONS (sha256 `e8d9de5d46ad…`, on AUTHORING-CARDS, tree `3c7eac3a5ac7`): TAKE, switch off
+
+It answers what I owed on the cards. `findInverse` now says what the screen asks. Four cards now ask for numbers that give whole answers; the marking fault behind them stays, and is not this lane's.
+
+- **The faults that were green are now red:** a number changed in a prompt (7 of 8 tries), a wrong field name, a wrong minimum, the companion action dropped. Still green: "the 6th term" where a card says another, and the sentence about roots taken away.
+- **Owed before the switch goes on: `predictFromModel` belongs on the list of marking faults, beside `analyzeData`.** Its card now says to give `expectedModel: "linear"`. The import drops it. The card's own example passes only because its data is nearly straight. With (1, 3), (2, 4), (3, 8), (4, 9), (5, 15), the line's prediction at 8, 22.3, is marked wrong, with or without that field. The real mend is for the import to keep `expectedModel`; then both cards are true.
+- **Gates here:** ledger 0 from main, lint 0, build 0; only `externalAiJson` grows, 79,069 to 79,949. 39 of 39 with ANSWER-CHECK. All eight AI patches together give the lane's tree, `e49fe62d75c8`.
 
 ## PLANE-SPACE 2 to 7: TAKE for the marking, with one change owed in patch 5
 
