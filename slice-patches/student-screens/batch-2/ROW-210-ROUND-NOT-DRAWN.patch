@@ -1,6 +1,6 @@
-From 70c3acb3d095fb44d6e9c4a844968062cbb52c5c Mon Sep 17 00:00:00 2001
+From a7e09538f6c766dc419264d0f5b62ce50fc89fb6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:40:17 +0000
+Date: Wed, 23 Dec 2026 06:55:56 +0000
 Subject: [PATCH] Live Challenge: a round that cannot be drawn speaks to the
  student
 
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md b/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md
 new file mode 100644
-index 000000000..7dab97270
+index 000000000..19afcbe5f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md
 @@ -0,0 +1,16 @@
@@ -30,7 +30,7 @@ index 000000000..7dab97270
 +
 +| Today | Proposed |
 +| --- | --- |
-+| This question cannot be answered safely in Live Challenge. Replace this round before students play. | This question can’t be answered here. Tell your teacher, and be ready for the next round. |
++| This question cannot be answered safely in Live Challenge. Replace this round before students play. | This question can’t be answered here. Tell your teacher. |
 +| a red label, "Invalid for Live Challenge" | no label |
 +
 +Today's words are for a teacher. Only students see this screen.
@@ -40,16 +40,16 @@ index 000000000..7dab97270
 +Held by `tests/platform/liveChallengeChoiceRadioGroup.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
 new file mode 100644
-index 000000000..40fc40506
+index 000000000..24a185e5a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"043bd719703e65e1","at":"+267,0","box":"a","what":"NEEDS THE OWNER'S YES: words for a student, not a teacher (notes/student-screens-round-not-drawn.md)"},
-+{"key":"a9c2685279ce0f73","at":"+273","box":"a","what":"NEEDS THE OWNER'S YES: words for a student, not a teacher (notes/student-screens-round-not-drawn.md)"}
++{"key":"061173575658a5b2","at":"+273","box":"a","what":"NEEDS THE OWNER'S YES: words for a student, not a teacher (notes/student-screens-round-not-drawn.md)"}
 +]
 diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
-index 4e157cca1..6ef9a1c3e 100644
+index 4e157cca1..3e61cb449 100644
 --- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
 +++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
 @@ -265,13 +265,12 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
@@ -63,12 +63,12 @@ index 4e157cca1..6ef9a1c3e 100644
          </MathText>
          <div role="alert" style={{ padding: 13, borderRadius: 9, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 900 }}>
 -          This question cannot be answered safely in Live Challenge. Replace this round before students play.
-+          This question can’t be answered here. Tell your teacher, and be ready for the next round.
++          This question can’t be answered here. Tell your teacher.
          </div>
        </section>
      );
 diff --git a/tests/platform/liveChallengeChoiceRadioGroup.test.mjs b/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
-index a6517f2ca..a56d8e759 100644
+index a6517f2ca..3d5517cd3 100644
 --- a/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
 +++ b/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
 @@ -94,3 +94,10 @@ test('after Lock In, focus goes to the "locked in" note, not <body>', () => {
@@ -79,7 +79,7 @@ index a6517f2ca..a56d8e759 100644
 +// Polish walk, row 210: only a student sees this card, and it told them to replace the round.
 +test('a round the screen cannot draw speaks to the student, not to the teacher', () => {
 +  const card = region(executableSource(componentSource('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx')), 'if (!readiness.eligible) {', '</section>', 'the card for a round with no way to answer');
-+  assert.match(card, /role="alert"[^>]*>\s*This question can’t be answered here\. Tell your teacher, and be ready for the next round\.\s*</);
++  assert.match(card, /role="alert"[^>]*>\s*This question can’t be answered here\. Tell your teacher\.\s*</);
 +  assert.doesNotMatch(card, /Replace this round|safely|ResponseBadge/);
 +});
 -- 

@@ -22,7 +22,7 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-3/`. Each stands 
 | F57-TAB-WHILE-LOADING | Nothing looks different. A student who tabs onto a button while it says "Loading this question…" stays there; the cursor was pulled into the answer box (F57) | `restoredDraftFocusRaceJourneys.mjs`, `ONLY=loading` | none: nothing to see |
 | BLANK-POWER-RAISED | Rational Exponents: the label "x^5 · x^3 = x^?" raises its question mark; two of the three labels drew it on the line | `mathSpeech.mjs`; red when the fix is taken out | laptop: [before](polish-student-screens/batch-3/power-laptop-before.jpg), [after](polish-student-screens/batch-3/power-laptop-after.jpg) phone: [before](polish-student-screens/batch-3/power-phone-before.jpg), [after](polish-student-screens/batch-3/power-phone-after.jpg) |
 
-**All twenty-one together** (batch 1, the interval's fourth cut, batch 2, batch 3) make tree `8d7eba2e902a` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
+**All twenty-one together** (batch 1, the interval's fourth cut, batch 2, batch 3) make tree `22f1f8e79345` on this main. New clashes, in ledger records only: `WeeklyPathGoalPanel` and `mathDisplayFormat`. Ledger 0.
 
 **What ran.** Every browser check above, behind the proved rig, at 1366 and 390, except the fraction (390 only) and F57 (1366 only: touch screens do not take the cursor). For F57, also every other scene of its driver but `repeat`. The platform test files that name what each patch touches: all pass. Mutations: F57 three, the raised question mark one, all red. Ledger 0 on each. No server function.
 
@@ -40,14 +40,14 @@ Base main `2e9ff54b9927`. `slice-patches/student-screens/batch-2/`. Each stands 
 | ROW-180-WAITING-BUTTONS | `02b3becdcab530cb8a8945811968eaee772cc7d2d685c25091b6c83837783125` | `4117dfa9b9ad` | 0 |
 | ROW-109-LIVE-NOT-CORRECT | `f2e191f93847b2e551b34924b72c9c494e3743c7c9e928033b2b8bac9e074613` | `020298e3e3b2` | 0 |
 | ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | `10cb477370ea` | 0 |
-| ROW-266-TEST-NOT-TAKEN | `7df5655e45b28a10c2d11e59e267b49c356c0748eea3f3f236cf1c0143213534` | `5ed4c581d13d` | -1 |
-| SHARES-ADD-TO-100 | `16ab938026162a9d49685eacb25a8c24dd00478b746d137268364a2915904e50` | `6bda366659de` | -1 |
-| ROW-210-ROUND-NOT-DRAWN | `306dc5aab06c8207651b611142c9be7775d3904d278712f68b7675fe16849ec2` | `5631a8d79710` | 0 |
+| ROW-266-TEST-NOT-TAKEN | `74e09b6e55379baf9a13f1319fed645abd9fe7ef720276ec929a16373bf104b9` | `14f660d69fc9` | -1 |
+| SHARES-ADD-TO-100 | `375459e62e779c8be40f5dcf0012c1c2f5d997340f5a7376b7fd6928d065b0ef` | `f120e5d201aa` | 0 |
+| ROW-210-ROUND-NOT-DRAWN | `8890af027824796622d55b1d62c636ce32439083201cc78746a9a987429ee237` | `15590653f8b2` | 0 |
 | TIED-MEDAL | `ce8e84edb26c28c8b27f7f1074990d98daa0080d87150e05f0ea2af342b95b23` | `4783ad112800` | 0 |
 | FOCUS-ON-ONE-BOX | `f89449ad5af4d4f0f029ff377e8c006c97760513c9c649253e63c53508ada5ee` | `8f2f731aee3e` | 0 |
-| ROW-212-PRACTICE-SPELLING | `38f7ae2a20b18bfdb1886b66691a62f534c26e3efa55502a413079b7ceea15fa` | `fa5417159db7` | +1 |
+| ROW-212-PRACTICE-SPELLING | `268dedcbdffa1896a6d9945814bcf18a7166009bf05b6488f2bf6be9aca3f8f2` | `913b4fa98c3c` | +1 |
 
-First load, each patch by itself, by content: none adds to sign-in. ROW-212 adds **1 byte** on each Home, because three first-load files hold its words; four other ways of writing it cost the same or more, so its yes is the yes to that byte. ROW-266 and SHARES were re-cut to stop adding any (they were +18 and +9, as `60fafa5a…2b40` and `009faa3a…c64a`, withdrawn): the same behaviour, shorter code beside it. Landing fact, not a condition: the twenty-one together are 81 bytes fewer on each Home.
+First load, each patch by itself, by content: none adds to sign-in. ROW-212 adds **1 byte** on each Home, because three first-load files hold its words; four other ways of writing it cost the same or more, so its yes is the yes to that byte. ROW-266 and SHARES no longer add any (they were +18 and +9). Landing fact, not a condition: the twenty-one together are 81 bytes fewer on each Home.
 
 | Patch | What a student sees change | Browser check | Pictures |
 | --- | --- | --- | --- |
@@ -57,12 +57,14 @@ First load, each patch by itself, by content: none adds to sign-in. ROW-212 adds
 | ROW-235-PATH-COULD-NOT | My Math Path, the server fails: "…Try again in a moment. If it keeps happening, tell your teacher this number: path-4821." Nothing about an administrator | `pathSessionEnd.mjs`, green on the cut; its scene cannot load on main, so red is shown by the unit test | words in its note |
 | ROW-266-TEST-NOT-TAKEN | Grades, a Test not taken: "Not counted yet — nothing has been recorded for this assignment." | no permanent one; seen in the demo school | laptop: [before](polish-student-screens/batch-2/266-laptop-before.jpg), [after](polish-student-screens/batch-2/266-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/266-phone-before.jpg), [after](polish-student-screens/batch-2/266-phone-after.jpg) |
 | SHARES-ADD-TO-100 | Grades: the section shares add to 100 (9, 9, 73 and 9, not 74) | none; unit test | numbers only |
-| ROW-210-ROUND-NOT-DRAWN | Live Challenge, a round it cannot draw: "This question can’t be answered here. Tell your teacher, and be ready for the next round." | none: not reached on a screen; source test | words in its note |
+| ROW-210-ROUND-NOT-DRAWN | Live Challenge, a round it cannot draw: "This question can’t be answered here. Tell your teacher." | none: not reached on a screen; source test | words in its note |
 | TIED-MEDAL | Live Challenge: "T-1st" on one line inside its medal | no permanent one; the medal alone was measured, 2 lines on main and 1 after | laptop: [before](polish-student-screens/batch-2/medal-laptop-before.jpg), [after](polish-student-screens/batch-2/medal-laptop-after.jpg) |
 | FOCUS-ON-ONE-BOX | A question with one box no longer says "Focus on: Expression for y." | `submitAndFinishJourneys.mjs` | laptop: [before](polish-student-screens/batch-2/focus-laptop-before.jpg), [after](polish-student-screens/batch-2/focus-laptop-after.jpg) phone: [before](polish-student-screens/batch-2/focus-phone-before.jpg), [after](polish-student-screens/batch-2/focus-phone-after.jpg) |
 | ROW-212-PRACTICE-SPELLING | "practice", not "practise"; "colors", not "colours" | `myMathPathProgress`, `pathTopicBrowser`, `pathSessionEnd`, `afterLastMiss`; red on main seen for the first | words in its note |
 
-**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `8aff1e6f5681` on this main (`3b8f57b296b8` with the interval's second cut, which is what the stopped run below held). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
+**Re-cut after the audit's reading** (its page: `claude/lane-ll-audit-student-polish` at `f1dfd17bb`). SHARES: the rule now sits where the number is printed, and changes a row only when its shares do not already add to 100; the earlier cut changed some right ones. ROW-210: the sentence ends at "Tell your teacher.", because the round may be the last. ROW-266: a check that an excused Test keeps its own sentence. ROW-212: its note names the one line a teacher also reads. Withdrawn: `60fafa5a`, `7df5655e` (266); `009faa3a`, `16ab9380` (shares); `306dc5aa` (210); `38f7ae2a` (212, note only). The audit's other verdicts on batch 2: TAKE, once the owner says yes.
+
+**All sixteen together** (batch 1, the interval, batch 2, in the order they are listed) make tree `da796ee7a1ba` on this main (`3b8f57b296b8` with the interval's second cut, which is what the stopped run below held). They clash in ledger records only: `PathSessionPlayer`, `studentGradeCenterModel`, `LiveChallengeFieldQuestion` and `QuestionEngine`, each under `docs/plans/switch-ledger/src/`. Joining both sides' entries, in key order, is enough.
 
 **Full platform suite.** On all sixteen, on the older main `e9327740ce0d`, alone: 22,173 run, 22,169 passed, 2 failed, 2 skipped. The test rebound in batch 1 passed. The two failures were this lane's, and neither was product code: row 109's driver took a screenshot without the touch helper (mended in the patch), and the script that stacks the patches wrote ledger entries out of order (not in any patch). **A second full run was stopped and does not count:** this lane's own browser servers used up the machine's file watchers, and three tests failed for that ("ENOSPC"); alone, their two files pass, 11 of 11. **A third, on all twenty-one with no server running, is under way. Batches 1 and 2 are not READY until its result is here.**
 

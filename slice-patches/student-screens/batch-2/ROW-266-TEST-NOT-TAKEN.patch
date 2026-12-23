@@ -1,17 +1,17 @@
-From 0435fb068fb48d65a2db1123c0a6e008a62989db Mon Sep 17 00:00:00 2001
+From 7d7095cfbfb814dc3494c069620535caa2142d6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:53:08 +0000
+Date: Wed, 23 Dec 2026 06:55:52 +0000
 Subject: [PATCH] Grades: a Test not taken yet has nothing recorded
 
 Polish walk row 266. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
- .../notes/student-screens-test-not-taken.md    | 15 +++++++++++++++
- .../student/studentGradeCenterModel.js.json    |  9 +++++++++
- .../student/studentGradeCenterModel.js         | 15 ++++++++-------
- .../studentGradeCenterTeacherGrade.test.mjs    | 18 ++++++++++++++++++
- 4 files changed, 50 insertions(+), 7 deletions(-)
+ .../notes/student-screens-test-not-taken.md   | 15 +++++++++++++
+ .../student/studentGradeCenterModel.js.json   |  9 ++++++++
+ .../student/studentGradeCenterModel.js        | 15 +++++++------
+ .../studentGradeCenterTeacherGrade.test.mjs   | 22 +++++++++++++++++++
+ 4 files changed, 54 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
  create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 
@@ -110,10 +110,10 @@ index 57900dabc..6f1485b54 100644
        excused,
        reopened,
 diff --git a/tests/platform/studentGradeCenterTeacherGrade.test.mjs b/tests/platform/studentGradeCenterTeacherGrade.test.mjs
-index 40514f072..a7b1a7067 100644
+index 40514f072..2beb00987 100644
 --- a/tests/platform/studentGradeCenterTeacherGrade.test.mjs
 +++ b/tests/platform/studentGradeCenterTeacherGrade.test.mjs
-@@ -268,3 +268,21 @@ test('Ways to raise draws a waiting way as text, never a button that would start
+@@ -268,3 +268,25 @@ test('Ways to raise draws a waiting way as text, never a button that would start
    assert.match(waiting, /<div data-way-kind=\{way\.kind\} data-way-waiting/);
    assert.doesNotMatch(waiting, /onClick|onWayAction|<button/);
  });
@@ -131,6 +131,10 @@ index 40514f072..a7b1a7067 100644
 +  assert.equal(row({ 'unit-test': { stage: 'awaitingRelease' } }).exclusionText, 'Not counted yet — your teacher has not released this grade.');
 +  // Released: counted.
 +  assert.equal(row({ 'unit-test': { stage: 'passed', originalTestGrade: 80 } }).countsTowardPeriodGrade, true);
++  // Excused, or closed with nothing recorded: each keeps its own sentence.
++  const own = (extra) => findGradeCenterEntry(build({ assignments: [{ ...cycle, ...extra }] }), 'unit-test').exclusionText;
++  assert.equal(own({ excusedStudentIds: [STUDENT_ID] }), 'Not counted — your teacher excused this assignment.');
++  assert.notEqual(own({ dueAt: '2026-09-01T12:00:00.000Z', lateDueAt: '2026-09-03T12:00:00.000Z' }), waiting.exclusionText);
 +  // An assignment that really has no gradeable question still says so.
 +  const empty = findGradeCenterEntry(build({ assignments: [lesson('empty', 'Empty', { dueAt: '2026-09-10T12:00:00.000Z', sections: [] })], tracker: {} }), 'empty');
 +  assert.equal(empty.exclusionText, 'Not counted — this assignment has no gradeable questions.');

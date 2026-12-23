@@ -1,6 +1,6 @@
-From 48f4154e9702163d02cb4dbeda6f0a109d765fe7 Mon Sep 17 00:00:00 2001
+From ab0d98fd2114919bd91e92d76ed220b488cd8b0d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 05:40:07 +0000
+Date: Wed, 23 Dec 2026 06:56:06 +0000
 Subject: [PATCH] "Practice", not "practise", on student screens
 
 Polish walk row 212. Waits for the owner's yes.
@@ -86,7 +86,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-american-spelling.md b/docs/plans/switch-ledger/notes/student-screens-american-spelling.md
 new file mode 100644
-index 000000000..3e1413392
+index 000000000..3e87d47a3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-american-spelling.md
 @@ -0,0 +1,16 @@
@@ -103,7 +103,7 @@ index 000000000..3e1413392
 +
 +Spelling only: no other word, no rule and no number changes.
 +
-+**Left as they are, still in the British spelling:** Recovery's sentences (the Recovery lane has those files); one line in `functions/shared/weeklyPathGrade.mjs` ("Anything else you practise this week is extra."), which the server also uses; the skill name "Recognising linear data" (`functions/shared/pathSkillLabels.mjs`); and teachers' screens.
++**Left as they are, still in the British spelling:** Recovery's sentences (the Recovery lane has those files); one line in `functions/shared/weeklyPathGrade.mjs` ("Anything else you practise this week is extra."), which the server also uses; the skill name "Recognising linear data" (`functions/shared/pathSkillLabels.mjs`); and most teachers' screens. One line a teacher reads does change, because the students' tab draws it for them too: "Student can practice this".
 +
 +Held by the tests and browser drivers that read these words: `pathMap`, `pathSessionEndWiring`, `secureResultsWiring`, `pathTopicBrowserWiring`, `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json

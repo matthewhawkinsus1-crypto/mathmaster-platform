@@ -1,26 +1,30 @@
-From c32d1ea18a2c9ad7344b0313188d3fbb90684fa5 Mon Sep 17 00:00:00 2001
+From 126cf9ba2d2f829a79fc54ccb0ba546efc47de5d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:51:53 +0000
+Date: Wed, 23 Dec 2026 06:55:49 +0000
 Subject: [PATCH] Grades: the section shares add to 100
 
 First seen by the rubric guides lane. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
- .../notes/student-screens-shares-add-to-100.md | 15 +++++++++++++++
- .../student/studentGradeCenterModel.js.json    |  6 ++++++
- .../student/studentGradeCenterModel.js         | 17 +++++++++--------
- .../studentGradeCenterActions.test.mjs         | 18 ++++++++++++++++++
- 4 files changed, 48 insertions(+), 8 deletions(-)
+ .../student-screens-shares-add-to-100.md      | 17 ++++++++++++++
+ .../student/GradeSectionBreakdown.jsx.json    |  4 ++++
+ .../src/platform/student/wholeShares.js.json  |  3 +++
+ .../student/GradeSectionBreakdown.jsx         |  3 ++-
+ src/platform/student/wholeShares.js           | 20 +++++++++++++++++
+ .../studentGradeCenterActions.test.mjs        | 22 ++++++++++++++++++-
+ 6 files changed, 67 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-shares-add-to-100.md
- create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/wholeShares.js.json
+ create mode 100644 src/platform/student/wholeShares.js
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-shares-add-to-100.md b/docs/plans/switch-ledger/notes/student-screens-shares-add-to-100.md
 new file mode 100644
-index 000000000..cba5eba26
+index 000000000..ac662d65a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-shares-add-to-100.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# Grades: the section shares add to 100% (lane: polish student screens; first seen by the rubric guides lane)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.**
@@ -35,77 +39,110 @@ index 000000000..cba5eba26
 +
 +**What does not change:** the grade, the points, and how any section counts. These numbers are only printed.
 +
++A share is changed only when the four, each rounded by itself, do not add to 100: 9, 35, 43 and 13 stays so.
++
 +Held by `tests/platform/studentGradeCenterActions.test.mjs`.
-diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+diff --git a/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
 new file mode 100644
-index 000000000..b81e218e0
+index 000000000..a24ab4bf5
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-@@ -0,0 +1,6 @@
++++ b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+@@ -0,0 +1,4 @@
 +[
-+{"key":"3e9822fb3f8b353b","at":"+476","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
-+{"key":"588dc065a5a6ccd4","at":"+483,4","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
-+{"key":"7ae1a215749caad7","at":"+490","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
-+{"key":"b5013bfad75e9d0a","at":"+479,3","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"}
++{"key":"97ba60216186b6ab","at":"+4","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"},
++{"key":"e1e80c3b330a01f0","at":"+74","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"}
 +]
-diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc..8f701c12e 100644
---- a/src/platform/student/studentGradeCenterModel.js
-+++ b/src/platform/student/studentGradeCenterModel.js
-@@ -473,20 +473,21 @@ const sectionWeightShares = ({ assignment, tracker, practicePassRedeemed, suppor
-   SECTION_GRADE_KEYS.forEach((key) => {
-     const keep = new Set(entries.filter((entry) => entry.logicalRole === key).map((entry) => entry.storageIndex));
-     if (!keep.size) return;
--    const part = gradeWeightTotals({
-+    const { possibleWeight, earnedWeight } = gradeWeightTotals({
-       tracker, assignment: sectionOnlyAssignment(assignment, corrected ? new Set([...keep].filter((i) => corrected.has(i))) : keep), practicePassRedeemed, supportProfile: corrected ? null : supportProfile,
-     });
--    possibleSum += part.possibleWeight;
--    earnedSum += part.earnedWeight;
-+    const before = Math.round((possibleSum / possible) * 100);
-+    possibleSum += possibleWeight;
-+    earnedSum += earnedWeight;
-     shares[key] = {
--      possibleWeight: part.possibleWeight,
--      earnedWeight: part.earnedWeight,
--      sharePercent: Math.round((part.possibleWeight / possible) * 100),
-+      possibleWeight,
-+      earnedWeight,
-+      // The running total is rounded, not the share, so the shares on the page add to 100 (they said 9, 9, 74 and 9).
-+      sharePercent: Math.round((possibleSum / possible) * 100) - before,
-     };
-   });
-   const close = (a, b) => Math.abs(a - b) < 1e-9;
--  if (!close(possibleSum, possible) || !close(earnedSum, Number(weights?.earnedWeight) || 0)) return null;
--  return shares;
-+  return close(possibleSum, possible) && close(earnedSum, Number(weights?.earnedWeight) || 0) ? shares : null;
- };
+diff --git a/docs/plans/switch-ledger/src/platform/student/wholeShares.js.json b/docs/plans/switch-ledger/src/platform/student/wholeShares.js.json
+new file mode 100644
+index 000000000..ff24bccbc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/wholeShares.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"92159659d961c34f","at":"+1,20 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the shares on the page add to 100 (notes/student-screens-shares-add-to-100.md)"}
++]
+diff --git a/src/components/student/GradeSectionBreakdown.jsx b/src/components/student/GradeSectionBreakdown.jsx
+index 0d9e43f5f..93a878eed 100644
+--- a/src/components/student/GradeSectionBreakdown.jsx
++++ b/src/components/student/GradeSectionBreakdown.jsx
+@@ -1,6 +1,7 @@
+ import React from 'react';
+ import { SECTION_GRADE_KEYS } from '../../platform/teacher/gradeEvidence.js';
+ import { EXIT_TICKET, EXIT_TICKET_SPELLED_OUT } from '../../platform/student/studentWords.js';
++import { wholeShares } from '../../platform/student/wholeShares.js';
+ import HiddenGradeMask from './HiddenGradeMask.jsx';
  
- /*
+ // The four lesson-section grades, wrapped so they stack on a phone.
+@@ -70,7 +71,7 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
+             </div>
+             {!excused && Number.isFinite(Number(shares?.[key]?.sharePercent)) && Number(shares?.[key]?.possibleWeight) > 0 && (
+               <div data-section-share={key} style={{ marginTop: 2, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
+-                {shares[key].sharePercent}% of this grade
++                {wholeShares(shares)[key]}% of this grade
+               </div>
+             )}
+             {!hidden && !noEvidence && !excused && Number(split.unanswered) > 0 && (
+diff --git a/src/platform/student/wholeShares.js b/src/platform/student/wholeShares.js
+new file mode 100644
+index 000000000..079782f06
+--- /dev/null
++++ b/src/platform/student/wholeShares.js
+@@ -0,0 +1,20 @@
++/*
++ * SECTION SHARES AS WHOLE PERCENTS THAT ADD TO 100.
++ *
++ * Each share rounded by itself can add to 101 (9, 9, 74 and 9). So each is
++ * rounded down, and the points left over go to the shares that lost most.
++ * Shares that already round to 100 come out as they did. For printing only:
++ * no grade is worked out from these.
++ */
++export const wholeShares = (shares) => {
++  const parts = Object.entries(shares || {}).map(([key, share]) => ({ key, size: Number(share?.possibleWeight) || 0 }));
++  const all = parts.reduce((sum, part) => sum + part.size, 0);
++  if (!(all > 0)) return {};
++  parts.forEach((part) => {
++    part.exact = (part.size / all) * 100;
++    part.whole = Math.floor(part.exact + 1e-9);
++  });
++  const over = 100 - parts.reduce((sum, part) => sum + part.whole, 0);
++  [...parts].sort((a, b) => (b.exact - b.whole) - (a.exact - a.whole)).slice(0, over).forEach((part) => { part.whole += 1; });
++  return Object.fromEntries(parts.map((part) => [part.key, part.whole]));
++};
 diff --git a/tests/platform/studentGradeCenterActions.test.mjs b/tests/platform/studentGradeCenterActions.test.mjs
-index 895113501..00cd742ab 100644
+index 895113501..e1dbe1f20 100644
 --- a/tests/platform/studentGradeCenterActions.test.mjs
 +++ b/tests/platform/studentGradeCenterActions.test.mjs
-@@ -283,3 +283,21 @@ test('the section breakdown prints each section\'s share only from the shares it
+@@ -1,3 +1,4 @@
++import { wholeShares } from '../../src/platform/student/wholeShares.js';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -279,7 +280,26 @@ test('Grades reaches Home through the shared nav, with no second "← Home"', ()
+ test('the section breakdown prints each section\'s share only from the shares it was handed', () => {
+   const code = executableSource(breakdownSource);
+   assert.match(code, /shares = null/);
+-  assert.match(code, /\{shares\[key\]\.sharePercent\}% of this grade/);
++  assert.match(code, /\{wholeShares\(shares\)\[key\]\}% of this grade/);
    assert.match(code, /!excused && Number\.isFinite\(Number\(shares\?\.\[key\]\?\.sharePercent\)\)/);
    assert.match(gradeRow, /<GradeSectionBreakdown[^>]*shares=\{entry\.sectionShares\}/);
  });
 +
 +test('section shares on the page add to 100, whatever the sizes (they said 9, 9, 74 and 9)', () => {
-+  const graded = assignments.find((item) => item.id === 'graded');
-+  const sharesFor = (sizes) => {
-+    const id = `sizes-${sizes.join('-')}`;
-+    const sections = ['warmup', 'classwork', 'practice', 'dol'].slice(0, sizes.length)
-+      .map((role, at) => ({ id: role, role, title: role, questions: Array.from({ length: sizes[at] }, (_, n) => ({ id: `${role}${n}` })) }));
-+    const center = buildStudentGradeCenter(gradeCenterOptions({ assignments: [{ ...graded, id, sections, questions: undefined }], tracker: { [id]: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } } }));
-+    return Object.values(findGradeCenterEntry(center, id).sectionShares);
-+  };
-+  for (const sizes of [[3, 3, 25, 3], [1, 1, 1], [2, 2, 2, 1], [1, 6], [7, 11, 13, 17]]) {
-+    const shares = sharesFor(sizes);
-+    const total = shares.reduce((sum, share) => sum + share.possibleWeight, 0);
-+    assert.equal(shares.reduce((sum, share) => sum + share.sharePercent, 0), 100, JSON.stringify(shares));
-+    // Never more than a point from the true share.
-+    for (const share of shares) assert.ok(Math.abs(share.sharePercent - (share.possibleWeight / total) * 100) < 1, JSON.stringify(shares));
++  const printed = (...sizes) => Object.values(wholeShares(Object.fromEntries(sizes.map((possibleWeight, at) => [`s${at}`, { possibleWeight }]))));
++  assert.deepEqual(printed(3, 3, 25, 3), [9, 9, 73, 9]);
++  assert.deepEqual(printed(2, 8, 10, 3), [9, 35, 43, 13], 'already right: left alone');
++  assert.deepEqual(wholeShares(null), {});
++  assert.deepEqual(printed(0, 0), []);
++  const upTo = Array.from({ length: 13 }, (_, n) => n);
++  for (const a of upTo) for (const b of upTo) for (const c of upTo) for (const d of upTo) {
++    const sizes = [a, b, c, d];
++    const all = a + b + c + d;
++    if (!all) continue;
++    const got = printed(...sizes);
++    const alone = sizes.map((size) => Math.round((size / all) * 100));
++    assert.equal(got.reduce((sum, share) => sum + share, 0), 100, `${sizes}: ${got}`);
++    got.forEach((share, at) => assert.ok(Math.abs(share - (sizes[at] / all) * 100) < 1, `${sizes}: ${got}`));
++    if (alone.reduce((sum, share) => sum + share, 0) === 100) assert.deepEqual(got, alone, `${sizes}`);
 +  }
 +});
 -- 
