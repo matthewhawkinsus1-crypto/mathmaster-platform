@@ -48,7 +48,7 @@ So **once a Quiz is open, its words need no change** when its check moves. The E
 1. "Our lesson files hold 136 Exit Ticket questions in 47 lessons, and today's server has a marker for every one."
 2. "No lesson file has a Quiz yet, so everything we measured about the Quiz comes from made-up questions."
 3. "On a test computer, with made-up typed and choice questions and one student at a time, the server's answer came back in about two tenths of a second, over 117 presses, and a third of a second at worst. The first press after the server starts took two to three seconds. These are not classroom waits, which we have not measured."
-4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions arrive, an Exit Ticket will not open until the student reconnects; today it does. The same should follow for a Quiz. Once a Quiz is open, it will read as it does now. We tried the Quiz with made-up questions only, and we have not measured a connection that drops before the questions arrive."
+4. "With no internet today, an Exit Ticket still says right or wrong. After the change it will say the answer is saved, and show the result when the student reconnects. If the connection drops before the questions have arrived, the Exit Ticket or Quiz cannot open until the student reconnects. Once a Quiz is open, it will read as it does now; we tried that with made-up questions."
 
 ## 5. What this does not tell us
 
@@ -74,6 +74,6 @@ The browser checks behind the design page, on 22 December, were made with an old
 
 ## 7. How to run it again
 
-`counts.mjs` and `serverTime.mjs` read files only. `pressTime.mjs` and `offlineToday.mjs` need the Chromebook lane's rig: follow its README, `inside.sh` and `proveBlock` first, up to serving the build, then set `RIG` to its folder. They refuse to start unless the project's name begins with `demo-` and both emulators answer on this computer. Each run empties the emulators and seeds a made-up school. `collect.mjs` puts the results together.
+`counts.mjs` and `serverTime.mjs` read files only. `pressTime.mjs` and `offlineToday.mjs` need the Chromebook lane's rig: behind the corrected closed network of `claude/lane-safari-firefox-walk` (`41504acce`): follow its README up to serving the build, with `proveBlock` first, then set `RIG` to its folder. They refuse to start unless the project's name begins with `demo-` and both emulators answer on this computer. Each run empties the emulators and seeds a made-up school. `collect.mjs` puts the results together.
 
 Runs: two for the Exit Ticket began right after a start and one did not. For the Quiz, one did and two did not.
