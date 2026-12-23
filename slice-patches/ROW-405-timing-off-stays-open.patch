@@ -1,0 +1,166 @@
+From 9e4a95ba9eb2b624027dd3b3a2a5734a1da755bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:17:22 +0000
+Subject: [PATCH] An exit ticket whose timing is off closes with its lesson,
+ not before the bell
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../functions/shared/sectionDeadline.mjs.json |  3 +
+ .../notes/exit-ticket-timing-off.md           | 11 +++
+ functions/shared/sectionDeadline.mjs          |  4 +-
+ .../exitTicketTimingOffClose.test.mjs         | 97 +++++++++++++++++++
+ 4 files changed, 114 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
+ create mode 100644 tests/platform/exitTicketTimingOffClose.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+new file mode 100644
+index 000000000..64f339828
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9b6a69ddf555b40e","at":"+584,3","box":"a","what":"An exit ticket whose timing is off is not closed before the bell (docs/plans/switch-ledger/notes/exit-ticket-timing-off.md): it closes when the lesson does. Touches what counts; waits for the owner's yes."}
++]
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
+new file mode 100644
+index 000000000..06fd7c6d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-off.md
+@@ -0,0 +1,11 @@
++# An exit ticket whose timing is off is not closed before the bell (polish walk row 405)
++
++Box **a**, a change with no switch. **It touches what counts. It waits for the owner's yes, and needs a deploy of the functions.**
++
++**What was wrong:** a teacher could turn an exit ticket's timing off, and the student's page then showed no closing time. The server closed it all the same, five minutes before the bell (or as the lesson sets). An answer the student had chosen but not submitted was handed in and marked, and the exit ticket's grade for the day was made final, with questions not reached counted as 0.
++
++**What changes:** with the timing off, the exit ticket closes when the lesson does, as Classwork does. An answer chosen and not submitted is handed in then. This is one condition in `resolveAuthoritativeClose` (`functions/shared/sectionDeadline.mjs`).
++
++**What does not:** an exit ticket with its timing on, or never set. A teacher's own close, early opening, added time or reopening: each turns the timing on. Recovery's rules; but Recovery for an untimed exit ticket now waits for the end of the lesson's day, where it could start at the usual close. Grades already made final this way stay as they are.
++
++Held by `tests/platform/exitTicketTimingOffClose.test.mjs`.
+diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
+index b0c0386cb..47b38a186 100644
+--- a/functions/shared/sectionDeadline.mjs
++++ b/functions/shared/sectionDeadline.mjs
+@@ -581,7 +581,9 @@ export const resolveAuthoritativeClose = ({
+     }
+     const timeMultiplier = dolExtendedTimeMultiplier(studentProfile, { nowValue, timeZone });
+     const dol = resolveDolWindow({ assignment, window, classId, todayKey, timeMultiplier, capAtMs: finalCloseAtMs });
+-    if (dol.endsAtMs) {
++    // Timing turned off: no window of its own, as the student's page says (getDOLState). Each teacher close, early
++    // opening and reopening turns it on (assessmentRecovery.js), so "off" is always the later choice.
++    if (dol.endsAtMs && assignment?.dol?.enabled !== false) {
+       return {
+         closesAtMs: dol.endsAtMs,
+         reason: dol.teacherClosed ? 'teacher-dol-close' : dol.teacherRecovery ? 'teacher-dol-recovery-close' : 'dol-close',
+diff --git a/tests/platform/exitTicketTimingOffClose.test.mjs b/tests/platform/exitTicketTimingOffClose.test.mjs
+new file mode 100644
+index 000000000..e8359201e
+--- /dev/null
++++ b/tests/platform/exitTicketTimingOffClose.test.mjs
+@@ -0,0 +1,97 @@
++// AN EXIT TICKET WHOSE TIMING IS OFF HAS NO CLOSING TIME OF ITS OWN.
++//
++// The student's page showed none, but the server's rule never asked: at the
++// usual close before the bell an answer the student had only chosen was handed
++// in, marked, and the exit ticket's grade for the day was made final.
++process.env.TZ = 'America/Chicago';
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { getDOLState } from '../../src/assignmentLifecycle.js';
++import { buildResponseCheckpointAction } from '../../src/platform/performance/responseCheckpoint.js';
++import { buildDolClose, buildDolExtension, buildDolWindowOpening } from '../../src/platform/assessment/assessmentRecovery.js';
++import { decideCheckpointFinalization } from '../../functions/shared/responseCheckpointFinalizer.mjs';
++import { ORIGINAL_OPPORTUNITY, resolveOriginalOpportunity } from '../../functions/shared/sectionRecoveryEligibility.mjs';
++import { resolveAuthoritativeClose } from '../../functions/shared/sectionDeadline.mjs';
++
++const DAY = '2026-09-14';
++const WHO = { classId: 'class-a', classPeriod: 'Period 3' };
++// 10:00 to 10:50: the usual close is 10:45.
++const schedule = {
++  version: 2,
++  daySchedules: { A: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '10:50' } } } },
++  weeklyDayTypes: { 1: 'A' }, dayTypeOverrides: { [DAY]: 'A' }, modifiedSchedules: {},
++};
++const at = (time, day = DAY) => new Date(`${day}T${time}:00`).getTime();
++const clock = (ms) => new Date(ms).toLocaleString('en-US', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
++const question = (id, activityRole) => ({ questionId: id, type: 'orderedPair', activityRole, prompt: 'Where do the lines meet?', solution: [2, 5] });
++const lesson = (dol) => ({
++  id: 'A1', schemaVersion: 5, assignedClassIds: ['class-a'], dueAt: '2026-09-18', lateDueAt: '2026-09-18',
++  dol: { instructionDate: DAY, ...dol },
++  sections: [
++    { id: 's-classwork', role: 'classwork', questions: [question('cw-1', 'classwork')] },
++    { id: 's-dol', role: 'dol', questions: [question('dol-1', 'dol'), question('dol-2', 'dol')] },
++  ],
++});
++const OFF = lesson({ enabled: false });
++const closeOf = (assignment, nowValue, activityRole = 'dol') => resolveAuthoritativeClose({ assignment, activityRole, schedule, ...WHO, nowValue });
++
++// What the student chose at 10:42 and did not submit, as the browser saves it.
++const chosen = (assignment) => ({
++  ...buildResponseCheckpointAction({
++    identity: { studentId: 'S1', assignmentId: 'A1', questionIndex: 1, questionId: 'dol-1', variantIndex: 0, generationKey: 'A1|S1|1|variant:0' },
++    question: assignment.sections[1].questions[0], activityRole: 'dol', answerState: { isComplete: true, responseKey: '(1,1)', parts: [] },
++    revision: 1, finalizeAt: new Date(at('10:45')).toISOString(), finalizationReason: 'dol-close', finalizationContext: WHO, previousTotalAttempts: 0, capturedAt: at('10:42'),
++  }).payload,
++  classId: 'class-a', serverAcknowledgedAt: new Date(at('10:42')), status: 'active',
++});
++const minuteJob = (assignment, now) => decideCheckpointFinalization({
++  checkpoint: chosen(assignment), assignment, gradeDocument: { studentId: 'S1', ...WHO, gradesByAssignment: {} }, gradeDocumentId: 'S1',
++  question: assignment.sections[1].questions[0], schedule, classPeriod: WHO.classPeriod, now,
++});
++
++test('timing off: an answer the student only chose is not handed in at the usual close, but when the lesson closes', () => {
++  const after = minuteJob(OFF, at('10:46'));
++  assert.equal(after.action, 'reschedule', 'even one saved with the old closing time');
++  assert.equal(after.finalizeAt, closeOf(OFF, at('10:46'), 'classwork').closesAtMs, 'when Classwork closes');
++  assert.equal(clock(after.finalizeAt), '9/18, 11:59 PM');
++  assert.equal(minuteJob(OFF, at('00:01', '2026-09-19')).action, 'finalize', 'then it is, as Classwork is');
++});
++
++test('timing off: the server says what the student\'s page says, all day', () => {
++  for (const time of ['09:00', '10:20', '10:46', '15:00']) {
++    assert.equal(getDOLState({ assignment: OFF, schedule, ...WHO, nowValue: new Date(at(time)) }).status, 'unavailable', `${time}: the page shows no window`);
++    const close = closeOf(OFF, at(time));
++    assert.equal(close.reason, 'assignment-final-deadline', time);
++    assert.equal(clock(close.closesAtMs), '9/18, 11:59 PM', time);
++  }
++  // So Recovery does not call it closed while the student can still answer.
++  assert.equal(resolveOriginalOpportunity({ assignment: OFF, section: 'dol', schedule, ...WHO, studentId: 'S1', nowValue: at('10:46') }).status, ORIGINAL_OPPORTUNITY.OPEN);
++});
++
++test('timing on, or never set: closed at the usual time, as before', () => {
++  for (const [name, assignment] of [['on', lesson({ enabled: true })], ['never set', lesson({})]]) {
++    assert.equal(clock(closeOf(assignment, at('10:46')).closesAtMs), '9/14, 10:45 AM', name);
++    assert.equal(closeOf(assignment, at('10:46')).reason, 'dol-close', name);
++    assert.equal(minuteJob(assignment, at('10:46')).action, 'finalize', name);
++  }
++});
++
++test('a teacher\'s own close, early opening, reopening or added time still sets the close, on a lesson whose timing was off', () => {
++  const pressed = (dol) => ({ ...OFF, dol });
++  const how = { assignment: OFF, classId: 'class-a', dateKey: DAY };
++  const closed = pressed(buildDolClose({ ...how, now: at('10:30') }).dol);
++  assert.deepEqual([clock(closeOf(closed, at('10:31')).closesAtMs), closeOf(closed, at('10:31')).reason], ['9/14, 10:30 AM', 'teacher-dol-close']);
++  const early = pressed(buildDolWindowOpening({ ...how, recovery: false, now: at('10:10') }).dol);
++  assert.deepEqual([clock(closeOf(early, at('10:11')).closesAtMs), closeOf(early, at('10:11')).reason], ['9/14, 10:20 AM', 'dol-close']);
++  const reopened = pressed(buildDolWindowOpening({ ...how, recovery: true, now: at('11:30') }).dol);
++  assert.deepEqual([clock(closeOf(reopened, at('11:31')).closesAtMs), closeOf(reopened, at('11:31')).reason], ['9/14, 11:40 AM', 'teacher-dol-recovery-close']);
++  const longer = pressed(buildDolExtension({ ...how, currentEndsAtMs: at('10:45'), minutes: 3, now: at('10:40') }).dol);
++  assert.deepEqual([clock(closeOf(longer, at('10:46')).closesAtMs), closeOf(longer, at('10:46')).reason], ['9/14, 10:48 AM', 'teacher-dol-recovery-close']);
++  for (const { dol } of [closed, early, reopened, longer]) assert.equal(dol.enabled, true, 'each turns the timing on, so "off" is always the later choice');
++  // Turned off again after that: no window, on the page or here.
++  const offAgain = pressed({ ...closed.dol, enabled: false });
++  assert.equal(getDOLState({ assignment: offAgain, schedule, ...WHO, nowValue: new Date(at('10:46')) }).status, 'unavailable');
++  assert.equal(closeOf(offAgain, at('10:46')).reason, 'assignment-final-deadline');
++});
+
+base-commit: c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
+-- 
+2.43.0
+

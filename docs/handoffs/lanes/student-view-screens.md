@@ -11,6 +11,14 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | Today's Home, no switch (`FL-1`) | 6,897 compressed bytes off every student's Home; 7,886 left before CI's check fails, where there were 989. Nothing on a screen changes | Gated: 22,159 pass, 0 fail, 2 skipped. Audit eleven: take, once a full suite ends on the cut for `main` `e9327740c`; audit four's has (22,159 pass, 0 fail). Waits for the owner's yes, Q272. Notes: `slice-patches/FL-1-student-home-delivery.md` |
 | 4, first load | Switched on, the student Home is 684.7 KB first, down from 720.9 KB (ceiling 693.0) | `SV-4-4-first-load.patch` cut again on `FL-1` (`1bff40b8`, after one failure in the places lane's full suite, fixed). Screens walk, 20 of 20 planted faults, timings: done. The places lane's gate passed: 22,334 pass, 0 fail, 480 of 480 browser checks. Audit eleven: take, nothing owed, with its test `SV-4-5-never-mounted-again.patch` (`23a800ab`). Both are group 9 of the places lane's landing set. Notes: `slice-patches/SV-4-4-first-load-delivery.md` |
 
+## Polish walk rows (23 December, from the integrator)
+
+| Row | Finding | State |
+| --- | --- | --- |
+| 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | Cut: `ROW-405-timing-off-stays-open.patch` (`c26a28e8`). Full suite running. Then audits four and eleven, the owner's yes, a functions deploy |
+| 459 | Reproduced in both teacher views | Cut: `ROW-459-morning-after-a-lesson.patch` (`2ab1ca74`). Full suite queued. Then audit eleven and the owner's yes |
+| 163 | Does not reproduce as written: with the switches off, both menus hide what they should. Read in the code: the browser has one fixed copy of the switches, so a second district gets the first one's menu | Nothing cut. It is row 334's missing piece, which the integrator holds |
+
 ## Settled by the integrator (22 December)
 
 - The frame lane owns the hidden-grade choice and passes it in; grades show until then.
