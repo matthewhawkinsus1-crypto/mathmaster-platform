@@ -10,21 +10,23 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**; full run clean |
 | REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
-| DOL-QUIZ-SERVER-MARKED-ONLY, recut `dd587c6469b7…` | **TAKE**, once the lane's full run is clean. All three gaps are closed. Owner's yes, teachers see it |
-| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, on the same condition |
+| DOL-QUIZ-SERVER-MARKED-ONLY, recut `dd587c6469b7…` | **DO NOT LAND THIS CUT**: the lane's full run failed in three Pre-Flight test files. The rule itself is sound; a new cut, tests only, is on its way |
+| AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE**, with the new cut of DOL-QUIZ |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
 | GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
 | Tool-sample 3 `e16f4b2a35d3…`, 4 `48b6d2a6d1f6…`, 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
-| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…` | **TAKE WITH CHANGES**: `vertex` and `expression` are still dropped |
-| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patch 2 is final**: the lane reports 22,117 tests, 0 fail, 2 skipped (their run, not mine). The owed change is made: the off build is main's, file for file. The screens are audit eight's |
+| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, second cut `8070c04f596f…` | **TAKE WITH CHANGES**: the code is right; one line of its own test fails |
+| Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
+| GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
+| PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `73053cc83b7d…`, `a386312606a9…`, `b869f9582c10…`, `e1a563079ac4…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. The first four things are mended; four new ones are owed before any screen shows "checked" |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
-| CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, once the lane's full run is clean. **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
+| CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
 | CONTENT-FIXES-2-EXAM `55da3012f078…` and CONTENT-FIXES-3-TO-5-EXAM, recut `d12a05502937…` | **TAKE** for the keys, once the lane's full run on the new base is clean |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
@@ -779,7 +781,7 @@ None has a switch, and none marks stored work again. The lane's full runs had no
 - **Switch off:** 120 server outputs identical, and 0 of 783 built files differ from the base.
 - **Planted faults:** 8 of 9 red. Green: the import dropping `nameLines`. The question then asks for the lines, which is the safe side. Worth one test.
 - **Gates here:** ledger 0 from main, lint 0, 28 of 28. The lane reports a clean full run (22,220 pass, 0 fail, 2 skipped).
-- **Not checked by me:** that the setting is locked once a student has started, and the screens, which are audit eight's.
+- **The setting is not locked.** The lane reports, and audit eight tried it, that the tick can still be changed from Assignments after a student has work: main's check for that never runs there. I did not try it. The screens are audit eight's.
 - It sits on PRECALCULUS-E, so it cannot be switched on before PRECALCULUS-E2-AUDIT-FIXES.
 
 ### The same patches on the new main `06dfdc16382a`
@@ -828,3 +830,28 @@ Nothing loads the check, so it can land. My first four points are mended: the wo
 - **Planted faults:** 13, 11 red. Green: a number standing alone in the words counted as plain, and the bends of an absolute value left out of the marks.
 - **CARDS-PREDICT** is what I owed them: 22.3 is right for its points, and `predictFromModel` is on the list of faults.
 - **Gates here:** ledger 0, lint 0, 49 of 49 on all ten AI patches together, tree `10adc15f670c`. The lane reports a clean full run (22,197 pass, 0 fail).
+
+## Tool-sample 6, second cut (`8070c04f596f…`, on patch 2, main `06dfdc16382a`, tree `770c73972df4`): TAKE WITH CHANGES
+
+- **Owed, one line, in the patch's own test file.** `importRefusesAnotherCurve.test.mjs`, "function operations keeps the coefficients it reads", fails: 6 of 7 pass. The test wants the message to start with `V5 question 1:`, and it starts with `Error: V5 question 1:`. Without the `^` all 7 pass. The full run queued on this cut will fail there.
+- **Both changes I asked for are made.** `vertex`, `expression`, `equation`, `formula`, `zeros`, `factors` and `d` are refused by name. A data set's own `mode` (5, a word, a list) imports again.
+- **Nothing good in the repository is refused:** 262 question files, 70 of which import, and 93 tool actions with their own sample data: none changes.
+- **Raised, not owed:** right `a`, `h`, `k` with a matching `equation`, `expression` or `vertex` beside them used to import and is refused now. The message says to leave it out. An `equation` beside the function, not inside it, is still accepted.
+- **Planted faults:** 20 of 20 red, with that line mended. Ledger 0, lint 0; 605 of 606 import tests pass. **Not run:** the full suite and the build.
+
+## Tool-sample 8, count of fraction-sum keys (`14dcf0f94d66…`, on patch 5, tree `63b344247eeb`)
+
+The tool is audit four's to pass. I checked only that it counts what patch 5 changes, against main's grader and patch 5's.
+
+- 9,965 random keys with a slash. All 7,038 keys for which patch 5 stops taking an answer main takes are counted under LOOK AT. None is missed, and no other key is put there.
+- It has no way to write. The emulator test passes 2 of 2 and finds every document unchanged; 8 of 8 others pass; ledger 0 from main, lint 0.
+- It reads lessons, drafts and the Path bank. It says itself that it cannot tell what the author meant.
+
+## GEOMETRY-A6-SHAPES-SWITCH (`5fc176f828f8…`, on GEOMETRY-B2, tree `328b87835be3`): TAKE for the marking, both switches off
+
+- **Both off:** 0 of 783 built files differ from GEOMETRY-B2's build, and the server holds every one of these questions.
+- **Shapes alone on:** a Shapes answer is marked by the server. A Proof Builder question is held, and so is one that names both tools.
+- **What I found on GEOMETRY-A2 is mended.** A typed rule over 240 characters is refused unread. 60,000 random entries against the guard every other box uses: 97 differ, and the ones printed all end in a stop, a space and a stop, which this one refuses.
+- Rules I typed: `3+x`, `x--3`, `x+6/2`, `x+3.` are right for `x+3`; `x+3y`, `x+3,`, `x+3..` and an empty one are wrong. The slowest took 1 ms.
+- **Planted faults:** 9, 7 red. Green: one clause that another already covers, and an empty rule counted as filled in, which is worth one test.
+- **Gates here:** ledger 0 from main, lint 0, 168 tests that touch it pass. The ledger is 1 counted from GEOMETRY-B2 alone, so land them together. The lane reports a clean full run (22,234 pass, 0 fail, 2 skipped). **Not run by me:** the full suite, the emulator, a browser.
