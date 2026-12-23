@@ -2,6 +2,93 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Six patches for the teacher's data screens
+
+| Patch | sha256 | Tree on `06dfdc16382a` | Tree on `5f52032a5c5c` | Verdict |
+|---|---|---|---|---|
+| `TEST-CHECKS-FOLD` (row 147) | `b2b65a8a4cdb` | `56a1c789394e` | `92a9f3e0da79` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| `ANALYTICS-FITS-THE-CLASS` (154) | `5512eafef7b3` | `f775d7cf6cda` | `1058e69a22e0` | **TAKE WITH ONE CHANGE**, then once the owner says yes |
+| `PARENT-CONTACTS-FORM` (158) | `cb89ecb98c02` | `d2f4d6e151eb` | `8fac73058545` | **TAKE** once the owner says yes |
+| `GRADES-DETAILS-QUESTION-TEXT` (42) | `6f042d6d9905` | `cf99d84d130f` | `8a896cf5c68c` | **TAKE** once the owner says yes |
+| `ACTION-CENTER-NAMES-THE-LESSON` (169) | `56d91d4abcc1` | `df36bfcffeb1` | `81ca57c43a52` | **TAKE** once the owner says yes |
+| `TEKS-PATHWAY-TEST` (test only) | `f729392aeb54` | `3e78d752e6d0` | `fdd97acdae18` | **TAKE**, after `TEKS-OPENS-ON-CLASS-COURSE` |
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` @ `5aed0793a`. All six trees on `5f52032a5c5c` are the lane's; it gives none for the new main, so those are mine. `TEKS-PATHWAY-TEST` sits on `TEKS-OPENS-ON-CLASS-COURSE` (`c925ea7b4a2e`), which audit one read and I did not.
+
+I pressed the five that change a screen, main beside patched, on the made-up school at 1366 by 768, behind my network block, from the teacher's side menu.
+
+### TEST-CHECKS-FOLD: it can hide a failed check
+The list folds when the Test is not *blocked*. But a check can fail without blocking. I ran the real preflight code and then the real screen (Secure Exams, the Test panel):
+
+| Test | Main shows | The patch shows |
+|---|---|---|
+| All checks pass | 10 ticks | one line, "Secure preflight passed" |
+| Review optional, and no Review section | "passed", with **✗ Review: configured** in view | "passed", and **the ✗ is folded away**, with nothing else said |
+| Blocked | list open, error below | the same |
+
+"Every declared family can be privately graded" can fail the same way, though there a warning stays in view.
+
+**The change:**
+1. `src/components/teacher/TestCycleControls.jsx:538`: `<details open={blocked}>` becomes `<details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>`.
+2. `tests/platform/testChecksFold.test.mjs`, the first `assert.match`: its pattern becomes `/^<details open=\{blocked \|\| \(preflight\.checks \|\| \[\]\)\.some\(\(check\) => !check\.passed\)\}>\s*<summary /`.
+3. The ledger record for that line is written again.
+
+Tried 1 and 2: the test passes. On screen the ✗ is in view again, an all-passed Test still folds to one line, and a blocked one is unchanged.
+
+### ANALYTICS-FITS-THE-CLASS: it can take real numbers off the page
+It shows the same students and changes no figure. For an Algebra II class with no Algebra I work, the empty table goes, as intended. But the rule reads only the class's course. **An Algebra II class that has done Algebra I work has real numbers in that table, and they vanish.** I ran it with one such student: 71% and 62% on main, no table with the patch. The lane's own page says a demo Algebra II class shows 42 Algebra I questions on the TEKS screen, so such classes are to be expected.
+
+**The change:**
+1. In `src/components/analytics/TeacherAnalyticsDashboard.jsx`, the `algebraOne` line becomes:
+```js
+  // A class in another course that has done Algebra I work keeps the table: its numbers are real.
+  const algebraOne = !courses.length || courses.includes('algebra1')
+    || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
+```
+2. In `tests/platform/analyticsFitsTheClass.test.mjs`, before "both halves of the page start at the left":
+```js
+test('a class in another course that has done Algebra I work keeps the table: its numbers are real', async () => {
+  const Dashboard = (await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
+  const { DistrictAnalyticsView } = await loader.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx');
+  const { output } = mount(Dashboard, { students: [{ id: 's0' }], masteryProfilesByStudentId: { s0: { teks: { 'A.5A': { mastery: { estimate: 62 } } } } }, learningProfilesByStudentId: { s0: { courseId: 'algebra2' } } });
+  assert.ok(strands(DistrictAnalyticsView(findElement(output, (element) => element.type === DistrictAnalyticsView).props)));
+});
+```
+3. The ledger record for that hunk is written again.
+
+Tried 1 and 2: all pass, the new test is red on the lane's code, and the empty table still goes.
+
+### PARENT-CONTACTS-FORM: layout only
+- **What is stored is the same.** I filled every box and saved, on main and with the patch. The two records have the same fields and the same values, apart from times and ids. Nothing new is written, so the data map needs nothing.
+- **Who sees it is the same.** The diff touches styles, one class name and nothing that reads or saves. The history list still draws what it drew.
+- **The look:** two date boxes stood 3 pixels outside the card on main; now all seven sit inside it on one edge. "Message a family" still opens the message.
+- **A gap that was there before:** no test in this patch notices if the Notes box saves into Outcome. I broke it and nothing here went red. I did not look for one elsewhere, and I ask for no change.
+
+### GRADES-DETAILS-QUESTION-TEXT: the right text, and no grade moves
+- **The text is what the student read.** I took all 1,729 questions of the 57 lesson files. The patch shows text for 1,227 and none for 502. For each of the 1,227 I made the question for eight students, with retries: the prompt was the stored text every time, and nothing beside it differed.
+- **On screen** (Grades, Algebra I Period 1, Slope Foundations, Details): six cards, each with its own question. Every score, try count, time and button is the same as main's. It is drawn from the lesson already open on that page, for the student already chosen.
+- **One limit:** if a teacher repairs a question after a student answered, the page shows the repaired words. The older question types that draw their own numbers are in none of those lessons, so I did not check them.
+
+### ACTION-CENTER-NAMES-THE-LESSON
+Same three rows, same order, same buttons. Two rows of one class that differed only by date now name their lessons.
+
+### TEKS-PATHWAY-TEST
+Green with its course patch, and red when I put main's screen back.
+
+### What else I ran
+- **The lane's tests** pass for all six. **My own breaks:** eleven, ten red; the green one is the Notes box above.
+- **First load by content**, the five together: 0 on sign-in, student Home and teacher Home. Only the five screens' own files differ.
+- **The ledger** passes for each patch.
+
+**Not run:** the whole suite, a phone, the new teacher view, a real Test's preflight from the server (I fed the real panel results made by the real preflight code).
+
+**For the owner,** each on its own yes:
+1. "May a Test's passed checks fold into one line, with the list open whenever a check has failed?"
+2. "May Analytics leave out the Algebra I table for a class in another course with no Algebra I work?"
+3. "May the Parent Contacts form line up, with nothing about what it saves changed?"
+4. "May a student's page in Grades show each question's text, except where students got different versions?"
+5. "May each Action Center row name its lesson?"
+
 ## Two re-cuts: solver 5D, and exit ticket timing
 
 | Patch | sha256 | Tree on `06dfdc16382a` | Verdict |
