@@ -1,9 +1,9 @@
 diff --git a/docs/platform/WHOLE_BANK_CHECK.md b/docs/platform/WHOLE_BANK_CHECK.md
 new file mode 100644
-index 000000000..025848226
+index 000000000..8ab02b49f
 --- /dev/null
 +++ b/docs/platform/WHOLE_BANK_CHECK.md
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,62 @@
 +# The whole-bank check
 +
 +**A safety test's list grows with this.** `tests/platform/operatorToolsOneOpener.test.mjs` names every script that reaches a module loaded by a computed name, and pins how many there are. It goes from 15 to 20. The five are:
@@ -22,6 +22,7 @@ index 000000000..025848226
 +
 +- **A wrong key that is already there, in most questions.** It can work out the answer from the question's words for only 369 of the 3,573 Path and exam rows. For about 1,500 more it compares the solution's last line with the marked answer, which finds a slip but not a mistake made in both.
 +- **So the rest were read.** On 23 December, 3,061 rows were solved one by one by separate AI sessions, not by people, that were not told the checker's findings. 70 wrong keys had been hidden among them, and all 70 were caught. One version of each row was read. The 774 answers that the content-fixes patches change were read the same way: 32 hidden, 32 caught, and nothing found wrong in a question they rewrote. `scripts/whole-bank-key-record.json` holds the answers as they stood, so any later change to one must be read before it passes.
++- **A wrong answer in most lesson questions. Lessons are not held by the record.** It holds the Path, exam and secure Test questions only. A lesson answer that no rule can work out can change to a wrong one without this check going red. An audit planted four wrong answers in lessons, and three passed.
 +- What a figure shows, and algebra with letters in a solution.
 +- Whether a sentence is true, except where a rule was written for that question (`familyTruths.mjs`).
 +- Answers given in a tool that works its key out from the question's own numbers. Those are read as text only.
@@ -32,7 +33,8 @@ index 000000000..025848226
 +node scripts/check-whole-bank.mjs                  the full check, about three minutes on four processors
 +node scripts/check-whole-bank.mjs --mode ci        about a minute and a half
 +node scripts/check-whole-bank.mjs --bank asvab     one bank
-+node scripts/check-whole-bank.mjs --accept-keys    after a question's words or key changed: READ what it prints
++node scripts/check-whole-bank.mjs --accept-keys    after a question's words or key changed: it prints every
++                                                   changed answer in full, then records them. READ them
 +```
 +
 +`tests/platform/wholeBankCheck.test.mjs` runs the quick mode with the platform suite, on every pull request.
@@ -49,12 +51,12 @@ index 000000000..025848226
 +| It says | Do this |
 +|---|---|
 +| NEW, with a fault | Fix the question. |
-+| questions whose answer no rule can work out are new or changed | Run it with `--accept-keys`, read each printed answer, and commit `scripts/whole-bank-key-record.json`. |
++| questions whose answer no rule can work out are new or changed | Run it with `--accept-keys`, read each printed answer, and commit `scripts/whole-bank-key-record.json`. It records only what it printed. A secure Test question is never printed: open its file, read it, and add `--secure-read`. |
 +| COULD NOT CHECK | The question does not generate or cannot be marked. Fix it. |
 +
 +`scripts/whole-bank-known-faults.json` lists faults somebody already holds, with who. Take a line out when its fix lands. Never add one to get green.
 +
-+A fault in a secure Test is printed as its bank and its kind only, because this repository is public.
++For a secure Test the check prints the kind of fault only, never which Test or which question, because this repository and its CI log are public. To see which, run it on your own computer with `--out report.json`, and do not commit the report.
 +
 +## The step for CI
 +
@@ -66,10 +68,10 @@ index 000000000..025848226
 +```
 diff --git a/scripts/check-whole-bank.mjs b/scripts/check-whole-bank.mjs
 new file mode 100644
-index 000000000..9a0134777
+index 000000000..22061c33b
 --- /dev/null
 +++ b/scripts/check-whole-bank.mjs
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,97 @@
 +#!/usr/bin/env node
 +/**
 + * THE WHOLE-BANK CHECK: every question in the repository, every version of it.
@@ -79,7 +81,8 @@ index 000000000..9a0134777
 + *   node scripts/check-whole-bank.mjs --mode deep         more versions of the largest families
 + *   node scripts/check-whole-bank.mjs --bank asvab,act    some banks only
 + *   node scripts/check-whole-bank.mjs --out report.json   the findings as data
-+ *   node scripts/check-whole-bank.mjs --accept-keys       after reading each changed answer (keyRecord.mjs)
++ *   node scripts/check-whole-bank.mjs --accept-keys       print every changed answer in full, then record them (keyRecord.mjs)
++ *   node scripts/check-whole-bank.mjs --accept-keys --secure-read   the same, once the changed secure Test questions were read in their file
 + *
 + * What it looks for: an option the server marks right beside the key, a key the
 + * server refuses, a key that is not the answer to its own question, a hint that
@@ -89,17 +92,15 @@ index 000000000..9a0134777
 + * Exit 1 on any fault not in scripts/whole-bank-known-faults.json, on a changed
 + * answer nobody has accepted, or when a question could not be checked.
 + * Reads the repository's own files. Writes only --out and, with --accept-keys,
-+ * scripts/whole-bank-key-record.json. It never prints a secure Test's numbers.
++ * scripts/whole-bank-key-record.json. It never prints a
++ * secure Test's words or numbers, nor which one has a fault.
 + */
 +import './lib/operatorLoadGuard.mjs';
 +import { readFileSync, writeFileSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
-+import { effectivePathVariants, substitutePlaceholders } from '../functions/shared/pathQuestionGeneration.mjs';
-+import { compareRecord, recordFor, rowKey, workedRows } from './lib/wholeBank/keyRecord.mjs';
-+import { MODES, ROOT, faultKey, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
-+import { answersOf } from './lib/wholeBank/truth.mjs';
-+import { versionsOf } from './lib/wholeBank/versions.mjs';
++import { acceptedRecord, compareRecord, readingsFor, recordFor, workedRows } from './lib/wholeBank/keyRecord.mjs';
++import { MODES, ROOT, errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank, summarize } from './lib/wholeBank/run.mjs';
 +
 +if (process.argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].split('\n').slice(2).map((line) => line.replace(/^ \* ?/, '')).join('\n')); process.exit(0); }
 +const argOf = (name) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : null; };
@@ -137,34 +138,37 @@ index 000000000..9a0134777
 +}
 +console.log(`Faults: ${live.length} (${live.length - fresh.length} known, ${fresh.length} new). In drafts nobody is served: ${run.faults.filter((fault) => fault.bank === 'drafts' && !isNote(fault)).length}. Notes: ${notes.length}.`);
 +for (const [kind, byBank] of Object.entries(summary.kinds)) console.log(`  ${kind}: ${Object.entries(byBank).map(([bank, count]) => `${bank} ${count}`).join(', ')}`);
-+for (const fault of [...new Map(fresh.map((entry) => [`${faultKey(entry)}${entry.detail}`, entry])).values()].slice(0, 60)) console.log(`NEW  ${faultKey(fault)}  ${fault.detail}  ${fault.seen ? `"${fault.seen}"` : ''}  (${fault.shown} of ${fault.of} versions)`);
++for (const fault of [...new Map(fresh.map((entry) => [`${faultKey(entry)}${entry.detail}`, entry])).values()].slice(0, 60)) console.log(`NEW  ${faultLine(fault)}`);
 +if (cleared.length) console.log(`${cleared.length} known faults did not show in this run. If a fix has landed, take them off the list:\n${cleared.slice(0, 40).map((key) => `  ${key}`).join('\n')}`);
-+run.errors.slice(0, 10).forEach((entry) => console.log(`COULD NOT CHECK  ${entry.bank} ${entry.id}: ${entry.error}`));
++run.errors.slice(0, 10).forEach((entry) => console.log(`COULD NOT CHECK  ${errorLine(entry)}`));
 +
++const readings = readingsFor(banks, unread);
++const listed = accept ? readings : readings.slice(0, 40);
 +if (unread.length) {
 +  console.log(`\n${unread.length} questions whose answer no rule can work out are new or changed since the record. Read each answer:`);
-+  const wanted = new Set(unread.slice(0, 40));
-+  for (const { bank, documents, draft, secret } of banks) {
-+    if (draft) continue;
-+    if (secret) { documents.map((document) => rowKey(bank, document.id, 'all')).filter((key) => wanted.has(key)).forEach((key) => console.log(`  ${key}  (secure Test: open the file to read it)`)); continue; }
-+    for (const document of documents) for (const { template, variantIndex } of effectivePathVariants(document)) {
-+      const key = rowKey(bank, document.id, variantIndex);
-+      if (!wanted.has(key)) continue;
-+      const { generator, variants, ...body } = template;
-+      const { scopes } = versionsOf(template, { cap: 200 });
-+      const question = substitutePlaceholders(body, scopes[Math.floor(scopes.length / 2)] || {});
-+      const answers = answersOf(question).map((answer) => `${answer.field.label || answer.id}: ${answer.options ? answer.options.find((option) => option.id === String(answer.key))?.label : answer.key}`);
-+      console.log(`  ${key}\n    ${String(question.prompt).slice(0, 240)}\n    -> ${answers.join(' ; ').slice(0, 240)}`);
-+    }
-+  }
++  for (const { key, text, file } of listed) console.log(file ? `  a secure Test question changed: open ${file} and read it` : `  ${key}\n    ${text}`);
++  if (listed.length < unread.length) console.log(`  ... and ${unread.length - listed.length} more. --accept-keys prints them all.`);
 +}
++// A changed answer a rule worked out needs no reader to pass, but it is recorded too, so it is printed too.
++if (accept) {
++  const every = compareRecord(record, now);
++  const worked = readingsFor(banks, [...every.changed, ...every.added].filter((key) => !unread.includes(key)));
++  if (worked.length) console.log(`\n${worked.length} more changed, and a rule worked each answer out and found it right:`);
++  for (const { key, text } of worked) if (text) console.log(`  ${key}\n    ${text}`);
++}
++let unaccepted = unread.length;
 +if (accept && (fresh.some((fault) => fault.place === 'key') || run.errors.length)) console.log('\nThe record is not written while a key is wrong or a question could not be checked.');
 +else if (accept) {
-+  writeFileSync(RECORD, `${JSON.stringify(Object.fromEntries(Object.entries(now).sort(([a], [b]) => (a < b ? -1 : 1))), null, 0).replace(/,"/g, ',\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}')}\n`);
-+  console.log(`\nRecord written: ${Object.keys(now).length} rows (${difference.added.length} new, ${difference.changed.length} changed, ${difference.gone.length} gone).`);
++  // Only what was printed above, and a secure Test's questions only when somebody says they read them.
++  const shown = listed.filter((reading) => !reading.file || process.argv.includes('--secure-read')).map((reading) => reading.key);
++  const { next, held } = acceptedRecord({ record, now, unread, shown });
++  unaccepted = held.length;
++  writeFileSync(RECORD, `${JSON.stringify(Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : 1))), null, 0).replace(/,"/g, ',\n"').replace(/^\{/, '{\n').replace(/\}$/, '\n}')}\n`);
++  console.log(`\nRecord written: ${Object.keys(next).length} rows. ${shown.length} answers read and recorded; ${difference.gone.length} rows gone.`);
++  if (held.length) console.log(`${held.length} secure Test questions changed and are NOT recorded: they are never printed. Open each file named above, read them, then run this again with --secure-read.`);
 +}
 +if (out) writeFileSync(out, `${JSON.stringify({ mode, summary, faults: run.faults, errors: run.errors }, null, 1)}\n`);
-+process.exit(fresh.length || run.errors.length || (unread.length && !accept) ? 1 : 0);
++process.exit(fresh.length || run.errors.length || unaccepted ? 1 : 0);
 diff --git a/scripts/lib/wholeBank/familyTruths.mjs b/scripts/lib/wholeBank/familyTruths.mjs
 new file mode 100644
 index 000000000..9c8b6de8d
@@ -213,10 +217,10 @@ index 000000000..9c8b6de8d
 +};
 diff --git a/scripts/lib/wholeBank/keyRecord.mjs b/scripts/lib/wholeBank/keyRecord.mjs
 new file mode 100644
-index 000000000..b5a971106
+index 000000000..ca9b0ada5
 --- /dev/null
 +++ b/scripts/lib/wholeBank/keyRecord.mjs
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,126 @@
 +/*
 + * THE KEYS NO RULE CAN WORK OUT, HELD BY A RECORD.
 + *
@@ -232,13 +236,17 @@ index 000000000..b5a971106
 + *
 + *   node scripts/check-whole-bank.mjs --accept-keys
 + *
-+ * prints each changed question worked in one version, then writes the record.
++ * prints EVERY changed question worked in one version, then writes the record.
++ * It records nothing it did not print. A secure Test's answer is never printed
++ * (this repository, and so its CI log, is public): its line stays as it was
++ * until --secure-read says somebody opened the file and read it.
 + * Hints, solutions, wrong options and number ranges are not in the digest:
-+ * changing those never needs it. Pure.
++ * changing those never needs it. A lesson's answers are not in the record at all. Pure.
 + */
 +import { createHash } from 'node:crypto';
-+import { effectivePathVariants } from '../../../functions/shared/pathQuestionGeneration.mjs';
++import { effectivePathVariants, substitutePlaceholders } from '../../../functions/shared/pathQuestionGeneration.mjs';
 +import { answersOf } from './truth.mjs';
++import { versionsOf } from './versions.mjs';
 +
 +const NAME = /[A-Za-z_]\w*/g;
 +const BLANK = /\{\{\s*([A-Za-z_]\w*)/g;
@@ -293,6 +301,52 @@ index 000000000..b5a971106
 +  added: Object.keys(now).filter((key) => !worked.has(key) && record[key] === undefined),
 +  gone: Object.keys(record).filter((key) => now[key] === undefined),
 +});
++
++/**
++ * What a person must read before each of `keys` is recorded: [{ key, text }], or
++ * [{ key, file }] for a secure Test, whose words are never printed. Nothing is
++ * cut short: a wrong answer past the end of a line is still a wrong answer.
++ */
++export const readingsFor = (banks, keys) => {
++  const wanted = new Set(keys);
++  const readings = [];
++  for (const { bank, file, documents, draft, secret } of banks) {
++    if (draft) continue;
++    for (const document of documents) {
++      if (secret) {
++        const key = rowKey(bank, document.id, 'all');
++        if (wanted.has(key)) readings.push({ key, file });
++        continue;
++      }
++      for (const { template, variantIndex } of effectivePathVariants(document)) {
++        const key = rowKey(bank, document.id, variantIndex);
++        if (!wanted.has(key)) continue;
++        const { generator, variants, ...body } = template;
++        const { scopes } = versionsOf(template, { cap: 200 });
++        const question = substitutePlaceholders(body, scopes[Math.floor(scopes.length / 2)] || {});
++        const answers = answersOf(question).map((answer) => `${answer.field.label || answer.id}: ${answer.options ? answer.options.find((option) => option.id === String(answer.key))?.label : answer.key}`);
++        readings.push({ key, text: `${question.prompt}\n    -> ${answers.join(' ; ')}` });
++      }
++    }
++  }
++  return readings;
++};
++
++/**
++ * The record to write: every row as it is now, except a new or changed row that
++ * nobody was shown. That one keeps its old line (or none), so the check stays
++ * red for it. `unread` is what needs reading, `shown` the keys that were read.
++ */
++export const acceptedRecord = ({ record, now, unread, shown }) => {
++  const read = new Set(shown);
++  const held = new Set(unread.filter((key) => !read.has(key)));
++  const next = {};
++  for (const [key, digest] of Object.entries(now)) {
++    if (!held.has(key)) next[key] = digest;
++    else if (record[key] !== undefined) next[key] = record[key];
++  }
++  return { next, held: [...held] };
++};
 diff --git a/scripts/lib/wholeBank/lessonItems.mjs b/scripts/lib/wholeBank/lessonItems.mjs
 new file mode 100644
 index 000000000..cd4346dc5
@@ -1135,10 +1189,10 @@ index 000000000..c6e47a98f
 +})[sign];
 diff --git a/scripts/lib/wholeBank/run.mjs b/scripts/lib/wholeBank/run.mjs
 new file mode 100644
-index 000000000..f809c79c2
+index 000000000..09c240bc6
 --- /dev/null
 +++ b/scripts/lib/wholeBank/run.mjs
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,167 @@
 +/*
 + * THE WHOLE-BANK CHECK, RUN SIDE BY SIDE.
 + *
@@ -1268,17 +1322,27 @@ index 000000000..f809c79c2
 +export const NOTES = new Set(['server reads two options as one answer', 'same value, other form', 'rounded, printed with =', 'numbers run together in an option']);
 +export const isNote = (fault) => NOTES.has(fault.kind);
 +
++/** A bank's name in anything printed. The two secure Tests share one: this repository, and so its CI log, is public. */
++export const publicBank = (bank) => (SECURE[bank] ? 'secure Tests' : bank);
++
 +/**
 + * A fault's stable name: what it is and where, never the numbers shown. For a
-+ * secure Test it is the bank and the kind and no more: this repository is public.
++ * secure Test it says neither which Test nor which question.
 + */
-+export const faultKey = (fault) => (SECURE[fault.bank] ? [fault.bank, fault.kind] : [fault.bank, fault.id, fault.variant ?? '-', fault.kind, fault.place]).join(' | ');
++export const faultKey = (fault) => (SECURE[fault.bank] ? [publicBank(fault.bank), fault.kind] : [fault.bank, fault.id, fault.variant ?? '-', fault.kind, fault.place]).join(' | ');
++
++/** One line for a fault, fit for a public log. */
++export const faultLine = (fault) => (SECURE[fault.bank]
++  ? `${faultKey(fault)}  (which question: run it on your own computer with --out report.json)`
++  : `${faultKey(fault)}  ${fault.detail}  ${fault.seen ? `"${fault.seen}"` : ''}  (${fault.shown} of ${fault.of} versions)`);
++/** The same for a question that could not be checked. */
++export const errorLine = (entry) => (SECURE[entry.bank] ? `${publicBank(entry.bank)}: a question could not be checked (run it on your own computer with --out report.json)` : `${entry.bank} ${entry.id}: ${entry.error}`);
 +
 +export const summarize = ({ rows, faults }) => {
 +  const banks = {};
 +  const names = ['versions', 'texts', 'claims', 'optionsMarked', 'typedKeys', 'toolWorks', 'familyKeys', 'judged', 'solutionRead'];
 +  for (const row of rows) {
-+    const bank = (banks[row.bank] ??= { questions: new Set(), rows: 0, everyVersion: 0, sampled: 0, answerWorked: 0, ...Object.fromEntries(names.map((name) => [name, 0])), faults: 0, faulty: new Set() });
++    const bank = (banks[publicBank(row.bank)] ??= { questions: new Set(), rows: 0, everyVersion: 0, sampled: 0, answerWorked: 0, ...Object.fromEntries(names.map((name) => [name, 0])), faults: 0, faulty: new Set() });
 +    bank.questions.add(row.id);
 +    bank.rows += 1;
 +    if (row.every) bank.everyVersion += 1; else bank.sampled += 1;
@@ -1287,8 +1351,9 @@ index 000000000..f809c79c2
 +  }
 +  const kinds = {};
 +  for (const fault of faults) {
-+    (kinds[fault.kind] ??= {})[fault.bank] = (kinds[fault.kind][fault.bank] || new Set()).add(fault.id);
-+    if (banks[fault.bank]) { banks[fault.bank].faults += 1; banks[fault.bank].faulty.add(fault.id); }
++    const name = publicBank(fault.bank);
++    (kinds[fault.kind] ??= {})[name] = (kinds[fault.kind][name] || new Set()).add(fault.id);
++    if (banks[name]) { banks[name].faults += 1; banks[name].faulty.add(fault.id); }
 +  }
 +  return {
 +    banks: Object.fromEntries(Object.entries(banks).map(([name, bank]) => [name, { ...bank, questions: bank.questions.size, faulty: bank.faulty.size }])),
@@ -2381,7 +2446,7 @@ index 000000000..2369f0b86
 +});
 diff --git a/scripts/whole-bank-key-record.json b/scripts/whole-bank-key-record.json
 new file mode 100644
-index 000000000..3d4a831ea
+index 000000000..2a71db5d3
 --- /dev/null
 +++ b/scripts/whole-bank-key-record.json
 @@ -0,0 +1,3619 @@
@@ -5780,14 +5845,14 @@ index 000000000..3d4a831ea
 +"secureAlgebra2Test/a2h_pr_quadratic_form_ac#all":"27d7528260af4bc0",
 +"secureAlgebra2Test/a2h_pr_quotient_or_nested_radicals#all":"096d53623644bd10",
 +"secureAlgebra2Test/a2h_pr_rational_root_cubic#all":"e812bc265861f831",
-+"secureAlgebra2Test/a2h_pr_rationalize_binomial#all":"72dea46d032c8100",
++"secureAlgebra2Test/a2h_pr_rationalize_binomial#all":"08bbc6f9040d48c7",
 +"secureAlgebra2Test/a2h_pr_rationalize_ratio#all":"00bdd5dd30a0d691",
 +"secureAlgebra2Test/a2h_pr_remainder_find_k#all":"4f1266d1372369fb",
 +"secureAlgebra2Test/a2h_pr_sqrt_equation_check#all":"f2981b4a5d9a458d",
 +"secureAlgebra2Test/a2h_pr_sqrt_variables#all":"9d7a91f25e958db6",
 +"secureAlgebra2Test/a2h_pr_square_radical_binomial#all":"0b6356694df5f7ff",
 +"secureAlgebra2Test/a2h_pr_synthetic_cubic#all":"c14f090060d153d7",
-+"secureAlgebra2Test/a2h_pr_synthetic_quartic#all":"ca843631cd0a13a5",
++"secureAlgebra2Test/a2h_pr_synthetic_quartic#all":"7e32308745246297",
 +"secureAlgebra2Test/a2h_pr_two_conditions#all":"a6b1ccaabdaba04d",
 +"secureAlgebra2Test/a2h_pr_two_radical_equation#all":"744e0b65ce36af4f",
 +"secureDol2/mm_district_dol2_q01#all":"46c724f7940b9c0e",
@@ -6006,10 +6071,10 @@ index 000000000..3d4a831ea
 +}
 diff --git a/scripts/whole-bank-known-faults.json b/scripts/whole-bank-known-faults.json
 new file mode 100644
-index 000000000..02263a953
+index 000000000..af18190c4
 --- /dev/null
 +++ b/scripts/whole-bank-known-faults.json
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,152 @@
 +{"about":"Faults the whole-bank check reports and does not fail on, each with who holds its fix. Take a line out when its fix lands; never add one to get green.",
 +"faults":[
 +{"fault": "act | mm_act_alg_4_exponential-same-base_v21 | - | exponent printed wrong | prompt", "holder": "content-fixes, a finding passed on 23 December"},
@@ -6160,9 +6225,7 @@ index 000000000..02263a953
 +{"fault": "grade8 | mm_gen_8_8_8D_error-vertical | - | internal name in the text | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "lessons | 4_Rational_Exponents#re-cw-5 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"},
 +{"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | hint", "holder": "content-fixes, in a patch already cut"},
-+{"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"},
-+{"fault": "secureAlgebra2Test | key names no option", "holder": "answer-checker, patch SECURE-TEST-FACTOR-BOX-KEY"},
-+{"fault": "secureAlgebra2Test | no right option", "holder": "answer-checker, patch SECURE-TEST-FACTOR-BOX-KEY"}
++{"fault": "lessons | 4_Rational_Exponents#re-p-9 | - | arithmetic does not hold | solution", "holder": "content-fixes, in a patch already cut"}
 +]}
 diff --git a/tests/platform/fixtures/wholeBankAuditedFaults.json b/tests/platform/fixtures/wholeBankAuditedFaults.json
 new file mode 100644
@@ -8271,7 +8334,7 @@ index 9e69cd718..9c0ec2ef3 100644
  test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
 diff --git a/tests/platform/wholeBankCheck.test.mjs b/tests/platform/wholeBankCheck.test.mjs
 new file mode 100644
-index 000000000..34ed7fed6
+index 000000000..95a5c1e1b
 --- /dev/null
 +++ b/tests/platform/wholeBankCheck.test.mjs
 @@ -0,0 +1,37 @@
@@ -8293,19 +8356,19 @@ index 000000000..34ed7fed6
 +import assert from 'node:assert/strict';
 +import fs from 'node:fs';
 +import { compareRecord, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
-+import { faultKey, isNote, pathBanks, runWholeBank } from '../../scripts/lib/wholeBank/run.mjs';
++import { errorLine, faultKey, faultLine, isNote, pathBanks, runWholeBank } from '../../scripts/lib/wholeBank/run.mjs';
 +
 +const read = (name) => JSON.parse(fs.readFileSync(new URL(`../../scripts/${name}`, import.meta.url), 'utf8'));
 +const run = await runWholeBank({ mode: 'quick', threads: 2 });
 +
 +test('every released question was checked, and none has a fault nobody holds', (t) => {
 +  t.diagnostic(`${run.rows.length} rows in ${Math.round(run.ms / 1000)} s`);
-+  assert.deepEqual(run.errors.map((entry) => `${entry.bank} ${entry.id}: ${entry.error}`), []);
++  assert.deepEqual(run.errors.map(errorLine), []);
 +  assert.ok(run.rows.length > 9000, `${run.rows.length} rows`);
 +  assert.ok(run.rows.reduce((sum, row) => sum + row.optionsMarked, 0) > 10000, 'the server marked the options');
 +  const known = new Set(read('whole-bank-known-faults.json').faults.map((entry) => entry.fault));
 +  const fresh = run.faults.filter((fault) => !isNote(fault) && !known.has(faultKey(fault)));
-+  assert.deepEqual([...new Set(fresh.map((fault) => `${faultKey(fault)}: ${fault.detail} ${fault.seen}`))], []);
++  assert.deepEqual([...new Set(fresh.map(faultLine))], []);
 +});
 +
 +test('no answer changed that nobody has read', () => {
@@ -8314,10 +8377,10 @@ index 000000000..34ed7fed6
 +});
 diff --git a/tests/platform/wholeBankChecker.test.mjs b/tests/platform/wholeBankChecker.test.mjs
 new file mode 100644
-index 000000000..3dc55d931
+index 000000000..df10ab5de
 --- /dev/null
 +++ b/tests/platform/wholeBankChecker.test.mjs
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,232 @@
 +/*
 + * THE WHOLE-BANK CHECKER, CHECKED (scripts/lib/wholeBank/).
 + *
@@ -8333,9 +8396,10 @@ index 000000000..3dc55d931
 +import assert from 'node:assert/strict';
 +import fs from 'node:fs';
 +import { effectivePathVariants, evaluateExpression, generatePathInstance } from '../../functions/shared/pathQuestionGeneration.mjs';
-+import { compareRecord, digestOf, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
++import { acceptedRecord, compareRecord, digestOf, readingsFor, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
 +import { alikeByNumbers, checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
 +import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reader.mjs';
++import { errorLine, faultKey, faultLine, pathBanks, summarize } from '../../scripts/lib/wholeBank/run.mjs';
 +import { arithmeticFaults, bracketFaults, exponentFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
 +import { judge, solutionFaults, twinFaults } from '../../scripts/lib/wholeBank/truth.mjs';
 +import { compileRule, versionsOf } from '../../scripts/lib/wholeBank/versions.mjs';
@@ -8513,4 +8577,39 @@ index 000000000..3dc55d931
 +test('a question that asks for a letter it never shows is found, however the letter is written', () => {
 +  assert.equal(missingLetter({ prompt: 'A line passes through $(2,-10)$ and has slope -5. What is the value of $k$?' }), 'k');
 +  for (const prompt of ['The solution of the system kx + 3y = 6 is (1, 1). What is the value of k?', 'If $3k = 12$, what then? What is the value of $k$?', 'Here k is a constant. What is the value of $k$?']) assert.equal(missingLetter({ prompt }), null, prompt);
++});
++
++test('accepting keys prints every changed answer in full, and records nothing it did not print', () => {
++  const bank = { bank: 'grade6', documents: copy(seed('grade6')) };
++  const record = recordFor([bank]);
++  const changed = bank.documents.slice(0, 60);
++  changed.forEach((document) => { document.prompt = `${document.prompt} ${'Say more. '.repeat(40)}LAST WORD`; });
++  const now = recordFor([bank]);
++  const unread = compareRecord(record, now).changed;
++  assert.ok(unread.length >= 60, `${unread.length} changed`);
++  const readings = readingsFor([bank], unread);
++  assert.deepEqual(readings.map((entry) => entry.key).sort(), [...unread].sort());
++  for (const { key, text } of readings) assert.match(text, /LAST WORD\n {4}-> \S/, key);
++  // Shown forty, recorded forty: the others keep the check red.
++  const { next, held } = acceptedRecord({ record, now, unread, shown: unread.slice(0, 40) });
++  assert.equal(held.length, unread.length - 40);
++  assert.deepEqual(compareRecord(next, now).changed.sort(), [...held].sort());
++  assert.deepEqual(acceptedRecord({ record, now, unread, shown: unread }).held, []);
++  // A new question nobody was shown is not recorded either.
++  assert.deepEqual(acceptedRecord({ record: {}, now: { a: '1', b: '2' }, unread: ['a', 'b'], shown: ['a'] }), { next: { a: '1' }, held: ['b'] });
++});
++
++test('nothing printed says which secure Test has a fault, or which question', () => {
++  const secret = pathBanks().filter((entry) => entry.secret);
++  assert.equal(secret.length, 2);
++  for (const { bank, documents } of secret) {
++    const id = documents[0].id;
++    const fault = { bank, id, variant: 3, kind: 'wrong key', place: 'key', field: 'answer', detail: `the box in ${id}`, seen: '7', shown: 1, of: 2 };
++    const printed = [faultKey(fault), faultLine(fault), errorLine({ bank, id, error: `${id} failed` }), JSON.stringify(summarize({ rows: [{ bank, id, every: true }], faults: [fault] }))].join('\n');
++    assert.ok(!printed.includes(bank) && !printed.includes(id) && !printed.includes('"7"'), printed);
++    const [reading] = readingsFor([{ bank, file: 'the file', documents, secret: true }], Object.keys(recordFor([{ bank, documents, secret: true }])).slice(0, 1));
++    assert.deepEqual(Object.keys(reading).sort(), ['file', 'key']);
++  }
++  const committed = fs.readFileSync(new URL('../../scripts/whole-bank-known-faults.json', import.meta.url), 'utf8');
++  assert.ok(!/secure/i.test(committed), 'a secure Test is never on the list of known faults');
 +});

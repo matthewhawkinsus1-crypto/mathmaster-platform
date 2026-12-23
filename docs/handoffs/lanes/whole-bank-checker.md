@@ -2,6 +2,8 @@
 
 **What the checker cannot see.** It can work out the answer from the question's own words in only 369 of the 3,573 Path and exam rows. In the rest it cannot tell that a key which is *already* wrong is wrong. It also cannot see what a figure shows, and it cannot tell whether a sentence is true, except where a rule was written for that question.
 
+**Lessons are not held by the record.** A lesson answer that no rule can work out can change to a wrong one without the check going red. An audit planted four, and three passed.
+
 **So the rest were read.** The 3,061 rows it could not work out at the time were solved one by one by separate AI sessions, not by people, that were not told its findings. 70 wrong keys were hidden among them, and all 70 were caught. The 774 answers that the content-fixes patches change were read the same way: 32 hidden, 32 caught. One version of each row was read, and what a figure shows was not. 163 rows answered only in a tool were not read.
 
 - **Branch:** `claude/lane-whole-bank-checker`. Patches: [`slice-patches/README.md`](../../../slice-patches/README.md).
@@ -10,14 +12,24 @@
 
 ## Where it stands
 
-**Gated.** Full suite on `main` with all of it on: 22,195 tests, 22,193 pass, 0 fail, 2 skipped. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
+**The full suite on this cut is running.** Counts follow here when it ends.
 
-| Delivered | What | State |
+**Audit two's verdicts** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, `7bcdc67d6`):
+
+| Delivered | What | Verdict |
 |---|---|---|
-| WHOLE-BANK-CHECKER | the check, its test on every pull request, and [its page](../../platform/WHOLE_BANK_CHECK.md) | nothing visible changes. **It adds five names to a safety test's list**, so it does not land on this lane's word |
-| ASVAB-1, 2, 3, 5, 6 | [five ASVAB questions](../../plans/whole-bank-asvab-fixes.md); two of them mark a wrong answer right in every version | waits for the owner's yes |
+| ASVAB-1, 2, 3, 5, 6 | [five ASVAB questions](../../plans/whole-bank-asvab-fixes.md); two of them mark a wrong answer right in every version | **TAKE** each, on the owner's yes |
+| WHOLE-BANK-CHECKER | the check, its test on every pull request, and [its page](../../platform/WHOLE_BANK_CHECK.md) | **TAKE WITH CHANGES**, two. Both are made in this cut, which is back with the audit. It still adds five names to a safety test's list, so it does not land on this lane's word |
+| the finding about CONTENT-FIXES-4-EXPLANATIONS | [a draft of the fix](../../plans/content-fixes-4-replacement.md) | **CONFIRMED.** Wrong for 33 of 40 students drawn; with the draft, for none |
 
-**The secure Test** counted in the first report is covered by the answer-checker lane's SECURE-TEST-FACTOR-BOX-KEY. With that patch on, the checker counts 0 there. My own draft is dropped. No other choice box in the secure Tests, the nine banks, the lessons, the generated families or the drafts has a key that names none of its options.
+**What changed in the checker since the audit read it:**
+
+1. `--accept-keys` prints every changed answer, in full, and records only those. It used to print 40 and record all. A secure Test's answer is never printed, so it is not recorded until `--secure-read` says somebody read it in its file.
+2. Its page says that lessons are not held by the record.
+3. Nothing it prints or keeps says which secure Test has a fault, or which question.
+4. It now goes on top of SECURE-TEST-FACTORED-FORM-ACCEPTED and SECURE-TEST-FACTOR-BOX-KEY, and counts no fault in a secure Test.
+
+No choice box in the nine banks, the lessons, the generated families or the drafts has a key that names none of its options.
 
 ## The five ASVAB questions no other lane touches
 
@@ -68,7 +80,7 @@ Live on `main` today. No rule of the checker sees these, apart from the ones mar
 
 More have been found since, most of them by reading: see the sections above.
 
-**134 questions that students can be given have a fault.** 125 are already corrected by a patch the content-fixes lane has cut. Five more are owed by that lane since audit three. **Four are new**: three in ASVAB practice, and one in a secure Test, which went to the lead by message.
+**133 practice and lesson questions have a fault.** 125 are already corrected by a patch the content-fixes lane has cut. Five more are owed by that lane since audit three. **The new ones** are in ASVAB practice. Anything about a secure Test goes to the lead by message, not on this page.
 
 | Bank | Questions | Rows | Rows walked in full | Versions | Options marked | Keys marked | Sums worked | Rows whose answer was worked again | Questions with a fault |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -81,7 +93,7 @@ More have been found since, most of them by reading: see the sections above.
 | ACT | 136 | 136 | 103 | 170,607 | 3,224 | 0 | 124,182 | 13 | 0 |
 | TSIA2 | 200 | 200 | 182 | 156,871 | 4,744 | 0 | 159,372 | 8 | 0 |
 | ASVAB | 1,176 | 1,176 | 672 | 2,496,632 | 28,220 | 0 | 198,052 | 77 | 19 |
-| Secure Tests, two | 45 | 3,741 | 3,741 | 3,741 | 1,600 | 5,277 | 3,415 | 994 | 1 |
+| Secure Tests, two | 45 | 3,741 | 3,741 | 3,741 | 1,600 | 5,277 | 3,415 | 994 | not given here |
 | Lessons, STAAR practice included | 1,766 | 1,766 | see below | 3,371 | 5,358 | 3,979 | 2,847 | 70 | 2 |
 | Generated families | 82 | 82 | 4 | 9,048 | 19,084 | 11,744 | 0 | 5 | 0 |
 
@@ -101,9 +113,8 @@ Apart from these: 3,766 draft questions that differ from what is released, or we
 | Two options with the same words | 2 | ASVAB |
 | The marked answer is wrong | 2 | Grade 6 1, ASVAB 1 |
 | The solution reaches an answer that is not offered | 1 | ASVAB |
-| A secure Test: by message | 1 | |
 
-One question can have two kinds. No bracket is unbalanced on `main`. No typed key is refused by the server outside the secure Test.
+One question can have two kinds. No bracket is unbalanced on `main`. No typed key in a bank or lesson is refused by the server.
 
 ## How it was checked, and what was not
 
@@ -118,7 +129,7 @@ One question can have two kinds. No bracket is unbalanced on `main`. No typed ke
 Audit three planted a wrong key and a wrong formula in an author script, rebuilt, and every test passed. Now:
 
 1. Where a rule can solve the question, the key is worked again and a wrong one fails.
-2. Everywhere else, `scripts/whole-bank-key-record.json` holds a short digest of the question's words, its key and the rules behind it. A change fails until someone runs `--accept-keys`, which prints each changed question with its new answer.
+2. Everywhere else, `scripts/whole-bank-key-record.json` holds a short digest of the question's words, its key and the rules behind it. A change fails until someone runs `--accept-keys`, which prints every changed question with its new answer and records only those. Lessons are not in the record.
 
 All twenty faults audit three found by reading are in `tests/platform/fixtures/wholeBankAuditedFaults.json`, and the check finds all twenty by itself.
 
