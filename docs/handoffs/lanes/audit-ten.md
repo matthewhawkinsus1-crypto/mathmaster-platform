@@ -53,7 +53,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, once all emulator suites are clean. Nothing owed |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
-| CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions |
+| CORRECTIONS-ON-HOLD `abad7c4cc585…`, on SECURE-TEST-ON-HOLD | **DO NOT LAND this cut.** The full run found two tests it turns red. The lane is cutting it again. Live on deploy: Functions |
 | The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
@@ -1205,8 +1205,11 @@ A test compares what four server calls answer, read and write with a recording m
 - 1,621 nearby tests, 0 fail. 8 of 8 faults of mine red. Ledger 0, lint 0, build 0, a student's Home 686.0 KB. It also applies on ODD-ROOT-POWERS, the tool-sample set and the fourteen AI patches.
 - **Not looked at:** the warning in a browser, by the lane or by me.
 
-## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): TAKE, once a full run holds it
+## CORRECTIONS-ON-HOLD (`abad7c4cc585…`, on SECURE-TEST-ON-HOLD, tree `85ec784ce673`): my TAKE is taken back; a new cut is coming
 
+- **The full run was not clean:** 22,344 tests, 2 fail, on the combined tree `b065865a95b6`. I ran both files again: 17 of 17 on main, 15 of 17 with this patch alone. `testCycleSkillNames` and `testsAndExamsAssignedTestCycle` read the words of one line in `functions/testCycleFunctions.js`, and the patch rewrites that line. What the patch does is not at fault.
+- **I missed it.** I ran the emulator files on Tests, but not every unit test that reads the file it changes. The rest of this section is about what it does, and stands.
+- No other patch in that run failed a test. The lane will run them all again with the new cut, and none is final until then.
 - While a Test is on hold, a student who never began it gets no Corrections question, a question already open included. A student who began goes on as before.
 - "Began" is read from the start time that only the student's own start writes, on the server, or from an answer on the Test. A device cannot claim it.
 - 254 of 254 in the 23 emulator files on Tests, exams and Corrections. Ledger 0, lint 0. 7 of 8 faults of mine red. The eighth takes out a shortcut only: the search after it finds the same session.
