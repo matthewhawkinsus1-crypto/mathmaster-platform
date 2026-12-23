@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 18:05 UTC: CI's browser jobs for the twenty, shared with the audit
+
+**The lanes lead, 17:23 UTC:** "CI's browser jobs for the demo set are yours to carry, not only your audit's. Unfiltered, CI would run 84 for the twenty ... Nothing of the demo set is ready before all 84 are in." So the twenty are not ready yet.
+
+**The tree, for both of us:** `f1fab3376ebe82c1fd3040851b78f86d98a7d308`, the twenty (`85d705954692`) with `main` `c31cb695c453` laid on; rebuilt here and the same. The shared rig at `8893149f8`, through `ci.mjs`, CI's fonts, two jobs at a time.
+
+| Jobs | Who | Result |
+| --- | --- | --- |
+| student-pass3-emulator-journeys, 6 | this lane | running |
+| work-view-stage-4-certification, 8 | this lane | waiting |
+| interactive-capability-certification, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | this lane | waiting |
+| student-runtime-browser-gates, 12 | this lane | waiting |
+| accessibility-certification 24, student-teacher-journeys 22 | the audit | on its page |
+| work-view-browser-matrix 2, browser-readability | the audit | pass, by its message of 17:19 UTC |
+| forced colours, 4 | the audit | red on `math-fixed-colour` only, the same as on `main` `dc8f618d28a3` alone, by the same message |
+
 ## 23 December 2026, 17:55 UTC: `DEMO-PEOPLE`, the twenty-first. NOT YET DELIVERED: its full suite is running
 
 sha256 `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012`, last, after `DEMO-ONE-AT-A-TIME`. Tree on the preview's `228a31147a2d`: `d99417d34f6ecaf552f5bad38eadbb045434026e`. Ten files, all under `tests/`. No product or server file changes; nothing in the first load. **With it, no teacher screen in `demoEveryScreen.mjs` waits for made-up work.** The six still listed wait for the product (decision 69 (B)).
@@ -21,10 +37,10 @@ sha256 `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012`, last,
 | Ran | Result |
 | --- | --- |
 | `demoSchoolPeople.test.mjs`, `demoSchoolStandIns.test.mjs` | 10 of 10, 2 of 2 |
-| The first nine tests, broken nine ways; the stand-in, three ways | red each time. The tenth, today's roll, was added after and has not been broken |
+| The first nine tests, broken nine ways; the stand-in, three ways | red each time. The tenth, today's roll, with nobody late: red |
 | `demoEveryScreen.mjs` and the preview's driver, on `d99417d34f6e`, CI's font | exit 0, both |
 | On screen, by hand: a request marked fulfilled, a point given, yesterday's attendance | all work |
-| Full platform suite, `tests/tools`, plain checks | running now |
+| Full platform suite, `tests/tools`, plain checks | not run yet: stopped for the browser list above |
 
 ## 23 December 2026, 17:35 UTC: THE TWENTY PASS THE FULL SUITE (numbers in the 16:50 section). `main` is `6cfea1a5890e`
 
@@ -200,7 +216,7 @@ sha256 `a585d3c108029192c7d049a2a1f3aae835fc4e53573e1819416bed6dfc01a53d`, last,
 | Its edit by itself: the same check on a build where that tab still has the fault | exit 1, on "A student, My Math Path" only |
 | The preview's own driver | exit 0 |
 | `ledger:switches`, the sixteen as one | exit 0 |
-| Full platform suite, `tests/tools`, plain checks | running now |
+| Full platform suite, `tests/tools`, plain checks | not run yet: stopped for the browser list above |
 
 **Confirmed.** The lanes lead, 12:06 UTC: "My ruling stands for reason 2 ... For reason 1, keep YOUR placement of the 'Waiting for your yes' line, where the preview has it". The audit, 12:06 UTC: "Your first fifteen on 58fc4d254 are good. I rebuilt every step and each tree matches your table, up to 0655eaf45b6a. HELD-DEMO-WORDS-ON-58fc4d254 adds and removes the same lines as the cut I took, and I agree HELD-DEMO-LAST-TWO needs no new cut. If your last patch is my CHANGE-7-QUINN.patch as it stands, laid on 0655eaf45b6a, the final tree is b9cef88c9c5c81d813f0b6578a91ca1a20057e31." It is.
 
