@@ -2,7 +2,28 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 23 December 2026: CI's browser checks on the twelve patches (part way)
+## 23 December 2026: the twelve on the new `main` `c9734b4b6bbe`
+
+**All twelve apply unchanged, each alone and all together. No re-cut; every hash stays.** The merges changed 137 files and none that these patches touch. All twelve together: tree `b7a33254f470f45f849d82349b91c6c821ab6b5e`, ledger 0, and the 14 test files they add or edit: 63 run, 63 pass.
+
+| Patch | Tree after, alone on `c9734b4b6bbe` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `0cbb3a9b276c` |
+| `QUESTION-BENCH-SUBMIT-COUNTS`, on the bench patch | `5f97f8c8264d` |
+| `HONORS-MIX-READS-SECTIONS` | `16d72399602e` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `88108d9c45d1` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a60b68c4840c` |
+| `RECEIVED-COUNTS-QUESTIONS` | `55b1259f6054` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `414554efdf19` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `c09dc9af9973` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `6bd03a3601c4` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `3cd3dcbc3ade` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `5e0abe8ce08d` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `70d243eaa52d` |
+
+**Running, no result yet:** CI's plain checks, the full platform suite, the tool tests. **Not started here:** the browser jobs.
+
+## 23 December 2026: CI's browser checks on the older `main` `2e9ff54b9927`
 
 All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` `2e9ff54b9927`, with the shared runner (`ci.mjs`), which runs each job as CI's workflow writes it. CI's planner picks **69 browser jobs**. For `main` alone the leg is CI's green run `51261092933` on that commit, cited, not run here.
 
@@ -17,7 +38,7 @@ All twelve together, tree `8c38a1de3e330c0312ba2f98a2da05fe10252063`, on `main` 
 | Theme: `forced-colours` and `forced-colours-lab`, desktop and phone (4 jobs) | 1 each. `forcedColorsSelfTest.mjs` exits 1 on the one known case, `math-fixed-colour` light, word for word the runner's row. `forcedColorsCertification.mjs`, the check of our screens, exits 0 in all four |
 | Journeys: `teams-family-emails` | 1. `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`: exactly the row in the runner's `KNOWN-LOCAL-RESULTS.md`. `teamsFailureNotices.mjs`, in the same job, exit 0 |
 
-**Not done:** the other 43 jobs, the student screens and the student-side accessibility checks. They are running.
+**Stopped, on the lanes lead's word:** the other 43 jobs, because `main` moved. These results are evidence for `2e9ff54b9927` only.
 
 My own earlier round (13 teacher checks, exit 0 on both) ran on Chicago time, by a fault of the older rig since cured. It is not counted. The runner has always been on CI's clock; all 13 have passed again there.
 
