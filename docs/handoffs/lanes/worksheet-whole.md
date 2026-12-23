@@ -2,6 +2,11 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): 18, the key says the graph a question asks for
+
+- From the paper walk: "Solve … Then graph its solution." gives the student a number line, and the key gave the inequality alone, on 42 questions. 18, held, on 16, adds the graph in the words the key already has for a number-line question. No student sheet changes.
+- "Function or not: Functions: …" on the key is `main`'s: the name of the sort, then the name of its group. It reads oddly and is right. Left.
+
 ## 2026-12-23 (UTC): `main` is `0d0883f236ff`; P is cut again
 
 - `main` moved twice (#942, #944). Every patch file applies there but P, whose import stood beside lines `main` reordered in `vite.config.js`. P.R5 keeps `main`'s order. Its ledger lines are unchanged, so nothing above it is cut again. P still waits for the integrator's word on that file.

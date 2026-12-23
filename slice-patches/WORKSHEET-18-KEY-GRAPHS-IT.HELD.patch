@@ -1,0 +1,167 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 97f764b0069a5bc0efd51be441f3ddfe9baf6d40..f7b0ba0dde0c811f135bc30dbaf33732890b3327 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -90,3 +90,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 15, a system already graphed** (on top of patch 14). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetWorkspaces.js`: where a system of inequalities is graphed for the student and no step of the graph is left to them, the sheet prints its lines, both shaded sides and the marked point, from the inequalities the question states, never from its key. It printed an empty plane. Two built-in questions change. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ 
+ **Patch 16, fewer pages** (on top of patch 15). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: a graph by itself stands beside the room for the work, or the answer, as one with parts does. `assignmentWorksheetVisuals.js`: no heading that says only "Graph" or "Graphing workspace". `assignmentWorksheetPdfModel.js`: an answer key prints no empty plane. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
++
++**Patch 18, the key graphs the solution** (on top of patch 16). Every hunk is box (d) and **waits for the owner's yes**. `assignmentAnswerKeyLines.js`: where an inequality says "Then graph its solution", the key says the graph too, "Number-line graph: open circle at 3, shaded left", in the words it has for a number-line question. 42 of the sheets' questions printed no graph on the key. `assignmentWorksheetWorkspaces.js`: the question "is its solution to be graphed?" is one function, read by the sheet and the key; the sheet does not change. Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
+index 06973d62c90cbaf3bbd3d06d30b323eecc793573..fde56850b54036b574c322a2053aa70bc7284ba7 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
+@@ -1,11 +1,15 @@
+ [
+ {"key":"068e8d44de94cbce","at":"+130","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
++{"key":"0f5668ee5f7ea246","at":"+28","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"197445c30916a492","at":"+123","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"4118dc09311dd7a7","at":"+179,7","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"5c0816f77a30a38c","at":"+192","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"7014f3961abbf715","at":"+105,17","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"ab89a1676b15aa96","at":"+127","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"aea5e08dbc175e70","at":"+171,3","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"d775b75cb9e07c18","at":"+26","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"ddf2e35030b77469","at":"+1,222 (added)","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"f3f53f256ad76c22","at":"+133","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"f4ff883ec192c452","at":"+214,2","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"f967488086acff54","at":"+19","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+index 9c71d439205b3ee29f71ae637c38863a7bf327f4..5a3e5a8dfe2b727c12d49effa8f0e7fc8c618cce 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+@@ -10,9 +10,12 @@
+ {"key":"6fd551a9446e41df","at":"+20","box":"d","what":"Worksheet lane, patch 15: a system of inequalities its screen has already graphed is graphed on the printed sheet too. Paper only. Test: worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"79e46a69ca36061c","at":"+17","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"7d61ca5bf3b9429f","at":"+85,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"a7f7afebbc240381","at":"+76,3","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"ac923cea26760d2f","at":"+93","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b2c3ee6454f39d3a","at":"+95,8","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b715a686e87a9d0a","at":"+100,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"bee396356f2f3ea6","at":"+16","box":"d","what":"Worksheet lane, patch 15: a system of inequalities its screen has already graphed is graphed on the printed sheet too. Paper only. Test: worksheetGivesRoomToDraw.test.mjs."},
+-{"key":"dfb35187e3634ea3","at":"+14","box":"d","what":"Worksheet lane, patch 15: a system of inequalities its screen has already graphed is graphed on the printed sheet too. Paper only. Test: worksheetGivesRoomToDraw.test.mjs."}
++{"key":"d9a554694445f08f","at":"+71,2","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"dfb35187e3634ea3","at":"+14","box":"d","what":"Worksheet lane, patch 15: a system of inequalities its screen has already graphed is graphed on the printed sheet too. Paper only. Test: worksheetGivesRoomToDraw.test.mjs."},
++{"key":"e8ddff14f6874495","at":"+74","box":"d","what":"Worksheet lane, patch 18: where a question says to graph its solution, the answer key says the graph as well as the inequality. The student sheet does not change. Waits for the owner's yes. Test: answerKeyAnswersEveryQuestion.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentAnswerKeyLines.js b/src/platform/resources/assignmentAnswerKeyLines.js
+index bf063e60d9e80614c5772cb4ac0bacf560a905bc..5a7b6d79c0e21a5b0f403e67953688ce56f36018 100644
+--- a/src/platform/resources/assignmentAnswerKeyLines.js
++++ b/src/platform/resources/assignmentAnswerKeyLines.js
+@@ -23,7 +23,9 @@ import { buildClosedQuestionReview } from '../supports/review/closedQuestionRevi
+ import { pristineEquation } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
+ import { parseRelationSource, relationSourceFromQuestion, verifyRelationCandidate } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
+ import { evaluateExpression } from '../../../functions/shared/pathQuestionGeneration.mjs';
++import { parseInequalityText, parseIntervalNotation } from '../../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
+ import { answerLinesFromResolvedQuestion } from './assignmentWorksheetPdfModel.js';
++import { graphsItsSolution } from './assignmentWorksheetWorkspaces.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -100,6 +102,23 @@ const solvedWrapped = (question, variable) => {
+   return answers.includes(null) ? null : answers.map((answer) => `${variable} = ${answer}`).join(' or ');
+ };
+ 
++// "Then graph its solution": in the words the key has for a number-line question.
++const GRAPH = 'Number-line graph';
++const graphLines = (stated, variable) => {
++  if (/^no solution/i.test(stated)) return [`${GRAPH}: nothing shaded`];
++  if (/^all real/i.test(stated)) return [`${GRAPH}: the whole line shaded`];
++  const typed = {};
++  // The readers take "x < 0.5"; the line goes back to the 1/2 the solution has.
++  const text = stated.split(', written')[0].replace(/−/g, '-').replace(/-?\d+\/\d+/g, (part) => {
++    const value = String(evaluateExpression(part, {}));
++    typed[value.replace('-', '−')] = part.replace('-', '−');
++    return value;
++  });
++  const intervals = parseInequalityText(text, variable) ?? parseIntervalNotation(text) ?? [];
++  const words = list(buildToolSolutionReviewModel({ type: 'intervalNumberLine', ask: ['graph'], intervals })?.items).find(({ label }) => label === GRAPH)?.value;
++  return words ? [`${GRAPH}: ${Object.entries(typed).reduce((line, [value, part]) => line.replaceAll(`at ${value},`, `at ${part},`), words)}`] : [];
++};
++
+ const STATES_AN_ANSWER = /^(?:[a-z]\s*[=<>≤≥]|[−-]?[\d/.]+\s*[<>≤≥]|[([]|no solution|all real)/i;
+ const stepAlgebraLines = (question) => {
+   const key = question.solutionKey;
+@@ -111,7 +130,7 @@ const stepAlgebraLines = (question) => {
+     || (STATES_AN_ANSWER.test(summary) && summary)
+     || quietly(() => (question.inequalityText ? solvedInequality(question) : solvedEquation(question)))
+     || quietly(() => solvedWrapped(question, variable));
+-  return stated ? [`Solution: ${stated}`] : [];
++  return stated ? [`Solution: ${stated}`, ...(graphsItsSolution(question) ? quietly(() => graphLines(stated, variable)) ?? [] : [])] : [];
+ };
+ 
+ /* ---- a composed question's sort or choice, in the words of its cards ---- */
+diff --git a/src/platform/resources/assignmentWorksheetWorkspaces.js b/src/platform/resources/assignmentWorksheetWorkspaces.js
+index 42ee8eb8ce34fb5815268a32873127175c265806..2c3b4a134cbe270d7bbcd53baaf97ce3a51a37e0 100644
+--- a/src/platform/resources/assignmentWorksheetWorkspaces.js
++++ b/src/platform/resources/assignmentWorksheetWorkspaces.js
+@@ -68,12 +68,14 @@ const systemPlane = (question) => (['linear', 'inequalities', 'linearQuadratic']
+   : []);
+ 
+ const INEQUALITY = /[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/;
+-const solutionLine = (question) => {
++/** Is the solution of this inequality to be graphed? The key answers it where the sheet gives a line to draw on. */
++export const graphsItsSolution = (question) => {
+   const relation = [question.inequalityText, question.equation, question.equationLatex, question.expression].find((text) => String(text ?? '').trim()) ?? question.prompt;
+-  return INEQUALITY.test(String(relation ?? '')) && inequalitySolutionRepresentationStages(question).includes('graph')
+-    ? [{ kind: 'numberLine', givesRoom: true, unnumbered: true, note: 'Number the line yourself.', intervals: [], showAnswer: false }]
+-    : [];
++  return INEQUALITY.test(String(relation ?? '')) && inequalitySolutionRepresentationStages(question).includes('graph');
+ };
++const solutionLine = (question) => (graphsItsSolution(question)
++  ? [{ kind: 'numberLine', givesRoom: true, unnumbered: true, note: 'Number the line yourself.', intervals: [], showAnswer: false }]
++  : []);
+ 
+ const curve = (evaluate, { xMin, xMax }, dashed = false) => ({
+   dashed,
+diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+index 81e27a1588ab9a09faa15e04bd5953b9028d4549..da7b489ab21343d1c5642ab652fa805939026da2 100644
+--- a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
++++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+@@ -10,6 +10,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+ import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { graphsItsSolution } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+ import { assignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ import { gradeQuestionResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+@@ -107,6 +108,36 @@ test('a solved equation or inequality is true exactly where the key says, by the
+   assert.ok(marked >= 90, `${marked} equations marked by the grader`);
+ });
+ 
++test('where a question says to graph its solution, the key says the graph, and rightly', () => {
++  const asked = ofKind('stepAlgebra').filter(({ question }) => graphsItsSolution(question));
++  assert.ok(asked.length >= 2 * 42);
++  asked.forEach(({ question, lines, where }) => {
++    const line = lines.find((entry) => entry.startsWith('Number-line graph: '));
++    assert.ok(line, `${where}: ${lines.join(' ; ')}`);
++    const variable = question.variable || question.solveFor || 'x';
++    const state = parseRelationSource(relationSourceFromQuestion(question), variable);
++    const ends = [...line.matchAll(/(open|closed) circle at ([−\d./]+)/g)].map(([, kind, at]) => ({ closed: kind === 'closed', at: number(at) }));
++    assert.ok(ends.length, line);
++    const pieces = line.slice(line.indexOf(':') + 1).split(';');
++    const shaded = (value) => pieces.some((piece) => {
++      const marks = [...piece.matchAll(/(open|closed) circle at ([−\d./]+)/g)].map(([, kind, at]) => ({ closed: kind === 'closed', at: number(at) }));
++      if (marks.some(({ closed, at }) => at === value && !closed)) return false;
++      if (/shaded left/.test(piece)) return value <= marks[0].at;
++      if (/shaded right/.test(piece)) return value >= marks[0].at;
++      return value >= marks[0].at && value <= marks[1].at;
++    });
++    ends.flatMap(({ at }) => [at - 0.5, at, at + 0.5]).forEach((value) => assert.equal(shaded(value), verifyRelationCandidate(state, value, variable) === true, `${where}: ${line}, at ${value}`));
++  });
++});
++
++test('a graph of a solution is said for a fraction, for no solution and for every number', () => {
++  const graphOf = (solutionKey) => answerKeyLines({ type: 'stepAlgebra', prompt: 'Solve 2x > 1. Then graph its solution.', inequalityText: '2x > 1', variable: 'x', solutionKey }).at(-1);
++  assert.equal(graphOf({ display: 'x > 1/2' }), 'Number-line graph: open circle at 1/2, shaded right');
++  assert.equal(graphOf({ display: 'x ≤ −2/3 or x > 4' }), 'Number-line graph: closed circle at −2/3, shaded left; open circle at 4, shaded right');
++  assert.equal(graphOf({ outcome: 'noSolution' }), 'Number-line graph: nothing shaded');
++  assert.equal(graphOf({ outcome: 'allReals' }), 'Number-line graph: the whole line shaded');
++});
++
+ test('the answers never reach a student sheet, and the student export never loads the key', () => {
+   const entries = [{ question: ofKind('stepAlgebra')[0].question, sectionRole: 'practice', sectionLabel: 'Practice' }];
+   const sheet = (outputMode) => assignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
