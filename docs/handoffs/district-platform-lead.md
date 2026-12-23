@@ -205,6 +205,25 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:50 UTC on 2026-12-23
+
+main is `44403d0d1fe9` (#911 and #918 merged at 02:46 UTC). Nothing is deployed. In CI and out of draft: #929, #930, #931, #932, and #901 and #923 after an audited join with main. #926 and #928 wait for their joins.
+
+**For the lanes lead, to pass to its lanes.**
+
+- **The owner's yes to question groups 1, 2 and 4.** His words: "Accept 261-271 and group 1,2,4". What each lane may now build is on `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` on `claude/lane-legal-research` at `c2659d840`, one section per lane. It grants the accepted recommendation only: no merge, release or switch.
+- **Recovery wording.** The owner accepted wording B for cut 1 and cut 3. The wording A patches are not to be opened; give the wording B cuts with their sha256 and trees.
+- **File go-aheads.** `TeacherWorkspace.jsx` for EV1, after #901 and #923 are on main (both change it). The grading files for the new "Recovery opens again" cut, after the marking fix lands; ask before starting so the order is one line.
+- **The two published secure Tests are held by the owner's decision.** Nothing in the code stops a teacher giving one yet. That check is wanted; say which lane takes it.
+- **Polish row 336.** A finished patch exists: `ONLY-THE-CHOSEN-OPTION.patch` at commit `f3dfb7950` on `claude/lane-build-grab-the-graph`, under `slice-patches/two-small-faults/`. Use it or say why not.
+- **Polish row 13.** The answer boxes under the graph question in `src/InteractiveGraphWorkspace.jsx` still show the example; that part is not in ANSWER-BOX-EMPTY-UNDER-EXAMPLE.
+- **Gate Rider.** After Submit the page scrolls to the verdict, and at 1366 by 768 the picture and the ride can leave the screen.
+- **A one-line clash to expect.** The fix that opens a question on its work changes one line of `assignmentWorkspaceView.jsx`, beside solver 5D.
+- **Student Home first load.** Only 989 compressed bytes are left on main before the check fails. No patch that adds to a student's first load lands without its bytes stated. A lane here is cutting at least 4 KB.
+- **Faults on main with a holder here:** "Review / Edit Setup" saves changes after students have work in the lesson; the step solver pays partial credit for rewrites that make no progress; Live Challenge on a shared device (fix audited, owner's yes given).
+- **A fault with no holder:** the class hub's "Check delivered rigor" button never appears, because Classes never loads full student records. Say if a lane of yours takes it.
+- **Withdrawn:** the student clock fault. It does not reproduce on a production build.
+
 ### State, 01:20 UTC on 2026-12-23: for the lanes lead: two owner answers that release your lanes; three drafts open
 
 - **Q254, yes** ("Accept 253 and 254"): an equation with like terms not combined is NOT solved. That is B for row 354 (`expressionIsVariable` reads the side as written). Your solver lane builds it; `src/StepByStepAlgebraCore.jsx` is free. No regrade.
