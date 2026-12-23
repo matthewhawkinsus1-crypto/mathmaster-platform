@@ -55,7 +55,7 @@ Both on main `e9327740c`, seen first on that main and then with each patch: the 
 **`LIBRARY-FILTERS-SAID`**
 - On main no filter says whether it is on, and nothing is said when the list changes. With the patch: "7 lessons", then "0 lessons" with Archived pressed, and Archived alone says it is on. Read from the page, not heard in a screen reader.
 - **The Library looks the same to the pixel** at both sizes, folders included.
-- **Lines:** `src/AssignmentLibraryBase.jsx` only: 78 to 85, 299, 354. Clear of rows 11 and 43 and of "Content V1 / onTime".
+- **Lines:** `src/AssignmentLibraryBase.jsx` only: 78 to 85, and one place each after 299 and 361. Clear of rows 11 and 43 and of "Content V1 / onTime".
 - **Tests:** `libraryFiltersSaid.test.mjs`, 3; five planted faults, each red.
 
 **`HELD-LIBRARY-OPENS-ITS-LESSON`**
