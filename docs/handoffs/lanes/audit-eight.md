@@ -38,7 +38,17 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 
 ### The fix for that guard
 
-`setup-edit-guard`, from `claude/lane-grades-6-8-tools`, on main `44403d0d1`. **Take the second cut, `f29979c73717`, tree `f6ab9c662382`:** it is the first (`150256d07902`, which the checks below are on) with one more test and a longer note. No switch. **TAKE, with the owner's yes on its new sentences, once the lane's full suite is clean.** It fixes both faults above. The polish and exam patches also change `LessonPreflightModal.jsx`: its code goes on top of either cleanly, and only that file's ledger record needs joining.
+**Third cut, `4e9baa68da98`, on main `44403d0d1`, tree `2633f8b6fa40`: TAKE, with the owner's yes on its sentences, once the lane's full suite is clean. It needs Functions and Hosting deployed together.** From `claude/lane-grades-6-8-tools`, no switch.
+
+- **New in it: a student who has moved to another teacher still counts,** as the integrator ruled. The browser may not read that student, so the server answers yes or no, with no name and no count.
+- **On the Firestore emulator, which the lane does not have,** I called the real function with 301 records and a lesson id with spaces and full stops. It finds the moved student. It finds each of the other five kinds of work alone. It says no when there is none.
+- **Who may ask, looked at hard:** a teacher of one of the lesson's classes, whatever the capitals in the address, and any teacher for a lesson with no class. Another teacher, a student and a signed-out caller are refused, and so is a lesson whose class is gone. `everyStudent` sent as a word gets the old, stricter check.
+- **For the owner:** a teacher of none of the lesson's classes can no longer change its rules, classes or questions, their own class included. The new sentence says so.
+- Ten faults of mine, eight red. Asked: a test that repairs stay locked when the check fails at the start (saving is still refused), and one for capitals in the address.
+- Raised: each opening of the review reads every student record in the district, and again on saving a held thing.
+- The walk passes on desktop and phone. Ledger 0, lint 0.
+
+**The first two cuts, now void (`150256d07902`, `f29979c73717`).** What follows was checked on them, and that code is unchanged but for whom it asks. It fixes both faults above. The polish and exam patches also change `LessonPreflightModal.jsx`: its code goes on top of either cleanly, and only that file's ledger record needs joining.
 
 - The server is asked who has work, and only when the save changes something that is held. If it cannot be asked, the save is refused. A refusal shows above the buttons and is read aloud; the review stays open.
 - **Its boldest claim holds in the real screen.** The lane says a new title alone was never refused, from a unit test. I imported 24 real lessons, the first and last of every module, gave a class each one, put student work in it, and saved only a new title: 24 of 24 saved.
@@ -46,21 +56,90 @@ Found while auditing GEOMETRY-B2. It is on main today (`5f52032a5`; the three fi
 - During the save, Close, Cancel and Escape are off, so a refusal cannot be lost.
 - The question editor reads the same short list. It is safe: it protects every lesson that is not a library copy.
 - Planted faults, 4 of 5 red. The fifth, a root administrator asked only about their own students, was green; the second cut adds the test I asked for, and it is red now.
-- **Raised:** a teacher is asked about students whose record names that teacher. A student who worked in the lesson and has since moved to another teacher is not seen. The Grades tab asks the same way. Also, for a root administrator, opening a review now reads every grade record in the district.
+- **Raised then, and settled by the third cut:** a student who had moved to another teacher was not seen. Also, for a root administrator, opening a review now reads every grade record in the district.
 - In the build, seven files differ: the assignment actions, the review, and files that list or share them. Ledger 0, lint 0.
 - Not run by me: the full suite. The lane's is still to come.
 
 ### The fix for the Honors save fault (`setup-review-own-changes`, no switch)
 
-`04563ac0f4ad`, from `claude/lane-grades-6-8-tools`, on `setup-edit-guard` `f29979c73717`, gives tree `3234834969ad`. **TAKE WITH CHANGES.** The Honors half does what it says. The secure Test half does not.
+**Third base, `94fe576fadaf`, tree `24360edc14b0`, on the third cut above: TAKE, once the lane's full suite is clean.** The same code as its second cut (`ed117e4d9d54`).
 
-**Owed: the secure Test half.** The patch lets Save open on a saved Test without waiting for the server's check. But pressing Save asks the server again, in `confirmAssignmentPreflight`. With a Test the server refuses, the footer says "Ready to save" beside a red "Test Cycle cannot be published", and pressing it answers "Nothing was saved". Nothing wrong is ever stored, so it is safe; the screen makes a promise it does not keep. Take `testCycleAsOpened` out, with its row in the note, or make the save match it. Taking it out is the smaller change, and Dates & Classes still moves a Test's date.
+- **What I owed it is done.** The first cut (`04563ac0f4ad`) let Save open on a saved Test the server would refuse. That half is out, with its row in the note, and nothing else changed. A Test waits for the server again, as on main.
+- Two of the tests I asked for are in: a late date after its due date moves, and errors the lesson already had.
+- Tests 328 of 328, the walk passes on desktop and phone, ledger 0, lint 0.
+
+Checked on the first cut, and unchanged since:
 
 - **Honors, in the browser:** an untouched review can be saved, and so can a new date. Adding any class holds Save, taking it off again frees it, and the lesson's own class off and on is not taken for a new one. A lesson in a Standard class that is given to the Honors class in the review is held. Create still refuses the lesson.
 - **The opening state, which the lane asked about:** sound. What Honors depth a lesson lacks is read from its questions alone, so a class list that arrives late does not change it.
 - The lane's browser check passes on desktop and phone. Its unit tests and the guard's, 13 of 13. Ledger 0, lint 0. Three built files differ: Pre-Flight, the Test preview model and the list of files.
-- Seven faults of mine, five red. Asked, not owed: a test for each of the green ones. They are a late date rule that no longer looks at the due date, and errors the lesson already had holding Save again.
+- Seven faults of mine, five red. The other two are the tests named above.
 - Merges with main `e9327740c` without a clash. Not run by me: a full suite. The lane's is queued.
+
+### The landing set: polish groups 1 to 5 and 7 to 9
+
+From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` with #937. **Confirmed for the four patches I took.** Audit nine has the others.
+
+- All eight sha256 match and give the eight trees stated, the last `f412fa9b2ff1`. Ledger 0 after each file, against the one before and against the base; lint 0 after each.
+- `GRADEBOOK-TABLE` (file 02) and `AI-NOT-SET-UP` (file 05) are there line for line. What differs is ledger punctuation and, in the gradebook file, lines that belong to another patch of the same group.
+- `LESSON-FILES-NO-DISTRICT-NAME` and `SYSTEMS-3X3-LESSON` (file 08) give the same files, byte for byte.
+- My own full run on the last tree is going. Its count comes here.
+
+### Geometry on paper, and the proof fixes (switch off)
+
+From `claude/lane-new-courses-geometry-precalc-calculus`. Both sha256 and trees match, on GEOMETRY-A6 (tree `328b87835be3`). The marking under `functions/shared` is audit ten's.
+
+| Patch | Verdict |
+| --- | --- |
+| `GEOMETRY-A7-PRINT` `99d77211a4a6` (tree `06c806b6f93e`) | **TAKE WITH CHANGES** |
+| `GEOMETRY-B3-AUDIT-FIXES` `09db71c6c847` (tree `e5f112cc9ec4`), on A7 | **TAKE** |
+
+**Owed on A7: some printed grids cannot be read.** When a figure reaches 8, 9 or 10 from the origin, the paper's x-axis says "-12.864107", "-10.720089" and so on, one number printed over the next, and its lines are not on whole numbers. A student cannot read a corner from it. It is on the student's copy and the key.
+
+- **Cause:** the grid is asked for a line at every unit, then widened to the paper's shape. A window of -8 to 8 becomes 25.3 wide. Over 24 lines, the printer gives up on the step and cuts the width in twelve.
+- **How often:** question 9 of the 10 in the Shapes on the Plane lesson, and 3,000 of 3,000 figures I made with the item maker, 1,000 in each tier.
+- The lane's browser check prints one such question and passes: it looks for corners outside the grid, not at the numbers. A test that every number on the axis is whole is owed with the fix.
+
+The rest of A7 is right. I looked at the pages. The proofs, their tables and the pictures are clear, and no student copy holds an answer. My faults, 7 of 8 red. The green one makes the number of empty lines equal to the length of the proof, which tells a student how long it is: one test asked.
+
+**B3 does what I asked for on GEOMETRY-B and C.** ↑ takes the keyboard with the line, Remove and Add leave it on a Statement, and proof 2 is described with its marks.
+
+- I moved the keyboard 252 times, 108 of them on a browser slowed six times: it was where it should be every time.
+- In short windows Given and Prove can be read now. At 1280x585 they were under the bottom bar for most of the page.
+- **Asked: two things in its browser check.** It stays green when the fix for short windows is taken out. And it failed 3 of my first 10 runs, on where the keyboard is, while a full suite ran beside it; 14 later runs of that part passed. It reads the page the moment after the key. Let it wait for the answer.
+- Raised: at 1366x625, a common Chromebook window, the picture now scrolls away on the test page.
+- For both: 77 of 77 of their platform tests, ledger 0 against main, lint 0, both browser checks pass. Not run by me: the off build and a full suite. The lane's: 22,250 tests, 22,248 pass, 0 fail, 2 skipped.
+
+### Lesson and My Math Path content, patches 6 to 15 (no switch)
+
+From `claude/lane-content-fixes`, on the exam patches. All need the owner's yes. Changes to answer keys and marking are audit ten's.
+
+| Patch | Verdict |
+| --- | --- |
+| `6-OWN-POINT` `e163e8e30a12` with `15-MARKED-POINT` `b17f68882a36` | **TAKE, together,** once the lane's full run with 15 is clean |
+| `7-AXIS-STEPS` `7636f45679b1`, `8-ROW-ORDER` `15c990d873d0` | TAKE |
+| `9-HINTS-ALGEBRA` `fe41a86407b3`, `10-HINTS-ACT-TSIA2` `a208902aa63f` | TAKE |
+| `11-HINTS-SAT-1` `01c1708596c0`, `11-HINTS-SAT-2` `fa018c109685` | **TAKE WITH CHANGES** |
+| `11-HINTS-SAT-3` `1e028b0f60e2`, `-4` `e2e21190bdd4`, `-5` `551ab87b8dbf` | TAKE |
+| `12-NUMBERS` `805410aeafb7`, `13-EMPTY-BOXES` `5f488a4d4872`, `14-TOOL-TESTS` `5fd4ec307bad` | TAKE |
+
+**Owed: three hints that do not fit all the numbers drawn.**
+
+- SAT-1, `sat:A.11B:product-exponent-law`: "Write out what each power means. How many x's are multiplied in all?" The exponents run from -8 to 8, and nobody can write out a negative number of x's.
+- SAT-1, `sat:A.11B:quotient-exponent-law`: "Each x on the bottom cancels one on the top. How many are left?" The same.
+- SAT-2, `sat:A.3B:ccmr-challenge-reverse-rate-from-change`: "How much did the output grow…" The rate runs from -8 to 8, so in about half the draws it falls. "Change" fits both.
+
+What I ran:
+
+- **All 836 hints**, read beside their question and answer. None is over 20 words or two sentences, and none gives the answer. The hint patches change only the hints and the version number of each family.
+- **In the browser,** two of the changed lesson questions, given to a class and opened as a student, by keyboard, at 1366 light and 390 dark. The marked point is refused as already tested. A point outside the region is refused with the reason. A right one is accepted. On the graph that counts by 1 and 5, the arrows reach every point asked for. No page errors.
+- On a secure Test the two new sentences never show: they come after the line that holds the verdict back.
+- **6 changes marking in lessons already given out,** and says so: a student must now place a point of their own.
+- Ledger 0 for each patch, lint 0, build 0, 447 of 447 of the changed tests.
+- Faults: thirteen planted, two of them badly, so they count for nothing. Ten of the other eleven are red. **Asked: a test for the green one,** the sentence on screen that says a point is not a solution.
+- Not run by me: a full suite on 6 to 15, a list of the built files that differ, and `8-ROW-ORDER` in a browser. The lane's full run on 2 to 13: 22,460 tests, 22,458 pass, 0 fail, 2 skipped.
+
+Raised, not owed: once a point is placed, the instruction in the enlarged view no longer says it must be a solution. `sat:A.3B:psda-greatest-interval-rate` says "how much y rises" where y can fall. One TSIA2 hint says "car" for the question's "vehicle". The ASVAB option "added, not multiplied" still has the error tag for a ratio turned over.
 
 ### Fourth batch of polish fixes, eleven patches (no switch)
 
@@ -68,11 +147,11 @@ From `claude/lane-polish-fixes`. Every hash and tree matches; each patch's ledge
 
 | Patch | Verdict |
 | --- | --- |
-| `LIVE-TILE-MATH` `1d9591b26ca5` | **TAKE WITH CHANGES** (below) |
+| `LIVE-TILE-MATH` second cut `5726c7b2cbe4` (tree `dcab0ae0a46d`) | **TAKE** |
 | `NO-STAMP-OVER-ANSWER` `59c3babfa76a` | TAKE |
 | `REVIEW-FILLED-EXAMPLE` `dbdd30f679a1`, after `COMBINED-FOURTEEN` | TAKE |
 | `WEEKLY-PATH-WEEK` `c0412f64e661` | TAKE |
-| `PLAIN-HOME-WORDS` `f6840348f723` | TAKE |
+| `PLAIN-HOME-WORDS` second cut `97a2faaba1da` (tree `f58fb566498f`) | TAKE |
 | `GAME-OVER-PRIZE-LINE` `13d29cf32939` | TAKE |
 | `SIGN-CHART-WORDS` `7b59f650e0d6` | TAKE |
 | `REGRESSION-HEADER` `571af19472cd` | TAKE |
@@ -80,9 +159,11 @@ From `claude/lane-polish-fixes`. Every hash and tree matches; each patch's ledge
 | `WEEKLY-PATH-READY` `073c3d9efe22` | TAKE |
 | `PRINT-FROM-DARK-THEME` `2b35d3573a92` | TAKE |
 
-**Owed on `LIVE-TILE-MATH`: a price cuts the question off.** A tile drops everything from an unpaired "$", taking it for half a formula. "Diego and Isabella each have $40 left. Diego still saves" reads "Diego and Isabella each have…", on screen too. Main shows the whole line. By my count 25 of the 2,239 questions in the lesson files do this. An amount of money must stay; a rule that leaves a "$" followed by a plain number alone passes the patch's own five tests and kept the prices I looked at. A test with one price is owed with it.
+**`LIVE-TILE-MATH`, second cut: what I owed it is done.** Over 6,294 prompts in the lesson files and banks, whole and at 80 characters, no price is lost. Lines that still show code fall from 617 to 346, and a fraction with a root or a power reads as one. Its browser check, tests, ledger and lint pass. Raised: a template not yet filled in, with an odd number of blank prices, still loses its end. `PLAIN-HOME-WORDS` changes only its browser check, which passes and now names the old heading.
 
-Raised on the same patch, not owed: a fraction with a root or power inside it reads wrongly ("\frac√2x²"), and 90 of the 2,239 still show some code. Main shows code there too.
+**The first cut (`1d9591b26ca5`), now void: a price cuts the question off.** A tile drops everything from an unpaired "$", taking it for half a formula. "Diego and Isabella each have $40 left. Diego still saves" reads "Diego and Isabella each have…", on screen too. Main shows the whole line. By my count 25 of the 2,239 questions in the lesson files do this. An amount of money must stay; a rule that leaves a "$" followed by a plain number alone passes the patch's own five tests and kept the prices I looked at. A test with one price is owed with it.
+
+Raised on that first cut: a fraction with a root or power inside it reads wrongly ("\frac√2x²"), and 90 of the 2,239 still show some code. Main shows code there too.
 
 - **Together** on main `5f52032a5` with the fourteen: the source joins by itself; only the ledger's records, the workflow and one test's list needed joining. Lint 0, build 0, their unit tests 332 of 332. After the join two hunks of `adaptivePreview.js` need new ledger records, because two patches change the same lines.
 - On main `e9327740c`, `COMBINED-FOURTEEN` itself no longer applies: `docs/plans/switch-ledger/src/App.jsx.json` is there already.
@@ -168,12 +249,13 @@ From `claude/lane-build-grab-the-graph` at `1af62c3ce`, on main `06dfdc163`.
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
-| PROJECTOR-EQUATION, second cut (`5c5bdfb8ba3c`, tree on `5f52032a5` `0e69bb2e58ff`) | TAKE, with the owner's yes, once my full run is clean | Nothing. `8cba2b135831` is void: DO NOT TAKE. |
+| PROJECTOR-EQUATION, second cut (`5c5bdfb8ba3c`, tree on `5f52032a5` `0e69bb2e58ff`) | TAKE, with the owner's yes. My full run is clean | Nothing. `8cba2b135831` is void: DO NOT TAKE. |
 | CONTENT-FIXES-3-TO-5-EXAM, second cut (`d12a05502937`, tree on the content stack `c1050888569b`) | TAKE, with the owner's yes, **only together with** CONTENT-FIXES-2-EXAM (`55da3012f078`), and and the lane's full run is clean: 22,460 tests, 22,458 pass, 0 fail, 2 skipped, both exam patches on it | Nothing. Keys are audit ten's. |
 | CONTENT-FIXES-2-EXAM (`55da3012f078`) | TAKE, **only together with** the patch above | Nothing: its question with two right answers is put right there. |
 | CONTENT-FIXES-5-TAGS, third cut (`9f0936baad55`, tree `4cf852f9c4dd`) | TAKE for wording and tags | Nothing. One test file is all that is new. |
 | A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS (`c2e94947adae`, on the third join, tree `d83ed845e38f`) | TAKE, with the owner's yes, once a full suite on it is clean | Nothing. |
 
+- **Batch three is final.** My full run on the seven polish patches together (tree `7bdb2962a6ee`): 22,131 tests, 22,129 pass, 0 fail, 2 skipped. PLANES-FIT, VIEW-STUDENT-WORK, ASSIGNMENT-ROWS and TEACHER-NOT-ADDED-YET wait for nothing more from me.
 - **The projector.** I measured 7,406 different equations from the server's own maker: none is wider than its room (209 of 2,357 were before). The lane's check passes at all five sizes, 299 of 299, and I looked at the long one at 1024: "- 42" shows whole. Its check now measures the drawn signs: with a shorter count planted it goes red. Rounds of other games get no empty space. Ledger 0 alone and with the other six, lint 0.
 - **The exam content.** I compared every changed question with the cut I read before: 13 families differ, and nothing else in the banks. All that I asked for is done, and the "1x" draws and the option about similar triangles too. I worked through the sums and options of the nine whose choices, numbers or hints changed: one right answer each. No key changed. Ledger 0 for each patch, lint 0, and the built site is the same, 783 of 783 files. The bank, explanation, author script, SAT and ASVAB tests: 263 of 263. Planted faults, 3 of 3 red: the bracket lost again, two options alike, a draft that no longer matches its script.
 - **The new view's screens.** One line: a class chosen on Points & passes or Attendance while another screen opens is now that screen's class. With the line, 29 of 29 accessibility cases pass; without it, the new case shows all four classes. The lane asked about callers that set a class and then open a screen. While TEAMS was opening, I pressed all four of Home's class cards, Pacing in Class settings and Outlook in Failure notices: the last press won each time, on the right class. Home's class filter and Attendance's class button put TEAMS on that class. Two built files differ, the teacher workspace and the list of files. **Not driven:** "Outlook for this class" on a student's page, which needs a class linked to TEAMS; by reading, the last press wins there too.
@@ -324,14 +406,15 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
   - Grade Export in today's view still opens on the class before.
   - The second fault is worse: the same steps now leave an empty page that says Home, because today's sidebar passes no screen name.
   - The lane's three cases pass on it. Lint, the build and a full suite are not run by me on this cut.
-- **Third cut (`caef2a3e43ea`, tree `fa9939dbbca8`): TAKE, with the owner's yes, once a full suite on it is clean.** All three things I asked for are done.
+- **Third cut (`caef2a3e43ea`, tree `fa9939dbbca8`): TAKE, with the owner's yes. Final:** the lane's full run on this tree has 22,107 pass, 0 fail, 2 skipped; on main `5f52032a5` with #928 (tree `0c52ad0ed09a`), 22,123 pass, 0 fail. All three things I asked for are done.
   - Grade Export in today's view opens on the class chosen while it opens. After a change of view, the screen that was pressed is the one that opens.
   - A student's clock is exactly as before: I got the same readings as on #928. The clock fault itself is real and older than this patch; the lane has listed it for a lane of its own.
   - All 8 of the lane's navigation cases pass, and so do my own 13. The student's screens draw as they did.
   - **Planted faults, all red:** a new tracker on every draw (4 of 5 cases), the class bar left out, the sidebar keeping its first class, the screen opened again on the old class.
   - Ledger 0, lint 0, build 0. Two built files differ from #928, the shared app file and the teacher workspace, besides the list of files.
   - **Asked, not holding it:** the new view's Points & passes has its own class buttons, and they still set the class alone. By keyboard only, with All classes chosen: press TEAMS, then choose a class there while it opens. The bar says that class and TEAMS shows all of them.
-- **The third join (`c272fbcd840d`, tree `4d9b05fb27a0`) with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. **Browser checks pass on both sides.**
+- **The third join (`c272fbcd840d`, tree `4d9b05fb27a0`): final.** Audit nine's full run on it has 22,148 pass, 0 fail, 2 skipped. W still waits for its own.
+- **The third join with patch W (`d06748929048`, tree `dc606cab3940`):** trees match, ledger 0, lint 0. The join's lines are the fix's own, but for two that keep #926's wording. **Browser checks pass on both sides.**
   - All 28 accessibility cases pass on the two together. #926's journeys: 24 of 24 at 1366 light and 24 of 24 at 390 dark. The first join failed 3 at 1366. Nine of my own attempts from the fix also pass.
   - Build 0. Ten built files differ from #926 alone, all of them files that group 1 or W changes or that carry them, besides the list of files.
   - **`A11Y-W-ASSIGN-FROM-LIBRARY` (`d06748929048`): TAKE, with the owner's yes, once a full suite on it is clean.** Its product code is the code I took before. With the line that moves the keyboard to the form taken out, and then the line that brings it back, its cases go red.
