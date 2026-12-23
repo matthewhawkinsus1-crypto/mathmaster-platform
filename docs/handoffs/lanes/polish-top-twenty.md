@@ -2,6 +2,17 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: audit three on the last four
+
+| Patch | Verdict | State |
+| --- | --- | --- |
+| `classes-before-repairs` (159), `83274c2c` | CONFIRMED | Waits for the owner's yes |
+| `math-tools-opens-on-its-list` (162), `b3b610b6` | CONFIRMED | Waits for the owner's yes, and for P18 |
+| `course-table-says-what-it-does` (AD-2), `08c86981` | TAKE | Waits for the owner's yes |
+| `ai-check-plain-words` (AD-1), `602dee71` | TAKE WITH ONE CHANGE: with no AI key on the server, the reply is itself a command and the open box printed it | Recut: `3cf5c144dbdb07fe6280e696f5ec0ad5228a3f05a7b05dd76f712b9824c437d0`, tree `08434e1873b443174d0c15c11fc4bb6c95ae7b47`, for the difference check |
+
+**The recut:** the audit's one line, and a test that draws the page with the server's own reply (red without the line). Ledger and lint clean. Build, first load and a full suite on it: not run yet.
+
 ## 2026-12-23: AD-8 cut, HELD, NOT DELIVERED YET
 
 `slice-patches/polish-top-twenty/administration/reset-pin-looks-off.patch`, on main `e9327740ce0d`. Waits for the owner's yes. sha256 `f060207cb96bff2a11c9043de1ec79065500556b31518f4ac17d973786a04998`, tree after `4fd4263daed2f55ae9f443a3968cb3e3cfaead5d`. One line of `src/SignInAccess.jsx` (509): "Reset PIN" is drawn faded for a student with no PIN, when it is already switched off. Server functions touched: none.
@@ -96,7 +107,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 
 | Patch | Row | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `ai-check-plain-words.patch` | AD-1 | `602dee713aababf03802e154d289e04b95d68ae9d132343292ce65dc3e867158` | `9b5abc037ada11035646b7d0889f15a04512430e` |
+| `ai-check-plain-words.patch` | AD-1 | `3cf5c144dbdb07fe6280e696f5ec0ad5228a3f05a7b05dd76f712b9824c437d0` | `08434e1873b443174d0c15c11fc4bb6c95ae7b47` |
 | `course-table-says-what-it-does.patch` | AD-2 | `08c86981a1863f02188a122bcc80b579953f6ed8cf006fbd75d04575e58a9a67` | `554fb710716e6d6c231fb9c3ef818a8c424b8b7d` |
 
 Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file: both orders tried with `git apply --3way`, and only the ledger record `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json` conflicts (keep both entries). The full suite on the two (tree `69aaaa9bca92437f66dd3cbee0eb9827d31dc1a9`), alone, four shards, exit 0 each: 22,163 tests, 22,161 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator; not run there this time).

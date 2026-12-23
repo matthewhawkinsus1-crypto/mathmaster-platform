@@ -1,28 +1,9 @@
-From 263d63bcc4e3b2a8fb18f0ca4774583bdf91789e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:27:56 +0000
-Subject: [PATCH] The AI check speaks to an administrator
-
-The page spoke of credentials, entitlements and egress, and a failed check answered with a command to type into a terminal.
-Administration walk, AD-1. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
----
- .../polish-top-twenty-ai-check-plain-words.md | 19 ++++++++++
- .../admin/AssignmentAiHealth.jsx.json         | 13 +++++++
- src/components/admin/AssignmentAiHealth.jsx   | 35 +++++++++++--------
- .../platform/adminAiCheckPlainWords.test.mjs  | 21 +++++++++++
- 4 files changed, 74 insertions(+), 14 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
- create mode 100644 docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
- create mode 100644 tests/platform/adminAiCheckPlainWords.test.mjs
-
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
 new file mode 100644
-index 000000000..3a9a6cfd7
+index 000000000..030c577a7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-ai-check-plain-words.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +# The AI check speaks to an administrator (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** Administration walk, AD-1.
@@ -39,20 +20,20 @@ index 000000000..3a9a6cfd7
 +| The self-test could not run. | The check could not run. … Try again in a few minutes. If it happens again, tell MathMaster what this box says. |
 +| The internal AI is reachable and working. / The internal AI is not usable right now. | The AI is working. / The AI is not working right now. |
 +| (nothing) | On a failure: Teachers can still build lessons by hand. Tell MathMaster what this box says. |
++| With no AI key on the server: the server's reply, which is a command to type into a terminal | "The AI is not working right now." and what still works; the same command under "Technical details" |
 +| The commands, the remedy and the Diagnostics table, in view | The same, under "Technical details", closed |
 +
 +**What does not change:** What the check sends, what it reports, and who can run it. The tab keeps its name, "Assignment AI health": its file has other lanes' patches.
 diff --git a/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
 new file mode 100644
-index 000000000..4c8df54db
+index 000000000..94e0d3836
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/AssignmentAiHealth.jsx.json
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,12 @@
 +[
 +{"key":"22b8a4a03ff71318","at":"+87","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
 +{"key":"4406267919883951","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
-+{"key":"656877f0136815c4","at":"+106,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
-+{"key":"77afbf64121a2fa5","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
++{"key":"548dbee025deaef8","at":"+104,5","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
 +{"key":"827e175601caee65","at":"+136","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
 +{"key":"91e5fc92ee299f6d","at":"+83,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
 +{"key":"9377d3e8ca5d07f1","at":"+66,2","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"},
@@ -62,7 +43,7 @@ index 000000000..4c8df54db
 +{"key":"feaf2c7d6785c978","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: The AI check speaks to an administrator (Administration walk, AD-1)"}
 +]
 diff --git a/src/components/admin/AssignmentAiHealth.jsx b/src/components/admin/AssignmentAiHealth.jsx
-index a895385bb..cb398aa3e 100644
+index a895385bb..9917be5c6 100644
 --- a/src/components/admin/AssignmentAiHealth.jsx
 +++ b/src/components/admin/AssignmentAiHealth.jsx
 @@ -24,6 +24,14 @@ const REMEDIES = Object.freeze({
@@ -119,14 +100,16 @@ index a895385bb..cb398aa3e 100644
          </div>
        )}
  
-@@ -94,15 +101,15 @@ export default function AssignmentAiHealth() {
+@@ -94,15 +101,16 @@ export default function AssignmentAiHealth() {
              lineHeight: 1.5,
            }}
          >
 -          <strong>{result.ok ? 'The internal AI is reachable and working.' : 'The internal AI is not usable right now.'}</strong>
-+          <strong>{result.ok ? 'The AI is working.' : 'The AI is not working right now.'}</strong>
-           <div style={{ marginTop: 5 }}>{result.message}</div>
+-          <div style={{ marginTop: 5 }}>{result.message}</div>
 -          {remedy && <div style={{ marginTop: 8, fontWeight: 700 }}>{remedy}</div>}
++          <strong>{result.ok ? 'The AI is working.' : 'The AI is not working right now.'}</strong>
++          {/* With no key on the server the reply is itself a command: it is under Technical details. */}
++          {result.stage !== 'secret' && <div style={{ marginTop: 5 }}>{result.message}</div>}
 +          {!result.ok && <div style={{ marginTop: 8, fontWeight: 700 }}>Teachers can still build lessons by hand. Tell MathMaster what this box says.</div>}
 +          {remedy && <TechnicalDetails>{remedy}</TechnicalDetails>}
          </div>
@@ -139,7 +122,7 @@ index a895385bb..cb398aa3e 100644
            <div style={{ border: '1px solid var(--mm-border-soft)', borderRadius: 9, padding: '4px 13px' }}>
              {[
                ['Configured model', result?.requestedModel],
-@@ -126,7 +133,7 @@ export default function AssignmentAiHealth() {
+@@ -126,7 +134,7 @@ export default function AssignmentAiHealth() {
              Every teacher-facing AI failure is now recorded the same way, in Cloud Logging under
              {' '}<code>Integrated assignment AI failed</code> and in the <code>assignmentAiAudit</code> collection.
            </p>
@@ -150,15 +133,21 @@ index a895385bb..cb398aa3e 100644
    );
 diff --git a/tests/platform/adminAiCheckPlainWords.test.mjs b/tests/platform/adminAiCheckPlainWords.test.mjs
 new file mode 100644
-index 000000000..3971154c5
+index 000000000..65f300cca
 --- /dev/null
 +++ b/tests/platform/adminAiCheckPlainWords.test.mjs
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,49 @@
 +// An administrator who checks the AI reads an answer, not a terminal command (Administration walk, AD-1).
-+import test from 'node:test';
++import test, { after } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
 +import { executableSource } from './helpers/sourceContract.mjs';
++
++let vite = null;
++after(async () => { await vite?.close(); });
 +
 +const source = executableSource(readFileSync(new URL('../../src/components/admin/AssignmentAiHealth.jsx', import.meta.url), 'utf8'));
 +const drawn = source.slice(source.indexOf('return (', source.indexOf('export default function')));
@@ -175,6 +164,25 @@ index 000000000..3971154c5
 +  assert.match(drawn, /\{!result\.ok && <div[^>]*>Teachers can still build lessons by hand\. Tell MathMaster what this box says\.</);
 +  assert.match(drawn, /\{error && \([^]*?Try again in a few minutes\./);
 +});
--- 
-2.43.0
-
++
++test("with no key on the server, the server's reply is a command, and the open box does not print it", async () => {
++  const server = readFileSync(new URL('../../functions/authoringFunctions.js', import.meta.url), 'utf8');
++  const noKey = server.match(/stage: "secret",[^]*?message: "([^"]+)"/)[1];
++  assert.match(noKey, /firebase functions:secrets:set/, 'the reply this test is about');
++  // The page drawn as it stands once an answer is in: its own state starts with the reply, nothing else changes.
++  const answered = { name: 'answered', enforce: 'pre', transform: (code, id) => (id.endsWith('/AssignmentAiHealth.jsx') ? code.replace('[result, setResult] = useState(null)', '[result, setResult] = useState(globalThis.__aiCheckReply)') : null) };
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', plugins: [answered] });
++  const { default: Health } = await vite.ssrLoadModule('/src/components/admin/AssignmentAiHealth.jsx');
++  const drawnWith = (reply) => {
++    globalThis.__aiCheckReply = reply;
++    try { return renderToStaticMarkup(React.createElement(Health)); } finally { delete globalThis.__aiCheckReply; }
++  };
++  const openPart = (html) => html.replace(/<details[^]*?<\/details>/g, '');
++
++  const html = drawnWith({ ok: false, stage: 'secret', requestedModel: 'made-up', code: 'failed-precondition', message: noKey });
++  assert.match(openPart(html), /The AI is not working right now\./);
++  assert.doesNotMatch(openPart(html), /firebase|OPENAI_API_KEY|--project/);
++  assert.match(html, /<details[^]*?firebase functions:secrets:set[^]*?<\/details>/, 'still there, folded');
++  // Any other answer is still said in the open box.
++  assert.match(openPart(drawnWith({ ok: false, stage: 'provider', code: 'resource-exhausted', message: 'A made-up reason.' })), /A made-up reason\./);
++});
