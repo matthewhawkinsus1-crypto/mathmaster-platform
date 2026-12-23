@@ -22,9 +22,10 @@ const SECURE = { secureDol2: 'functions/seeds/secureAssessments/algebra1_distric
 
 /** How hard each mode looks. */
 export const MODES = Object.freeze({
-  ci: { cap: 600, judged: 120, graded: 2, seats: 2, draws: 12 },
-  standard: { cap: 4000, judged: 400, graded: 6, seats: 4, draws: 60 },
-  deep: { cap: 60000, judged: 2000, graded: 24, seats: 12, draws: 400 },
+  quick: { cap: 120, judged: 40, graded: 1, seats: 1, draws: 4, reach: 20000, drafts: false },
+  ci: { cap: 600, judged: 120, graded: 2, seats: 2, draws: 12, reach: 50000 },
+  standard: { cap: 4000, judged: 400, graded: 6, seats: 4, draws: 60, reach: 1000000 },
+  deep: { cap: 60000, judged: 2000, graded: 24, seats: 12, draws: 400, reach: 20000000 },
 });
 
 export const readDocuments = (file) => { const parsed = JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')); return parsed.documents || parsed.questions || (Array.isArray(parsed) ? parsed : []); };
@@ -68,9 +69,9 @@ const jobsFor = async ({ scope, mode, only }) => {
   const settings = MODES[mode];
   const jobs = [];
   if (scope.includes('path')) for (const { bank, documents, secret, draft } of pathBanks()) {
-    if (only && !only.includes(bank)) continue;
+    if ((only && !only.includes(bank)) || (draft && settings.drafts === false)) continue;
     // A draft nobody is served is looked at once over, not searched.
-    const options = { bank, secret: Boolean(secret), cap: draft ? Math.min(300, settings.cap) : settings.cap, judged: draft ? 60 : settings.judged, graded: secret ? 1 : draft ? 1 : settings.graded };
+    const options = { bank, secret: Boolean(secret), reach: draft ? 0 : settings.reach, cap: draft ? Math.min(300, settings.cap) : settings.cap, judged: draft ? 60 : settings.judged, graded: secret ? 1 : draft ? 1 : settings.graded };
     documents.filter((document) => document.active !== false).forEach((document) => jobs.push({ kind: 'path', bank, options, document, weight: JSON.stringify(document).length * (secret ? 4 : 1) }));
   }
   if (scope.includes('lessons') || scope.includes('families')) {

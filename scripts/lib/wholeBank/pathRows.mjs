@@ -15,7 +15,7 @@ import { evaluateFunctionSpec, issueAsServed, sweepQuestion } from '../pathBankA
 import { arithmeticFaults, bracketFaults, runTogetherFaults, signFaults } from './texts.mjs';
 import { FAMILY_TRUTHS, unsignedReading } from './familyTruths.mjs';
 import { amountOf, answersOf, hintFaults, inverseFaults, judge, keyWritingFaults, solutionFaults, twinFaults } from './truth.mjs';
-import { versionsOf } from './versions.mjs';
+import { slotsOf, versionsOf } from './versions.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../../functions/lib/mathPath.js');
@@ -102,6 +102,42 @@ export const markByServer = async (question, counts, fault) => {
   }
 };
 
+/**
+ * Options written alike but for their numbers ("${{a}}$" and "${{b}}$") have the
+ * same words exactly when those numbers are equal. That takes only the numbers,
+ * so it is asked of every version of a family up to `reach` of them, where the
+ * full reading is asked of `cap`. -> the numbers of one version, per pair.
+ */
+export const alikeByNumbers = (template, reach) => {
+  const slots = slotsOf(template);
+  const pairs = [];
+  for (const answer of answersOf(template)) {
+    const read = (answer.options || []).map((option) => {
+      const names = [];
+      const skeleton = option.label.replace(/\balso\b/gi, '').replace(/\{\{\s*(\w+)\s*(?:\|\s*(\w+)\s*)?\}\}/g, (match, name, filter) => { names.push([slots.indexOf(name), filter === 'abs']); return `{{${filter || ''}}}`; }).replace(/\s/g, '');
+      return { id: option.id, skeleton, names };
+    });
+    read.forEach((left, at) => read.slice(at + 1).forEach((right) => {
+      if (left.skeleton === right.skeleton && left.names.length && [...left.names, ...right.names].every(([slot]) => slot >= 0)) pairs.push({ field: answer.id, key: [left.id, right.id].includes(String(answer.key)), left: left.names, right: right.names, shown: 0, at: null });
+    }));
+  }
+  if (!pairs.length) return { pairs: [], every: true };
+  const same = (a, b) => a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9);
+  const { every } = versionsOf(template, { cap: reach,
+    visit: (row) => {
+      for (const pair of pairs) {
+        let alike = true;
+        for (let index = 0; alike && index < pair.left.length; index += 1) {
+          const [a, absA] = pair.left[index];
+          const [b, absB] = pair.right[index];
+          alike = same(absA ? Math.abs(row[a]) : row[a], absB ? Math.abs(row[b]) : row[b]);
+        }
+        if (alike) { pair.shown += 1; pair.at ??= Object.fromEntries(slots.map((name, index) => [name, row[index]])); }
+      }
+    } });
+  return { pairs: pairs.filter((pair) => pair.shown), every };
+};
+
 const spread = (list, count) => (list.length <= count ? list : Array.from({ length: count }, (unused, index) => list[Math.floor((index * list.length) / count)]));
 
 /**
@@ -109,7 +145,7 @@ const spread = (list, count) => (list.length <= count ? list : Array.from({ leng
  * -> { rows, faults }: a row per variant with what was checked, and each fault
  * once per kind and place, with how many versions show it and one of them.
  */
-export const checkPathDocument = async (document, { bank, cap = 4000, judged = 400, graded = 6, secret = false } = {}) => {
+export const checkPathDocument = async (document, { bank, reach = 0, cap = 4000, judged = 400, graded = 6, secret = false } = {}) => {
   const rows = [];
   const faults = [];
   for (const row of effectivePathVariants(document)) {
@@ -175,6 +211,11 @@ export const checkPathDocument = async (document, { bank, cap = 4000, judged = 4
           seen.set(filling, entries.length ? entries : null);
         }
         if (entries) entries.forEach((entry) => fault(scope, { ...entry, place: 'option' }));
+      }
+      if (!versions.every && reach > cap) {
+        const wide = alikeByNumbers(template, reach);
+        counts.optionsEvery = wide.every;
+        wide.pairs.forEach((pair) => fault(pair.at, { kind: 'two options alike', place: 'option', field: pair.field, detail: pair.key ? 'the marked option is offered twice' : 'two wrong options have the same words' }));
       }
     }
 

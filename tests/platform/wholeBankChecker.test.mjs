@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { effectivePathVariants, evaluateExpression, generatePathInstance } from '../../functions/shared/pathQuestionGeneration.mjs';
 import { compareRecord, digestOf, recordFor, workedRows } from '../../scripts/lib/wholeBank/keyRecord.mjs';
-import { checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
+import { alikeByNumbers, checkPathDocument } from '../../scripts/lib/wholeBank/pathRows.mjs';
 import { compareExpressions, numbersIn } from '../../scripts/lib/wholeBank/reader.mjs';
 import { arithmeticFaults, bracketFaults, runTogetherFaults, signFaults } from '../../scripts/lib/wholeBank/texts.mjs';
 import { judge, solutionFaults, twinFaults } from '../../scripts/lib/wholeBank/truth.mjs';
@@ -71,6 +71,28 @@ test('the walk reaches every version the generator can draw, and only those', ()
     }
   }
   assert.ok(small > 150, `${small} families walked in full`);
+});
+
+test('a family too large to walk is spread over its whole range, with no number left blank', () => {
+  // Thirteen digits to a dozen: more combinations than a 32-bit number holds, and than a double does.
+  for (const count of [9, 13, 30]) {
+    const parameters = Object.fromEntries(Array.from({ length: count }, (unused, index) => [`p${index}`, { type: 'int', min: 1, max: 30 }]));
+    const { every, scopes, size } = versionsOf({ id: 'large', generator: { parameters, derived: { sum: 'p0+p1' }, constraints: ['p0!=p1'] } }, { cap: 600 });
+    assert.equal(every, false);
+    assert.ok(size > 2 ** 32 && scopes.length > 590, `${scopes.length} of ${size}`);
+    for (const name of Object.keys(parameters)) {
+      assert.ok(scopes.every((scope) => Number.isInteger(scope[name]) && scope[name] >= 1 && scope[name] <= 30), `${name} always has its number`);
+      assert.equal(new Set(scopes.map((scope) => scope[name])).size, 30, `${name} takes every value of its range`);
+    }
+  }
+});
+
+test('options written alike but for their numbers are compared across the whole range', () => {
+  const template = { prompt: 'How many?', choices: [{ id: 'a', label: '${{a}}$' }, { id: 'b', label: '${{b}}$' }, { id: 'c', label: '$-{{b}}$' }], responseFields: [{ id: 'answer', inputProfile: 'choice', expected: 'a' }]  };
+  // a and b meet at one pair of numbers in 490,000.
+  const { pairs, every } = alikeByNumbers({ ...template, generator: { parameters: { x: { type: 'int', min: 1, max: 700 }, y: { type: 'int', min: 1, max: 700 } }, derived: { a: 'x*700+y', b: '123456' } } }, 1e6);
+  assert.equal(every, true);
+  assert.deepEqual(pairs.map((pair) => [pair.key, pair.shown, pair.at.x, pair.at.y]), [[true, 1, 176, 256]]);
 });
 
 test('signs, brackets and run-together numbers are found, and ordinary writing is left alone', () => {

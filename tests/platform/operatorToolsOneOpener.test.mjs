@@ -360,7 +360,7 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
 });
 
 test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
-  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 15, 1]);
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 20, 1]);
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {

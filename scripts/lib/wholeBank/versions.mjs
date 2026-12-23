@@ -15,7 +15,7 @@
  * grammar, and wholeBankChecker.test.mjs holds them equal to its evaluator.
  * Pure and deterministic.
  */
-import { createSeededRandom, orderDerivedExpressions, placeholdersUsed } from '../../../functions/shared/pathQuestionGeneration.mjs';
+import { createSeededRandom, orderDerivedExpressions } from '../../../functions/shared/pathQuestionGeneration.mjs';
 
 const gcd = (a, b) => { let left = Math.abs(Math.round(a)); let right = Math.abs(Math.round(b)); while (right) [left, right] = [right, left % right]; return left; };
 
@@ -127,7 +127,7 @@ const valuesOf = (spec) => {
  * -> { size, every, scopes, tried, reason }: `scopes` are the filled numbers by
  * name, `every` is true when they are all there are.
  */
-export const versionsOf = (template, { cap = 10000, keep = Infinity } = {}) => {
+export const versionsOf = (template, { cap = 10000, keep = Infinity, visit = null } = {}) => {
   const generator = template?.generator;
   const parameters = generator?.parameters || {};
   const names = Object.keys(parameters);
@@ -145,6 +145,7 @@ export const versionsOf = (template, { cap = 10000, keep = Infinity } = {}) => {
   const size = lists.reduce((total, list) => total * list.length, 1);
   const every = size <= cap;
   const scopes = [];
+  let seen = 0;
   const row = new Array(slots.length);
   const accept = () => {
     for (let index = 0; index < derived.length; index += 1) {
@@ -153,6 +154,7 @@ export const versionsOf = (template, { cap = 10000, keep = Infinity } = {}) => {
       row[names.length + index] = value;
     }
     for (const rule of rules) if (rule(row) !== 1) return;
+    if (visit) { seen += 1; visit(row); return; }
     scopes.push(Object.fromEntries(slots.map((name, index) => [name, row[index]])));
   };
   const at = (position) => {
@@ -162,17 +164,24 @@ export const versionsOf = (template, { cap = 10000, keep = Infinity } = {}) => {
   let tried = 0;
   if (every) for (; tried < size && scopes.length < keep; tried += 1) { at(tried); accept(); }
   else {
-    let stride = Math.max(1, Math.floor((size / cap) * 0.618034)) | 1;
-    while (gcd(stride, size) !== 1) stride += 2;
+    // Past 2^52 combinations a position is no longer an exact number: all are drawn.
+    const steps = size < 2 ** 52;
+    let stride = Math.max(1, Math.floor((size / cap) * 0.618034));
+    if (stride % 2 === 0) stride += 1; // not `| 1`, which cuts a large number to 32 bits
+    while (steps && gcd(stride, size) !== 1) stride += 2;
     const budget = cap * 8; // draws the rules refuse do not count against the cap
-    for (let position = 0; tried < budget && scopes.length < cap / 2; tried += 1) { at(position); accept(); position = (position + stride) % size; }
+    for (let position = 0; steps && tried < budget && scopes.length + seen < cap / 2; tried += 1) { at(position); accept(); position = (position + stride) % size; }
     const random = createSeededRandom(`whole-bank|${template.id}`);
-    for (let draw = 0; draw < budget && scopes.length < cap; draw += 1, tried += 1) {
+    for (let draw = 0; draw < budget && scopes.length + seen < cap; draw += 1, tried += 1) {
       for (let index = 0; index < lists.length; index += 1) row[index] = lists[index][Math.floor(random() * lists[index].length)];
       accept();
     }
   }
-  return { size, every, scopes, tried, reason: scopes.length ? null : 'constraints_unsatisfiable' };
+  return { size, every, scopes, tried, reason: scopes.length || seen ? null : 'constraints_unsatisfiable' };
 };
 
-export { placeholdersUsed };
+/** The slot each name has in the row `visit` is given: the parameters, then the worked-out values in order. */
+export const slotsOf = (template) => {
+  const names = Object.keys(template?.generator?.parameters || {});
+  return [...names, ...orderDerivedExpressions(names, template?.generator?.derived || {}).entries.map(([name]) => name)];
+};
