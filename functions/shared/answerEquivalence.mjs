@@ -6,6 +6,7 @@
 // same student response should receive the same verdict everywhere MathMaster
 // grades it.
 
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
   parsePolynomial,
@@ -15,6 +16,7 @@ import {
   splitEquationSides,
 } from './algebraicForm.mjs';
 import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { functionNamesAsLetters } from './functionNameForms.mjs';
 import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
@@ -564,7 +566,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
   return a !== null && b !== null && Math.abs(a - b) <= tolerance;
 };
 
-export const sameText = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+const sameTextAsRead = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+export const sameText = countingCapitals(sameTextAsRead);
 
 /**
  * One number written with US thousands separators: `8,050`, `-12,000`,
@@ -1449,9 +1452,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
 };
 
 /** sameRationalExpression and sameNonnegativeRadicalExpression, reading a typed ², · or × as the editor writes it (typedAsEditorSpelling). */
-export const sameRationalExpression = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
-export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
+const sameRationalExpressionAsRead = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
+export const sameRationalExpression = countingCapitals(sameRationalExpressionAsRead);
+const sameNonnegativeRadicalExpressionAsRead = (left, right, tolerance = 1e-6) => (
   sameNonnegativeRadicalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance));
+export const sameNonnegativeRadicalExpression = countingCapitals(sameNonnegativeRadicalExpressionAsRead);
 
 /**
  * Compare polynomial EQUATIONS as relations rather than as a requested form.
@@ -1466,7 +1471,7 @@ export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) 
  * are the same mathematical equation and should all grade the same. Algebra
  * questions that ask for a specific form keep the existing strict comparators.
  */
-export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => {
+const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6) => {
   // A typed ², · or × is read as the editor writes it (typedAsEditorSpelling).
   const student = typedAsEditorSpelling(left);
   const relationPolynomial = (value) => {
@@ -1505,6 +1510,12 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
   }
   return ratio !== null;
 };
+
+const samePolynomialEquationRelationAsRead = countingCapitals(samePolynomialEquationRelationAsProducts);
+
+export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => (
+  samePolynomialEquationRelationAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsRead(a, b, tolerance))
+);
 
 
 /**
@@ -1625,7 +1636,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
  * cancelling variable-dependent terms would change the formulation being
  * assessed.
  */
-export const sameCommutativeModelEquation = (left, right) => {
+const sameCommutativeModelEquationAsRead = (left, right) => {
   const canonicalSide = (value) => {
     // An equation's side, read so (canonicalizeDivisions, TS05); brackets
     // round the whole side group nothing (withoutWholeBrackets).
@@ -1679,6 +1690,7 @@ export const sameCommutativeModelEquation = (left, right) => {
 
   return (al === bl && ar === br) || (al === br && ar === bl);
 };
+export const sameCommutativeModelEquation = countingCapitals(sameCommutativeModelEquationAsRead);
 
 
 const canonicalSetBuilderNotation = (value) => {
@@ -2375,7 +2387,7 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
  * equation, a point-slope answer or standard-form multiple written the other
  * way round, and the any-form reading (GR03) are not taken.
  */
-export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
+const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
   // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
   const studentValue = withoutTrailingFullStop(typedValue, [right]);
   // A typed field's answer, read as the editor writes it (fieldValueOptions
@@ -2459,6 +2471,13 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
   // line keeps the form it is keyed in.
   return anyLineForm && sameLine(left, right);
 };
+
+const sameValueAsRead = countingCapitals(sameValueAsProducts);
+
+export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => (
+  sameValueAsRead(typedValue, right, tolerance, options)
+  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsRead(a, b, tolerance, options))
+);
 
 /**
  * Digital SAT student-produced responses: the College Board's own rules for a

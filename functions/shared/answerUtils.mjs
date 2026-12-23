@@ -15,11 +15,13 @@ import {
   sameFormPreservingExpression,
   sameNumericPair,
   samePolynomialEquationRelation,
+  sameText,
   sameValue,
   splitTopLevelCommaList,
   typedAsEditorSpelling,
   withoutStaleSetStamp,
 } from './answerEquivalence.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
@@ -289,10 +291,10 @@ export const formSpecificComparatorLoaded = (mode) => FORM_SPECIFIC_COMPARATORS.
 // ordinary grader would accept 5·10a for 50a, which no "simplify" key means,
 // and its terms and factors in another order are the comparator's to take
 // (grader spellings, 2026-11), not this fallback's.
-const sameWrittenForm = (studentAnswer, acceptedAnswer) => (
+const sameWrittenForm = countingCapitals((studentAnswer, acceptedAnswer) => (
   sameFormPreservingExpression(studentAnswer, acceptedAnswer, { reorder: false })
   || (normalizeMathAnswer(studentAnswer) !== '' && normalizeMathAnswer(studentAnswer) === normalizeMathAnswer(acceptedAnswer))
-);
+));
 
 /*
  * A CHOICE IS THE OPTION PICKED, NOT ITS VALUE (GR06). Read as a value, an
@@ -386,7 +388,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
       if (typeof acceptedAnswer !== 'string') return false;
       const key = normalizeAnswer(acceptedAnswer);
       return sameNumericPair(studentAnswer, acceptedAnswer, tolerance(1e-6), { mixedNumbers: true })
-        || (/^\(.*,.*\)$/.test(key) && normalizeAnswer(studentAnswer) === key);
+        || (/^\(.*,.*\)$/.test(key) && sameText(studentAnswer, acceptedAnswer));
     });
   }
 

@@ -939,7 +939,7 @@
       "update": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
-        "administrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }

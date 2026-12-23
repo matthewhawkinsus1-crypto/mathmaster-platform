@@ -428,6 +428,16 @@ const handlers = {
   // (functions/accountsFunctions.js studentSignIn, the first miss).
   studentSignIn: () => { throw callableError('permission-denied', 'That student ID and PIN do not match. 7 attempts left before a short lockout.'); },
   resolveSignedInRole: () => ({ role: 'teacher' }),
+  // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
+  // asks it: every student, whoever teaches them now. The delete dialog's own
+  // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
+  getAssignmentEvidenceSummary: async ({ assignmentId, everyStudent } = {}) => {
+    if (everyStudent !== true) throw unimplementedCallableError('getAssignmentEvidenceSummary');
+    if (harness.failStudentWorkCheck) throw rejection('unavailable', 'The harness has no server.');
+    const hasStudentWork = harnessStore.paths('grades/').filter((path) => path.split('/').length === 2)
+      .some((path) => Object.keys(harnessStore.get(path)?.gradesByAssignment?.[assignmentId] || {}).length > 0);
+    return { success: true, assignmentId, everyStudent: true, hasStudentWork };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);

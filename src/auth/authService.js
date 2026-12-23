@@ -25,7 +25,7 @@ import {
   nextClassroomSessionExpiry,
 } from './classroomSession.js';
 import { clearAccountTabStorage } from './accountTabStorage.js';
-import { clearTeamsProgressRecords } from './deviceProgressStorage.js';
+import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
 
 const REMEMBER_DEVICE_KEY = 'mathmaster.rememberDevice';
 const LAST_ROLE_KEY = 'mathmaster.lastRole';
@@ -381,6 +381,7 @@ export async function signOutSession() {
   clearAccountTabStorage();
   // So does what a student's TEAMS card remembered on this device.
   clearTeamsProgressRecords();
+  clearLiveChallengeWork();
   await signOut(auth);
 }
 

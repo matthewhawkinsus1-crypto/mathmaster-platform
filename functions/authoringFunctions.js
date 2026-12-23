@@ -1909,7 +1909,7 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
 
 const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
 
-async function assignmentEvidenceSummary(db, assignmentId, assignment) {
+async function assignmentEvidenceSummary(db, assignmentId, assignment, { everyStudent = false } = {}) {
   const studentsWithWork = new Set();
   // Only this assignment's entry in each evidence map is read: a whole grade
   // document per student is every assignment that student ever did.
@@ -1922,7 +1922,16 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
     if (hasWork) studentsWithWork.add(studentId);
   };
   const scanned = new Set();
-  for (const classId of assignmentAudience(assignment).classIds) {
+  // Every student's entry for this one assignment, whoever teaches them now:
+  // a student who worked on it and moved is in none of its classes.
+  if (everyStudent) {
+    const everyone = await db.collection("grades").select(...evidenceMask).get();
+    everyone.docs.forEach((doc) => {
+      scanned.add(doc.id);
+      noteWork(doc.id, doc.data() || {});
+    });
+  }
+  for (const classId of everyStudent ? [] : assignmentAudience(assignment).classIds) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await db.collection("grades").where("classId", "==", classId).select(...evidenceMask).get();
     snapshot.docs.forEach((doc) => {
@@ -1981,9 +1990,29 @@ async function assignmentEvidenceSummary(db, assignmentId, assignment) {
   };
 }
 
+/** A teacher of record of any class the assignment has; any teacher for one with no class (a Library template). */
+async function assertTeacherOfOneAssignedClass(request, snapshot) {
+  await requireTeacher(request);
+  const teacherEmail = callerEmail(request);
+  const { classIds } = assignmentAudience(snapshot.data() || {});
+  if (!classIds.length || authLib.isRootAdminEmail(teacherEmail)) return;
+  const classes = await Promise.all(classIds.map((classId) => getFirestore().collection(CLASS_COLLECTION).doc(classId).get()));
+  const teachesOne = Boolean(teacherEmail) && classes.some((entry) => String(entry.data()?.teacherOfRecord || "").trim().toLowerCase() === teacherEmail);
+  if (!teachesOne) throw new HttpsError("permission-denied", "Only a teacher of one of this lesson's classes can check it for student work.");
+}
+
 exports.getAssignmentEvidenceSummary = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("getAssignmentEvidenceSummary", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
+  // REVIEW / EDIT SETUP asks one yes or no: has any student, whoever teaches
+  // them now, worked on this? Its answer names nobody and counts nobody, so a
+  // teacher of any one of the assignment's classes may ask. What was not read
+  // cannot be called empty.
+  if (request.data?.everyStudent === true) {
+    await assertTeacherOfOneAssignedClass(request, snapshot);
+    const { studentsWithWork, scanIncomplete } = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {}, { everyStudent: true });
+    return { success: true, assignmentId: snapshot.id, everyStudent: true, hasStudentWork: studentsWithWork > 0 || scanIncomplete };
+  }
   await assertTeacherMayManageAssignmentLifecycle(request, snapshot);
   const summary = await assignmentEvidenceSummary(db, snapshot.id, snapshot.data() || {});
   const {

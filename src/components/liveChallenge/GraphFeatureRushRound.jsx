@@ -6,6 +6,7 @@ import { ARENA_RUSH_VARS, GP_RACE_CSS, arenaLayerCss } from './grandPrixTheme.js
 import { INEQUALITY_RUSH_MODE_ID, RUSH_ATTEMPT_KIND, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
 import { systemAnswerButtons } from '../../../functions/shared/systemsRush.mjs';
 import { monotonicRoundOrigin } from '../../../functions/shared/liveChallengeParity.mjs';
+import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
 import { rushRefusalIsTimeUp } from '../../platform/liveChallenge/challengeAnswerRefusal.js';
 import { rushGameWords } from '../../platform/liveChallenge/challengeShellModel.js';
 import { axisSetDrawing, graphDrawing, setTapAt } from '../../platform/liveChallenge/rushGraphModel.js';
@@ -104,12 +105,12 @@ const writeQueue = (key, queue) => {
   } catch { /* the server still has everything it acknowledged */ }
 };
 
-/** Forget every other round's queue: the server would refuse it anyway. */
-export const clearStaleRushQueues = (keepKey) => {
+/** Forget this student's other rounds' queues, and any that names nobody: the server would refuse them. */
+export const clearStaleRushQueues = (keepKey, studentId = null) => {
   try {
     for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
       const key = window.localStorage.key(index);
-      if (key?.startsWith(RUSH_QUEUE_KEY_PREFIX) && key !== keepKey) window.localStorage.removeItem(key);
+      if (key?.startsWith(RUSH_QUEUE_KEY_PREFIX) && key !== keepKey && !isAnotherStudentsKey(key, studentId)) window.localStorage.removeItem(key);
     }
   } catch { /* storage unavailable: nothing to clear */ }
 };
@@ -493,6 +494,8 @@ ${GP_RACE_CSS}
  */
 export default function GraphFeatureRushRound({
   room,
+  // Whose unsent answers this device keeps. A practice keeps none.
+  studentId = null,
   alias = '',
   onExit,
   exitLabel = 'Exit',
@@ -511,7 +514,7 @@ export default function GraphFeatureRushRound({
   const roundCount = Math.max(1, Number(room.roundCount) || 1);
   const roundClosed = room.roundState === 'closed';
   const identity = useMemo(() => ({ roomId, roundIndex, roundVersion, roundToken }), [roomId, roundIndex, roundVersion, roundToken]);
-  const queueKey = persist ? rushQueueKey(roomId, roundIndex, roundVersion) : null;
+  const queueKey = persist ? rushQueueKey(deviceRoomKey(roomId, studentId), roundIndex, roundVersion) : null;
 
   // Anchored once per mount; the parent mounts one of these per round.
   const [timing] = useState(() => {
@@ -629,7 +632,7 @@ export default function GraphFeatureRushRound({
   useEffect(() => {
     mountedRef.current = true;
     let cancelled = false;
-    if (persist) clearStaleRushQueues(queueKey);
+    if (persist) clearStaleRushQueues(queueKey, studentId);
     const start = async () => {
       let pending = readQueue(queueKey);
       let delay = RETRY_MIN_MS;
