@@ -2,6 +2,50 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 23 December 2026: the owner said yes to EV1 to EV4 and CR1; the file list, before any build
+
+**Nothing is built yet.** This list waits for the leads' check. Read on `main` at `3a13c5140`.
+
+**Two switches, both off. No server function, rule, index or stored record in either piece.**
+
+### Piece 1: teachers' screens count today's lessons (EV1 to EV4)
+
+Switch: `LESSON_WORK_ON_TEACHER_SCREENS`, a build constant, so that with it off the new code is left out of the build.
+
+| Patch | Files |
+| --- | --- |
+| **EV-1**, needs no reserved file | New: `src/platform/mastery/lessonWorkSwitch.js`, `src/platform/mastery/lessonEvidenceProfiles.js`. Changed: `vite.config.js` (one constant), `src/TexasStandardsDashboard.jsx` (Demand & Complexity only), `src/components/teacher/StudentsRoster.jsx`, `src/components/teacher/WeeklyPathControls.jsx`, `src/components/teacher/WeeklyPathGradePanel.jsx`, `src/components/analytics/TeacherAnalyticsDashboard.jsx`, `src/components/analytics/DistrictAnalyticsView.jsx` (the three exam cards), `src/components/common/StudentPerformanceBadge.jsx` (our own level words). Tests: `lessonEvidenceProfiles.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`, `lessonWorkScreens.test.mjs`. The switch ledger's records |
+| **EV-2**, last, after #901 and #923 are on `main` | `src/app/teacher/TeacherWorkspace.jsx`, `src/app/teacher/gradebookTabView.jsx`, `src/components/teacher/StudentProfileDrawer.jsx`: they hand the lessons to Analytics, Weekly Path, the Gradebook and the student panel. Until EV-2, those four stay as today even with the switch on |
+
+Not touched: `src/masteryEngine.js`, `src/App.jsx`, `src/app/teacher/useTeacherLearningPaths.js`, anything in `src/platform/path/`, anything in `functions/`.
+
+### Piece 2: the sample District view (CR1, slice 1)
+
+Switch: `SAMPLE_DISTRICT_VIEW`, a build constant.
+
+| Patch | Files |
+| --- | --- |
+| **CR-1** | New: `src/platform/demo/sampleDistrictViewSwitch.js`, `src/platform/coordinator/coordinatorReport.js` (the calculation and the printing rule), `src/demo/sampleDistrict.js`, `src/components/demo/SampleDistrictView.jsx`, `src/components/demo/sampleDistrictView.css`. Changed: `src/components/demo/DemoExperience.jsx` (one tab), `vite.config.js` (one constant), `tests/browser/teacherWorkflow/vite.config.mjs` and `vite.production.config.mjs` (to start the made-up school with it on). Tests: `coordinatorReport.test.mjs`, `coordinatorReportPrintingRule.test.mjs`, `sampleDistrictView.test.mjs`. The switch ledger's records |
+
+One change from the design: the calculation goes under `src/`, not `functions/shared/`, so this slice touches no server file.
+
+### Other work on the same files
+
+| File | Who else |
+| --- | --- |
+| `TeacherWorkspace.jsx` | #901, #923, and also #925, #926, #928 and #766 |
+| `gradebookTabView.jsx` | #901, #928 |
+| `StudentProfileDrawer.jsx` | #901 |
+| `TexasStandardsDashboard.jsx`, `TeacherAnalyticsDashboard.jsx` | #926; teacher-data polish lane; demo evidence lane |
+| `StudentsRoster.jsx` | #925; teacher-data polish lane; goal-setting lane |
+| `StudentPerformanceBadge.jsx`, `DistrictAnalyticsView.jsx` | Teacher-data polish lane |
+| `WeeklyPathControls.jsx` | Goal-setting lane; polish-fixes lane |
+
+### Two things to settle with the leads
+
+1. **How many exam-style answers fill an exam card?** The ruling says "until exam-style questions are answered". Read as one answer, the ACT card would go back to 100% after a single question, because the figure itself comes from lesson work. My plan: keep the three cards blank for every class in this build, and bring the owner a number later. That is the stricter reading.
+2. **`TEKS-COUNTS-SUBMITTED-WORK`** (demo evidence lane, held) stops TEKS & Mastery counting a question a student has only started. If it lands, these screens must use the same copy of the students, or they will disagree again. I will build so that it is one line to join.
+
 ## 22 December 2026: the evidence design for Q234 is whole
 
 **Delivered:** [the design](../../plans/2026-12-22-evidence-read-from-sections-design.md) and four before-and-after pictures in [`evidence-read-from-sections/`](evidence-read-from-sections/).
@@ -45,6 +89,20 @@ I ran the product's own functions on the made-up Algebra II class of 30, both wa
 
 None on the design yet.
 
+**EV1 to EV4 and CR1, the owner, about 03:45 UTC on 23 December:** "Accept 261-271 and group 1,2,4". Checked at the source: `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, and section 3 of `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` on `claude/lane-legal-research` at `c2659d840`. What that section allows this lane:
+
+| Question | Accepted | What may be done |
+| --- | --- | --- |
+| 4.1 (EV1) | Teachers' screens count today's lessons | Build choice B, behind its own switch, off |
+| 4.2 (EV2) | SAT, ACT and TSIA2 cards stay blank until exam-style questions are answered | Part of the same build |
+| 4.3 (EV3) | My Math Path and the student's wheel stay as they are | Do **not** build choice C. Test that they do not change |
+| 4.4 (EV4) | Only our own level words, such as "On Level" | Part of the same build |
+| 4.5 (CR1) | A sample "District view" on a made-up district | Build slice 1 only, switched off. It reads no student record and stores nothing |
+
+"No pull request, merge, release, rules deploy, switch or production write is granted. Each is still asked by number." CR2 to CR7 were not asked.
+
+**The lanes lead's conditions, 23 December, 03:52 UTC:** send the file list before building. `src/app/teacher/TeacherWorkspace.jsx` may be changed for EV1 only, after #901 and #923 are on `main`, as its own last patch. The first-load cost is to be 0 by content, or the exact figure is brought for the owner; student Home has 989 compressed bytes left. Browser work only behind the shared rig on `claude/lane-safari-firefox-walk`.
+
 **Q234, the owner, about 22:20 UTC on 22 December, in the integrator's chat:** "Accept 231-235", to the question "Accept my recommendations on Q231 to Q235?". As recorded in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`: "**Q234**: Analytics counts the same work as TEKS and Mastery, as its own reviewed piece, design first." And: "Every merge is still asked by number." Checked at the source, not taken from the message. It is a yes to a design, not to a build.
 
 **Standing instruction from the owner for every lane, relayed by the lanes lead (22 December, 21:46 UTC):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `- **The evidence design, choice B:** `src/app/teacher/TeacherWorkspace.jsx`. The full list is in part 3 of that design.
@@ -53,9 +111,7 @@ None on the design yet.
 
 ## Questions for the owner
 
-CR1 to CR7, in part 5 of the design page, each with a recommendation. **Only CR1 is needed to start:** may slice 1 be built, switched off?
-
-EV1 to EV4, in part 5 of the evidence design, each with a recommendation. **EV1 is needed to start:** may the teachers' screens be built, switched off?
+EV1 to EV4 and CR1 are answered: yes. CR2 to CR7 (part 5 of the coordinator design) were not asked. None is needed for the two pieces above.
 
 ## Files that would need the integrator's go-ahead
 
