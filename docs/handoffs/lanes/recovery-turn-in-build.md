@@ -2,6 +2,68 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 07:13 UTC: cut 10, held: the assignment page's live numbers are true from every screen; answers to rows (B) and (C)
+
+### (A) "0 working now, 30 not signed in"
+
+**The fault is real, and wider than reported.** On the visitors' own demo build (preview `e8dc866bb`, unchanged, behind the proved block), every one of the eight lessons I opened from Assignments said nobody was signed in, not only the lesson in session. Live presence is streamed only behind Home and Classes. The gradebook opens the same page, so by reading it has the same fault there.
+
+| | |
+|---|---|
+| Patch | `slice-patches/held/cut-10-HELD-live-numbers-on-the-assignment-page-ON-TOP-OF-ALL.patch` |
+| sha256 | `7c241d67822fc8485124860200ff2f5875d3157d2fe5396ff38c409146397cde` |
+| Base | main `2e9ff54b9927` with my eleven patches (tree `4a56aac1448279504756dfbbdcf8fe20113f6a9d`) |
+| Tree after | `688a79665db96ba69d6b985f422003de0f118961` |
+
+- **Now** the page listens to the class it shows while it is open on a lesson that is not closed, and stops when it closes. With the patch, the same lesson reads 22 working now and 8 not signed in; other lessons of that class read 22 on other work. Where a class has nobody there, it still says so.
+- **It counts nobody until every student has answered,** so it never shows the false zero while it loads.
+- **`useTeacherPresence.js` is not touched.** The design is the assignments and Library lane's. New files: `src/platform/teacher/classPresence.js` and `useClassPresence.js`. Changed: `AssignmentHub.jsx`.
+
+**The new words, for the owner:**
+
+- "Checking who is working now…", while it asks
+- "Could not check 1 student, so that student is not counted here." and "Could not check 2 students, so they are not counted here."
+
+| Check | Result |
+|---|---|
+| Its test, `tests/platform/classPresence.test.mjs` | red without the code; now 6 pass |
+| Code broken on purpose | 17 of 17 red |
+| Platform files that name the page, its panels or presence | 2,472 pass, 0 fail |
+| Lint; switch ledger on its base | exit 0; exit 0 |
+| `npm run build`, then `check-first-load-budget.mjs` | exit 0; exit 0, "within baseline" |
+| First load by content against its base, all three pages | 0 bytes |
+| Full platform suite, all twelve on main `2e9ff54b9927` | **still running** |
+
+- **Cost:** one read for each student of the class each time the page opens over a screen that does not stream them, then one for each change. Over Home and Classes the browser already holds the same records; that is how Firestore is documented to work, not something I measured.
+- **Not run:** the emulator with the real rules. The page reads the same records, one student at a time, as Home does today. The two new sentences were not seen on screen: the demo answers at once.
+- **For the integrator:** it adds rows to a ledger file of cut 7, so cut 7 comes first.
+
+**Pictures:** `pictures/held/live-from-assignments-before-*` and `-after-*`, laptop 1366 by 768 and phone 390 by 844. The script pressed the lesson in Assignments and scrolled the live section to the middle. No sideways scroll, no page errors.
+
+### (B) "Ready: a student who needs it can recover" above "6 closed" (P55)
+
+**Cuts 7 and 8B cure it wholly.** On a closed lesson with "Show who can recover" pressed, the panel says Recovery has ended, the heading and both chips say "ended", and no question says "ready", above the same closed counts. Seen at 07:02 UTC on the visitors' own build. Nothing is left of it. One sentence stays on purpose: a closed lesson with a question that was never ready still says "Not fully Recovery-ready yet", which is true.
+
+### (C) Words, listed only; nothing cut
+
+**"Grade Transfer", in `src/platform/recovery/teacherRecoveryAudit.js`** (on my stack line 321 is 325):
+
+| Line | It would read |
+|---|---|
+| 169 | "... Until then no Recovery score counts, and Classroom and Grade Export wait." |
+| 170 | the same ending |
+| 187 | the same ending |
+| 321 | "... The change is recorded with your name and sent on to Classroom and Grade Export." |
+
+**"Certified Recovery family", on the server: the integrator's word is needed.**
+
+| Where | Today | It would read |
+|---|---|---|
+| `functions/shared/recoveryContentPlan.mjs:334` | "DOL Q1 is not a kind of question any certified Recovery family can recognize yet, so MathMaster cannot make fresh versions of it." | "MathMaster cannot make fresh versions of DOL Q1 yet, because it does not know this kind of question." |
+| `recoveryContentPlan.mjs:335` | "Give it a Question Family: "Fix for Recovery" in Pre-Flight, or Edit Questions before students start it." | "Use "Fix for Recovery" in Pre-Flight, or change the question in Edit Questions before students start it." |
+
+**The same words elsewhere, found while looking; not in my files unless the lead says so:** `questionGenerationPreflight.js:607` and `:644` ("certified Recovery family"; a test pins 644), `RecoveryUpgradeModal.jsx:169`, `:183` and `:202` ("Question Family", "checked Recovery family"), and on the server `recoveryCertification.mjs:134` and `:165` and `sectionRecoveryReadiness.mjs:58`, `:60` and `:62`.
+
 ## 2026-12-23, 07:02 UTC: cut 8B, held; the full suite is green with all ten on main `2e9ff54b9927`
 
 **Cut 8B** (ruled by the lanes lead): under the grey "Ended" a question no longer says "ready".

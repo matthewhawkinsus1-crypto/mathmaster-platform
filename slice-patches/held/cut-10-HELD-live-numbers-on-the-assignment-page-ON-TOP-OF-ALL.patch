@@ -1,0 +1,321 @@
+diff --git a/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md b/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md
+new file mode 100644
+index 000000000..580503b30
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-page-live-numbers.md
+@@ -0,0 +1,12 @@
++# The assignment page's live numbers are true from every screen (cut 10)
++
++In Assignments, pressing the lesson in session said "0 working now, 30 not signed in" while Home said 22 of 30 were working. Found by the assignments and Library lane (2026-12-23), whose design this follows.
++
++- **Why.** Live presence is streamed only behind Home and Classes (`useTeacherPresence.js`). Opened from Assignments or Grades, the page counted an empty room.
++- **Now** the page listens to the class it shows, one student's record at a time as the rules allow, while it is open on a lesson that is not closed. It stops when it closes. A closed lesson listens to nobody, as before.
++- **It counts nobody until every student has answered.** Until then: "Checking who is working now…". Over Home or Classes, what they already stream shows at once.
++- **A student who cannot be read** is not called "not signed in": "Could not check 2 students, so they are not counted here."
++- **First load:** nothing. `useTeacherPresence.js` is in it and is not changed; the new files belong to the page, which loads when it first opens. They keep their own timer, because sharing the app's would have added 36 bytes.
++- **Cost:** one read for each student of the class each time the page opens over a screen that does not stream them, and one for each change while it is open. Over Home and Classes the browser already holds the same records.
++- **Box (a): the two sentences need the owner's yes, which is not given yet.**
++- Tests: `tests/platform/classPresence.test.mjs`; `listenerLifecycleGuard.test.mjs` holds the listeners' cleanup.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index 23b1caded..f5250ccb5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -4,8 +4,12 @@
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"3ccb15279327bdc7","at":"+381,6","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"},
+ {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"558cd2f89294dd11","at":"+401","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"},
++{"key":"5a563edba5e7a4a1","at":"+13","box":"c","what":"the import"},
+ {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"a2bfa09e2106abda","at":"+531,6","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"},
+ {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"db2d9802b5039cce","at":"+233","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. A closed lesson says Recovery has ended, not \"Ready\" in green; no grade is read or changed (tests/platform/recoveryV2Visibility.test.mjs)"},
+ {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json b/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json
+new file mode 100644
+index 000000000..4e8dc1e3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/classPresence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"832df0ddb2935075","at":"+1,54 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class, so its live numbers are true on every screen; words while it checks, and when a student cannot be read (tests/platform/classPresence.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json b/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json
+new file mode 100644
+index 000000000..bb30b614e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/useClassPresence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3393ecd26d3af9e","at":"+1,35 (added)","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. The assignment page listens to its own class while it is open; nothing joins the first load (tests/platform/classPresence.test.mjs)"}
++]
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 7d704ee28..013e8d9c9 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -10,6 +10,7 @@ import { classGradeProgress, classLiveProgress, PASSING_DISPLAY_THRESHOLD } from
+ import { AssignmentLessonRows } from './ClassLessonControls.jsx';
+ import AssignmentSupportLayer from './AssignmentSupportLayer.jsx';
+ import { useClassPracticePasses } from '../../platform/rewards/useClassPracticePasses.js';
++import { useClassPresence } from '../../platform/teacher/useClassPresence.js';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { liveRecoverySections, planAssignmentRecoveryContent } from '../../../functions/shared/recoveryContentPlan.mjs';
+ import { normalizeRecoveryContent } from '../../../functions/shared/recoveryContent.mjs';
+@@ -377,6 +378,12 @@ export default function AssignmentHub({
+   // A student excused from Practice by a Practice Pass is not "not finished".
+   // Called before the early return below: hooks run on every render.
+   const hasPracticePass = useClassPracticePasses(open && assignment ? classId : null);
++  // Who is working now, whatever screen is behind: only Home and Classes stream it.
++  const presence = useClassPresence({
++    studentIds: open && assignment && classId ? studentsInClass({ students, classes, classId }).map((student) => student.id) : [],
++    enabled: Boolean(open && assignment) && !getAssignmentLifecycle(assignment, nowValue).isClosed,
++    given: presenceById,
++  });
+ 
+   if (!open || !assignment) return null;
+ 
+@@ -391,7 +398,7 @@ export default function AssignmentHub({
+   const roster = classContext ? studentsInClass({ students, classes, classId: classContext.classId }) : [];
+   const lesson = classContext ? describeClassLesson({ assignment, classContext, schedule: classSchedule, nowValue, roster }) : null;
+   const nameOf = hubStudentName;
+-  const live = classContext ? classLiveProgress({ assignment, roster, presenceById, nowValue, nameOf }) : null;
++  const live = classContext ? classLiveProgress({ assignment, roster: roster.filter((student) => !presence.unread.includes(student.id)), presenceById: presence.presenceById, nowValue, nameOf }) : null;
+   const fetched = classContext ? loadedGrades[classContext.classId] || null : null;
+   const grades = !classContext
+     ? null
+@@ -521,9 +528,12 @@ export default function AssignmentHub({
+ 
+             const liveSection = live && (!pastLesson || live.workingHere.length > 0) && (
+               <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-live">
+-                <h3 id="assignment-hub-live" className="tw-card__title">Students · live now <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{live.total} in class</span></h3>
+-                <StatGroup items={liveItems} openKey={liveKey} setOpenKey={setLiveKey} label="Live student counts" />
+-                {openLive && <div className="tw-card tw-card--muted"><NameList rows={openLive.rows} detail={openLive.detail} onOpenStudent={onOpenStudent} /></div>}
++                <h3 id="assignment-hub-live" className="tw-card__title">Students · live now <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{roster.length} in class</span></h3>
++                {presence.ready ? (
++                  <StatGroup items={liveItems} openKey={liveKey} setOpenKey={setLiveKey} label="Live student counts" />
++                ) : <div className="tw-small tw-muted" role="status">Checking who is working now…</div>}
++                {presence.unread.length > 0 && <div className="tw-small tw-muted" role="status">Could not check {presence.unread.length} student{presence.unread.length === 1 ? '' : 's'}, so {presence.unread.length === 1 ? 'that student is' : 'they are'} not counted here.</div>}
++                {presence.ready && openLive && <div className="tw-card tw-card--muted"><NameList rows={openLive.rows} detail={openLive.detail} onOpenStudent={onOpenStudent} /></div>}
+               </section>
+             );
+ 
+diff --git a/src/platform/teacher/classPresence.js b/src/platform/teacher/classPresence.js
+new file mode 100644
+index 000000000..63f105daa
+--- /dev/null
++++ b/src/platform/teacher/classPresence.js
+@@ -0,0 +1,54 @@
++/*
++ * WHO IS WORKING NOW IN ONE CLASS, SAID ONLY ONCE IT IS KNOWN.
++ *
++ * A student with no presence record is not signed in. A student whose record
++ * has not been read yet looks exactly the same, so counting before every
++ * student has answered says "30 not signed in" about a full room. This keeps
++ * the two apart: `state` holds who has answered, and who could not be read.
++ *
++ * No Firestore: useClassPresence.js opens the listeners and closes them.
++ */
++const UNREAD = Symbol('unread');
++
++/**
++ * Keeps what the listeners say: `read(id, data or null)`, `failed(id)`, `cancel()`.
++ * `onChange` gets { presenceById, answered, unread }: first when every student
++ * has answered, then at most once a second, however many devices report. (Its
++ * own timer: sharing coalescedKeyedUpdates.js would add to the first load.)
++ */
++export const createClassPresence = ({ studentIds = [], onChange, setTimer = setTimeout, clearTimer = clearTimeout }) => {
++  const latest = new Map();
++  let timer = null;
++  let said = false;
++  const say = () => {
++    timer = null;
++    said = true;
++    const entries = [...latest];
++    onChange({
++      presenceById: Object.fromEntries(entries.filter(([, value]) => value && value !== UNREAD)),
++      answered: new Set(latest.keys()),
++      unread: new Set(entries.filter(([, value]) => value === UNREAD).map(([id]) => id)),
++    });
++  };
++  const hear = (id, value) => {
++    latest.set(id, value);
++    if (timer === null && studentIds.every((each) => latest.has(each))) timer = setTimer(say, said ? 1000 : 0);
++  };
++  return {
++    read: hear,
++    failed: (id) => hear(id, UNREAD),
++    cancel: () => { if (timer !== null) clearTimer(timer); timer = null; },
++  };
++};
++
++/**
++ * What a screen may say now: { ready, presenceById, unread }. `given` is what
++ * the screen behind already streams (Home, Classes): used until the class has
++ * answered here, and only when it holds somebody of this class.
++ */
++export const classPresenceView = ({ state = null, studentIds = [], given = {} } = {}) => {
++  if (studentIds.every((id) => state?.answered.has(id))) {
++    return { ready: true, presenceById: state?.presenceById || {}, unread: studentIds.filter((id) => state.unread.has(id)) };
++  }
++  return { ready: studentIds.some((id) => given?.[id]), presenceById: given || {}, unread: [] };
++};
+diff --git a/src/platform/teacher/useClassPresence.js b/src/platform/teacher/useClassPresence.js
+new file mode 100644
+index 000000000..d69512396
+--- /dev/null
++++ b/src/platform/teacher/useClassPresence.js
+@@ -0,0 +1,35 @@
++import { useEffect, useState } from 'react';
++import { doc, onSnapshot } from 'firebase/firestore';
++import { db } from '../../firebase.js';
++import { classPresenceView, createClassPresence } from './classPresence.js';
++
++/*
++ * One class's presence, for a panel that can open over any teacher screen.
++ *
++ * The app streams presence only behind Home and Classes
++ * (app/teacher/useTeacherPresence.js), and that is in the first load. This
++ * listens only while the panel asks (`enabled`), one student's document at a
++ * time as firestore.rules allow, and stops when it closes. `given` is what the
++ * app streams already. Not enabled: `given`, as it is.
++ */
++export function useClassPresence({ studentIds, enabled, given }) {
++  const [state, setState] = useState(null);
++  // The class by value: live screens hand a new array of the same students every few seconds.
++  const key = JSON.stringify(studentIds);
++  useEffect(() => {
++    setState(null);
++    if (!enabled) return undefined;
++    const ids = JSON.parse(key);
++    const presence = createClassPresence({ studentIds: ids, onChange: setState });
++    const unsubscribes = ids.map((studentId) => onSnapshot(
++      doc(db, 'presence', studentId),
++      (snapshot) => presence.read(studentId, snapshot.exists() ? snapshot.data() : null),
++      () => presence.failed(studentId),
++    ));
++    return () => {
++      presence.cancel();
++      unsubscribes.forEach((unsubscribe) => unsubscribe());
++    };
++  }, [key, enabled]);
++  return enabled ? classPresenceView({ state, studentIds, given }) : { ready: true, presenceById: given || {}, unread: [] };
++}
+diff --git a/tests/platform/classPresence.test.mjs b/tests/platform/classPresence.test.mjs
+new file mode 100644
+index 000000000..f1c555d3f
+--- /dev/null
++++ b/tests/platform/classPresence.test.mjs
+@@ -0,0 +1,111 @@
++// WHO IS WORKING NOW, ON ANY SCREEN THE ASSIGNMENT PAGE OPENS OVER.
++//
++// The app streams presence only behind Home and Classes. Opened from
++// Assignments or Grades, the assignment page counted an empty room: "0 working
++// now, 30 not signed in" while Home said 22 of 30. The page now listens to its
++// own class, and says nothing until every student has answered.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { classPresenceView, createClassPresence } from '../../src/platform/teacher/classPresence.js';
++import { classLiveProgress } from '../../src/platform/teacher/assignmentProgress.js';
++import { componentSource, executableSource } from './helpers/sourceContract.mjs';
++
++const NOW = Date.parse('2026-12-22T16:00:00.000Z');
++const ROSTER = ['s1', 's2', 's3'].map((id) => ({ id, displayName: id }));
++const working = { assignmentId: 'a1', updatedAt: NOW - 5000, lastInteractionAt: NOW - 5000, questionIndex: 0, activityRole: 'classwork', pageVisible: true };
++
++/** A room: say what each student's record holds, or that it cannot be read. */
++const room = () => {
++  const states = [];
++  const waits = [];
++  let timer = null;
++  const presence = createClassPresence({
++    studentIds: ROSTER.map(({ id }) => id),
++    onChange: (state) => states.push(state),
++    setTimer: (run, ms) => { timer = run; waits.push(ms); return 1; },
++    clearTimer: () => { timer = null; },
++  });
++  return { ...presence, states, waits, tick: () => { const run = timer; timer = null; run?.(); } };
++};
++const view = (state, given = {}) => classPresenceView({ state, studentIds: ROSTER.map(({ id }) => id), given });
++
++test('nobody is counted until every student has answered; then the numbers are the room\'s', () => {
++  const r = room();
++  assert.equal(view(null).ready, false);
++  r.read('s1', working);
++  r.read('s2', null);
++  r.tick();
++  assert.equal(r.states.length, 0);
++  assert.equal(view({ presenceById: { s1: working }, answered: new Set(['s1', 's2']), unread: new Set() }).ready, false, 'one student has not answered: a number now would be untrue');
++  r.read('s3', { ...working, assignmentId: 'other' });
++  r.tick();
++  const seen = view(r.states.at(-1));
++  assert.equal(seen.ready, true);
++  assert.deepEqual(seen.unread, []);
++  const live = classLiveProgress({ assignment: { id: 'a1' }, roster: ROSTER, presenceById: seen.presenceById, nowValue: NOW });
++  assert.deepEqual([live.workingHere.length, live.elsewhere.length, live.notConnected.length], [1, 1, 1]);
++});
++
++test('a student who leaves is no longer counted, and nothing is heard after the page closes', () => {
++  const r = room();
++  ROSTER.forEach(({ id }) => r.read(id, working));
++  r.tick();
++  assert.equal(Object.keys(view(r.states.at(-1)).presenceById).length, 3);
++  r.read('s1', null);
++  r.tick();
++  assert.deepEqual(Object.keys(view(r.states.at(-1)).presenceById), ['s2', 's3']);
++  assert.equal(view(r.states.at(-1)).ready, true, 'still an answer');
++  const before = r.states.length;
++  r.read('s2', null);
++  r.cancel();
++  r.tick();
++  assert.equal(r.states.length, before);
++});
++
++test('a room of devices reporting every few seconds redraws the page at most once a second', () => {
++  const r = room();
++  ROSTER.forEach(({ id }) => r.read(id, working));
++  r.tick();
++  assert.deepEqual([r.states.length, r.waits], [1, [0]], 'the first answer shows at once');
++  ROSTER.forEach(({ id }) => r.read(id, { ...working, questionIndex: 4 }));
++  assert.equal(r.states.length, 1);
++  r.tick();
++  assert.deepEqual([r.states.length, r.waits], [2, [0, 1000]], 'three reports, one redraw');
++  assert.equal(r.states.at(-1).presenceById.s3.questionIndex, 4, 'and the latest of each');
++});
++
++test('a student who cannot be read is named as unread, never as not signed in, and the rest are shown', () => {
++  const r = room();
++  r.read('s1', working);
++  r.failed('s2');
++  r.read('s3', null);
++  r.tick();
++  const seen = view(r.states.at(-1));
++  assert.equal(seen.ready, true);
++  assert.deepEqual(seen.unread, ['s2']);
++  assert.deepEqual(Object.keys(seen.presenceById), ['s1']);
++});
++
++test('over Home, whose own numbers are already there, they show at once; another class\'s answers never do', () => {
++  assert.deepEqual(view(null, { s1: working }), { ready: true, presenceById: { s1: working }, unread: [] });
++  assert.equal(view(null, { elsewhere: working }).ready, false, 'a student of another class says nothing about this one');
++  const r = room();
++  ROSTER.forEach(({ id }) => r.read(id, working));
++  r.tick();
++  assert.equal(classPresenceView({ state: r.states.at(-1), studentIds: ['s1', 's9'], given: {} }).ready, false, 'the class was changed');
++  assert.equal(classPresenceView({ state: null, studentIds: [], given: {} }).ready, true, 'an empty class has nobody to wait for');
++});
++
++test('the page: it listens while a lesson that is not closed is open, and shows numbers only once it knows', () => {
++  const hub = componentSource('src/components/teacher/AssignmentHub.jsx');
++  assert.match(hub, /const presence = useClassPresence\(\{\s*studentIds: [\s\S]*?enabled: Boolean\(open && assignment\) && !getAssignmentLifecycle\(assignment, nowValue\)\.isClosed,\s*given: presenceById,\s*\}\);/);
++  assert.ok(hub.indexOf('const presence = useClassPresence(') < hub.indexOf('if (!open || !assignment) return null;'), 'hooks run on every render');
++  assert.match(hub, /classLiveProgress\(\{ assignment, roster: roster\.filter\(\(student\) => !presence\.unread\.includes\(student\.id\)\), presenceById: presence\.presenceById, nowValue, nameOf \}\)/);
++  assert.match(hub, /\{presence\.ready \? \(/);
++  const hook = executableSource(readFileSync(new URL('../../src/platform/teacher/useClassPresence.js', import.meta.url), 'utf8'));
++  assert.match(hook, /onSnapshot\(\s*doc\(db, 'presence', studentId\),\s*\(snapshot\) => presence\.read\(studentId, snapshot\.exists\(\) \? snapshot\.data\(\) : null\),\s*\(\) => presence\.failed\(studentId\),\s*\)/, 'one student at a time, as the rules allow; listenerLifecycleGuard holds the cleanup');
++  assert.match(hook, /if \(!enabled\) return undefined;/);
++});
