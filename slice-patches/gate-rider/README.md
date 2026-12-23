@@ -94,7 +94,7 @@ The check reads titles only to catch a section that was mistyped or named as a t
 - Browser check on `e9327740c` with everything: 10 sections, 900 checks, all pass. No request left the machine. (Fewer than the 941 of the first cut, because its repeated looks at the page are now counted once.) The new section, INVIEW, was shown red by six mutations: no scroll margin, moving on too early, never moving on, moving after the student's own scroll, smooth scrolling under reduced motion, and the focus lost by "Skip the ride".
 - The test page now moves the question's record on after each try, as the app does; before, a third miss did not close the question there.
 - Off build on `e9327740c`, patches 1 to 4 and 6: byte for byte main's (784 files). First load by content, switch on: +10 sign-in, +198 student, +207 teacher; patch 6 adds nothing measurable to it.
-- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite on that stack is running; no result yet.
+- On `e9327740c` with all six and EXIT-TICKET-TIMING-ENDS: this tool's tests, the timing tests, the forced-colours test and the CI plan tests, 186 of 186. The full platform suite on that stack, once, alone: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.
 - Lint, the writing check and the theme-colour audit pass.
 - Not run again for patch 6, which touches no server file: the emulator tests, the functions manifest.
 

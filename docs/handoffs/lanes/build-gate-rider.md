@@ -6,7 +6,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **Fixed: after Submit the page scrolled to the verdict and the picture lost its top.** This lane claimed the integrator's row (State 03:50) and reproduced it behind the block at 1366 by 768: 95% of the picture in view after a right answer, 71% after the second miss, 87% after the miss that closes the question. It is now 100% in all of them while the cart rides. When the cart stops, the page moves on to what comes next: the closed card after the closing miss, "Show a hint" after the second. Reduced motion gets no smooth scroll, the focus does not move, and a student's own scroll stands. It is a sixth patch, `GATE-RIDER-6-RIDE-IN-VIEW.patch` (`1aa5d169…`; the first cut, `d13c723b…`, is replaced); patches 1 to 5 are unchanged.
 
-**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack is running; no result yet. (With the first cut of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
+**Main moved to `e9327740c`**, where patch 4 no longer applies. A cut of it for that main is beside it. Patch 5 applies on `761c10b81bf7` and `e9327740c`. The full platform suite on that stack, once, alone: 22,216 tests, 22,214 pass, 0 fail, 2 skipped. (With the first cut of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
 ## State (22 December 2026)
 
