@@ -1,3 +1,21 @@
+From efefdeccd56a8d40766b565497dfe00dae8220ac Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 22 Dec 2026 23:37:14 +0000
+Subject: [PATCH] W
+
+---
+ .../accessibility-assign-from-library.md      | 10 ++++++++
+ .../app/teacher/assignmentsTabView.jsx.json   |  2 ++
+ .../src/app/teacher/datesFormFocus.js.json    |  3 +++
+ src/app/teacher/assignmentsTabView.jsx        |  3 ++-
+ src/app/teacher/datesFormFocus.js             | 21 ++++++++++++++++
+ .../cases/assign-from-library.mjs             | 25 +++++++++++++++++++
+ 6 files changed, 63 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/accessibility-assign-from-library.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/datesFormFocus.js.json
+ create mode 100644 src/app/teacher/datesFormFocus.js
+ create mode 100644 tests/browser/accessibilityFixes/cases/assign-from-library.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/accessibility-assign-from-library.md b/docs/plans/switch-ledger/notes/accessibility-assign-from-library.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..227ec23cb911808faf1d498e694878c0dfac4b6c
@@ -118,3 +136,6 @@ index 0000000000000000000000000000000000000000..8cfb114550cac1f43be67dd5ed9fa21d
 +];
 +
 +export default [['', ['teacher-library'], ''], ['-new', ['teacher-new-plan', 'library'], 'in the new view, ']].flatMap(casesFor);
+-- 
+2.43.0
+

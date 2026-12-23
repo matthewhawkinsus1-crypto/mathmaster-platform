@@ -1,8 +1,8 @@
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764530d7aac 100644
+index 062a8e648ee12be2f973f83acc7b14a1073a32ee..1c1e32b56e96df59dd7cb0647d761abe2e4a2161 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -319,6 +319,7 @@ export default function TeacherWorkspace({
+@@ -320,6 +320,7 @@ export default function TeacherWorkspace({
    // from the one account that needs to fix/deploy it.
    const rootAdminUiEligible = user.isRootAdmin === true
      || isRootAdminEmail(user.email);
@@ -10,7 +10,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
    // The administrator's screen (./administrationView.jsx), asked for as soon
    // as the workspace draws for the one account that can open it.
    const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
-@@ -705,7 +706,7 @@ export default function TeacherWorkspace({
+@@ -711,7 +712,7 @@ export default function TeacherWorkspace({
        teacherUid={auth.session?.uid || user.uid || ''}
        teacherEmail={user.email || ''}
        teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
@@ -19,7 +19,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
        studentSupportEvents={studentSupportEvents}
        studentSessionSummaries={studentSessionSummaries}
        onRecordStudentSupportEvent={handleRecordStudentSupportEvent}
-@@ -743,12 +744,12 @@ export default function TeacherWorkspace({
+@@ -749,12 +750,12 @@ export default function TeacherWorkspace({
    // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
@@ -36,7 +36,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
    } : null;
    // The new view: every student name opens the student's profile as one page, with the family, conduct and
    // gradebook parts it lacked (StudentProfileDrawer's `page`; two more pieces of ./newViewScreens.jsx).
-@@ -881,10 +882,10 @@ export default function TeacherWorkspace({
+@@ -887,10 +888,10 @@ export default function TeacherWorkspace({
          busy={{ warmup: warmupControlBusyKey, section: sectionAccessBusyKey, dolUnlock: dolUnlockBusyKey, dolGrant: dolAttemptGrantBusyKey, dolControl: dolControlBusyKey }}
          onClose={() => setAssignmentHubTarget(null)}
          onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
@@ -49,7 +49,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
          onOpenClass={(classContext) => { setAssignmentHubTarget(null); handleGoToClassFromHome(classContext); }}
          onPreview={(assignment) => { setAssignmentHubTarget(null); startTeacherPreview(assignment.id); }}
          onOpenTestCycleResults={(assignment) => { setAssignmentHubTarget(null); setFocusedTestCycleAssignmentId(assignment.id); setTeacherTab('exams'); }}
-@@ -986,7 +987,7 @@ export default function TeacherWorkspace({
+@@ -992,7 +993,7 @@ export default function TeacherWorkspace({
  
        <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
          {newView.on ? (
@@ -58,7 +58,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
          ) : (
          <TeacherSidebar
            activeTab={teacherTab}
-@@ -1025,14 +1026,14 @@ export default function TeacherWorkspace({
+@@ -1031,14 +1032,14 @@ export default function TeacherWorkspace({
          {newView.on && (
              <TeacherTopBar
                activeTab={teacherTab}
@@ -75,7 +75,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                onClassicView={() => newView.setOn(false)}
                onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
                onLogout={handleLogout}
-@@ -1216,6 +1217,7 @@ export default function TeacherWorkspace({
+@@ -1222,6 +1223,7 @@ export default function TeacherWorkspace({
  
            {teacherTab === 'library' && (
              <AssignmentLibrary
@@ -83,7 +83,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                assignments={assignments}
                folderPaths={assignmentFolderPaths}
                onCreateFolder={handleCreateFolder}
-@@ -1267,6 +1269,7 @@ export default function TeacherWorkspace({
+@@ -1273,6 +1275,7 @@ export default function TeacherWorkspace({
              movingFolderAssignmentId,
              movingFolderValue,
              now,
@@ -91,7 +91,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
              openAssignmentHub,
              openDeleteDialog,
              openGradebookFor: handOff.openGradebookFor,
-@@ -1311,14 +1314,14 @@ export default function TeacherWorkspace({
+@@ -1317,14 +1320,14 @@ export default function TeacherWorkspace({
                pacingByClass={pacingByClass}
                skillOverrides={skillOverrides}
                onChangeClassPeriod={handleChangeClassPeriod}
@@ -108,7 +108,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                gradingPeriodSettings={gradingPeriodSettings}
              />
            )}
-@@ -1349,6 +1352,7 @@ export default function TeacherWorkspace({
+@@ -1355,6 +1358,7 @@ export default function TeacherWorkspace({
                onKeepExtension={handleKeepAttendanceExtension}
                onApplyShorterExtension={handleApplyShorterAttendanceExtension}
                initialClassId={activeClass.classId}
@@ -116,7 +116,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
              />
            )}
  
-@@ -1379,7 +1383,7 @@ export default function TeacherWorkspace({
+@@ -1385,7 +1389,7 @@ export default function TeacherWorkspace({
                contacts={parentContacts}
                teacherEmail={user.email || ''}
                teacherName={user.displayName || user.name || ''}
@@ -125,7 +125,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                initialClassId={activeClass.classId || null}
                onRecordContact={(contact) => parentContactStore().then((store) => store.recordParentContact({ db, teacherEmail: user.email, contact }))}
              />
-@@ -1437,7 +1441,7 @@ export default function TeacherWorkspace({
+@@ -1443,7 +1447,7 @@ export default function TeacherWorkspace({
                onDolControl={handleDolControlForClass}
                dolControlBusyKey={dolControlBusyKey}
                onOpenAssignment={openAssignmentHub}
@@ -134,7 +134,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                onOpenExport={(classId) => handOff.openGradeExport({ classIds: [classId] })}
                gradingPeriodSettings={gradingPeriodSettings}
                initialPeriod={homeNavigationPeriod}
-@@ -1471,23 +1475,23 @@ export default function TeacherWorkspace({
+@@ -1477,23 +1481,23 @@ export default function TeacherWorkspace({
                <ClassRewardCatalogEditor
                  classId={activeClass.classId}
                  ownerUid={user.uid}
@@ -162,7 +162,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
              <div>
                <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
                <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
-@@ -1597,10 +1601,10 @@ export default function TeacherWorkspace({
+@@ -1603,10 +1607,10 @@ export default function TeacherWorkspace({
                students={allStudents}
                teacherUid={auth.session?.uid || user.uid || ''}
                teacherEmail={user.email || ''}
@@ -175,7 +175,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
                onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
              />
            )}
-@@ -1650,7 +1654,7 @@ export default function TeacherWorkspace({
+@@ -1656,7 +1660,7 @@ export default function TeacherWorkspace({
                // simulations they already run on this same secure runtime.
                testCycleAssignments={assignments.filter(isTestCycleAssignment)}
                focusedTestCycleAssignmentId={focusedTestCycleAssignmentId}
@@ -184,7 +184,7 @@ index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..f2200ba394a66eda3d589602e30fe764
              />
            )}
  
-@@ -1659,7 +1663,7 @@ export default function TeacherWorkspace({
+@@ -1665,7 +1669,7 @@ export default function TeacherWorkspace({
                <h2 style={{ marginTop: 0 }}>Math Tools Lab</h2>
                <p style={{ color: 'var(--mm-ink-muted)', marginTop: '-4px' }}>
                  A preview bench for the interactive tools. These run standalone — nothing here is graded,

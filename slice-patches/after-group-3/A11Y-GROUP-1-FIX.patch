@@ -1,0 +1,200 @@
+From 617ef21b14b348f0ad757ce4d054b9b5afd2f8f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:20:40 +0000
+Subject: [PATCH] Teacher navigation: a class chosen while a screen opens no
+ longer stops it
+
+Group 1 opens a screen as a transition. Choosing a class before it arrived
+redrew the page without end, and the screen never opened. The class chosen is
+now the opening screen's class, on TEAMS too.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
+---
+ .../notes/accessibility-teacher-navigation.md |  3 ++
+ docs/plans/switch-ledger/src/App.jsx.json     |  4 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  6 ++-
+ src/App.jsx                                   |  8 +++-
+ src/app/teacher/TeacherWorkspace.jsx          | 10 +++-
+ .../cases/teacher-navigation.mjs              | 46 +++++++++++++++++++
+ 6 files changed, 71 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md b/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md
+index 1d1ef0d9307311b9fa6019401cf5e087f64858aa..74276894a08401fac17003df434278f0b660a501 100644
+--- a/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md
++++ b/docs/plans/switch-ledger/notes/accessibility-teacher-navigation.md
+@@ -4,8 +4,11 @@ Box (a) for every hunk: a visible or spoken change, and it needs the owner's own
+ 
+ While a screen loads for the first time the navigation stays and keeps the keyboard, instead of the whole page going blank, and long names in it wrap. Nothing graded, saved or sent changes.
+ 
++A class chosen while a screen opens is that screen's class. Before this, choosing one kept the screen from ever opening: the raised hand's effect in `src/App.jsx` was given a new empty tracker on every draw, and ran without end while the screen waited.
++
+ - `src/app/teacher/TeacherWorkspace.jsx`
+ - `src/TeacherSidebar.jsx`
++- `src/App.jsx`
+ - `src/app/teacher/useScreenOpening.js`
+ - `src/components/teacher/teacherWorkspace.css`
+ 
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..99abdc90b88059f7f56b4520f919bb014704ce64
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"938ae272a357eb5d","at":"+3071,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw, so a waiting screen is not redrawn without end"},
++{"key":"a6d8419585a96f69","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: that one empty tracker"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index aeb20101ad71053996b3e7fb35b7f355b7b77cb9..29b32ace901098090597d585f3af338e5d7ad62f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,12 +1,14 @@
+ [
++{"key":"010464aacfbf265d","at":"+648,5","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it remembers which screen is opening"},
++{"key":"0bd2d4cee611c3a1","at":"+657,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
++{"key":"2d12cc043eb90fc8","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+-{"key":"656cd118317ca3ee","at":"+647,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
++{"key":"7d5cee440ec67fbf","at":"+306,3","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); the screen now opening"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"9916619111849b2a","at":"+1029","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"a1be6424a71dbf8c","at":"+746","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
+ {"key":"d044e0c1f1b9877e","at":"+989","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+-{"key":"d802986c86a33933","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3)"},
+ {"key":"dbd31e8e8dadfc3a","at":"+995","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped"},
+ {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"}
+ ]
+diff --git a/src/App.jsx b/src/App.jsx
+index 990036f00281cd73cab4d9d2d745c5f044fd5fa0..2844717679d22c4b771f2520d4e798ca36ce0feb 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -364,6 +364,10 @@ import { markStartupStage } from './platform/runtime/startupStages.js';
+ // the kit (app/teacher/teacherKit.js).
+ const NO_TEACHER_CONTROLS = Object.freeze([]);
+ 
++// One object, the same on every draw: the raised hand's effect below runs when the tracker changes, and a new
++// empty one each time ran it for ever while a teacher's screen was opening (app/teacher/useScreenOpening.js).
++const NO_TRACKER = {};
++
+ function App() {
+   const auth = useAuth();
+   // Identity is owned entirely by <AuthProvider>. `user` below is the
+@@ -3064,8 +3068,8 @@ function App() {
+   const activeWorkingTracker = isTeacherPreview
+     ? previewTracker
+     : isPracticeMode
+-      ? practiceTracker[activeAssignmentId] || {}
+-      : tracker[activeAssignmentId] || {};
++      ? practiceTracker[activeAssignmentId] || NO_TRACKER
++      : tracker[activeAssignmentId] || NO_TRACKER;
+ 
+   useEffect(() => {
+     if (!activeQuestions.length) return;
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 4844344a6ff30de63a4c5ba8d7c5a9bdbe95dbb9..062a8e648ee12be2f973f83acc7b14a1073a32ee 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -15,7 +15,7 @@
+  * the Assignments list take from ./teacherAuthoringKit.js (./authoringKitLoader
+  * .js) instead of importing them, so they are not downloaded before Home.
+  */
+-import { Suspense, use, useEffect, useState } from 'react';
++import { Suspense, use, useEffect, useRef, useState } from 'react';
+ // Shared with App so the sheets form their own chunk that links before App.css.
+ import '../shell/leadingStyles.js';
+ // The teacher's own sheets, here and not on a student's first load (PF01). The
+@@ -305,6 +305,7 @@ export default function TeacherWorkspace({
+   const [authoringKitError, setAuthoringKitError] = useState(null);
+   // A screen chosen in the navigation opens beside it (./useScreenOpening.js).
+   const { opening, openingWords, openScreen } = useScreenOpening();
++  const openingTab = useRef([]);
+   // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
+   // the authoring code, while the browser is idle once the workspace has drawn.
+   useEffect(() => prefetchTeacherPanels(), []);
+@@ -645,11 +646,16 @@ export default function TeacherWorkspace({
+     }
+   };
+   // The same, beside the navigation while the screen's code arrives.
+-  const openTeacherTab = (...chosen) => openScreen(() => selectTeacherTab(...chosen));
++  const openTeacherTab = (tab, view, onClass) => {
++    openingTab.current = [tab, view];
++    openScreen(() => selectTeacherTab(tab, view, onClass));
++  };
+   // The top bar's class chooser. TEAMS shows the chosen class: its screen is scoped by its own
+   // filter, which a new scope sets (as opening it from the navigation does).
+   const selectClassInTopBar = (classContext) => {
+     setActiveClass(classContext);
++    // Chosen while a screen opens, it is that screen's class, not the one's before it.
++    if (opening && openingTab.current[0] !== teacherTab) { openTeacherTab(...openingTab.current, classContext || {}); return; }
+     if (teacherTab === 'gradeTransfer') setGradeExportScope({ classIds: classContext?.classId ? [classContext.classId] : [], assignmentId: null, nonce: Date.now() });
+   };
+   // An Action Center row's own screen: the classic Action Center's handler, and the new view's To review.
+diff --git a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+index 0935c9daf889af9b3e41e9a9af7f35d99fb7a29c..9d996c0d371cd44e4f709977a888a54b96f53dff 100644
+--- a/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
++++ b/tests/browser/accessibilityFixes/cases/teacher-navigation.mjs
+@@ -6,6 +6,14 @@ const slowly = async (page) => {
+   await page.route(/\/src\/|\/assets\//, async (route) => { await new Promise((done) => { setTimeout(done, 700); }); await route.fallback().catch(() => {}); });
+ };
+ 
++// The same, its code kept back until the function this returns is called.
++const held = async (page) => {
++  let arrive;
++  const here = new Promise((done) => { arrive = done; });
++  await page.route(/\/src\/|\/assets\//, async (route) => { await here; await route.fallback().catch(() => {}); });
++  return arrive;
++};
++
+ export default [
+   {
+     id: 'F23', wcag: '2.4.3', says: 'opening a screen for the first time keeps the navigation and the keyboard, and says so',
+@@ -66,6 +74,44 @@ export default [
+       return [there, there ? 'Analytics opened' : 'the press took the teacher somewhere else'];
+     }),
+   },
++  {
++    id: 'F23-class', wcag: '2.4.3', says: 'in the new view, a class chosen while TEAMS opens is the class TEAMS opens on',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      const chooser = page.locator('.tn-class__select');
++      await chooser.selectOption('c-alg1-p1');
++      // The screen's code waits until another class is chosen.
++      const arrive = await held(page);
++      await page.locator('nav[aria-label="Teacher places"] [data-place="teams"]').first().click();
++      await page.locator('.tw-opening').waitFor();
++      await chooser.selectOption('c-alg2-p3');
++      await page.waitForTimeout(300);
++      arrive();
++      const teams = page.locator('[data-teams-sync-class]');
++      const there = await teams.first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
++      const [bar, on] = [await chooser.inputValue(), await teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass))];
++      return [there && bar === 'c-alg2-p3' && on.join() === bar, there ? `the bar says ${bar}, TEAMS shows ${on.join(', ')}` : 'TEAMS never opened'];
++    }),
++  },
++  {
++    id: 'F23-bar', wcag: '2.4.3', says: 'in today\'s view, a class chosen from the keyboard while a screen opens does not stop it',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-home');
++      // The screen's code waits until the class is chosen.
++      const arrive = await held(page);
++      await page.locator(`${NAV} button[title="Analytics"]`).focus();
++      await page.keyboard.press('Enter');
++      await page.locator('.tw-opening').waitFor();
++      await page.locator('.mm-dashboard-content button[aria-haspopup="listbox"]').first().focus();
++      await page.keyboard.press('Enter');
++      await page.getByRole('listbox', { name: 'Class' }).getByRole('button').or(page.getByRole('listbox', { name: 'Class' }).getByRole('option')).last().focus();
++      await page.keyboard.press('Enter');
++      await page.waitForTimeout(300);
++      arrive();
++      const there = await page.getByRole('heading', { name: /Suggested instructional groups/ }).first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
++      return [there, there ? 'Analytics opened' : 'Analytics never opened'];
++    }),
++  },
+   {
+     id: 'F19', wcag: '1.4.12', says: 'the names in the navigation are whole with the criterion\'s text spacing',
+     run: (kit) => kit.withPage({}, async (page) => {
+-- 
+2.43.0
+
