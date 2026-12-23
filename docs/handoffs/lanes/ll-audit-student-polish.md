@@ -4,6 +4,43 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### INTERVAL-KEEPS-BOTH-ENDS, read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+
+- sha256 read: `42d5776bb0750c4d1e775e1ccb8b0d794fae217f0e78ee3b7bc3184da89a3228`, at `claude/lane-polish-student-screens` @ `56a99ea26`. Main `e9327740ce0d`. Tree rebuilt: `01ea5eedf103f21079608359af04fec643775d72`, as stated.
+- First load by content: 0 on sign-in, the student Home and the teacher Home. Ledger 0, lint 0. No grade, stored answer or spoken word changes.
+
+**Why a change is needed.** An interval with two different ends, inside another pair of round brackets, is worse with the patch than on main:
+
+| Written | On main | With the patch | With the change below |
+| --- | --- | --- | --- |
+| (domain: [0, ∞)) | (domain: 0, ∞)) | **nothing at all** | (domain: [0, ∞)) |
+| ([0, 3) ∪ (5, 8]) | (0, 3) ∪ (5, 8]) | **nothing at all** | ([0, 3) ∪ (5, 8]) |
+| (x ∈ (0, 5]) | (x ∈ (0, 5])) | (x ∈ ”(”0, 5”]”)) | (x ∈ (0, 5]) |
+
+Seen in a browser at 1366 and 390. MathLive counts brackets even when they are quoted, so its reader loses its place, and in the first two it never finishes. No lesson stored in the repository has this shape today; a teacher's own question could.
+
+**The exact change**, in `intervalEndsToMathMarkup`, `src/mathDisplayFormat.js`. Replace the line `if (matched ? … : !start.comma) return;` with:
+
+```js
+      if (!start.holdsMended && (matched ? !/^\[\s*[A-Za-z]/.test(text.slice(start.index)) : !start.comma)) return;
+      // The reader counts brackets, quoted or not: a pair round a mended mixed pair is written the same way.
+      if (open.length && (!matched || start.holdsMended)) open[open.length - 1].holdsMended = true;
+```
+
+and add the three values in the table to the first test in `intervalEndsDisplay.test.mjs`. With this change the patch's own 5 tests and its browser check pass, and all three draw rightly. [Main at the left, the patch with the change at the right](ll-audit-student-polish-pictures/interval-main-and-with-the-change.png). The patch then has a new hash and tree, and I need to read it again.
+
+**The question to put to the owner:** when a question shows an interval such as [0, ∞), may it be drawn with both its brackets, as it is written? The mended brackets look slightly heavier than the usual ones.
+
+**What the lane asked**
+
+- *Brackets that are not an interval.* I ran all 1,498 strings with a square bracket in the repository's lesson, bank and test files through MathLive before and after. 261 change. 233 of them go from wrong to right, and none goes from right to wrong. The other 28 are sentences and blanks such as [[width]], which are wrong either way as plain math. Forms such as 6[x²(x + 5) − 4(x + 5)] and [A]⁻¹ are mended too.
+- *A value that holds a quotation mark* is left alone, as said, and a test holds it.
+- *Does it look right?* Yes at reading size. The mended brackets are a little bolder, and a little space follows one that comes after a word or a sign.
+
+**Tests.** The lane's browser check is red on main and green with the patch, at both sizes. 47 platform test files that touch this drawing: 519 of 519. **Faults planted: 8, of which 6 went red.** One of the two that stayed green changes nothing that is drawn. The other shows a gap: no test holds that a pair such as (a + b], with no comma, is left as written.
+
+**Not run:** the whole platform suite, the rules suite, build:firebase, Firefox, Safari, dark mode.
+
 ### Batch 1 of the student screens lane, read 2026-12-23: five patches, all TAKE once the owner says yes
 
 Read at `claude/lane-polish-student-screens` @ `2dd596ca9955d6eb369fe527f07505c109e3fa2a`. Rebuilt on main `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0`. Main has since moved to `2e9ff54b9` (one server grading fix and its tests, none of these files); all five still apply there in order, and I ran nothing on it. I came to every number below myself.
@@ -69,7 +106,7 @@ Also green with the five: `studentScreenChange`, `staarModeJourneys` (light only
 
 ## Polish notes
 
-Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real`), as the made-up student Oakley Garza.
+Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real`), as the made-up student Oakley Garza. That is the rig's build of the demo school, not the preview's own. Every row but the skill cards one is about the app's own words and layout, so it does not depend on the build; the skill cards row was opened again on the preview's own build.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
@@ -78,7 +115,7 @@ Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real
 | My Math Path, laptop | In the "This week" box and the session cards, titles and sentences are centred while the labels above them are at the left; "Your path" below is all at the left | yes | student, visitor | `src/components/student/WeeklyPathGoalPanel.jsx`; centring comes from `src/index.css:82`. The new student view has a like row | the same school |
 | My Math Path, phone | The page title sits hard against the blue bar, the buttons are pushed to the right in two rows, and the five tabs take two more rows, so the week starts half way down | yes | student, visitor | not looked up | the same school |
 | My Math Path, "This week" | "0 of 4 done", "Finish 4 more sessions" and "0 of 4 weekly sessions done — 4 to go" say one thing three times; "Practising" is the British spelling | no | student | `src/components/student/WeeklyPathGoalPanel.jsx:438` | the same school |
-| My Math Path, the skill cards | "Transformations of exponential and logarithmic graphs" says Start in session 1 and COMING SOON, "Practice for this skill is being prepared", lower on the same page. The demo's empty question bank probably causes it; not checked on a filled bank | yes | student, visitor | `src/platform/path/pathMap.js:200` | the same school |
+| My Math Path, the skill cards | "Transformations of exponential and logarithmic graphs" says Start in session 1 and COMING SOON, "Practice for this skill is being prepared", lower on the same page. **Seen again on the preview's own build** (`claude/preview-new-student-view` @ `19a69d6a`, phone width, both views): seven COMING SOON cards beside four Start buttons, so a visitor does see it. Whether it happens with a filled question bank is still not checked | yes | visitor; student not known | `src/platform/path/pathMap.js:200` | Devon Hale and Yael Castillo, the preview's students |
 | Grades | "What changed" and "Ways to raise your grade" are two boxes that touch, one title bold and one not. Already noted for the new student view; today's view has it too | yes | student, visitor | `src/components/student/WhatChangedList.jsx:65`, `src/components/student/StudentGradeCenter.jsx:226` | the same school |
 | Grades, foot of the page | "Past Marking Periods" is centred while every other heading is at the left | no | student | `src/components/student/StudentGradeCenter.jsx:664` | the same school |
 | Tests & Exams | The page title is at the left; "My Course Tests" and "College & Career Practice Tests" under it are centred, and the row of buttons starts further left than the title | yes | student, visitor | `src/components/assessment/StudentSecureExamDashboard.jsx:145` | the same school, no tests given |
