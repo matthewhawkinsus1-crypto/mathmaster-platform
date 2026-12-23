@@ -680,6 +680,10 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **Not run by this lane, of CI's node side:** the emulator suites of `full-platform-suite.yml` other than `test:rules`, `test:secure-exam-auto-finalize` and `test:callable-boundaries:emulator`. None of the ten touches `functions/`, the rules or a script. They come after the browser list.
 
+**And to `716113f5d045` (#949), 18:02 UTC.** The ten apply unchanged, tree `c6c1ea80c4c7`; `ledger:switches` 0 on that main and on the stack; the unit files they change and #949's new test 227 pass; no file in common. The jobs that mark a step-algebra or radical answer have not started, so they run once, on this main: `radical-server-grading`, `step-algebra-operand`, `student-replays`, `submit-and-finish`, the three `radical-step-algebra` jobs and `radical-workshop`.
+
+**So far on `c31cb695c453` (18:18 UTC), all PASS:** `app-urls`, `district-id`, `honors-ccmr`, `student-teaching`, `teacher-case-review`, `teacher-drafts`.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
