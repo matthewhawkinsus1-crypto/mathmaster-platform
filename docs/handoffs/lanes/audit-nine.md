@@ -73,13 +73,13 @@ Each changes the usual view, so each also needs the owner's yes.
 
 - **How to join:** in the workflow keep both sides' steps; in a ledger record keep every key from both sides, sorted by key.
 - **#928 needs its lane.** In `preflightSteps.js`, #928 and #944 each gave `blocker` a third argument, one for the box and one for the rule. Keeping one side loses the other. Each blocker must carry both. My join does that to work out the tree; the accessibility lane should cut its own. Its five ledger records for that file need new keys.
-- **Owed with it:** a test that a blocker still names its box. With #928's half taken out, every platform test I ran still passed.
+- **Both halves are held by a check.** `accessibilityFixes.mjs` passes 24 of 24 on the last tree. Its F15b fails when #928's half is taken out, and `setupReviewStandingBlockers` fails when #944's is.
 - **#901 and #944 agree.** Both change saving a lesson's setup. #944 compares classes without regard to order, so #901 keeping the first class first is not read as a change.
 - **Not run:** a full suite on these trees. CI's full run is still the condition for each.
 
 **When main moves again, my TAKE stands without new trees if** the merge changes none of the files listed for the pull requests still waiting (`audit-nine-files-of-the-four.txt`), and does not change `firestore.rules`. If only the journeys workflow or ledger records under `docs/plans/switch-ledger/` are shared, join them as above; the TAKE stands if the ledger exits 0. Anything else shared comes back to me, even when git stops at nothing.
 
-**Replaced by the lines above:** main `480698680928` (it also holds #943 and #902): after #901, as pushed, `ce5c8691cc16`; then #925 `5228a8229fc5`; then #926 `fb0b385ee6d2`; then #928 `0a926e2152fb`. Nothing stops in git, no file is shared, and the ledger exits 0 at each step. On the last one lint exits 0 and 1,703 related tests pass, 0 fail; my full suite on it is running.
+**Replaced by the lines above:** main `480698680928` (it also holds #943 and #902): after #901, as pushed, `ce5c8691cc16`; then #925 `5228a8229fc5`; then #926 `fb0b385ee6d2`; then #928 `0a926e2152fb`. Nothing stops in git, no file is shared, and the ledger exits 0 at each step. On the last one lint exits 0 and 1,703 related tests pass, 0 fail; my full suite on it exited 0: 22,281 pass, 0 fail, 2 skipped.
 
 - **#902 and #901 agree.** #902's rule lets only the teacher of a lesson's first class change which classes have it. #901 keeps the first class first when a teacher unticks and ticks it again, and says why a save was refused. The other three add no assignment saves.
 - **Raised:** #902's rules should not go live before #901's app code. Without it, a teacher whose save is refused is not told why.
