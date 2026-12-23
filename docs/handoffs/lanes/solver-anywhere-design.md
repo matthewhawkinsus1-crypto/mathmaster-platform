@@ -23,6 +23,14 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 3. Main's CI runs (51305968648 on `c9734b4b`, 51319766208 on `5e709c6d`) are not to be cited as green until the lead says so.
 4. The words flaw on a reopened finished question ("w is not alone yet" under a board already marked right; `src/StepByStepAlgebraCore.jsx`, the `finalFormProblem` line): mend it in the wider-rule cut if the owner's answer brings one; if not, a cut of its own after the run, to audit two.
 
+**The lanes lead's ruling, 12:55 UTC (it replaces steps 2 and 3 above):** main is now `48069868092b` (#943 and #902: `functions/functionsCommon.js`, `functions/testCycleFunctions.js`, a new `functions/shared/heldSecureQuestions.mjs`, `firestore.rules`, and tests). Main's CI run 51305968648 on `c9734b4b6bbe` is GREEN and may be cited as the main-alone leg for work run on that commit. `5e709c6d28ac` will never have a CI result. Run 51336252151 on `48069868092b` is not to be cited yet.
+- **Everything applies on `48069868092b` as it is, switch ledger exit 0 at each step (12:55).** No file of ours is one main changed: we do not touch `functionsCommon.js`, `testCycleFunctions.js` or `firestore.rules`. Trees: thirteen `0e54d0b493e3`, with the alternative records `cb3b86ef01fe`, letter pair on the thirteen `3dc71314e501`, letter pair on main `a6de4327a9a9`.
+- Finish the run on `c9734b4b6bbe`, labelled with that base.
+- On `48069868092b`: near tests (main's new held-Test tests with them) and CI's tool-test job, for both stacks: running, `$S/light5.sh`, results in `$S/light5/progress`.
+- Still to run there: the rules suite, the emulator suites that read a changed file, and the emulator-backed browser jobs nearest our patches (cuts 0, 3A, 3B and the letter-alone cut touch `functions/`).
+
+**Browser jobs of the thirteen on `c9734b4b6bbe`, at 12:54:** 12 of 85 done, 11 exit 0. The one red is the known local result (`backtrackJourney`, `pass3-secure-screens`: the browser refuses to resize a fullscreen window; the same two checks fail on main alone here).
+
 **What was finished on `2e9ff54b9927` before the switch:** the thirteen: CI's tool-test job, 21 commands, all exit 0; browser jobs, 25 of 85, 24 exit 0, one the known local result; two more were left to finish. The letter pair: the same tool-test job, all exit 0. The other browser jobs were not started there.
 
 ## THE CHAIN ON MAIN `2e9ff54b9927` (23 Dec 2026): superseded by the chain on `c9734b4b6bbe`
