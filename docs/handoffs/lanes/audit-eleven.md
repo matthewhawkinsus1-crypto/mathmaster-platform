@@ -10,6 +10,15 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| CONDUCT-FORM-WORDS (the owner's words, Q292 to Q294 as the lane reports) (polish fixes lane) | `b98c4cab321e67c937d0115d6e16faedb8c9e0effad3fa08b8b316ba88062413` | main `0d0883f236ff`, alone | `51847b54dd23` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
+| GRADE-EXPORT-WORDS (the owner's words) (polish fixes lane) | `883e2de72103694181883a8f7e77c85d68a12e00e44369783862780fd9954b26` | main `0d0883f236ff`, alone | `00ae823e230f` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
+| NO-STUDENTS-YET (the owner's words) (polish fixes lane) | `0fd9fd9698aa2a386fba6740ede2968b521df680a9fc572b4610412e47885f05` | main `0d0883f236ff`, alone | `77823d1c57db` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). First load: 0 bytes of content |
+| TEKS-AND-TEST-BUTTONS, row 254 (polish fixes lane) | `3098827b523808594349460b38450682996d58285ac7252792a0822c0cd021b4` | main `0d0883f236ff`, alone | `03a11166aa8e` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes. First load: 0 bytes of content |
+| TOOL-BENCH-TITLE, row 252 (polish fixes lane) | `b2c4c605e33b61cf30cc0c28a87dad002b426cadec7425d43b5ce47eaa59851d` | main `0d0883f236ff`, alone | `45b78c0749a8` (matches) | **TAKE WITH CHANGES**: it carries a stray copy of another patch's browser check, to be taken out (thirtieth round); and a full suite is still to run. No switch; waits for the owner's yes. First load: 0 bytes of content |
+| TIMERS-NAME-THEIR-LESSONS, row 127 (polish fixes lane) | `b8e733522b3b08fa635abe17eaf0ef9e660cd46e23e9b6aabdb852ce507b9eb0` | main `0d0883f236ff`, alone | `bcb2bf3d3aad` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes, and by number: a teacher's first load +34 gzip bytes of content (802,515 to 802,549 with hash names normalised; +17 as built); a student's 0 |
+| LOWEST-DOLS-BELOW-FULL, row 248 (polish fixes lane) | `dd2bc9ba85df75ad2e158bc8efb761a98956a6c7e8f6340f3337a6998753027a` | main `0d0883f236ff`, alone | `6a27365b2a64` (matches) | **TAKE WITH CHANGES**: one test owed, where the line is drawn is held by nothing (thirtieth round); and a full suite is still to run. No switch; two changed sentences wait for the owner. First load: 0 bytes of content |
+| COUNTDOWN-IN-ITS-BOX, row 83 (polish fixes lane) | `1d22e46b4aa8334bb2aa498da3f743f5112c1151e17fad43a54262851d440ca6` | main `0d0883f236ff`, alone | `c763c4b678ff` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes. First load: 0 bytes of content |
+| OFFLINE-WORDS-CLEAR-OF-BUTTONS, row 244 (polish fixes lane) | `0f6db06ce58dc928f7f1ee749ed1e5eb99a456f107d0909f8e2ef8cdecdad425` | main `0d0883f236ff`, alone | `a52230a90e76` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch (thirtieth round). Waits for the owner's yes. First load: 0 bytes of content |
 | LC-PACE-RACE-CLOCK-NAME, what a screen reader hears for the Pace Race clock (Live Challenge lane) | `5423084d34e6d45b277f1b865e3ca8cb78db8a2eecfe8dbb95cbc3b49737a987` | the banner's second cut (`2e55898a5472`), on main `c9734b4b6bbe` with pull request 936 | `f0426c2524c9` (matches) | **TAKE**; it lands after the banner, after 936. No switch: one spoken label, new words "seconds elapsed" for the owner. Full suite is the lane's own run as the lane reports it: 22,227 tests, 22,225 pass, 0 fail, 2 skipped; I ran none. Not heard in a browser or a screen reader (twenty-ninth round) |
 | ROW-480, the College and Career search box (screens lane; it replaces ROW-500) | `b7160608199bdf92de052e59e25f8f472e437be4ff2c0180d8065b9899c8fc87` | main `5e709c6d28ac` | `35f82e16b0b1` (matches) | **TAKE WITH CHANGES**: one test line owed, which may follow (twenty-eighth round). No switch; the new example words need the owner's yes. First load: 0 bytes of content (as built student Home +3, sign-in -2). Full suite is the lane's own run as the lane reports it: 22,219 tests, 0 fail, 2 skipped; I ran none |
 | A11Y-LESSON-NOTES-PDF-ONE-GREY-ON-947, the colour audit on pull request 947 (accessibility fixes lane) | `ed1fbbc83602611aaeb3c0b6b4cc16866f011d3a827c608a5f2694f7040a65a5` | pull request 947's head `cb0974ad8bc8` | `07247e0185dd` (matches) | **TAKE**. The colour audit is red on the head and green with the fix; the baseline is not touched. No full suite run on this tree by the lane or by me (twenty-seventh round) |
@@ -1701,6 +1710,81 @@ deadline, and before GO, it says what it said.
 a timer that changes every second (unchanged by this patch); the byte count (the file is not in the first load, as
 measured for the banner patch). I ran no full suite on this tree.
 
+## Thirtieth round, 23 December: the polish lane's batches fifteen and sixteen, nine one-row patches
+
+Each applied alone on main `0d0883f236ff`: nine checksums and nine trees as the lane says, ledger exit 0 on each, the
+CI-wiring test `pass3BrowserDriversInCi` clean on each. None has a switch. Lint: exit 0 on one tree holding all nine
+product changes (not on each alone). The browser checks ran on that same tree; for each red run only that patch's own
+product files were put back to the base's.
+
+| Patch | Product change | Its browser check, patched | With the base's files |
+| --- | --- | --- | --- |
+| CONDUCT-FORM-WORDS | one phrase in `DisciplineTracker.jsx` | exit 0, 4 checks | exit 1, 4 fail |
+| GRADE-EXPORT-WORDS | one phrase, twice, in `GradeTransferCenter.jsx` | exit 0, 4 | exit 1, 4 fail |
+| NO-STUDENTS-YET | one sentence in `StudentsRoster.jsx` | exit 0, 8 | exit 1, 4 fail |
+| TEKS-AND-TEST-BUTTONS | the app's button class on the standards page and the proctor monitor | exit 0, 68 | exit 1, 60 fail |
+| TOOL-BENCH-TITLE | one line height in `src/dev/MathToolsLab.jsx` | exit 0, 5 | exit 1, 5 fail |
+| TIMERS-NAME-THEIR-LESSONS | `LiveClassMonitor.jsx` (+4 -2) | exit 0, 6 | exit 1, 2 fail |
+| LOWEST-DOLS-BELOW-FULL | one condition in `attentionSummary.js`, two sentences | exit 0, 6 | exit 1, 6 fail |
+| COUNTDOWN-IN-ITS-BOX | how the 3-2-1 box is laid out in `LiveChallengeStudent.jsx` | exit 0, 25 | exit 1, 5 fail |
+| OFFLINE-WORDS-CLEAR-OF-BUTTONS | two style lines in `challengeShellCss.js` | exit 0, 12 | exit 1, 2 fail |
+
+**The two existing tests that change by one line** (the lane asked me to look hard). `disciplineTrackerScreen` and
+`gradeExportDistrict` each held the old sentence; each now holds the new one, and each fails on the base's file (1
+fail) and passes patched. The first is the same pattern with the new phrase. The second swaps one phrase for a longer
+one. Neither is loosened.
+
+**As read, the ones that are more than words or looks.**
+
+- LOWEST-DOLS: the list in case review now leaves out a DOL at 100%. It is a list on a screen, built from grades; no
+  grade, score or stored record changes. Only `CaseAttentionTab.jsx` reads it.
+- TIMERS: a title is added to a timer's name only when two timers of the same kind run at once.
+- NO-STUDENTS: the new sentence shows when the list given to the screen is empty; a search that finds no one still says
+  "No students match that search." The lane's own note holds: with one empty class chosen, a teacher with students in
+  other classes also reads "No students yet".
+- TEKS-AND-TEST-BUTTONS touches the live monitor of a secure test: class names only, no handler changes.
+
+**Looked at (the pictures from my runs, laptop and phone):** the countdown is inside its box; the proctor monitor's
+buttons match the app's in the dark theme; the offline line is one line on a phone and covers no word, but **still lies
+across the bottom outline of "Sound on" and "Back to Home"**, as the lane says. Polish note below.
+
+**Faults planted: 7 here, of which 6 red.**
+
+| Fault | Result |
+| --- | --- |
+| A search that finds no one says "No students yet" | red, 2 |
+| A single timer also carries its lesson's title | red, 2 |
+| The countdown no longer lies on the question | red, 5 |
+| The offline words may wrap again | red, 2 |
+| The offline words not lowered | red, 1 |
+| One export button left plain | red, 4 |
+| **Only DOLs below 50% listed** | **green** in the browser check, and in the two node files that read the summary (23 of 23) |
+
+**Changes owed.**
+
+1. **LOWEST-DOLS-BELOW-FULL: a test of where the line is.** The base's file, which lists 100%, also passes the node
+   tests (23 of 23), and the browser check cannot tell 100 from 50. One test: a DOL at 100 is not listed, one just
+   below is.
+2. **TOOL-BENCH-TITLE: take out `tests/browser/teacherWorkflow/timersNameTheirLessonsJourneys.mjs`.** It is a copy of
+   the file TIMERS-NAME-THEIR-LESSONS adds, byte for byte; nothing in this patch runs it; and with both patches the same
+   file is added twice.
+
+**Exact first-load bytes (gzip), hash names normalised, base to all nine together:** sign-in and student Home
+unchanged; teacher Home 802,515 to 802,549, **+34**, all from TIMERS-NAME-THEIR-LESSONS (measured alone: the same +34;
+as built +17). The lane's "+68 as written" is before compression. The other eight: 0.
+
+**For landing.** As with batch fourteen, all nine add at the same place in the workflow and in
+`pass3BrowserDriversInCi.test.mjs`, so they need joining. I checked no join.
+
+**Verdicts.** Seven: TAKE when a full suite on the tree is clean. Two: TAKE WITH CHANGES (items 1 and 2), and the same
+suite. The three words patches carry the owner's yes as the lane reports it (Q292 to Q294, which I did not see); the
+other six wait for his.
+
+**Not checked:** a full suite on any of the nine; the lane's shared walks; the Live Challenge emulator check for the
+countdown and the offline line (the lane did not run it either); "Unlock" and the results button on the proctor
+monitor, which take the same class and which no check reaches; keyboard focus rings on the restyled buttons; the nine
+joined; a screen reader.
+
 ## Polish notes
 
 Raised only; none holds a patch.
@@ -1727,3 +1811,4 @@ Raised only; none holds a patch.
 | "This screen could not load" and "MathMaster was just updated" (today's too) | The message appears with focus left on the page; one Tab reaches its button | The message does not take the keyboard to its own button |
 | An assignment opened before its code has arrived, new view (SV-4-4; the question's code does it today) | The whole app, bar and rail included, is replaced by "Loading your MathMaster workspace…" | A short wait looks like the app starting over |
 | Plane Space, the teacher's preview of Turn the planes in the real lesson, 1366x768 | The last 10 px of the "For the teacher" note sit under the bar of support buttons when the tool is scrolled up under the app's bars | twenty-fifth round |
+| Live Challenge, "Offline — reconnecting…" on a phone (after OFFLINE-WORDS-CLEAR-OF-BUTTONS) | The line covers no word now but still lies across the bottom outline of "Sound on" and "Back to Home" | thirtieth round |
