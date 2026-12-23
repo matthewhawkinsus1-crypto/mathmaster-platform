@@ -143,7 +143,7 @@ The first full run on patch 5's final tree failed 1 of 22,137 tests (22,134 pass
 
 ### On patch 6: files that should not have been in it
 
-Every cut of patch 6 until now carried eight files that are not part of the tool: old copies of the first five patch files, a patch file under a name no longer used, the index, and this page. They came from one of this lane's own documentation commits, picked up when the patch was assembled. Landed, they would have put stale copies on main. I found it while listing each patch's files for the screen auditor; neither auditor had raised it. Patch 6 is now five files: the declaration, three files of emulator tests, and the blank-answer test. No code in it changed. Patches 1 to 5 never carried such files (measured: none in any). After all seven are applied from main, nothing is under `slice-patches/` and this page is not on the tree.
+Every cut of patch 6 until now carried eight files that are not part of the tool: old copies of the first five patch files, a patch file under a name no longer used, the index, and this page. They came from one of this lane's own documentation commits, picked up when the patch was assembled. Landed, they would have put stale copies on main. I found it while listing each patch's files for the screen auditor; neither auditor had raised it. Patch 6 is now six files: the declaration, three files of emulator tests, the blank-answer test, and the teacher's-note test the screen auditor asked for. No code in it changed. Patches 1 to 5 never carried such files (measured: none in any). After all seven are applied from main, nothing is under `slice-patches/` and this page is not on the tree.
 
 ### The browser checks, on each patch's own tree
 
@@ -199,6 +199,12 @@ Audit eleven took patch 4 for the screen with the switch off, and closed the foc
 2. **The opening sentence.** Before the first move a Test or exit ticket reads "All three planes meet in one point. Each move keeps that point where it is." The auditor asked the integrator, who ruled that it **stays**: it is the task's premise, true of every system given, and no verdict on the student's work. What is held back is whatever changes with what the student has done. For about half an hour one cut of patch 4 held the sentence back; that cut is superseded. The check asserts the premise in every role.
 
 Smaller, left to my judgement: a fit check at a shorter window. Measured by hand, not added as a check: the tool shrinks with the window (430 pixels tall at 768, 412 at 700, 380 at 657 and at 620), and at each of those heights it is shorter than the room under the app's bars. A Chromebook's browser shows less than 768 pixels of page, so this matters, and the automated fit check still runs only at 1366 by 768.
+
+## From the screen audit of patch 5
+
+Audit eleven took patch 5 for the screen with the switch off, with one test owed, in a later patch if I wished: "a student's screen never carries the teacher's note, a teacher's preview does" was held only by a browser check that no script runs. It is now in the platform suite, in **patch 6**: `tests/platform/planeSpaceTeacherNote.test.mjs` renders the tool as a student and as a teacher for each activity. Planted: the note always shown, 3 of 3 red; never shown, 2 of 3 red.
+
+Not measured by the auditor or by me: Turn the planes at its fullest in the teacher's preview; the note under the dark and high-contrast themes; the signed-in app. The auditor also notes that the lab sample's shape and the note's box style could be changed back with nothing going red, and asks nothing on those.
 
 ## From the grading audit of patch 1
 
