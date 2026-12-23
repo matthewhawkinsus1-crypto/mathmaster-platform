@@ -7,6 +7,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
 | `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **AUDIT: TAKE, code CONFIRMED on `1485c3d1…`; only the note and one test line changed since; that cut is confirmed too. READY: every gate finished, 22,090 tests, 0 fail, 2 skipped, on that code.** First load 32 bytes smaller. The integrator has allowed all five product files, in this form only; the options-shuffle patch stacks on it. Replaces `1485c3d1…` | main `53cb8403c` | `44e3932fa` | `846f9ffbb`; `2790a7351` on `32a5b9bb4` | `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868` |
+| `NUMBER-BOX-KEEPS-TYPED-WORDS.patch` (polish walk row 335): "40 visitors" stays "40visitors", not "40visit ∨ s". **Waits for the owner's yes: narrows his 18 December ruling on shortcuts; 20 answers become right, none becomes wrong. NOT READY, full suite running** | main `870b3d781` | `e2206e884` | `0b07f89d9` | `4de3a366df353b760c0276a2a0edbc6a4ed18a3c8af84f43de3c6bdac41fa43b` |
 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.patch`: two labels name t and V, so the keypad offers them. **AUDIT: TAKE. READY: every gate finished, 22,087 tests, 0 fail, 2 skipped.** The lead ran keys, sentence and labels together: 22,105 passed, 0 fail, 2 skipped. Keys, sentence and this one are offered as one stack | main `53cb8403c` + the keys patch (tree `6db1d38cf`) | `f38577497` | `a46f5fd35` | `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest; a Second Chance round keeps its original's version. **AUDIT: TAKE, CONFIRMED, this file included. READY: every gate finished, 22,095 tests, 0 fail, 2 skipped.** Needs the owner's yes. **On main `3c11bfcef` and later use the row below:** slice 1b has merged there, and both add the same ledger record file | the labels patch (tree `a46f5fd35`) | `5fd9a8349` | `af6093677`; `038947b67` with the sentence patch | `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-3c11bfcef.patch`: the same patch for the new main. Only the record file differs: it keeps slice 1b's three rows beside this patch's one. **AUDIT: CONFIRMED. READY: every gate finished on this cut, 22,120 tests, 0 fail, 2 skipped; first load 0 bytes.** Needs the owner's yes | main `3c11bfcef` + keys + sentence + labels (tree `71d4c2ef7`) | cut from the head above | `2e674dd68` | `3a23bf34a37a6aa40b312f8c46ee70d2a933f0a04536137420cecb07ffd4d9f6` |
@@ -119,6 +120,41 @@ Data and tests only. `docs/plans/switch-ledger/notes/secure-test-factor-box-key.
 - **First load:** 0 bytes, names held still. No file under `src/` changes.
 - **Gates, on `d0e990156`** (after it only the note changed): lint, build and first load exit 0. The full platform suite in four shards: 5,441, 5,581, 5,412 and 5,655 tests, **22,089 in all, 0 fail**, 2 skipped. Emulator: secure exam navigation and test-cycle certification exit 0. Writing standard 12 of 12 on `4d3a1e29f`.
 - 0 tool questions touched.
+
+## NUMBER-BOX-KEEPS-TYPED-WORDS.patch
+
+The note in the patch, `docs/plans/switch-ledger/notes/number-box-keeps-typed-words.md`, has the owner's part: what changes on screen, the ruling it narrows, and what does not change.
+
+**The 20 answers that become right,** on main `870b3d781`. Each is the right number with the box's own unit, refused today only because the box turned letters into signs. None that was right becomes wrong, out of 1,933 answers marked both ways, by the lesson matcher and by the server.
+
+| Typed | In the box | Typed | In the box |
+| --- | --- | --- | --- |
+| 40 inches | Total (inches) | 40 kilograms | Total (kilograms) |
+| 40 miles | Total (miles) | 40 square inches | Total (square inches) |
+| 40 millimeters | Total (millimeters) | 40 visitors | Total (visitors) |
+| 40 miles per hour | Total (miles per hour) | 40 coins | Total (coins) |
+| 40 feet per second | Total (feet per second) | 40 shirts | Total (shirts) |
+| 40 meters per second | Total (meters per second) | 5cm | Length (cm) |
+| 40 seconds | Total (seconds) | 5 cm | Length (cm) |
+| 40 minutes | Total (minutes) | 2kg | Mass (kg) |
+| 40 months | Total (months) | 6ft | Distance (ft) |
+| 40 degrees | Total (degrees) | 4mi | Trip (miles) |
+
+- **"logs" is still garbled,** the one word of 215. Its sign opens with a place to fill, and the editor then forgets the letters. No one-line cure was found.
+- **Every other kind of box** sends what it always sent, to the character: 23 answers in each of 10 kinds, "x<3orx>5" and "2pir" among them.
+- **Fewer files than claimed.** A number box already has the number keypad on every screen, so only `src/platform/math/mathInlineShortcuts.js`, `src/MathInput.jsx` and `src/components/assessment/SecureMathAnswerField.jsx` change. The lesson, My Math Path and Live Challenge screens do not. No file under `functions/`.
+- **The secure Test field and the Live Challenge field** each have their own cases in the browser test. A stored secure Test answer opens exactly as stored, and opening it sends nothing. A Live Challenge box keeps no stored answer.
+- **Browser:** the new `tests/browser/numberBoxWords.mjs`, 581 typed, exit 0; on main it fails with 164. It is added to the job `student-runtime-browser-gates`, so the patch also changes that workflow file and `scripts/lib/ciAreas.mjs`. `mathEntryContract` passes; `secureAccessParity` passes, 26 of 26.
+- **Mutations, all red:** signs also after a letter; no going back to letters; a box that changes kind never gets its signs back; the secure field adds "and" and "or" again.
+- **First load, content with names held still:** 0 / 0 / 0.
+- **How it meets the unit patch:** no file in common. The unit patch reads signs back into words when marking; this one stops the box making them. With the unit patch on main, 12 become right instead of 20. Both are needed: the unit patch reads the labels, and answers typed before this one.
+
+| On main `870b3d781` | Tree | Ledger |
+| --- | --- | --- |
+| Alone | `0b07f89d9` | exit 0 |
+| On keys, sentence, labels | `759d37614` | exit 0 |
+| On the unit patch | `94973c02d` | exit 0 |
+| On all nine others | `92e0b062f` | exit 0 |
 
 ## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
 

@@ -45,7 +45,7 @@ Other draws gave 95 of 1,180 for the four families; the regression patch closes 
 
 ## Claim: typed words in a number box stay words (polish walk row 335)
 
-Claimed 2026-12-23 00:49 UTC. **Nothing is cut; it waits for the lead's word.** Measured on main `870b3d781`, in the real answer box in a browser window of 1366 by 768 (the test page `tests/browser/answerRoundTrip.html`, not a whole lesson screen). The fix was tried by changing the running page only.
+Claimed 2026-12-23 00:49 UTC. **Cut since, with the lead's word, 2026-12-23 01:37 UTC:** `slice-patches/NUMBER-BOX-KEEPS-TYPED-WORDS.patch`. It changes three files, not the six claimed below. It waits for the owner's yes. Measured on main `870b3d781`, in the real answer box in a browser window of 1366 by 768 (the test page `tests/browser/answerRoundTrip.html`, not a whole lesson screen). The fix was tried by changing the running page only.
 
 **Why it happens.** The math editor has 174 shortcuts made of letters. It swaps one for its sign as soon as its last letter lands, even inside a longer word: "or" in "visitors", "and" in "candles", "int" in "points", "lim" in "millimeters", "lt" in "adults", "floor", "log", "sub", "not", "nn", "of", "mi", "sec", "deg".
 
@@ -121,6 +121,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 **A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
 
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-23 01:37 UTC: NUMBER-BOX-KEEPS-TYPED-WORDS is cut** (`4de3a366…`, polish walk row 335), on main `870b3d781`. A number box keeps the words typed in it; every other kind of box is unchanged. 20 answers become right and none becomes wrong; the README lists the 20. **It waits for the owner's yes,** because it narrows his ruling of 18 December on shortcuts. Its full suite is running, alone.
 
 - **2026-12-23 00:49 UTC: polish walk row 335 claimed, not cut.** Why a number box turns "40 visitors" into "40visit ∨ s", which boxes and words, and the smallest fix: see "Claim: typed words in a number box stay words" above. It needs the lead's word and the owner's yes.
 
