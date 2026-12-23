@@ -46,9 +46,11 @@ The lane re-cut once more. Every R2 file below is withdrawn. All sha256s and tre
 | --- | --- | --- | --- |
 | 6-FIRST-PDF.ON-4 | **TAKE** | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` | `918f1e35da28` |
 | 4T-DRAWN-PARTS | **TAKE** | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` | `4dda47fca5d6` |
-| 4E-INK-IN-EVERY-THEME | PENDING the full suite | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` | `8790a1da8016` |
-| 4D-INTERVAL-ENDS.R2 (replaces `e9ab59fc…`) | PENDING the full suite | `f629434960037fda1e2e830b5fb4c6e233d5e765df37f184653de1001432ee46` | `8dc68b032d71`, on `INTERVAL-KEEPS-BOTH-ENDS` `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` |
+| 4E-INK-IN-EVERY-THEME | **TAKE** | `579e2fe4fea47ba33999834db81a7f91ff3c4280abdb0ece55bd9b8f048309ab` | `8790a1da8016` |
+| 4D-INTERVAL-ENDS.R2 (replaces `e9ab59fc…`) | **TAKE**, behind the interval patch | `f629434960037fda1e2e830b5fb4c6e233d5e765df37f184653de1001432ee46` | `8dc68b032d71`, on `INTERVAL-KEEPS-BOTH-ENDS` `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` |
 
+- **Full suite on 1, 2, 2B, 3, 4, 6, 4T, 4E, the interval patch and 4D** (tree `2ba140695e71`): 24,224 tests, 24,221 pass, 0 fail, 3 skipped; four shards at exit 0. 4D.R2's tree differs in two test files, which were run on it and pass.
+- **Patch 4 is TAKE when 4D and the interval patch land with it.** They are the change it was waiting for. The interval patch itself is the student-screens lane's; I checked what it does here, not everything it touches.
 - **Which interval patch.** 4D was cut on `INTERVAL-KEEPS-BOTH-ENDS` `42d5776b…` (tree `ecf9223ddeed`, as the README says). The student-screens lane has replaced that with `d7e5a7de81ba…`, and then with `b5698589…`, which adds only test cases. **Use the newest:** by its own notes the older draws mended brackets a little heavier than the rest, which can point at one choice. The code I audited, `e9ab59fc…` on `d7e5a7de…`, is the same in 4D.R2 on `b5698589…`; two test files differ.
 - **4D:** every half-open interval among the built-in choices prints right, and shows right on the student's screen. Of 890 typeset labels and choices, only the five broken ones changed.
 - **4E:** the first questions of one lesson, printed in all three exports, are the same file byte for byte in the light and the dark theme. Before, all three differed; on the student sheet looked at, the title was nearly invisible in dark.
