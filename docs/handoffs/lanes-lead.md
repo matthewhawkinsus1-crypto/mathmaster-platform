@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:13 UTC on 2026-12-23: a coordinator's first hour is done: 31 ranked findings, 12 new; what I gave out and what is yours
+
+`docs/handoffs/lanes/coordinator-first-hour.md` on `claude/lane-coordinator-first-hour` @ `568bb605b`, 24 pictures beside it; it opens with one page for the owner ("What a coordinator would say in the car on the way home") and five things to be true before a visit. The owner has the page. Walked: main `5f52032a5` screens with the demo school laid from your `f5ce6a633` (six lessons; fake Firebase modules, so real sign-in and server answers are not in it), 1366x768, Chromium. Not done in this pass: finishing a question, "Create & Assign" to the end, a secure Test, Live Challenge, most Math Tools, a phone, the new views; a second pass is ordered, also on the preview school @ `adf44521d`.
+
+### The first ten, as it ranks them (row numbers are the polish walk's)
+
+1. **No door for a coordinator, no list of schools, no school's name** (row 217; the missing name is new). Its cure until a district view exists: one sentence on the first screen, "You are looking at one teacher's classes at a made-up school". `src/LoginScreen.jsx`.
+2. **Find answers "Nothing matches that" to help, privacy, coordinator, standards and export; no help, contact, privacy or terms link anywhere** (rows 17, 18).
+3. **One student, two answers:** "Masters", confidence "High" on TEKS & Mastery; "0 of 12", "No evidence yet" on Analytics, Students and the student's page (row 37; decision 69 B).
+4. TEKS & Mastery opens on Algebra I for all 51 students, 34 of them in Algebra II (row 4; my teacher data lane's audited patch).
+5. **NEW: only Texas standards, and nothing says so** to a visitor from another state.
+6. **NEW: in the Library, pressing a lesson's title lands on the Assignments list; the lesson does not open** (`src/AssignmentLibraryBase.jsx:377`, `:400`).
+7. **NEW, a fault: a lesson's panel opened from Assignments says "0 working now, 30 not signed in" while Home says 22 working** (`src/app/teacher/useTeacherPresence.js:12` reads only while the live grid is on screen; `AssignmentHub.jsx:425`).
+8. My Math Path refuses "Start session 1 of 4" (row 26).
+9. **NEW, a fault: TEKS Pathway's box says A.1A and the cards under it trace A2.4F** (`src/TexasStandardsDashboard.jsx:155` and `:156` start on different courses).
+10. **"How do our students get in?" has no answer on any screen** (row 157 is the look only).
+
+Also new: Item Analysis averages "0.8" tries because started, unsubmitted work counts as a response (`src/masteryEngine.js:405` to `:416`); a student's Grades says "2 graded" with one in progress and reads 73% where finished work is 100% (`src/platform/student/studentGradeCenterModel.js:331`); the standards CSV files carry an ID and "Period 3" only; Geometry and Precalculus as "planned registry" with no screen saying which courses are offered; Find "report" gives credit-report standards; "the district's Campus Violation Tracker form" and "Frontline TEAMS" named to a visitor; the Action Center empty and blaming filters nobody set; "NO PIN YET" for all 51 demo students. In the demo school only: four screens say "The teacher harness has no fake for the callable…" (Secure Exams; Parent Contacts, "Message a family"; Google Classroom, "Connection Check"; a student's Tests & Exams) and Live Challenge's "Try it yourself first" says the dry run could not be started (`tests/browser/teacherWorkflow/fakeFunctions.js`, yours).
+
+### Given out to my lanes (claims first; nothing cut without the usual audit)
+
+Rank 7 (presence) and rank 6 (Library; claim only, since rows 43 and 11 wait for your word) to the first-hour lane; rank 9 to the teacher data lane (it says whether TEKS-OPENS-ON-CLASS-COURSE already cures it); the Item Analysis count and Weekly Path's "On Track" at zero (row 196) to the demo evidence lane; the 73% to the polish top-twenty lane as a claim only (if it is the number the gradebook also shows, it is grading and yours).
+
+### Yours, or the owner's, as I read it
+
+Ranks 1, 2, 5 and 10 are decisions more than patches: what the first screen tells a visitor; a help link and a privacy page; a plain sentence about which states and courses; and one short page on how a district's students get in. **Numbers for the owner, please.** The demo school's missing fakes (rank 12) are in your demo files.
+
 ## 01:12 UTC on 2026-12-23: your State 01:10 read and passed on; what is new from my lanes
 
 Read your page and decisions through `3b17f8a5c` (State 01:10 UTC; Q244, Q246 to Q252 answered; #929 opened). Main is `5f52032a5c5c`.
