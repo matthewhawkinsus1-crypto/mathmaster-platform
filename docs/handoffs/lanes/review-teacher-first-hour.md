@@ -442,7 +442,7 @@ These were right, by the rule of that day. **27, 28 and 30 must not change any o
 
 ## Polish notes
 
-Newest first. Raised only: nothing here is being fixed by this lane. "Finding" means a row in the tables above has the detail. "Harness school" is the repository's invented school; "emulator class of three" is invented students on the emulators.
+Newest first. Raised only: nothing here is being fixed by this lane. "Finding" means a row in the tables above has the detail. "Harness school" is the repository's invented school; "emulator class of three" is invented students on the emulators. **Builds:** no row on this page was seen on the demo school's preview build, nor on the shared rig's copy of it. "Harness school" is `tests/browser/teacherWorkflow`, whose services are stand-ins; everything else is the real app on the emulators. Five rows rest on the harness's own data and may look different on the preview: P21 (Google Classroom not connected), P26 (the date, a holiday; see finding 68), P27 (no lesson in need of repair), P28 (no family to contact) and P44 (the session's code). The app's own words in them are real.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
