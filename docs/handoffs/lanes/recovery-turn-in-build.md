@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 08:49 UTC: every tree I have reported, checked again; the script fixed
+
+**One report was wrong: "all fourteen, `47fffd398dac`".** Every other tree is right.
+
+**The new script,** `recovery-turn-in-build/apply-in-order.sh`, applies each patch by itself, reads its exit code at once, and stops at the first failure. With `EXPECT=<tree>` it also refuses a tree that differs. Shown failing twice: on my false fourteen it stops at cut 6, script exit 1; given a wrong tree it says DIFFERS, script exit 1.
+
+**Checked again with it, all exit 0, and each tree is the one I had reported:**
+
+| Base | Trees |
+|---|---|
+| main `761c10b81bf7` | cuts 1, 2, 3, 4 and the four: `861627a905a7`, `b51f4ba9dce3`, `389bb1dd11f7`, `2bd33b1dcd99`, `148daecb7878` |
+| main `e9327740c` | the four `ba4eda619f96`; 5 `96996f09d88a`; 6 `931348f34664`; 5 and 6 `89036b8e774f`; 1C `21f2ff541a17`; 9 `155c2aaf104a`; 7 `9d614b890f04`; 8 `303cf52c21d8`; 8B `a989ab09d43c`; the older 7 and 8 `459f9eba9f0e`, `384d4175f736` |
+| main `e9327740c`, where suites ran | nine patches `580d029d69ad` (full suite, 22,188 pass); ten `7ab62a873e87` (461 files, 5,966 pass) |
+| main `2e9ff54b9927` | the four `bafa8b88e1cf`; **all ten `1ab7277a6697` (full suite, 22,198 pass)**; **eleven with 8B `4a56aac14482`**; with cut 10 `4fa0fe2b68d5`, with 11 `03f1c27a38e8`; 1 with 1D `9438f4065afb`; joined `bf6ea3f2c5b9`; joined with 2 to 5 `8e52018bc1cd`; and the new 6 `a3e4bd2435d3`; **the stack `4e073354fe94`** |
+
+- **Audit one also rebuilt, by itself:** `ba4eda619f96`, 5, 6, 5 with 6, 1C, 9, 7, 8, 8B, `7ab62a873e87`, `4a56aac14482`, cut 10, cut 11, 1D and the joined patch.
+- **Suites and first-load figures** were taken in checkouts of those same trees, so they stand. The two-teacher run on the real rules was on `03f1c27a38e8`, which holds cuts 1 to 11 without 1D.
+- **First load has not been measured on the final stack `4e073354fe94`.** I will, once the browser jobs leave the machine free.
+
 ## 2026-12-23, 08:47 UTC: CORRECTION: my "all fourteen" was twelve; the stack rebuilt, with cut 6 cut again
 
 **What I said, and what was true.** In the entry below I wrote that all fourteen patches apply on main, each exit 0, tree `47fffd398dac`. That was wrong. Cuts 6 and 11 had failed to apply, so that tree held twelve. My script read the exit code after another command had run, which the owner's rules forbid, and it hid the error text. Audit one found it by rebuilding.
