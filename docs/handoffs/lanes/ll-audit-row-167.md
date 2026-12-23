@@ -9,11 +9,34 @@ Audits `claude/lane-polish-row-167-action-center-phone` for the lanes lead. Rule
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4`, after landing file 04 | `c74ca7383ddcd43d37ab9d11e847c8fc428d9c46b27b2caabcfdf65dcb124227` | `65a3839197fbdca3545f4f67cd709eac5445e073` | **TAKE. The one to use once landing file 04 is in** |
 | `ACTION-CENTER-PHONE-ROWS`, after `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING` | `4c3b6ddddfaf397659fcd8e56015b8d80955c2181cac083dc918eb1ae740e6c4` | `a51fbc94efe06869740b38c3d126c2e1b2b3bd41` | **TAKE** |
 | `ACTION-CENTER-PHONE-ROWS-ON-MAIN`, plain main | `44feab18ece9d1941fe0d582b787184700b24ac6677c31c0e57d467ecbca03ae` | `e6a72a716d6a5f3d31bacfa71590f550f5cb89a4` | **TAKE** |
-| `BELL-SCHEDULE-PHONE`, plain main | `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231` | `02f0a6cb96e71c7033f50d83c4cccf460d457b2c` | **TAKE WITH CHANGES**: the keyboard ring is cut off on the left |
+| `BELL-SCHEDULE-PHONE`, plain main | `8c5e8caaaa5390538910671ebb2ccacfa72db2f32e25299af6be14bec1ca2b47` | `3c0e75ac2f2bd3052a75be05a3209c94294250ab` | **TAKE** |
 
-Each needs the owner's yes. Use only one of the first three. The whole landing set, then the first, then the bell schedule: tree `bf3ac93ed3f8999447a367dfb2974e7539df9f7e`, as the lane says.
+Each needs the owner's yes. Use only one of the first three. The whole landing set, then the first, then the bell schedule: tree `9408bf36a180da8c499287578e6a94f617a6b245`, as the lane says.
 
-**The newest cuts differ from the ones measured below by one line of one browser check,** `actionCenterPhoneRows.mjs`, which now finds the grade button named "Open Grade Transfer" or "Open Grade Export". I compared the trees before and after for all three. Ledger exit 0 on each. On the whole landing set that check passes with either name, at 390, at 360 with text at 200%, and at 1366. Nothing else was run again.
+**The newest Action Center cuts differ from the ones measured below by one line of one browser check,** `actionCenterPhoneRows.mjs`, which now finds the grade button named "Open Grade Transfer" or "Open Grade Export". I compared the trees before and after for all three. Ledger exit 0 on each. On the whole landing set that check passes with either name, at 390, at 360 with text at 200%, and at 1366. Nothing else was run again.
+
+### BELL-SCHEDULE-PHONE, the re-cut: TAKE
+
+It differs from the cut below by the ring's rule, its ledger record and its two tests.
+
+| Asked | Result |
+| --- | --- |
+| The keyboard ring | Whole on Period 1's Start and End boxes at 360, 390 and 767. The lane's own check, which Tabs through all 48 boxes, passes at 390 and 360, light, 390 dark and both at 200% |
+| 360 and 390, light, dark and 200% | 48 of 48 boxes on the screen, 44 by 44 or more, every AM and PM whole |
+| 768, 1024 and 1366, light, dark and 200% | 0 of 171 elements differ |
+| Names, tab order, print | The same at every size |
+| First load, names held still | 0 on all three pages, no file's content changed. Budget check exit 0 |
+| Ledger on its parent | Exit 0, on plain main and on the whole landing set |
+| Its driver, its platform test, the A/B day test, lint | All 7 settings; 9 of 9; exit 0 |
+| Two faults planted: the weaker selector back, and the ring removed | Both tests red, both times |
+
+Still not run: Safari. A look on a real iPhone is worth having before or soon after it lands.
+
+![The ring at 360](ll-audit-row-167/after/bell-ring-recut-360.jpg)
+
+### Full platform suite
+
+22,199 run, 22,197 pass, 0 fail, 2 skipped, on tree `ca656a0874e4cb87aafa0e1652b6b6f2e4ba7b43`: main `2e9ff54b9`, `TABLE`, `EMPTY-WORDS`, `STILL-CHECKING`, and the first Action Center cut. All 2,419 test files, in 24 parts, each exit 0. **It does not cover the bell schedule or the landing set.** The lane is running those on `9408bf36`.
 
 ### ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4: TAKE
 
@@ -63,7 +86,7 @@ The whole landing set at 390, without and with the patch:
 | Platform tests: every Action Center file, and the A/B day test | 50 of 50 and 19 of 19 |
 | Ledger on its parent, and lint | Exit 0 |
 
-### BELL-SCHEDULE-PHONE: TAKE WITH CHANGES
+### BELL-SCHEDULE-PHONE, first cut `bb009332`, withdrawn: TAKE WITH CHANGES
 
 sha256 `bb0093323fd4505b6a7e720243d1c81ea1ba4aba32a5769b1f7facf77a209231`, base main `2e9ff54b9`, tree `02f0a6cb96e71c7033f50d83c4cccf460d457b2c`, as the lane says. With the Action Center patch on the three, either order gives `b66b2f2665e7c55969b76f08d8bd09caffcdf0aa`.
 
@@ -166,7 +189,7 @@ So land the three first and use the first cut. Taking the plain-main cut first m
 
 **For the owner's question:** a card is taller than a row. With 34 rows at 390 the section goes from 6,255 pixels to 9,568 on the stack, about four more screens to scroll.
 
-**Not run:** Firefox, Safari, a real phone or a real screen reader. The full platform suite is still running on tree `ca656a0874e4` (the first cut on today's main and the re-cut `STILL-CHECKING`); its result will be added here. I did not check the lane's claim about open pull requests.
+**Not run:** Firefox, Safari, a real phone or a real screen reader. The full platform suite's result is above. I did not check the lane's claim about open pull requests.
 
 Before and after at 390: the stack, then plain main.
 
