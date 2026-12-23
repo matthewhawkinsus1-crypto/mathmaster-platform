@@ -308,6 +308,13 @@ const SCENARIOS = {
     await (await createButton(page, device)).click();
     await reviewDialog(page).waitFor({ state: 'detached', timeout: 30000 });
     await page.waitForTimeout(800);
+    // No Google Classroom class is linked here (polish walk row 194): the lesson is assigned, so nothing reads as a failure.
+    // Either wording ends the wait, so the old one is read before its message goes away.
+    await page.getByText(/^Assigned in MathMaster$|needs a mapping/).first().waitFor({ timeout: 10000 }).catch(() => {});
+    const said = await textOf(page.locator('body'));
+    expect(label, /Assigned in MathMaster/.test(said) && /was not posted in Google Classroom, because no Google Classroom class is linked to Period 1\./.test(said), 'the notice says the lesson is assigned, and why it is not in Google Classroom');
+    expect(label, !/needs a mapping/.test(said), 'and no message says that Classroom needs a mapping');
+    await page.screenshot({ path: path.join(ARTIFACTS, `${label}-4-notice.png`), fullPage: false });
     const created = await newAssignments(page, before);
     expect(label, created.length === 2, `exactly two assignments were created (${created.length})`);
     const standard = created.find((entry) => entry.data?.rigorVariant === 'standard')?.data;

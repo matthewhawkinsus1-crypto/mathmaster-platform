@@ -642,9 +642,10 @@ export function createAssignmentActions(scope) {
             // eslint-disable-next-line no-await-in-loop
             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
             if (classroomResult.status === 'needs-mapping') {
-              toastWarning(
-                'MathMaster assignment published; Classroom needs a mapping',
-                `${createdAssignment.title} was assigned in MathMaster, but no saved Google Classroom mapping matches ${createdAssignment.assignedClassPeriods.join(', ')}. Map that class once in Google Classroom Manager and publish/retry there.`,
+              // The lesson is assigned: nothing failed, so this is a notice and not a warning.
+              toastInfo(
+                'Assigned in MathMaster',
+                `“${createdAssignment.title}” was not posted in Google Classroom, because no Google Classroom class is linked to ${createdAssignment.assignedClassPeriods.join(', ')}. To post it there too, link the class in Google Classroom Manager.`,
               );
             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
               toastWarning(
