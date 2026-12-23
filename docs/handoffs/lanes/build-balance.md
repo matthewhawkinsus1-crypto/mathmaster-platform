@@ -55,7 +55,7 @@ The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the sa
 
 **Built files that differ from `6cfea1a5890e`:** `stepAlgebraEquationVerdict.js` and `editorPreflightWorker.js`, with the build's own list; the first load is unchanged.
 
-**Which job ran where:** the three Lab accessibility and contrast jobs on `dc8f618d28a3`; the Lab's forced colours, Work View stage 4, the Work View matrix and opener jobs, and student-runtime 1 to 3 on `c31cb695c453`, all exit 0 switch off and on but for the known self-test; every later job on `716113f5d045`.
+**Which job ran where:** the three Lab accessibility and contrast jobs on `dc8f618d28a3`; the Lab's forced colours, Work View stage 4, the Work View matrix and opener jobs, and student-runtime and student-runtime-2 on `c31cb695c453`, all exit 0 switch off and on but for the known self-test. student-runtime-3 is still running, on `c31cb695c453`: no result yet. Every later job runs on `716113f5d045`.
 
 ## CI's browser checks (23 December 2026, being run)
 
