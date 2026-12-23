@@ -3448,7 +3448,7 @@ function App() {
 
   const { studentScreenAnnouncement } = useStudentScreenChange({
     user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
-    activeTestCycleAssignmentId,
+    activeTestCycleAssignmentId, recoverySession,
   });
 
   useQuestionReveal({ activeView, activeAssignmentId, currentQuestionIndex, assignmentQuestionStageRef });
