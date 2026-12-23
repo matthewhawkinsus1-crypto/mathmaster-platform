@@ -21,7 +21,22 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | `CASE-REVIEW-NOT-OPEN-YET` | `5e0abe8ce08d` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `70d243eaa52d` |
 
-**Running, no result yet:** CI's plain checks, the full platform suite, the tool tests. **Not started here:** the browser jobs.
+**What ran, on all twelve together (tree above):**
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, alone, four shards | **22,265 run, 22,263 pass, 0 fail, 2 skipped**; exit 0 for each shard. The two skipped are in shard 2 |
+| Tool tests, `node --test tests/tools/*.test.mjs` | 2,029 run, 2,029 pass, 0 fail, exit 0 |
+| CI's plain checks | Exit 0 for each: `release:path:verify`; `build-algebra-fidelity-v2-production-seeds --check`; `audit-algebra1-path-release-authority --strict`; `audit-challenge-dok-difficulty-v2 --strict`; `audit-challenge-quality-v2 --strict`; `audit-algebra-challenge-dok-difficulty`; `build-digital-sat-v2-1`, `build-act-v2-1` and `build-tsia2-v2-1`, each `--release --check`; `build-ccmr-v2-1-production-release --check`; `build-tsia2-production-seed --check`; `validate:authoring-v5`; `audit:assignment-authoring-boundary`; `audit:legacy-assignment-source`; `audit:theme-colors`; `audit:answer-acceptance`; `ledger:switches`; `lint`; `build`; `check-first-load-budget --report`; `build:firebase` |
+| Browser jobs | Teacher side running, no result yet |
+| Emulator suites of `full-platform-suite.yml` | **Not run here** |
+
+### First load on this `main`: eleven patches add nothing, CCMR adds 3 bytes
+
+Each patch was built alone and measured by content with names held still. Eleven: 0 bytes at sign-in, at the student's Home and at the teacher's Home. **`CCMR-COUNTS-LESSON-EXAM-QUESTIONS`: 0 at sign-in, +3 at each Home** (student 692,327 to 692,330; teacher 802,928 to 802,931). The size check passes, but the rule is that nothing is added.
+
+- **Why:** the patch makes TEKS & Mastery use `src/platform/contract/alignments.js`. The build keeps a list of the files each later screen needs, and on the new `main` that list is in a file both Homes load. Two more numbers in it, no code. On `2e9ff54b9927` the same patch measured 0.
+- **Not cured yet.** One cure copies the exam rules into a second file, which can drift. The other fetches the exam count after the screen opens, which adds a moment of waiting and a failure to handle. Either changes the audited patch. **It waits for the lanes lead's word.**
 
 ## 23 December 2026: CI's browser checks on the older `main` `2e9ff54b9927`
 
