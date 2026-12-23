@@ -6,8 +6,22 @@ Audits `claude/lane-worksheet-real-text`. Newest first. Made-up data only; every
 
 | What | Commit | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- | --- |
+| Design, version 3, same file | `85280679dab8` | `4515eb321df8d32b8e2eecc1fa478a45f6cdf7671a9dfdd550f517fb71f045c2` | `main` `e9327740ce0d` | not a patch | **CONFIRMED,** with four things the patches must show |
 | Design, version 2, same file | `bc42c6f` | `59e38c9583dec15d051470cf1f3f96d8d019193da68c0e85a9ff3ffd95f3655a` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS.** The red tests and the PDF writer can start |
 | Design, `docs/plans/2026-12-23-worksheet-real-text.md` | `f16ab5f176f8` | `bc55f5b1c8dbcb53a0cedb96a1bf86ed2b2b4a82716b3450bc1ca83010003feb` | `main` `e9327740ce0d` | not a patch | **CONFIRMED WITH GAPS** |
+
+## The design, version 3: CONFIRMED
+
+Six of the seven gaps are answered: the stylesheet, the title's colour, text size and window width, a page that cannot be read, ruled lines, and the hidden places. The seventh, browser tests in CI, is with the integrator. A private frame with styles of its own is a better answer than the one I asked for. This is a verdict on the design as written; I have not run its trial.
+
+**The patches must show four things:**
+
+1. **Why 4 of 171 sheets are a page longer,** before the switch. A cause, not a tolerance.
+2. **Density in a second browser engine.** The frame cancels density with a zoom, and that has been tried in Chromium only. Safari and Firefox may treat it differently.
+3. **The whole fallback.** "The new way fails altogether" has not been tried. The image it falls back to must come from the same frame, or the title goes white again in the dark theme.
+4. **A character no font has, inside a table.** Not tried yet.
+
+For the owner: the title and headings change font.
 
 ## The design, version 2: CONFIRMED WITH GAPS
 
@@ -41,7 +55,7 @@ Seven gaps, to close in the patches:
 3. **Page breaks also move with browser text size and window width,** not only screen density. One lesson goes from 13 to 15 pages at 200% text. Test 3 must hold all four still, and say so.
 4. **"Stops the file with a clear message" is worse than today for a teacher before class.** Today's way draws anything the page shows. Keep the page images as the fallback for a drawing the reader does not know, or fonts that do not load. Patch 4, which removes them, should wait until the new way has been used for real.
 5. **Ruled lines.** The code asks for ruled lines in the work boxes, and today's PDF prints the boxes empty, because the photographing tool drops them. The new way must choose. If lines appear, that is a visible change for the owner.
-6. **Hidden places.** Tests must also read the PDF's title and properties and the spoken words of formulas, and must take the answers from the stored question, not from the sheet's own model: today's six leaks are in the model itself. The properties should hold the assignment's title and the language, nothing about the student.
+6. **Hidden places.** Tests must also read the PDF's title and properties and the spoken words of formulas, and must take the answers from the stored question, not from the sheet's own model: today's five leaks are in the model itself. The properties should hold the assignment's title and the language, nothing about the student.
 7. **Tests 1 to 6 need a browser, so they guard nothing until CI runs them.** That needs the integrator's go-ahead for `.github/`. Until then, each patch must say they were run by hand.
 
 What I checked of its claims:
@@ -61,16 +75,27 @@ What I checked of its claims:
 | Answer key | 55 | 2 | 627 | 168.5 MB | 2.90 MB | 6.21 MB | 0 characters |
 
 - **Refused:** "taller than one printable page". Both Graphing Inequalities in Two Variables lessons (teacher copy) and both Systems of Linear Inequalities lessons (all three). The worksheet lane's patch 3 is for this.
-- **Answers on today's student sheets: 6 questions,** all number lines. Five are known to the worksheet lane; the sixth is `Algebra2_Honors_Thanksgiving_Packet`, Classwork 3. With its patches 1 to 10 all six are gone (tree `057eba053ea3`, rebuilt here; every tree on the way matched its README where one is given for this base).
+- **Answers on today's student sheets: 5 questions,** all number lines, the five the worksheet lane found. With its patches 1 to 10 all five are gone (tree `057eba053ea3`, rebuilt here; every tree on the way matched its README where one is given for this base).
+- **Correction.** I first reported a sixth, `Algebra2_Honors_Thanksgiving_Packet`, Classwork 3. That was wrong: the question itself states the inequality. My checker missed it because it kept the `$` signs around formulas. The build lane caught it.
 - To save time, the other pages are left out of the document while each is photographed. For one 28-page lesson, all three files were byte for byte the same without that.
 
 ## The checker
 
 `ll-audit-worksheet-text/`: `models.mjs` builds the sheets, `print.mjs` prints them, `check.py` reads the PDFs back and exits 1 on any failure. It reads each file three ways (copy order, position, tags) and checks order, words, formulas and leaks.
 
-- **Tried on a control,** today's pages printed as text by the browser: in tag order, every question, word and formula of all 163 sheets was found, and all six leaks.
-- **Planted on a student sheet, each caught:** an answer in plain sight, in white, at 1 px, and in a picture's description; the words "Teacher use only".
-- **Known limits:** answers under five characters are caught only as letters or digits the sheet should not have. One question (`L3_Slopes…Honors`, Practice 12) is reported falsely, for two letters. The position reading gets lost around graphs, so I judge by the tags and the copy order.
+- **Tried on a control,** the laid-out pages printed as text by the browser. In tag order:
+
+| Control | Read | Questions out of order or lost | Leaks | Other lines reported |
+| --- | --- | --- | --- | --- |
+| `main`, student sheets | 55 | 0 | the 5 known | 0 |
+| Patches 1 to 10, student sheets | 57 | 0 | 0 | 0 |
+| Patches 1 to 10, answer keys | 57 | 0 | not asked of a key | 11 |
+
+- **The 11 are not faults.** The key prints a number or formula in better form than its model holds: 15.75 for 63/4, for example. The teacher copies were last run before the rule for colons (below) and are not in the table.
+- **It now knows** the worksheet lane's question parts and "Question · continued", that its compact key leaves the parts out, that a colon after a question mark is not printed, that one choice among several shown is not a leak, and that "minus" or "the square root" in a spoken formula is not one either.
+- **Planted after those changes, each caught:** an answer in plain sight, in white, at 1 px, and in a picture's description; a short answer (49); the words "Teacher use only"; a word dropped; a question dropped; two questions swapped.
+- **Exit code:** the control always exits 1, because the browser's own print puts formulas out of place in copy order. A real-text PDF should exit 0 on student sheets.
+- **Known limits:** answers under five characters are caught only as letters or digits the sheet should not have, and digits not at all beside a graph.
 
 ## Polish notes
 
