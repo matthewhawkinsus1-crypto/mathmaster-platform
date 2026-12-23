@@ -466,7 +466,7 @@ Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no b
 - First load: 0 bytes on all three paths. The file is fetched when Weekly Path is opened.
 - `weeklyPathNoClassWords.test.mjs` renders the screen. Red without the change, red with the no-class panel gone, red with it shown to a teacher who has a class.
 - **Order: none is needed.** It shares no file with #901, #922, form F, the focus patch or any of the three no-class files, and applies cleanly after them. With #901, #922, focus, form F and the plain no-class form all in: ledger 0, measured from main with #901.
-- Checked so far: new test 0, ledger 0, `switchLedger.test.mjs` 0. **Not yet run: journeys, lint, builds, budget and the four platform shards. They are queued.**
+- Checked so far: new test 0, ledger 0, `switchLedger.test.mjs` 0. On main `870b3d78159b` (tree `c66fa3989f5d`): journeys 0 (24 of 24), lint 0, build 0, budget 0, build:firebase 0, shards 0, 0, 0, 0 (22,109 pass, 2 skipped).
 
 ### What the owner answered at about 21:15 UTC on 2026-12-22 ("Accept 221-225"), for this lane
 
@@ -479,7 +479,7 @@ Form F leaves `NeedsAttentionQueue.jsx` alone and gives an ordinary teacher no b
 - One product hunk, box a: Class, Weekly Path and Pacing draw the usual view's class bar for a teacher of no class.
 - First load, by content: 34 compressed bytes (102 raw) for the teacher; 16 (88 raw) together with form F; 0 for sign-in and the student.
 - The empty moment, first opening only, production build, one browser, three runs each: 0.31 to 0.32 s with no limit and on slow 4G, 0.52 to 0.53 s on slow 3G.
-- Ledger 0, `switchLedger.test.mjs` 0. **Journeys, five mutations, lint, builds, budget and the four shards are running.**
+- Ledger 0, `switchLedger.test.mjs` 0. All on that tree: #901's own journeys 0, all journeys 0 (24 of 24), lint 0, build 0, budget 0, build:firebase 0, shards 0, 0, 0, 0 (22,115 pass, 2 skipped). Five mutations, each red: the page empty; the reason missing; the reason shown to a teacher who has a class; a colleague's class shown; Weekly Path drawn for a teacher of no class.
 
 **The stack on that main, ledger 0 at each step** (measured from main with #901): #922 joined `2630c63bf3bc`; focus `e68a9a68f3d7`; form F `d1e6468b00cb`; class bar form `de26a1ca0f5e`; Weekly Path words `79b3b603b1c6`. Form F alone over #901: `05ad5148327b`. Weekly Path words alone on main: `c66fa3989f5d`.
 
