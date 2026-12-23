@@ -1,0 +1,145 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 7c584091ef67a297ba5e63a5475ff699afcf92c9..160925b10a710dde7a34eda8c5c5172bee9c5fd6 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -68,3 +68,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 10, any lesson of a teacher's own** (on top of patch 9). Every hunk is box (d) and **waits for the owner's yes**. `worksheetLongContent.js` (new) divides long words, long formulas and wide tables, and says of a picture that it is not on the sheet; `worksheetPageFlow.js` cuts a piece of a piece; `assignmentWorksheetVisuals.js` prints the captions of graphs and matrices and the names of a matrix's sides. Held by `tests/platform/worksheetLongContent.test.mjs` and `worksheetPageFlow.test.mjs`.
+ 
+ **Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge, and the room for the work has lines. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
++
++**Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 563f4b1f4487902ebe768ffba977b821e997c7a1..5639a805ab27624cd9378aed1fc456fe8d855cc6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -5,6 +5,7 @@
+ {"key":"14a6c8a3c065ba4d","at":"+515","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"151c72bf3d872fa8","at":"+459","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"15602344d4aa3d24","at":"+478","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"219908d5398a7bee","at":"+456,2","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"24255eb6a68919c4","at":"+542,4","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"2d921bcc381b2e0a","at":"+535,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"3632980ff634ef85","at":"+277,2","box":"d","what":"Worksheet lane, patch 9: an answer line is set for a reader (powers typeset, minus signs, no doubled colon, decimals where the question works in them, the places asked for), and an inequality to solve is given once. The answers are not changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerLineWords.test.mjs."},
+@@ -22,6 +23,7 @@
+ {"key":"715d27f6453ffe4f","at":"+546","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"793ea284517e1d96","at":"+456","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
++{"key":"8021fb443f0bc101","at":"+452","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"a328fbbc189eecc4","at":"+543,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+index f052c10db0648351f733541b175552abb8ad3d28..6276906180b8b38823d0432f3b3d8c95471fb132 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetWorkspaces.js.json
+@@ -1,10 +1,13 @@
+ [
++{"key":"11f6aa3a92ef6464","at":"+18","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"1f763f79f2ae7ec7","at":"+18","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"24c5e9ce75769830","at":"+108,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"2b3ed41e480c32ca","at":"+16","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"5a8b3b01aac77c16","at":"+104","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"79e46a69ca36061c","at":"+17","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"7d61ca5bf3b9429f","at":"+85,7","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"ac923cea26760d2f","at":"+93","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"b2c3ee6454f39d3a","at":"+95,8","box":"d","what":"Worksheet lane, patch 12: graphs to choose from print in the screen's order and by the screen's names, so Graph A on paper is Graph A on screen. No built-in question is changed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b715a686e87a9d0a","at":"+100,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index 9bc70c721c76fe1974d7c4b12fbd65ac365ecf34..c02efe3c41fb85efc40d2bcfb2c3d44106fdcc13 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -449,11 +449,12 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
+   return visuals;
+ };
+ 
+-// The question's own pictures, then what its screen gives. A graph the screen draws by its own model (`given`) stands in for the sheet's reading of it.
++// The question's own pictures, then what its screen gives. A graph the screen draws or orders by its own rule (`given`) stands in for the sheet's reading of it.
+ const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
+   const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
+   const own = printableVisualsFromResolvedQuestion(question, { includeAnswers });
+-  return [...(given.some((visual) => visual.given) ? own.filter(({ kind }) => kind !== 'graph') : own), ...given];
++  const replaced = new Set(given.filter((visual) => visual.given).map(({ kind }) => kind));
++  return [...own.filter(({ kind }) => !replaced.has(kind)), ...given];
+ };
+ 
+ export const printableQuestionFromResolved = (question = {}, {
+diff --git a/src/platform/resources/assignmentWorksheetWorkspaces.js b/src/platform/resources/assignmentWorksheetWorkspaces.js
+index 2e5fcf649789de6917a44ba6d64aa9b222df1e43..594db57afcefbc35e7eec23e7e73b3776d15c439 100644
+--- a/src/platform/resources/assignmentWorksheetWorkspaces.js
++++ b/src/platform/resources/assignmentWorksheetWorkspaces.js
+@@ -15,6 +15,7 @@ import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/
+ import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+ import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+ import { readComposedQuestion } from '../../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
++import { choiceSeed, stableShuffleChoices } from '../interaction/choiceOptions.js';
+ import { picturesNotPrinted } from './worksheetLongContent.js';
+ import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
+ 
+@@ -91,7 +92,16 @@ const graphToRead = (question) => {
+   return [{ kind: 'graph', label: 'Graph', given: true, graph: { ...question.graph, ...viewWindow, functions: [], lockViewport: true, curves: visiblePaths.map((points) => ({ points })), ends: endpointRequirements } }];
+ };
+ 
++// Graphs to choose among, in the order and by the names MultiAnswerGrader.jsx gives them: "Graph A" on paper is the screen's.
++const graphsToChooseFrom = (question) => {
++  const written = Array.isArray(question.candidateGraphs) ? question.candidateGraphs : [];
++  const order = question.candidateGraphsInOrder === true ? written : stableShuffleChoices(written, choiceSeed(question.questionId || question.prompt, 'candidate-graphs'));
++  const graphs = order.map((candidate, index) => ({ label: String(candidate?.label || `Graph ${candidate?.id || String.fromCharCode(65 + index)}`), graph: candidate?.graph })).filter(({ graph }) => graph && typeof graph === 'object');
++  return graphs.length ? [{ kind: 'graphChoices', graphs, given: true }] : [];
++};
++
+ const PLACES = {
++  multiAnswer: graphsToChooseFrom,
+   graphAnalysis: graphToRead,
+   systemsWorkspace: systemPlane,
+   stepAlgebra: solutionLine,
+diff --git a/tests/platform/worksheetGivesRoomToDraw.test.mjs b/tests/platform/worksheetGivesRoomToDraw.test.mjs
+index 6e9654e1c1c690c8302037beed354ca1bde28604..11d1d0090c43a77656cded354db3f7b4ecba1551 100644
+--- a/tests/platform/worksheetGivesRoomToDraw.test.mjs
++++ b/tests/platform/worksheetGivesRoomToDraw.test.mjs
+@@ -7,6 +7,7 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { buildAssignmentWorksheetModel, printableQuestionFromResolved, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+@@ -14,6 +15,7 @@ import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWo
+ import { evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec, transformedSourcePoints } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+ import { graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+ import { resolveSystemsWorkspaceMode } from '../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
++import { choiceSeed, stableShuffleChoices } from '../../src/platform/interaction/choiceOptions.js';
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+ 
+ const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+@@ -218,3 +220,28 @@ test('what a question has the student name or number on an axis is not printed f
+   assert.ok(!texts({ showAxisTitles: false }).some((text) => /Hours|Miles/.test(text)));
+   assert.deepEqual(texts({ showXTickLabels: false, showYTickLabels: false }).filter((text) => /\d/.test(text)), []);
+ });
++
++test('graphs to choose from stand in the screen\'s order, by the screen\'s names', () => {
++  // The screen's own lines (MultiAnswerGrader.jsx).
++  const screen = readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8');
++  assert.match(screen, /graphsInOrder = question\.candidateGraphsInOrder === true/);
++  assert.match(screen, /choiceSeed\(question\.questionId \|\| question\.prompt, 'candidate-graphs'\)/);
++  assert.ok(screen.includes('{candidate?.label || `Graph ${candidate?.id || String.fromCharCode(65 + index)}`}'));
++  const graphOf = (m) => ({ xMin: -5, xMax: 5, yMin: -5, yMax: 5, functions: [{ type: 'line', m, b: 0 }] });
++  const slopes = (visual) => visual.graphs.map(({ graph }) => graph.functions[0].m);
++  let moved = 0;
++  for (let question = 0; question < 12; question += 1) {
++    const candidateGraphs = [1, 2, 3, 4].map((m) => ({ graph: graphOf(m) }));
++    const asked = { type: 'multiAnswer', questionId: `made-up-${question}`, prompt: 'Which graph is it?', answerFields: [{ id: 'a', label: 'Graph', answer: 'B' }], candidateGraphs };
++    const visuals = sheetOf(asked).visuals.filter(({ kind }) => kind === 'graphChoices');
++    assert.equal(visuals.length, 1);
++    const onScreen = stableShuffleChoices(candidateGraphs, choiceSeed(asked.questionId, 'candidate-graphs')).map(({ graph }) => graph.functions[0].m);
++    assert.deepEqual(slopes(visuals[0]), onScreen);
++    assert.deepEqual(visuals[0].graphs.map(({ label }) => label), ['Graph A', 'Graph B', 'Graph C', 'Graph D']);
++    if (String(onScreen) !== '1,2,3,4') moved += 1;
++    // Graphs the words name in order stay as they are written.
++    assert.deepEqual(slopes(sheetOf({ ...asked, candidateGraphsInOrder: true }).visuals.find(({ kind }) => kind === 'graphChoices')), [1, 2, 3, 4]);
++    assert.deepEqual(sheetOf({ ...asked, candidateGraphs: candidateGraphs.map((each, index) => ({ ...each, id: `${index + 1}` })) }).visuals.at(-1).graphs.map(({ label }) => label).sort(), ['Graph 1', 'Graph 2', 'Graph 3', 'Graph 4']);
++  }
++  assert.ok(moved > 6, `${moved} moved`);
++});

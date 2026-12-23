@@ -1,0 +1,67 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 098f0364971d7cc558a2f566ef8111f2fea50248..823cc8d926c93ea6a203868db2ba341fb3070f7f 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -72,3 +72,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ 
+ **Patch 4B, the screen's order for new assignments** (on top of patches 12, EVEN-CHOICE-SHUFFLE-1 and -2A). Every hunk is box (d) and **waits for the owner's yes**. The sheet hands the assignment's date and the question's key to the screen's own function, for every kind of question that has choices in an order: parts, graph choices, graphs to choose from, steps, relations and a line in every form. An assignment made before the date prints as it does today. Held by `tests/platform/worksheetPrintsWhole.test.mjs`.
++
++**Patch 4C, one value carried** (last in the stack; **held**). `src/app/student/studentWorksheetExport.js` hands on each question's key, which it already has, so a sheet the student prints for themselves has the order of their screen too. Its own patch because the file is the integrator's. Box (d); **waits for the owner's yes**.
+diff --git a/docs/plans/switch-ledger/src/app/student/studentWorksheetExport.js.json b/docs/plans/switch-ledger/src/app/student/studentWorksheetExport.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1e243143a818154864e34dd3ab49c4402002449
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/studentWorksheetExport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3a75530ed891b8b","at":"+122","box":"d","what":"Worksheet lane, patch 4C: the student's own printout carries each question's key, so its choices are in the order of that student's screen. Assignments made before the date print as today. A fix: no switch; held with the even shuffle; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs."}
++]
+diff --git a/src/app/student/studentWorksheetExport.js b/src/app/student/studentWorksheetExport.js
+index ab8fa63af22579e8a2390a24924559077b4c146c..826a729c51a6b6f10544d9c72d185e57d3d298bd 100644
+--- a/src/app/student/studentWorksheetExport.js
++++ b/src/app/student/studentWorksheetExport.js
+@@ -119,6 +119,7 @@ export function createStudentWorksheetExport(
+         sectionRole,
+         sectionLabel: activityTitleForRole(sectionRole),
+         question: resolvedQuestion,
++        generationKey,
+       });
+     }
+ 
+diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
+index 538b22d73916824e6636df1731b38db7128832e9..cd2ed692484a12aeb4b3dc48e7b3ea0caaef0058 100644
+--- a/tests/platform/worksheetPrintsWhole.test.mjs
++++ b/tests/platform/worksheetPrintsWhole.test.mjs
+@@ -20,7 +20,7 @@ import { LINE_MEANINGS, printedModels } from '../../src/platform/resources/assig
+ import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+ import { readComposedQuestion } from '../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
+ import { FUNCTION_CHOICES } from '../../functions/shared/relationFunctionChoice.mjs';
+-import { executableSource } from './helpers/sourceContract.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
+ import { fileURLToPath } from 'node:url';
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+ 
+@@ -269,3 +269,22 @@ test('graphs to choose from take the screen\'s order too, before the date and af
+   assert.ok(orders.named.size > 1, 'each student has an order of their own');
+   assert.equal(orders.unnamed.size, 1, 'graphs named by their place keep one order');
+ });
++
++test('the student\'s own export hands its questions\' keys on, and its sheet is then in the order of that student\'s screen', async () => {
++  // studentWorksheetExport.js cannot be loaded outside a browser build, so its lines are read.
++  const own = executableSource(readFileSync(new URL('../../src/app/student/studentWorksheetExport.js', import.meta.url), 'utf8'));
++  assert.ok(own.includes('const generationKey = `${assignmentData.id}|${generationStudentKey}|${index}|variant:${record.variantIndex}`;'));
++  assert.match(region(own, 'printableEntries.push({', '});', 'what it prints'), /\n\s*generationKey,/);
++  assert.match(region(own, 'await buildAssignmentWorksheetModel({', '});', 'the sheet it asks for'), /assignment: assignmentData,[\s\S]*entries: printableEntries,/);
++  for (const createdAt of [BEFORE, AFTER]) {
++    const seen = (index) => ({ createdAt, generationKey: `made-up-assignment|made-up-1|${index}|variant:0` });
++    const model = await buildAssignmentWorksheetModel({
++      assignment: { id: 'made-up-assignment', createdAt },
++      entries: inParts.map((question, index) => ({ sourceIndex: index, question, generationKey: seen(index).generationKey })),
++    });
++    model.sections[0].questions.forEach((printed, index) => {
++      const onScreen = inParts[index].answerFields.map((field) => choicesOnScreen(inParts[index], field, evenChoiceKey(seen(index)))?.map(String));
++      assert.deepEqual(printed.parts.map((part) => part.choices?.map((choice) => choice.text)), onScreen);
++    });
++  }
++});

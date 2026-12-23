@@ -17,13 +17,17 @@ Every patch here **waits for the owner's yes**.
 | `WORKSHEET-9-KEY-WORDS.R2.HELD.patch` | **Held for the owner.** Re-cut. | 8 | `7965cfa9f9540e962886519186cb9e50894cfb2a` | `85c7fb5a70aa293c6b3731bef1b66c5d356aa2a0458542caa8018482d543c927` |
 | `WORKSHEET-10-ANY-LESSON.R2.HELD.patch` | **Held for the owner.** Re-cut. | 9 | `99a5c718eab923373a554be4b935a58624351b01` | `c2d5d7071ae45ce05d55bf045d29cd4610020038b2637fa8a2e7af585598b331` |
 | `WORKSHEET-11-THE-PAGE.R2.HELD.patch` | **Held for the owner.** New. | 10 | `eacacc39280be86ed84d83cef939ebf4befd9b55` | `6e8b1b44d624887d805bd33c18e6799e349fa3c973c3876b1033443ee4401449` |
-| `WORKSHEET-4B-SCREEN-ORDER.ON-11.HELD.patch` | **Held.** Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them. | 11 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `7139ec0d1a1f29643b51431034bfef2c5edb2d11` | `ba1dbead96b0434e448b4cdd1a652c0e1da02d26` | `4672dbc0291921e6d710b6cb6b466c86bca4c222839d2d0d660012fa00734ee6` |
+| `WORKSHEET-12-GRAPH-ORDER.HELD.patch` | **Held for the owner.** New. | 11 | `dd68e93ab967197d8caf5fa63fd2895c7a7d59d4` | `224c75ab20108291f69cc4b68d964e9ddf1968102c7bb8205b77b0b626fee104` |
+| `WORKSHEET-4B-SCREEN-ORDER.ON-12.HELD.patch` | **Held.** Lands together with the two EVEN-CHOICE-SHUFFLE patches, never before them. | 12 with `EVEN-CHOICE-SHUFFLE-1` (`740599b1…2f66`) and `-2A-BARE-PROP` (`f2f1994a…157c`), tree `49a2ef792cd03829d9fa9a680fdd223021196c17` | `9903a452a19f64f0b2671d17c097e35b8a079e2e` | `2ccce38e13e36d8dc859a67c0fbdb8ee1ec67a800e54d748382b99b12d69390b` |
+| `WORKSHEET-4C-ONE-VALUE.ON-4B-12.HELD.patch` | **Held, last.** Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too. | 4B on 12 | `890c476e3984a892724e42b9c986a58d0912b758` | `46a1c3d24a263c0e14f852782f7a8f7fde2cc2fb5270fb3ca43c50f875b7cf33` |
 
 **Withdrawn, do not use:** `WORKSHEET-5-ROOM-TO-DRAW.HELD` (`ccc2ae5b…`), `5B-GRAPHS-SAY-ALL.HELD` (`9725b95f…`), `6-FIRST-PDF.HELD` (`df0e08aa…`, the same code on the old order), `7-CARDS.HELD` (`f917c143…`), `8-STEPS.HELD` (`0ed70141…`), `9-KEY-WORDS.HELD` (`f747e477…`) and `10-ANY-LESSON.HELD` (`ff1485f1…`). The files stay for the audit's reference.
 
-**Two orders for 4B.** The lanes lead has ruled that 5 to 11 are taken to land before the even shuffle: then use `4B-SCREEN-ORDER.ON-11`. If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) still fits there, and 5 to 11 would have to be cut again. `4C-ONE-VALUE` follows 4B and will be cut again for the new order.
+**Two orders for 4B.** The lanes lead has ruled that 5 to 12 are taken to land before the even shuffle: then use `4B-SCREEN-ORDER.ON-12` and `4C-ONE-VALUE.ON-4B-12`. (`4B-SCREEN-ORDER.ON-11`, `4672dbc0…`, stood here for under an hour and is withdrawn.) If the shuffle should land right after patch 4, the earlier `WORKSHEET-4B-SCREEN-ORDER.HELD.patch` (`a919f2b4…`) and `WORKSHEET-4C-ONE-VALUE.HELD.patch` (`53523d20…`) still fit there, and 5 to 12 would have to be cut again.
 
 Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
+
+**Worksheet 12, graphs to choose from.** Where a question gives graphs to choose among, the screen shuffles them, and the sheet printed them as written. A graph with no name of its own is named by its place, so the paper's "Graph A" could be another graph than the screen's. The sheet now takes the screen's order and names. No built-in question is changed: ten give such graphs, and all ten keep the written order on screen too. Found by the first-hour review.
 
 **What the audit found, and what changed** (`docs/handoffs/lanes/ll-audit-worksheets.md` on `claude/lane-ll-audit-worksheets`)
 
@@ -44,8 +48,8 @@ Before and after: `docs/handoffs/lanes/worksheet-whole/2026-12-23-recut.png`.
 - Some questions printed their situation twice, once above the question and once in it. It is printed once.
 - Pages less than half full remain, 117 of the 1,162 student pages: a question is not parted while it fits a page of its own.
 - Server functions touched by any of these patches: none.
-- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (5: 23, 5B: 11, 7: 21, 8: 21, 9: 11, 10: 23, 11: 11, 4B: 11, 4T: 4); lint and switch ledger exit 0; build and budget exit 0.
-- **Not run yet:** the full platform suite on 5 to 11 and on 4B. It is running on 1 to 4 with 6 and 4T.
+- **Run so far, for each patch:** its own tests and the worksheet tests; mutations, every one red (5: 23, 5B: 11, 7: 21, 8: 21, 9: 11, 10: 23, 11: 11, 12: 5, 4B: 14, 4C: 1, 4T: 4); lint and switch ledger exit 0; build and budget exit 0.
+- **Not run yet:** the full platform suite on 5 to 12 and on 4B and 4C. It is running on 1 to 4 with 6 and 4T.
 
 ## Patches 1 to 4, and the withdrawn first cuts
 

@@ -13,7 +13,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 | 5, 7 | Not yet: both added to the first load; 5 printed a finished answer; 7 undid 4B | the worksheet audit |
 | 5B | Take with changes: arrowheads | the worksheet audit |
 
-All of it was right, and all of it is mended in new files: **6, 4T, 5, 5B, 7, 8, 9, 10, 11, and 4B for the new order.** Names, hashes and trees are at the top of `slice-patches/README.md`. The first cuts of 5 to 10 are withdrawn. **Every new patch adds 0 bytes to the first load, by content, measured one by one.** None of the new files has been audited yet, and the full suite on 5 to 11 has not run.
+All of it was right, and all of it is mended in new files: **6, 4T, 5, 5B, 7, 8, 9, 10, 11, 12, and 4B and 4C for the new order.** Names, hashes and trees are at the top of `slice-patches/README.md`. The first cuts of 5 to 10 are withdrawn. **Every new patch adds 0 bytes to the first load, by content, measured one by one.** None of the new files has been audited yet, and the full suite on 5 to 12 has not run.
 
 **A correction, for patch 3.** I wrote that all 57 student sheets print on `main`. That is so only without the site's own stylesheet. With it, the student sheet of Systems of Linear Inequalities (`T2_L5`) and its honors version fail on `main` as well, so no copy of those two lessons can be printed today. My layout check loads the stylesheet now.
 
@@ -207,4 +207,4 @@ Paper prints in the screen's order.
 | Bringing in a lesson whose questions hold a picture (`image` or `imageUrl`), or a `scenario` on a question in parts | The lesson is accepted with no warning, and the picture or story is gone from the screen and the paper: "Use the picture. How tall is the tree?" and no picture | yes | teacher, student | the lesson reader, `src/platform/contract/authoringIntentV5Core.js` (outside this lane) | made-up lesson "Made-up lesson with pictures" |
 | Printed worksheet, a question whose first words are taller than page 1 has room for | With patches 3 to 9, page 1 holds only the sheet's title. With patch 10 the words start on page 1 | no | student, teacher | `src/platform/resources/worksheetPageFlow.js` | made-up lesson |
 | Printed worksheet, a question about quadrants | The screen names the four quadrants on the graph; the sheet does not. No built-in question asks it | no | student | `src/platform/resources/assignmentWorksheetVisuals.js` | none |
-| Printed worksheet, a question with graphs to choose from | The screen shuffles the graphs; the sheet prints them as written. Found by the first-hour review, not yet mended | no | student, teacher | `src/MultiAnswerGrader.jsx`, `candidateGraphs` | none |
+| Printed worksheet, a question with graphs to choose from | The screen shuffles the graphs; the sheet prints them as written. Found by the first-hour review; fixed by patch 12 | no | student, teacher | `src/MultiAnswerGrader.jsx`, `candidateGraphs` | none |
