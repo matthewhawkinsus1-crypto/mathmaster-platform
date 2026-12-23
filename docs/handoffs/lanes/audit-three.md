@@ -2,6 +2,47 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Accessibility review: the keyboard's place, four patches; and the save retry, version 8 (23 December 2026)
+
+### Accessibility review
+
+**Covers:** branch `claude/lane-review-accessibility` at `b27c28732`, on main `2e9ff54b9927`. I rebuilt every tree from scratch, and all four are the lane's.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `DISCIPLINE-UNDO-KEEPS-PLACE-AFTER-PRESS-SAID` (was `8695885e8083`) | `42dd2d8aa7e7` | `5560c5b93981` | **CONFIRMED** |
+| `REWARD-SUGGESTION-KEEPS-PLACE-AFTER-ADD-A-REWARD` (was `9101dacf0098`) | `f1b4933aff41` | `1b964c05a370` | **CONFIRMED** |
+| `LIVE-ATTENDANCE-KEEPS-PLACE` | `db2e908eb597` | `17b404b823d1` | **TAKE** |
+| `ATTENDANCE-HISTORY-KEEPS-PLACE` | `49d48fb20a98` | `7a03020d4f86` | **TAKE** |
+
+**All four wait for the lane's list of CI browser checks and its full suite.** Both are still owed.
+
+- **The two re-cuts** hold my change and a test for mouse and for key, and nothing else. The lane did not measure the page again, so I did. By mouse, Undo in a long list moves it from 924 to 885, as on main, and adding a suggestion leaves it at 2573. By key, focus goes where it should.
+- **The two attendance patches.** On main the button just pressed loses the keyboard while the mark saves; with the patch it keeps it.
+- **What is recorded is main's.** On both screens, main beside patch: one press of Enter, one mark; Enter held down past the save, one; a double click, one; three students in quick succession, three, with no button left busy.
+- One small thing in the lane's account: in Chromium, Tab still went on from the right place on main. What is lost is focus itself, which a screen reader follows.
+- On Attendance History, a button no longer turns grey while its mark saves. It lasts as long as the save. Live Classroom's still fade.
+- Tests, with the related ones: 86, 215, 1,247 and 1,247 pass; 0 fail. My eight breaks all went red. Switch ledger: exit 0 on each. First load by content: 0 bytes on every page, for each.
+- In a browser at 1366 by 768, outside network blocked and logged, made-up school. Reached from the side menu: Discipline Tracker; Classes, a class, its reward list; Home, Attendance; Attendance History.
+- **Not run by me:** the full suite, the emulator suites, CI's browser checks on these four, and a real screen reader.
+
+### Save retry, version 8 (held)
+
+**Covers:** branch `claude/lane-review-student-chromebook-day` at `2331ccb8f`, on main `e9327740c`; the second pair after the late-answer patches 1 to 4. All four trees are the lane's.
+
+| Form | sha256 | Tree |
+| --- | --- | --- |
+| Alone | `c002b92d5499` | `bbcd5679cd91` |
+| Alone, only after the yes | `f5678d2be2d9` | `09d1d28b81ba` |
+| After late answers | `ed5f2336ec23` | `22b09b5de6a6` |
+| After late answers, only after the yes | `5c9c974c4c64` | `5b31fddeadf6` |
+
+**Read right; checks owed. Not a TAKE yet.** Still owed: the lane's full suites and drives on this version, and CI's browser job for the secure Test. The patch stays held. The server keeps a device's verdict.
+
+- 321 and 330 tests that name the changed code pass on the two forms for after the yes; 0 fail; switch ledger exit 0 on both.
+- The lane's browser test passes, 53 of 53 on each form, and the late-answer one 19 of 19. I ran these on version 7, whose product files are the same as version 8's.
+- First load by content: 0 bytes, measured on version 6. I have not measured version 8.
+- For the owner, when it comes off hold: the sentences a student reads.
 ## Accessibility review: the conduct press cut again, and three that follow (23 December 2026)
 
 **Every verdict here waits for one thing more: CI's browser checks.** The lane rules now ask for them before a patch is taken. The lane is running them on all nine of its patches together, and its full suite on the re-cut set is owed too. The same holds for my verdicts lower down this page of the same morning: the five of teacher data batch six, `ATTENDANCE-FIRST-MARK-WORDS` and `ADD-A-REWARD-NOT-IN-ERROR`. I am running the jobs that reach those screens myself, and will write the results here.
