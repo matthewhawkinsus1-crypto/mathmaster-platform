@@ -4,12 +4,39 @@ From lane `claude/lane-ci-repair`, 23 December 2026, at the integrator's ask. Th
 the accessibility lane (`docs/handoffs/lanes/accessibility-fixes.md` on its branch) and confirmed
 by audit eight. Nothing here is applied to main or deployed.
 
-**It needs the owner's yes.** One sentence for him:
+## Correction, 23 December 2026: not seen on a production build of main
 
-> A student's time on a question was being saved too short, because the clock went back to zero
-> each time the page redrew before the first save; this fix counts the whole time from when the
-> question is first shown, so from now on the saved times are longer and true, fewer answers will
-> be flagged "unusually fast", and nothing already saved is changed.
+**Read this first.** I reported that on the real student screen main saved 1 or 2 seconds for a
+first answer. That was true only on the dev server. Built the way production is built
+(`tests/browser/teacherWorkflow/vite.production.config.mjs`), main `5f52032a5` saved the full
+time in 4 of 4 runs (15 s saved for 15.4 s on the question). Audit eleven could not see the
+fault on plain main either, and was right.
+
+What happened on my dev server: opening a lesson makes an entry of empty records for it, one
+object kept from draw to draw, so the clock is not put back. In the runs that lost the time,
+the sign-in load ran a second time about a second after the lesson opened, with the same
+account, and replaced the student's records with the server's, which has no entry for the
+lesson yet. An effect running again with nothing changed is what a dev server's hot reload
+does; I did not find anything in the product that does it, and a production build never did
+it in my runs.
+
+So, as far as I can show:
+
+- The weakness in the clock is real (the hook test is red on main): if the app ever holds no
+  entry for the open lesson, every redraw puts the clock back to 0.
+- I have **not** shown a way for a student to get there in production. Opening from Home and
+  opening by the lesson's address both saved the full time on main.
+- I do not know how audit eight took its reading (8 s, then 1, 2, 3, 1); if it was on a dev
+  server it may be the same artifact.
+- The sentence I wrote for the owner said saved times "were being saved too short". I can no
+  longer stand behind that as a statement about real classes, and I have withdrawn it.
+
+The patch still does no harm and closes the weakness. Whether that is worth a change to a
+stored figure's meaning and about 167 gzip bytes is the integrator's and the owner's call; my
+own view is that it should not go to the owner as a fix for wrong saved times unless someone
+shows the fault on a production build.
+
+The sections below are as first written, with the dev-server runs marked.
 
 | | |
 | --- | --- |
@@ -41,7 +68,7 @@ with **2 seconds**, not 16. The lesson's own count read 16 throughout: it was ne
 This is the same pattern audit eight saw in the product (8 s, then 1, 2, 3, 1 in a 16 second
 visit).
 
-## On the real student screen, in a browser
+## On the real student screen, in a browser (DEV SERVER ONLY: see the correction at the top)
 
 Asked for by audit eleven and the integrator. The real App in Chromium, in the teacher-workflow
 harness (`tests/browser/teacherWorkflow/`: a made-up school held in memory, every `firebase/*`

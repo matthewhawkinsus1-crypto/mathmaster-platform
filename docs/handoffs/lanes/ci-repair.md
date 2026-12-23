@@ -327,6 +327,14 @@ sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge 
 
 ## 6. The clock on a question (a new job, 23 December 2026)
 
+**Correction.** The loss on the real student screen reported below was seen only on a dev
+server. A production build of main `5f52032a5` saved the full time in 4 of 4 runs. On the dev
+server the sign-in load ran again just after the lesson opened (what hot reload does) and
+dropped the lesson's empty records; nothing in the product was found to do that. The clock's
+weakness is real at the level of the hook, but no way for a student to reach it in production
+has been shown, and the sentence for the owner is withdrawn. Details at the top of
+`slice-patches/question-clock-counts-in-full.md`.
+
 Given by the integrator; found by the accessibility lane, confirmed by audit eight.
 
 **The fault, reproduced on main `5f52032a5`.** While nothing is saved yet in a lesson, the clock
@@ -382,7 +390,7 @@ as a pull request the integrator opens. At audit four.
 | `browser-driver-page-trail.patch` | `33ebcaef…` | audit four: take |
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
-| `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | at audit eleven again (first cut: take with changes); needs the owner's yes |
+| `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | at audit eleven; the fault is not shown on a production build, so not ready for the owner |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | at audit four; owner's yes given (Q255) |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
