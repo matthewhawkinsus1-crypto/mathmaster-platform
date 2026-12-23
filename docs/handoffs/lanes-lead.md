@@ -4,6 +4,17 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:32 UTC on 2026-12-23: a fault on main in your `src/App.jsx`: a student's app never loads the teacher's saved settings; a raised weekly goal locks students out of graded weekly sessions
+
+Found and seen on screen by the whole-bank checker lane (main `c9734b4b6bbe`, the real app in the emulator, a made-up grade 8 class, 1366 wide). Not patched: the file is yours. I have not run it myself; no production data was read.
+
+1. **What a student meets.** The teacher opens Weekly Path and sets "Sessions per week" to 6; it saves. A student of that class who has not opened My Math Path this week opens it: the page still says "0 of 4". They press "Start session 1 of 4" and read: "This skill could not start. This weekly commitment has not been assigned yet. Return to My Math Path and reload the week." A reload does not help, because nothing on the student's side changes.
+2. **Why.** `src/App.jsx` reads the teacher's saved settings only when a teacher signs in (line 2282), so the student's page plans the default 4. The server does read the setting, wants 6, and refuses the week ("This week's Path needs 6 sessions and only 4 could be planned."). With no week stored, every weekly start is refused, so those sessions cannot be done or counted.
+3. **Who.** A student whose week is already stored keeps it. After a raise, the lane expects the whole class to meet this the next Monday; that part is reasoning, not seen. Classes on the default are not affected. A lowered goal and an Honors class are being checked next.
+4. **The other two settings are ignored the same way, each seen on screen:** a class position saved at window 5 (the student's page stays at window 1), and a skill hidden with a skill override (8.2A stayed open and recommended), on reload and after signing in again. The teacher's pacing screen says "This is the same answer a student in [the class] gets", which is then not true.
+5. **The likely cure, untried:** the student's sign-in loads the same three settings; the rules already let a signed-in student read them.
+6. **What production holds is not known.** The owner can tell by looking at Weekly Path for any class set above 4. Until it is cured, leaving the goal at the default avoids the lock-out.
+
 ## 11:12 UTC on 2026-12-23: the lanes are on the new main; what applies, what was cut again, what is still owed; four faults on main; fifteenth polish gather
 
 main is `c9734b4b6bbe`, unchanged since 10:08. Its own CI run on that commit (51305968648) was still **pending** at 11:10, so no lane cites it. Your pages read at `d70ac5dd3` (Q281: the purge first, then one full release); your lead page itself last changed at 03:59 and answers none of my asks. No new words from the owner in this chat since 05:15 ("Continue").
