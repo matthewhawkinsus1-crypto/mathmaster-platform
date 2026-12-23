@@ -1,6 +1,6 @@
-From f2b741cb14e02ce1b365666d8a645400571bb82e Mon Sep 17 00:00:00 2001
+From 098eea5e63cd9ad09a4550ed98d43fa40ef73bc7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:37:01 +0000
+Date: Wed, 23 Dec 2026 12:35:12 +0000
 Subject: [PATCH] The last-try line says how the question ended
 
 After a graph or a table a laptop's page stops at "That was your last try", and
@@ -11,13 +11,13 @@ It waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
  .../notes/verdict-in-the-last-try-line.md     |  27 +++
- .../switch-ledger/src/QuestionEngine.jsx.json |   3 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   4 +
  .../platform/student/lastTryVerdict.js.json   |   3 +
- src/QuestionEngine.jsx                        |   3 +
+ src/QuestionEngine.jsx                        |  11 +-
  src/platform/student/lastTryVerdict.js        |  19 ++
- .../teacherWorkflow/closedVerdictInSight.mjs  | 214 ++++++++++++++++++
- .../closedVerdictInLastTryLine.test.mjs       |  61 +++++
- 7 files changed, 330 insertions(+)
+ .../teacherWorkflow/closedVerdictInSight.mjs  | 213 ++++++++++++++++++
+ .../closedVerdictInLastTryLine.test.mjs       |  62 +++++
+ 7 files changed, 335 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
  create mode 100644 docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
  create mode 100644 src/platform/student/lastTryVerdict.js
@@ -58,30 +58,34 @@ index 000000000..07474bd56
 +
 +Held by `tests/platform/closedVerdictInLastTryLine.test.mjs`, and by `tests/browser/teacherWorkflow/closedVerdictInSight.mjs --laptop=line` in the real app, which is in no workflow.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index eea6d80e9..003006de7 100644
+index eea6d80e9..1af486f3f 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,6 +1,9 @@
+@@ -1,9 +1,13 @@
  [
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
-+{"key":"0d3be640a66c1f1c","at":"+3036","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
 +{"key":"1a9c4df1dc6a8de0","at":"+138","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
-+{"key":"36d6e73f9e8b2fa0","at":"+3773","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
++{"key":"359234841991dfbd","at":"+2640","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"b2cdc5f147aa69bf","at":"+2631,5","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
++{"key":"df8b90751830b77d","at":"+3037,0","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json b/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
 new file mode 100644
-index 000000000..bbd901974
+index 000000000..2bcba13df
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"20a4c6bbbec66310","at":"+1,19 (added)","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"}
++{"key":"9e60ea5c3289ecbc","at":"+1,19 (added)","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 743d586d3..32e82e081 100644
+index 743d586d3..b22fd6c03 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -135,6 +135,7 @@ import QuestionSupplementBoundary from './QuestionSupplementBoundary';
@@ -92,25 +96,37 @@ index 743d586d3..32e82e081 100644
  import { normalizeQuestionStandards } from './questionMetadata';
  import ReferenceInfoCard from './ReferenceInfoCard';
  import { resolveReferenceInfo } from './referenceInfo';
-@@ -3032,6 +3033,7 @@ function QuestionEngineBody({
+@@ -2627,12 +2628,16 @@ function QuestionEngineBody({
+ 
+   // THE ATTEMPT OUTCOME, WORDED ONCE. The box below the question and a
+   // registry tool's result area show exactly the same words. A closed
+-  // question points at a worked solution only when there is one.
++  // question points at a worked solution only when there is one, and says
++  // first how it ended (lastTryVerdict.js), by the rule the row above the
++  // work goes by.
++  const partialPercent = Math.max(Number(record.bestPartialCredit) || 0, Number(feedback?.partialCredit) || 0);
++  const expiredAlmost = isExpired && partialPercent >= 50;
+   const attemptOutcomeText = feedback
+     ? (feedback.message || (feedback.isCorrect
+       ? 'Correct! This question is complete.'
+       : isExpired
+-        ? closedAttemptText({ maximumAttempts: resolvedMaximumAttempts, reviewAvailable: reviewAvailable && feedbackOpen, allowReplacement: Boolean(resolvedActivityPolicy?.allowReplacement) })
++        ? lastTryVerdict({ feedback, almost: expiredAlmost }) + closedAttemptText({ maximumAttempts: resolvedMaximumAttempts, reviewAvailable: reviewAvailable && feedbackOpen, allowReplacement: Boolean(resolvedActivityPolicy?.allowReplacement) })
+         : missOutcomeText(remainingAttempts)))
+     : '';
+   const attemptOutcomeFocus = feedback && !feedback.isCorrect && !isComposed && Array.isArray(feedback.incorrectParts) && feedback.incorrectParts.length > 0
+@@ -3030,8 +3035,6 @@ function QuestionEngineBody({
+   // "40% partial credit so far" says how much, never what for. Where outcome
+   // feedback is open, the latest graded attempt's parts say which.
    const partialBreakdown = partialCreditBreakdown(record);
-   const partialPercent = Math.max(Number(record.bestPartialCredit) || 0, Number(feedback?.partialCredit) || 0);
-   const expiredAlmost = isExpired && partialPercent >= 50;
-+  const closedLineVerdict = lastTryVerdict({ feedback, almost: expiredAlmost });
+-  const partialPercent = Math.max(Number(record.bestPartialCredit) || 0, Number(feedback?.partialCredit) || 0);
+-  const expiredAlmost = isExpired && partialPercent >= 50;
    const formulaAnchor = processedQuestion?.formulaAnchor || processedQuestion?.formulaLatex || null;
    const heldFeedbackMessage = resolvedActivityPolicy?.feedback === 'teacherRelease'
      ? 'Your answer is saved. You will see whether it is right when your teacher shares the results.'
-@@ -3768,6 +3770,7 @@ function QuestionEngineBody({
-       {isExpired && showOutcomeFeedback && (
-         <section ref={closedCardRef} tabIndex={-1} className="mathmaster-closed-question-card" data-closed-question-card="" aria-label="Closed question review" style={{ outlineOffset: '3px',  margin: '25px auto 0', padding: '16px 18px', maxWidth: '760px', boxSizing: 'border-box', borderRadius: '12px', border: '1px solid var(--mm-border-soft)', borderLeft: `6px solid ${expiredAlmost ? '#f9ab00' : '#d93025'}`, background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left', position: 'relative', zIndex: 45 }}>
-           <div role="status" {...ATTEMPT_RESULT_FOCUS} style={{ color: expiredAlmost ? 'var(--mm-warning-text)' : 'var(--mm-error-text)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
-+            {closedLineVerdict ? <><span data-last-try-verdict="">{closedLineVerdict}</span>{' '}</> : null}
-             {feedback && !feedback.blocked && attemptOutcomeText
-               ? attemptOutcomeText
-               : `This question is closed after ${resolvedMaximumAttempts} ${resolvedMaximumAttempts === 1 ? 'try' : 'tries'}.`}
 diff --git a/src/platform/student/lastTryVerdict.js b/src/platform/student/lastTryVerdict.js
 new file mode 100644
-index 000000000..6099b6167
+index 000000000..688f018f6
 --- /dev/null
 +++ b/src/platform/student/lastTryVerdict.js
 @@ -0,0 +1,19 @@
@@ -131,14 +147,14 @@ index 000000000..6099b6167
 + */
 +export const lastTryVerdict = ({ feedback = null, almost = false } = {}) => {
 +  if (feedback?.expired !== true || feedback.isCorrect === true || feedback.blocked || feedback.message) return '';
-+  return almost ? 'Almost.' : 'Incorrect.';
++  return almost ? 'Almost. ' : 'Incorrect. ';
 +};
 diff --git a/tests/browser/teacherWorkflow/closedVerdictInSight.mjs b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
 new file mode 100644
-index 000000000..e25f90e0d
+index 000000000..b2235a671
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
-@@ -0,0 +1,214 @@
+@@ -0,0 +1,213 @@
 +// A QUESTION THAT CLOSES ON A MISS SHOWS ITS VERDICT, IN THE REAL APP.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -323,13 +339,12 @@ index 000000000..e25f90e0d
 +      jobs.push(() => visit({ width, height, kind, reduced }, async (page, label) => {
 +        const row = await seen(page, '.mathmaster-closed-verdict');
 +        const line = await seen(page, '[data-attempt-result-focus]');
-+        const word = await seen(page, '[data-last-try-verdict]');
 +        const strip = await seen(page, '.mathmaster-question-attempt-strip');
 +        check(strip.there === !reduced, `${label}: ${reduced ? 'the support takes the strip away' : 'the strip is drawn'}`);
 +        const tries = kind === 'choice' ? 'That was your only try\\.' : 'That was your last try \\(3 in all\\)\\.';
 +        check(new RegExp(`^(Incorrect|Almost)\\. ${tries} The worked solution is below\\.`).test(line.says || ''), `${label}: the line says how it ended`, line.says);
-+        check(word.there && word.says.replace('.', '') === (row.says || '').split(' ')[0], `${label}: in the same word as the row above the work`, `${word.says} / ${row.says}`);
-+        check(kind === 'work view' ? row.sight || word.sight : word.sight, `${label}: the verdict is on the screen`, JSON.stringify({ row, word }));
++        check((line.says || '').split('.')[0] === (row.says || '').split(' ')[0], `${label}: in the same word as the row above the work`, `${line.says} / ${row.says}`);
++        check((/^(Incorrect|Almost)\./.test(line.says || '') && line.sight) || (kind === 'work view' && row.sight), `${label}: the verdict is on the screen`, JSON.stringify({ row, line }));
 +        const heard = await page.evaluate(() => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"]')].filter((node) => /\b(Incorrect|Almost)\b/.test(node.textContent)).length);
 +        check(heard === 1, `${label}: a screen reader is told once`, String(heard));
 +      }));
@@ -355,10 +370,10 @@ index 000000000..e25f90e0d
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/platform/closedVerdictInLastTryLine.test.mjs b/tests/platform/closedVerdictInLastTryLine.test.mjs
 new file mode 100644
-index 000000000..b2a7178ab
+index 000000000..59590260e
 --- /dev/null
 +++ b/tests/platform/closedVerdictInLastTryLine.test.mjs
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,62 @@
 +// THE LAST-TRY LINE SAYS HOW THE QUESTION ENDED, AND SAYS NOTHING IT DOES NOT KNOW.
 +//
 +// The real screens are checked by tests/browser/teacherWorkflow/closedVerdictInSight.mjs --laptop=line.
@@ -385,9 +400,9 @@ index 000000000..b2a7178ab
 +};
 +
 +test('the miss that closes the question is named, on the last try and on the only one', () => {
-+  assert.equal(lastTryVerdict({ feedback: answers(3) }), 'Incorrect.');
-+  assert.equal(lastTryVerdict({ feedback: answers(1, { maximumAttempts: 1 }) }), 'Incorrect.');
-+  assert.equal(lastTryVerdict({ feedback: answers(3), almost: true }), 'Almost.');
++  assert.equal(lastTryVerdict({ feedback: answers(3) }), 'Incorrect. ');
++  assert.equal(lastTryVerdict({ feedback: answers(1, { maximumAttempts: 1 }) }), 'Incorrect. ');
++  assert.equal(lastTryVerdict({ feedback: answers(3), almost: true }), 'Almost. ');
 +});
 +
 +test('with a try left, after a right answer, and before any answer there is no word', () => {
@@ -408,17 +423,18 @@ index 000000000..b2a7178ab
 +  assert.equal(lastTryVerdict({ feedback: { isCorrect: false, expired: true, message: recoveryPracticeOutcomeMessage({ isCorrect: false }) } }), '');
 +});
 +
-+test('one rule for "Almost", and one announcement', () => {
-+  assert.match(engine, /const closedLineVerdict = lastTryVerdict\(\{ feedback, almost: expiredAlmost \}\);/);
++test('one rule for "Almost", and in the words the page writes once', () => {
++  assert.match(engine, /\? lastTryVerdict\(\{ feedback, almost: expiredAlmost \}\) \+ closedAttemptText\(/);
++  assert.equal(engine.match(/const expiredAlmost = /g).length, 1);
 +  assert.match(engine, /\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable/, 'the row above the work goes by the same');
-+  // In the closed card's own live region, before its sentence.
-+  assert.match(engine, /<div role="status" \{\.\.\.ATTEMPT_RESULT_FOCUS\}[^\n]*\n[^\n]*data-last-try-verdict[^\n]*\n\s*\{feedback && !feedback\.blocked && attemptOutcomeText/);
++  // The closed card's one live region says those words (attemptFeedbackAnnounced.test.mjs); nothing else calls for the verdict.
++  assert.equal(engine.match(/lastTryVerdict\(/g).length, 1);
 +});
 +
 +test('a closed question opened again: the line is as it was', async () => {
 +  const { html } = await renderEngine({ role: 'classwork', record: { status: 'expired', attemptCount: 3, totalAttempts: 3 } });
 +  assert.match(html, /This question is closed after 3 tries\./);
-+  assert.doesNotMatch(html, /data-last-try-verdict/);
++  assert.doesNotMatch(html, /(Incorrect|Almost)\. This question/);
 +});
 -- 
 2.43.0

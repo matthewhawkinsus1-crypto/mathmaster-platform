@@ -88,9 +88,13 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | B | `VERDICT-IN-SIGHT-ON-A-PHONE`, the re-cut | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `95117ebe1eb2d36be56fe30fb54d7b5447f7d6e9` |
 | B2 | `VERDICT-IN-THE-STRIP` | `fb2c67c47a08ba2190e31359ebe2003510460d18ea4cb8351e2550a0aa34be08` | `dfc0873553078411088d2f15812946f0b57c71b8` |
 | C | `VERDICT-IN-SIGHT-ON-A-LAPTOP` | `a84751ecc688457669efd1ed4fa8030a4e78e9d220d584d10c4c56af93f459a6` | `f6a2ff5989184d65b4f10fafaaf357dff869fdc3` |
-| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `56cf69a7389b15eca805a6318950efe2a1d77ffe9d3c339f1f86cab237cc4bc7` | `5a1f616f0a9f409344429585d58e8db27031fe44` |
+| L | `VERDICT-IN-THE-LAST-TRY-LINE` | `2850392c8d24bb7c80cdb71c9c1e9e7c5fd6d3ffa874ccd6fc3de1a51f691314` | `efdda730c59ecae2b61daaabb896760cad94dc17` |
 
-**B or B2, never both. C or L, never both.** A stands with any of them. Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
+**B or B2, never both. C or L, never both.** A stands with any of them.
+
+**L is a re-cut, and is NOT checked yet.** Its first cut, `56cf69a7` and `7d769231`, is withdrawn: the full suite turned `attemptFeedbackAnnounced.test.mjs` red (22,230 run, 22,227 pass, 1 fail, 2 skipped). I had put the verdict beside the outcome words, and that test holds that they are written once. The verdict is now part of those words, the test is as it was, and it passes. The full suite and the real-app check are running again on the re-cut.
+
+ Withdrawn: the first cut of B, `003ec383`, and the cuts for the older main `2e9ff54b9`: A `fdacc968`, B2 `a6887fdc`, C `8f40878b`, and the three order cuts `30ae07fb`, `da4c9a8a` and `eb01091a`.
 
 ### Which cut to use
 
@@ -99,7 +103,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | Patch file | Goes on after | sha256 |
 | --- | --- | --- |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A` (C) | A, with or without B | `94e9106a6075bef32719a57cc80989e4cd9f092fce12d8770f23266c299f9f9d` |
-| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `7d769231ec06345f9fa25c5cd02e10a4ca3573b011ae9325f5bc396818660412` |
+| `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-A` (L) | A, with or without B | `336dd81465cdcbad04a80f50c35f539794d304256c5c26e509c32bc3c4bc8e3a` |
 | `VERDICT-IN-THE-STRIP-AFTER-A` (B2) | A | `8bbdaec448a9472b2efe55d4c8a09ea50cb88c8cc4e8ed5f8751178f607c8703` |
 | `VERDICT-IN-SIGHT-ON-A-LAPTOP-AFTER-A-AND-B2` (C) | A, then B2 | `b373bc9cbab9b4cd291fc093989b413049a8d16ac5d2935aa2797b41285c7951` |
 
@@ -107,7 +111,7 @@ The layout, build and first-load checks ran on main `e9327740c`; since then main
 | --- | --- |
 | A, B (or B, A) | `d0543318e150d755ce9278e1091e40d22d7197ec` |
 | A, B, C (or A, C, B) | `9800276c1a3b49ace8be4ebadffd7b46ae5042c4` |
-| A, B, L (or A, L, B) | `635d2d53d568962d8288659a8120940d728207ee` |
+| A, B, L (or A, L, B) | `15014c6fc1714efef464fa1c61aaace64e8036cf` |
 | A, B2 | `e9ef709a9d6c0821b0dcf8fd39094b3ac54bc2b9` |
 | A, B2, C | `49beb249ca97da5d59f6323021bce206f6b442a3` |
 
@@ -115,7 +119,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **What ran on `c9734b4b6` with A and B** (tree `87cb8acb10c4`), finished 11:23 UTC: `tests/platform` 22,224 run, 22,222 pass, 0 fail, 2 skipped, in 24 parts, each exit 0; `tests/tools` 2,029 of 2,029; the other 21 commands of CI's `audits-and-builds` and `switch-ledger` jobs, each exit 0. The emulator suites were not run: A and B touch no server function and no rules.
 
-**What is still running, on `5e709c6d2`:** the tool tests and plain checks with A and B; the full suite with A, B and L; then the 81 browser jobs CI would run for A and B. Main's own CI run on it had not finished at 11:34, so it is not cited.
+**What is still running, on `5e709c6d2`:** the full suite, plain checks and real-app check with the re-cut L; then the 81 browser jobs CI would run for A and B. **Done there with A and B:** `tests/tools` 2,031 of 2,031, the other 21 plain commands each exit 0, and `switchLedger.test.mjs`. Main's own CI run on it had not finished at 11:34, so it is not cited.
 
 **Everything below, unless it says otherwise, ran on the older main `2e9ff54b9`,** and the trees named there are on it.
 
@@ -198,7 +202,7 @@ In the real app, on the last miss. "Hidden" means that "Incorrect — review bel
 
 ![L with the reduced-clutter support, and after a short question](polish-row-167/last-try-line.jpg)
 
-| Check on L | Result |
+| Check on L, its FIRST cut (the re-cut is being checked) | Result |
 | --- | --- |
 | `closedVerdictInSight.mjs --laptop=line`, new mode, in the real app on `c9734b4b6` | 140 of 140 pass with L; 106 of 140 red on main; 148 of 148 with A, B and L, which adds a phone at 390 and 360 |
 | New platform test | 6 pass; 8 of 8 planted faults red |
