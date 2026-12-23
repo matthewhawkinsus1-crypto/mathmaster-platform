@@ -32,7 +32,7 @@
 
 The audit passed the second cut (`4680a496…`) as a draft, with one fix, made in this cut: the stand-in had a fixed address, so after a later release an old iPad could have run a new app with an old copy of it. Its address now carries the file's own fingerprint, and the test fails when the two part. The audit also put 5.8 million real calls from 36 grading and reading test files through the stand-in and the browser's own, and found no difference. **This cut, with the new address, has not been audited.** Its page: `ll-audit-browser-walk.md`, fourth verdict.
 
-**The 20 of 20 needs one thing more.** The demo school has a page and a build file of its own. I gave its build the same setting and its page the same line, in scratch; without them the school does not open for the copied old Safari. The patch does not change those files.
+**The 63 steps need one thing more.** The demo school has a page and a build file of its own. I gave its build the same setting and its page the same line, in scratch; without them the school does not open for the copied old Safari. The patch does not change those files.
 
 ### Can a typed text hang the page on the stand-in?
 
@@ -53,7 +53,7 @@ It could be slow, and the first cut was: its time grew with the square of the le
 | The new test: every look-behind in the source, over about 700 texts (real lesson texts, written and made ones), used in each way the app can use one, against Node's own | 8 of 8 pass |
 | Breaks on purpose in the stand-in, `index.html`, the build setting, and a new unreadable look-behind added to the source | red, but for one: searching long texts the slow way changes no result, only speed, and the test's time limit is too loose to see it |
 | Sign-in on the real server functions (emulators), old Safari copied, 1024x768; this cut, with the notice: six of six | without: nobody gets in. With: all six steps work |
-| Lessons on the demo school (fake Firebase), old Safari copied, 1024x768: math box, Warm-Up, exit ticket, balance board; the second cut | 20 of 20 |
+| All 63 demo-school steps (fake Firebase), old Safari copied, 1024x768: teacher, grading and print, math box, Warm-Up, exit ticket, balance board, the 27 tools; this cut, with the notice | 63 of 63 |
 | Tests that name `index.html` or `vite.config` | 295 of 296. The one, in `testsAffected`, is red on main here too: this checkout holds too little history |
 | Lint | exit 0 |
 
