@@ -10,7 +10,12 @@ on `0d0883f236ff`: tree `27e6e5c4f89a`, ledger 0.
 
 **`main` moved to `c31cb695c453` at 16:32 UTC** (#948, #941). Every patch applies unchanged, same files; no file overlaps; ledger 0 for each and for all together: `bd86823c495f`, with the
 Warm-Up and bell words `8d1f936c4d1f`. Slices 1 to 4 in order `2fce1cc9cf4b`, `d9ec989c7cc9`, `e4fad3a772be`, `65356bae0f28`; alone: own numbers `8d7556fa488c`, retry filled in
-`aa69bf037278`, Q215 `32c743b40ace`, Warm-Up `5de933777746`, bell `f7b1f8835edd`. The run on `dc8f618d28a3` finishes first.
+`aa69bf037278`, Q215 `32c743b40ace`, Warm-Up `5de933777746`, bell `f7b1f8835edd`. The run on `dc8f618d28a3` finishes first, but
+CI jobs that the move reaches and that have not started run once, on `c31cb695c453`, not twice. **Which, and why:**
+- The teacher-workflow harness, whose server marks with the changed code: student-grade-journeys, pass3-student-journeys, teacher, teacher-case-review, teacher-drafts, district-id, honors-ccmr, radical-server-grading, submit-and-finish, private-controls, restored-draft-focus, step-algebra-operand, app-urls.
+- Real functions on emulators, which load the changed grading functions: both Test Cycle jobs, accommodation-review. Also the late-answer emulator tests, again.
+- Lesson files that changed: pass3-student-screens-2, student-teaching, student-replays.
+All others stay on `dc8f618d28a3`. The full suites and the first emulator round are there too.
 
 **Results on `dc8f618d28a3`, all patches together (tree `4b453f63da95`):** tests/tools 2,031 of 2,031; 21 other plain checks exit 0; CI job browser-accessibility-keyboard-and-names 21 of 21 (the bell
 words' `dolCloseCopy` among them). First load: no file more or fewer; identical by content for the slices, the retry, own numbers and the bell words; Q215 changes one file, 1,317 to
