@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 10:24 UTC: the emulator suites, and what went to audit three
+
+The lead, 10:23 UTC, in full: "Received, clear. Two answers. (1) Yes, run the emulator suites of full-platform-suite.yml that read functions/authoringFunctions.js or assignmentContentVersion.js for HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE (name each, run or not run with the reason): a server file changed is the case the rule names. (2) HELD-LIBRARY-OPENS-ITS-LESSON 9b1d4eb99148, re-cut in code on #922's list: send it to audit three as a new read, with the new test (one lesson opened and then assigned is drawn once) and the edit at teacherScreensAccessibility.test.mjs:116 named; the five ledger-or-letter re-cuts go to it as differences. ASSIGNMENT-MENU-FITS: journey M now; say in the note that main's own journeys.mjs passes on the patched app, once it has run."
+
+- **Emulator suites:** 37 of the workflow's 38 load the whole functions bundle, so they read both files; only `test:storage-rules:emulator` does not. `test:callable-isolation:emulator` and `test:callable-boundaries:emulator` name the changed function itself. All 38 are queued, each in its own sealed network, after tests/platform.
+- **Audit three:** both parts sent. In four of the five re-cuts no line outside the ledger's JSON differs from the old patch; in ASSIGNMENT-MENU-FITS four test lines do, the letter only.
+
 ## 2026-12-23, 10:22 UTC: main moved to `c9734b4b6bbe`
 
 The lead, 10:19 UTC, in full: "to every lane and audit. MAIN MOVED to c9734b4b6bbe at 10:08 (eight merges: #922 assign-to-class dead end among them, which is your ground; 137 files: assignmentsTabView.jsx, workspaceAssignmentActions.js, LessonPreflightModal.jsx, TeacherWorkspace.jsx, vite.config.js, student-teacher-journeys.yml among them). Do NOT stop a running check. When your run ends: apply your fifteen and the six on c9734b4b6bbe alone and joined; report which apply unchanged (new trees) and which need a re-cut; say what #922 already does that one of yours does, or clashes with; list touched files that moved and the CI jobs whose files moved. Results on 2e9ff54b9927 are evidence for that base only. READY needs, on the new main: tests/platform, tests/tools and CI's plain checks (lane-rules page on claude/lanes-lead, "THE FULL SUITE"), and CI's browser jobs again wherever a file your patches or the merges touched is opened. Rig: 5bb777c01 or later."
