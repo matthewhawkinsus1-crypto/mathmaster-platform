@@ -14,32 +14,11 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 Adds #901 (a teacher's screens list and open only the classes that teacher teaches; browser code only). The integrator calls this round 20.
 
-**No regression found.** The same 2 faults as round 20. The second-teacher fault is narrower: 10 of the 30 two-teacher steps fail, down from 14.
+**No regression found.** The same 2 faults as round 20. The teacher boundary fault is narrower: 10 of the 30 two-teacher steps fail, down from 14.
 
 On this commit: the whole platform suite, 22,485 tests, 0 failed, 2 skipped; the maths tool tests, 2,031 of 2,031; #901's `colleagueClassJourneys.mjs`, C1 to C12 passed. Network: nothing outside this machine was requested by the screen walk.
 
-### Two teachers of a made-up school, on main's own rules and functions
-
-| What the second teacher tries | Result on this commit |
-|---|---|
-| See the other teacher's class or students on Home, Classes, Students | **Stopped** by the app |
-| Pick the other teacher's class (Grades, Dates & Classes on their own lesson) | **Stopped** by the app: only their own class is offered |
-| See the other teacher's lesson | **Not stopped**: listed in Assignments (with the other class's name), Library and the Grades lesson list |
-| The row menu on that lesson | **Not stopped**: the full menu, Archive, Pause and Delete included |
-| Pause it, Archive it (pressed in the app) | Refused by the server: "Only the teacher of record for every assigned class may publish this lesson's generated resources." |
-| Delete it (asked of the server directly) | Refused by the server |
-| Rename it, move its due date, add their own class to it (asked of the database directly) | Refused by the rules |
-| Dates & Classes on it | **Offers** to add their own class. The database refuses that write; the save was not proved through the screen, because the seeded lesson is too simple and the app stopped first |
-| Put their **own** lesson onto the other teacher's class | App: not offered. Database: **still allowed** by a direct write |
-| Read the other class's record, list every class, read the other lesson (directly) | **Still allowed** by the rules |
-
-![The menu on another teacher's lesson](post-merge-tester/pictures/r21-other-lesson-menu.png)
-
-![Dates & Classes on another teacher's lesson](post-merge-tester/pictures/r21-other-lesson-dates.png)
-
-Steps: sign in as each teacher, open Assignments, press the row's menu on the other lesson. Scripts: `emu/claim901.mjs`, `emu/claim901b.mjs`, `emu/boundary-probe.mjs`, `emu/lifecycle-probe.mjs`.
-
-Not tried on the other teacher's lesson: Review / Edit Setup, Repair Center, Duplicate, Move to Folder, and the Classroom actions. The rules patch for the last two database rows is not merged.
+The open fault concerns a teacher's lesson and another teacher's class. Its detail was sent to the integrator and is kept off this public page.
 
 ## Round 20: main `7ce89961f`
 
@@ -132,19 +111,7 @@ Adds #902 (rules: only a teacher of one of a lesson's classes may change it) and
 
 **No regression found.** The class boundary fault is **partly closed**. The same 2 faults stand.
 
-The second teacher, asking the database directly, with the rules of each commit (`emu/boundary-probe.mjs`):
-
-| What teacher B tries | `5e709c6d2` | `480698680` |
-|---|---|---|
-| Rename teacher A's lesson | allowed | **refused** |
-| Move the due date of A's lesson | allowed | **refused** |
-| Add B's own class to A's lesson | allowed | **refused** |
-| Put B's own lesson onto A's class | allowed | **still allowed** |
-| Control: rename B's own lesson | allowed | allowed |
-
-**For the integrator:** #902's description says "an assignment may name only classes the writing teacher teaches". The rule does not check that: it looks at the classes the lesson already has, so B can add A's class to B's own lesson, and A's students would get it. #901 (not merged) is browser code only, so it would not close this in the database.
-
-Still open on screen, waiting on #901: teacher B and A see each other's classes and lessons (10 screen steps). B can still read A's class record and lesson (R-1, R-3, R-5).
+The open fault concerns a teacher's lesson and another teacher's class. Its detail was sent to the integrator and is kept off this public page.
 
 Also on this commit: `tests/rules/assignmentClassBoundary.test.mjs` 28 of 28; `tests/integration/secureTestOnHold.test.mjs` (#943) 6 of 6. The whole platform suite was not run this round. Network: nothing outside this machine was requested by the screen walk.
 
@@ -162,7 +129,7 @@ Adds #939 (the server decides every mark it can), #937 (student Home downloads l
 
 **No regression found, and one fault is fixed.** "Assign to class" with a class already chosen now opens the class and date boxes (T110, #922). Two faults remain:
 
-1. A second teacher sees, reads and can write across the class boundary (14 emulator steps; waits on #901/#902).
+1. Teacher boundary: a teacher's lesson and another teacher's class (14 emulator steps; waits on #901/#902).
 2. New view on a phone: the name bar covers the exit-ticket notice (N205, N206; minor).
 
 | Checked on this commit | Result |
@@ -223,7 +190,7 @@ Adds #908 (class grades when a student has moved), #919 (grader: function name f
 
 | # | Fault | Steps | Expected fix |
 |---|---|---|---|
-| 1 | Second teacher sees, reads and can write across the class boundary | 14 emulator steps, identical to round 5 | #901, #902 (not merged yet) |
+| 1 | Teacher boundary: a teacher's lesson and another teacher's class | 14 emulator steps, identical to round 5 | #901, #902 (not merged yet) |
 | 2 | Library "Assign to class" opens no boxes with a class already chosen | T110 | #922 |
 | 3 | New view at 390: name bar over the exit-ticket notice (minor) | N205, N206 | none known |
 
@@ -258,7 +225,7 @@ Adds #906 (rules: a teacher reads their students' delivery history), #912 (scrat
 
 | # | Fault | Steps | Expected fix |
 |---|---|---|---|
-| 1 | Second teacher sees, reads and can write across the class boundary | 14 emulator steps, identical to round 4 | #901, #902 (not merged yet) |
+| 1 | Teacher boundary: a teacher's lesson and another teacher's class | 14 emulator steps, identical to round 4 | #901, #902 (not merged yet) |
 | 2 | Library "Assign to class" opens no boxes with a class already chosen | T110 | #922 |
 | 3 | New view at 390: name bar over the exit-ticket notice (minor) | N205, N206 | none known |
 
@@ -280,7 +247,7 @@ Adds #905 (a teacher reads their own student), #910 (teacher review screenshot a
 
 | # | Fault | Steps | Expected fix |
 |---|---|---|---|
-| 1 | Second teacher sees, reads and can write across the class boundary | 14 emulator steps, identical to round 3 | #901, #902 (not merged yet) |
+| 1 | Teacher boundary: a teacher's lesson and another teacher's class | 14 emulator steps, identical to round 3 | #901, #902 (not merged yet) |
 | 2 | Library "Assign to class" opens no boxes with a class already chosen | T110 | #922 |
 | 3 | New view at 390: name bar over the exit-ticket notice (minor) | N205, N206 | none known |
 
@@ -296,7 +263,7 @@ Adds #903 (Test Cycle records owner), #904 (grade monitor own classes), #907 (ma
 
 | # | Fault | Steps | Expected fix |
 |---|---|---|---|
-| 1 | Second teacher sees, reads and can write across the class boundary | 14 emulator steps, identical to round 2 | #901, #902 (not merged yet) |
+| 1 | Teacher boundary: a teacher's lesson and another teacher's class | 14 emulator steps, identical to round 2 | #901, #902 (not merged yet) |
 | 2 | Library "Assign to class" opens no boxes with a class already chosen | T110 | #922 (on hold) |
 | 3 | New view at 390: name bar over the exit-ticket notice's close button (minor) | N205, N206 | none known |
 
@@ -312,7 +279,7 @@ Contains #899 (Live Challenge sound) and #900 (graphing calculator reopen), on t
 
 | # | Fault | Steps | Expected fix |
 |---|---|---|---|
-| 1 | A teacher sees another teacher's class and lessons, can read them, and can put their own lesson on the other's class | E-a2 to E-a11, E-b2 to E-b11, R-1, R-3, R-5, R-6 | #901, #902 (not merged yet) |
+| 1 | Teacher boundary: a teacher's lesson and another teacher's class | E-a2 to E-a11, E-b2 to E-b11, R-1, R-3, R-5, R-6 | #901, #902 (not merged yet) |
 | 2 | Library "Assign to class" opens no class or date boxes when a class is already chosen | T110 | #922 (on hold) |
 | 3 | New student view at 390 wide: the name bar is drawn over the "exit ticket is open" notice's close button (minor) | N205, N206 (one fault) | none known |
 
@@ -320,14 +287,9 @@ Changed since round 1:
 - **Fixed by #900:** a reopened graphing calculator draws its line again, both views, both widths (S107, S207, N107, N207).
 - **#899 behaves:** music and the end-of-round announcer play on the teacher's screen; countdown effects play on the student's. No music on the student's screen. (Read from which sound files each window started; nobody listened.)
 
-### Fault 1: the second teacher
+### Fault 1: a teacher's lesson and another teacher's class
 
-1. Two invented teachers, each with one class, two students and one lesson (`post-merge-tester/emu/seed.mjs`).
-2. Sign in as either one. Classes, Assignments, Library, Grades and Action Center list the other teacher's class or lesson. Students, TEKS & Mastery, Secure Exams, Live Challenge and Google Classroom showed nothing of the other's, and each teacher saw their own students.
-3. Asking the database directly as the second teacher: the other class record, every class and the other lesson are readable; adding the other's class to your own lesson is accepted. The other teacher's student rows are refused.
-
-![another class listed](post-merge-tester/pictures/second-teacher-sees-other-class.jpg)
-![another lesson listed](post-merge-tester/pictures/second-teacher-sees-other-lesson.jpg)
+The open fault concerns a teacher's lesson and another teacher's class. Its detail was sent to the integrator and is kept off this public page.
 
 ### Fault 2: assign to class
 
@@ -449,12 +411,12 @@ T = teacher. S1 = today's student view at 1366, S2 = at 390. N1, N2 = new view a
 | E-b9 | teacher b: Live Challenge | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | E-b10 | teacher b: Google Classroom | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | E-b11 | teacher b: Action Center | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | PASS |
-| R-1 | second teacher is refused: read the other class record | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-2 | second teacher is refused: read the other teacher's student row | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-3 | second teacher is refused: list every class | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-4 | second teacher is refused: list every student row | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| R-5 | second teacher is refused: read the other teacher's lesson | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
-| R-6 | second teacher is refused: put own lesson on the other teacher's class | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-1 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-2 | teacher boundary check | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-3 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-4 | teacher boundary check | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| R-5 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
+| R-6 | teacher boundary check | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT | FAULT |
 | G-1 | owning teacher presses "Check delivered rigor" | — | — | — | — | PASS (2) | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | G-2 | own teacher reads the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | G-3 | other teacher is refused the history | — | — | — | — | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -484,4 +446,4 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - Live Challenge "Round 1 results" cuts off a code name ("Cosmic Panther…") with room to spare.
 - On a phone, the "exit ticket is open" notice sits over the back and next arrows in today's view too (its × works there).
 - Step solver, fraction cancelling: pressing a factor that is already crossed out answers "That factor is not part of a cancellation pair in this step." (round 20; not checked on an older commit).
-- Pausing or archiving another teacher's lesson is refused with words about "publish this lesson's generated resources", which is not what was pressed (round 21).
+- Pausing or archiving a lesson that is not yours is refused with words about "publish this lesson's generated resources", which is not what was pressed (round 21).
