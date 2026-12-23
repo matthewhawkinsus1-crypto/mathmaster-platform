@@ -26,7 +26,7 @@ The real scheduled job (`finalizeStudentResponseCheckpoints`) on the Firestore e
 - New tests (`tests/platform/exitTicketTimingOffClose.test.mjs`): 4 pass. With the fix taken out, 3 of 4 fail.
 - Ledger exit 0; lint 0.
 - First load, compressed / written: student Home +16 / +22 bytes (7,092 left), teacher Home +19, sign-in -2 compressed.
-- Full platform suite: see the lane's status page.
+- Full platform suite: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 
 ## To know
 

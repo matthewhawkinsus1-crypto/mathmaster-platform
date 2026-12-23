@@ -15,7 +15,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 | Row | Finding | State |
 | --- | --- | --- |
-| 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | Cut: `ROW-405-timing-off-stays-open.patch` (`c26a28e8`). Full suite running. Then audits four and eleven, the owner's yes, a functions deploy |
+| 405 | Reproduced: with timing off, the server still hands in and grades the exit ticket five minutes before the bell | Cut: `ROW-405-timing-off-stays-open.patch` (`c26a28e8`). Full suite: 22,221 tests, 0 fail, 2 skipped. With audits four and eleven, the owner's yes, a functions deploy |
 | 459 | Reproduced in both teacher views | Cut: `ROW-459-morning-after-a-lesson.patch` (`2ab1ca74`). Full suite queued. Then audit eleven and the owner's yes |
 | 163 | Does not reproduce as written: with the switches off, both menus hide what they should. Read in the code: the browser has one fixed copy of the switches, so a second district gets the first one's menu | Nothing cut. It is row 334's missing piece, which the integrator holds |
 | 500, 480 | 480 reproduced, and worse: four of the five search examples find nothing. Of 500, the untrue "not part of ASVAB" sentence reproduced; the refused practice is the whole-bank checker lane's | Browser part cut: `ROW-500-college-and-career-words.patch` (`58bdf663`). Full suite queued. Then audit eleven and the owner's yes |
