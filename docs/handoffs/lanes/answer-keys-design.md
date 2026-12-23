@@ -15,10 +15,10 @@ Branch `claude/lane-answer-keys-design`, on `main` `3c11bfce`. Two design pages 
 
 ## The measurement that starts group 3 (2026-12-23)
 
-**Done, sent to the lead and the audit. No verdict yet.** Everything is in `docs/handoffs/lanes/answer-keys-design/measure/`: `README.md` has the results, the owner's sentences and the limits; `results.json` has the raw numbers. No product file is touched.
+**Done. The audit confirms it with five wording corrections, all made.** Everything is in `docs/handoffs/lanes/answer-keys-design/measure/`: `README.md` has the results, the owner's sentences and the limits; `results.json` has the raw numbers. No product file is touched.
 
-- 136 Exit Ticket questions in 47 lessons (57 files), and 8 in 5 older files; the server can mark all of them. No lesson file has a Quiz.
-- On the emulators, from Submit to the server's reply: median 0.16 s for the Exit Ticket and 0.19 s for a Quiz of made-up questions, 0.32 s at worst, about 2 s for a first press. 120 presses, all marked by the server. **Not classroom waits.**
+- 136 Exit Ticket questions in 47 lessons (57 files), and 8 in 5 older files; the server has a marker for all of them, checked with right answers for typed and choice questions only (84). No lesson file has a Quiz.
+- On the emulators, from Submit to the server's reply: median 0.16 s for the Exit Ticket and 0.19 s for a Quiz of made-up questions, 0.32 s at worst, two to three seconds for a first press. 120 presses, all marked by the server. **Not classroom waits.**
 
 - **These are not slice 1a and give no classroom figure.** Slice 1a (real Chromebooks, real server) still needs the marking fix on `main`, a go-ahead by file, and the owner's own yes for anything touching the real server.
 - **The marking fix is not on `main`** (checked at `e9327740ce0d`, 23 December 04:30 UTC), so no slice may start.
@@ -57,6 +57,7 @@ None now. If the owner says yes, the list by slice is in page 1, section 4. Slic
 
 ## Verdicts and rulings
 
+- **2026-12-23, the audit of the measurement: CONFIRMED WITH CORRECTIONS** (`docs/handoffs/lanes/ll-audit-answers-measure.md` on `claude/lane-ll-audit-answers-measure`, `291018bcb6e7`; read at `64ab42772bee` and `90cfd384c3e3`). No published number is wrong; its own runs agree (medians 183 and 158 ms, worst 229 and 215 ms, first press 3.1 s, 40 of 40 marked). Five corrections, all to wording, **all made:** (1) say the server "has a marker" for all 136, since right answers were marked for one kind only; (2) the third owner's sentence says made-up typed and choice questions, one student at a time, and a first press of two to three seconds; (3) the fourth says what happens when the connection drops before the questions arrive, and that the Quiz was made up; (4) the counts ran on `3c11bfce`, the same as on `e9327740ce0d`; (5) say whether the network block was proved first. **It was not.** I repeated the runs with it proved, and they agree.
 - **2026-12-23, the owner, about 04:00 UTC:** "I approve 5, 3 and 10 of the groups." Group 3 is this lane's; section 2 of `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` (`claude/lane-legal-research`). Accepted: 3.1 build the fix, starting with the measurement; 3.2 an Exit Ticket still says right or wrong straight away, the word coming from the server; 3.3 with no internet the result waits until the student reconnects; 3.4 the Quiz first, then the Exit Ticket; 3.5 Warm-Up, Classwork and Practice stay as they are. **Not granted:** sealing any real lesson, a trial with one teacher, or turning it on. **Still needed:** the integrator's marking fix on `main` before any slice, a go-ahead by file, and the ten repairs before any real lesson is sealed.
 - **2026-12-23, lanes lead:** tonight the measurement only. Nothing of the fix is built until both leads have checked its design. Pages carry counts only. The audit of the measurement is `claude/lane-ll-audit-answers-measure`. Two of its points are rulings: a Quiz figure says in the same sentence that it comes from made-up questions, and the file set is stated.
 - **2026-12-23, the owner, about 03:45 UTC:** "Accept 261-271 and group 1,2,4". What it means for this lane is section 1 of `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` (`claude/lane-legal-research`, `c2659d840`), sent on by the lanes lead:
