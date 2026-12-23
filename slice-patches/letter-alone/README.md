@@ -4,7 +4,7 @@
 
 **LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT.** A page opened before the change still says "solved" and lets the student submit; the server then does not mark it right, and it spends a try. On a question that allows one try, that is the only try.
 
-**Audit two: TAKE, both patches** (`audit-two.md` at `167f7cc93`), read on `5f52032a`. The code has not changed since; its corrections to the count, the words and two test lines are in. Still owed before it lands: the full suite and the grading emulators, the owner's yes to the merge by number, and the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`.
+**Audit two: TAKE, both patches** (`audit-two.md` at `167f7cc93`), read on `5f52032a`. The code has not changed since; its corrections to the count, the words and two test lines are in. The full suite and the grading emulators have passed (below). Still owed before it lands: the owner's yes to the merge by number, and the integrator's go-ahead for `functions/shared/algebra/algebraAstEngine.mjs`.
 
 ## Two patches, in this order (main `44403d0d1fe9`)
 
@@ -74,4 +74,4 @@ A question that asks for simplified final form took 3w − 2w = −25 too, and n
 
 - On `44403d0d`: patch 1, 5 tests pass and 12 of 12 planted faults go red, audit two's two among them. Patch 2, 4 tests pass (9 of 9 faults on the earlier cut). Lint 0.
 - On the earlier cut, same code: the 289 test files nearest the rule, 3,070 of 3,070; first load by content 0 / 0 / 0; in a browser behind a network block, the two equations at 1366 and 390 and the race rounds. The race page tried `apis.google.com` four times; all refused.
-- **Running now, no result yet:** the full platform suite and the grading emulators, on `44403d0d` with both patches.
+- **The long suites, on `44403d0d` with both patches (tree `7757206b5b9a`), 03:21 to 04:15 UTC on 23 December: every one exit 0.** Lint, manifest (280 = 280, identical), build, first-load budget; first load by content, no file changed; platform 22,168 tests, 22,166 pass, 0 fail, 2 skipped (the two real-callable tests that skip on main too); grade authority 14 of 14; canonical persistence 35 of 35; classroom regrade 7 of 7; path release 4 of 4; challenge finish 699 of 699. Not run with patch 1 alone, nor on a newer main.

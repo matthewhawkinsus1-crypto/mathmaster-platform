@@ -38,7 +38,7 @@ The 77 test files nearest these cuts and main's change: 916 of 916.
 
 **Fix B and its words: audit two says TAKE, both** (`167f7cc93`). Its corrections are in: 20 questions, not 13; the rule is wider than the owner's Q254 words; a one-try question loses its only try; two test lines. Hashes and trees: `slice-patches/letter-alone/README.md`. The owner has not yet answered on the wider rule.
 
-**The long suites on this main:** fix B with its words first, then the twelve. Tree `7757206b5b9a`, started 03:21 UTC: lint, manifest (280 = 280, identical), build and budget exit 0; first load exit 0, no file's content differs. The platform suite is running, no result yet. The run of the twelve on `06dfdc16` was stopped part-way through the platform suite when main moved: lint, manifest, build, budget and first load had exited 0 there. On `5f52032a` the twelve's platform suite had exited 0 at 02:37 UTC (22,257 tests, 22,255 pass, 0 fail, 2 skipped).
+**The long suites on this main:** fix B with its words first, then the twelve. Tree `7757206b5b9a`, started 03:21 UTC: lint, manifest (280 = 280, identical), build and budget exit 0; first load exit 0, no file's content differs. **Every suite on fix B with its words exit 0, ended 04:15 UTC:** platform 22,168 tests, 22,166 pass, 0 fail, 2 skipped (the two real-callable tests that skip on main too); grade authority 14 of 14; canonical persistence 35 of 35; classroom regrade 7 of 7; path release 4 of 4; challenge finish 699 of 699. The twelve (tree `ad942a59c221`) started at 04:15: lint, manifest, build, budget and first load exit 0; the platform suite is running. The run of the twelve on `06dfdc16` was stopped part-way through the platform suite when main moved: lint, manifest, build, budget and first load had exited 0 there. On `5f52032a` the twelve's platform suite had exited 0 at 02:37 UTC (22,257 tests, 22,255 pass, 0 fail, 2 skipped).
 
 ## THE CHAIN ON MAIN `06dfdc16382a` (23 Dec 2026): superseded by the chain on `44403d0d`
 
@@ -274,7 +274,7 @@ The lead's order of 23 Dec 00:36 UTC. Polish walk row 354 and audit two's row ar
 1. `LETTER-ALONE-FINISHES` (fix B) changes marks. It also ends the live Solver Race fault audit two found: the board sent rounds the race marked wrong (220 of 516 boards on main, 0 with it).
 2. `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE`: what stays true of fix A. Fix A itself is **withdrawn** (audit two: TAKE WITH CHANGES; its full suite had passed).
 
-Owed: the long suites (running), the integrator's word on `algebraAstEngine.mjs`, the owner's word on the wider rule, and his yes to the merge by number.
+Owed: the integrator's word on `algebraAstEngine.mjs`, the owner's word on the wider rule, and his yes to the merge by number.
 
 **The nine cuts:** none touches either function. 5B does not rely on it: its result line shows only when the letter stands alone as written.
 
@@ -1348,4 +1348,4 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 Fetch this branch and read the section on `44403d0d1fe9` first. The working tree is rebuilt by applying the twelve patches of `slice-patches/restack-44403d0d/`, in the table's order, to `44403d0d`.
 
-**Next:** the long suites, fix B with its words and then the twelve; the owner's word on fix B's wider rule; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
+**Next:** the long suites on the twelve (fix B's are done); the owner's word on fix B's wider rule; then the preview lane's steps (README beside the patches). Before the district switch could ever go on: the error-analysis marker (Q92), the teacher's "Solved with the solver" label, the +70 bytes on the home screens, and the owner's answer on second tries.
