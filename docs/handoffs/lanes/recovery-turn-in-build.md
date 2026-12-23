@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 04:26 UTC: every picture taken again behind the block; the old ones are gone
+
+**`pictures/` now holds only pictures taken behind the block**, 87 of them: "before" is main `761c10b81bf7`, "after" is the same with the four approved patches. **Entries below this one speak of the older pictures.** Those were taken on emulators with a made-up project, without the block and without a log; they are removed from this folder and stay only in this branch's history. The dropped wordings have no picture any more.
+
+| Pictures | Cut |
+|---|---|
+| `home-tile-before`, `-after` | 3 |
+| `details-before`, `-after` | 2 |
+| `closed-before`, `-after` | 4 |
+| `recovery-working-before`, `-after`; `recovery-time-up-before`, `-after`; `recovery-result-after`; `recovery-no-result-yet-after`; `recovery-teacher-after` | 1 |
+| `popup-covers-page-main` | none: the pop-up claim, on main |
+
+- **How.** The shared sealed rig, its proof passed first; my emulators, dev servers and browser all inside its sealed network. The same steps as before: laptop 1366 by 768 and phone 390 by 844, normal and 200% text; `-opens` at the top of the page, `-scrolled` with the changed part in the middle. For `recovery-working` with large text the script first closed the pop-up.
+- **What the log says.** No page asked for another machine: the page block's ten lines are all its own proof. The browser program itself, not a page, tried `accounts.google.com`, and the emulators tried npm's registry and Google's metadata address. All were refused. Nothing outside answered.
+- **Nothing changed in what they show.** Every sentence reads as in the approved table, no page scrolls sideways, no page errors. The pop-up measures the same: 53%, 17% and 18% of the window, gone in about 10 seconds.
+- **The design read** is queued with audit one (the lanes lead, 04:14 UTC).
+
 ## 2026-12-23, 04:18 UTC: the Recovery screens walked as a visiting teacher; ten polish rows
 
 **Tree:** the demo school on `claude/preview-new-student-view`, commit `19a69d6ac`, with my four cuts applied. **Behind the block:** the shared sealed rig from `claude/lane-safari-firefox-walk`. Its proof passed before any page opened, every check in it, and during the walk no page asked for another machine: the last line in the block's log is the proof's own.
