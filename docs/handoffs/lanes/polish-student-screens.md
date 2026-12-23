@@ -219,10 +219,28 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 - **All 26 apply unchanged**, as do LABEL-BY-ITS-BOX alone and GRADES-BOXES-APART-AFTER-CAUGHT-UP on `6882617213ae`. No new cut, no new hash.
 - **All 26 stacked:** tree `69a88669b16e`, ledger exit 0.
 - **The whole stack as one pull request:** `npm run ledger:switches`, as CI runs it, exit 0.
+- **`ALL-26-STACKED.patch` is an UNAUDITED JOIN** until the audit confirms it.
 - **Landing them one after another needs six records joined by hand.** ROW-180, ROW-210, FOCUS-ON-ONE-BOX, WORDS-START-AT-THE-LEFT, BLANK-POWER-RAISED and HINT-LINES-AT-THE-LEFT each write to a ledger record an earlier patch also writes. No code clashes. [`ALL-26-STACKED.patch`](../../../slice-patches/student-screens/ALL-26-STACKED.patch) has them joined: sha256 `e388b4fbfbe05c51c6ef8f280ab71fca6d89a8663128a6a185c7f4ab79f5026f`, one patch on `5e709c6d28ac`, giving exactly tree `69a88669b16e`. It is all or nothing: if the owner says no to any of the 26, do not use it.
 - **Still to run here:** CI's plain checks with `tests/tools`, `switchLedger.test.mjs`, the build and its first-load check, then CI's 82 browser jobs. The browser jobs had not started when main moved, so they run on this base only.
 - **The full platform suite** ran on `c9734b4b6bbe` (stack `ba1a359a8459`), 0 fail. It has not run on this base.
 - Main's own CI run on neither commit is green yet, so neither is cited.
+
+### The six record joins, for landing the patches singly
+
+For patches applied in this order: ROW-24-YOUR-ANSWER, ROW-23-ONE-CONTINUE, ROW-168-ASSIGNMENTS-OPENS-ON-WORK, ROW-55-DUE-TODAY-ONCE, ROW-246-RADICAL-FACTORS, INTERVAL-KEEPS-BOTH-ENDS, ROW-368-PATH-SAYS-NOT-CORRECT, ROW-180-WAITING-BUTTONS, ROW-109-LIVE-NOT-CORRECT, ROW-235-PATH-COULD-NOT, ROW-266-TEST-NOT-TAKEN, SHARES-ADD-TO-100, ROW-210-ROUND-NOT-DRAWN, TIED-MEDAL, FOCUS-ON-ONE-BOX, ROW-212-PRACTICE-SPELLING, PHONE-TASK-FRACTION, GRADES-BOXES-APART, WORDS-START-AT-THE-LEFT, F57-TAB-WHILE-LOADING, BLANK-POWER-RAISED, HISTORY-NO-ANSWERS-YET, PATH-MENU-AT-THE-LEFT, HINT-LINES-AT-THE-LEFT, REWARDS-WAITING-BUTTON, LABEL-BY-ITS-BOX-AFTER-ROW-24.
+
+The join is the same each time: keep every row already in the file, add the patch's own rows, and sort by key. No row is dropped or changed. Then the rows are what the tested stack holds.
+
+| Patch | Record file | Clashes with rows of | Rows it adds | Rows before + added |
+| --- | --- | --- | --- | --- |
+| ROW-180-WAITING-BUTTONS | `docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json` | ROW-368-PATH-SAYS-NOT-CORRECT | `ec9853ebbd533ea0` | 2 + 1 = 3 |
+| ROW-210-ROUND-NOT-DRAWN | `docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json` | ROW-180-WAITING-BUTTONS | `043bd719703e65e1` `061173575658a5b2` | 1 + 2 = 3 |
+| FOCUS-ON-ONE-BOX | `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` | ROW-23-ONE-CONTINUE | `0977152ac8a1f848` | 9 + 1 = 10 |
+| WORDS-START-AT-THE-LEFT | `docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json` | ROW-212-PRACTICE-SPELLING | `0dcdc925449d86a3` `822101d788dccdd8` | 2 + 2 = 4 |
+| BLANK-POWER-RAISED | `docs/plans/switch-ledger/src/mathDisplayFormat.js.json` | INTERVAL-KEEPS-BOTH-ENDS | `17a0a79ab50a326f` | 1 + 1 = 2 |
+| HINT-LINES-AT-THE-LEFT | `docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json` | ROW-168-ASSIGNMENTS-OPENS-ON-WORK | `787bd6ae1be04b41` | 1 + 1 = 2 |
+
+How it was checked: a script compared each patch with its commit in the stack, file by file. In all 26 the changed lines in product, test and note files are the same as in the patch.
 
 ## On the new main, `c9734b4b6bbe` (10:20 UTC, 23 December)
 
