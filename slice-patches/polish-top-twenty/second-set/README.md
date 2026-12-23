@@ -7,7 +7,7 @@ What is delivered, and what ran, is in `docs/handoffs/lanes/polish-top-twenty.md
 | `demo-plain-words.patch` | 143 | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `d503f762bce38092db9dc669c2fe654e4bc43c6c` |
 | `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
 | `this-week-for-a-teacher.patch` | 321 | `f58546d7bf9df013efc4cbbadfe6fb0a89be84d469850fc45f2454f0a4a30d97` | `65db79d092859b6e0f6c6ef23598dcca2fd8ae9d` |
-| `classes-before-repairs.patch` | 159 | `93cd9b087ab1e31bc85b33799283764c0336459bc0da888f20e6822591948b18` | `a642f7f431a03453fa5fa2ce043f478dfcda5950` |
+| `classes-before-repairs.patch` | 159 | `83274c2c246b34c27bce01787adee536374a1606f60499d7f99127e3b2b64200` | `e75b1e8fc29f3feb12b519c9e90c9b58c48d69ea` |
 | `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
 **Words.** Today's words stand beside the proposed ones in each patch's own note (`docs/plans/switch-ledger/notes/polish-top-twenty-*.md`, inside the patch).

@@ -8,10 +8,41 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | --- | --- | --- |
 | `demo-plain-words` (143), `f189fbb9` | CONFIRMED | Waits for the owner's yes |
 | `this-week-for-a-teacher` (321), `f58546d7` | CONFIRMED | Waits for the owner's yes |
-| `classes-before-repairs` (159), `93cd9b08` | TAKE WITH ONE CHANGE: crash counts that cannot be read are said at the top, not out of sight | Being recut |
-| `math-tools-opens-on-its-list` (162), `38024e87` | TAKE WITH TWO CHANGES: `workViewOpenerCover.mjs` chooses the tool; the accessibility scene opens the fold | Being recut |
+| `classes-before-repairs` (159), `93cd9b08` | TAKE WITH ONE CHANGE: crash counts that cannot be read are said at the top, not out of sight | Recut: `83274c2c`. Full suite running |
+| `math-tools-opens-on-its-list` (162), `38024e87` | TAKE WITH TWO CHANGES: `workViewOpenerCover.mjs` chooses the tool; the accessibility scene opens the fold | Recut: `b3b610b6`. Full suite running |
 
 This lane had missed that `workViewOpenerCover.mjs` relied on the first tool opening by itself; the audit found it. New words for the owner's yes: "Crash counts could not be read:" and the reason.
+
+**What ran on the re-cuts.** Each patch rebuilds its tree from its base. Behind the proven block, no page asked for an outside address.
+
+| Check | Without the change | With it |
+| --- | --- | --- |
+| Row 159, the read of the counts made to fail | red: the reason is 4,348 px down, and "No failures have been reported." is also said | green: 233 px down, said once |
+| Row 159, classes first; a crash alert first | | green, green |
+| Row 162, `workViewOpenerCover.mjs --check=cover --only=lab` | red at 1366x768: 25 openers, "no opener to read on transformationsLab" | passes at all 7 sizes, 26 openers each |
+| Row 162, accessibility scene `teacher-math-tools` with the fold open | | passes on desktop and phone, 0 findings |
+| New test lines | red with the fix taken out (each patch) | green |
+
+Ledger and lint: exit 0. First load by content: row 159, 0 bytes and no file changed; row 162's change is in tests only, so it was not measured again. No other lane's patch was found in `PlatformHealth.jsx` or `workViewOpenerCover.mjs`.
+
+**This lane's own check had a trap, now closed:** `check.mjs` given a row name it did not know ran nothing and still exited 0. It now exits 2 and says so.
+
+## 2026-12-23: the Administration walk, second round (phone size, and the pasted list)
+
+**How:** the in-memory test school on main `e9327740c`, as its administrator, outside hosts blocked and the block seen working first. Phone is 390x844. The pasted list is switched off on main; it was switched on in a scratch copy only, and stopped at "Confirm and create", which was not pressed. No screen is wider than the phone.
+
+| Row | Where | What an administrator sees | Embarrassing | File | Smallest change |
+| --- | --- | --- | --- | --- | --- |
+| AD-15 | Paste a list, after Preview, phone | Names, IDs and headings break inside words: "Av / ery", "Bla / ke", "Distri / ct/SI / S". On a computer "Line" breaks too: "Lin / e" | yes | `src/components/admin/PastedRosterDialog.jsx` | A least width on the table; its box already scrolls sideways |
+| AD-16 | Paste a list, Preview with no class chosen | Every good row turns red, "Will not be sent: Choose a class for the list", and the button reads "Create 0 accounts…" | no | the same | Keep Preview off until a class is chosen, and say so once |
+| AD-17 | Paste a list, all steps | The period twice: "Algebra I — Period 1 · Period 1", as in AD-14 | no | the same | As AD-14 |
+| AD-18 | Accounts & sign-in and Assignment AI health, phone; Paste a list, every size | Long paragraphs and field labels are centred; boxes beside them are not | no | `src/SignInAccess.jsx`, `AssignmentAiHealth.jsx`, `PastedRosterDialog.jsx` | `textAlign: 'left'` on the outer box of each |
+| AD-19 | Accounts & sign-in, phone | 28 students make a page 16,708 px long, with teacher accounts at the end | yes | `src/SignInAccess.jsx` | AD-6 first; a shorter list is a design question |
+| AD-20 | Path content coverage, phone | Code names break inside words: "regressionCa / lculator" | yes | `src/components/teacher/PathCoverageAudit.jsx` | Row 152's plain names (audited) replace the codes; not looked at on a phone with that patch |
+
+None is cut. The pasted list belongs to the pasted-list-rostering lane, whose patch is in that file. Picture: `slice-patches/polish-top-twenty/administration/pictures/pasted-list-phone.jpg`.
+
+**Still not walked:** anything after a real save, archive, delete, repair run or AI answer, and combining accounts: the test school has no stand-in for those server calls.
 
 ## 2026-12-23: the Administration claims, for the integrator's order
 
@@ -24,7 +55,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-7 | `src/SignInAccess.jsx:291` | "Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here." | "Manage teacher accounts, student accounts, permanent deletion and the record of what administrators did." |
 | AD-7, second line | `src/SignInAccess.jsx:296` | "the only number grade exports to TEAMS use" | "the only number grade exports use" |
 | AD-7, third line | `src/SignInAccess.jsx:315` and `:325` | "district/SIS student ID", "District/SIS Student ID" | "district student ID", "District student ID" |
-| AD-8 | none | "No PIN yet" beside "Reset PIN" | **TAKEN BACK.** The button is switched off for that student and says why when pointed at. Not a fault |
+| AD-8 | `src/SignInAccess.jsx:509` | For a student with no PIN, "Reset PIN" is switched off but looks like a live button; only pointing at it says why | Draw it faded when it is off, as it already is while resetting. Taken back at first, then seen again in the phone pictures |
 | AD-9 | `src/SignInAccess.jsx:670` | the stored name with its underscores removed: "student passcode reset" | A short list of names to words beside the table ("Student PIN reset", "District ID changed"), and the stored name as now for any other. The stored record does not change |
 | AD-10 | `src/SignInAccess.jsx:326-327` | example text in two empty boxes | Example text in two empty boxes uses invented names. **Already cut by the polish fixes lane**, see below |
 | AD-14 | `src/SignInAccess.jsx:328` and `:472` | "Algebra I — Period 1 · Period 1" | Add the period only when the class's name does not already have it |
@@ -46,7 +77,7 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-5 | Administration, Create a class, with no teacher yet | "Add a teacher under Sign-in access before assigning one." No screen has that name: the tab is "Accounts & sign-in". The same at the foot of the page | yes | `src/components/admin/ClassesAdmin.jsx` | Claim: the district admins lane has patches there |
 | AD-6 | Administration, Accounts & sign-in | Teacher accounts come after every student account: about 5,900 pixels down with 28 students. A new administrator adds teachers first | yes | `src/SignInAccess.jsx` | Claim: patches from four lanes there |
 | AD-7 | The same page, top | "Root administration is server-authorized", "permanent erasure", "SIS"; TEAMS named to a district that may not have it | yes | the same | Claim |
-| AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Taken back: the button is switched off for that student |
+| AD-8 | The same page, a student who never set a PIN | "NO PIN YET" beside a "Reset PIN" button | no | the same | Claim: the button is off but does not look it |
 | AD-9 | The same page, the audit log | "student passcode reset", "student district id changed", in small letters; the buttons say PIN | no | the same | Claim |
 | AD-10 | The same page, Create student account | The example name in the empty boxes is not an invented one. Kind: a name | yes | the same | The polish fixes lane has it |
 | AD-11 | Anywhere in Administration | No page for the school or district: its name, time zone, terms or number of periods. The bell schedule is only in the teacher's menu, under Setup | yes | none | Claim: a missing page, not a polish patch |
@@ -54,14 +85,14 @@ AD-5 to AD-10 and AD-14 are not cut: those two files are the integrator's and th
 | AD-13 | Administration, first box | "Days are UTC." | no | `src/components/admin/PlatformHealth.jsx` | Claim: wait for row 159, which changes that file |
 | AD-14 | Administration, Accounts & sign-in, the class lists | Each choice says the period twice: "Algebra I — Period 1 · Period 1" | no | `src/SignInAccess.jsx` | Claim |
 
-**Two patches cut, HELD, NOT DELIVERED YET** (`slice-patches/polish-top-twenty/administration/`, words and pictures in it), on main `44403d0d1fe9`:
+**Two patches cut, DELIVERED FOR AUDIT** (`slice-patches/polish-top-twenty/administration/`, words and pictures in it), on main `44403d0d1fe9`:
 
 | Patch | Row | sha256 | Tree after |
 | --- | --- | --- | --- |
 | `ai-check-plain-words.patch` | AD-1 | `602dee713aababf03802e154d289e04b95d68ae9d132343292ce65dc3e867158` | `9b5abc037ada11035646b7d0889f15a04512430e` |
 | `course-table-says-what-it-does.patch` | AD-2 | `08c86981a1863f02188a122bcc80b579953f6ed8cf006fbd75d04575e58a9a67` | `554fb710716e6d6c231fb9c3ef818a8c424b8b7d` |
 
-Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file: both orders tried with `git apply --3way`, and only the ledger record `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json` conflicts (keep both entries). The full suite on the two is running.
+Each new test goes red with its fix removed; ledger exit 0 for each; lint and build clean; 0 bytes on the first load. Beside `HONORS-MIX-READS-SECTIONS` (demo evidence lane), `course-table-says-what-it-does` changes other lines of the same file: both orders tried with `git apply --3way`, and only the ledger record `docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json` conflicts (keep both entries). The full suite on the two (tree `69aaaa9bca92437f66dd3cbee0eb9827d31dc1a9`), alone, four shards, exit 0 each: 22,163 tests, 22,161 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator; not run there this time).
 
 **The full suite on the ten patches of the first two sets**, on main `44403d0d1fe9` (tree `25bc08ef5f5280a1a82b5e2bba0e1d5cbf44e45b`), alone, four shards, exit 0 each: 22,177 tests, 22,175 passed, 0 failed, 2 skipped (the two that run only inside the Firestore emulator).
 
@@ -94,7 +125,7 @@ Before the lead's block rule arrived, this lane also opened pages of the in-memo
 
 ## 2026-12-23: row 162 cut (delivered since, see above); two claims from the coordinator's first hour
 
-**Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `38024e87c259b983c3dc4055a3727fea578c8c96fd3938f86a551b1be066b9ce`, tree after `5de083439b7738df85968bfc6bf40b929a9ef2c1`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean.
+**Row 162**, `slice-patches/polish-top-twenty/third-set/`, on top of P18: sha256 `b3b610b65deecdd56ef49167dcd6ea0bbc4c3a881e07d7c31a46a000ed51d4c6` (was `38024e87`), tree after `05a2c6d9538fc58eea4b2eb9df7e7cb368cc16a9`. Browser check red on main, green with it; its own tests red with the fix removed; the accessibility certification's `teacher-math-tools` scene passes at both sizes; 0 bytes on the first load; ledger, lint and build clean.
 
 **Rank 20, Find does not find pages** ("report" answers two standards about credit reports). Claim only: a page found by name must be opened by `src/app/teacher/TeacherWorkspace.jsx`, the integrator's. The rest is `src/platform/teacher/teacherSearch.js` and `src/components/teacher/TeacherQuickSearch.jsx`, where no other lane's patch was found. The lead has asked the integrator; held until answered.
 
@@ -129,7 +160,7 @@ These hashes replace every earlier one. Base of each: `06dfdc16382a`, but for th
 | `demo-plain-words.patch` | 143 | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `d503f762bce38092db9dc669c2fe654e4bc43c6c` |
 | `path-coverage-words.patch` | 152, 160 | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `f23103209803d98bcb74ca5b793b044a19d6693d` |
 | `this-week-for-a-teacher.patch` | 321 | `f58546d7bf9df013efc4cbbadfe6fb0a89be84d469850fc45f2454f0a4a30d97` | `65db79d092859b6e0f6c6ef23598dcca2fd8ae9d` |
-| `classes-before-repairs.patch` | 159 | `93cd9b087ab1e31bc85b33799283764c0336459bc0da888f20e6822591948b18` | `a642f7f431a03453fa5fa2ce043f478dfcda5950` |
+| `classes-before-repairs.patch` | 159 | `83274c2c246b34c27bce01787adee536374a1606f60499d7f99127e3b2b64200` | `e75b1e8fc29f3feb12b519c9e90c9b58c48d69ea` |
 | `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
 **Full platform suite, on the ten together** (tree `8b4306f1a4384a254066cdcb7792f07a9d3d1c9d`), alone, four shards, two at a time, exit 0 each: 22,169 tests, 22,167 passed, 0 failed, 2 skipped (shards 5,582 / 5,403 / 5,930 / 5,254). The two skipped run only inside the Firestore emulator (`tests/platform/retroactiveAccommodationEmulator.test.mjs`); run there on the same tree, both pass. A copy of this lane's `checks/` folder lay untracked in that worktree during the run. Not run: the rules suite, `build:firebase`, the CI browser workflows.
@@ -187,3 +218,10 @@ Browser checks: `slice-patches/polish-top-twenty/checks/check.mjs` (red on main,
 | AD-12. Path content coverage, below the table | "The SAT/ACT/TSIA2 action is atomic", "seed package", release names with long codes | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx`, `PathReleaseV2Panel.jsx` | the in-memory test school |
 | AD-13. Administration, first box | "Days are UTC." | no | administrator | `src/components/admin/PlatformHealth.jsx` | the in-memory test school |
 | AD-14. Administration, Accounts & sign-in, the class lists | Each choice says the period twice: "Algebra I — Period 1 · Period 1" | no | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+| AD-8. Administration, Accounts & sign-in, a student with no PIN | "Reset PIN" is switched off but looks like a live button | no | administrator | `src/SignInAccess.jsx:509` | the in-memory test school |
+| AD-15. Administration, Accounts & sign-in, Paste a list, Preview, phone size (switched off on main) | Names and headings break inside words: "Av / ery" | yes | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-16. The same, Preview with no class chosen | Every good row turns red and the button reads "Create 0 accounts…" | no | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-17. The same, every step | The period is said twice | no | administrator | `src/components/admin/PastedRosterDialog.jsx` | the in-memory test school |
+| AD-18. Administration, Accounts & sign-in and AI health, phone size | Long paragraphs are centred | no | administrator | `src/SignInAccess.jsx, AssignmentAiHealth.jsx` | the in-memory test school |
+| AD-19. Administration, Accounts & sign-in, phone size | 28 students make a page 16,708 px long | yes | administrator | `src/SignInAccess.jsx` | the in-memory test school |
+| AD-20. Administration, Path content coverage, phone size | Code names break inside words | yes | administrator | `src/components/teacher/PathCoverageAudit.jsx` | the in-memory test school |

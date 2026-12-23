@@ -150,6 +150,8 @@ const CHECKS = {
     await page.getByRole('button', { name: 'Administration', exact: true }).first().click();
     const said = page.getByRole('alert').filter({ hasText: 'made-up failure' });
     await said.first().waitFor();
+    await page.getByText('Create a class', { exact: true }).first().waitFor();
+    await page.waitForTimeout(800);
     const top = await said.first().evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
     const nothing = await page.getByText('No failures have been reported.').count();
     const [words, times] = [await said.first().innerText(), await said.count()];
@@ -230,7 +232,8 @@ const CHECKS = {
     return [shares.length === 4 && sum === 100, `${shares.map((words) => parseInt(words, 10)).join(' + ')} = ${sum}`];
   },
 };
-const jobs = Object.entries(CHECKS).filter(([row]) => !only || only.includes(row.split('-')[0]));
+const jobs = Object.entries(CHECKS).filter(([row]) => !only || only.includes(row) || only.includes(row.split('-')[0]));
+if (!jobs.length) { console.log('no such row: nothing was checked'); await browser.close(); process.exit(2); }
 let red = 0;
 await Promise.all(Array.from({ length: 3 }, async () => {
   while (jobs.length) {
