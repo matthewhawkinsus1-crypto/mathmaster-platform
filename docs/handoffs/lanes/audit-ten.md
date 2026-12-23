@@ -14,6 +14,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
 | SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | PRECALCULUS-E-EXACT-ANSWERS `be561ffd8fba…` | **TAKE WITH CHANGES**, switch off: two ways a wrong answer is marked right |
+| GEOMETRY-B2-PROOF-LINES `03cce235b997…` | **TAKE** for the marking, switch off |
+| Tool-sample 3 `e16f4b2a35d3…`, 4 `59add86ed9e4…`, 5 `8e2a95de0e18…`, 7 `07c0d108f9d5…` | **TAKE**, once a full run is clean. 5: count stored keys first. 7: the owner decides |
+| Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…` | **TAKE WITH CHANGES**: `vertex` and `expression` are still dropped |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `5a6ddfab4c1d…`, `c1be1b5c512b…`, `cbbc5ef232f6…`, `4ea6183fb1ee…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patch 2 is final**: the lane reports 22,117 tests, 0 fail, 2 skipped (their run, not mine). The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` | **TAKE**: nothing loads it. Four things owed before any screen shows its "checked" |
@@ -702,7 +705,7 @@ No patch file or sha256 has been given yet, so this is a reading of the branch, 
 - **Not run:** the full emulator suites, any browser driver. Both wait for the gated cut.
 - The read-only count is audit four's.
 
-## LITERAL-SAME-ALGEBRA (sha256 `88c8199d04d3…`, on `3c11bfcef` + SOLVELITERAL, tree `7a3095e23aff`): TAKE, once a full run is clean
+## First cut, replaced: LITERAL-SAME-ALGEBRA (sha256 `88c8199d04d3…`, on `3c11bfcef` + SOLVELITERAL, tree `7a3095e23aff`): TAKE, once a full run is clean
 
 No switch; it changes marks from the release on. Work already marked is not marked again.
 
@@ -715,7 +718,7 @@ No switch; it changes marks from the release on. Work already marked is not mark
 - **Raised, small:** the test values give the first and third letters the same sign. So `√(a²c)·b` is right for `ab√c`, but `√(a²c)` is wrong for `a√c`. Either reading can be defended; both at once cannot.
 - **Not run:** the full suite, the build, the emulator.
 
-## CAPITALS-COUNT-IN-EVERY-ANSWER (sha256 `7a0f78a36231…`, on `3c11bfcef`, tree `3cd2c137791f`): TAKE WITH CHANGES
+## First cut, replaced: CAPITALS-COUNT-IN-EVERY-ANSWER (sha256 `7a0f78a36231…`, on `3c11bfcef`, tree `3cd2c137791f`): TAKE WITH CHANGES
 
 It does its job: against `R-r`, `r-R`, `R-R` and `r-r` were right and are wrong; `-r+R` stays right, and `a/l` for `A/l` stays right. **But it also turns right answers wrong.** Each was right on the base and is wrong with the patch, in an ordinary answer box:
 
@@ -739,3 +742,39 @@ The first three were right before only because capitals were ignored; `ba` for `
 - **Planted faults:** 13 of 13 red, among them each of the six comparisons in `answerEquivalence.mjs` unwrapped. Ledger 0, lint 0, the 1,309 tests that touch it pass.
 - **Together:** SOLVELITERAL, LITERAL-SAME-ALGEBRA and this one apply in that order on main `5f52032a5`; 31 of 31 tests.
 - **Not run:** the full suite, the build, the emulator.
+
+## Tool-sample patches 3 to 7 on main `5f52032a5`
+
+None has a switch, and none marks stored work again. The lane's full runs had not finished, and I ran no full suite, build or emulator on these five. Lint 0 on each; the ledger is 0 on each, counted from main.
+
+| Patch | Verdict |
+|---|---|
+| 3 LITERAL-SAME-ALGEBRA, second cut `e16f4b2a35d3…` | **TAKE**, once a full run is clean |
+| 4 CAPITALS-COUNT, second cut `59add86ed9e4…`, needs 3 | **TAKE**, once a full run is clean |
+| 5 FRACTION-SUMS-KEEP-THEIR-ORDER `8e2a95de0e18…` | **TAKE**, once a full run is clean and the stored keys are counted |
+| 6 IMPORT-REFUSES-ANOTHER-CURVE `5cd569f9e43c…`, needs 2 | **TAKE WITH CHANGES** |
+| 7 FUNCTION-QUOTIENT-KEEPS-ITS-ORDER `07c0d108f9d5…` | **TAKE**, once a full run is clean and the owner says yes |
+
+**Landing order.** The ledger counts from main, so land 3 with 4, and 2 with 6. If 3 or 2 lands alone, the other fails its ledger until its records are written again.
+
+- **3:** a square root of a square is now never the letter itself, for the first three letters. 18,178 pairs of different formulas: none marked right.
+- **4:** all five right answers I sent back are right again, and `r-R` for `R-r` is still wrong. 7,048 random gradings with fractions, roots, logs, absolute values, intervals, pairs and sets, in four grading modes. The only equal answers lost have an absolute value inside a root or inside another one. Not owed. Tests that touch 3 and 4: 3,676 pass. Planted faults: 9 of 10 red; the green one (the count of letters) changed no verdict I could find.
+- **5:** `2/(x+1)` for the key `2/x+1` is wrong now, and `\frac{2}{x}+1` is right. 20,000 random keys, two answers each, through both readers and a plain box: every newly right answer is equal to its key, or has the same zero denominator written in it. The equal answers lost only had a factor of 1 moved. 7 of 7 faults red; 212 tests pass.
+  - **Count first:** a stored key typed without brackets, `2/x+1` meant as 2/(x+1), took `\frac{2}{x+1}` as right and will now refuse it. The committed files have none. Teachers' own questions were not looked at. A read-only count, like patch 0, would tell.
+  - Still wrong, as on main: `0.5x+1/x` for `x/2+1/x`, and `x/(x+2)·3` for `3x/(x+2)`.
+- **6:** it refuses what it says it does. Of 262 question files in the repository, 70 import and none changes. 7 of 7 faults red; 1,991 import tests pass. **Owed, with a test each:**
+  1. **`vertex`, `expression` and `d` are still dropped.** `{ type: 'quadratic', a: 1, vertex: [2, 3] }` and `{ expression: 'x^2+2x+3' }` still import, and the graph is not the author's. This is the fault the patch is named for.
+  2. **A data set's own mode is refused.** `data: { mode: 5, values: [1, 2, 5, 5] }` gives the statistic, and is told to "write `mode` beside `data`". Refuse only the names of the tool's modes.
+  - Raised: a curve with right `a`, `h`, `k` and matching `coefficients` or `roots` beside them used to import correctly and is refused now. Safe, but it stops a good lesson.
+- **7:** `x-1/x` for `(x-1)/x` is wrong now, and `x/2+1` for `(x+2)/2` is right. 80,000 random gradings: no unequal answer is right, and the equal answers lost were only `1/D·(1)`. 3 of 3 faults red; 154 tests pass.
+
+## GEOMETRY-B2-PROOF-LINES (sha256 `03cce235b997…`, on PRECALCULUS-E `4a4930af868e`, tree `fc8101acbe5c`): TAKE for the marking, switch off
+
+- **The rule, tested as one sentence:** with naming off, a line is right exactly when some choice of earlier lines would make it right with naming on. 14,623 lines in 3,000 random proofs: no exception. The lesson's grader and My Math Path agree on all of them.
+- **The last line alone is wrong.** So is a step above something it needs.
+- **Hostile work:** seven shapes, 5,000 lines among them. None is right, none throws. A browser that sends `nameLines: false` for a question that asks for the lines gains nothing.
+- **Switch off:** 120 server outputs identical, and 0 of 783 built files differ from the base.
+- **Planted faults:** 8 of 9 red. Green: the import dropping `nameLines`. The question then asks for the lines, which is the safe side. Worth one test.
+- **Gates here:** ledger 0 from main, lint 0, 28 of 28. The lane reports a clean full run (22,220 pass, 0 fail, 2 skipped).
+- **Not checked by me:** that the setting is locked once a student has started, and the screens, which are audit eight's.
+- It sits on PRECALCULUS-E, so it cannot be switched on before PRECALCULUS-E2-AUDIT-FIXES.
