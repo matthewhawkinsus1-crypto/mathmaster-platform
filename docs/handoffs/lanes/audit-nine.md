@@ -52,6 +52,30 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
+## Three teacher faults from the first-hour review (grades 6 to 8 tools lane): TAKE all three
+
+| Finding | sha256 | On main `5f52032a5` | Merged into main `e9327740c` | Verdict |
+| --- | --- | --- | --- | --- |
+| 57, "Submit" on the proctor monitor asks first | `a80467e34cf6` | `308229e09c71` | `8e91a3daa3a5` | **TAKE**, with the owner's yes to the words |
+| 56, "+ Points" names the student in the new view | `f7b096d60c7b` | `38cb3e6e941e` | `aecf707527fa` | **TAKE** |
+| 58, emptying the TEAMS section asks before unlinking | `ae8a848b577c` | `bbe52bb9f58d` | `9fc09d74bfcc` | **TAKE**, with the owner's yes to the words |
+
+57 and 58 change the usual view too: one more question before something is ended or unlinked. The words are on the lane's page, `docs/handoffs/lanes/grades-6-8-tools.md`. 56 changes only the new teacher view.
+
+- **What the code does:** each question comes before the same call as before. Submit, unlinking and giving points send what they always sent; the student's name stays on the screen.
+- **57 tells the truth about results.** I asked the server code for a practice test, a held practice test and a course Test: each sends the monitor what the sentence depends on, and the sentence matches the server's own release rule.
+- **Ran on each:** sha256, tree, ledger, lint, build, exit 0; first load 0 bytes more; the lane's browser walk. I looked at the pictures at laptop and phone size: the windows fit.
+- **`secureResults` runs cleanly here** with 57 in: 350 pass, 0 fail. The lane's 40 findings were its machine.
+- **Faults of mine:** six; four caught by unit tests. Not caught, not owed: the server no longer sending the release setting, and 58 naming what was typed instead of what is linked (no unit test sees it; the walk checks that sentence, but I did not run it on this fault).
+- **Full suite:** the lane's own on each, 0 fail. Mine is queued on all three together with #926.
+
+**When they meet the other pull requests:**
+
+- **With #926:** 56 and 58 each stop at one ledger record; keep both sides. All three in, tree `8a33119dfad5`: ledger and lint exit 0, 935 related tests pass.
+- **With #925:** 57 stops in `student-teacher-journeys.yml`, 56 in `studentNameJourneys.mjs`. Keep both sides, but #925 and 56 both call their new journey **N5**. Whichever lands second becomes N6.
+
+**Raised only:** a class linked to two TEAMS sections can still lose one without a question, if the teacher deletes just that one and saves.
+
 ## Plain-district walk, for the join of #928 with #926: TAKE
 
 | Patch | sha256 | Goes on | Tree | Verdict |
