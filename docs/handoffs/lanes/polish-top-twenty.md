@@ -2,6 +2,42 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-23: main is now `c31cb695c453`: nothing recut. The full suite on `dc8f618d28a3` is green
+
+**The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack with P18's `MathToolsLab.jsx` is tree `11466370c86391e16675d2b6e6bd2f4566b4eaac`, ledger exit 0 above the P18 commit. No patch touches the server files, the Path bank, a lesson file or `fakeServer.js`.
+
+| Patch, alone on `c31cb695c453` | Tree |
+| --- | --- |
+| `administration/ai-check-plain-words` | `0ec34d0ea324fa773de909a81eb4e1ab00f4e352` |
+| `administration/course-table-says-what-it-does` | `edc318e9edd608d38c7cda9da8db7d607fd2e594` |
+| `administration/reset-pin-looks-off` | `520f043d21aad9addbe546c2636934621ee33d0e` |
+| `integrity-box-aligned` | `b474146d1627a80cf49a06a7bf94beff2d715924` |
+| `no-skip-link-on-paper` | `dab2dd4d2be3650020220b85fe7aa10adea2f32c` |
+| `projector-whole-letters` | `0371a71960ed191a9722a04cc9bf42816409011e` |
+| `second-set/classes-before-repairs` | `59d09730d0bd591792226ed76407d2fe3d765129` |
+| `second-set/demo-plain-words` | `377ca346857103db74ad059a7052560d1b2b85ae` |
+| `second-set/graded-means-finished` | `2d7c83b7b60c324169f32573a92963e7987fca8a` |
+| `second-set/path-coverage-words` | `819c33072c9a3d47e8e1ce5fced0110f44c38cd8` |
+| `second-set/this-week-for-a-teacher` | `a8543da63a524ac36b4482e33495469b0ee8b961` |
+| `section-shares-add-up` | `9c7604d602a5f20b1b0e20000b2bf4789634eb43` |
+| `sign-in/google-sign-in-blocked` | `f9b99a2d888054d2988894fa9f67c29064898162` |
+| `tied-medal` | `334e7a660e3ddba85a9f8dca8c16e5d619819a01` |
+
+**The full suite, stack on `dc8f618d28a3`** (tree `115174fa81555cface9877052a41b32506408f02`), exit 0 each:
+
+- Platform suite, alone, four shards: 5,471, 5,750, 5,557 and 5,574 tests; together 22,352: 22,350 pass, 0 fail, 2 skipped.
+- `tests/tools`: 2,031 of 2,031. CI's plain checks, both builds, lint, the first-load budget.
+- First load by content, names still: 47 compressed bytes more on each page, all of it `google-sign-in-blocked`.
+- Not run: the emulator suites (no patch touches functions or rules).
+
+**The browser list** goes on at `dc8f618d28a3`; its table comes when it ends. **Then again on the newest main, 32 of the 80 jobs,** chosen from what each check imports:
+
+- **They draw the teacher's screens, and so can open Administration, Path coverage (12):** `browser-accessibility-ratchet`, `-contrast-and-targets`, `-contrast-dark`, `-keyboard-and-names`, `browser-teacher-large-text/1` to `/3`, `browser-teacher-a11y-sweep/1` to `/3`, `forced-colours/desktop` and `/phone`.
+- **They run the teacher-workflow server, whose marking code changed (13):** `student-teacher-journeys/` `teacher`, `teacher-case-review`, `teacher-drafts`, `district-id`, `honors-ccmr`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `app-urls`, `student-grade-journeys`, `pass3-student-journeys`.
+- **They read a lesson file that changed (7):** `student-runtime`, `pass3-student-screens-2`, `radical-step-algebra/solves`, `/versions` and `/misses`, `student-teaching`, `every-question-renders`.
+
+**Main's side:** neither `dc8f618d28a3` (run 51364901775) nor `c31cb695c453` (run 51382779513) had a finished CI run at 16:45 UTC; not cited.
+
 ## 2026-12-23: main is now `dc8f618d28a3`: nothing recut, and the browser list moves there
 
 **The patch files and their sha256 are unchanged,** and no patch touches a file main changed. Each alone: ledger exit 0, its own changed platform tests exit 0. The stack (P18's `MathToolsLab.jsx` and all fifteen, both recuts in it) is tree `115174fa81555cface9877052a41b32506408f02`, ledger exit 0 above the P18 commit.
