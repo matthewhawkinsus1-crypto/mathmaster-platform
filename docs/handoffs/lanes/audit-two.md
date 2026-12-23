@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| DEMO-ONE-PLACE `963eedc7f70d…`, the nineteenth demo patch | **TAKE.** But the search it asked for found two more overlaps, older than this patch |
 | Every browser result before 14:20 UTC, 23 December | **Drawn in Inter, not in CI's font.** What I ran again and what still waits is in "The font" below. One verdict waits: WORKSHEET-3 |
 | REVIEW-ASKS-FIRST `d37b66c0333a…` and REVIEW-TITLE-ONCE `dcf2fcae8952…`, cut on `0d0883f236ff`; ASSIGNMENT-MENU-FITS `8303e9a1fd55…`, unchanged | **CONFIRMED: TAKE**, each, once the owner says yes to the look |
 | REPORT-SAVED-PATH-SETTINGS, fourth cut `0e2a3ef21070…` | **CONFIRMED: TAKE.** The only cut to use |
@@ -97,6 +98,82 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## DEMO-ONE-PLACE: TAKE. And two more overlaps in the demo, older than it
+
+**Covers:** `claude/lane-demo-sample-work` at `3e288dd5a`, `slice-patches/DEMO-ONE-PLACE.patch`, sha256 `963eedc7f70dfbd387f5258fee27c43d37355362ba79ab09443c32df6abb983f`. I laid all nineteen in the lane's order on the preview's `ed15adbac2ef`: tree `4033372bb9ef` before it and `4ec66e77fb74` with it, both the lane's. The preview has since moved to `68fc34b566df`; ON_NEW
+
+- **It does what it says.** The two tests under way today now belong to Devon Ellis and Casey Brooks, who are in Period 3 and have no work and no place in the Live room.
+- **Its test bites.** With the old two students put back, the new test is the one that goes red.
+- **Two files, both under `tests/`.** The built app is byte for byte the same, 788 files, so the first load is 0.
+- **Run:** ledger 0; the demo's own tests, 67 of 67; the check that opens every teacher screen, 62 screens at 1366 by 768, passes. Sealed browser, CI's text fonts; nothing tried a real host. The full platform suite is the lane's to finish.
+
+### "Nobody else is in two places": not so
+
+I read every record in the made-up school that ties a student to a time, about 18,400 times for 47 students: answers, saved drafts, Path sessions, practice tests, the Live room, tardies, supports. I did this for a school opened on ten different days. The two test takers are clear on all of them, and no practice test overlaps anything. Two other overlaps were there before this patch:
+
+1. **37 students answer two lessons at once.** "One-Step Equations" and "Solving for a Variable" were both done in the same class on the same day, from the same second. For one Period 3 student, question 1 of both is stamped 10:32:00 and question 2 of both 10:35:24. If the school opens on a Tuesday it is 110 overlaps, because a third lesson falls on that day too. The plan gives these lessons the same days (`plan.js`, `STATE_WORK`), and `build.mjs` starts each at the same bell.
+2. **Quinn Tran finishes two Path sessions at the moment the school opens,** both stamped 11:00, while in the Live room since 10:55. The two sessions are written by hand on the preview itself (`demoSchoolStates.js`).
+
+**Would a visitor see it?** Only by reading the times of two lessons side by side. No screen check says anything about it, and I did not look for a screen that shows both.
+
+**A cure, tried,** for the demo lane if the lead wants it. It gives each of the three lessons its own part of the class and of the evening, and puts Quinn's sessions at 10:00 and 10:20. All 67 demo tests still pass. On seven opening days no overlap is left, but for one student on one of them (18 December), whose late work for one lesson runs into the next one that evening.
+
+```diff
+diff --git a/tests/browser/teacherWorkflow/demoSchoolStates.js b/tests/browser/teacherWorkflow/demoSchoolStates.js
+index 1d9d25d29..e6681b4c0 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolStates.js
++++ b/tests/browser/teacherWorkflow/demoSchoolStates.js
+@@ -129,7 +129,7 @@ const addWeeklyPath = (fixture, now) => {
+   };
+   [4, 3].forEach((correctQuestions, index) => {
+     fixture[`pathSessions/demo-${studentId}-${index + 1}`] = {
+-      studentId, status: 'completed', completedAt: now, weekKey, weeklySlotKey: sessions[index].weeklySlotKey, weeklySlot: index + 1,
++      studentId, status: 'completed', completedAt: now - (60 - index * 20) * 60_000, weekKey, weeklySlotKey: sessions[index].weeklySlotKey, weeklySlot: index + 1,
+       sessionKind: 'practice', target: { alignmentKey: `texas:${sessions[index].teksCode}` }, summary: { completedQuestions: 5, correctQuestions },
+     };
+   });
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 52794ac70..e54f9860b 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -119,10 +119,12 @@ const statesWork = ({ school, now }) => STATE_WORK.flatMap(({ name, daysAgo, stu
+       school[`grades/${id}`] = { ...school[`grades/${id}`], gradesByAssignment: marks };
+       Object.keys(school).filter((path) => path.startsWith(`grades/${id}/responseInspectionEvidence/${assignment.id}__`)).forEach((path) => { delete school[path]; });
+     });
+-    const inClass = at(day, BELLS[classId].classwork);
++    // Two of these can fall on one day: each has its own part of the class and of the evening.
++    const turn = ['late', 'held'].indexOf(name) + 1;
++    const inClass = at(day, BELLS[classId].classwork) + turn * 14 * MINUTE;
+     const plan = planned({ id: assignment.id }, LESSONS.length + index, entries);
+     return classWork({
+-      school, assignment, entries, classId, starts: (place) => ({ classwork: inClass, quiz: inClass, practice: at(day, '17:05') + (place * 7 % 50) * MINUTE }),
++      school, assignment, entries, classId, starts: (place) => ({ classwork: inClass, quiz: inClass, practice: at(day, '17:05') + (turn * 60 + place * 7 % 50) * MINUTE }),
+       planOf: (student, place) => (students[student.id] ? { tries: students[student.id] } : { ...plan(student, place), late: false }),
+     });
+   });
+```
+
+A search like this would hold it better than a test for two named students. It is the lead's choice whether that is worth having.
+
+## My open patches on the newest main, `dc8f618d28a3`
+
+Main moved at 15:09 UTC, and it changes how answers are checked. Every open patch of mine still applies as it is. I rebuilt the trees and ran nothing there yet:
+
+| Patch | Tree |
+| --- | --- |
+| PATH-A; with PATH-B on it | `08de76e2e0da`; `8c10bb8ccb75` |
+| EXAM-PRACTICE-COMES-LATER | `58f4e7929175` |
+| REPORT-SAVED-PATH-SETTINGS | `6a4427d7a415` |
+| WHOLE-BANK-CHECKER, on the two SECURE-TEST patches | `9444bc20d2a4` |
+| PASTED, REPAIR-IMPORT and the ledger record | `14ee9102b4ae` |
+| REVIEW-ASKS-FIRST; REVIEW-TITLE-ONCE; ASSIGNMENT-MENU-FITS | `1dbddf0a4aac`; `a9131eba7af4`; `c36a904fed3e` |
+| CORRECT-KEEPS; STAAR; MAPPING; REGRESSION | `47f5ac38fe52`; `6ecd5d89f51f`; `81e373c73fe3`; `442ebef28312` |
+| CALCULATOR; POINT-CARD; LOADING; MATH-SAMPLE; BUILDER | `7b1e5ad986a9`; `96e6a7af0c5a`; `ffb2350a3eba`; `6db6a6c7e678`; `4c72e14a157d` |
+| CASE-REVIEW; RECEIVED-COUNTS | `67439e829167`; `46f49d0f5d44` |
+| LETTER-ALONE and its words; the goal lane's four | `0416edcde57a`; `809b461ffd7e` |
+
+LETTER-ALONE and the checker read how answers are marked, so those two need running there before they land.
 
 ## The font: which of my results were measured in the wrong one
 
