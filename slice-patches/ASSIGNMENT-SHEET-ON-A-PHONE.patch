@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 new file mode 100644
-index 000000000..ab32d38d5
+index 000000000..4c9722b46
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 @@ -0,0 +1,13 @@
@@ -12,18 +12,18 @@ index 000000000..ab32d38d5
 +
 +- **Typing:** the app's number keypad has a lower layer than the sheet had. On a phone the sheet now sits under it, so the keys cover the sheet while the student types and Done brings it back. In Work View it sits over Work View and under its keypad.
 +- **Its heading** is one line on a phone, with no subtitle and a ✕ without the word, to leave room for formulas. The button's spoken name does not change.
-+- **At 720 and wider one thing changes, and only while the number keypad is open:** the sheet goes under it. It used to cover the keys: all 15 at 844 by 390, 780 by 439 and 1024 by 500, and 10 of 15 at 768 by 1024, with Done among them. The keypad exists where the window is 768 wide or less, or 500 tall or less and up to 1024 wide, with a mouse as well as by touch. On any larger window (1024 by 768, 1366 by 768) there is no such keypad, and nothing changes: the math tools' keys are drawn in the question, beside the sheet.
++- **At 720 and wider one thing changes, and only while the number keypad is open:** the sheet goes under it. It used to cover the keys: all 15 at 844 by 390, 780 by 439 and 1024 by 500, and 10 of 15 at 768 by 1024, with Done among them. The same in Work View. The keypad exists where the window is 768 wide or less, or 500 tall or less and up to 1024 wide, with a mouse as well as by touch. On any larger window (1024 by 768, 1366 by 768) there is no such keypad, and nothing changes: the math tools' keys are drawn in the question, beside the sheet.
 +
 +No secure Test uses this file.
 +
-+Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (before: 3 phone sizes red, and all 6 keypad sizes red).
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (before: 3 phone sizes red, and all 9 keypad cases red).
 diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-index fd86fe5f7..7722bb183 100644
+index fd86fe5f7..3127fa4bc 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 @@ -1,5 +1,17 @@
  [
-+{"key":"004afe7ca66b4966","at":"+195,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
++{"key":"27912a5734d300ba","at":"+196,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
  {"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
  {"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
 -{"key":"4b4ab0cf5ddbaa6e","at":"+100,0","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"}
@@ -41,7 +41,7 @@ index fd86fe5f7..7722bb183 100644
 +{"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
  ]
 diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
-index 9b4b8de2a..9d1630b3b 100644
+index 9b4b8de2a..8003d43b0 100644
 --- a/src/components/assessment/AssignmentReferenceSheet.jsx
 +++ b/src/components/assessment/AssignmentReferenceSheet.jsx
 @@ -1,4 +1,4 @@
@@ -154,7 +154,7 @@ index 9b4b8de2a..9d1630b3b 100644
 +        ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: '50vw', borderLeft: '1px solid var(--mm-border)' }
 +        : { left: 0, right: 0, bottom: 0, height: PHONE_SHARE, borderRadius: '16px 16px 0 0', borderTop: '1px solid var(--mm-border)' }),
 +    }
-+    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing && !phone.workView ? { zIndex: UNDER_THE_KEYPAD } : null) };
++    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
  
    // Portalled to the body: inside the question it would sit in that column's
    // stacking context, under Work View whatever its own layer says.
@@ -191,7 +191,7 @@ index ddaffce2b..31a8c051a 100644
      questionId: 'assignment-graphing-calculator',
      type: 'multiAnswer',
 diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
-index b66b6d899..1f103fbfb 100644
+index b66b6d899..25e118615 100644
 --- a/tests/browser/assignmentReferenceSheetRoom.mjs
 +++ b/tests/browser/assignmentReferenceSheetRoom.mjs
 @@ -15,7 +15,12 @@
@@ -203,8 +203,8 @@ index b66b6d899..1f103fbfb 100644
 + * take no more than half, and the question must be given exactly the rest.
 + * And the sheet never covers a key the student opened: with it open, every key
 + * of the number keypad can be pressed (it exists at 768 wide or less, or 500
-+ * tall or less), and wider, every key of the math tools under the answer box.
-+ * Hand-run, about 40 seconds. Exit 1 on any miss. Nothing leaves localhost.
++ * tall or less), in Work View too, and wider, every key of the math tools under the answer box.
++ * Hand-run, about 50 seconds. Exit 1 on any miss. Nothing leaves localhost.
   */
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
@@ -230,7 +230,7 @@ index b66b6d899..1f103fbfb 100644
        after.room !== before.room && `closed, the question has ${after.room}px, not ${before.room}`,
      ].filter(Boolean);
      if (wrong.length) misses += 1;
-@@ -63,5 +71,56 @@ await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768]
+@@ -63,5 +71,58 @@ await Promise.all([[768, 1024], [820, 1180], [780, 439], [844, 390], [1024, 768]
    } catch (error) { misses += 1; console.log(`MISS ${width}x${height}: did not run: ${error.message.split('\n')[0]}`); }
    await context.close();
  }));
@@ -241,8 +241,8 @@ index b66b6d899..1f103fbfb 100644
 +  return { keys: keys.length, covered: covered.map((key) => key.getAttribute('aria-label') || key.textContent) };
 +}, selector);
 +const KEYPAD = '.mathmaster-mobile-numeric-keypad';
-+const typing = [[390, 844, KEYPAD], [667, 375, KEYPAD], [844, 390, KEYPAD], [780, 439, KEYPAD], [768, 1024, KEYPAD], [1024, 500, KEYPAD], [1024, 768, 'tools'], [1366, 768, 'tools']];
-+const typeAt = async ([width, height, where]) => {
++const typing = [[390, 844, KEYPAD], [667, 375, KEYPAD], [844, 390, KEYPAD], [780, 439, KEYPAD], [768, 1024, KEYPAD], [1024, 500, KEYPAD], [667, 375, KEYPAD, true], [780, 439, KEYPAD, true], [768, 1024, KEYPAD, true], [1024, 768, 'tools'], [1366, 768, 'tools']];
++const typeAt = async ([width, height, where, workView = false]) => {
 +  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
 +  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
 +  const page = await context.newPage();
@@ -258,6 +258,8 @@ index b66b6d899..1f103fbfb 100644
 +    const wrong = [];
 +    let seen;
 +    if (where === KEYPAD) {
++      // Opened before Work View, as a student must: the page behind it is out of reach.
++      if (workView) { await page.locator('button', { hasText: 'Open Work View' }).first().evaluate((node) => node.click()); await page.locator('.mathmaster-work-view-host[data-open="true"]').waitFor(); await page.waitForTimeout(400); }
 +      const box = page.locator('.mathmaster-question-engine input[data-mathmaster-mobile-keypad]').first();
 +// An upright phone draws the tool a step at a time: on to the first step that has a number box.
 +      for (let step = 2; step <= 5 && !(await box.count()); step += 1) { await page.locator('.mathmaster-question-engine button', { hasText: new RegExp(`^${step}(:|$)`) }).first().evaluate((node) => node.click()).catch(() => {}); await page.waitForTimeout(400); }
@@ -279,7 +281,7 @@ index b66b6d899..1f103fbfb 100644
 +    if (seen.keys < 4) wrong.push(`only ${seen.keys} keys were found`);
 +    if (seen.covered.length) wrong.push(`${seen.covered.length} of ${seen.keys} keys covered: ${seen.covered.slice(0, 5).join(' ')}`);
 +    if (wrong.length) misses += 1;
-+    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}, ${where === KEYPAD ? 'number keypad' : 'math tools'}: ${seen.keys} keys${wrong.length ? ` (${wrong.join('; ')})` : ', all free'}`);
++    console.log(`${wrong.length ? 'MISS' : 'PASS'} ${width}x${height}, ${where === KEYPAD ? 'number keypad' : 'math tools'}${workView ? ' in Work View' : ''}: ${seen.keys} keys${wrong.length ? ` (${wrong.join('; ')})` : ', all free'}`);
 +  } catch (error) { misses += 1; console.log(`MISS ${width}x${height}, keys: did not run: ${error.message.split('\n')[0]}`); }
 +  await context.close();
 +};
@@ -288,7 +290,7 @@ index b66b6d899..1f103fbfb 100644
  await browser.close();
  process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
-index f359a6b5e..d16271e34 100644
+index f359a6b5e..d4c392ee3 100644
 --- a/tests/platform/referenceSheetShell.test.mjs
 +++ b/tests/platform/referenceSheetShell.test.mjs
 @@ -227,7 +227,31 @@ test('the room the open sheet takes holds on a small screen too, and is given ba
@@ -321,6 +323,6 @@ index f359a6b5e..d16271e34 100644
 +  assert.ok(layer('PHONE_LAYER') < 105 && layer('PHONE_LAYER') < keypad, 'under MathLive\'s keyboard (105) and the number keypad');
 +  assert.ok(layer('PHONE_LAYER_IN_WORK_VIEW') > workViewLayer && layer('PHONE_LAYER_IN_WORK_VIEW') < workViewKeypad, 'over Work View, under its keypad');
 +  assert.ok(layer('UNDER_THE_KEYPAD') < keypad && layer('UNDER_THE_KEYPAD') > 12000, 'beside the question too, while the keypad is in use');
-+  assert.match(sheet, /\.\.\.\(phone\.typing && !phone\.workView \? \{ zIndex: UNDER_THE_KEYPAD \} : null\)/);
++  assert.match(sheet, /\.\.\.\(phone\.typing \? \{ zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD \} : null\)/);
 +  assert.match(sheet, /zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,/);
 +});

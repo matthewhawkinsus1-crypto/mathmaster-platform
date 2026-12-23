@@ -11,7 +11,7 @@
 | 2 | `TEST-ONE-TOOL-FOR-LARGE-TEXT` (form 2) | Fault B. Tablets and zoomed Chromebooks stay as today. On assignments with large text the two tools also close each other | **Audit: TAKE**, once the owner says yes |
 | none | `TEST-QUESTION-KEEPS-READABLE-WIDTH` (form 1) | Its tool covers the question on small windows | **Withdrawn. Audit: DO NOT TAKE.** Kept on file |
 
-A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite passed. Sent to the audit.
+A separate patch, `ASSIGNMENT-SHEET-BESIDE-QUESTION`, puts the reference sheet beside an ordinary assignment's question on small screens. Its full suite passed. **Student-polish audit: TAKE**, once the owner says yes, and only together with `ASSIGNMENT-SHEET-ON-A-PHONE`.
 
 Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing is covered. All on main `44403d0d1fe9`. Shas, trees, tests, bytes and the table of the two forms are in the patches' README.
 
@@ -21,11 +21,15 @@ Form 2 was walked in a teacher's own Test at 14 window and text sizes: nothing i
 
 **The lead's ruling, 03:14 UTC:** add audit three's test, and cut the second form, because students copy numbers from the question into the calculator.
 
+## Work View and the reference sheet
+
+On an ordinary assignment, on main, a student opens the reference sheet and then Work View. The sheet lies over Work View's Close and Submit and over part of the answer box, at every size walked from 667 by 375 to 1366 by 768 (at 768 by 1024 Submit stays free). The student can close the sheet, so nobody is stuck. A throwaway style that ends Work View where the sheet begins frees all of them. **Cut** as `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the lead's word. The three sheet patches land together. [Each pair: today, then the patch](secure-test-squeeze/shots/15-work-view.jpg)
+
 ## A secure Test's scratchpad loses its drawing
 
 On main, a line is drawn, "Save & Close" is pressed, and the scratchpad opens again blank. Found by this lane's audit. **Cut** as `TEST-SCRATCHPAD-KEEPS-DRAWING`: the drawing is kept in the page's memory until the Test is over on that screen. A reload still loses it; the lead accepted that, and it goes to the owner as a stated limit.
 
-By reading, My Math Path and Corrections give the scratchpad nowhere to keep pages either. To be checked.
+**My Math Path, Corrections and Recovery lose it too.** Checked in the browser on the real screens with made-up questions: a line drawn, "Save & Close", opened again, blank. Findings only, nothing cut.
 
 ## The reference sheet on a phone
 
@@ -147,6 +151,8 @@ In `secure-test-squeeze/rig/`, built from the first-hour and Safari lanes' rigs.
 | Ordinary assignment, upright tablet, 175% zoom or a phone held sideways, press References | The sheet lies over half the task, the table and the answer box | yes | student | `src/components/student/MathToolMobileLayout.css:53` clears the room; the cure is in `AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-QUESTION`) | found by this lane's audit, made-up lesson |
 | Phone, ordinary assignment, press References | The sheet covers the whole question, so formulas and numbers are never seen together | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-ON-A-PHONE`) | made-up lesson |
 | The same sheet, phone, text at 200% | A long formula runs past the right edge of the sheet | no | student | the same file | made-up lesson |
+| My Math Path, Corrections or Recovery: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | `PathSessionPlayer.jsx`, `TestCycleCorrections.jsx` and `SectionRecoveryRunner.jsx:264` give the scratchpad nowhere to keep pages | made-up questions |
+| Ordinary assignment, reference sheet open, then Work View | The sheet covers Close, Submit and part of the answer box | yes | student | `src/components/assessment/AssignmentReferenceSheet.jsx` (patch `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`) | made-up question |
 | Secure test, a question with a tool: draw on the scratchpad, Save & Close, open it again | The drawing is gone | yes | student | the Test gave the scratchpad nowhere to keep pages (patch `TEST-SCRATCHPAD-KEEPS-DRAWING`) | sandbox Test, made-up question |
 | Digital SAT practice test, one tool open, upright tablet | The question is a thin column, two to four words a line | yes | student | `src/platform/assessment/examToolLayout.js` (form 1; form 2 leaves it) | made-up student, long question |
 | Digital SAT practice test, both tools open, text at 200% | Two words a line between the tools | no | student | the same file (either form) | the same |

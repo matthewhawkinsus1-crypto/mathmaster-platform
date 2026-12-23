@@ -1,6 +1,6 @@
 # Secure Test squeeze lane: patches
 
-A safeguard with two forms of one change (below), and three separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
+A safeguard with two forms of one change (below), and four separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
 
@@ -124,8 +124,8 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | | |
 | --- | --- |
 | Base | main `e9327740ce0d` with `ASSIGNMENT-SHEET-BESIDE-QUESTION` |
-| sha256 | `09ade6d7a6e5203228050600f06e06d2af00ccae4b7f5adf1a72777779a804cb` (replaces `edd7e306dc94`: one more check and corrected words, same product code) |
-| Tree after | `a3ae422c5bb2523ff65de14251436c0074723cce` |
+| sha256 | `0ee4b1bc550ce2ab482b3e5741269fb43a8f1ba70db0a207f12a03b94dd65091` (replaces `09ade6d7a6e5`: in Work View the sheet still covered keypad keys at 780 by 439 and 768 by 1024) |
+| Tree after | `bff415699a830fd7f3403ac70619a228670f9ab9` |
 | File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx` only |
 | Server functions | none |
 | First load, by content | 0 bytes on all three pages, both patches on |
@@ -148,19 +148,60 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | 390 by 844; 667 by 375 | number keypad | all 15 covered | all free |
 | 844 by 390; 780 by 439; 1024 by 500 | number keypad | all 15 covered | all free |
 | 768 by 1024 | number keypad | 10 of 15 covered, Done too | all free |
+| Work View: 667 by 375; 780 by 439; 768 by 1024 | number keypad | covered at all three | all free |
 | 1024 by 768; 1366 by 768 | math tools, drawn in the question | all 7 free | all 7 free |
 
-**What changes at 768 and wider, exactly:** only while the number keypad is open, the sheet goes under it. Nothing else: pictures with no keypad match the patch before it. They are exact at 1366, 1024 and 780. At 768, 820 and 844 they differ by one step of colour in 255 in a two-pixel strip, and at 820 and 844 the earlier patch differs from itself the same way.
+**What changes at 768 and wider, exactly:** only while the number keypad is open, the sheet goes under it, in Work View too. Nothing else: pictures with no keypad match the patch before it. They are exact at 1366, 1024 and 780. At 768, 820 and 844 they differ by one step of colour in 255 in a two-pixel strip, and at 820 and 844 the earlier patch differs from itself the same way.
 
 **The number keypad depends on the window, not on touch.** It exists at 768 wide or less, and at 500 tall or less up to 1024 wide, so a Chromebook zoomed to 175% gets it with a mouse. At 1024 by 768 and 1366 by 768 it never opens.
 
-**Landing rule, from the lead:** this patch and `ASSIGNMENT-SHEET-BESIDE-QUESTION` land together, never the first alone.
+**Landing rule, from the lead:** the three `ASSIGNMENT-SHEET-` patches land together: beside the question, on a phone, beside Work View.
 
 - **Mutations, each caught by an automatic test:** covering the phone again; over the keypad; over Work View's keypad; the sheet and its room set to different sizes; wide screens changed; the docked sheet over the keypad.
-- **`assignmentReferenceSheetRoom.mjs`** (by hand, about 40 seconds) now checks three phone sizes and presses the keys at eight sizes. With this patch, 17 of 17. With the patch before it, 9 misses: the three phones and all six keypad sizes.
-- **Full suite:** still running.
+- **`assignmentReferenceSheetRoom.mjs`** (by hand, about 50 seconds) now checks three phone sizes and presses the keys at eight sizes, and at three in Work View. With this patch, 20 of 20. With the patch before it, 12 misses: the three phones and all nine keypad cases. With only the Work View half taken out, 2 misses.
+- **Full suite,** four shards on the exact tree: 22,161 run, 22,159 passed, 0 failed, 2 skipped; all four exit 0. A tool time limit stopped the first try in shards 2 to 4, with nothing red, and they were run again whole. For part of that second run this lane had browser checks going beside it.
 - **With other patches:** with form 2, the same product code both ways, and a clash in one ledger record, `AssignmentReferenceSheet.jsx.json`. With the scratchpad patch, the same tree both ways. Applies with row 33 on top.
-- **Not checked:** a real phone and its own keyboard, Work View on a phone with the sheet open, Safari, Firefox.
+- **Not cured here, and on main too:** in Work View the sheet lies over Close, over Submit and over part of the answer box, up to 1366 by 768. Cured by `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, below. [Pictures](../docs/handoffs/lanes/secure-test-squeeze/shots/15-work-view.jpg)
+- **Not checked:** a real phone and its own keyboard, Safari, Firefox.
+
+# `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`
+
+**A fault on main.** On an ordinary assignment a student opens the reference sheet, then Work View. Work View fills the window, and the sheet lies on its Close, its Submit and part of the answer box, on a Chromebook too. With the patch, Work View ends where the sheet begins. [Pictures](../docs/handoffs/lanes/secure-test-squeeze/shots/15-work-view.jpg)
+
+| | |
+| --- | --- |
+| Base | main `e9327740ce0d` with `ASSIGNMENT-SHEET-BESIDE-QUESTION` and `ASSIGNMENT-SHEET-ON-A-PHONE` |
+| sha256 | `a9582a9a711aa53306fb46af9c7dfe3a6d7796071b754711473587d75d0c7e27` |
+| Tree after | `adfa08e5e894cd87a8a89dc3dc312323391ed8af` |
+| File under `src/` | `components/assessment/AssignmentReferenceSheet.jsx` only |
+| Server functions | none |
+| First load, by content | 0 bytes on all three pages, all three sheet patches on |
+| Ledger against its base, lint | exit 0, exit 0 |
+| Waits for the owner | yes: it changes what students see |
+
+**What changes, only while the sheet is open over Work View:**
+
+- The sheet is narrower in a window under 844 wide, so that Work View keeps 404 pixels. It is never under 240.
+- The number keypad lies over the sheet, so Work View gives up only what the keypad takes past the sheet. Without this, a sideways screen had no room left for the work.
+- On a short sideways screen, a math tool goes from two columns to one. In two, its boxes were 42 pixels wide.
+- An upright phone cannot open Work View. If a phone is turned with it open, Work View ends above the sheet.
+
+| Window, sheet open | Close, Submit, answer box: before | With the patch | Ordinary answer box | A tool's box (two to a row) |
+| --- | --- | --- | --- | --- |
+| 667 by 375 | covered | all free | 140 wide | 86 wide |
+| 780 by 439 | covered | all free | 140 | 86 |
+| 1024 by 500 | covered | all free | 228 | 130 |
+| 768 by 1024 | Submit free, the rest covered | all free | 288 | 157 |
+| 1024 by 768 | covered | all free | 228 | 153 |
+| 1366 by 768 | covered | all free | 490 | 281 |
+
+**The narrowest box, 86 pixels,** shows about five digits. It is 121 with no sheet, because the tool sets two boxes side by side.
+
+- **`assignmentReferenceSheetRoom.mjs`** (by hand, about two minutes) now walks Work View too: 36 checks, all pass. It goes red if the sheet covers Close, Submit, the answer box or any key, if a box is too narrow, or if Work View does not get its window back. On the parent, all 16 Work View cases fail.
+- **Mutations:** the room for the keypad taken out: 3 misses. The single column taken out: 3 misses, boxes 42 and 69 wide.
+- **Full suite:** running.
+- **With the question-screen lane's waiting patches** (`ONE-SUBMIT-IN-WORK-VIEW`, the landing group 7, `COMBINED-NINETEEN`): no conflict, and the same product code in either order. With `ONE-SUBMIT-IN-WORK-VIEW` merged in, all 16 Work View cases pass too. With form 2 the product code is also the same in either order, and the clash is the one ledger record already named.
+- **Not checked:** a real phone, Safari, Firefox.
 
 # `TEST-SCRATCHPAD-KEEPS-DRAWING`
 
@@ -214,3 +255,7 @@ On an ordinary assignment on a phone, the reference sheet covers the whole quest
 | Sign-in storage patch; patch 1 with form 2; the assignment sheet patch | the same both ways | no clash |
 
 Save-retry V5 is not out yet, so it was not tried.
+
+# CI's browser checks
+
+The lead's rule of 07:46 UTC. All these patches together on main `2e9ff54b9927`, each job replayed as its workflow file writes it. Main alone: CI's own run 51261092933 on that commit, a success. **Not run yet;** results go in the status page.

@@ -1,0 +1,251 @@
+diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
+new file mode 100644
+index 000000000..3d5ed0a91
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
+@@ -0,0 +1,16 @@
++# The reference sheet beside Work View (assignment)
++
++**What was wrong, on main too.** A student opens the reference sheet, then Work View. Work View fills the window, and the sheet lay on its Close, its Submit and part of the answer box, up to 1366 by 768.
++
++**What changes, only while the sheet is open over Work View:**
++
++- **At the side:** Work View ends where the sheet begins.
++- **The sheet narrows** below 844 pixels wide, so that Work View keeps 404: its buttons and an answer box wide enough to read. It is never under 240.
++- **On an upright phone** (Work View open, then the phone turned): Work View ends above the sheet.
++- **The number keypad** lies over the sheet, so Work View gives up only what the keypad takes past the sheet.
++
++- **On a short sideways screen** a math tool goes from two columns to one, so its boxes stay readable.
++
++With the sheet closed, nothing changes: the rules are drawn inside the open sheet and go with it. `WorkViewShell.css` is not touched.
++
++Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+index 3127fa4bc..338316aa5 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"0df865d63402436d","at":"+58,21","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
++{"key":"0f2140f448d746a7","at":"+224","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
+ {"key":"27912a5734d300ba","at":"+196,7","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"3cc8c730d5d01dea","at":"+93,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
+ {"key":"428d728b2a3f29b2","at":"+102,4","box":"d","what":"a fix: on a small screen an assignment's reference sheet sits beside the question, not over half of it (assignment-reference-sheet-room)"},
+@@ -7,10 +9,13 @@
+ {"key":"4faefe55d0b83250","at":"+40,41","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight, and it never covers the number keypad (assignment-reference-sheet-phone)"},
+ {"key":"50a1dd493380d7f3","at":"+28,6","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"5a26a72cb0728a5f","at":"+145","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
++{"key":"666c55c3bd97f51a","at":"+34,4","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
++{"key":"a0f27cc0aa06dd95","at":"+227","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
+ {"key":"a12a0676c8cdb678","at":"+141,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"b7f2d90e9a435897","at":"+148,5","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"bae1632354e2d971","at":"+1","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"bb1a8aec0bdf1cbe","at":"+156","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
++{"key":"c5e687f7a85d7a12","at":"+259","box":"d","what":"what a student sees, waits for the owner's yes: Work View ends where an assignment's open reference sheet begins, so its Close, Submit and answer box are in reach (assignment-reference-sheet-work-view)"},
+ {"key":"ccf088d8c34151ca","at":"+240","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"cdb4b67bd24f6913","at":"+235,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
+ {"key":"f2bbed91fe5c72cf","at":"+139","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
+diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
+index 8003d43b0..6c6ed969a 100644
+--- a/src/components/assessment/AssignmentReferenceSheet.jsx
++++ b/src/components/assessment/AssignmentReferenceSheet.jsx
+@@ -31,6 +31,10 @@ import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
+  * upright phone, or the right half of one held sideways, and the question is
+  * given the rest: it scrolls there with Submit in reach. The keypads come up
+  * over the sheet, not under it, so an answer can be typed while it is open.
++ *
++ * WORK VIEW fills the window, so the question's room did nothing there and the
++ * sheet lay on its Close, its Submit and the answer box. It now ends where the
++ * sheet begins, and the sheet narrows before Work View is too small to work in.
+  */
+ 
+ const TOOL = EXAM_TOOL_IDS.REFERENCE_SHEET;
+@@ -51,6 +55,27 @@ const typingOnKeypad = () => Boolean(document.activeElement?.matches?.('[data-ma
+ const inWorkView = () => document.documentElement.getAttribute('data-work-view-open') === 'true';
+ const heldSideways = () => window.innerWidth > window.innerHeight;
+ 
++// What Work View keeps beside the sheet: its buttons (168) and an answer box wide enough to read.
++const WORK_VIEW_KEEPS = 404;
++const WIDTH_BESIDE_WORK_VIEW = `clamp(240px, 100vw - ${WORK_VIEW_KEEPS}px, ${EXAM_TOOL_DRAWERS[TOOL]}px)`;
++const VIEW = 'body .mathmaster-work-view-host[data-open="true"]';
++const VIEW_WITH_KEYPAD = `html[data-mobile-keypad-open="true"] ${VIEW} > .mathmaster-work-view-body`;
++// Drawn with the open sheet and gone with it, so Work View needs nothing given back.
++// It also keeps room for the number keypad (WorkViewShell.css). The keypad lies over
++// the sheet, so only what reaches past the sheet is still taken. On a short sideways
++// screen a tool is two columns (MathToolMobileLayout.css): beside the sheet, one.
++const ROOM_ABOVE = `
++${VIEW} { bottom: ${PHONE_SHARE}; height: calc(var(--mm-work-view-height, 100dvh) - ${PHONE_SHARE}); }
++${VIEW_WITH_KEYPAD} { padding-bottom: max(0px, var(--mm-mobile-keypad, 0px) + 8px - ${PHONE_SHARE}); }`;
++const ROOM_BESIDE = `
++${VIEW} { right: ${WIDTH_BESIDE_WORK_VIEW}; }
++@media (orientation: landscape) and (max-height: 500px) {
++  ${VIEW_WITH_KEYPAD} { padding-right: max(0px, var(--mm-mobile-keypad-width, 0px) + 8px - ${WIDTH_BESIDE_WORK_VIEW}); }
++}
++@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
++  ${VIEW} :is(.mathmaster-tool-split, .mathmaster-tool-grid) { grid-template-columns: minmax(0, 1fr) !important; }
++}`;
++
+ /** While the sheet is open: is the screen sideways, is Work View open behind it, is the number keypad in use? */
+ const usePhoneShape = (open) => {
+   const [shape, setShape] = useState({ sideways: false, workView: false, typing: false });
+@@ -196,10 +221,10 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+     ? {
+       zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,
+       ...(phone.sideways
+-        ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: '50vw', borderLeft: '1px solid var(--mm-border)' }
++        ? { top: phone.workView ? 0 : 'var(--mm-student-identity-stack-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : '50vw', borderLeft: '1px solid var(--mm-border)' }
+         : { left: 0, right: 0, bottom: 0, height: PHONE_SHARE, borderRadius: '16px 16px 0 0', borderTop: '1px solid var(--mm-border)' }),
+     }
+-    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
++    : { top: 'var(--mm-exam-toolbar-offset, 0px)', right: 0, bottom: 0, width: phone.workView ? WIDTH_BESIDE_WORK_VIEW : `min(${EXAM_TOOL_DRAWERS[TOOL]}px, 100vw)`, borderLeft: '1px solid var(--mm-border)', ...(phone.typing ? { zIndex: phone.workView ? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD } : null) };
+ 
+   // Portalled to the body: inside the question it would sit in that column's
+   // stacking context, under Work View whatever its own layer says.
+@@ -231,6 +256,7 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+         ...placement,
+       }}
+     >
++      <style>{phoneSide === 'bottom' ? ROOM_ABOVE : ROOM_BESIDE}</style>
+       <header style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: narrow ? '4px 8px 4px 16px' : '12px 16px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)' }}>
+         <div style={{ minWidth: 0 }}>
+           {/* On a phone the heading keeps to one line, whatever the text size, and Close to its mark: the room is the formulas'. */}
+diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
+index 25e118615..3cc44d260 100644
+--- a/tests/browser/assignmentReferenceSheetRoom.mjs
++++ b/tests/browser/assignmentReferenceSheetRoom.mjs
+@@ -20,7 +20,11 @@
+  * And the sheet never covers a key the student opened: with it open, every key
+  * of the number keypad can be pressed (it exists at 768 wide or less, or 500
+  * tall or less), in Work View too, and wider, every key of the math tools under the answer box.
+- * Hand-run, about 50 seconds. Exit 1 on any miss. Nothing leaves localhost.
++ * Work View fills the window, and the sheet used to lie on its Close, its Submit
++ * and the answer box: at six sizes, each must be whole beside the sheet, the box
++ * wide enough to read, the box still in sight while the number keypad is up, and
++ * Work View its full size again when the sheet closes.
++ * Hand-run, about a minute. Exit 1 on any miss. Nothing leaves localhost.
+  */
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+@@ -122,7 +126,76 @@ const typeAt = async ([width, height, where, workView = false]) => {
+   } catch (error) { misses += 1; console.log(`MISS ${width}x${height}, keys: did not run: ${error.message.split('\n')[0]}`); }
+   await context.close();
+ };
+-const lanes = async () => { while (typing.length) await typeAt(typing.shift()); };
++const OPEN_VIEW = '.mathmaster-work-view-host[data-open="true"]';
++const BOX = ':is(math-field, input:not([type=radio]):not([type=checkbox]))';
++const workView = async ([width, height, tool, textScale, turned]) => {
++  const label = `${width}x${height}, Work View${tool ? ' with a tool' : ''}${textScale ? `, text at ${textScale * 100}%` : ''}${turned ? ', opened sideways and turned' : ''}`;
++  const context = await browser.newContext({ viewport: turned ? { width: height, height: width } : { width, height }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  page.setDefaultTimeout(15_000);
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/assignmentGraphingCalculator.html?calc=graphing&sheet=1${tool ? '&tool=dataModelingLab' : ''}`, { timeout: 120_000 });
++    const button = page.getByRole('button', { name: /References/ }).first();
++    await button.waitFor({ state: 'attached', timeout: 60_000 });
++    if (textScale) await page.evaluate((scale) => document.documentElement.style.setProperty('--mm-text-scale', String(scale)), textScale);
++    await page.waitForTimeout(600);
++    await button.evaluate((node) => node.click());
++    await page.locator('[data-reference-sheet]').waitFor();
++    await page.locator('button', { hasText: 'Open Work View' }).first().evaluate((node) => node.click());
++    await page.locator(OPEN_VIEW).waitFor();
++    if (turned) await page.setViewportSize({ width, height });
++    await page.waitForTimeout(500);
++    const box = page.locator(`${OPEN_VIEW} ${BOX}`).first();
++    for (let step = 2; tool && step <= 5 && !(await box.count()); step += 1) { await page.locator(`${OPEN_VIEW} button`, { hasText: new RegExp(`^${step}(:|$)`) }).first().evaluate((node) => node.click()).catch(() => {}); await page.waitForTimeout(400); }
++    // Each part at its left, middle and right: is it what a finger there would press?
++    const seen = await page.evaluate(async ([view, boxes]) => {
++      const host = document.querySelector(view);
++      const frame = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
++      const shown = (node) => node.checkVisibility() && node.getBoundingClientRect().width > 20;
++      const covered = async (name, node) => {
++        if (!node) return `${name} was not found`;
++        node.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame();
++        const at = node.getBoundingClientRect();
++        const free = [0.05, 0.5, 0.95].filter((part) => { const hit = document.elementFromPoint(at.left + at.width * part, at.top + at.height / 2); return hit && (node.contains(hit) || hit.contains(node)); }).length;
++        return free === 3 ? null : `${name} covered, ${free} of 3 points free`;
++      };
++      const buttons = [...host.querySelectorAll('button')].filter(shown);
++      const answer = [...host.querySelectorAll(boxes)].find(shown);
++      const over = [...document.querySelectorAll('[data-reference-sheet-item]')].filter((item) => item.scrollWidth > item.clientWidth + 1).length;
++      return {
++        wrong: [await covered('Close', buttons.find((node) => node.innerText.trim().startsWith('Close'))), await covered('Submit', buttons.filter((node) => /^(Submit|Check)/.test(node.innerText.trim())).pop()), await covered('the answer box', answer), over && `${over} formulas are wider than the sheet`].filter(Boolean),
++        box: Math.round(answer?.getBoundingClientRect().width || 0),
++        sheet: Math.round(document.querySelector('[data-reference-sheet]').getBoundingClientRect().width),
++      };
++    }, [OPEN_VIEW, BOX]);
++    // A tool's boxes may stand two to a row; the student must still read what they typed.
++    if (seen.box < (tool ? 80 : 130)) seen.wrong.push(`the answer box is only ${seen.box}px wide`);
++    if (tool) {
++      await box.focus();
++      await page.waitForTimeout(500);
++      if (await page.locator(KEYPAD).count()) {
++        const typed = await box.evaluate((node) => { const at = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); });
++        if (!typed) seen.wrong.push('with the keypad up the box being typed in is out of sight');
++        const keys = await keysFree(page, KEYPAD);
++        if (keys.covered.length) seen.wrong.push(`${keys.covered.length} of ${keys.keys} keys covered`);
++      }
++    }
++    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/view-${width}x${height}${tool ? '-tool' : ''}${textScale ? '-large' : ''}.png` });
++    await page.getByRole('button', { name: 'Close reference sheet' }).click();
++    await page.locator('[data-reference-sheet]').waitFor({ state: 'detached' });
++    await page.waitForTimeout(300);
++    const left = await page.locator(OPEN_VIEW).first().evaluate((node) => { const at = node.getBoundingClientRect(); return [Math.round(at.width), Math.round(at.height)]; });
++    if (left[0] !== width || left[1] !== height) seen.wrong.push(`with the sheet closed Work View is ${left.join(' by ')}, not the window`);
++    if (seen.wrong.length) misses += 1;
++    console.log(`${seen.wrong.length ? 'MISS' : 'PASS'} ${label}: answer box ${seen.box}px, sheet ${seen.sheet}px${seen.wrong.length ? ` (${seen.wrong.join('; ')})` : ''}`);
++  } catch (error) { misses += 1; console.log(`MISS ${label}: did not run: ${error.message.split('\n')[0]}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/view-X-${width}.png` }); }
++  await context.close();
++};
++const views = [[667, 375], [780, 439], [1024, 500], [768, 1024], [1024, 768], [1366, 768]].flatMap((size) => [size, [...size, 'tool']]);
++// Work View does not open on an upright phone, but one can be turned with it open.
++views.push([390, 844, '', 0, 'turned'], [390, 844, 'tool', 0, 'turned'], [780, 439, '', 2], [1366, 768, '', 2]);
++const lanes = async () => { while (typing.length) await typeAt(typing.shift()); while (views.length) await workView(views.shift()); };
+ await Promise.all([lanes(), lanes(), lanes()]);
+ await browser.close();
+ process.exit(misses ? 1 : 0);
+diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
+index d4c392ee3..993a9fa28 100644
+--- a/tests/platform/referenceSheetShell.test.mjs
++++ b/tests/platform/referenceSheetShell.test.mjs
+@@ -240,7 +240,7 @@ test('on a phone the sheet leaves the question the rest of the screen, and never
+   // One number draws the sheet and makes its room, so they cannot part.
+   assert.match(sheet, /side === 'right' \? '50vw' : PHONE_SHARE/);
+   assert.match(sheet, /bottom: 0, height: PHONE_SHARE,/);
+-  assert.match(sheet, /bottom: 0, width: '50vw',/);
++  assert.match(sheet, /bottom: 0, width: phone\.workView \? WIDTH_BESIDE_WORK_VIEW : '50vw',/);
+   assert.match(sheet, /const phoneSide = open && narrow \? \(phone\.sideways \? 'right' : 'bottom'\) : null;/, 'a phone only');
+   // The keypad's own layers, read from the files that set them.
+   const layer = (name) => Number(sheet.match(new RegExp(`const ${name} = (\\d+);`))?.[1]);
+@@ -255,3 +255,31 @@ test('on a phone the sheet leaves the question the rest of the screen, and never
+   assert.match(sheet, /\.\.\.\(phone\.typing \? \{ zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : UNDER_THE_KEYPAD \} : null\)/);
+   assert.match(sheet, /zIndex: phone\.workView \? PHONE_LAYER_IN_WORK_VIEW : PHONE_LAYER,/);
+ });
++
++test('an open Work View ends where the sheet begins, and gets its window back', () => {
++  // It fills the window at a layer the question's room cannot move, and the sheet lay on its Close, its Submit
++  // and the answer box, on a Chromebook too (tests/browser/assignmentReferenceSheetRoom.mjs draws it).
++  const read = (name) => readFileSync(new URL(`../../src/components/${name}`, import.meta.url), 'utf8');
++  const sheet = executableSource(read('assessment/AssignmentReferenceSheet.jsx'));
++  const css = read('common/WorkViewShell.css');
++  assert.match(css, /\.mathmaster-work-view-host\[data-open="true"\] \{\s*position: fixed;\s*inset: 0;/, 'the rule this answers');
++  // The rules are drawn inside the open sheet, so they are gone with it and nothing has to be given back.
++  assert.match(sheet, /<style>\{phoneSide === 'bottom' \? ROOM_ABOVE : ROOM_BESIDE\}<\/style>/);
++  assert.match(sheet, /if \(!sheet \|\| !open \|\| [^\n]*\) return null;/, 'and a closed sheet draws nothing');
++  assert.match(sheet, /const VIEW = 'body \.mathmaster-work-view-host\[data-open="true"\]';/, 'the same element, and a stronger rule');
++  // One width draws the sheet, on every screen where it is at the side, and ends Work View.
++  assert.equal((sheet.match(/width: phone\.workView \? WIDTH_BESIDE_WORK_VIEW : /g) || []).length, 2);
++  assert.match(sheet, /\$\{VIEW\} \{ right: \$\{WIDTH_BESIDE_WORK_VIEW\}; \}/);
++  assert.match(sheet, /\$\{VIEW\} \{ bottom: \$\{PHONE_SHARE\}; height: calc\(var\(--mm-work-view-height, 100dvh\) - \$\{PHONE_SHARE\}\); \}/);
++  // The keypad lies over the sheet: Work View gives up only what reaches past it.
++  assert.match(sheet, /padding-right: max\(0px, var\(--mm-mobile-keypad-width, 0px\) \+ 8px - \$\{WIDTH_BESIDE_WORK_VIEW\}\);/);
++  assert.match(sheet, /padding-bottom: max\(0px, var\(--mm-mobile-keypad, 0px\) \+ 8px - \$\{PHONE_SHARE\}\);/);
++  // A short sideways screen puts a tool in two columns; beside the sheet its boxes were 42px wide.
++  assert.match(read('student/MathToolMobileLayout.css'), /mode-landscape \.mathmaster-tool-split,\s*\.mathmaster-question-container\.mode-landscape \.mathmaster-tool-grid \{[^}]*grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\) !important;/, 'the rule this answers');
++  assert.match(sheet, /:is\(\.mathmaster-tool-split, \.mathmaster-tool-grid\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
++  // The names Work View reads its own height and the keypad's size by.
++  for (const name of ['--mm-work-view-height, 100dvh', '--mm-mobile-keypad-width, 0px', '--mm-mobile-keypad, 0px']) assert.ok(css.includes(`var(${name})`), name);
++  // Its buttons and an answer box wide enough to read are kept, whatever the window.
++  const rail = Number(css.match(/\[data-layout="mobile"\]\[data-controls="side"\] > \.mathmaster-work-view-body \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(124px, (\d+)px\);/)[1]);
++  assert.ok(Number(sheet.match(/const WORK_VIEW_KEEPS = (\d+);/)?.[1]) >= rail + 230);
++});
