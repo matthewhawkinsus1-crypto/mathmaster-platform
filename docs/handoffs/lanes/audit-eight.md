@@ -25,6 +25,29 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 5 (`b8d54e3ab7b5`, third cut; circle graphs, off) | **TAKE** | Nothing. The first two cuts (`ed29b266ca7d`, `1907600ffb59`) are void. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
+### Third batch of polish fixes, cut again (no switch)
+
+From `claude/lane-polish-fixes` (`744ef9674`). Every sha256 and tree matches, and ledger is 0 for each alone. All need the owner's yes. The table further down is for the first cuts.
+
+| Patch | Verdict |
+| --- | --- |
+| `PROJECTOR-EQUATION` `8cba2b135831` | **DO NOT TAKE this cut: the class can read a wrong equation** |
+| `ASSIGNMENT-ROWS` `50b0d10f3342` | TAKE |
+| `PLANES-FIT` `cdc860c34469` | TAKE |
+| `TEACHER-NOT-ADDED-YET` `faa10d35b51c` | TAKE |
+| `VIEW-STUDENT-WORK` `c3270de89f9c` | TAKE; for main `5f52032a5` |
+| `GRADEBOOK-TABLE` `633aae768acb`, `AI-NOT-SET-UP` `f1264da670ec` | TAKE, unchanged |
+
+- **`PROJECTOR-EQUATION`: the end of a long equation is still out of sight, and now it does not look cut.** At 1024x768 the projector shows "5(x − 5) − 2 = 2(x + 3) − 4". The equation ends in 42. The first cut lost half of the equation, which anyone would notice; this one loses the last digit.
+  - The lane's own check fails here, on the patch alone and with the others: 92 of 99 whole at 1024, 48 of 50 at 1280 and at 1366, 42 of 50 at 390, 50 of 50 at 1920.
+  - **Why:** the size comes from a guess at the width, 0.62 em for each character. A minus sign with its spaces is about 1.2 em. I measured 2,357 different equations from the server's own maker, and 209 are wider than the guess, by up to 6%.
+  - **Owed:** measure the drawn equation and fit it, or guess with real room to spare, and have the check compare the ink of the last character with the box.
+- **`ASSIGNMENT-ROWS`:** paused, archived and Library rows no longer say OPEN. I took out the paused rule and the archived rule in turn, and each time the check goes red on a laptop and a phone.
+- **`PLANES-FIT`:** at ten window sizes, light and dark, axis names are 11.9 px or more and plane names 10.4 or more. No plane is cut and no name leaves the frame in 24 turns by arrow key. With the letters put back to their old size the check goes red. Raised, not owed: with browser text at 150% or 200%, P1 and P3 lie on each other as the question opens.
+- **`TEACHER-NOT-ADDED-YET`:** the new check goes red without the line it is for.
+- **`VIEW-STUDENT-WORK`:** the same as the cut I read, but for main's own sentence about a scratchpad.
+- **All seven together on `5f52032a5`:** lint 0, build 0. Six of the seven browser checks pass, and the projector's fails. They meet only in two lists of tests: keep every line. First load grows by 77 bytes. My full suite on them is queued; until it is clean, each TAKE waits for it.
+
 ### Third batch of polish fixes (no switch)
 
 From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. All seven match on sha256 and tree, ledger 0 and lint 0 each, and each also applies to today's main `870b3d781`. All need the owner's yes. My full suite on the seven together is clean: 22,107 tests, 22,105 pass, 0 fail, 2 skipped. The lane's: 22,114 pass, 0 fail, 2 skipped. The three owed below are still owed.
@@ -49,6 +72,23 @@ From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. A
 - Raised, not owed: on a phone the result column of "View Student Work" needs a sideways swipe; its table's hidden caption does not mention the "Expected" column. The projector ignores a question's own `showEquation: false`, which would matter if the bank ever held one. At 200% text a long email runs just past the sign-in card.
 
 ### Lesson and My Math Path content, patches 3 and 4 (no switch)
+
+**Cut again on 23 December (`24b207e00`).** I read every line that changed since the first cuts, and this is the verdict that counts. All need the owner's yes.
+
+| Patch | Verdict |
+| --- | --- |
+| `CONTENT-FIXES-3-WORDING` `e6867112f622` (tree `f03cd40c3`) | **TAKE, once my full run is clean** |
+| `CONTENT-FIXES-4-EXPLANATIONS` `fe6c079eb7ba` (tree `b45030837`) | **TAKE, once my full run is clean** |
+| `CONTENT-FIXES-5-TAGS` `1adaa33aafc0` (tree `6139c1f56`) | **TAKE for wording and tags, once my full run is clean**; its keys are audit ten's |
+
+- **What I owed them is done.** The inverse question takes a typed right answer for every h and k from -3 to 3, and refuses three wrong ones each time. No question shows two signs in a row. "0-(-7)" now makes 7.
+- **I drew the 11 families that changed**, 2,250 questions, and looked for new faults the lane's tests do not: none. Then I drew all 617 question families the three patches change, 122,700 questions. "+0" and "1x" still show in some, as before; raised, not owed.
+- **The new tests do their work.** `pathQuestionWriting` fails on the first cut of patch 3, and `pathExplanationArithmetic` on the first cut of patch 4. Both pass now, with the 1,116 tests about paths and banks.
+- Ledger 0 for each patch on the one before it, lint 0, build 0. One built file differs, the Path coverage screen, besides the list of files.
+- **For the integrator:** against `main` itself the ledger exits 1 on the stack, because later patches replace lines that earlier ones recorded. Whoever joins them must run it with `--write-pending --prune`.
+- `CONTENT-FIXES-3-TO-5-EXAM` came again (`cb8cab550dcc`) on top of these. One ASVAB explanation is better. The two faults I listed for it below are still owed, and so is the one in `CONTENT-FIXES-2-EXAM`.
+
+**The first cuts:**
 
 From `claude/lane-content-fixes` (`c0db0c5ee`), on its patches 1 and 2. Every sha256 and tree matches; ledger 0 and lint 0 for each. All need the owner's yes. Students meet the My Math Path part only after the owner publishes a release. Audit ten has the answer keys.
 
@@ -106,7 +146,11 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
   - **Planted faults:** a new tracker on every draw, two of three cases red; the class chooser's new line taken out, the TEAMS case red.
   - Ledger 0, lint 0, build 0. Two built files differ from #928, the shared app file and the teacher workspace, besides the list of files. First load grows by 8 bytes.
   - **Not run by me:** the full suite on it. I will run it on the next cut.
-- The new join and the new cut of patch W carry the same code, so they carry the same two faults. They wait for the next cut.
+- **Second cut (`53fee54df475`, tree `04838c54180d`): TAKE WITH CHANGES. The same three things are owed.** It was cut before the lane had my findings.
+  - Grade Export in today's view still opens on the class before.
+  - The second fault is worse: the same steps now leave an empty page that says Home, because today's sidebar passes no screen name.
+  - The lane's three cases pass on it. Lint, the build and a full suite are not run by me on this cut.
+- The new join carries the same code, so it waits for the next cut. Patch W's product code has not changed (`382710db1ae4`), so my TAKE on that code stands. On the next join I will run W's new case and both sides' browser checks.
 
 ### Accessibility patch W: "Assign to class" (no switch)
 
