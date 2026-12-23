@@ -4,11 +4,45 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Owed follow-ups
 
-- **Before the demo gains a course Test:** hold the preview's `isDeepStrictEqual` (`previewServer/node.js`) with a test. If it always answers "equal", nothing goes red today. `functions/testCycleFunctions.js` uses it only to decide whether a course Test's projection is written again, so a course Test's state would stop reaching the student's card. Compared with Node's own on 400 pairs of values it differs on 6, all with a `Date`: two different dates read as equal.
+- None open. The `isDeepStrictEqual` one is closed by `DEMO-PEOPLE` (`demoSchoolStandIns.test.mjs`; my own fault there goes red).
 
 ## Verdicts
 
-### 23 December 2026, 19:47 UTC: `main` `5083a3cd6aac`, and the scratch merge the last browser jobs run on. Read this one
+### 23 December 2026, 23:54 UTC: `DEMO-PEOPLE`, `DEMO-SCRATCHPADS`, and the preview that now holds `main` `5083a3cd6aac`. Read this one
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| `DEMO-PEOPLE` | `c55b0fd872de62e8a2fb4d5d76b2d10bf429eb95c083613d4be81da4e601a012` | **TAKE WITH CHANGE**: the two below |
+| `DEMO-SCRATCHPADS` | `2c5eeaf9c1cd20e07d3c4abcba9da8c9dea87af9e2a8c74789ea3934d68969f2` | **TAKE** |
+
+**Changes to `DEMO-PEOPLE`**, both in `ll-audit-demo-school/CHANGE-9-REWARD-DAY.patch` (sha256 `554fc0f1f60897a95a247a42b17aa2abd63994972b1eb860827d55f14527098f`, laid on both patches), for the demo lane to check and cut:
+1. **A student marked absent is handed a reward that day.** With the school opened on 9 December, Quinn Adler is absent on 4 December and was handed the pens at 10:30 that morning; the same on 19 May (14 May). `build.mjs` counts work and points as being there, but not a reward asked for or handed out. By the roll's own draw it can happen on 6 of the 23 school Wednesdays from December to May; 9 December and 19 May I made and saw. The preview's day, 16 December, is not one. Change: those two steps count too. New test on 9 December: red without the line, green with it.
+2. **"The family wrote back and asked for a check-in this week."** The email is of 9 December and its follow-up is due on 17 December, the week after; both stand in one entry of Families, Contact. Change: "asked for a check-in after the next lesson."
+
+**Read:** every changed line of both. Only `tests/` changes; nothing under `src/`, `functions/`, rules, workflows or `scripts/`. The video school and the ordinary test school run none of it: the new calls ask for `window.__demoSchool` first, and the plans are used only for the states school. No condition, family member's name or way to reach one. No real name.
+
+**Trees:** on `1e4c476c2673`, twenty `e3e8488f8e48`, both `de03ce9fd08e`, as the lane has them.
+
+| Ran on `de03ce9fd08e` | Result |
+| --- | --- |
+| The demo school's tests | 90 of 90 |
+| `demoEveryScreen.mjs` on its built preview, in the rig, CI's font | exit 0, 64 screens |
+| By hand, 1366x768, as the teacher | Attendance 28 present, 2 late; Conduct the same two tardies and nothing else; To review 2 questions; one reward waiting, and "Fulfilled" clears it; drawn working opens on two lessons; no error, no sideways scroll |
+| As Harper Dunn | 25 points earned, 20 used, 5 left, the request waiting: the teacher's screen agrees |
+| All 13 questions' right page and one wrong page each, drawn and looked at | the algebra is right, and each slip is one a student makes |
+| Eight school days, 9 December to 19 May | the two findings above and nothing else; nothing dated after "now" |
+| Eleven faults of mine (`plant-faults-3.py`) | 10 red; "every hand is the same hand" survives |
+
+**Not run by me for these two:** the full suite and `tests/tools` (the lane's: 22,638 of 22,640, 2 skipped; 2,031 of 2,031), CI's browser jobs, the classic view by hand.
+
+**The preview is now `770b4fa5a3aa` and holds `main` `5083a3cd6aac`.** Compared with my scratch merge (`97bafb547259`), the product differs in one thing: the new view's Home names a student on no roster by every class of the school (`TeacherWorkspace.jsx`, `NewTeacherHome.jsx`, `homeModel.js`, with a line in `colleagueClassJourneys.mjs` and in `newTeacherViewGrading.test.mjs`). The rest is the ledger, pictures and notes.
+- **All patches apply there, same bytes.** The twenty: `a6f45dbcc82ede14bf1c82844c5f53cc7d707b94`. With both of these: `880065e44b3c40fd4d4a9be5e0383af035cf41af`. That and the video school's pin: `60e07ceab9fbc34831f5a6115cae40958cb449fe`.
+- **`ledger:switches` is green there** with the twenty. CI's list is the same 84.
+- **To run again there:** `pass3-student-journeys` (the changed driver), `teacher-new-view` and `browser-accessibility-new-teacher-view` (they open that Home). The other finished jobs draw it the same: the new words need a class of a colleague's, and only `colleagueClassJourneys.mjs` has one.
+
+**Browser jobs on the scratch merge, tree `6a735a318d23`, CI's fonts, two at a time:** 22 student-teacher-journeys, 21 pass and `teams-family-emails` red as it is on this machine (its 139 checks pass); 13 teacher accessibility and `browser-readability` jobs, 13 pass; `browser-large-text/1` and `/2` pass. **37 in, 36 pass.** Running: large text 3, keyboard sweep 6, Math Tools Lab 3. Then on the preview's own tree: forced colours 4, work view 2, and the three above.
+
+### 23 December 2026, 19:47 UTC: `main` `5083a3cd6aac`, and the scratch merge the last browser jobs run on
 
 **One small patch more is needed, only with `main` `7ce89961f5ce` or later: a new pin for the video school (below).** The twenty themselves apply with the same bytes. `main` `5083a3cd6aac` (#901) shares `fakeFirestore.js` and `fixture.js` with the set; none clashes there. **On the preview as it is, all twenty stay TAKE. On this `main` they are TAKE WITH CHANGE: that pin.**
 
@@ -694,6 +728,10 @@ This is where each stands before slice 2. It is not a verdict.
 | Algebra I, Period 5 is Honors | No. Standard | No |
 
 ## Polish notes
+
+- `DEMO-SCRATCHPADS`: its test "one student's hand is their own" stays green if every student has the same slant, size and ink, because the shake alone makes two pages differ. Hold two students' ink or slant.
+- `DEMO-PEOPLE`: on earlier days up to five students are late in Attendance and Conduct has no tardy for that day. Not a contradiction in the product, where the two are kept apart, but a coordinator who steps back a day may ask.
+- `DEMO-PEOPLE`, school opened on 6 January: all five contacts fall on 18 December, and one follow-up is due on 28 December, in the break.
 
 Rows marked "after slice 4" are newest. The others were seen on `19a69d6ac`, before any slice; "slice 1 fixes" means checked here with slice 1 applied.
 

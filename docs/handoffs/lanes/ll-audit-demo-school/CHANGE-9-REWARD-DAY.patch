@@ -1,0 +1,51 @@
+diff --git a/tests/browser/teacherWorkflow/demoWork/build.mjs b/tests/browser/teacherWorkflow/demoWork/build.mjs
+index 069be954f..9a902908f 100644
+--- a/tests/browser/teacherWorkflow/demoWork/build.mjs
++++ b/tests/browser/teacherWorkflow/demoWork/build.mjs
+@@ -227,8 +227,9 @@ export const planDemoWork = ({ school, now }) => {
+   const worked = new Set([
+     ...answers.map(({ student, when }) => dayWorked(student, when)), ...path.map((step) => dayWorked(step.path.student, step.when)), ...tests.map((step) => dayWorked(step.practiceTest.student, step.when)),
+     ...kept.map(({ when, arrives }) => dayWorked({ id: arrives.path.split('/')[1] }, when)), ...goals.map(({ when, goal }) => dayWorked(goal.student, when)),
+-    // … or is given points in class.
++    // … or is given points in class, or asks for a reward, or is handed one.
+     ...people.filter(({ does }) => does).map(({ when, does }) => dayWorked({ id: does.data.studentId }, when)),
++    ...people.filter(({ reward, handedOut }) => reward || handedOut).map(({ when, reward, handedOut }) => dayWorked({ id: (reward || people.find((step) => step.reward?.index === handedOut.index).reward).studentId }, when)),
+   ]);
+   const workedOn = (studentId, day) => worked.has(`${studentId} ${day}`);
+   people.push(...attendanceSteps({ ...inClass, classIds: [DEMO_ALGEBRA1_CLASS, DEMO_ALGEBRA2_CLASS, HONORS_CLASS], workedOn }), ...rollToday({ classId: DEMO_ALGEBRA2_CLASS, studentsOf: inClass.studentsOf, late: TARDIES.map(({ place }) => place), now }));
+diff --git a/tests/browser/teacherWorkflow/demoWork/people.js b/tests/browser/teacherWorkflow/demoWork/people.js
+index cc836d182..fb10e0549 100644
+--- a/tests/browser/teacherWorkflow/demoWork/people.js
++++ b/tests/browser/teacherWorkflow/demoWork/people.js
+@@ -54,7 +54,7 @@ const WHO = Object.freeze({
+ /** Contacts with families. `ago` and `followUp` are days before and after today; `done` is when the follow-up was closed. */
+ const CONTACTS = Object.freeze([
+   { classId: DEMO_ALGEBRA2_CLASS, who: 'unfinished', ago: 16, at: 15 * 60 + 40, method: 'phone', category: 'missingWork', notes: 'Talked through the lesson that is not finished.', outcome: 'The family will set aside time this week.', followUp: -9, done: 8 },
+-  { classId: DEMO_ALGEBRA2_CLASS, who: 'lowest', ago: 7, at: 15 * 60 + 50, method: 'email', category: 'academics', notes: 'Shared how the last lessons went and when tutorials are.', outcome: 'The family wrote back and asked for a check-in this week.', followUp: 1 },
++  { classId: DEMO_ALGEBRA2_CLASS, who: 'lowest', ago: 7, at: 15 * 60 + 50, method: 'email', category: 'academics', notes: 'Shared how the last lessons went and when tutorials are.', outcome: 'The family wrote back and asked for a check-in after the next lesson.', followUp: 1 },
+   { classId: DEMO_ALGEBRA2_CLASS, who: 'highest', ago: 2, at: 16 * 60 + 5, method: 'phone', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
+   { classId: DEMO_ALGEBRA1_CLASS, who: 'unfinished', ago: 9, at: 12 * 60 + 25, method: 'voicemail', category: 'missingWork', notes: '', outcome: 'Left a message asking for a call back.', followUp: -2 },
+   { classId: DEMO_ALGEBRA1_CLASS, who: 'highest', ago: 1, at: 15 * 60 + 35, method: 'text', category: 'positiveContact', notes: '', outcome: 'Shared the good news about the last lessons.' },
+diff --git a/tests/platform/demoSchoolPeople.test.mjs b/tests/platform/demoSchoolPeople.test.mjs
+index a3a7aa8dc..3cfe28894 100644
+--- a/tests/platform/demoSchoolPeople.test.mjs
++++ b/tests/platform/demoSchoolPeople.test.mjs
+@@ -72,6 +72,18 @@ test('every student has one mark on each of the last five school days, and nobod
+   marks('absent').forEach(({ studentId, dateKey }) => assert.ok(!worked(studentId).has(dateKey) && !givenPoints.has(`${studentId} ${dateKey}`), `${studentId} was there on ${dateKey}`));
+ });
+ 
++// On 9 December the reward is handed out on a day the student's chance says absent; on 16 December it is not.
++test('nobody asks for a reward or is handed one on a day they are marked absent', async () => {
++  const { school: earlier } = await makePreviewSchool({ now: Date.parse('2026-12-09T17:00:00Z') });
++  [school, earlier].forEach((made) => {
++    const records = Object.entries(made);
++    const absent = new Set(records.filter(([key, { kind, evidence }]) => key.startsWith('studentSupportEvents/') && kind === 'liveAttendance' && evidence.attendanceMark === 'absent').map(([, { studentId, evidence }]) => `${studentId} ${evidence.dateKey}`));
++    assert.ok(absent.size > 0);
++    records.filter(([key]) => key.startsWith('classRewardRequests/')).forEach(([, { studentId, requestedAt, resolvedAt }]) => [requestedAt, resolvedAt].filter(Boolean)
++      .forEach((when) => assert.ok(!absent.has(`${studentId} ${dayOf(Date.parse(when))}`), `${studentId} was there on ${when}`)));
++  });
++});
++
+ test('today the class in the room has its roll taken, late for the two who have a tardy, and the others wait for theirs', () => {
+   const roll = inCollection('studentSupportEvents').filter(({ kind, dateKey }) => kind === 'liveAttendance' && dateKey === TODAY);
+   assert.deepEqual(roll.map(({ studentId }) => studentId).sort(), students.filter(({ classId }) => classId === 'c-alg2-p3').map(({ id }) => id).sort());
