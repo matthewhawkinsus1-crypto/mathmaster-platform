@@ -58,9 +58,9 @@ So the step is recorded wrong and a stray number sits in the answer. It happened
 
 **The change I tried, for a lane to cut,** `src/components/question/RichQuestionRuntime.jsx:494`: put `!step && ( … )` round the value of `autoFocus`. The step already says "Now answer the part below." With it the table's last column, and main's own journey passes. One platform test, "shared student runtimes use the answer-entry behavior", names that line and goes red: it has to move, with its reason. The new check should type a run of two digits.
 
-## The answer box: both breaks are caught, or named
+## The answer box: both leftover breaks are caught
 
-The browser job on the tree with my two breaks is red, at "an empty box says the line that gives its example": the math box not given the line's words is caught by `studentAccessibleNames.mjs`. The other, the graph's line losing its name, is still being tried in the second job.
+The browser job on the tree with my two breaks is red, at "an empty box says the line that gives its example": the math box not given the line's words is caught by `studentAccessibleNames.mjs`. The other, the graph's line losing its name, is caught by `assignmentChromeJourneys.mjs`: "under a graph the boxes are empty, and heard with the example above them". CI runs both files, so no test is owed. Nothing of mine is open on this patch.
 
 ## Main is `474dd9eef5ed` now (#942)
 
