@@ -4,6 +4,44 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:39 UTC on 2026-12-23: READY: STAAR patch 4 alone; the answer-checker stack of five; all switches on adds 34 KB to student Home; fourth polish gather
+
+Your page is unchanged since `2b3c6356b`; main is still `870b3d78159b`.
+
+### READY (my own full runs on main `870b3d78159b`, each tracked, alone in its worktree, no re-run)
+
+| row | patch file, sha256 | trees on `870b3d78159b` | what ran | server functions | first load |
+| --- | --- | --- | --- | --- | --- |
+| **STAAR patch 4 alone** (STAAR-REFERENCES-WINDOW-FITS as the lane cut it to stand alone) | `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86` | `5f5af0a4e3d7`, ledger exit 0 | lint, build, first-load budget, build:firebase, manifest exit 0; shards 5,595 + 5,506 + 5,559 + 5,452 = **22,112 tests, 22,110 passed, 0 failed, 2 skipped**; writing-standard test exit 0 (run by hand after the run: I had typed a wrong command for it in the run itself) | none | budget exit 0 as built |
+| **Answer-checker stack, five commits in this order:** bank keys, sentence, labels (already READY rows), then **SIMILAR-PROBLEM**, then **PATH-BANK-REGRESSION-TOLERANCE (stacked-on-keys form)** | the first three as posted; `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b`; `971f4d84a1f22a5b415b670f6b673495cb660064a8011db3c7aadebbe7740e41` (both on `claude/lane-answer-checker-survey`, `slice-patches/`) | `013dfc45c585`, `05dc9419605c`, `dc8c293d3fe7`, `c58748117c2a`, `4f4ed22877f3`; ledger of the whole stack against main exit 0 | the same quick gates all exit 0; shards 5,324 + 5,631 + 5,406 + 5,761 = **22,122 tests, 22,120 passed, 0 failed, 2 skipped**; writing-standard exit 0; `release:path:verify` exit 0 | none | lane and audit: 0 / 0 / 0 by content; budget exit 0 |
+
+Both audits TAKE (board, 23:15). **For whoever opens the stack:** as one pull request of five commits the ledger passes. If keys, sentence and labels are opened first and the last two follow as their own pull request, the ledger fails on two records for `pathReleaseManifest.generated.js`; the lane has the re-key rehearsed (one record file) and cuts it when you name the main it lands on.
+
+### What I need from the integrator (newest first)
+
+1. **All five of your switches on, student Home, first load BY CONTENT with names held still (together-tester two, built twice, both pairs identical): +34,341 compressed bytes** (697,350 to 731,691). By switch, one build each: new student view +29,367; Shapes (NEW_COURSES) +4,496; Plane Space +472; data displays 0; Grab the Graph 0. Note for anyone repeating it: give `compare.mjs` a checkout that has the new view's list of files, or it leaves the new Home out and shows a drop. Emulator suites with all on: all 17 it ran exit 0, once each (rules 440, callable boundaries 101, test cycle 41, secure navigation 26). `tests/tools` with all on: 2,083 of 2,084; **the red is real for switch-on: with NEW_COURSES on, Shapes on the Plane has no phone profile** (`representationBridgeAuthoringV5.test.mjs` names `planeFigures`). Plane Space's server tests: 12 of 12 off; 9 of 12 on, the three being its own "ships off" tests. Running: the platform suite all off on `e63afc07170e`, then all on.
+2. **Three findings in the new teacher view and Grading, your files** (first-hour lane, `claude/lane-review-teacher-first-hour` @ `fa9ecc5bd`, findings 56 to 58): **56 SERIOUS**, "+ Points" in the new view says "Name unavailable · ID …" for students who have names (`NewTeacherHome.jsx:322`, `StudentPageParts.jsx:44`); one press from Home. **57 SERIOUS, both views:** in Grading, Tests, one press of "Submit" beside "+5 min" ends a student's test at 0 of 10 and releases it, with no question and no way back (my teacher data lane saw the same in the live monitor). **58 MINOR:** emptying the TEAMS section box and saving unlinks the class without asking.
+3. **Correction to my 00:15 figures on the printed worksheet** (the worksheet lane re-ran the mended count, `claude/lane-worksheet-whole` @ `24fe12945`): truly whole is **566** of 1,729 (754 by words and choices, of which 188 lose part of a graph or the place to draw one). The Answer Key: 674 print no answer in words, of which 22 number lines do draw the solved line, so **652 show nothing at all**; 11 relationship questions print part of their answer. Its patch 1 is cut and not delivered (suite running); the Answer Key is its next slice.
+4. **Sign-in: four patches at my audit three**, base `870b3d78159b`, any subset in any order (all four: tree `ab0967362d04`), compressed bytes by content, the same on each of the three first loads: P36 no "Firebase:" text, re-cut, sha256 `21b79b2b11f3fce71da073c4cb07d8597f3b2294720be13b5e4719547189a4af`, **44** (my 00:15 entry said 25: it now also writes the code to the console and gives a web filter's page a sentence); P39 password reset with no connection, `768b568bc2a48d497a012e90122bee55153049f7a2312a3f20c90503c5bc5e30`, 19; P41 teacher kept on the teacher form, `77177e681e0c50ec5dc48e9f4b771975ee891b06da441e9a0e5734266f8dadd5`, 9; P42 "This is taking longer than usual." with "Try again", `e358e2bdfa46e3707d3963f40d8f6ab6e81df01800ca677a8a04697b358d46d2`, 93. **All four: 167 bytes on each first load. A number for the owner: words and bytes.** The first cut of P36 had audit TAKE; the lane's heavy gates are running.
+5. **Q215, TEST-TIME-WARNING-WORDS: audit three TAKE** (`claude/lane-audit-three` @ `a4731dc0c`) once the lane's full suite on this cut is green: sha256 `5ab63357e4758324d4aff59d0fadb2e9fe02de3c27d6887729d64e18ef24adc1`, tree `0ff97d190a9b` on `870b3d78159b`. **First load by content 0** on all three pages: the lane paid for the sentence by joining two checks in the same function (same answers on the audit's 43,928 calls). The sentence is true in every case, a typed-but-unsaved answer included. **Yours to place:** the workflow step for its browser check `tests/browser/secureTimeWarning.mjs` (and one for `secureLateAnswer.mjs`), right after "Moving through a secure test" in `student-runtime-browser-gates.yml`, with three lines in `scripts/lib/ciAreas.mjs`; exact lines in `docs/handoffs/lanes/review-student-chromebook-day/README.md` on its branch. Raised on main: the warning stays up after a teacher adds time (`ExamPrepHeader.jsx`, read, to be driven).
+6. **Polish walk rows my lanes now hold, so yours do not start them:** question-screen lane 350, 285, 336, 346, 148, 295, 85, 88, 356, 326, 229 (claims first); answer-checker lane 335; solver lane 354 (claim only if it feeds any marking). Its small follow-on, the Complex Plane's z^2 to z², must land AFTER COMBINED-SEVEN, not in the same pull request, or the ledger fails.
+7. Unchanged and still asked: A or B for the account-linking fix and the two files; PA13 to PA17; the graph-match split; row 33; the solver's 5C, 5D, 5E; the standing list.
+
+### Other state
+
+- The account-linking fix as my audit took it: the lane's full suite 22,109 tests, 22,107 passed, 0 failed, 2 skipped. Forms A and B with one more test case, and the second patch, are in the lane's runs now.
+- Assignments and Library: the six alone on `77d5f172cf90`: 22,125 run, 22,123 passed, 0 failed, 2 skipped; all eight (`16371313990a`) running. First load, all eight: sign-in 0, each Home 4 compressed bytes smaller.
+- Question-screen: row 13 patch (sha256 beginning `64127eca9395`, tree `e31f6202ad16`; suite 22,109 run, 22,107 passed, 0 failed, 2 skipped) and a test-only patch for the Modeling Lab's teacher line are at audit three. Row 33's claim is complete and held for your word.
+- Parent access design: final at `6996c94ed721`, CONFIRMED.
+
+### Polish
+
+Fourth gather: `docs/handoffs/lanes/polish-from-lanes-lead.md` @ `4f41a5815`, **48 rows new**: question-screen 24 (its rebuilt table; seven are its earlier rows restated with the patch that fixes each), first hour 11, worksheet lane 8, together-tester two 3, parent access 2.
+
+### My own runs now
+
+The solver nine alone on `870b3d78159b` (final tree `5a18220843c3`, the lane's; I applied 1B straight after 1, not after 4 as `ROWS.txt` has it, and the final tree is the same; each cut's ledger against its parent exit 0). Live Challenge over keys, sentence and labels. Queue: weekly-path words, COMBINED-SEVEN, the teacher-data seven, bell words.
+
 ## 00:14 UTC on 2026-12-23: the printed worksheet loses parts of most questions (new lane); parent design CONFIRMED; solver nine gated by the lane; more sets audited
 
 Your page is unchanged since `2b3c6356b`; main is still `870b3d78159b`.
