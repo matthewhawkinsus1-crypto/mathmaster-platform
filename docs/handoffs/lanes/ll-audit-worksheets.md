@@ -4,7 +4,21 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: the final order at `bfc731f9e`, on `main` `5e709c6d28ac`, 23 December (read this first)
+## Newest: the cuts at `033e91da7`, 23 December (read this first)
+
+Rebuilt on `main` `5e709c6d28ac`: every tree and sha256 is the README's. On the newest `main`, `480698680928`, every file applies strictly; after 16 the tree is `f7340b81b9ba`.
+
+**TAKE:** 9.R8 (`3cd5acc5`), 10 to 15 as laid again, 13, 4D, 4B and 4C on 16, the three joins, and 1 to 8 with 4E.R3 as before. **TAKE WITH CHANGES, tests only:** 16.R2 (`2df1e09b`). 4B and 4C land only with the shuffle pair. The conditions of the section below still hold.
+
+- **The code after 16 is the code I passed, line for line.** The height of an answer's line moved from 16 into 9, with its test.
+- **4B's hand merge** in `visualsOf` is right: 16's filter that keeps empty planes off a key, and 4B's order of the choices, both stand.
+- **16.R2 still lacks the two tests asked for:** a teacher's copy keeps its planes, and a heading that says something stays.
+- **Pages, laid out here, student, teacher, key:** after 9: 1164, 1601, 839. After 15: 1153, 1345, 859. After 16 the code is unchanged: 1085, 1297, 752. No box at or over the foot's line.
+- **Corrected: I wrote below that nothing is crowded after 16. In the keys, stacked fractions are.** In Rational Exponents, warm-up 2, 1/8 stands almost on 1/x⁸ and can be read as one tower. The space between two such answers is 2.1 pixels, against 7.7 before the line was lowered, and 0.5 on `main`. So it is better than `main` and no reason to hold 9. 66 places, 50 questions, 26 keys. Two pixels more above and below every line cost 36 pages (752 to 788); given only to lines that hold a fraction it should cost far fewer, not tried.
+- **On `480698680928`, every cut from 4E on:** `audit:theme-colors`, the ledger against the patch before, and `switchLedger.test.mjs` exit 0. Whole stack against `main`: exit 0 with each join, exit 1 without.
+- **The full platform suite** on 1 to 15 with the interval patch, 4D and 13, as cut at `89b08830b`, on `5e709c6d28ac`: 22,320 tests, 22,318 pass, 0 fail, 2 skipped. The full suite on the tree after 4C, on the newest `main`, is running.
+
+## The final order at `bfc731f9e`, earlier the same day
 
 **TAKE:** 1, 2.R2, 2B, 3, 4.R2, 6, 4T, **4E.R3**, P.R4 (with the integrator's yes), PT, 5.R6, 5B.R7, 7.R6, 7G.R3, 8.R7, 9.R7, 10.R7, 11.R7, 12.R7, 14.R4, 15.R4, 13.R6, 4D.ON-15.R4 (with the interval patch), 4B.ON-15.R5 and 4C.ON-4B-15.R5 (only with the shuffle pair; 4C with the integrator's yes too), and the three joins. **TAKE WITH CHANGES, a test only:** 16.
 
@@ -326,6 +340,7 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, answer key, Algebra 2 Honors L3 Rational Exponents, warm-up 2 | Two answers that are fractions stand almost on each other: 1/8 over 1/x⁸ reads as one tower. Tighter still on `main`. 50 questions on 26 keys | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, the rows of the answer box | built-in lesson, "Sample Student" |
 | Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, student sheet, T1 L3 classwork 12 and DOL3 Review 2, with the stack | "Build the graph of the relationship" on a page with no plane; the plane is on the page before and nothing says so | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `continuedCard` | built-in lesson, "Sample Student" |
 | The same, Algebra 2 Honors T2 L3, classwork 1 and 3, live on `main` | Paper says "click or tap it, or Tab to it and press Enter" | yes | student, teacher | lesson wording | built-in lesson, "Sample Student" |
 | Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, any export, with patch 11 (page 2 of DOL5 STAAR practice) | The bottom edge of the question's box is drawn across the line above the page foot | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `CONTENT_BOTTOM` and `FOOT_MARGIN`, lines 17 and 19 | built-in lesson, "Sample Student" |
