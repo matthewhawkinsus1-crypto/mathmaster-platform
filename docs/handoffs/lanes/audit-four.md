@@ -1,4 +1,4 @@
-STATE: half done (2026-12-23, 01:26). Nothing in hand. Waiting for: the tool data count's next cut, BASE-SEEDS; then R5 (by what changed), then R7. With audit six: the operations fixes, LIVE-CHALLENGE-SOUND and the rules-reads fixes. PASTED-LIST-ON is with audit five. The ones below are still open.
+STATE: half done (2026-12-23, 01:42). In hand: second reader for the blank-submit lane's next patch, by the lead's ask; waiting for it. Read for the lead: #929, nothing wrong in the code. Also waiting for: the tool data count's next cut, BASE-SEEDS; then R5 (by what changed), then R7. With audit six: the operations fixes, LIVE-CHALLENGE-SOUND and the rules-reads fixes. PASTED-LIST-ON is with audit five. The ones below are still open.
 
 Open verdicts (patch, the head I read, what is owed, by which lane):
 - Lesson import, the whole chain re-cut on `main` `e281c2f33` (faults lane): TAKE, delta only. Trees: A `d224f0b86`, A2 `c5eee82cb`, B `45ba6224d`, B2a `7f2ff7391`, C after the chain `811cd3949`, C alone `81c290478`. `aiLessonImport` still waits on the owner deploying C.
