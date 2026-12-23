@@ -88,7 +88,9 @@ The browser suites were not run here. They run in each pull request's own checks
 | `PR-959-THEN-7-HINTS.patch` | `813f89e25` | `52834b51fa937e6d1d20673ae14cbfc028c868e2a471ce019e87834650d28da0` |
 | `PR-959-THEN-FIX-TOOL-TEST.patch`, on 959's head `81455e25d` | `443052eec` | `14c36660ad0b66ec2acb741d2d27d4cf81c66b17cce15846e168df3d9318c5f9` |
 
-**The last row fixes a red check.** `tests/tools/composedStageReasonAllowlist.test.mjs` found its question by the words "gym charges". File 2 made it a studio, because visits are whole numbers and the graph is a solid line. The key is the same. The test now looks for "charges a one-time sign-up fee" and wants exactly one such question. Every other check in it is as it was, and it fails when the reason it guards against is let through.
+**The last row fixes a red check.** `tests/tools/composedStageReasonAllowlist.test.mjs` found its question by the words "gym charges". File 2 made it a studio, because visits are whole numbers and the graph is a solid line. The key is the same. The test now looks for "charges a one-time sign-up fee" and wants exactly one such question. Every other check in it is as it was, and it fails when the reason it guards against is let through. Audit ten takes it. `tests/tools` in full: 2,031 of 2,031 on 959 with it, and 2,047 of 2,047 with 954 and PR-8 as well. Every other command of the "Tool tests, audits, builds and lint" job is clean on both.
+
+The full runs named on this page before 23 December, 18:41 UTC, left out `tests/tools` and that job's audits.
 
 Against the files `PR-3` to `PR-7`, only ledger records differ. No other line does. Files 5 and 6 are the same bytes. Where two files edit one spot, `main` sees one change, and it has one record that says so.
 
