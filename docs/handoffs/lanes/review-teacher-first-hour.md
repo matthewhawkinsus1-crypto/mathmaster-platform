@@ -20,6 +20,7 @@ SHOWN = driven and seen. READ = from code only.
 - **People:** a root administrator; teacher 1 (Pat Newton), who gets one class "Algebra I — 3rd Period" with three students (910001 to 910003); teacher 2 (Lee Gauss), who has no class; one student signed in.
 - **Setup not done through the screens:** the sign-in accounts, teacher 2's directory entry, and the Algebra I question bank (245 items from `seed/pathQuestionBank`). Teacher 1's access, the class and the students were made in the administrator's screens.
 - **State:** every build switch as shipped on main (new student view, pasted-list rostering, browser-carries-district: off). Classic teacher view unless a row says otherwise. The first pass ran in the development server's sandbox mode, which changes only the Path session, Test Cycle, secure exam, modeling lab and archive/pause/delete services; from 11:20 UTC the server ran in `firebaseProduction` mode, as Hosting builds do. Times on screen are UTC.
+- **Requests to real hosts.** The passes of 22 December had no block and no log. On 23 December the rig was run again with every request that is not to this machine refused and logged: one was tried, Google's public sign-in script, with nothing in it. **Correction:** the first report of that run said it walked a student's pages; it had not got past Home. Run again with every press counted, all six opened, and the answer was the same (`rig/README.md`).
 - **Screenshots:** `docs/handoffs/lanes/review-teacher-first-hour/`. "S01" below means the file starting `01-`.
 
 ## Findings
@@ -289,7 +290,7 @@ Claimed at the lead's request, 23 December. Main `870b3d78159b`, the teacher har
 
 ## A browser that refuses to store anything: nobody can sign in (finding 61)
 
-Added 2026-12-23 01:59 UTC. First found by the Safari and Firefox lane (its finding 1). Main `870b3d78159b`, the emulators behind the block-and-log rig. **SERIOUS for whoever has it.** Claimed; **not cut: the cure needs `src/firebase.js`, which waits for the integrator.**
+Added 2026-12-23 01:59 UTC. First found by the Safari and Firefox lane (its finding 1). Main `870b3d78159b`, the emulators behind the block-and-log rig. **SERIOUS for whoever has it.** **Cut in two patches; neither changes `src/firebase.js`.**
 
 Refused two ways: by script, one store at a time, and **for real, with Chromium's own "block all cookies" setting**, which refuses all three.
 
@@ -316,16 +317,21 @@ Refused two ways: by script, one store at a time, and **for real, with Chromium'
 | Private and incognito windows, Safari's too | **No.** Storage works and goes when the window closes | [MDN, Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API), [WebKit](https://webkit.org/tracking-prevention/) |
 | An app's own browser on Android (WebView) | Off unless the app turns it on: "The default value is false" | [Android, WebSettings](https://developer.android.com/reference/android/webkit/WebSettings) |
 
-**The smallest cure, tried in a scratch copy.** With all of it, a student and a teacher get in under the browser's own setting. The student's six pages and the teacher's screens of the usual view open, with no error on a page. A reload signs them out.
+**The cure, in two patches.** The first idea, asked about on 23 December at 01:59 UTC, needed `src/firebase.js:16-18` and would have broken a test that pins those lines (`firstLoadSignInFirestore.test.mjs`). It is dropped. **The integrator has nothing to rule on.**
 
-1. `src/auth/authService.js`: where the store cannot be written, keep the session in memory (Firebase's `inMemoryPersistence`), and leave the Classroom two-hour session alone.
-2. `src/auth/authErrorText.js:30`: `String(error.code || '')`, so no refusal is ever silent again.
-3. `src/LoginScreen.jsx`: in place of "Keep me signed in on this device": "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." (S58). "Or reload" is added because it is so.
-4. **`src/firebase.js:16-18`, for the integrator:** ask for the saved copy (`localCache: persistentLocalCache(…)`) only when `window.localStorage` can be read; otherwise `initializeFirestore(app, {})`. Without this, parts 1 to 3 turn the silent form into the crash screen.
+1. `slice-patches/sign-in-numeric-error-code.patch`, on top of P36, a fix, no new words. A failure whose code is a number gets "Something went wrong. Try again." The person still cannot get in.
+   - sha256 `4f27de66ba391b3bc108092d0f3dec7975c14a5c5872e98052bd6ee57003f42e`. Tree on main `870b3d78159b` with P36: `48be0ea9609cabe2fa1c6a7a3527b71724282f18`. First load over P36: 4 compressed bytes (8 raw) on all three.
+2. `slice-patches/sign-in-storage-refused.patch`, after the first. **HELD for the owner's yes to one sentence:** "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." (S58), in place of "Keep me signed in on this device".
+   - sha256 `5cc68fd39bc7824c1968d72b8382db20e1d338a348c45382245a3b1f7ef74694`. Tree with P36 and the first: `0c815f8092c059a01da300e5dec7177e08a39740`.
+   - One small module, loaded first, puts a stand-in that lives in memory where the browser refuses `localStorage` or `sessionStorage`. Firebase and Firestore then work as written. In every other browser nothing is replaced.
+   - First load, by content: 881, 895 and 898 compressed bytes **less** on sign-in, the student's Home and the teacher's Home. The code is about 90 raw bytes more; the bundler now folds three small sign-in files into the main one, which compresses better. `npm run budget:exact` says the same, 133.7 to 132.8 KB. Another change to these files could undo that saving.
+   - Six mutations red. Ledger 0. **Order:** with P39 in, the record `docs/plans/switch-ledger/src/LoginScreen.jsx.json` is in both: join the rows, sorted by key. The code applies cleanly over all four sign-in patches.
 
-**First load, by content, as tried:** 146 compressed bytes on sign-in, 185 on the student's Home, 187 on the teacher's Home.
+**Seen with both, under the browser's own setting:** a student and a teacher get in; the student's six pages and the usual view's screens open; no error on a page; a reload signs them out. The same with a production build. Session, local and database storage refused one at a time: in, each time.
 
-**What the cure does not give:** such a browser cannot keep unsent work on the device either ("The user denied permission to access the database"), so work not yet saved is lost on a reload.
+**What it does not give.** Such a browser cannot keep unsent work on the device ("The user denied permission to access the database"), so work not yet saved is lost on a reload. In a secure Test, this page's own draft copies are not cleared until the page goes.
+
+**Running:** lint, builds, budget and the four shards on the first; the same and the journeys on both together.
 
 ## For the Recovery build lane
 
@@ -584,7 +590,7 @@ Each is cut from main `870b3d78159b`, touches its own product file, and any of t
 - **P42's button is the browser's plain one,** about 21 px tall. The app's button style would cost 5 more compressed bytes on every first load (98, not 93), so it was left out.
 - **P39 is 19, not 17.** Both are the same change. 19 is by content, with the fingerprint in each file name held still, and is the same on all three first loads. With the fingerprints left in, it reads 16, -2 and 5: noise from the new names.
 - Every new test is red on main. Mutations red: P36 six, P39 one, P41 one, P42 four. All four were seen working together on the emulators at 1440 and 1024. Ledger 0 on each and on the four together.
-- **Running** (P36 alone: all but shard 4 are 0): the full set (journeys, lint, builds, budget, four shards) on P36 alone and on all four together; lint, builds and budget on each of the others.
+- **Gates, all 0.** P36 alone: journeys, lint, builds, budget, shards 0, 0, 0, 0 (22,113 pass, 2 skipped). All four together: the same (22,119 pass, 2 skipped). P39, P41 and P42 alone: lint, builds, budget.
 
 ### `slice-patches/assignment-panel-presence.patch` (finding 59), a fix, box d
 

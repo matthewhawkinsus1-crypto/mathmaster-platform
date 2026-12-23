@@ -1,0 +1,76 @@
+diff --git a/docs/plans/switch-ledger/notes/sign-in-numeric-error-code.md b/docs/plans/switch-ledger/notes/sign-in-numeric-error-code.md
+new file mode 100644
+index 000000000..14a792b4f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-in-numeric-error-code.md
+@@ -0,0 +1,13 @@
++# A sign-in failure whose code is a number is told, not swallowed (review of a new teacher's first hour, finding 61, first part)
++
++**One hunk, box d, a fix.** No switch, no new words. It lands on top of P36 (`sign-in-no-firebase-text`).
++
++**Before.** A browser set to block all site data refuses with an error whose code is the number 18. `describeAuthError` stopped on it, so the form stayed as it was and said nothing after the right ID and PIN.
++
++**After.** "Something went wrong. Try again.", and 18 in the browser console. The person still cannot get in: that is the second part, held.
++
++**What does not change.** Every other failure.
++
++**First load, by content.** 4 compressed bytes (8 raw) more, over P36, on sign-in, the student's Home and the teacher's Home.
++
++**Test.** `tests/platform/signInNumericErrorCode.test.mjs`. Red on P36.
+diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+index f09c1a01c..a0869e45f 100644
+--- a/docs/plans/switch-ledger/src/auth/authErrorText.js.json
++++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"135b1a1b3b7676af","at":"+47,5","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
++{"key":"1717710c9bb19472","at":"+31,3","box":"d","what":"An error whose code is a number (18, when a browser refuses storage) stopped describeAuthError, and the sign-in form said nothing. It now gets the plain sentence. Test: signInNumericErrorCode.test.mjs"},
+ {"key":"707f65aec1660d9b","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
+ {"key":"9256c1b524ff7093","at":"+35,3","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"},
+ {"key":"d290a418e4447790","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: sign-in shows only sentences written for people. An empty password: \"Enter your password.\" Anything else with no sentence of its own: \"Something went wrong. Try again.\", with its code in the browser console only. Test: signInErrorText.test.mjs"}
+diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
+index 57bf82b63..c31b52675 100644
+--- a/src/auth/authErrorText.js
++++ b/src/auth/authErrorText.js
+@@ -28,7 +28,9 @@ export const FRIENDLY_ERRORS = {
+ /** Turns any auth failure into something worth showing a student or teacher. */
+ export function describeAuthError(error) {
+   if (!error) return 'Something went wrong. Try again.';
+-  const code = error.code || '';
++  // As text: the browser's own errors carry a number (18 when it refuses storage),
++  // and a number stopped this function, so the person was told nothing at all.
++  const code = String(error.code || '');
+   // Callable errors carry a server-written message that is already specific
+   // ("3 attempts left", "ask your teacher for the current code"). Prefer it —
+   // unless it is only the code again ("internal", "unavailable"), which is
+diff --git a/tests/platform/signInNumericErrorCode.test.mjs b/tests/platform/signInNumericErrorCode.test.mjs
+new file mode 100644
+index 000000000..287aa4dfd
+--- /dev/null
++++ b/tests/platform/signInNumericErrorCode.test.mjs
+@@ -0,0 +1,25 @@
++/*
++ * AN ERROR WHOSE CODE IS A NUMBER GETS A SENTENCE, NOT SILENCE (review of a new teacher's first hour, finding 61).
++ *
++ * A browser set to block all site data refuses with a DOMException whose code is 18. describeAuthError
++ * stopped on it, the failure was never set, and the sign-in form stayed as it was and said nothing.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { describeAuthError } from '../../src/auth/authErrorText.js';
++
++test('a browser\'s own refusal is told in a plain sentence', () => {
++  const refusal = new DOMException("Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.", 'SecurityError');
++  assert.equal(refusal.code, 18);
++  const { warn } = console;
++  console.warn = () => {};
++  try {
++    assert.equal(describeAuthError(refusal), 'Something went wrong. Try again.');
++    for (const code of [0, 18, 404, null, undefined]) assert.equal(typeof describeAuthError({ code, message: 'a text' }), 'string');
++  } finally { console.warn = warn; }
++});
++
++test('a code that is a word still finds its sentence', () => {
++  assert.equal(describeAuthError({ code: 'auth/network-request-failed' }), 'No connection. Check the network and try again.');
++});
