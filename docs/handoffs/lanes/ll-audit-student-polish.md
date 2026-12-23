@@ -4,6 +4,29 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Batch 2, four recuts, read 2026-12-23: all TAKE, once the owner says yes
+
+Read at `claude/lane-polish-student-screens` @ `fdd08e222`, rebuilt on main `2e9ff54b9`. Trees as the lane states. Ledger 0 and lint 0 for each. These replace the four TAKE WITH CHANGE verdicts in the batch 2 table below; the other six patches of batch 2 are byte for byte the ones I read.
+
+**Bytes are each patch's own.** By the lead's ruling a patch may not lean on another's saving, so my earlier condition that rows 266 and 212 land after ROW-23 is withdrawn.
+
+| Patch | sha256 read | Tree | Its own bytes on each Home | Verdict |
+| --- | --- | --- | --- | --- |
+| SHARES-ADD-TO-100 | `375459e62e779c8be40f5dcf0012c1c2f5d997340f5a7376b7fd6928d065b0ef` | `f120e5d201aa6346eb083bccb6de502e0b4475bc` | 0 | **TAKE**, once the owner says yes |
+| ROW-210-ROUND-NOT-DRAWN | `8890af027824796622d55b1d62c636ce32439083201cc78746a9a987429ee237` | `15590653f8b203b7f9cda125748e6ab24ad88f69` | 0 | **TAKE**, once the owner says yes |
+| ROW-266-TEST-NOT-TAKEN | `74e09b6e55379baf9a13f1319fed645abd9fe7ef720276ec929a16373bf104b9` | `14f660d69fc9c0736282e36487e1eb0763e3d9c7` | 1 fewer | **TAKE**, once the owner says yes |
+| ROW-212-PRACTICE-SPELLING | `268dedcbdffa1896a6d9945814bcf18a7166009bf05b6488f2bf6be9aca3f8f2` | `913b4fa98c3cc5a577dff32d55de8698c8689a46` | **1 more** | **TAKE**, once the owner says yes to the words and to the 1 byte |
+
+- **Row 266 is new code, and I read it as new.** To save bytes it rewrites six more lines that work out what Grades shows. I ran main's version and this one side by side on 85,248 made-up cases: a Test at every stage, with and without scores, a teacher's own grade, a held grade, a held Recovery, excused, paused, locked, late and closed, and an ordinary lesson in the same states. Every field came out the same but one: the sentence for a Test not taken yet, in 288 cases, which is the change it is for. No grade, average or button moved.
+- **Row 266, excused:** the check I asked for is there, and goes red when that part is broken.
+- **Shares:** the rule is the one I wrote out, in a file of its own. A row that already adds to 100 is left alone, and its test tries every split of 0 to 12 in four sections.
+- **Row 210** ends at "Tell your teacher." **Row 212** changed only its note, which now names the one line a teacher reads too.
+- **Faults planted: 9, and 8 went red.** The one that did not: no test in the two files I ran holds a teacher's own grade on a Test that is not released. The 85,248 cases cover it, and the gap is on main too.
+- **Tests:** the 25 files that use the Grades model, 393 of 393; the files that name the shares, 80 of 80.
+- **Not run on the recuts:** the whole suite (the lane's is running, and the lane says nothing is ready until it ends), a browser, the rules suite, build:firebase.
+
+The questions for the owner are the ones listed under batch 2 below, unchanged. For row 212, add: it makes Home's first load 1 byte larger.
+
 ### GRADES-CAUGHT-UP (teacher first hour lane), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
 
 - sha256 read: `8065012a6e39783d3b3dd24c31d927b498cb26194b0cf4e32e4b10a0499ce480`, `slice-patches/grades-caught-up.patch` on `claude/lane-review-teacher-first-hour`. Trees rebuilt: `143559eb305e0d58ad7302bc8c3837a21cea1215` on main `e9327740c` and `5744e22607a9cab1d8f9bf0b59ff85a0f8291063` on main `2e9ff54b9`, both as stated.
@@ -47,6 +70,8 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 **Not run:** the whole suite (the lane reports it clean), the sheet and the graphing calculator open together (my script could not find the calculator's button), the real assignment screen (I used the lane's test page with the real question engine), text at 200%, touch, Firefox, Safari, the rules suite, build:firebase.
 
 ### Batch 2 of the student screens lane, read 2026-12-23: ten patches
+
+**Four of these were recut: SHARES-ADD-TO-100, ROW-210, ROW-266 and ROW-212. Their verdicts are in the entry above, and what is said here of their hashes, bytes, changes and landing order is out of date.**
 
 Read at `claude/lane-polish-student-screens` @ `f7a1ec456b839e5ec1400decbcec37e5d074925c`, rebuilt on main `2e9ff54b9927ae09a6f1065fd8adde3a4ac47be6`. Every tree matches the one the lane states. The switch ledger exits 0 for each. Lint 0 on the ten together. No server function changes.
 
