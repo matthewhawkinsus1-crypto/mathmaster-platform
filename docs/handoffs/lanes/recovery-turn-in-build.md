@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 11:00 UTC: CORRECTION: the two re-cuts of 10:35 are wrong in row order; take the ones below. One small test added
+
+**What was wrong.** I put my 19 ledger rows above main's two instead of in key order. The ledger's own check exits 0 on that, and audit one confirmed the files, but `tests/platform/switchLedger.test.mjs` is red ("one entry per line, sorted by key"). The full platform suite caught it. Main's two rows are still word for word the same. The wrong files are in `held/older-form/DO-NOT-USE-…`.
+
+**1C has a new form too**, for landing one patch at a time: in key order, a row of main's falls between its lines. In all of them, only the one ledger file differs from the audited patches.
+
+| | Patch, in `slice-patches/` | sha256 |
+|---|---|---|
+| Joined cut 1, 1C, 1D | `held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-c9734b4b6-IN-ORDER.patch` | `3ffed0d301d215000704653f4f9a5c618e090616a8475210d3f3bf2578aed7d3` |
+| Cut 1 alone (never without 1D) | `cut-1-WORDING-B-no-result-yet-ON-c9734b4b6-IN-ORDER.patch` | `c63388a59ecdae7cf0f1cb3f5a7a005cc268207e4903d0eeac01369a1e33e159` |
+| 1C, after cut 1 alone | `held/cut-1C-HELD-recovery-tries-used-up-ON-c9734b4b6.patch` | `efcb5b03ee59bd347ce0e5e5133e93b29e85d675fbc32c58396a9d994e6bb2d6` |
+| Test only, after cut 1 | `held/TEST-ONLY-damaged-saved-answer-is-held-AFTER-CUT-1.patch` | `62d74abc3d0a2ff9163c4eb3f06414b227266b285061e3eb83058dd5ac5d3bbb` |
+
+**The stack on `c9734b4b6bbe`, each exit 0:** joined `ca254ef9c32e`; 2 `508198e2b180`; 3 `b3fa88609684`; 4 `abca90462223`; 5 `ae656637e15a`; 6 `fba7bdc51cf5`; 7 `5039f37886ea`; 8 `c4dc0b640e64`; 8B `b7adcebeed59`; 9 `77371b80e67d`; 10 `23c08c881b20`; 11 `6ecdfbae75f1`; the test **`9c5d6f449647bac3ec315eae23690cefb9cc9097`**. One at a time: cut 1 `9c144d45f828`, 1C `07cc4ee544a0`, 1D `cc377654507f`, the test `4baee3280b45`. Ledger exit 0 for joined, cut 1 and 1C; the ledger's test passes on the stack (14) and on 1C.
+
+**A second correction: #939 does reach Recovery** (audit one; I had said it does not). `recoveryAnswerDraft.mjs` calls `normalizeToolResponse`, which #939 changed. A saved tool answer that was cut short or too long used to be read as empty and scored 0; now the Recovery is held for a teacher. That is better for the student and needs no change in my patches.
+
+**The new test** keeps it so. It adds one test to `tests/platform/recoveryToolFamilyServerGrading.test.mjs` and changes no old one. Broken three ways, red each time, the other three tests green: main's file from before #939; the too-long mark dropped; the cut-short text emptied. Restored: 4 pass.
+
+**Ran on `31594f6cf892`** (the same code; only the ledger order and the new test differ): `tests/platform` 22,260 tests, 22,257 pass, 1 fail (the row order above), 2 skipped, shard exits 1, 0, 0, 0; `tests/tools` 2,029 pass, exit 0. Plain checks, builds, rules, emulators and first load are still running there. **Next, on `9c5d6f449647`:** shard 1 again, then the 80 browser jobs, then nightly.
+
 ## 2026-12-23, 10:35 UTC: on the new main `c9734b4b6bbe`: two re-cuts, in one ledger file only; the whole stack applies
 
 **Why two re-cuts.** Main's #939 made the ledger file for `functions/gradingFunctions.js`, which cut 1 also makes. The two new files add my 19 rows above main's two. Main's lines are untouched (19 added, 0 removed), and every other line of both patches is the same as before. No existing check is edited that the old cuts did not already edit.

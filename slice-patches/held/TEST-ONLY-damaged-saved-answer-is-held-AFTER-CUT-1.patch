@@ -1,0 +1,51 @@
+diff --git a/tests/platform/recoveryToolFamilyServerGrading.test.mjs b/tests/platform/recoveryToolFamilyServerGrading.test.mjs
+index e9abbd894..00403fb14 100644
+--- a/tests/platform/recoveryToolFamilyServerGrading.test.mjs
++++ b/tests/platform/recoveryToolFamilyServerGrading.test.mjs
+@@ -17,7 +17,8 @@ import {
+   nextRecoveryPracticeItem,
+ } from '../../functions/shared/sectionRecoveryService.mjs';
+ import { RECOVERY_STATE } from '../../functions/shared/sectionRecoveryEligibility.mjs';
+-import { runSectionRecoveryAction } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { runSectionRecoveryAction, submitRecoveryAnswers } from '../../functions/shared/sectionRecoveryActions.mjs';
++import { recoveryAnswerKey, savedRecoveryResponses } from '../../functions/shared/recoveryAnswerDraft.mjs';
+ import { assessSectionRecoveryReadiness } from '../../functions/shared/sectionRecoveryReadiness.mjs';
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+@@ -176,3 +177,36 @@ test('mastery unlocks Recovery, and the Recovery item is graded from its pin by
+   const failed = runSectionRecoveryAction({ context: contextFor({ assignment, record: started }), action: RECOVERY_ACTION.SUBMIT, payload: { responses: wrongResponses }, at: NOW + 3_700_000 });
+   assert.equal(failed.response.rawScore, 0);
+ });
++
++test('time ends: a saved lab answer that is cut short or too long is held for a teacher, never scored 0', () => {
++  const assignment = buildAssignment();
++  let record = null;
++  for (let step = 0; contextFor({ assignment, record }).eligibility.state === RECOVERY_STATE.LOCKED && step < 12; step += 1) {
++    const context = contextFor({ assignment, record });
++    const item = nextRecoveryPracticeItem(context);
++    record = runSectionRecoveryAction({ context, action: RECOVERY_ACTION.PRACTICE, payload: { pin: item.pin, practiceIndex: item.practiceIndex, response: labResponse(assignment, item) }, at: NOW + step * 60_000 }).record;
++  }
++  const started = runSectionRecoveryAction({ context: contextFor({ assignment, record }), action: RECOVERY_ACTION.START, at: NOW + 3_600_000 }).record;
++  const [item] = started.plan.items;
++  const whole = labResponse(assignment, item);
++  // Saved on the server, read back and turned in, as when time ends.
++  const turnedIn = (response) => {
++    const entry = {
++      key: recoveryAnswerKey({ section: 'dol', opportunity: started.plan.opportunity, itemId: item.itemId }), savedAt: 1, revision: 1,
++      valueJson: JSON.stringify({ v: 1, itemId: item.itemId, fingerprint: item.pin?.fingerprint || '', response }),
++    };
++    const { responses } = savedRecoveryResponses({ document: { entries: [entry] }, section: 'dol', opportunity: started.plan.opportunity, items: started.plan.items });
++    assert.ok(responses[item.itemId], 'the saved answer reaches the marking');
++    return submitRecoveryAnswers({ context: contextFor({ assignment, record: started }), responses, turnedIn: { closedAt: NOW + 3_700_000 }, at: NOW + 3_700_000 }).record;
++  };
++
++  assert.equal(turnedIn(whole).status, 'completed', 'a whole answer is marked');
++  for (const [name, response, reason] of [
++    ['cut short', { ...whole, value: whole.value.slice(0, -3) }, 'unreadable-response'],
++    ['too long', { ...whole, value: '', oversize: true }, 'oversize-response'],
++  ]) {
++    const held = turnedIn(response);
++    assert.equal(held.status, 'held', name);
++    assert.match(JSON.stringify(held), new RegExp(`"reason":"${reason}"`), name);
++  }
++});
