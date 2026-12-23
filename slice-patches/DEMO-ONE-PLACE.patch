@@ -1,0 +1,51 @@
+diff --git a/tests/browser/teacherWorkflow/demoWork/practiceTests.js b/tests/browser/teacherWorkflow/demoWork/practiceTests.js
+index 9801a2c55..53947eed8 100644
+--- a/tests/browser/teacherWorkflow/demoWork/practiceTests.js
++++ b/tests/browser/teacherWorkflow/demoWork/practiceTests.js
+@@ -19,6 +19,7 @@ const fail = (message) => { throw new Error(`Demo work, practice tests: ${messag
+ /*
+  * `place` is the student's in Algebra II, Period 3. `ago` is in days before today, `at` the minute of that day. No timed
+  * test is under way, because its clock would run out while a visitor looks: the two being taken today have no time limit.
++ * Those two are taken during Period 3 by students who have not started its lesson (plan.js threeBy3Work): nobody is in two places.
+  */
+ const PLAN = [
+   { place: 0, examType: 'digitalSAT', ago: 6, at: 16 * 60, right: 0.9 },
+@@ -27,8 +28,8 @@ const PLAN = [
+   { place: 7, examType: 'act', ago: 2, at: 16 * 60, right: 0.6 },
+   { place: 4, examType: 'tsia2', ago: 1, at: 16 * 60, right: 0.7, held: true },
+   { place: 8, examType: 'asvab', ago: 1, at: 16 * 60 + 6, right: 0.8 },
+-  { place: 2, examType: 'tsia2', ago: 0, at: 10 * 60 + 38, right: 0.7, stopsAfter: 6 },
+-  { place: 6, examType: 'tsia2', ago: 0, at: 10 * 60 + 36, right: 0.6, stopsAfter: 4, leaves: 3 },
++  { place: 16, examType: 'tsia2', ago: 0, at: 10 * 60 + 38, right: 0.7, stopsAfter: 6 },
++  { place: 25, examType: 'tsia2', ago: 0, at: 10 * 60 + 36, right: 0.6, stopsAfter: 4, leaves: 3 },
+   { place: 9, examType: 'digitalSAT', ago: 0, at: null },
+ ];
+ 
+diff --git a/tests/platform/demoSchoolPracticeTests.test.mjs b/tests/platform/demoSchoolPracticeTests.test.mjs
+index b9168f919..688089c20 100644
+--- a/tests/platform/demoSchoolPracticeTests.test.mjs
++++ b/tests/platform/demoSchoolPracticeTests.test.mjs
+@@ -15,6 +15,7 @@ const { bundleTests, examQuestions } = await import(at('demoWork/plugin.mjs'));
+ const { FREE } = await import(at('demoWork/plan.js'));
+ const NOW = Date.parse('2026-12-16T17:00:00Z');
+ const { school } = await makePreviewSchool({ now: NOW });
++const { DEMO_ASSIGNMENTS } = await import(at('demoSchool.js'));
+ const sessions = Object.entries(school).filter(([key]) => /^examSessions\/[^/]+$/.test(key)).map(([, session]) => session);
+ 
+ const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-tests-'));
+@@ -59,6 +60,15 @@ test('a test under way has no clock to run out while a visitor looks, and a stud
+   assert.deepEqual(sessions.filter(({ studentId }) => FREE.includes(studentId)), []);
+ });
+ 
++test('a student taking a test during class is not at work on the lesson in the Live room', () => {
++  const taking = sessions.filter(({ status }) => ['in_progress', 'locked_integrity'].includes(status));
++  assert.equal(taking.length, 2);
++  taking.forEach(({ studentId }) => {
++    assert.equal(school[`presence/${studentId}`], undefined, studentId);
++    assert.equal(school[`grades/${studentId}`].gradesByAssignment?.[DEMO_ASSIGNMENTS.threeBy3], undefined, studentId);
++  });
++});
++
+ test('the proctor\'s buttons work: unlock, pause, submit, release', async () => {
+   const call = visit();
+   const idOf = (matches) => sessions.find(matches).examSessionId;

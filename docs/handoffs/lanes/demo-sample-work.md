@@ -2,6 +2,16 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 15:05 UTC: `DEMO-ONE-PLACE`, the nineteenth, the audit's change to the practice tests
+
+The audit's `CHANGE-8-ONE-PLACE.patch`, byte for byte: sha256 `963eedc7f70dfbd387f5258fee27c43d37355362ba79ab09443c32df6abb983f`, last, after `DEMO-PRACTICE-TESTS`. Tree on the preview's `ed15adbac2ef`: `4ec66e77fb745b0303448b072a967f2342a03d1c`, as the audit has it. **`DEMO-PRACTICE-TESTS` is not to be landed without it.**
+
+The two tests being taken now belong to Devon Ellis and Casey Brooks, who have not started the Period 3 lesson. A new test holds that a student taking a test in class is not at work in the Live room; the audit saw it red without the change.
+
+**The audit, 14:50 UTC, in short:** the edited check is exit 0 with the change, and exit 1 on a build without practice tests, on the two Tests screens only. Unlock, Pause and Release work. A TSIA2 test set for Devon Hale was taken on screen, all 5 questions, and the teacher read 5/5, Released. Its claim-by-claim reading holds that no session or mark is written by hand. "The lanes lead wants no verdict word before the full suite is through, so this is not one."
+
+Ran here: `demoSchoolPracticeTests.test.mjs`, 6 of 6. The full suite, `tests/tools` and plain checks are running on `4ec66e77fb74`. The run on `4033372bb9ef` was stopped for it, at about 4,500 platform tests with no failure.
+
 ## 23 December 2026, 14:50 UTC: the audit's early word on `DEMO-PRACTICE-TESTS`. A change is coming
 
 **In full:** "early word on DEMO-PRACTICE-TESTS (9d0e492417f0); the verdict comes when the screens are done. DEMO-ONE-SKIP (a585d3c10802) is already TAKE. All eighteen rebuild to 4033372bb9ef on ed15adbac2ef. One contradiction needs a change: two students are in two places at once. On 16 December, Devon Mercer (910004) starts a test at 10:40:00 and answers a Period 3 lesson question at 10:40:18. Gray Ellis (910008) starts a test at 10:38. Both are still 'at work' on 3x3 Systems in the Live room at 10:59, while the Tests screen says one is under way and the other is locked. The change I am trying: in PLAN, place 2 becomes 16 (Devon Ellis) and place 6 becomes 25 (Casey Brooks). Neither has started that lesson and neither is in the Live room, so nobody is in two places. With it, a test that says a student taking a test in class has no presence record and no work on that lesson. I will send both as one patch once they have run. Your claim (c), that no session or mark is written by hand, holds on reading: practiceTests.js only reads the school, and every write is a server call."
