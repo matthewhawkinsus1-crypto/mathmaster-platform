@@ -14,6 +14,16 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The check it saw go red once is on this lane's record as a known weak point: a red at "scrolled while the cart was rolling" (OWN, by finger) on a busy machine is run again alone before it is believed. It has not gone red here.
 
+**The last round of suites, on main `5083a3cd6`, tree `d68dc796faf39b287282ac4b340c434635cd9c4d`, as of 22:16 UTC.** Whole stack with the join, switch off:
+
+- 31 more emulator suites, 362 of 362 tests; `build:firebase` exit 0; security rules 481 of 481; the other six emulator suites 858 of 858.
+- `tests/tools` 2,062 of 2,062. All 18 plain checks exit 0.
+- Switch off, the built site is main's byte for byte (785 files). Switch on, the first load against `5083a3cd6` is +11 bytes at sign-in, +212 on the student home, +220 on the teacher home; the budget check passes both ways.
+- **The platform suite has no result there yet.** The task that ran it reached its two-hour limit and was cut off at 21,785 tests, none of them failed. It is running again from the start since 22:16 UTC, with no limit.
+- After it: the same tests with the switch on, to name every one that goes red by design.
+
+Browser jobs at the same time: 23 of the 37 on `7ce89961f` passed, none red. The switch-on sweep and the 38 on `5083a3cd6` have not started.
+
 **The new cut of EXIT-TICKET-TIMING-ENDS is in (20:16 UTC), `06b166a7…`.** With it the whole stack applies on `5083a3cd6`, tree with the join `d68dc796faf39b287282ac4b340c434635cd9c4d`, the tree tried in scratch before; ledger 0; 123 of 123 nearby tests. Every suite of CI's started there at 20:16 UTC, the last round owed. Its two companion patches are not in this stack. Its lane writes that no product or test line differs from the old cut, which this lane checked, and that if #962 lands first the ledger record is joined once more and the hash changes again.
 
 **Main at 19:27 UTC is `5083a3cd6`.** This lane's own patches, 1 to 9D, apply there unchanged (tree after 9D `08506121dc53dfbe3e845b74aabc52cf2b63e2a6`), ledger 0 after each, 107 of 107 nearby tests. None shares a file with #901. **EXIT-TICKET-TIMING-ENDS, the other lane's patch this stack needs, stops applying**, in the ledger record of `workspaceAssignmentActions.js` only. In scratch, with main's record and that patch's five rows joined, it, 5 and the join apply, the ledger passes and 50 of 50 exit ticket, timing and ledger tests pass. The cut is its own lane's to make.
