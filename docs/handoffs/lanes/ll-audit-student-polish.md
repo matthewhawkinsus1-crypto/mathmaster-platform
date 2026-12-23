@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The student screens lane's 28 browser jobs that rest on `7ce89961f5ce`, 2026-12-23, 21:30 UTC: they may stand
+
+The lane kept 28 finished jobs (tree `cc74c092faba`, all exit 0, as it reports) when main moved to `5083a3cd6aac`. **None of them loads a file that move changed.** I followed every import, lazy ones too, from each job's drivers through the test page it opens into the app, 32 drivers and scripts in all. As a control the same search does find the changed files from three jobs that open the whole app. The one changed server file, `classModel.mjs`, does something new only for a flag the teacher screens set. The other 54 jobs run on `5083a3cd6aac`, tree `31a7c19c3bce`, confirmed.
+
 ### The shared rig's REACHED alarm, 2026-12-23, 21:20 UTC: TAKE WITH CHANGES
 
 Read: `alarm-NOT-IN-USE.patch`, sha256 `f1e9af90…`, at `4521b7338` on `claude/lane-safari-firefox-walk`. The lane's own proofs pass here, exit 0. As it stands it goes quiet on real answers that today's rig rings on, and it does not cure the job it was written for.
