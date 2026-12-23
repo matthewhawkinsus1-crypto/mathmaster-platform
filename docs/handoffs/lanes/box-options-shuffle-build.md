@@ -5,6 +5,12 @@
 
 ## Latest, newest first
 
+### 2026-12-23 19:20 UTC: the patches hold on main `7ce89961f5ce`
+
+**Main moved to `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (#951, step credit).** Patch 1, 2C-MIN and 2C apply unchanged, same sha256. None touches a file it changed, nor a ledger record of one. Trees: 1 + 2C `11f8f4500ab0ff7d6961740400a859989b04ab74`; 1 + 2C-MIN `e6629f1ee9736ca8e1fb419e3e120642ea3ddfc7`. Ledger against this main: exit 0 for patch 1 and for each pair; exit 1 for the second patch on patch 1 alone, as before. On 1 + 2C the six test files #951 changed or added, with this lane's two, pass: 163 of 163. First load is not measured on this main.
+
+**Nothing running was stopped.** The browser list finishes on `716113f5d045`: 10 of 81 passed, no red. After it, on the main that is newest then: the jobs a build comparison names, the jobs whose server marks a step, the whole platform suite and the emulator suites. The last two therefore do not run on `716113f5d045`.
+
 ### 2026-12-23 18:52 UTC: first load on main `716113f5d045`; 2C is the form to land
 
 By content: build name and time held still, name hashes left out. Compressed bytes against main, uncompressed in brackets.
