@@ -36,7 +36,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
-| ANSWER-CHECK-4 `389911bbe194…`, after ANSWER-CHECK-3 | **TAKE**, once a full run is clean: nothing loads it. Before a screen shows "checked": a guided example can still hide a wrong answer, and the screen must not say that hints were checked |
+| ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, once a full run is clean: nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
 | CARDS-CORRECTIONS `e8d9de5d46ad…` | **TAKE**, switch off. One action to add to its list of faults before the switch goes on |
 | CONTENT-FIXES-3-WORDING, recut `e6867112f622…`, and 5-TAGS, recut `9f0936baad55…` | **TAKE** for the keys, final: the lane reports a clean full run (22,290 pass, 0 fail, 2 skipped). **My TAKE on the earlier cut of 3-WORDING was wrong:** it broke a key. Do not use `fcf3825ec402…` |
@@ -1089,3 +1089,10 @@ The rule is the right one, and the server and both boards use the same code. Its
 - What I raised is fixed: a line keeps the number the student sees beside it, with empty lines above it too.
 - 1,500 random written proofs, many with empty lines, and 3,000 of the other kinds of proof question: no verdict, score or part changes from GEOMETRY-A7. Every numbered line has the right number.
 - 5 of 5 faults red, 40 of 40 tests, ledger 0 against main, lint 0. The screen, the keyboard and the words are audit eight's.
+
+## ANSWER-CHECK-5 (`5f292d839bd7…`, after ANSWER-CHECK-4, tree `b75825f696d8`): TAKE, once a full run is clean
+
+- **The worked example is closed.** All eight that hid a wrong answer from ANSWER-CHECK-4 now go to a person. An example must open with a whole problem, and that problem is solved too.
+- **What is left is narrow:** an example that solves its own problem rightly, then gives the same value as this question's answer ("Solve 3x = 15. x = 5. Yours is the same: x = 5"). A teacher who reads the example sees it.
+- "x must be 5" and "x = 2 or 5" are now found. "You get 5", "5 = x" and "No value of x works" are not, so the screen has to say that the hints still need reading. The lane has agreed to that.
+- 7 of 7 faults of mine are red, 166 of 166 related tests pass, ledger 0 against main, lint 0. **Not run:** the full suite, the build, and the lane's count of 126 in 1,826.
