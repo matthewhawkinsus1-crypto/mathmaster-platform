@@ -17,7 +17,7 @@ These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patc
 | `no-skip-link-on-paper.patch` | 153 | `987266f006db3c0878e3906897fed00858bdfeccc36b323afbe3234a093cd54d` | `1051a2c7d62d6cbc96fce005b121bc0cc3f9bb1b` |
 | `inspector-question.patch` | 333 (held draft) | `cb11db2e27951c609597d8bfdfb8b33f635002e635db99eb94e0182b4fe1c73b` | `1be871da223b8b4edfd0610f83d1299527f8d20f` |
 
-**Second set, NOT DELIVERED YET** (`second-set/`): do not audit until this page says delivered.
+**Second set, delivered for audit** (`second-set/`). Words are in tables, today's beside the proposed, in each patch's note.
 
 | Patch | Rows | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ These hashes replace every earlier one. Base of each: `06dfdc16382a`. Every patc
 | `classes-before-repairs.patch` | 159 | `1ab87f4bfcc5d6997d5fe0760d0538ca06346de2fdb381ac856397841ad4e049` | `7f00710ece904109504e88f72e5ef185376e05d3` |
 | `graded-means-finished.patch` | coordinator's first hour, rank 17 | `5652f4fce5b7cf8a7bd362e40bd27914ca0d3bab70a42ec0c8ed59d27777f348` | `2c39e90a92e4fa8b534bb8142a658633e1ceb910` |
 
-**Still running:** the full platform suite on the ten together (tree `8b4306f1a4384a254066cdcb7792f07a9d3d1c9d`). An earlier run on the second set was lost when the machine restarted, and gave no result.
+**Full platform suite, on the ten together** (tree `8b4306f1a4384a254066cdcb7792f07a9d3d1c9d`), alone, four shards, two at a time, exit 0 each: 22,169 tests, 22,167 passed, 0 failed, 2 skipped (shards 5,582 / 5,403 / 5,930 / 5,254). The two skipped run only inside the Firestore emulator (`tests/platform/retroactiveAccommodationEmulator.test.mjs`); run there on the same tree, both pass. A copy of this lane's `checks/` folder lay untracked in that worktree during the run. Not run: the rules suite, `build:firebase`, the CI browser workflows.
 
 **What ran on the new main:** browser checks red on main and green on the ten, outside hosts blocked (row 333 stays red there, because its draft is not among the ten); each patch's own tests; switch ledger exit 0 for each; lint, build and first-load budget clean. First load by content, names held still: +1 byte on sign-in, student home and teacher home, the same for the first five as for the ten; it is all from `no-skip-link-on-paper`, and the second set adds 0.
 
