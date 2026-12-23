@@ -8,7 +8,7 @@ Branch `claude/lane-coordinator-first-hour`, from `main` at `5f52032a5`. Reports
 
 ### The first ten again, in the preview school
 
-The lanes lead said this school has 27 finished lessons. **I counted 13 lessons in its Library, and not all of them are finished.**
+The lanes lead said this school has 27 finished lessons. **It has 13 lessons, and not all of them are finished.** The evidence lane's correction, passed on by the lanes lead: the "23" people quote is 23 of 30 students who finished one lesson, not 23 lessons.
 
 | Rank | In the preview school |
 | --- | --- |
@@ -61,7 +61,7 @@ More pictures: [the one-sided move](coordinator-first-hour/25-one-sided-move.jpg
 - **`main`:** the same copy as in the first pass (below).
 - **Preview:** `claude/preview-new-student-view` at `adf44521d`, whole, nothing laid over it, built with its own `--new-student-view`. It is not `main` plus a switch: it has 23 commits `main` does not, and lacks 38 of `main`'s.
 - **Test and Live Challenge:** the repository's own drivers (`testCycleLifecycleQa.mjs`, `liveChallengeShellQa.mjs`, the "classic" game), Firestore emulator, screens and functions of `main`. They show the Test and game screens by themselves, without the menus around them.
-- **Outside requests:** every page was behind the block from `claude/lane-safari-firefox-walk`, websockets included. It was seen to refuse and log real Firebase addresses before any page was opened. During the walk it logged no attempt.
+- **Outside requests:** every page was opened behind a block and log of non-local requests; none was attempted; websockets were not covered in the first pass. The first pass's block was proved only afterwards. The second pass used the block from `claude/lane-safari-firefox-walk`, proved first, websockets included.
 
 ### Still not done
 
