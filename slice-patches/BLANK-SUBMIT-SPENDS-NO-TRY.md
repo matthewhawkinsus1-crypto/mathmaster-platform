@@ -67,6 +67,12 @@ not heard. The words show and no try can be spent. The question frame lane found
 
 - The false sentence on a page opened before the release cannot be fixed from here (see above).
 
+## To settle when GEOMETRY-A6 lands
+
+Audit eight: `useBlankSubmitRef` removes `aria-disabled` when the work stops being blank, even if the tool set it
+itself in the same step. No tool does today. Shapes on the Plane will: Submit is then faded and does nothing, but a
+screen reader is not told. The clean-up should put back what the tool asked for.
+
 ## One test to take with it
 
 `TEST-REGRADE-BLANK-FIXTURE.patch` (base `84ab53bb0`, head `6ac4da7b64f9`, sha256
