@@ -1,6 +1,6 @@
-From 8f97191db21ec6c98ed65224de007761add2d7d0 Mon Sep 17 00:00:00 2001
+From 20bdbf50c7fb4d870e11d7f4f176d4e6301b7f43 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 18:06:58 +0000
+Date: Wed, 23 Dec 2026 19:38:16 +0000
 Subject: [PATCH] The Texas standards' wording loads after Home, so both Homes
  download 7 KB less
 
@@ -63,8 +63,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  tests/platform/helpers/firstLoadGraph.mjs     |   2 +-
  .../recommendedSkillsCoverage.test.mjs        |  35 +-
  .../standardsTextAfterFirstPaint.test.mjs     | 174 ++++++
+ tests/platform/studentPanel.test.mjs          |   3 +
  tests/platform/texasLogicGuard.test.mjs       |   4 +-
- 56 files changed, 1426 insertions(+), 799 deletions(-)
+ 57 files changed, 1429 insertions(+), 799 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathRemediationPlan.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillGraph.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillLabelDerivation.mjs.json
@@ -2809,6 +2810,19 @@ index 000000000..a0f599131
 +  assert.equal(found?.id, 'A.10E');
 +  assert.match(found.subtitle, /^Factor trinomials/);
 +});
+diff --git a/tests/platform/studentPanel.test.mjs b/tests/platform/studentPanel.test.mjs
+index f1f929687..0ecda31cc 100644
+--- a/tests/platform/studentPanel.test.mjs
++++ b/tests/platform/studentPanel.test.mjs
+@@ -1,5 +1,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++// The standards' official wording, as every screen that draws this panel has it before it draws
++// (standardsTextAfterFirstPaint.test.mjs holds them to that). The panel's own module does not bring it.
++import '../../src/texasStandards.js';
+ import { MAX_CHOICES, curateStudentPanel, resolveChoiceState } from '../../src/platform/path/studentPanel.js';
+ import { getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
+ import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';
 diff --git a/tests/platform/texasLogicGuard.test.mjs b/tests/platform/texasLogicGuard.test.mjs
 index b729a1530..521ffa7c2 100644
 --- a/tests/platform/texasLogicGuard.test.mjs
@@ -2832,7 +2846,7 @@ index b729a1530..521ffa7c2 100644
  
  test('no program file outside the table decides anything by a Texas word', () => {
 
-base-commit: 6cfea1a5890eb515ea1d28558202664943730452
+base-commit: 5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c
 -- 
 2.43.0
 

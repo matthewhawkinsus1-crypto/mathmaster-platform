@@ -33,7 +33,7 @@ The classwork line shows only when the server was not reached. It says nothing a
 - `tests/browser/teacherWorkflow/connectionLostLine.mjs`, laptop and phone: no findings; on main, 4. The line goes when the server answers.
 - 454 related tests pass. Ledger exit 0, lint 0.
 - First load, compressed / written: student Home +59 / +45 bytes (7,060 left), teacher Home +61 / +45, sign-in +2 / 0.
-- Full platform suite: see the lane's status page.
+- Full platform suite, tree `b9547689526a`: 22,219 tests, 22,217 pass, 0 fail, 2 skipped.
 - Firestore reads added: none.
 
 ## Meets other patches

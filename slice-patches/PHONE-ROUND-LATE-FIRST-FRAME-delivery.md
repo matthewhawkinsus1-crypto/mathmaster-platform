@@ -37,5 +37,5 @@ Every run here also lists three console errors about a math font, because these 
 
 ## Not checked
 
-- The full suite on this tree. It is queued.
+- The full suite on this tree. It runs after the standards' wording patch's.
 - The red was forced here, not caught happening by itself.

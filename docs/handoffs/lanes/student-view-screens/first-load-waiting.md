@@ -1,15 +1,15 @@
 # First load of student Home and teacher Home: what is waiting
 
-Measured 23 December, 17:30 UTC, on main `6cfea1a5890e`, with the measure CI uses (gzip 9). The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192. **Going over the baseline is allowed; CI fails only above the limit.**
+Main measured 23 December, 19:45 UTC, on `5083a3cd6aac`, which has #901, #949 and #951, with the measure CI uses (gzip 9). The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192. **Going over the baseline is allowed; CI fails only above the limit.**
 
 | | Main now | Baseline | Limit | Left |
 | --- | --- | --- | --- | --- |
-| **Student Home** | 705,686 | 701,435 | 709,627 | **3,941** |
-| **Teacher Home** | 819,937 | 820,484 | 828,676 | **8,739** |
+| **Student Home** | 706,398 | 701,435 | 709,627 | **3,229** |
+| **Teacher Home** | 821,011 | 820,484 | 828,676 | **7,665** |
 
 ## Added up, in the order the integrator gave
 
-Each line is main with every line above it merged too, really built. Bytes as downloaded.
+Built at 17:30 UTC from main `6cfea1a5890e`, before #901, #949 and #951 landed; they are still in the list, so the last line still says where all 17 end. Each line is main with every line above it merged too, really built. Bytes as downloaded.
 
 | After | Student Home | Left | Teacher Home, added up | Left |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ With these too, about 1,100 would be left on student Home and about 4,500 on tea
 
 ## The standards' wording, now built
 
-`slice-patches/STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, waiting for the owner's yes. Alone on main it takes 7,214 off student Home and 7,100 off teacher Home. After the 17 above, with the baseline it lowers:
+`slice-patches/STANDARDS-TEXT-AFTER-FIRST-PAINT.patch`, waiting for the owner's yes. Alone on main `5083a3cd6aac` it takes 7,281 off student Home and 7,176 off teacher Home. After the 17 above, with the baseline it lowers:
 
 | | Total | New limit | Left | Left without the patch |
 | --- | --- | --- | --- | --- |
