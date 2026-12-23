@@ -400,7 +400,7 @@ This is built on that work, not beside it.
 | A sign-in without a district is refused | Built, off (`claimRequired`) |
 | The two-district rules are enforced | Planned, `docs/plans/2026-12-14-january-switch-order.md`, step 6 |
 
-**The parent switch refuses to turn on until all four are on and L1's rules are released.** Also, **two places in the server's district code must learn the parent role; names with the lanes lead.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each, with the same email. The families page asks which district **only after the link is opened**, never before, so it does not reveal that the address is known.
+**The parent switch refuses to turn on until all four are on and L1 is released.** Also, **the server's district code learns the parent role.** The district comes from the sign-in and must match the child's record, or the request is refused. A parent with children in two districts has one login in each, with the same email. The families page asks which district **only after the link is opened**, never before, so it does not reveal that the address is known.
 
 ### What it would touch: the list for the integrator
 
@@ -408,7 +408,7 @@ Nothing below has been touched. New names are suggestions.
 
 | Kind | What |
 | --- | --- |
-| **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | Narrow the reads to known roles; list with the lanes lead. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
+| **Rules** (`firestore.rules` **and** `firestore.rules.district-draft`) | The rules are updated for the new role. Every change goes in both files, because the January step releases the draft and would undo a change made only in the first. Deny-all blocks for the three new collections. Cases in `tests/rules/`. |
 | **Shared server code** | `functions/lib/districtRequest.js` (the check in the wrapper; **not agreed yet: it waits for the owner's yes to PA17**); the three web addresses and `functions-path-admin/`, which sit outside it; `functions/shared/districtServerFeatures.mjs` and `districtFeatureGate.mjs` (the switch, `parentLogin`; that file's own rule moves a switch to the shared list once it has a screen, so the integrator decides where it lives) |
 | **New callables** | Ten, listed with what each may return in the next table |
 | **Changed callables** | `resolveSignedInRole` and every account function: refuse a parent account. `permanentlyDeleteStudent`, `combineStudentAccounts` and `resetPreproductionTestData`: handle the new records. |

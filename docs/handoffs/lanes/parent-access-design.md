@@ -5,7 +5,7 @@ Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports t
 ## 2026-12-23 UTC, about 01:20: five gaps taken into section 8, so there is one plan
 
 - **Asked by the lanes lead.** The gaps were found by the legal research lane.
-- **Added:** parent logins go off first after a backup is restored; a teacher's preview of what families see; a list, for the district only, of students with no parent login; shared family computers; and two places in the server's district code that must learn the parent role (names with the lanes lead).
+- **Added:** parent logins go off first after a backup is restored; a teacher's preview of what families see; a list, for the district only, of students with no parent login; shared family computers; and the server's district code learns the parent role.
 - **New questions:** PA18 (the preview, and no list of parents for teachers) and PA19 (the district's list).
 - **Estimates:** neither figure counts these additions. Not re-estimated.
 - **Not run:** nothing. That a parent's sign-in can end a child's on one computer (only when the child's sign-in is shared across tabs) was read in the code, not tried. Not yet read by the audit.
