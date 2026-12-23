@@ -2,6 +2,90 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Seven question-screen polish patches: TAKE, all seven, each once the owner says yes to how it looks
+
+**Covers:** `claude/lane-polish-fixes-question-screen`, patches as at `cee0024aa` (unchanged at `215054139`). Base main `870b3d78159b`. I applied each alone; every tree is the lane's.
+
+| Patch | sha256 | Tree | On main | With the patches | Verdict |
+|---|---|---|---:|---:|---|
+| QUESTION-GRAPH-SEEN-WHOLE | `513a362ce19e` | `0e7ceb541b17` | 4 of 9 fail | 9 pass | **TAKE** once the owner says yes |
+| NO-EMPTY-FORMULA-BOX | `75d9b64776e8` | `3d08f6bafdfd` | 2 of 6 fail | 6 pass | **TAKE** once the owner says yes |
+| COMPLEX-PLANE-NOTATION | `016993dfe091` | `5ba0aeede0c7` | 18 of 18 fail | 18 pass | **TAKE** once the owner says yes |
+| FUNCTION-OPERATIONS-BOXES | `7276988ab5af` | `6d2ba153fb7d` | 6 of 8 fail | 8 pass | **TAKE** once the owner says yes |
+| SEQUENCE-COMPARISON-IN-VIEW | `94915780c15e` | `1d23d0993204` | 4 of 7 fail | 7 pass | **TAKE** once the owner says yes |
+| MODELING-LAB-SUBMIT-IN-WORK-VIEW | `4542473dfec0` | `49aa023f7362` | 5 of 5 fail | 5 pass | **TAKE** once the owner says yes |
+| MODELING-LAB-NO-TEKS-LINE | `1489c5f26dbb` | `367707e7838a` | 2 of 4 fail | 4 pass | **TAKE** once the owner says yes |
+| COMBINED-SEVEN | `77bd7081931b` | `414a60f53a6c` | | | all seven, and nothing else |
+
+The two middle columns are the browser checks, which I ran both ways myself. I ran them on COMBINED-SEVEN. Five of the single patches have exactly its code. The two Modeling Lab patches share one file, so I also ran each of those alone: 5 of 5 and 4 of 4 pass.
+
+**A TAKE here waits on one thing of the lane's:** its full suite on the final tree, which is running again.
+
+### The lead's questions
+**(a) The graph.** I opened Interpret a Point, the worst case, on main and with the patch:
+
+| Window | Main | With the patch |
+|---|---|---|
+| Laptop 1366 by 768 | 454 px tall | 447 |
+| Laptop 1366 by 633 | 454, at most 324 can be seen | 312, all of it |
+| Laptop 1280 by 600 | 454 | 279 |
+| Phone sideways, 844 by 390 and 932 by 430 | 403 and 448 | the same |
+| Phone upright, and tablets 1024 by 768 and 768 by 1024 | 240 and 454 | the same |
+| Tablet 1180 by 820; Work View | 454 | the same |
+
+So it changes laptops only, as the lane says. The graph is smaller at 633, but it can still be read.
+
+**(b) The checks both ways:** the table above.
+
+**(c) The Modeling Lab test.** `workViewOpenerCover.test.mjs` is unchanged, and so is every other test in `tests/platform`. The fix is honest: a teacher's preview still shows "No TEKS alignment", in that row, and the test reads the row for those words.
+
+**(d) Submitting twice: no.** A real double click and a third click on the new Submit sent the lab once, and it then leaves the list. Four presses forced in one instant, two on each Submit, sent it four times with one submission number. The server gives a repeated number its first result and counts one try (`functions/mathPathFunctions.js:3566`; read, not run). Main does the same with its one button. While it is sending, the new Submit is off.
+
+**(e) STAAR mode is never worse than main.** Two graph questions at four window sizes, as the most of the graph that can be seen at once:
+
+| Window | Main | With the patch |
+|---|---|---|
+| 1366 by 768 | 100% | 100% |
+| 1366 by 633 | 81% | 98% and 100% |
+| 1280 by 600 | 73% | 98% and 100% |
+| Phone sideways | 49% | 49% |
+
+My figures at 633 are better than the lane's 79%. I counted what a click would reach in the middle of the graph, so our methods may differ.
+
+**(f) First load by content:** 0 bytes on sign-in, student home and teacher home, and no file's content changed.
+
+**Row 23, the stamp over the answer:** none of the seven touches those lines. The stamp is drawn in `src/QuestionEngine.jsx:4209`, a file no patch here changes.
+
+### My own breaks
+I broke each patch once, and its browser check went red each time:
+
+| What I broke | Result |
+|---|---|
+| The graph's limit no longer applies at 633 high | 4 fail |
+| The empty formula box is drawn again | 2 fail |
+| The writing turns i back into 1i | 4 fail |
+| Four cards go back to three in a row | 2 fail |
+| The comparison card no longer stays in view | 1 fails |
+| The new Submit is not offered | 5 fail |
+| "No TEKS alignment" goes to students and not to the teacher | 2 fail |
+
+### Also run
+- **Notation:** thirteen numbers through the new writing. 3 + 1i becomes 3 + i; 11i, 21i, 0.1i and 2.1i are left alone. The labels Re and Im touch nothing at 1366 or at 390 wide.
+- **Compare the Sequences:** the card stops just under the task and stays above the work bar at every height I tried. Phones are the same as main.
+- **Function Operations:** nothing runs off the side at seven widths, down to 320.
+- **Tests:** the 73 related platform test files, 819 tests, all pass. Lint finds no error.
+- **Ledger:** passes on each of the eight.
+
+### Raise only
+- **No test guards the teacher's half of MODELING-LAB-NO-TEKS-LINE.** With my last break above, the browser check goes red for the student, but `workViewOpenerCover.test.mjs` still passes 20 of 20: it looks for the words in the file, not for who sees them. The code is right today.
+- The Complex Plane's Powers panel still writes `z^2` with a caret, and a screen reader still hears x and y for the axes (the lane says so too).
+- On an 820 px tablet held upright, the four Function Operations cards go from two by two to one column, so the page is longer. The lane says only the laptop changes.
+- `4542473dfec0` and `1489c5f26dbb` conflict in one ledger record if both are applied singly. Use COMBINED-SEVEN.
+
+**Not run by me:** the full platform suite, a real Live Challenge round, a secure Test, the teacher's inspector.
+
+**For the owner,** beside the pictures in the lane's `slice-patches/README.md`: "These seven change what students see straight away, with no switch. Are you happy with each?" One changes words in a box: Function Operations now says "In terms of x" where it said "Enter an expression in x". One is a real choice: on the Complex Plane, should the axes say **Re** and **Im**, or the whole words?
+
 ## The six hint patches, grades 6 to 8: all 649 hints read. Seven fail
 
 **Covers:** `claude/lane-content-fixes` at `c0db0c5ee`. Each tree on the lane's base is the lane's. The last column is on main `870b3d78159b`, over every content patch before them.
