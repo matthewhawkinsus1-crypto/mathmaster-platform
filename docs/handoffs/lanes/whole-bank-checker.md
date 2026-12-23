@@ -38,7 +38,7 @@ No choice box in the nine banks, the lessons, the generated families or the draf
 
 ## Every changed question, on a screen (23 December)
 
-> **Drawn in CI's fonts, 23 December, 14:30.** The first walk was drawn in Inter, which is narrower than CI's DejaVu Sans, so its layout did not count. All three routes were walked again in CI's fonts on the same tree: 60, 38 and 40 screens or answers, nothing cut off, nothing past the edge but the slanted watermark, and every mark the same as before. Two things on the My Math Path route were not measured again: the solutions after scrolling, and the picture-by-picture look.
+> **Drawn in CI's fonts, 23 December, 14:30.** The first walk was drawn in Inter, which CI does not use, so its layout did not count either way. All three routes were walked again in CI's fonts on the same tree: 60, 38 and 40 screens or answers, nothing cut off, nothing past the edge but the slanted watermark, and every mark the same as before. Two things on the My Math Path route were not measured again: the solutions after scrolling, and the picture-by-picture look.
 
 The real app was opened in the sealed rig with made-up students, at 1366 and 390 wide. It ran `main` `2e9ff54b9` with every patch here. Each changed question was met the way a student meets it, except where the table says otherwise.
 
