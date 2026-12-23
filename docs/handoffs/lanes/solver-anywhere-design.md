@@ -15,7 +15,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 - **4 did not apply** (one ledger record) and is cut again, `176029d02aab`; no line of ours changed. With audit three. All else applies as the same files, the letter pair too. Trees: thirteen `ea19c4e3a6cd`, alternative `3da93c06d959`, letter pair on main `427f3f89461f`.
 - **The queue is `$S/ci/chain12.sh`, log `$S/ci/chain12.progress`** (it replaced `chain11.sh`). Step 2 below goes on as it is: the six jobs on `716113f5d045`. Steps 3 and 4 had not started, so all of them run once on this main: `$S/n8a`, `$S/n8b`, `$S/light12/progress`, `out/m18`, `emu18A`, `emu18B`. **It is the last full pass** (lead, 19:45): later moves add only the jobs they truly reach, read from the driver, and the top tree's platform and emulator suites once.
-- **`browser-keyboard-sweep/phone-2` and `phone-3` on `716113f5d045` have no recorded result:** they ended, but my hand-over between scripts lost their exit codes. They are among the jobs that run on this main.
+- **`browser-keyboard-sweep/phone-2` and `phone-3` on `716113f5d045` have no recorded result:** they ended, but I had paused the runner (`kill -STOP`) to change the queue, and that loses what is in hand (lead, 19:48: never do it; stop the runner and run the same line again). They are among the jobs that run on this main.
 
 ## MAIN `7ce89961f5ce` (#951, step credit is for progress; 19:13 UTC, 23 Dec)
 
