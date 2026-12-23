@@ -21,8 +21,9 @@
 - **Ledger:** exit 0 for each patch, and for the pair against main.
 - **CI's 17 plain checks:** exit 0. **My own screen check** on the real question screen, in the rig's sealed network: 160 of 160 screens as they should be, 12 of 12 answers marked rightly.
 - **Picture, before and after, made-up students:** `docs/handoffs/lanes/box-options-shuffle-build/even-choice-shuffle-before-after.png`.
-- **Full platform suite, shards 1 to 4:** exit 0, 0, 0, 0.
-- **Running:** `tests/tools`; then the 81 browser jobs CI would run, through the shared rig.
+- **Full platform suite, shards 1 to 4:** exit 0, 0, 0, 0. 22,226 tests, 22,222 passed, 0 failed, 4 skipped. Two of the four needed old git history; run again with it, they pass. The other two are the "real callable" tests.
+- **`tests/tools`:** exit 0.
+- **Running:** the 81 browser jobs CI would run, through the shared rig.
 - **Audit one** confirmed this cut. Its TAKE waits for the browser jobs and the owner's yes.
 
 ### 2026-12-23 04:20 UTC: the choice shuffle is made even: cut again after audit one, HELD
