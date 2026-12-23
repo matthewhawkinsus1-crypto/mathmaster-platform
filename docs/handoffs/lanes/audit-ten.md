@@ -686,3 +686,41 @@ No patch file or sha256 has been given yet, so this is a reading of the branch, 
 - **Not finished:** the full platform suite. I stopped it at about 10,000 tests when the lane pushed again. It had two failures, both in `lessonSupportsAuthoringV5.test.mjs`; that file passes at `89712743a`.
 - **Not run:** the full emulator suites, any browser driver. Both wait for the gated cut.
 - The read-only count is audit four's.
+
+## LITERAL-SAME-ALGEBRA (sha256 `88c8199d04d3…`, on `3c11bfcef` + SOLVELITERAL, tree `7a3095e23aff`): TAKE, once a full run is clean
+
+No switch; it changes marks from the release on. Work already marked is not marked again.
+
+- **Right answers become right.** Against `A/l`: `w=A/l`, `A÷l`, `A/l=w`, `A·1/l`, `Al^{-1}` and `2A/(2l)` were wrong and are right. The same for `(9C+160)/5`, `(5F-160)/9`, `2(A/b)` and `at+v_1`.
+- **No wrong answer became right.** 18,286 pairs of different formulas, checked by an evaluator of my own: none is right. 16,426 pairs that agree for positive values: none that differs for negative values is right.
+- **Still wrong, as they should be:** `l/A`, `A/2b`, `V/\pi r^2`, `±√(A/π)`, `0.56(F-32)`, an answer that still holds the letter solved for.
+- **The changed assertion is right.** It wanted 2(x+1) refused for 2x+2 on a "solve for" question, which is what the patch ends.
+- **Existing content:** of 55 literal questions in the JSON files, none asks for a particular form.
+- **Planted faults:** 12 of 12 red. Ledger 0, lint 0, the 595 tests that touch it pass (one helper file I ran by mistake is not a test).
+- **Raised, small:** the test values give the first and third letters the same sign. So `√(a²c)·b` is right for `ab√c`, but `√(a²c)` is wrong for `a√c`. Either reading can be defended; both at once cannot.
+- **Not run:** the full suite, the build, the emulator.
+
+## CAPITALS-COUNT-IN-EVERY-ANSWER (sha256 `7a0f78a36231…`, on `3c11bfcef`, tree `3cd2c137791f`): TAKE WITH CHANGES
+
+It does its job: against `R-r`, `r-R`, `R-R` and `r-r` were right and are wrong; `-r+R` stays right, and `a/l` for `A/l` stays right. **But it also turns right answers wrong.** Each was right on the base and is wrong with the patch, in an ordinary answer box:
+
+| Key | Typed | Why it is right |
+|---|---|---|
+| `V=⅓πh(R²+Rr+r²)` | `V=⅓πh(R²+rR+r²)` | rR is Rr |
+| `Rr/(R+r)` | `rR/(r+R)` | the same product and sum |
+| `ln(Pp)` | `ln(pP)` | the same product |
+| `(-∞,u)U(u,∞)` | `(-∞,u)∪(u,∞)` | U in the key is the union sign |
+| `ln(L/l)` | `Ln(L/l)` | Ln is the function's name |
+
+The first three were right before only because capitals were ignored; `ba` for `ab` in the same place is wrong on main too. They are still right answers that a student would lose.
+
+**Owed, with a test for each:**
+1. Before refusing, ask whether the two renamed texts are equal as algebra, and if they are, keep the old verdict. LITERAL-SAME-ALGEBRA does this already for "solve for" questions: with both patches in, the first two rows are right there.
+2. A `U` between two intervals is a union sign, not a letter.
+3. Read a function's name whatever its capitals.
+
+- **Measured:** 4,000 random formulas in R, r and h. In a plain box, 984 wrong answers that were right are now wrong, and no reordered sum or product became wrong. In a simplest-radical box, 89 reordered right answers became wrong.
+- **Still right when they should be wrong, as on main:** a key with three letters in a row (`2Rrh` accepts `2RRh`), as the lane says; and a key that uses only one of the two (`V=2r²+4h` accepts `V=2Rr+4h`). For the second, the student wrote two letters where the key has one. Worth asking the owner.
+- **Planted faults:** 13 of 13 red, among them each of the six comparisons in `answerEquivalence.mjs` unwrapped. Ledger 0, lint 0, the 1,309 tests that touch it pass.
+- **Together:** SOLVELITERAL, LITERAL-SAME-ALGEBRA and this one apply in that order on main `5f52032a5`; 31 of 31 tests.
+- **Not run:** the full suite, the build, the emulator.
