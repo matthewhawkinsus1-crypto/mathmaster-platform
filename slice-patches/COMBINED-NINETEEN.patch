@@ -1,4 +1,4 @@
-From 9be963b451adfd2474c1df713f9d7094b98b5c57 Mon Sep 17 00:00:00 2001
+From 2de4309605a66399747b9a4e41afaa24d6962dcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:29 +0000
 Subject: [PATCH 01/18] A question's graph can be seen whole on a Chromebook
@@ -150,7 +150,7 @@ index 1996c4fa9..f94b5eee9 100644
 2.43.0
 
 
-From 09edbb0daddd428a66067745fd9979e9e327b51e Mon Sep 17 00:00:00 2001
+From f515a79bed63c82765cad983f29bf214153d822b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:30 +0000
 Subject: [PATCH 02/18] Ledger: A question's graph can be seen whole on a
@@ -187,7 +187,7 @@ index 000000000..1d13a2103
 2.43.0
 
 
-From 18afddb24cc5a1d9eca69b81044fa2188eb785d1 Mon Sep 17 00:00:00 2001
+From 25e3d65cbbf14bf13d0481f88c8c58194f6bb7b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 03/18] No empty box when a question to solve has no formula
@@ -274,7 +274,7 @@ index f94b5eee9..cb0a8618b 100644
 2.43.0
 
 
-From 89ddba4340ccf669cce932660d4c69b3250073af Mon Sep 17 00:00:00 2001
+From ac5b027702c1e34e74d2f67ee82eb9807b07eeea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:31 +0000
 Subject: [PATCH 04/18] Ledger: No empty box when a question to solve has no
@@ -299,7 +299,7 @@ index 000000000..50f22a7df
 2.43.0
 
 
-From 50da51fbf9b5dc54ab64cbd4157a168f4191d50c Mon Sep 17 00:00:00 2001
+From 232ede1d2f5184a20e525b8041e2bb67c15da520 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:33 +0000
 Subject: [PATCH 05/18] Complex Plane writes i and 3 + i, with axes Re and Im
@@ -461,7 +461,7 @@ index cb0a8618b..36b1de292 100644
 2.43.0
 
 
-From 3928b2d9105995137dd1949ceb96bcd26d6aee39 Mon Sep 17 00:00:00 2001
+From 601b2b86825500db397b346d0438965aa55515ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:34 +0000
 Subject: [PATCH 06/18] Ledger: Complex Plane writes i and 3 + i, with axes Re
@@ -496,7 +496,7 @@ index 000000000..8e671d617
 2.43.0
 
 
-From a524eab03a44e09488e287419b2e98fc3f00370b Mon Sep 17 00:00:00 2001
+From ca5463a8758a64fbaf62bc517e8070f9fca70f82 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:35 +0000
 Subject: [PATCH 07/18] Function Operations: whole sample words, four cards two
@@ -593,7 +593,7 @@ index 36b1de292..6d0f84312 100644
 2.43.0
 
 
-From 3104e647d1abc3661d3e517c8237b803643b4e1c Mon Sep 17 00:00:00 2001
+From 096e243da11b6ff3d543d7a064faadc30bf98fed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:36 +0000
 Subject: [PATCH 08/18] Ledger: Function Operations: whole sample words, four
@@ -619,7 +619,7 @@ index 000000000..85162a0b2
 2.43.0
 
 
-From 50d782c7073468c2732feb274e206a81fb16cb9e Mon Sep 17 00:00:00 2001
+From 6d54a0538fc825a561c5b7e9bb72cdcee7a6e725 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 09/18] Compare the Sequences: Submit stays beside the plotting
@@ -745,7 +745,7 @@ index 6d0f84312..56a0fa83a 100644
 2.43.0
 
 
-From 00cc25ce4059cb17fab7ebc3f6f3a5e0ac8968bf Mon Sep 17 00:00:00 2001
+From 455ae67903c2fe93fe4a8ab3702fb3c7a685dee1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:38 +0000
 Subject: [PATCH 10/18] Ledger: Compare the Sequences: Submit stays beside the
@@ -783,7 +783,7 @@ index 000000000..3fb667357
 2.43.0
 
 
-From 3eddc902ac4832f5e51b8bc29514b44e12bded70 Mon Sep 17 00:00:00 2001
+From 8f483dcc33cf30159110f64f6ac567e1008f43eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 11/18] Modeling Lab: Submit is in Work View's side list
@@ -888,7 +888,7 @@ index 56a0fa83a..1fb60075d 100644
 2.43.0
 
 
-From d6e786ad59ca8cd30f522bcc8034ddc39b33d543 Mon Sep 17 00:00:00 2001
+From 605d04b88d56d3c75a3e8d238004c08e764e3d30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:11:40 +0000
 Subject: [PATCH 12/18] Ledger: Modeling Lab: Submit is in Work View's side
@@ -915,7 +915,7 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From 28661507ee5933eeaabadc3689c4779fa8bc52b8 Mon Sep 17 00:00:00 2001
+From 2054d708ed341a7412eac1419b4dd1f1821331ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/18] Modeling Lab: a student is not told "No TEKS alignment"
@@ -987,7 +987,7 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From db223e37ba44a511cd8e063d25d18760aba84ca8 Mon Sep 17 00:00:00 2001
+From f52c04bfd07206de9a6f90c2d6b5079c566d934a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/18] Ledger: Modeling Lab: a student is not told "No TEKS
@@ -1012,7 +1012,7 @@ index 563d5ee84..b73428075 100644
 2.43.0
 
 
-From 95f75131f707f89e5bdad9e652307146c5731de2 Mon Sep 17 00:00:00 2001
+From 4139198e349527505e9b3a2ce26f8d26ea530a94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 15/18] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1125,7 +1125,7 @@ index da3f20c24..cd147f6ed 100644
 2.43.0
 
 
-From 9662ea2aaa6db67afdf72549f11a6da0b4d93b8f Mon Sep 17 00:00:00 2001
+From 837fb9126656f476c913432afe04875b2c2b63e1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 16/18] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1160,9 +1160,9 @@ index 8e671d617..0942da645 100644
 2.43.0
 
 
-From f7f991486c2977eddb7f4ed93960789e91171c87 Mon Sep 17 00:00:00 2001
+From 92ca31c93266075b1108b22310e2b5520be2b252 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:31:10 +0000
+Date: Wed, 23 Dec 2026 14:52:41 +0000
 Subject: [PATCH 17/18] Question screen polish: the powers notation, the empty
  answer box, the work kept after a correct answer, and nine rows of the walk
 
@@ -1185,7 +1185,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/QuestionEngine.jsx                        |   2 +-
  .../assessment/LinearRegressionPanel.jsx      |  15 +-
  src/components/common/EnlargeableFigure.jsx   |  17 +-
- src/components/common/WorkViewShell.css       |  21 +
+ src/components/common/WorkViewShell.css       |  28 ++
  src/components/staar/StaarShell.css           |  11 +-
  .../assessment/graphingCalculatorPoints.js    |   2 +-
  src/platform/interaction/answerEntryUx.js     |  11 +-
@@ -1211,7 +1211,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/familyPinContainment.mjs        |   2 +-
  tests/browser/figureDescriptions.mjs          |  39 +-
  tests/browser/studentAccessibleNames.mjs      |  16 +-
- .../assignmentChromeJourneys.mjs              | 382 +++++++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 385 +++++++++++++++++-
  .../teacherWorkflow/warmupReopenJourneys.mjs  |   6 +-
  tests/browser/warmupReopenDraft.mjs           |   2 +-
  tests/browser/workViewMatrix.mjs              |   6 +-
@@ -1233,7 +1233,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/platform/submitAndFinish.test.mjs       |   3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
  .../platform/workViewMatrixFindings.test.mjs  |   6 +-
- 65 files changed, 982 insertions(+), 114 deletions(-)
+ 65 files changed, 992 insertions(+), 114 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
  create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
  create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -1422,7 +1422,7 @@ index 000000000..706d22986
 +Held by `sampleIsPaleInDark` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..28e33035f
+index 000000000..07c361b06
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,29 @@
@@ -1436,7 +1436,7 @@ index 000000000..28e33035f
 +
 +**The side list's Submit now always says so.** On six kinds (transformations, function builder, sequences, function features, equation steps and three planes) it read "Check graph" or "Check this model" on a press that uses a try, while the tool's own button read "Submit" with the cost. Hiding the tool's own would have hidden the cost. Both now carry the same words (`EnlargeableFigure.jsx`). A nested check that uses no try keeps its own word.
 +
-+**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it.
++**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it. It is one pixel, too: out of the layout, a full-width button took the width of a wider parent and lay past the edge of the window on five kinds of tool, by up to 564 pixels on a Chromebook. Nothing showed, but CI's Stage 4 certification was red, and the earlier cuts of this patch are void.
 +
 +**Ten tool files change by one attribute** on their Submit, `data-submit-in-side-list`, because nothing marked it before.
 +
@@ -1777,10 +1777,10 @@ index b51b6f823..7254d354b 100644
    // the rail — nothing there can be checked or changed, and a tool's live-looking
    // "Check" pressed nothing. The question's own (platform) actions stay as they
 diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
-index 7fd2e43b6..aacc42389 100644
+index 7fd2e43b6..3ae14f5a5 100644
 --- a/src/components/common/WorkViewShell.css
 +++ b/src/components/common/WorkViewShell.css
-@@ -513,6 +513,19 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+@@ -513,6 +513,26 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
    display: none !important;
  }
  
@@ -1788,19 +1788,26 @@ index 7fd2e43b6..aacc42389 100644
 +   work steps aside while Work View is open. A tool whose side list has none keeps its own. It is unseen, not taken
 +   away: for most tools the side list's button finds this one and presses it, and takes its words from it
 +   (toolCheckMirror.js reads its client rects), so with `display: none` the side list's would go, or do nothing. Enter in
-+   an answer box goes to the one in the side list (answerEntryUx.js). */
++   an answer box goes to the one in the side list (answerEntryUx.js). One pixel, because out of the
++   layout a full-width button takes the width of a wider parent and ran past the edge of the window. */
 +.mathmaster-work-view-host[data-open="true"]:has(.mathmaster-work-view-actions [data-action-emphasis="primary"]) :is(
 +  .mathmaster-tool-shell :is(button[data-mm-enter-action="submit"], button[data-primary-answer-action="true"], button[data-work-view-check="true"], button[data-submit-in-side-list]),
 +  .mathmaster-interactive-lab > button
 +) {
 +  position: absolute !important;
++  width: 1px !important;
++  min-width: 0 !important;
++  height: 1px !important;
++  min-height: 0 !important;
++  padding: 0 !important;
++  overflow: hidden !important;
 +  visibility: hidden !important;
 +}
 +
  /*
   * QUESTION WORK VIEW IS A WORKFLOW, NOT A TALL DOCUMENT.
   *
-@@ -894,6 +907,14 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+@@ -894,6 +914,14 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
    }
  }
  
@@ -2384,7 +2391,7 @@ index c8730a3b0..af85c2cbd 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cd147f6ed..68155019b 100644
+index cd147f6ed..8e2395261 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -49,6 +49,7 @@
@@ -2411,7 +2418,7 @@ index cd147f6ed..68155019b 100644
    await context.close();
  }
  
-@@ -740,6 +748,378 @@ if (wanted('dolTimer')) {
+@@ -740,6 +748,381 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -2719,7 +2726,9 @@ index cd147f6ed..68155019b 100644
 +    const seen = (element) => { const box = element.getBoundingClientRect(); return box.width > 2 && box.height > 2 && getComputedStyle(element).visibility !== 'hidden'; };
 +    const submits = (root) => [...(root?.querySelectorAll('button') || [])].filter((button) => seen(button) && /^\s*Submit/.test(button.innerText));
 +    const side = submits(document.querySelector('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-actions'));
-+    return { own: submits(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')).length, side: side.length, live: side.some((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true') };
++    // The tool's own is unseen, and must not lie past the edge of the window either.
++    const past = [...(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')?.querySelectorAll('button') || [])].map((button) => button.getBoundingClientRect()).filter((box) => box.width > 0 && (box.left < -1 || box.right > innerWidth + 1)).length;
++    return { past, own: submits(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')).length, side: side.length, live: side.some((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true') };
 +  });
 +  let pressed = 0;
 +  for (const { type, name = '', spec = null } of kinds) {
@@ -2743,6 +2752,7 @@ index cd147f6ed..68155019b 100644
 +      await page.setViewportSize({ width: 1366, height });
 +      await page.waitForTimeout(250);
 +      open = await read(page);
++      check(open.past === 0, `${tool}, ${height}: no button lies past the edge of the window`, JSON.stringify(open));
 +      // The Modeling Lab has none in the side list until MODELING-LAB-SUBMIT-IN-WORK-VIEW; there it must keep its own.
 +      check(open.own + open.side === 1 && (open.side === 1 || type === 'modelingLab'), `${tool}, ${height}: one Submit${open.side ? ', in the side list' : ', its own'}`, JSON.stringify({ before, open }));
 +    }
@@ -3323,9 +3333,9 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 17564b2d378c52ad5bd141e1c1bd5028d2bd62df Mon Sep 17 00:00:00 2001
+From 86d779cdce41f7d61012a1a8f1a8be946d84aa2e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:31:12 +0000
+Date: Wed, 23 Dec 2026 14:52:44 +0000
 Subject: [PATCH 18/18] Ledger: question screen polish, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -3459,15 +3469,15 @@ index 000000000..36c595c2e
 +{"key":"f828d7a7a0c7ead4","at":"+200,8","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
-index 1d13a2103..948270e73 100644
+index 1d13a2103..cb3f950ad 100644
 --- a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 @@ -1,3 +1,5 @@
  [
 -{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
 +{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
-+{"key":"89638378b87a4817","at":"+516,13","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"e3281d27b8afbd1a","at":"+910,8","box":"a","what":"In dark mode the sample in a math box is paler than an answer (waits for the owner's yes) (notes/math-sample-pale-in-dark.md)"}
++{"key":"bb0f079f789ad780","at":"+516,20","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"e3281d27b8afbd1a","at":"+917,8","box":"a","what":"In dark mode the sample in a math box is paler than an answer (waits for the owner's yes) (notes/math-sample-pale-in-dark.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 new file mode 100644

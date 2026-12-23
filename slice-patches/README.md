@@ -1,6 +1,6 @@
 # Question screen polish: seven patches, audited
 
-**Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which).**
+**Browser results and pictures on this page were drawn in Inter, not in CI's font, so those that measure layout are not counted until run again (the status page says which). The exceptions are the tables that say "in CI's fonts", in "Eleven more, for audit".**
 
 **Audit three: TAKE for all seven, each once the owner says yes to how it looks.** `COMBINED-SEVEN` is the one to land.
 
@@ -61,7 +61,7 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 
 ## Eleven more, for audit, and one patch with all nineteen
 
-Every one is cut on main `c9734b4b6bbe` and applies to main `5e709c6d28ac` as it is. Every one changes what a student sees and **waits for the owner's own yes**.
+`ONE-SUBMIT-IN-WORK-VIEW` and `COMBINED-NINETEEN` are cut on main `0d0883f236ff`; the other ten are the same files as before, cut on main `c9734b4b6bbe`. All twelve apply as they are on `0d0883f236ff` and on `dc8f618d28a3`; the trees there are at the end of this section. Every one changes what a student sees and **waits for the owner's own yes**.
 
 `COMBINED-NINETEEN` is `COMBINED-SEVEN`, `COMPLEX-PLANE-POWERS-NOTATION` and these eleven. **It is the one to land:** taken one after another, the eleven collide in one test driver.
 
@@ -76,14 +76,15 @@ Every one is cut on main `c9734b4b6bbe` and applies to main `5e709c6d28ac` as it
 | `POINT-CARD-SAYS-X-ONCE` | 88 | A point card says its x once. | `e593269c9b8cca31a109c113c6fbf42352514b0aa0be56ad77102b488c174e89` | `784ea907e424482e5357c1f2223c0eef994636bb` |
 | `LOADING-THE-TOOL` | 356 | A tool that is loading says "Loading the tool…". | `c0638cee0dafd4adbc1fb8b084a95af4676d4ae6f3b43f47e3c294e0a90ff654` | `cef5a95d5277a382e134011e6442d6c30f941ed5` |
 | `BUILDER-OPENS-EMPTY` | 85 | The function builder opens on an empty plane, not a flat line called a quadratic. | `718bcb41569e8d543d6534ced5586440bf9f29b94b7b6495afc19f6e742243a1` | `963707ab9413b84b5209e044eb0f166fc12f1e58` |
-| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | **HOLD, do not apply: CI's Stage 4 certification is red on it; a new cut follows.** Work View has one Submit, in the side list, and it always says what it costs. | `1437731fcc4746cd74898747be4b82cdf3efae3c9f98bce17b90417f68585b60` | `008c6303e7c1d6d19d8a5a3cd12bc3fe34e115e4` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | 346 | Work View has one Submit, in the side list, and it always says what it costs. | `f74d7552c546733dc8b18d30c490ed98bdcba371a108393eaaffc7e9fab4ad6d` | `ee0d380446164b04598c4f4c1067f5f9d5963a80` |
 | `MATH-SAMPLE-PALE-IN-DARK` | 229 | In dark mode the sample in an empty math box is paler than an answer. | `597c6c91ad44df4a359d69ad8ed07a895d56171647f3044c133dedad33fd961b` | `ccac43db817d40f28286600fccdd45d3fd2268f8` |
-| **`COMBINED-NINETEEN`** | | **HOLD, do not apply: CI's Stage 4 certification is red on it; a new cut follows.** All of the above | `3a0e226db4b7b83f81976d686db31fbc4695dbe55fd9aaf4d0cd9ed63afbab59` | `4f392b7ffe3166d7994603def893719998677da4` |
+| **`COMBINED-NINETEEN`** | | All of the above | `d2a546340d01cede533ccb49b0049abf1ca28f99d659bc4511d834431d4b28b6` | `a2f3eca139df8c92860b8e610e16df90fcdc201d` |
 
 ### What changed since audit two read them
 
 Audit two said TAKE to ten and TAKE WITH CHANGES to one, then found three more things. CI's own checks found two. All are made:
 
+- **`ONE-SUBMIT-IN-WORK-VIEW`, 23 December, a fault of this patch, found by CI's Stage 4 certification:** the tool's own Submit, unseen in Work View, lay past the edge of the window on five kinds of tool. It is one pixel now. `oneSubmitInWorkView` asks for it on every tool; with the one-pixel lines taken out, ten of its checks fail (that run was drawn in Inter). In CI's fonts Stage 4 still fails on the old cut, on four tools, and passes on the new. Every earlier hash of this patch and of `COMBINED-NINETEEN` is void.
 - **`ONE-SUBMIT-IN-WORK-VIEW`:** Transformations Lab has one Submit in all its modes, and on two buttons the mark comes after the handler, which two tests in `tests/tools` need.
 - **`BUILDER-OPENS-EMPTY`:** a fault of this patch, found by CI's `unansweredChoiceGates`. Where the graph type must be chosen, its new line hid "Choose a graph type to draw your relation." Both lines show now.
 - **`ANSWER-BOX-EMPTY-UNDER-EXAMPLE`:** `studentAccessibleNames` also asks that the line heard gives an example, and a lesson test no longer accepts the example in the box.
@@ -107,42 +108,75 @@ Audit two said TAKE to ten and TAKE WITH CHANGES to one, then found three more t
 
 Every other edited expectation, old and new, is in its patch's note.
 
-### What ran on the combined tree, `4f392b7ffe31`, on main `c9734b4b6bbe`
+### What ran on the combined tree
+
+On main `0d0883f236ff`, tree `a2f3eca139df`:
 
 | Check | Result |
 | --- | --- |
-| `tests/platform` | 22,221 run: 22,219 pass, 0 fail, 2 skipped |
-| `tests/tools` | 2,029 pass |
-| The other 20 steps of CI's "Tool tests, audits, builds and lint" job, `audit:theme-colors` and `audit:answer-acceptance` among them | Exit 0, each |
-| `switchLedger.test.mjs`, on this tree and on each of the eleven alone | Exit 0, each |
-| `node scripts/switch-ledger.mjs`, on this tree and on each of the eleven | Exit 0, each |
-| All 27 browser cases of `assignmentChromeJourneys` | 279 pass |
-| `unansweredChoiceGates`; `figureDescriptions` (edited, above) | 77 pass; 26 pass |
-| `forcedColorsCertification` and `accessibilityCertification`, assignment tools; `studentAccessibleNames` (edited) | 16, 8 and 118 pass |
+| `tests/platform` | 22,290 run: 22,288 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,031 pass |
+| The other 20 steps of CI's "Tool tests, audits, builds and lint" job | Exit 0, each |
+| `node scripts/switch-ledger.mjs`, and `npm run ledger:switches` on the whole stack | Exit 0, both |
 | First load by content | 0 bytes on sign-in, student Home and teacher Home; no file's content changed |
 | Server functions, rules, stored values | None change |
 
+In a browser, in CI's fonts (`ciFonts.conf`), on main `474dd9eef5ed`, tree `6ff3d077e2ce`:
+
+| Check | Result |
+| --- | --- |
+| CI's Stage 4 certification (`workViewCertification`) | 26 tools on all 8 devices |
+| `workViewTerminalTransition`, the lifecycle step | Exit 0 |
+| All 27 browser cases of `assignmentChromeJourneys` | 343 pass |
+| `unansweredChoiceGates`; `figureDescriptions` (edited, above) | 77 pass; 26 pass |
+| `forcedColorsCertification` and `accessibilityCertification`, assignment tools; `studentAccessibleNames` (edited) | 16, 8 and 118 pass |
+
+**`ONE-SUBMIT-IN-WORK-VIEW` alone,** on `0d0883f236ff`, in CI's fonts: `oneSubmitInWorkView` 178 pass, Stage 4 26 tools on 8 devices, and the 74 platform tests of the five files nearest it pass.
+
+**A first run of `tests/platform` on `474dd9eef5ed` had 74 failures.** The machine had run out of file watchers, held by dev servers this lane had left running. The 57 files concerned passed when run again (514 tests), and the run above is whole and clean.
+
 Every page was opened in a closed network with every outside request blocked and logged. None was attempted.
 
-**Not run on this cut:** CI's browser jobs, about 80, which run next, the STAAR and submit journeys among them. The test folders on each of the eleven alone. First load for each of the eleven alone: 0 bytes on an earlier cut, on main `761c10b81bf7`.
+**Not run on this cut:** the rest of CI's browser jobs, which run next; any test on `dc8f618d28a3`; the test folders on each of the other ten alone; first load for each patch alone.
+
+### Trees on the two newest mains
+
+Each alone; the ledger script exits 0 on each.
+
+| Patch | On `0d0883f236ff` | On `dc8f618d28a3` |
+| --- | --- | --- |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `83cd21005f23` | `004eb2de02d8` |
+| `CORRECT-KEEPS-THE-WORK` | `a47453a5ff9c` | `47f5ac38fe52` |
+| `STAAR-TASK-CARD-PINNED` | `c71b44196b41` | `6ecd5d89f51f` |
+| `MAPPING-CIRCLES-IN-THE-OVAL` | `e5f40b1fd5ef` | `81e373c73fe3` |
+| `REGRESSION-TABLE-DRAWN` | `010c47dd78f1` | `442ebef28312` |
+| `CALCULATOR-POINT-HINT` | `aa38c391c952` | `7b1e5ad986a9` |
+| `POINT-CARD-SAYS-X-ONCE` | `ffcc0335dc2b` | `96e6a7af0c5a` |
+| `LOADING-THE-TOOL` | `e7c984ba196b` | `ffb2350a3eba` |
+| `BUILDER-OPENS-EMPTY` | `c39c11a88bfc` | `4c72e14a157d` |
+| `MATH-SAMPLE-PALE-IN-DARK` | `416b7d17abe0` | `6db6a6c7e678` |
+| `ONE-SUBMIT-IN-WORK-VIEW` | `ee0d38044616` | `548960705a23` |
+| `COMBINED-NINETEEN` | `a2f3eca139df` | `0d86e7837b3f` |
+| `COMBINED-SEVEN` | `698841911bc6` | `6ca00dd5e8ad` |
+| `STAAR-PAIR-JOIN` (the pair and its join) | `a7c42ff04088` | `1ee6d93126ca` |
 
 ### Each patch's own check
 
-Each ran with its patch and on main, at 1366 by 768 and, where height matters, 633. The "on main" results are from earlier mains and were not run again on `c9734b4b6bbe`. The case is in `assignmentChromeJourneys.mjs`.
+The counts with a patch are from the combined tree in CI's fonts, `ONE-SUBMIT-IN-WORK-VIEW` also alone; the other ten were run alone only in Inter, on earlier cuts. All at 1366 by 768 and, where height matters, 633. The "on main" results are this driver run on main `0d0883f236ff`, in CI's fonts, without the patch. The case is in `assignmentChromeJourneys.mjs`.
 
 | Patch | Result |
 | --- | --- |
-| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `emptyAnswerBox`: 9 pass; on main 5 fail. Forced colours 16, accessibility 8, names 118, student screens 16: all pass |
-| `CORRECT-KEEPS-THE-WORK` | `correctKeepsWork`: 5 pass; on main 4 fail |
-| `STAAR-TASK-CARD-PINNED` | `staarTaskPinned`: 8 pass; on main 4 fail |
-| `MAPPING-CIRCLES-IN-THE-OVAL` | `mappingCircles`: 2 pass; on main 2 fail |
-| `REGRESSION-TABLE-DRAWN` | `regressionBoxes`: 3 pass; on main 1 fails |
-| `CALCULATOR-POINT-HINT` | `calculatorPointHint`: 1 passes; on main 1 fails |
-| `POINT-CARD-SAYS-X-ONCE` | `pointCardSaysXOnce`: 2 pass; on main 1 fails |
-| `LOADING-THE-TOOL` | `toolLoadingWords`: 2 pass; on main 1 fails |
-| `BUILDER-OPENS-EMPTY` | `builderOpensEmpty`: 5 pass; on main 2 of the first 4 fail |
-| `ONE-SUBMIT-IN-WORK-VIEW` | `oneSubmitInWorkView`: 114 pass on 32 tool setups; on main 58 of the first 107 fail |
-| `MATH-SAMPLE-PALE-IN-DARK` | `sampleIsPaleInDark`: 2 pass; on main 1 fails |
+| `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | `emptyAnswerBox`: 9 pass; on main 5 fail, 4 pass. Forced colours 16, accessibility 8, names 118: all pass. Student screens 16 pass, in Inter, not run again |
+| `CORRECT-KEEPS-THE-WORK` | `correctKeepsWork`: 5 pass; on main 4 fail, 1 pass |
+| `STAAR-TASK-CARD-PINNED` | `staarTaskPinned`: 8 pass; on main 4 fail, 4 pass |
+| `MAPPING-CIRCLES-IN-THE-OVAL` | `mappingCircles`: 2 pass; on main 2 fail, 0 pass |
+| `REGRESSION-TABLE-DRAWN` | `regressionBoxes`: 3 pass; on main 1 fail, 2 pass |
+| `CALCULATOR-POINT-HINT` | `calculatorPointHint`: 1 passes; on main 1 fail, 0 pass |
+| `POINT-CARD-SAYS-X-ONCE` | `pointCardSaysXOnce`: 2 pass; on main 1 fail, 1 pass |
+| `LOADING-THE-TOOL` | `toolLoadingWords`: 2 pass; on main 1 fail, 1 pass |
+| `BUILDER-OPENS-EMPTY` | `builderOpensEmpty`: 5 pass; on main 3 fail, 2 pass |
+| `ONE-SUBMIT-IN-WORK-VIEW` | `oneSubmitInWorkView`: 178 pass on 32 tool setups; on main 62 fail, 111 pass |
+| `MATH-SAMPLE-PALE-IN-DARK` | `sampleIsPaleInDark`: 2 pass; on main 1 fail, 1 pass |
 
 ### For the auditor
 

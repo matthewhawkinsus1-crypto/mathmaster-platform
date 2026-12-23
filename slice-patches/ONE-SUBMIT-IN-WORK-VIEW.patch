@@ -1,13 +1,13 @@
-From 6a99f1d0e9a872165efd7305a5726c2e525c9619 Mon Sep 17 00:00:00 2001
+From 0f27f634097022495aad4c8a2dca63d985e4274d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:54 +0000
+Date: Wed, 23 Dec 2026 14:52:33 +0000
 Subject: [PATCH 1/2] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/one-submit-in-work-view.md          | 29 ++++++++
  src/components/common/EnlargeableFigure.jsx   | 17 ++---
- src/components/common/WorkViewShell.css       | 13 ++++
+ src/components/common/WorkViewShell.css       | 20 ++++++
  src/platform/interaction/answerEntryUx.js     | 11 ++-
  src/tools/graphing2/Graphing2.jsx             |  2 +-
  src/tools/stepAlgebra2/RewriteLinearForm.jsx  |  2 +-
@@ -19,17 +19,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
  .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 68 +++++++++++++++++++
- tests/platform/enterContract.test.mjs         | 19 ++++++
+ .../assignmentChromeJourneys.mjs              | 71 +++++++++++++++++++
+ tests/platform/enterContract.test.mjs         | 19 +++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
  tests/platform/submitAndFinish.test.mjs       |  3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 19 files changed, 168 insertions(+), 23 deletions(-)
+ 19 files changed, 178 insertions(+), 23 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..28e33035f
+index 000000000..07c361b06
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,29 @@
@@ -43,7 +43,7 @@ index 000000000..28e33035f
 +
 +**The side list's Submit now always says so.** On six kinds (transformations, function builder, sequences, function features, equation steps and three planes) it read "Check graph" or "Check this model" on a press that uses a try, while the tool's own button read "Submit" with the cost. Hiding the tool's own would have hidden the cost. Both now carry the same words (`EnlargeableFigure.jsx`). A nested check that uses no try keeps its own word.
 +
-+**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it.
++**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it. It is one pixel, too: out of the layout, a full-width button took the width of a wider parent and lay past the edge of the window on five kinds of tool, by up to 564 pixels on a Chromebook. Nothing showed, but CI's Stage 4 certification was red, and the earlier cuts of this patch are void.
 +
 +**Ten tool files change by one attribute** on their Submit, `data-submit-in-side-list`, because nothing marked it before.
 +
@@ -105,10 +105,10 @@ index b51b6f823..7254d354b 100644
    // the rail — nothing there can be checked or changed, and a tool's live-looking
    // "Check" pressed nothing. The question's own (platform) actions stay as they
 diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
-index 1d7937705..ff768719b 100644
+index 1d7937705..e797118d2 100644
 --- a/src/components/common/WorkViewShell.css
 +++ b/src/components/common/WorkViewShell.css
-@@ -513,6 +513,19 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+@@ -513,6 +513,26 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
    display: none !important;
  }
  
@@ -116,12 +116,19 @@ index 1d7937705..ff768719b 100644
 +   work steps aside while Work View is open. A tool whose side list has none keeps its own. It is unseen, not taken
 +   away: for most tools the side list's button finds this one and presses it, and takes its words from it
 +   (toolCheckMirror.js reads its client rects), so with `display: none` the side list's would go, or do nothing. Enter in
-+   an answer box goes to the one in the side list (answerEntryUx.js). */
++   an answer box goes to the one in the side list (answerEntryUx.js). One pixel, because out of the
++   layout a full-width button takes the width of a wider parent and ran past the edge of the window. */
 +.mathmaster-work-view-host[data-open="true"]:has(.mathmaster-work-view-actions [data-action-emphasis="primary"]) :is(
 +  .mathmaster-tool-shell :is(button[data-mm-enter-action="submit"], button[data-primary-answer-action="true"], button[data-work-view-check="true"], button[data-submit-in-side-list]),
 +  .mathmaster-interactive-lab > button
 +) {
 +  position: absolute !important;
++  width: 1px !important;
++  min-width: 0 !important;
++  height: 1px !important;
++  min-height: 0 !important;
++  padding: 0 !important;
++  overflow: hidden !important;
 +  visibility: hidden !important;
 +}
 +
@@ -313,7 +320,7 @@ index a76eea882..13ad86887 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..d97e3817f 100644
+index 1996c4fa9..a4c4d8f8d 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -49,6 +49,7 @@
@@ -333,7 +340,7 @@ index 1996c4fa9..d97e3817f 100644
  const clearLesson = ({ lesson, student }) => {
    const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
    window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +519,71 @@ if (wanted('dolTimer')) {
+@@ -516,6 +519,74 @@ if (wanted('dolTimer')) {
    }
  }
  
@@ -354,7 +361,9 @@ index 1996c4fa9..d97e3817f 100644
 +    const seen = (element) => { const box = element.getBoundingClientRect(); return box.width > 2 && box.height > 2 && getComputedStyle(element).visibility !== 'hidden'; };
 +    const submits = (root) => [...(root?.querySelectorAll('button') || [])].filter((button) => seen(button) && /^\s*Submit/.test(button.innerText));
 +    const side = submits(document.querySelector('.mathmaster-work-view-host[data-open="true"] .mathmaster-work-view-actions'));
-+    return { own: submits(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')).length, side: side.length, live: side.some((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true') };
++    // The tool's own is unseen, and must not lie past the edge of the window either.
++    const past = [...(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')?.querySelectorAll('button') || [])].map((button) => button.getBoundingClientRect()).filter((box) => box.width > 0 && (box.left < -1 || box.right > innerWidth + 1)).length;
++    return { past, own: submits(document.querySelector('.mathmaster-tool-shell, .mathmaster-interactive-lab')).length, side: side.length, live: side.some((button) => !button.disabled && button.getAttribute('aria-disabled') !== 'true') };
 +  });
 +  let pressed = 0;
 +  for (const { type, name = '', spec = null } of kinds) {
@@ -378,6 +387,7 @@ index 1996c4fa9..d97e3817f 100644
 +      await page.setViewportSize({ width: 1366, height });
 +      await page.waitForTimeout(250);
 +      open = await read(page);
++      check(open.past === 0, `${tool}, ${height}: no button lies past the edge of the window`, JSON.stringify(open));
 +      // The Modeling Lab has none in the side list until MODELING-LAB-SUBMIT-IN-WORK-VIEW; there it must keep its own.
 +      check(open.own + open.side === 1 && (open.side === 1 || type === 'modelingLab'), `${tool}, ${height}: one Submit${open.side ? ', in the side list' : ', its own'}`, JSON.stringify({ before, open }));
 +    }
@@ -481,9 +491,9 @@ index a6317c2bc..f4b77a4d0 100644
 2.43.0
 
 
-From 1aff0383b302f3dd15976305d8c5f272c479838d Mon Sep 17 00:00:00 2001
+From ab65f2b89c4b400f2aec26aada1d979f721bdf0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:56 +0000
+Date: Wed, 23 Dec 2026 14:52:35 +0000
 Subject: [PATCH 2/2] Ledger: Work View has one Submit, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -530,12 +540,12 @@ index 000000000..36c595c2e
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 new file mode 100644
-index 000000000..21d47ac39
+index 000000000..91f709eff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"89638378b87a4817","at":"+516,13","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"bb0f079f789ad780","at":"+516,20","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 new file mode 100644
