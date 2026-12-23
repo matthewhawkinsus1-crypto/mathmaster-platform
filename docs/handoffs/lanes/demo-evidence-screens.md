@@ -2,6 +2,29 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026, 16:45 UTC: `main` moved a seventh time, to `c31cb695c453`
+
+Full hash `c31cb695c453567423cecdfc0fd260ceb12fc8c8`. **All twelve apply unchanged, alone and together; every hash stays.** 157 files moved, none of them one these patches touch: no patch here touches server code, the Path bank or its release, a lesson file, or `fakeServer.js`, so there is nothing to merge by hand. All twelve together: tree `55bd9faeb82f53a88f79f9c61ba5d07ca7958122`. Ledger: 0 on `main` alone, 0 on the whole stack.
+
+| Patch | Tree after, alone on `c31cb695c453` |
+| --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | `6138d768973a` |
+| `QUESTION-BENCH-SUBMIT-COUNTS` | `2db5dbca7e3d` |
+| `HONORS-MIX-READS-SECTIONS` | `562ac0e33846` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `878ad14510f1` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `e7f37351d4f5` |
+| `RECEIVED-COUNTS-QUESTIONS` | `825ae4eee9b7` |
+| `CASE-REVIEW-UNFINISHED-COUNT` | `91989f217487` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | `8114a3a5b84a` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` | `f6c6c1d1a39c` |
+| `MASTERY-MATRIX-SAYS-WEIGHTED` | `9db4a309c259` |
+| `CASE-REVIEW-NOT-OPEN-YET` | `17e9b6195ef1` |
+| `ACTION-CENTER-GRADE-EXPORT-NAME` | `8dcf05867c14` |
+
+**Running there, no result yet:** CI's plain checks, the tool tests, the platform tests that moved and first load. Not run there: the full platform suite, any browser job.
+
+The browser list that was already running finishes on `dc8f618d28a3` (next section). After it, only the jobs that load a built file that differs, or that use the changed `fakeServer.js`, run again on the newest `main`. One file under `src/` moved: the generated Path manifest, which only `src/platform/path/pathReleaseV2Service.js` and `src/components/teacher/PathReleaseV2Panel.jsx` read directly.
+
 ## 23 December 2026: `main` moved a sixth time, to `dc8f618d28a3`
 
 Full hash `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311`. **All twelve apply unchanged, alone and together; every hash stays.** 61 files moved, none of them one these patches touch: no patch here touches answer checking, Live Challenge, sign-in, device storage or authoring. All twelve together: tree `27f9f2558bf079414c2c5ccf808b972c378a2b09`. Ledger: 0 on `main` alone, 0 on the whole stack.
@@ -21,7 +44,15 @@ Full hash `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311`. **All twelve apply unchang
 | `CASE-REVIEW-NOT-OPEN-YET` | `e8ce1345af47` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `6bf04d5bd171` |
 
-**Running there, in this order, one thing at a time, no result yet:** CI's plain checks, the tool tests and first load; the full platform suite; then all 69 browser jobs in CI's fonts, teacher side first.
+| Check, all twelve together on `dc8f618d28a3` | Result |
+| --- | --- |
+| **Full platform suite**, four shards, alone | **22,372 run, 22,370 pass, 0 fail, 2 skipped**, each shard exit 0 |
+| Ledger of the whole stack, and CI's other plain checks (21 commands) | Exit 0 for each |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The test files these patches add or edit, and the platform tests that moved | 167 run, 167 pass, exit 0 |
+| First load by content, names held still | 0 at sign-in; +3 bytes at each Home (695,515 to 695,518; 806,204 to 806,207), from the CCMR patch as before |
+| Browser jobs in CI's fonts, 69 in all, teacher side first | **Still running.** At 16:39 UTC 5 had finished and 5 pass: ratchet, contrast and targets, contrast dark, keyboard and names, teacher large text part 1 |
 
 ## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
 
