@@ -21,7 +21,16 @@ Full hash `c31cb695c453567423cecdfc0fd260ceb12fc8c8`. **All twelve apply unchang
 | `CASE-REVIEW-NOT-OPEN-YET` | `17e9b6195ef1` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `8dcf05867c14` |
 
-**Running there, no result yet:** CI's plain checks, the tool tests, the platform tests that moved and first load. Not run there: the full platform suite, any browser job.
+| Check, all twelve together on `c31cb695c453` | Result |
+| --- | --- |
+| Ledger of the whole stack, and CI's other plain checks (21 commands) | Exit 0 for each |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The test files these patches add or edit, and the platform tests that moved | 494 run, 494 pass, exit 0 |
+| First load by content, names held still | 0 at sign-in; +3 bytes at each Home (695,515 to 695,518; 806,204 to 806,207), from the CCMR patch as before |
+| The move itself, `main` alone against `main` alone | No first-load file differs |
+
+Not run there: the full platform suite. No browser job has run there yet.
 
 The browser list that was already running finishes on `dc8f618d28a3` (next section).
 
@@ -64,7 +73,7 @@ Full hash `dc8f618d28a3abd9c4eacbcfd8cffc52409ca311`. **All twelve apply unchang
 | `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
 | The test files these patches add or edit, and the platform tests that moved | 167 run, 167 pass, exit 0 |
 | First load by content, names held still | 0 at sign-in; +3 bytes at each Home (695,515 to 695,518; 806,204 to 806,207), from the CCMR patch as before |
-| Browser jobs in CI's fonts, 69 in all, teacher side first | **Still running.** At 16:39 UTC 5 had finished and 5 pass: ratchet, contrast and targets, contrast dark, keyboard and names, teacher large text part 1 |
+| Browser jobs in CI's fonts, 69 in all, teacher side first | **Still running.** At 16:49 UTC 8 had finished and 8 pass: ratchet, contrast and targets, contrast dark, keyboard and names, teacher large text parts 1 to 3, teacher screen sweep part 1 |
 
 ## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
 
