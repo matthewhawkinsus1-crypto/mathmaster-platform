@@ -2,6 +2,74 @@
 
 Branch `claude/lane-ll-audit-browser-walk`. Newest first. Findings only; nothing in the product was changed.
 
+## 2026-12-23, third verdict: the corrected rig, and a correction of mine
+
+**Read and run:** `claude/lane-safari-firefox-walk` at `41504acce`. Chromium 159.0.8154.112. No attempt reached a real host.
+
+### My correction
+
+**I was wrong about which screens the 64 school steps show.** My first verdict said they test another branch's screens, not main's. The lane has now named its tree: `src` and `functions` of `main` `5f52032`, the demo school's test files from `6f0e93e0d`, and one extra file, `src/platform/algebra/committedWorkSteps.js`. I built it that way. It builds, and the walk gives the same results. **So those steps do show main's screens at `5f52032`.** They still say nothing about the server. My earlier build had failed for want of that one file, and I drew too much from it.
+
+This also settles a row I had left open: "messages cover Create & Assign" at 1024x768 is **CONFIRMED on `main` `5f52032`**, with the same timing (clears in about 9 seconds, stays while a mouse rests on it).
+
+The README still does not say how to make that tree. It should name the two commits and the extra file.
+
+### The five rig findings
+
+| # | Verdict | What I saw |
+|---|---|---|
+| R1, README | **FIXED**, with one gap | The table is right for the rows it has. It leaves out a **local address that redirects outside**: that gets past the page block, and is logged only if something answers |
+| R2, `block.mjs` | **FIXED** | A new window and a **running** service worker's own request are both refused and logged, and the program lives. This was my attempt, not the lane's page fetch |
+| R3, `in.sh` | **FIXED** | See the next table |
+| R4, live key on the dev servers | **Written down**, not fixed | Enough: nothing imports it and the seal holds |
+| R5, default export | **FIXED** | Playwright's own Firefox now refuses. I read the WebKit half, and did not call it |
+
+### Trying to fool `in.sh`
+
+The command was run once, for the real rig. Every other time it was not run.
+
+| Saved number points at | Result |
+|---|---|
+| The rig (control) | runs |
+| A live program on the real network | refused, exit 97; `stop` left it alone |
+| An empty network with no card | refused, 97 |
+| The rig's card plus a gateway | refused, 97 |
+| The right cards, but the outside address answers (the second lock alone) | refused, 97 |
+| Nobody, nothing, or words | refused, 97 |
+| Process 1, or 0 | not run, but exit 1 from `nsenter`, not 97. Harmless |
+
+One limit: it checks for **a** sealed rig network, not **this** rig's. With two rigs on one machine, a stale number could enter the other one, and `stop` could signal it. Still sealed, so small. Read, not tried.
+
+### Faults planted again on this commit
+
+All caught: page block off, web sockets not watched, refusals not logged, the old `block.mjs` line, Node guard off, Java's proxy off, browser offline, live key left in the build. The seal's own check is in the table above.
+
+### The walk
+
+`run.sh chromium` on the corrected tree: **70 of 72 work, 1 fails (storage refused), 1 not tested (Google)**, at all three sizes. The count is now honest.
+
+### New since the first verdict
+
+| What | Verdict |
+|---|---|
+| `jobs.py` | **Sound as a list:** 210 commands in 202 files. No browser driver named in a workflow is missing. I did not run the drivers |
+| `differences.mjs`, new filter | **Finding R6, fix before the other engines are walked.** See below |
+| `STANDIN` | Read only |
+| `PRETEND=oldregex` | Fair for the sign-in screen, slightly too harsh elsewhere (second verdict). The other three were read only |
+| `engine-list.md` | Second verdict. Row 1's example files and row 6 still need correcting there, unless a later commit has done it |
+
+**R6. The comparison hides every wrong clock time.** It replaces all times with "t", in control names (new) and in what a step reports (older). I planted wrong times in 12 control names and in 3 steps' answers, among them the date-and-time boxes. **It reported 0 differences.** Dates and times are among the likeliest things to differ in Safari, so this is the wrong thing to be blind to. The school's clock is fixed, so only the few labels that really move should be left out, by name.
+
+It also hides a file's size: a PDF of 40 bytes passes as the same. A missing button and a failed step were both reported, as they should be. The filter for pop-up messages works, but it means a message that shows in one engine only is not reported.
+
+### WebTransport, settled as far as it can be
+
+Tried alone: it failed, my listener heard no packet, and nothing was logged. So I have no sign that it gets past the page block.
+
+### Not run
+
+The repository's drivers, `STANDIN`, `PRETEND` other than as said, and Firefox and WebKit.
+
 ## 2026-12-23, second verdict: the engine list, and "the app does not open on Safari older than 16.4"
 
 **Read:** `engine-list.md` on `claude/lane-safari-firefox-walk` at `a58233031`. **Checked on:** `main` `e9327740ce0d`, a fresh build. Nothing was seen in Safari: no such engine is here.
@@ -77,7 +145,7 @@ Scripts: `lookbehind-scan.mjs`, `compiler-cutoff.mjs`, `first-load-syntax.mjs`, 
 ### In short
 
 1. **The rig is safe to use because of the sealed network, not because of the page block.** Nothing reached a real host in any attempt. The page block in front of the seal has gaps, and through most of them a request leaves **no log line**. So "the log is clean" does not prove that the app tried nothing.
-2. **The walk's findings are real, but two statements need correcting.** The 64 demo-school steps did not test main, and the iPad messages do go away by themselves.
+2. **The walk's findings are real, but two statements need correcting.** Its page does not name the demo-school checkout, and the iPad messages do go away by themselves. (Corrected: I first wrote that the 64 school steps did not test main. They did; see the third verdict.)
 3. **New: the exact line that makes the storage-refused sign-in silent** is `src/auth/authErrorText.js:36`. Teachers are locked out too, not only students.
 
 ## 1. The rig
@@ -176,7 +244,7 @@ Run as the README says, with no `RIG_SCHOOL_TREE`, the school steps fail at ever
 
 With `RIG_SCHOOL_TREE` at `f5ce6a633` (district-platform branch) I got 71 of 72 at all three sizes. I chose that commit; the page does not say which one the lane used. Its demo-school files do not build over `main` `5f52032`, and its `src` and `functions` differ from `main` in 314 files.
 
-**So the 64 school steps test that branch's screens, not main's.** The page's "Base: `main` `5f52032`" is true only of the 8 sign-in steps.
+**CORRECTED, see the third verdict:** I wrote here that the 64 school steps test that branch's screens, not main's. That was true of my run, not of the lane's. Theirs ran on main's own source.
 
 ### Which findings test screens only
 
@@ -234,7 +302,7 @@ The plan is the same 72 steps with another engine name, then `differences.mjs`.
 - The repository's browser drivers, `DRIVERS=1` as a whole, or the lane's "38 passes". I started one of its dev servers by hand, for R4 only.
 - `differences.mjs`, and its planted-fault check.
 - The branch at `4593cf44f`.
-- The iPad messages row on `main`: the walk cannot reach that step there. The message files are the same on `main`; the assign window's file is not.
+- The iPad messages row on `main` (since done, third verdict): the walk could not reach that step there. The message files are the same on `main`; the assign window's file is not.
 - The product's own test suites: nothing in the product was changed.
 
 ## How to repeat it
@@ -243,7 +311,7 @@ The scripts are in `ll-audit-browser-walk/`. Run each with the rig up, for examp
 
 `RIG_DIR=<rig folder> REQUEST_LOG=<a new file> bash <rig folder>/in.sh node attack.mjs`
 
-`storage.mjs` makes the PIN that `storage-real-setting.mjs` uses, so run it first. The two iPad scripts also need `SCHOOL_TREE=<demo school checkout>`. `attack-output.txt` is the full result of the attempts. In it, "near server" is the listener on the rig's own card. WebRTC and WebTransport share one UDP counter there, so WebTransport's number proves nothing.
+`storage.mjs` makes the PIN that `storage-real-setting.mjs` uses, so run it first. The two iPad scripts also need `SCHOOL_TREE=<demo school checkout>`. `attack-output.txt` is the full result of the attempts at `093a00d`, and `attack-output-41504acce.txt` at `41504acce`. At `093a00d` the script also needed a handler for uncaught errors, because the page block threw. In it, "near server" is the listener on the rig's own card. WebRTC and WebTransport share one UDP counter there, so WebTransport's number proves nothing.
 
 ## Polish notes
 

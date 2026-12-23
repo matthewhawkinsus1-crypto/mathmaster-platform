@@ -1,5 +1,4 @@
 // Attack the page block through engine.mjs. Each way uses a path of its own, so arrivals and log rows can be paired.
-process.on('uncaughtException', (e) => { console.log('!! the rig itself threw:', e.message); });
 import http from 'node:http'; import fs from 'node:fs'; import dgram from 'node:dgram'; import crypto from 'node:crypto';
 const R = process.env.RIG_DIR; const eng = await import(`${R}/engine.mjs`); const { chromium } = eng;
 const LOG = process.env.REQUEST_LOG; const NEAR = 'http://10.99.0.1:5997', REAL = 'https://firestore.googleapis.com', ALIAS = 'http://alias.example:5997', L = 'http://127.0.0.1:5998';
