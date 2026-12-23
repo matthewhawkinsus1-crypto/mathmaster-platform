@@ -15,7 +15,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 `slice-patches/restack-c9734b4b/`: README (what is new, trees, hashes), ROWS.txt. Last tree of the thirteen `b6c587fe7728`; five cuts re-cut for ledger records only (3A, 3B, 4, 5C, 5D). Audit three CONFIRMED all thirteen on this main at 11:00 UTC. It sent five kinds of work the server holds (#939), with a solver flag and without: held with its reason and nothing of ours, each time. **At 3A's next re-cut, add a test for that** (welcome, not a condition; not worth a new hash by itself). Letter-alone pair on this main: same files, trees `7a25df510165` then `c2666f4d5aca`; `tests/tools` 2,029 of 2,029, own tests 10 of 10. Audit two: TAKE, 11:31 UTC.
 
-**Running, in order (`$S/ci/chain3.sh`, resumable):** the thirteen (`$S/rc5b`): `g13/progress`, then 85 browser jobs (`progress.tsv`, then `progressN13.tsv`), then 38 emulator suites (`emuN13/progress`). Then the letter pair (`$S/let`): `gL`, 72 browser jobs (`progressNL.tsv`), `emuNL`.
+**Running, in order (`$S/ci/chain4.sh`, resumable; it replaced `chain3.sh` at 12:59 UTC, 23 Dec, on the lead's 13:00 yes: all 38 emulator suites on the newest main `480698680928` only, for both stacks, none on `c9734b4b6bbe`):**
+1. The thirteen, 85 browser jobs on `c9734b4b6bbe` (`$S/rc5b`; `progress.tsv`, then `progressN13.tsv`).
+2. The thirteen, 38 emulator suites on `480698680928` (`$S/n5a`; `emuM13/progress`).
+3. The nine emulator-backed browser jobs nearest cuts 0, 3A and 3B on `480698680928` (`listM13.txt`, `progressM13.tsv`).
+4. `pass3-secure-screens` as CI runs it and again with the shared rig's `--still-window`, on `480698680928`: main alone (`$S/n5m`), then the thirteen (`still-*.log`, `still.progress`).
+5. The letter pair (on main alone): 72 browser jobs on `c9734b4b6bbe` (`$S/let`; `progressNL.tsv`), then 38 emulator suites (`$S/n5b`; `emuML`), the same nine jobs (`progressML.tsv`) and the still-window run, all on `480698680928`.
 
 **The lanes lead's ruling, 11:36 UTC:** main is now `5e709c6d28ac` (#940; everything applies there as it is, last tree `37d522ab0396`, letter pair `b3b64e4c847a`).
 1. Finish the run on `c9734b4b6bbe` and label its results with that base.
@@ -26,7 +31,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 **The lanes lead's ruling, 12:55 UTC (it replaces steps 2 and 3 above):** main is now `480698680928` (#943 and #902: `functions/functionsCommon.js`, `functions/testCycleFunctions.js`, a new `functions/shared/heldSecureQuestions.mjs`, `firestore.rules`, and tests). Main's CI run 51305968648 on `c9734b4b6bbe` is GREEN and may be cited as the main-alone leg for work run on that commit. `5e709c6d28ac` will never have a CI result. Run 51336252151 on `480698680928` is not to be cited yet.
 - **Everything applies on `480698680928` as it is, switch ledger exit 0 at each step (12:55).** No file of ours is one main changed: we do not touch `functionsCommon.js`, `testCycleFunctions.js` or `firestore.rules`. Trees: thirteen `0e54d0b493e3`, with the alternative records `cb3b86ef01fe`, letter pair on the thirteen `3dc71314e501`, letter pair on main `a6de4327a9a9`.
 - Finish the run on `c9734b4b6bbe`, labelled with that base.
-- On `480698680928`: near tests (main's new held-Test tests with them) and CI's tool-test job, for both stacks: running, `$S/light5.sh`, results in `$S/light5/progress`.
+- On `480698680928`: near tests of the thirteen, 313 of 315 pass; the two that failed are emulator suites I put in a run without the emulator (`secureTestOnHold`, `solverSupportRecord`: they refuse to start), so neither is checked there yet; step 2 above runs them (`test:challenge-finish`). CI's tool-test job, then the letter pair: running (`$S/light5/progress`).
 - Still to run there: the rules suite, the emulator suites that read a changed file, and the emulator-backed browser jobs nearest our patches (cuts 0, 3A, 3B and the letter-alone cut touch `functions/`).
 
 **Browser jobs of the thirteen on `c9734b4b6bbe`, at 12:54:** 12 of 85 done, 11 exit 0. The one red is the known local result (`backtrackJourney`, `pass3-secure-screens`: the browser refuses to resize a fullscreen window; the same two checks fail on main alone here).
