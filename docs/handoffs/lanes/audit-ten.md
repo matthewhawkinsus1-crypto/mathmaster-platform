@@ -38,6 +38,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE only with its checks**: use 14b, the next row. My earlier TAKE missed two browser checks that this cut turns red. The lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only |
+| ROW-546 `d8e7d69bed12…`, on top of ROW-533-534, tree `299507a75b18` | **TAKE WITH CHANGES**: two ways of typing go from right to wrong, and one test is owed. Must land together with ROW-533-534. Hosting only |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8 `eb87ea63ee36…`, after ANSWER-CHECK-7, tree `a05c789b5274` | **TAKE WITH CHANGES**: it still says "checked" about some wrong keys. Nothing loads it, so no one is affected today. The lane is making a new cut; do not land this one |
 | PRECALCULUS-F2-UNIT-CIRCLE-FIXES `d5f767485681…`, tree `5627e75442f4` | **TAKE** for the marking, switch off. Final: the lane's full run is clean (22,317 tests, 0 fail). Screens are audit eight's |
@@ -115,6 +116,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
 ## Polish notes
+
+- **On main, marking:** a key with bars over a number, such as `|x-3|/2` or `y=|x|/2`, does not take the fraction the answer box makes, so a right answer is marked wrong. `(x-3)/2` is fine, and so is the key `(|x-3|)/2`. `|x|*|y|` does not take |x||y|. No key in the question files has either shape; a teacher's own can.
 
 - **On main:** a sum inside absolute value bars, typed with spaces, is marked wrong. `y = 2|x - 3| + 4` closes the bars after the x. Without spaces it is right. The answers in our question files that I found have one term in the bars, which types correctly.
 
@@ -1248,6 +1251,14 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## ROW-546 (`d8e7d69bed12…`, absolute value bars typed with spaces): TAKE WITH CHANGES
+
+- **What it mends:** I typed 381 answers with bars, on main and with the pair of patches, with real Shift presses. 276 go from wrong to right, 9 from right to wrong. My 674 answers from ROW-533-534 again: none goes from right to wrong.
+- **Owed 1, all 9:** `|x + 2|y|` for |x| + 2|y|. The box closes the bars at the space, so the student goes on with a new pair. The patch takes the second bar as the end of the first pair, and the third opens an empty one. A bar typed straight after an item, with the last pair just closed this way, could undo that and close the new pair. I have not built that rule.
+- **Owed 2:** a set rule whose left side ends in a digit, typed without spaces: `{x^2|x>1}`, `{2x+1|x>0}`. Main holds the rule's bar; the patch opens an absolute value. No key in the question files is like that. A digit could count only where it starts the item, as in `{2|x|, 1}`.
+- **Owed 3:** a test for a bar typed inside a bracket opened since. With that guard out, every check stays green. My other six faults are red.
+- Backspace, undo, two spaces and the arrow keys behave. Its browser check passes; 944 of 944 nearby tests; ledger 0 for the pair, lint 0.
 
 ## PR-959-THEN-FIX-TOOL-TEST (`14c36660ad0b…`): TAKE
 
