@@ -1,4 +1,4 @@
-# Polish rows: 21 patches, one per row
+# Polish rows: 20 patches, one per row
 
 All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one waits for the owner's yes.** None has a switch. Apply in the order of the table. Each has a test that fails on main, and its own switch-ledger record (exit 0). The older eight were cut on `474dd9eef5ed` and apply unchanged.
 
@@ -24,13 +24,12 @@ All cut for main `0d0883f236ff`; row numbers are the polish walk's. **Every one 
 | 322 | A closed section’s answer box looks closed; no “keep working” | yes | – | `b464622fabb0` |
 | 388 | Narrow STAAR screen: References and the calculator take turns | none | – | `78812785f0b0` |
 | 412 | “Show progress” is not cut at 200% text on a phone | none | – | `703d9dea716a` |
-| 343 | The six boxes of one My Math Path question are marked | none | question bank refresh | `29525ca86d42` |
 
 **Joining them.** No code clashes. Five switch-ledger files do (`ClassesAdmin.jsx.json`, `App.jsx.json`, `assignmentWorkspaceView.jsx.json`, `saveStatusModel.js.json` and `App.css.json`): keep both sides' entries.
 
 **First load**, each patch built alone on main `0d0883f236ff` (sign-in 133.6 KB, student Home 686.1, teacher Home 797.7): 238, 237 and 322 add 0.1 KB to student Home; 237 and 322 add 0.1 KB to teacher Home; every other patch adds 0.0 to both. Sign-in reads 133.6 or 133.7 throughout. No baseline is raised.
 
-**Looked at in a browser with the made-up school:** 231, 234, 237, 238, 322, 388, 412 and 485 (the review; not the live tile). **Not looked at with the fix in:** 454, 324, N69 and 343, which rest on their tests.
+**Looked at in a browser with the made-up school:** 231, 234, 237, 238, 322, 388, 412 and 485 (the review; not the live tile). **Not looked at with the fix in:** 454, 324 and N69, which rest on their tests.
 
 ## The words, old and new
 
@@ -71,6 +70,7 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 ## Rows with no patch
 
+- **343**: withdrawn. The content fixes lane's PR-3, approved by the owner, corrects the same question the other way: it keeps the graph and removes the six boxes. With both, nothing is left to answer. `ROW-343-TEST-AFTER-PR-3.patch` (`39152a57139c`) is one test and no code: no school bank question may draw boxes that are not marked. It fails on main and passes with PR-1, PR-2 and PR-3 in, so it lands after them. It has no words.
 - **460**: already fixed by the polish fixes lane's `LIVE-TILE-MATH.patch`.
 - **N72**: not on main. The narrow right-hand column that cuts the button is drawn by the question-frame lane's waiting `05-A` patch.
 - **377**: its words are held by the accessibility review's `TEKS-PATHWAY-WORDS`. Offering only Algebra I and II is a product question.
@@ -81,3 +81,6 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - 322: the closed message is no longer hidden, and the box already refused typing. Only its look and the line under it were wrong.
 - 412: at 200% text the answer can be read at 1366 by 768, 1280 by 600 and 390 by 844. The bar still covers the lower edge of the answer box at 1366 by 768. Only “Show progress” is changed.
 - Near other lanes' patches: 452 (BELL-TIMES-FOLLOW-THE-DAY), 324 (LATE-ARRIVALS, the same line), 342 (one line of the authoring contract), 485 (LIVE-TILE-MATH, NOTICES-ABOVE-THE-BUTTONS, and accessibility group 1 in `AdaptivePreview.jsx`), N57 and N69 (#926 and the teacher-view lane).
+- Row by row against open pull requests #925, #926, #928 and #947: 424, 485, N57 and N69 clash only in switch-ledger files.
+- 424 is quoted as surrounding text by the teacher-view lane's P20-titles: the second to land may need a small recut.
+- 324 after LATE-ARRIVALS clashes in `src/App.jsx` and `saveStatusModel.js`: keep both sides. That lane expects to land first and will recut its own if not.
