@@ -3,9 +3,13 @@
 A fault on main. In a Live Challenge, what one student left in the browser was sent, scored and shown as the next student's. This fixes it. **No switch.** It stands alone: base main, not the LC-19 patches.
 
 - **Base:** main `06dfdc16382a`.
-- **Patch:** `slice-patches/LC-SHARED-DEVICE.patch` (`git format-patch --base`, 3 commits: the fix, its ledger records, records main had already taken).
-- **Head commit:** `28c3b787a8aa7ae9d751aacdf9d45469b997cb44`; **tree:** `ae2f4d02481d2d08f3dc8d116fdace5f58c6280b` (`git am` on the base gives the same tree).
-- **sha256 of the patch:** `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a`.
+- **Patch:** `slice-patches/LC-SHARED-DEVICE.patch` (`git format-patch --base`, 4 commits: the fix, its ledger records, records main had already taken, and two changes to the browser driver).
+- **Head commit:** `a158a9f81eb0d420078e98a3897b5f4c4e2d6e4d`; **tree:** `ac97d83bd372ac46850d3270d57eb6ad543ea6f0` (`git am` on the base gives the same tree).
+- **sha256 of the patch:** `139ed7d82d56f8ddda6cb46b9a1b596f188108830b2b831074893b68615dbd7c`.
+
+## Audit eleven, on the first cut (`324706421b5d…`)
+
+Reproduced on main. Verdict: TAKE when a full suite ends. It asked for two changes to the driver, and both are made: it waits up to two minutes for a page's first look, and it ends the room when a scene throws. No other file changed since that cut. The first cut of this note said 14 checks fail on main. The right number is 15: I had made one check stricter after counting.
 
 ## The fault, as driven on main
 
@@ -27,7 +31,7 @@ One command plays all five, about three minutes. It starts its own emulator, ser
 
 1. On main `06dfdc16382a`, `git am slice-patches/LC-SHARED-DEVICE.patch`, with `npm ci` in the root and in `functions/`.
 2. **With the fix:** `node tests/browser/liveChallengeSharedDeviceQa.mjs`. All 20 checks pass here.
-3. **Main's code:** `git checkout 06dfdc16382a -- src`, then the same command. 14 of 20 fail here. The six that pass are the setup, the network check and Ana's own result.
+3. **Main's code:** `git checkout 06dfdc16382a -- src`, then the same command. 15 of 20 fail here, and 15 for audit eleven. The five that pass are the setup, the network check and Ana's own result.
 4. `git checkout HEAD -- src` puts the fix back.
 
 `SHARED_DEVICE_ONLY=locked` plays only the first row. The driver starts on the emulator's port, so run nothing else on it. The browser refuses every address but this machine and counts what it asked for: 12,430 requests, none elsewhere. The Firebase emulator's own command line, not the page, tried one outside address (`firebase-public.firebaseio.com`). It was refused.
@@ -59,7 +63,7 @@ One command plays all five, about three minutes. It starts its own emulator, ser
 
 ## Still running when this was sent
 
-- **The full platform suite.** One failure so far: `deploymentVouches`, because my browser runs had left the emulator's log in the tree. With the log deleted that file passes, 13 of 13. The count will be added here.
+- **The full platform suite.** The first run was cut off by a machine restart after 21,945 passing tests and one failure, so it does not count. That failure was the emulator's log my browser runs had left in the tree (`deploymentVouches`). It is being run again from the start.
 - The repository's whole-game drivers (standard, rush, line, teaching).
 
 ## Not driven
