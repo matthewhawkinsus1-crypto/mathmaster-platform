@@ -1,6 +1,8 @@
 # Secure Test squeeze lane: patches
 
-A safeguard with two forms of one change (below), and four separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
+A safeguard with two forms of one change (below), and five separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of all three, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
+
+Main has moved since most were cut. [Where each stands on the newest main](#on-the-newest-main).
 
 Cut and tested on main `44403d0d1fe9`. They also apply on `e9327740ce0d`, the newest main at 04:06 UTC on 23 December, which changed none of these files. Open patch 1, then form 2, as two pull requests. **Form 1 is withdrawn** and kept on file only. Patch 1 and form 2 wait for the owner's yes.
 
@@ -218,6 +220,51 @@ At the last sizes the answer box is out of sight until the student scrolls or cl
 - **With the question-screen lane's waiting patches** (`ONE-SUBMIT-IN-WORK-VIEW`, the landing group 7, `COMBINED-NINETEEN`): no conflict, and the same product code in either order. With `ONE-SUBMIT-IN-WORK-VIEW` merged in, all 16 Work View cases pass too. With form 2 the product code is also the same in either order, and the clash is the one ledger record already named.
 - **Not checked:** a real phone, Safari, Firefox.
 
+# `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`
+
+**HELD. It waits for the owner's yes,** and the owner chooses between it and the sheet as audited.
+
+| | |
+| --- | --- |
+| sha256 | `1192af6ae3af099bd2281666fbe010d62c2f572b4fd8a6cbae12e5d76ba9c5d3` |
+| base | main `5e709c6d28ac`, then the three sheet patches (tree `64307424b1cc`) |
+| tree after | `72071fbd54d107efe28437b3978a47b5497803d5` |
+| server functions touched | none |
+| first load, by content | 0 bytes on all three pages; no file changed |
+
+**The choice.** On a short phone the sheet as audited leaves 16 to 42 pixels of the work in sight. The strip shows the answer box and Submit whole. Its cost: a student sees one formula at a time, never two together, and no group headings. [Pictures side by side](../docs/handoffs/lanes/secure-test-squeeze/shots/17-short-phone-strip.jpg)
+
+**When.** Only on an upright phone under 750 high, or under 750 times the student's text size. At 390 by 844 and ordinary text the screen is the same picture, pixel for pixel. The browser smooths four rows of one card's corners in one of two ways from run to run; both trees gave both pictures.
+
+**Words a student sees or hears, all new:** "3 of 16" (the number changes), "Previous formula", "Next formula".
+
+**How each formula is reached:** a swipe, the arrows, Up and Down, Page Up and Page Down, Home and End, or a screen reader moving to it. A formula wider than the strip goes sideways by touch or with Left and Right: 8 of the 16 at 200% text, 390 wide.
+
+## What ran
+
+- `tests/browser/referenceSheetStrip.mjs`, new, on the real app in memory: every check passes. Without the patch the answer box is not whole at 360 by 640, 375 by 667 or 360 by 740, and the check exits 1.
+- It found three faults in the first draft, all mended: the browser moved some formulas 12 to 16 pixels off as they were first drawn; at 200% text two denominators were cut; a long name was cut.
+- Eight mutations, each red: browser anchoring back on, swipe passed to the page, sideways swipe passed on, headings hidden from a screen reader too, no stop on a whole formula with reduced motion, text size ignored, switch point moved, and the patch left out.
+- `tests/browser/assignmentReferenceSheetRoom.mjs`: all pass.
+- `tests/platform/referenceSheetShell.test.mjs`: 11 pass. Ledger against the three sheet patches: exit 0.
+- Full suite, the tools tests, CI's plain checks and CI's browser jobs: see [the newest main](#on-the-newest-main).
+
+## Expectations edited
+
+None of main's: its own copy of `referenceSheetShell.test.mjs` passes 7 of 7 on the patched code. Five lines that the phone and Work View patches add are reworded, because one height now has two values:
+
+| Old | New |
+| --- | --- |
+| `side === 'right' ? '50vw' : PHONE_SHARE` | the same with `share`, and a new line: `share` is `STRIP` or `PHONE_SHARE` |
+| `height: PHONE_SHARE,` | `height: share,` |
+| `ROOM_ABOVE : ROOM_BESIDE` | `roomAbove(share) : ROOM_BESIDE` |
+| Work View's `bottom` and `height` by `PHONE_SHARE` | the same with `share` |
+| Work View's keypad room by `PHONE_SHARE` | the same with `share` |
+
+## Not checked
+
+The browser's own swipe back: a headless browser has none, so the rule that stops it is read, not tried. No real phone, no Safari, and no real screen reader: the order was read from the browser's accessibility tree.
+
 # `TEST-SCRATCHPAD-KEEPS-DRAWING`
 
 **A fault on main.** In a secure Test a student draws on the scratchpad, presses "Save & Close", opens it again, and the page is blank. With the patch the drawing is there until the Test screen closes.
@@ -287,6 +334,41 @@ Save-retry V5 alone: the same product code both ways, and the same clash in the 
 - Test pages, not checks: `assignmentGraphingCalculatorMain.jsx` can show a reference sheet and sets the text size as the app does; `secureExamNavigationMain.jsx` gains a scenario. CI drives both.
 - The other patches edit no line of a check that is on main.
 
+# On the newest main
+
+Main moved twice: to `c9734b4b6bbe`, then to `5e709c6d28ac`. No file these patches touch changed. **All apply unchanged, with the same sha256.**
+
+| Patch | tree after on `5e709c6d28ac` |
+| --- | --- |
+| `TEST-TOOLS-ROOM-REMEASURED` | `f159f3cc3ee7` |
+| `TEST-ONE-TOOL-FOR-LARGE-TEXT`, on the one above | `40e1b52b3c64` |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `edc740c7e89c` |
+| `ASSIGNMENT-SHEET-BESIDE-QUESTION` | `4322717e09a2` |
+| `ASSIGNMENT-SHEET-ON-A-PHONE`, on the one above | `c4dd679d6aa4` |
+| `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW`, on the two above | `64307424b1cc` |
+| `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE`, on the three above | `72071fbd54d1` |
+
+**The first six together on `c9734b4b6bbe`** (tree `24a5f67fb8f3`, its ledger redone for the test):
+
+- `tests/platform`, four shards, nothing else running: 22,225 run, 22,223 pass, 0 fail, 2 skipped. Every shard exit 0.
+- `tests/tools`: 2,029 run, 2,029 pass, exit 0.
+- CI's plain checks (`audits-and-builds`): all 21 steps exit 0.
+
+**On `5e709c6d28ac`** the same checks are running; results come here.
+
 # CI's browser checks
 
-The lead's rule of 07:46 UTC. All these patches together on main `2e9ff54b9927`, each job replayed as its workflow file writes it. Main alone: CI's own run 51261092933 on that commit, a success. **Not run yet;** results go in the status page.
+Each job replayed as its workflow file writes it, with the first six patches together. Main alone on `2e9ff54b9927`: CI's own run 51261092933, a success. CI's runs of the two newer mains had not finished when this was written, so neither is cited.
+
+| Job | on `2e9ff54b9927` | on `c9734b4b6bbe` |
+| --- | --- | --- |
+| pass3-test-cycle-lifecycle, pass3-test-cycle-rich-tools | pass | pass |
+| student-runtime, student-runtime-2 | pass | pass |
+| student-runtime-3, student-runtime-4 | not run | pass |
+| pass3-student-screens | pass | pass |
+| pass3-student-screens-2 | not run | pass |
+| work-view-matrix, work-view-opener-cover | pass | running |
+| radical-step-algebra/solves | not run | pass |
+| pass3-secure-screens | **red**, one journey | **red**, the same journey |
+
+**The red one is the browser on this machine, not a screen.** In `secureExamNavigation`, `backtrackJourney` stops at "To resize minimized..." from the browser itself, on Chromebook and phone. It is a known local row. **That journey needs CI itself for every patch here.**
