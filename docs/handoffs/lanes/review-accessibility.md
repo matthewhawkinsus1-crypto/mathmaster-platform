@@ -1237,7 +1237,7 @@ sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree 
 
 **What stays as it was:**
 - **Errors, warnings and information messages still stack.** Two marks that fail give the same words without the student's name. Folded into one, the second failure would be hidden.
-- **Different success messages still stack.** With `ATTENDANCE-FIRST-MARK-WORDS`, a first mark and a correction say different things, so two can be up.
+- **Different success messages still stack.** With `ATTENDANCE-FIRST-MARK-WORDS`, a first mark and a correction say different things, so **two can be up** when a teacher does one after the other: [seen with all fourteen patches](review-accessibility/f63-two-messages-with-the-first-mark-words.png). One small addition would cure it: let every plain "saved" message about attendance take the same place, whatever its words. Offered to the lanes lead, not cut.
 - **Every screen that repeats a success message gets this**, not only attendance.
 
 **What one message still covers after the patch,** four marks in three seconds. 1366 wide: 51% to 84% of two students' buttons on Attendance History, all of one student's in Live Classroom. 820: nothing. 390: whatever is at the top of the page. [Before](review-accessibility/f63-four-marks-in-a-row.png), [after](review-accessibility/f63-four-marks-after-the-patch.png).
@@ -1345,7 +1345,7 @@ F65's earlier table came from a stand-in page; this one is the real app.
 
 **What keeps its result, drawn in Inter:** private-controls (presses, requests and records; its P7 and P8 find the button's place each time, in whatever font); the STAAR graph rerun; every held-key, focus and saved-record check. `tests/platform`, `tests/tools`, the plain checks and the emulator suites draw nothing.
 
-**Pictures** on this page are in Inter, except `f63-four-marks-in-a-row.png`, taken again in CI's fonts.
+**Pictures** on this page are in Inter, except these, taken again in CI's fonts: the three of F63 and the two of F65 (now from the real teacher app, with a made-up student).
 
 **Run on all fourteen, tree `d318b1e43175`, main `0d0883f236ff`:**
 
@@ -1354,7 +1354,8 @@ F65's earlier table came from a stand-in page; this one is the real app.
 | `tests/platform` | **22,333 pass, 0 fail,** 2 skipped, exit 0. Not alone the whole time: a few short browser probes ran beside it |
 | `test:rules` | 481 pass, exit 0 |
 | `test:callable-isolation:emulator` | 5 pass, exit 0 |
-| `test:test-cycle-certification`, `tests/tools`, plain checks, first load by content | running |
+| `test:test-cycle-certification` | 41 pass, exit 0 |
+| `tests/tools`, plain checks, first load by content | running |
 | 38 of CI's browser jobs, in CI's fonts (the 27 and the 17, joined) | queued |
 
 The 38 run on the fourteen and today's main, not again on the eleven and `c9734b4b6bbe`: it is the tree that would land. A red will be split down to its patch and to main alone.
