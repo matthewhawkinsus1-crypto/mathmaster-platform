@@ -4,10 +4,11 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| REPORT-SAVED-PATH-SETTINGS, re-cut `284027e227e1…` | **CONFIRMED: TAKE** |
 | PATH-A-SKILL-READS-WHOLE `7c7bd8aebab0…` | **TAKE**, on the integrator's word and the owner's yes |
 | PATH-B-EXAM-INDEX `fd87beebdfc9…`, only after PATH-A | **TAKE**, on the integrator's word and the owner's yes (it opens exam practice) |
 | EXAM-PRACTICE-COMES-LATER `4735afb9e206…` | **TAKE**, once the owner says yes to the sentence |
-| REPORT-SAVED-PATH-SETTINGS `b8afdd3c003b…` | **TAKE WITH CHANGES** (one file and its test, tried): two saved settings are left out, and one class is called locked out that is not |
+| The same patch, first cut `b8afdd3c003b…` | TAKE WITH CHANGES (one file and its test); replaced by the re-cut |
 | WHOLE-BANK-CHECKER, newest cut `d3d76b7b7b8c…` | **CONFIRMED: TAKE** |
 | LEDGER-REPAIR-PAIR-TOGETHER `38e5595f2b3b…` | **TAKE**, only in one pull request with its two partners |
 | COMBINED-NINETEEN `3a0e226db4b7…` and ONE-SUBMIT `1437731fcc47…` | **Void.** CI's Stage 4 certification job is red on them; re-cuts are coming |
@@ -91,6 +92,17 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## REPORT-SAVED-PATH-SETTINGS, the re-cut: CONFIRMED, TAKE
+
+**Covers:** `claude/lane-whole-bank-checker`, `slice-patches/REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `284027e227e18b107d5bedf68adccc9645368ee9b7b3a6013507b0800d1e8d26`. My tree on `474dd9eef5ed` is `12f2afa8c5d5`, the lane's. On `0d0883f236ff`, newest, it is `d61bcd29b582`; everything below ran there.
+
+- **All of my change is in**, unaltered. I compared the re-cut with the first cut plus my diff. Only the lane's two additions differ, and both are right: a class locked out by its week start now says why, and the count line says "weekly settings", since it is no longer only the goal.
+- One expectation of the lane's own new test moved with that count line, word for word and as strict. No check of main's was edited.
+- **Broken by me:** each of the three changes undone, the reason taken away, a period's setting put before the class's own, and overrides kept under a period dropped. All seven went red.
+- **One small gap, not a condition:** with the week-start reason shown for every lock, a class locked out only by six sessions would be given the wrong reason, and no test goes red. Ending the check of the raised class at `new week today\.` in `tests/platform/savedPathSettingsReport.test.mjs` would close it.
+- **Run:** ledger 0; 48 platform tests of the report, the operator tools and the ledger, 0 fail; the real command in the emulator, 1 of 1, every document unchanged after it; `tests/tools` and the 16 plain checks, all 0.
+- The lane ran the three weekly cases against the real server call in the emulator, and says that Sunday's week start is refused. I did not repeat that.
 
 ## The two My Math Path patches, the sentence, the report, the checker and the ledger record
 
