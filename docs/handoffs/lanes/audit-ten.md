@@ -41,6 +41,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CONTENT-FIXES-6-OWN-POINT `e163e8e30a12…`, on 3-TO-5-EXAM | **TAKE**. It changes marks from the deploy on: a point that is asked for and not placed now costs marks |
 | CONTENT-FIXES-7-AXIS-STEPS `7636f45679b1…`, on patch 6 | **TAKE**. The test it owed is in patch 14 |
 | CONTENT-FIXES-14-TOOL-TESTS `5fd4ec307bad…`, on patch 13, tests only | **TAKE**, once a full run is clean |
+| CONTENT-FIXES-15-MARKED-POINT `b17f68882a36…`, on patch 14 | **TAKE**, once a full run is clean. It changes marks from the deploy on |
 | CONTENT-FIXES-8-ROW-ORDER `15c990d873d0…`, on patch 7 | **TAKE** |
 | CONTENT-FIXES-12-NUMBERS `805410aeafb7…`, the one replaced option only | **TAKE** for that option |
 | IMPORT-KEEPS-EVERY-NUMBER `f56dbc08b00d…`, on main `3c11bfcef` | **TAKE**. Not covered, and already on main: a line's slope or intercept typed as a fraction is lost at import |
@@ -979,7 +980,7 @@ Rebuilt from main `4d3a1e29f` through every patch before them. Each tree is the 
 
 - Over a 21 by 21 grid in each of the 14 questions, every solution is right and no other point is. A broken point (text, empty, a wrong shape) counts as no point; before, it scored 100%.
 - **Work in progress.** The step was always on the screen. A student who skipped it and submits after the deploy loses the marks for it. Nothing already marked changes.
-- **To know:** where the marked point is itself a solution, it is accepted as the student's own. In `cw-14`, which asks for "another solution", that is (−4, 10), the point in the prompt.
+- **To know:** where the marked point is itself a solution, it is accepted as the student's own. In `cw-14`, which asks for "another solution", that is (−4, 10), the point in the prompt. Patch 15 ends this.
 
 **7, a step for each axis.** After import, only the two steps differ in nine questions; the tenth also has its shorter y-axis, one hint and one line of its worked answer. No key changes. The steps reach the student's copy. By reading, a graph without the new fields behaves as before.
 
@@ -1015,3 +1016,10 @@ The first cut's faults are gone: every right answer I listed there is right agai
 - `-F(x)+f(x)` for `F(-x)+f(x)` is wrong, and `f(x)+F(-x)` right.
 - Against patch 4 on the same base: 20,000 reordered pairs of mine. No wrong answer became right. 93 lost a right verdict, every one with a function written behind its bracket, `(x+1)f` for `f(x+1)`, which 9 refuses on purpose. Of the pairs with capitals swapped, 9 more are refused and none is newly right.
 - The ledger exits 0 against main, and lint exits 0. **Not run:** the full suite.
+
+## CONTENT-FIXES-15-MARKED-POINT (`b17f68882a36…`, on patch 14, tree `5ad87d239`): TAKE, once a full run is clean
+
+- I marked all 16 questions with the grader the server and the screen share, everything else right, before and after. Over a 21 by 21 grid in each of the 12 that mark a point, only the marked point changes verdict: in 8 of them it goes from 100% to 67%, 71% or 75%. In the other 4 it was wrong already and loses more. A point one unit or a millionth away keeps its verdict.
+- The new sentence stands on the screen before any check. The refusal on Check is shown only where results are shown, so a quiz gives nothing away.
+- **At the deploy:** it reaches published copies at once. A page left open on the old site does not show the sentence, and a student who uses the marked point there loses the marks.
+- 8 of 8 faults of mine are red, and 746 of 746 tests of this tool pass. Ledger 0, lint 0. **Not run:** the full suite, the build, a browser.
