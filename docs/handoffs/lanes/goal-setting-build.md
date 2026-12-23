@@ -34,6 +34,59 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 03:37 UTC: Q253 cut, the weekly plan leaves out a skill that has no practice
+
+**One point for the owner's yes: a skill the teacher assigned, recommended or pinned is left out of the week too, until it has practice.** His words did not name the teacher's own choices.
+**What the teacher sees then:** on Weekly Path, above the class table, "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added." The same reason leads the "held back" list in the
+student's learning profile and in the Path Simulator. Picture (made-up class): `slice-patches/q253/teacher-weekly-path.png`.
+
+| `slice-patches/q253/WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `b01fee191cbeb061c1ebcb34f6d2f439b7eeffe2bf47268d6bb37b7985e37657` | Tree |
+| --- | --- |
+| On main `5f52032a5c5c`, head `32655eb5ff4a8d8a3d359ed002fec51730ef0c8b` | `6c72d20319ef918efcf8d70e186e5d26ff382bf6` |
+| On main `44403d0d1fe9` (applies as it is; no suite was run there) | `19d55ea2b1a1ab8d6fa44f867584b40cce227d1d` |
+
+**The one server file:** `functions/lib/weeklyPathServerPlan.js`. The integrator's confirmation of it by name is still needed; nothing lands without it. `mathPath.js`, `weeklyPathFreezeInputs.js` and the grade rule are not touched. A week already frozen stays as it is: nothing is regraded.
+
+| Made-up students, real planner, the server's own index over the bundled bank | Before | After |
+| --- | --- | --- |
+| Skills with no practice | 12 of 237 | 12 of 237 (content is not changed) |
+| Weeks of 64 holding one: Grade 6, 7, 8 | 16, 9, 12 | 0, 0, 0 |
+| Algebra I, Algebra II | 0, 0 | 0, 0 |
+| Weeks that came up short because of the rule | | 0 of those 320, and 0 of 1,080 more in Grades 6 to 8 with recent practice |
+
+| Run on the final tree | Exit | Result |
+| --- | --- | --- |
+| whole platform suite | 0 | 22,137 tests: 22,134 passed, 0 failed, 3 skipped (existing) |
+| its new test file; mutants | 0 | 12 of 12; 23 mutants, all red |
+| My Path journey and callable isolation, on the emulator | 0; 0 | 12 of 12; 5 of 5 |
+| lint; build; build:firebase; first-load budget | 0 | within baseline, baseline untouched |
+| ledger | 0 | 44 hunks, all (a), the owner's Q253 |
+
+**First load: it adds about 0.7 KB gzip to each Home** (student +683 bytes, teacher +691; no new file; sign-in 9 bytes smaller). The planner was already in both first loads, so the rule is too. The first cut added 1.0 KB; the teacher's words and the index reader were moved out. For the lanes lead to accept or refuse.
+**App's hooks:** `app-hook-ledger.mjs` exits 1, naming two new effects: the index read, once a session per course, on the teacher's Weekly Path and Gradebook, and when a student's drawer is open.
+
+**With the other lanes' patches,** both orders give the same tree each time. No code clashes. Where two lanes box the same source file, the ledger record is added by both, so git refuses the second patch whole: the rows are joined, sorted by key, as main does.
+
+| Their patch | Code file both change | Joined tree, either order |
+| --- | --- | --- |
+| `weekly-path-no-class-words.patch` (`01d5bf4b`) | WeeklyPathControls.jsx | `17ca2eb68425` |
+| `this-week-for-a-teacher.patch` (`07ae2d16`) | StudentLearningProfileView.jsx | `68fedcbb5934` |
+| `STUDENT-PROFILE-WORDS.patch` (`17dd8e1b`) | StudentLearningProfileView.jsx | `100742529787` |
+| `COMBINED-FIFTEEN.patch` (`26f58cb6`) | StudentsRoster.jsx | `3b856f6e1c95` |
+| `open-administration-for-a-teacher.patch` (`29ddb4d6`) | StudentsRoster.jsx | `af56c03b5dbe` |
+| `COMBINED-FOURTEEN.patch` (`33d0cc62`) | StudentsRoster.jsx | `b553753f777d` |
+| `STUDENTS-INTRO-WORDS.patch` (`53561c8f`) | StudentsRoster.jsx | `70a9e3cf95ed` |
+| `OPEN-FULL-STUDENT-RECORD.patch` (`649f8433`) | StudentsRoster.jsx | `146957b436c9` |
+| `open-administration-form-f.patch` (`68965c9a`) | StudentsRoster.jsx | `1bba279c10d0` |
+| `STUDENTS-LIST-READS-CLEAR.patch` (`88a3fce2`) | StudentsRoster.jsx | `21bc0daee0b8` |
+| `TEACHER-SEES-OWN-CLASSES.patch` (`e035f608`) | useTeacherAnalytics.js | `495b08274fea` |
+| `PATH-KEEPS-TYPED-ANSWER.patch` (`a916fb11`) | none | `d65a89e9a427` |
+
+The first-hour lane's weekly-path words patch changes `WeeklyPathControls.jsx`, not `MyMathPathApp.jsx`; the path-keeps patch shares no file with this one. This lane's own E2 changes `MyMathPathApp.jsx` too, and its code still fits; it joins the January restack list for its ledger record.
+
+**What it does not do:** a frozen week keeps a session that cannot start until it closes. A retention check due on such a skill is still offered on the Path map. If the teacher picks every session and none has practice, there is no week. In Grades 6 to 8 with no pacing saved, the server cannot plan, so a short week would be refused, as today.
+**Not shown in a browser:** a student's week changing before and after, as the made-up class's student was not offered such a skill; the planner tests show it. In the browser, a Grade 7 student with an index started session 1, and the teacher's sentence is as pictured.
+
 ## 2026-12-22 23:04 UTC: polish walk row 26, "My Math Path recommends a skill it then refuses" (DESIGN ONLY)
 
 **True.** Reproduced on main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85` in the made-up school, in today's view and the new one. No code was changed and nothing real was read or written.
