@@ -33,7 +33,7 @@ Pictures: `ROW-194-shots/`.
 
 ## Meets another patch
 
-`PUBLISHED-COMES-FIRST` (row 115, polish fixes lane) wraps this same message, so whichever lands second conflicts in `workspaceAssignmentActions.js` and its ledger record. To join them, keep that patch's `classroomNotices.push(() => ...)` around this patch's `toastInfo(...)`. The notice then comes after "Published". The joined version has not been built or tested.
+`PUBLISHED-COMES-FIRST` (row 115, polish fixes lane) wraps this same message, so whichever lands second conflicts in `workspaceAssignmentActions.js` and its ledger record. To join them, keep that patch's `classroomNotices.push(() => ...)` around this patch's `toastInfo(...)`. The notice then comes after "Published". One check in its driver, `publishedComesFirstJourneys.mjs`, expects "Classroom needs a mapping" and must expect "Assigned in MathMaster". The joined version has not been built or tested.
 
 ## Not checked
 
