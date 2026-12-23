@@ -30,9 +30,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | ROW-322, a closed section's answer box looks closed (tool-sample lane) | `b464622fabb053ad0a7f14e63d629d6af94ecc1aa93b1aa76ec013fc7005f3bc` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `652900a9e00b`; on `dc8f618d28a3` `45bf8d164f5c` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+49 sign-in, +92 student, +92 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-388, narrow STAAR screen: References and the calculator take turns (tool-sample lane) | `78812785f0b065da73c61096bd3ce462413d59af388122db0c82344041b3d602` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `1021d0e2d374`; on `dc8f618d28a3` `3188b05689fc` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: 0. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
 | ROW-412, "Show progress" is not cut at 200% text on a phone (tool-sample lane) | `703d9dea716a2f22d6d57d9e17eb6aca2d056a59265241d2b010621ec38d7dde` | main `0d0883f236ff`, alone; also applies alone on `dc8f618d28a3` | `def4075940ab`; on `dc8f618d28a3` `8f2abcf3d5da` (the lane sent no tree per patch) | **TAKE** (thirty-fifth round). No switch; waits for the owner's yes. First load, gzip bytes of content: **+3 student, +3 teacher**. Full suite is the lane's own run on all twenty joined, as the lane reports it; I ran none |
-| ROW-517, Assign needs a class (screens lane) | `de315e7f53ccaefd64e4501b44c6a7fdb5f2d266d0ff90165004e431f5d1076c` | main `0d0883f236ff`, alone | `29a3171f5681` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-517, Assign needs a class (screens lane) | second cut `36997b290ebe83de5176a29682c07c8bd008bcb57ebf4f1dd0bb627cfd500a15` (first cut `de315e7f53cc`) | main `0d0883f236ff`, alone | `4dfa70802dde` (matches; first cut `29a3171f5681`) | **TAKE when a full suite is clean**. The test owed is made: the second cut differs only in its test file (+6) and my fault is red, 1 of 4. The lane's full suite on the five joined (now tree `d1aab40969c6`) is running, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | ROW-194, the notice when a class is not linked to Google Classroom (screens lane) | `356d05cca01d654538c2f4cf813f7a04e90ff85042d01bc79c96b78d988a8465` | main `0d0883f236ff`, alone | `a196349a467c` (matches) | **TAKE when a full suite is clean**. It clashes with PUBLISHED-COMES-FIRST, as the lane says; I checked no join. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
-| ROW-518, Honors with no program words (screens lane) | `5b3783e1c8d23fc1647e9ff5c1e229e53eb819551f149b82082edcff201a271c` | main `0d0883f236ff`, alone | `ec5418b9f325` (matches) | **TAKE WITH CHANGES**: one test owed, which may follow. The three rewritten tests are not loosened. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
+| ROW-518, Honors with no program words (screens lane) | second cut `8006a962ae84ae972a2d293a161ad8e8e58e8587a61eda4488ee17878ea8d042` (first cut `5b3783e1c8d2`) | main `0d0883f236ff`, alone | `7b37da10ca4b` (matches; first cut `ec5418b9f325`) | **TAKE when a full suite is clean**. The test owed is made: the second cut differs only in one test file (+25) and my fault is red, 1 of 31. The three rewritten tests are not loosened. The lane's full suite on the five joined (now tree `d1aab40969c6`) is running, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | ROW-519, a Test on hold says so to the teacher (screens lane) | `6231a3bf87ddc21dcdf765e4dc30a702c887b0457901f50f174c0544e8777f40` | main `0d0883f236ff`, alone | `73a8d2303b07` (matches) | **TAKE when a full suite is clean**. Held by a browser check only. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | ROW-520, a paused test says so (screens lane) | `b9f1d97ea0c33e89941015a9b94d9bbe4e6c79036f4c092cb0e7fcca5f5cb4a2` | main `0d0883f236ff`, alone | `f2c6072de7c5` (matches) | **TAKE when a full suite is clean**. The lane's full suite on the five joined (tree `b94739cc9704`) is not run yet, and I ran none. No switch; waits for the owner's yes. First load: 0 bytes of content (thirty-third round) |
 | LC-LANDING-1-PACE-RACE, the banner and the clock's name as one file (Live Challenge lane) | `ea39804400153ca91c4cf0e20d31b5ccc8489bf97cf79566ad67125bb2460b0f` | main `dc8f618d28a3` | `27be123cfb7d` (matches, by `git am`) | **TAKE when the lane's full suite is clean** (queued, not run). The two patches I passed, the same lines (thirty-second round). No switch: two fixes. First load: 0 bytes of content |
@@ -1669,6 +1669,15 @@ source file `src/platform/resources/lessonNotesPdf.js` (+7 -3) and its ledger re
 **Not checked:** the PDF itself drawn in a browser (the lane says its sample is byte for byte the same); the rest of
 pull request 947; the other steps of the CI job; a full suite.
 
+### The join of #947 with main `dc8f618d28a3`, confirmed
+
+The accessibility lane and the integrator asked me to confirm the tree. Head `399c3b7a7973`, main merged in: three
+files stop, all ledger records under `docs/plans/switch-ledger/src/components/liveChallenge/`. Taking main's copy of
+the three and applying the lane's `947-conflicts.diff` (sha256 `4350691049f1…`, which matches; one record added to
+each) gives tree **`3a5077b99267e6acbe47de5582feb46243c32750`, the tree the lane expects.** Ledger against main: exit 0,
+so the older records that main has since removed are rightly not put back. In the three Live Challenge rounds the join
+changes one line each against main: the low-time pulse that now ends. I ran no tests on this tree.
+
 ## Twenty-eighth round, 23 December: ROW-480, the College and Career search box
 
 `b7160608199b` on main `5e709c6d28ac` gives tree `35f82e16b0b1`, as the lane says. Two product files: the example words
@@ -1969,6 +1978,11 @@ check fails patched.
 2. **518: hold the other messages to the same rule.** The no-program-words assertions cover the "none yet" message;
    the wrong-course, course-and-TEKS and cannot-tell-the-course messages can say "recipes" again unseen.
 
+**Both changes were then made in second cuts** (checksums and trees on the rows above; ledger exit 0 on each). Only
+test files changed, and each new test fails on the fault I planted. I did not rebuild the lane's new join
+(`d1aab40969c6`). The lane left one thing alone and says so: the question editor's card for an old Honors question
+still says "vetted no-AI" and "recipe". That is outside the row; a note for the polish lane, below.
+
 **Exact first-load bytes (gzip), hash names normalised, main to all five together:** 0 on sign-in, student Home and
 teacher Home (as built: -4, -8, -30).
 
@@ -2137,3 +2151,4 @@ Raised only; none holds a patch.
 | Teacher, My Course Tests at 390 wide (the same before ROW-519) | The student table and the Live proctor monitor run off the right edge; "No secure exam sessions yet" is cut off | thirty-third round |
 | Teacher, a Test on hold (after ROW-519) | The red box still shows a tick and "The secure blueprint is published" under "Cannot be assigned while it is on hold": a passed check inside an error box | thirty-third round |
 | Student, a closed exit ticket at 1366x768 (today's view) | "Go back to Classwork Q1 (not answered)" is on the screen twice, one above the other | thirty-fifth round |
+| Teacher, the question editor's card for an old Honors question | Still says "A vetted no-AI Honors replacement is not yet available" and "the vetted recipe for its concept": program words ROW-518 took out of Review | thirty-third round |
