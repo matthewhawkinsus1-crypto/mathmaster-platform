@@ -194,9 +194,11 @@ From `claude/lane-polish-fixes` (`ae46d04b6`), each alone on main `e9327740c`. A
 | --- | --- |
 | `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` | **TAKE,** once the full suite is clean |
 | `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` | **TAKE,** once the full suite is clean |
-| `CLOSED-RECOVERY-NOT-READY` `3c2cfda8d2c9` | **TAKE WITH CHANGES** |
+| `CLOSED-RECOVERY-NOT-READY`, second cut `04d653f0c27a`, on main `2e9ff54b9` | **TAKE,** once the full suite on this cut is clean. The first cut (`3c2cfda8d2c9`) is void |
 
-**Owed on the closed Recovery box: one sentence that can be untrue.** On a closed lesson it says for the whole class "The final submission date passed; the original stands." If a student finished a Recovery in time, their original does not stand. In the test school the first patch then says, a few lines below, "Recovery 100% recorded at the 90% recovery cap". A Recovery held for the teacher's decision is not settled either. Beside one student for whom it closed, the sentence is right. For the class, say only that no student can start or finish a Recovery now, and test it on a lesson with a finished one.
+**The second cut pays what I owed.** For the class the box now says "The final submission date has passed, so Recovery is closed.", which students already read. Beside one closed student the old sentence stays. Tree `8e6578b9dc1d`, ledger 0, lint 0, 687 of 687 tests. Its browser check now also opens a lesson with a finished Recovery, and passes at 1366 and 390. Two more faults of mine, both red. Two built files differ: assignment details and the box; Pre-Flight's own file no longer does. The lane's full run now going holds the first cut, so it does not count for this one.
+
+**Owed until then: one sentence that could be untrue.** On a closed lesson it says for the whole class "The final submission date passed; the original stands." If a student finished a Recovery in time, their original does not stand. In the test school the first patch then says, a few lines below, "Recovery 100% recorded at the 90% recovery cap". A Recovery held for the teacher's decision is not settled either. Beside one student for whom it closed, the sentence is right. For the class, say only that no student can start or finish a Recovery now, and test it on a lesson with a finished one.
 
 What I ran:
 
