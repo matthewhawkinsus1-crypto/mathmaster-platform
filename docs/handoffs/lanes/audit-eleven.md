@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-405, cut on the three joins (screens lane) | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` | `6ef1fced69ab` (main after #954, with #934, #960, #962 joined) | `f787b9ade55b` (matches) | **TAKE when the lane's full suite on this tree is clean.** Code and tests line for line the cut I passed (`aeb621c6f082`); only the record and its note changed, to carry the owner's yes (Q327, as the integrator reports it; I have not seen it myself). First load as built: sign-in +7, student Home +7, teacher Home +8 gzip bytes (fifty-third round) |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, third cut: the suite (screens lane) | `2a5a1e97e9d6bb27a0f1176bbb8982a45a5a3fa9cd5d6acb6497438fd346f1b1` | main `5083a3cd6aac` | `466d6e333acb` | **TAKE, with the owner's yes by number** (student Home -7,281 gzip bytes, teacher Home -7,176, sign-in -7). The lane's full run on this tree: 22,494 tests, 22,491 pass, **1 fail**, 2 skipped. The one fail is a leftover log file in the lane's copy, not the patch: I reproduced it and its absence (forty-fourth round, "The suite on the third cut"). The lane did not rerun the whole suite; I say so plainly |
 | ROW-236-233, second cut (screens lane) | `767c84e11f3ffd1d52d9e32d351ba5bd83804b0c976a42b8c7dcbba559aa2c10` | main `5083a3cd6aac` | `a16410ad7d73` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes by number and for the new words.** The change I asked for is done and tested. First load on this main, exact gzip bytes as built: student Home **+19**, teacher Home **-2**, sign-in **-3**; with hash names normalised **+30, +30, 0**. Replaces the row for the first cut |
 | ROW-236-233, plain words when the connection drops (screens lane) | `83ec3b8680f48c54eb94aa093bcceea9f7ef626c22db999d9a2329d311192a36` | main `5e709c6d28ac`; also applies on `5083a3cd6aac` (tree `3ad767642976`) | `b9547689526a` (matches) | **TAKE WITH CHANGES**, one (forty-ninth round): a bare one-word error "offline", "network" or "NetworkError" was read as a lost connection on main and is not now. Everything else holds. Touches the secure Test's error words, not its locking, timing, saving or grading. New words for the owner to read. First load, exact gzip bytes as built: student Home **+59**, teacher Home **+61**, sign-in **+2** (hash names normalised: +29, +29, 0). Lane's full suite on this tree: 22,219 tests, 22,217 pass, 0 fail, 2 skipped |
@@ -3284,6 +3285,34 @@ exactly what the new standing step is for; whoever joins #934 should have it par
 **Also not checked:** a build, the first load (the lane gives student Home 707,535 and teacher Home 822,563 with all
 three), a full suite, or a browser check on any joined tree; Recovery with a scratchpad and "Save answer" together
 on a screen. The lane's related tests on all three were still running.
+
+## Fifty-third round, 23 December: ROW-405 cut on the three joins
+
+Screens lane, `slice-patches/ROW-405-timing-off-stays-open.patch` at `b95f16448`,
+sha256 `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67`. Base: tree `6ef1fced69ab`, the three
+joins together, which I rebuilt in the fifty-second round.
+
+| Check | Result |
+| --- | --- |
+| Against `aeb621c6f082`, the cut I passed | every added and removed line the same but two: the ledger record's words and one line of its note, which now say "owner's yes to Q327, 23 December" in place of "needs the owner's yes". Same key, same box a |
+| Tree | `f787b9ade55b`, as stated |
+| Ledger against the base; lint | exit 0; exit 0 |
+| The patch's tests | 4 of 4 |
+| The one changed line of `sectionDeadline.mjs` taken out | 3 of the 4 red |
+| Every platform test that names the section deadline or an exit ticket | 410 of 410 |
+| Workflows | none touched |
+| First load, as built, base then patch | sign-in 137,098 to 137,105 (+7); student Home 707,535 to 707,542 (+7); teacher Home 822,563 to 822,571 (+8). Within baseline |
+| The same with hash names normalised | 0, +11, +11 |
+
+The lane gives +7, +8, +7 as built (student, teacher, sign-in); I get +7 student, +8 teacher, +7 sign-in: the same.
+Its "written" figures (+22, +22, 0) are by its own measure and I did not reproduce them; mine normalised are
++11, +11, 0.
+
+**TAKE when the lane's full suite on this tree is clean** (queued, it says). The owner's yes is as the integrator
+reports it; I have not seen it. It still needs a deploy of the functions, as its note says.
+
+**Not checked on this cut:** a browser check (the screen side was driven on the earlier cut, twenty-third and
+forty-first rounds); the server side on an emulator; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
