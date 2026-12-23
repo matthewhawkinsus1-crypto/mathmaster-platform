@@ -39,7 +39,16 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 | Bell schedule | `d301cdb1caf3` |
 | Action Center, `-ON-MAIN` | `85526ced6271` |
 
-**The student screens lane's 26 (`ALL-26-STACKED`, `e388b4fbfbe0`) no longer apply there:** they clash in `LiveChallengeStudent.jsx`, its ledger record and `liveChallengeChoiceKeyboard.mjs`. That file is that lane's to cut again. Until it is, the three `-AFTER-STUDENT-26` cuts cannot be checked on this main, and the 51 browser jobs, which run on the 26 with A and B, wait. None had run.
+**On the student screens lane's new cut of the 26** (`ALL-26-STACKED` `a44690d43dc5`, tree `a2e28c1c0acf`, not yet confirmed by the audit), in the ruled order. **None of my cuts for after the 26 had to change:** same sha256, ledger 0 at each step, `switchLedger` and `listenerLifecycleGuard` pass, 23 of 23.
+
+| After each step | Tree |
+| --- | --- |
+| The 26, A | `1377f08a0a27` |
+| and B | `c7df2cb48671` |
+| and the bar patch | `b2b47686ba07` |
+| and L | `6ea03e75df04` |
+
+**The browser jobs run WITHOUT THE 26, by the lead's ruling of 15:27:** on this main with A, B, the bar patch and L (tree `e2182ebb9d15`), rig `0464cf0ad`, two at a time, after the checks below. They are evidence for landing these four without the 26. 50 jobs, not 51: CI does not run `live-challenge-option-b` for these four, only for a file of the 26. Then, on the tree with the 26, only the jobs that load a built file that differs. None has run yet.
 
 **Running on this main** with A, B, the bar patch and L, without the 26: the nearby platform tests, `tests/tools`, the plain checks and the first load.
 
