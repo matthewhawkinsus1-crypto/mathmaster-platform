@@ -22,7 +22,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 | B2 after A | `da4c9a8a3824103a03bb5393d7438343a8da32453e878763812aac9b2bef7b57` | A | `b6091425f9c2` | 0 |
 | C after A and B2 | `eb01091afe93defb1bb4163e3097a4d7a5f1713df721684bae02b8292a35fb6e` | A, then B2 | `f09c2999514b` | 0 |
 
-**On the landing set too,** rebuilt since: the eight files at `68f5a163b` (`claude/lane-polish-fixes`, the same files at its newest push, `bb00a15b6`), then the lane's two phone patches, then A. All fifteen trees match what the lane states: with B and C `129eb9981db4`, with B2 `3eda387a6c41`, with B2 and C `3ce997cba2c4`. I rebuilt these files to check the trees. I did not read or audit the eight landing files.
+**On the landing set too,** rebuilt since: the eight files at `68f5a163b` (`claude/lane-polish-fixes`, the same files at its newest push, `bb00a15b6`), then the lane's two phone patches, then A. All eight trees the lane states match, among them: with B and C `129eb9981db4`, with B2 `3eda387a6c41`, with B2 and C `3ce997cba2c4`. I rebuilt these files to check the trees. I did not read or audit the eight landing files. **Their own README says "Do not land this cut":** they are to be cut again. When they are, these trees, and any full suite run on them, need doing again.
 
 **3. A correction to my look-back, below.** It says 14 patches change a line that main holds. **It is 12.** For ASSIGNMENT-SHEET-ON-A-PHONE and ASSIGNMENT-SHEET-BESIDE-WORK-VIEW the changed line was added by the sheet patch before them, and is not on main. The squeeze lane pointed this out, and it is right: the three sheet patches change nothing main expects. The faults and the answer for those two lines stand.
 
