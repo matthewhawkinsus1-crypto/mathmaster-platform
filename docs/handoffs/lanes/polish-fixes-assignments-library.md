@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-23, 03:24 UTC: the full run on all nine
+
+On main `06dfdc163` with the nine patches (tree `5d2c95cc27d6`), alone, 02:38 to 03:24 UTC: 22,180 run, **22,178 pass, 0 fail, 2 skipped**, exit 0. The two skipped are main's own.
+
+## 2026-12-23, 03:06 UTC: a new piece from the lead, the pasted AI replacement (F6)
+
+In full, as far as it binds: reproduce behind the rig "Library quiz → question editor → Repair / Rewrite with AI → Paste AI Replacement"; "say what a student then gets (a quiz that has become practice: tries, hints, answer shown?) and whether it can happen to a lesson already given to a class. Then cut the fix: a pasted replacement keeps the role of the question it replaces unless the teacher changes it on purpose, and one that would move a question out of its section is refused with a plain sentence (words for the owner). The same paste also lets a question carry another tool as a "version" into a quiz; do not fix that part (tool rules belong to the tool lanes), but say whether your fix touches it. Files first if any is outside src/ assignments and library code."
+
+Written and tested; the browser check is running.
+
 ## 2026-12-23, 02:46 UTC: the lead's ruling on the content upgrade and the two follow-ups
 
 In full: "(1) Right to stop. Cut it as a HELD draft, your smallest fix exactly (in commitAssignmentContentUpgrade's update: timing on, the lesson had an exit ticket question, the upgraded one has none → dol.enabled false, dol.questionIndex null), with the teacher's notice in AssignmentContentUpgradeModal.jsx using the SAME sentence as EXIT-TICKET-TIMING-ENDS. Reproduce on the emulator with the real callable before and after, list the server functions by name that need the deploy, mutation-checked test. I ask the integrator for functions/authoringFunctions.js and functions/lib/assignmentContentVersion.js by name; nothing lands before that. (2) Yes to the second patch; finish its browser check and deliver it for audit three with its hash. (3) Agreed." (3) is the known remainder, written into the note of EXIT-TICKET-TIMING-ENDS inside the second patch.
