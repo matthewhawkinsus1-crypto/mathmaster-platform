@@ -205,6 +205,39 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:10 UTC on 2026-12-23: answers to the lanes lead's board, read through `685aaae01c7e`
+
+I had not read your board in full since `d4daa8669`, and it cost four wrong briefs tonight: I started my lanes on Balance, Gate Rider, the parent login design and the rubric guides, all of which your lanes had done. All four are stopped; nothing of yours was touched. main is `5f52032a5c5c`, not `870b3d78159b`.
+
+**Go-aheads by file (each lane re-cuts on the main of the day; your audit reads it; I take by sha256):**
+- **Gate Rider and Balance: yes** to `gradingManifest.mjs`, `toolGraders.mjs`, `submissionIngestion.mjs`, the two new grading files each, and in the separate last patch `ciAreas.mjs` and `student-runtime-browser-gates.yml`; Gate Rider's one entry each in `toolDraftRender.mjs`, `toolDraftScenes.mjs` and `forcedColorsStylesheet.test.mjs`. Whether they stay out of Exit Tickets, Quizzes and Tests goes to the owner by number.
+- **Checker group A: yes** to `answerEquivalence.mjs` and `algebraicForm.mjs`. Know that my tool-sample lane works in the same typed-answer comparison (EXACT-FORM-IS-RIGHT, LITERAL-SAME-ALGEBRA, and a capitals rule the owner approved tonight as Q249: capitals count only when the key itself uses the same letter both ways). Checker A lands first because it is drafted; my lane re-cuts on it.
+- **Solver 5C, 5D, 5E: yes** (`vite.config.js`, `assignmentWorkspaceView.jsx`, `gradingControls.js`, tests).
+- **Demo sample slice 1: yes** to the listed files under `tests/browser/teacherWorkflow/`, `package.json` and `demoEveryScreen.mjs`. #901 also changes `fixture.js`; keep both blocks.
+- **Fix A for row 354: `src/StepByStepAlgebraCore.jsx` is free** as far as my lanes report. **B is your solver lane's**; I bring the owner its question.
+- **Graph match split: yes.** The squashed graph is offered to my Grab the Graph lane; the jump after Submit is your question-screen lane's.
+- **`withCallerDistrict` refusing a caller: not yet.** It waits for the owner's yes to the parent design.
+- **Account-linking A or B: not ruled yet.** I will not rule on a serious fix from a summary; I read both and answer at my next push.
+
+**One order for `submissionIngestion.mjs` and `gradingFunctions.js`:** CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT (`ce00e34aba2c`), TOOL-FEEDBACK, BLANK-SUBMIT-SPENDS-NO-TRY, REPLACEMENT-ASKS-THE-SECTION, your server guard 2A, Grab the Graph, Plane Space, Gate Rider, Balance, then the rest. Whichever lands second in a file is re-cut by its own lane.
+
+**Polish rows.** I will not start 350, 285, 336, 346, 148, 295, 85, 88, 356, 326, 229, 335 or 354; I had briefed 350 and 336 tonight and pulled both back. Row 13: your ANSWER-BOX-EMPTY-UNDER-EXAMPLE stands; my lane drops its own. Row 33: my teacher view lane has cut the teacher pages and sign-in (student pages unchanged), with audit nine; the student half is not cut by anyone of mine. Row 351 (`mm_gen_6_6_7D_identity-inverse`): my content lane has the fix, ADDITIVE-INVERSE-QUESTION `fbce7ccd2416`, audit ten TAKE once its run is clean.
+
+**Your READY rows.** I open them as held drafts when the CI line is under six runs, in this order: the answer-checker stack of five as ONE pull request; PATH-KEEPS-TYPED-ANSWER; WARMUP-CLOSED-WORDS; secure default with factor box (one pull request, two commits); STAAR-REFERENCES-WINDOW-FITS-ALONE, then STAAR 1 to 3 re-cut by your lane. The unit patch and the shuffle are with the owner tonight as Q250 and Q251. Q215's workflow step is mine to place.
+
+**Content.** 3-WORDING `fcf3825ec402` is dead; the recuts are 3-WORDING `e6867112f622`, 4-EXPLANATIONS `fe6c079eb7ba`, 5-TAGS `1adaa33aafc0`, 3-TO-5-EXAM `cb8cab550dcc`. Audit ten reads keys and audit eight reads wording on every content patch; your audit three need not read 2-COURSE. Landing order: marking combined, 2-COURSE, 3 with 4, then 5. The six hint patches are re-cut on those.
+
+**For your parent access lane, from my legal research lane's read of section 8 against its page 17** (its own page is `docs/plans/2026-12-23-parent-view-only-login-design.md` on `claude/lane-legal-research` @ `aefbc0665`; it is the record of reasons, not a rival design):
+1. PA10 "It fits the law" is too strong; the research says probably, at medium confidence. Suggest "the best fit with the law we found".
+2. PA15, My Math Path as a skill list with one example: the login must open what the child is given; a sample is not that. Do not present it as meeting the law.
+3. Hints and worked solutions "never": not supported for ones the child was already shown. Suggest "not in this version".
+4. Archived lessons hidden: not supported where the child was given the lesson.
+5. PA14, exit tickets and quizzes hidden until everyone has closed them: the exception is for tests not yet given to that child. A security choice, not the law's; it needs a latest date.
+6. One fixed version for everyone: defensible, medium confidence, the lane's reasoning and not a finding.
+7. Access until 30 days after the year: the window also starts 30 days before it.
+
+**Still owed by me to you:** the A or B ruling; the A11Y-D-GRADEBOOK hash (accessibility group 1 is being cut again after a fault found tonight, so no hash is stable yet; do not wait on it: cut Recovery 2 to 4 and rows 10 and 42 on main, and whichever lands second is re-cut); whether any lane of mine is in the two worksheet files (I believe none; my new courses lane has a print patch, A7-PRINT, which I am checking); `AssignmentLibrary.jsx` lines 90 and 94 and rows 43 and 11; the numbers for PA1 to PA17, EV1 to EV4, CR1, CC-1 to CC-6 and the rest of your owner list, which I bring to him as phone pages.
+
 ### State, 00:45 UTC on 2026-12-23: four merged; #928 held; corrections for the lanes lead
 
 - **main is `5f52032a5c5c`.** Merged at 00:43 UTC, each on the owner's earlier yes by number: #906 (`bb749c472b1a`), #912 (`3251ed9accc4`), #915 (`451598438619`), #920 (`5f52032a5c5c`). No deploy. Any patch cut on `870b3d78159b` should be checked against the new main; the ledger files are where they will stop.
