@@ -1,0 +1,247 @@
+From 8d84f7c937e5473dc9af6d94d42f8c127670eb3e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:24:07 +0000
+Subject: [PATCH 1/2] The Path Simulator's Question bench opens on today's
+ lessons
+
+It looked for an older list of questions, so with a full Library it said no assignment exists. The lesson it picks stays on the bench until the simulated student has work on it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/question-bench-reads-sections.md    | 11 +++
+ src/components/teacher/PathSimulator.jsx      | 32 +++++--
+ .../questionBenchReadsSections.test.mjs       | 94 +++++++++++++++++++
+ 3 files changed, 130 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-bench-reads-sections.md
+ create mode 100644 tests/platform/questionBenchReadsSections.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/question-bench-reads-sections.md b/docs/plans/switch-ledger/notes/question-bench-reads-sections.md
+new file mode 100644
+index 000000000..6bc136259
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-bench-reads-sections.md
+@@ -0,0 +1,11 @@
++# The Path Simulator's Question bench opens on today's lessons (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** lessons published today keep their questions in sections. The bench looked for the older flat list, so with a Library full of lessons it said "No classroom assignment exists yet".
++
++**What changes:** the bench lists those lessons and their questions, prepared as a student's page prepares them. A question with generated numbers is listed with its numbers in. The "Open the question bench" button appears in the simulator's side panel.
++
++**What does not:** the simulated student's own pages, week and skills. The bench picks the first lesson by itself; that pick stays on the bench until the simulated student has work on it. Nothing here reaches a real student, a grade or a stored record. An older lesson with a flat list works as it did.
++
++Held by `tests/platform/questionBenchReadsSections.test.mjs`.
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 076dcbee0..a117567f2 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useState } from 'react';
+ import QuestionEngine from '../../QuestionEngine';
++import { generateQuestion } from '../../problemGenerator';
+ import { getQuestionPrimaryTeksCodes } from '../../questionMetadata';
+ import { getTexasStandard } from '../../texasStandards';
+ import {
+@@ -21,6 +22,7 @@ import { getDirectAlignmentIndex } from '../../platform/ccmr/assessmentCrosswalk
+ import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentPathways';
+ import { getAssessmentStandardReferences, matchesAssessmentReferenceSearch, referenceLabel } from '../../platform/ccmr/assessmentStandardReferences.js';
+ import { normalizeAssessmentContext, normalizeQuestionAlignments } from '../../platform/contract/alignments';
++import { getStoredAssignmentQuestions, prepareAssignmentForRuntime } from '../../platform/contract/storedAssignmentV5.js';
+ import AssessmentSkillInspector from './AssessmentSkillInspector';
+ import SimulatedStudentExperience from './SimulatedStudentExperience';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+@@ -107,8 +109,9 @@ const DECISION_COLOR = {
+ };
+ 
+ export default function PathSimulator({ assignments = [], teacherId = 'teacher', onCopyText }) {
++  // A lesson published today keeps its questions in its sections; an older one, in a flat list.
+   const runnableAssignments = useMemo(
+-    () => assignments.filter((assignment) => Array.isArray(assignment?.questions) && assignment.questions.length),
++    () => assignments.filter((assignment) => getStoredAssignmentQuestions(assignment).length || (Array.isArray(assignment?.questions) && assignment.questions.length)),
+     [assignments],
+   );
+ 
+@@ -169,8 +172,21 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+     if (!courseWheelTeks.includes(simulationTargetTeks)) setSimulationTargetTeks(courseWheelTeks[0] || '');
+   }, [courseWheelTeks, simulationTargetTeks]);
+ 
+-  const assignment = runnableAssignments.find((item) => item.id === assignmentId) || null;
++  // The lesson the bench has chosen, with a sectioned lesson's questions as a student's page prepares them.
++  const benchLesson = useMemo(() => {
++    const chosen = runnableAssignments.find((item) => item.id === assignmentId) || null;
++    return chosen && getStoredAssignmentQuestions(chosen).length
++      ? { ...chosen, questions: getStoredAssignmentQuestions(prepareAssignmentForRuntime(chosen, { source: 'pathSimulator' }).assignment), fromSections: true }
++      : chosen;
++  }, [runnableAssignments, assignmentId]);
++  // The bench chooses the first lesson by itself. That choice must not reach the simulated student's own pages or week,
++  // so a sectioned lesson counts there only once the simulated student has work on it.
++  const assignment = benchLesson?.fromSections && mode !== 'bench' ? null : benchLesson;
+   const question = assignment?.questions?.[questionIndex] || null;
++  // A question whose numbers are generated is listed with its numbers in, as the bench draws it, not as its template.
++  const questionLabels = useMemo(() => (assignment?.questions || []).map((item) => (
++    String((item?.generator && generateQuestion(item)?.prompt) || item?.prompt || item?.type || '').slice(0, 60)
++  )), [assignment]);
+   const teksCodes = useMemo(() => getQuestionPrimaryTeksCodes(question), [question]);
+ 
+   // Student Experience is course/skill based, not assignment based. A teacher
+@@ -197,9 +213,11 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+     setProfileId(nextProfileId);
+   };
+ 
+-  const simulationAssignments = useMemo(() => (
+-    session ? [...(session.extraAssignments || []), ...(assignment ? [assignment] : [])] : []
+-  ), [session, assignment]);
++  const simulationAssignments = useMemo(() => {
++    if (!session) return [];
++    const counted = assignment || (session.learner?.gradesByAssignment?.[benchLesson?.id] ? benchLesson : null);
++    return [...(session.extraAssignments || []), ...(counted ? [counted] : [])];
++  }, [session, assignment, benchLesson]);
+   const simulationVisibleAssignments = useMemo(() => (assignment ? [assignment] : []), [assignment]);
+ 
+   const evaluated = useMemo(() => (
+@@ -908,8 +926,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+           </label>
+           <label style={{ fontWeight: 800 }}>Question
+             <select value={questionIndex} onChange={(event) => setQuestionIndex(Number(event.target.value))} style={input}>
+-              {(assignment?.questions || []).map((item, index) => (
+-                <option key={index} value={index}>{index + 1}. {String(item?.prompt || item?.type || '').slice(0, 60)}</option>
++              {questionLabels.map((label, index) => (
++                <option key={index} value={index}>{index + 1}. {label}</option>
+               ))}
+             </select>
+           </label>
+diff --git a/tests/platform/questionBenchReadsSections.test.mjs b/tests/platform/questionBenchReadsSections.test.mjs
+new file mode 100644
+index 000000000..c07786357
+--- /dev/null
++++ b/tests/platform/questionBenchReadsSections.test.mjs
+@@ -0,0 +1,94 @@
++// THE PATH SIMULATOR'S QUESTION BENCH OPENS ON TODAY'S LESSONS.
++//
++// Lessons published today keep their questions in sections. The bench looked for the older flat list, so with a Library
++// full of lessons it said "No classroom assignment exists yet".
++//
++// The bench picks the first lesson by itself. That pick must not reach the simulated student's own pages or week, which
++// start from a skill and not from a lesson: until the simulated student works on it there, it is the bench's alone.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Simulator;
++before(async () => {
++  globalThis.window = { setTimeout: () => 0 }; // the notice's timer, which only takes the notice away
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Simulator = (await loader.ssrLoadModule('/src/components/teacher/PathSimulator.jsx')).default;
++});
++after(async () => { delete globalThis.window; await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const options = (select) => [select.props.children].flat(3).filter((node) => node?.type === 'option').map(words);
++const press = (view, label) => findElement(view.output, (node) => node.type === 'button' && words(node) === label).props.onClick();
++const chooser = (view, label) => findElement(findElement(view.output, (node) => node.type === 'label' && words(node).startsWith(label)), (node) => node.type === 'select');
++
++const question = (questionId, prompt) => ({
++  questionId, type: 'literal', prompt, solveFor: 'x', acceptedAnswers: ['6'], dok: 2,
++  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }],
++});
++const lesson = {
++  id: 'today', title: 'Two-Step Equations', schemaVersion: 5, assignedClassPeriods: ['Period 1'],
++  sections: [
++    { id: 'wu', role: 'warmup', title: 'Warm-Up', questions: [question('w1', 'Solve x + 1 = 7.')] },
++    { id: 'pr', role: 'practice', title: 'Practice', questions: [question('p1', 'Solve 2x = 12.'), question('p2', 'Solve 3x = 18.')] },
++  ],
++};
++const older = { id: 'older', title: 'Older lesson', questions: [question('o1', 'Solve 5x = 30.')] };
++const open = (assignments) => mount(Simulator, { assignments, teacherId: 'made-up' });
++
++test('the bench lists a lesson of today with every question of its sections, in order', () => {
++  const view = open([lesson]);
++  press(view, 'Question bench');
++  assert.doesNotMatch(words(view.output), /No classroom assignment exists yet/);
++  assert.deepEqual(options(chooser(view, 'Assignment')), ['Two-Step Equations']);
++  assert.deepEqual(options(chooser(view, 'Question')), ['1. Solve x + 1 = 7.', '2. Solve 2x = 12.', '3. Solve 3x = 18.']);
++});
++
++test('a question with generated numbers is listed with its numbers, not its template', () => {
++  const generated = { ...question('g1', 'Solve ${{a}}x = {{b}}$.'), generator: { parameters: { a: { type: 'int', min: 2, max: 2 } }, derived: { b: 'a * 6' }, constraints: [] } };
++  const view = open([{ ...lesson, sections: [{ id: 'pr', role: 'practice', questions: [generated] }] }]);
++  press(view, 'Question bench');
++  assert.deepEqual(options(chooser(view, 'Question')), ['1. Solve $2x = 12$.']);
++});
++
++test('the chosen question is the one drawn, and an outcome is kept against that question', () => {
++  const view = open([lesson]);
++  press(view, 'Question bench');
++  chooser(view, 'Question').props.onChange({ target: { value: '2' } });
++  press(view, 'Start simulation');
++  const drawn = () => findElement(view.output, (node) => node.props.draftKey === 'simulator-today-2');
++  assert.equal(drawn().props.question.questionId, 'p2');
++  assert.equal(drawn().props.question.activityRole, 'practice');
++  press(view, 'Force Correct');
++  assert.equal(drawn().props.questionRecord.status, 'correct');
++});
++
++test('the lesson the bench picked does not reach the simulated student until there is work on it', () => {
++  const view = open([lesson]);
++  press(view, 'Start as fresh student');
++  const student = () => findElement(view.output, (node) => node.props.evidenceAssignments);
++  assert.deepEqual(student().props.assignments, []);
++  assert.deepEqual(student().props.evidenceAssignments.map((entry) => entry.id), []);
++  press(view, 'Question bench');
++  press(view, 'Force Correct');
++  press(view, 'Student experience');
++  assert.deepEqual(student().props.evidenceAssignments.map((entry) => entry.id), ['today']);
++});
++
++test('an older lesson with a flat list works as it did, on the bench and in the experience', () => {
++  const view = open([older, lesson]);
++  press(view, 'Start as fresh student');
++  assert.deepEqual(findElement(view.output, (node) => node.props.evidenceAssignments).props.assignments, [older]);
++  press(view, 'Question bench');
++  assert.deepEqual(options(chooser(view, 'Assignment')), ['Older lesson', 'Two-Step Equations']);
++  assert.deepEqual(options(chooser(view, 'Question')), ['1. Solve 5x = 30.']);
++});
++
++test('with no lesson at all the bench still says so', () => {
++  const view = open([{ id: 'empty', title: 'Empty', schemaVersion: 5, sections: [] }]);
++  press(view, 'Question bench');
++  assert.match(words(view.output), /No classroom assignment exists yet/);
++});
+-- 
+2.43.0
+
+
+From 87529c2d9a4c87b86344a53c67a481783009625a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:24:08 +0000
+Subject: [PATCH 2/2] Ledger: the Question bench opens on today's lessons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/components/teacher/PathSimulator.jsx.json      | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+new file mode 100644
+index 000000000..4ace39f40
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"09d3c699ac238d9e","at":"+216,5","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"802fb51f2640d39b","at":"+186,4","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"89c63f8a9ab9af7d","at":"+3","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"91cb1a0c3001efbf","at":"+112","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"925fdd17dd893150","at":"+114","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"acf8a92b9d71f1d3","at":"+175,10","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"af1185a442ee7508","at":"+929,2","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"},
++{"key":"f04238b040707eeb","at":"+25","box":"a","what":"the Question bench opens on today's lessons, for the owner's yes (notes/question-bench-reads-sections.md)"}
++]
+-- 
+2.43.0
+

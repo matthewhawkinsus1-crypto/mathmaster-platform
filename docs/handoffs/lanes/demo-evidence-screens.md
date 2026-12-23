@@ -2,6 +2,110 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 23 December 2026: two patches, five claims
+
+Base for both patches: `main` `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`. **Each waits for the owner's yes and for the audit.** They do not touch each other's files, and apply in either order.
+
+| Patch, in `slice-patches/` | What a teacher sees change | sha256 | Tree after, alone |
+| --- | --- | --- | --- |
+| `QUESTION-BENCH-READS-SECTIONS` | Path Simulator → Question bench lists the school's lessons and their questions, where it said "No classroom assignment exists yet" | `f0923eed236d4abad40b0f57536db0740022f8ee22503af315b46e202d7a3b60` | `4756cfd7e55348bdb7eb6fc55ad23928fee56eb2` |
+| `HONORS-MIX-READS-SECTIONS` | Class & Bell Schedule → an Honors class shows "Recent sequence: 96% core · 4% prerequisite · 0% CCMR", where it showed only the target | `a7bc72f2222c92a36cc426822975bb2c705d569006cc136a3a1437bf9259855c` | `83c8cfc416cb120fcba06fb83086367c0fa29809` |
+
+Both together: tree `d473b2ffdfd9160ff117d061636d1891ba04d97a`. Pictures: [the bench](demo-evidence-screens/18-question-bench-after.jpg), [the Honors mix](demo-evidence-screens/19-honors-mix-after.jpg).
+
+**Server functions touched:** none. No rules, no `.github/`, nothing under `functions/`. **How a class list is fetched or filtered:** unchanged in both.
+
+**One thing kept from changing.** The simulator picks the first lesson by itself, and that lesson also feeds the simulated student's own pages and week. A plain fix would have changed those too. A lesson of today stays on the bench until the simulated student has work on it.
+
+| Check | Result |
+| --- | --- |
+| New tests | `questionBenchReadsSections` 6 of 6, `honorsMixReadsSections` 4 of 4 |
+| The same tests on `main`'s code | Red: 5 of 6 and 3 of 4. The others hold what must stay as it is |
+| Planted faults | Bench: 6, all red. Honors: 3, two red. The third changed nothing on screen: the line is hidden for a Standard class in a second place |
+| Switch ledger, `--base origin/main` | Exit 0 for each and for both |
+| Lint, whole repository | Exit 0 on both together, **before** the bench's last two small changes. To be run again on the final code |
+| Build, and the first-load check | Exit 0 for each |
+| First load, by content, names held still | 0 bytes more for each: sign-in 135,291, student home 697,349, teacher home 807,594. No first-load file changed |
+| Full platform suite, both together, alone, four shards | **Still running.** Neither patch is ready for the audit until its counts are here |
+| On screen | Both opened in the made-up school (preview `adf44521d` with the two patches), at 1366 by 768, behind the block. Three lessons, of 13, 37 and 29 questions, listed and drawn |
+
+**Not checked:** a phone, dark theme, the new teacher view, and every kind of question on the bench.
+
+### Claims, held
+
+**1. "Rigor varied" is untrue** (`src/platform/teacher/gradeEvidence.js:291`, `rigorComparability`)
+
+- **The case:** Remainder & Factor Theorems, Algebra II Period 3. All 29 questions had one level each, for every student whose answers are kept, and none was adapted. The Gradebook says "RIGOR VARIED… not directly comparable".
+- **Why:** it lists the levels each student has *met*, then compares the lists. A student who answered 3 questions has met band 2 only; a student who answered 29 has met bands 2, 3 and 4. The lists differ, so it says varied. Any lesson with one student part way through can do this.
+- **Proposed rule:** compare each question with itself. "Varied" only if a question was adapted for someone, or the same question was given at two levels. How much a student has answered never counts.
+- **Tried in scratch:**
+
+| Case | Today | Proposed |
+| --- | --- | --- |
+| Remainder & Factor Theorems | varied | the same |
+| 3×3 Systems, in progress | varied | the same |
+| Two students, both finished, same questions | the same | the same |
+| One of them part way through | **varied** | the same |
+| The same question at two levels | varied | varied |
+| One question adapted for one student | varied | varied |
+
+- **The test:** the six cases above. The part-way case is the one that is red today.
+- **Limit:** if two students were given different questions that were not marked as adapted, this rule cannot compare them. It should then say it does not know. That case is not tried.
+- `#906` changed the rules for reading these records, not this file. Held until the integrator says the file is free.
+
+**2. CCMR Readiness can never fill** (`src/masteryEngine.js`, `collectStudentEvidence`; `src/platform/profile/legacyEvidenceAdapter.js`)
+
+- **The case:** a made-up student answered 18 questions, 6 of them SAT-style. The screen says "1 student have met no exam-style question".
+- **Why:** the evidence row does not carry which exam a question was written for, and the adapter leaves it out on purpose because the row does not have it. The profile's transfer figures need it, so they are always empty.
+- **Proposed:** the row carries the question's own `assessmentContext.framework` when it is a real exam-style question, and the adapter passes it on. Nothing is guessed for the rest.
+- **What else would move:** the profile's transfer gap, and through it what the plan previews. Hold with choice B.
+- **The test:** the case above reads 6 exam-style questions; a course question still counts for none.
+
+**3. Item Analysis counts work that was started and never submitted** (`src/masteryEngine.js:405` to `:416`; found by the coordinator's first hour lane, rank 16)
+
+- **Reproduced.** In Two-Step Equations on the Balance, three students had taken a step and not submitted. Each counts as an answer, with 0 tries:
+
+| | Responses | Right first time | Right in the end | Average tries |
+| --- | --- | --- | --- | --- |
+| Question 2, today | 10 | 80% | 80% | 0.8 |
+| Question 2, submitted work only | 8 | 100% | 100% | 1 |
+| Question 3, today | 4 | 75% | 75% | 0.75 |
+| Question 3, submitted work only | 3 | 100% | 100% | 1 |
+
+- **It feeds other numbers too: yes.** `collectStudentEvidence` (`:173`) lets the same work in, at its part credit. In the **Mastery matrix**, three students' A.5A scores read lower than their submitted work: 64.5, 64.5 and 76.8, where submitted work alone gives 100. One student's level also changes, from Meets to Insufficient, because one piece of evidence goes.
+- **The exports** (TEKS CSV, Items and Full JSON) are built from the same figures. Read in the code; I did not compare the files.
+- **It does not reach** the student learning profile's events: the adapter already leaves out work with no tries.
+- **Proposed:** a response is work with at least one submitted try, in both places. **To settle first:** work marked for a student who never submitted, such as a teacher's own mark, may also have 0 tries and should probably still count. Not checked.
+- Held with the other `masteryEngine.js` work.
+
+**4. Weekly Path says "On Track" beside 0 sessions** (`src/platform/profile/studentLearningProfile.js:435`, `src/platform/path/weeklyPathGoal.js:468`)
+
+- **The case:** all 30 students, 0 of 4 sessions, 0%, "On Track".
+- **Why:** the profile is never told what was completed, so it always answers On Track. The only other word this column can show is "Needs Follow-Up", once the week is overdue.
+- **This is more than words.** The table already has the counts. Proposed, from the counts in the same row:
+
+| Sessions done | Today | Proposed |
+| --- | --- | --- |
+| None, week still open | On Track | Not started |
+| Some, week still open | On Track | In progress |
+| All | On Track | Done |
+| Not all, week over | Needs Follow-Up | Needs Follow-Up |
+
+- **Where to change it:** `weeklyPathGoal.js:468`, not the profile. The profile's label is also read by the "needs attention" list (`needsAttention.js:240`), which would then start naming students.
+- **Who else is in these files:** `NOT-ENOUGH-WORK-YET-WORDS` (wording D, the teacher data lane) changes both, on other words. I looked at five lanes' pages, not at every open patch.
+- Waits for the owner's yes.
+
+**5. New: answering a question on the bench is recorded as skipping it** (`src/components/teacher/PathSimulator.jsx:965` on `main`)
+
+- **The case:** press Submit with a right answer on the Question bench. The screen promises "Submitting records a real attempt". The question stays "unattempted".
+- **Why:** the screen sends the outcomes `correct` and `incorrect`; the simulator knows them as `forceCorrect` and `forceIncorrect` and treats an unknown name as a skip. The Force Correct button works.
+- Older than my patch, but the patch makes the bench usable, so a teacher will now meet it. **It should go in with or right after the bench patch.** A change of two words and a test. Not cut: it is outside what was cleared.
+
+### For the coordinator reports lane, two lines for choice B
+
+> Add to choice B: Students → a student → Progress ("Domain readiness", `StudentsRoster.jsx:306`, fed by `deriveDomainReadiness` at `:240`) reads the same old list and says "Not enough tagged evidence yet" for all 30 students of the made-up class.
+> With the sections read it fills for all 30. It is in a file choice B already changes.
+
 ## 23 December 2026: the lead's two messages answered
 
 **Still nothing cut.** The shared reader in `src/masteryEngine.js` waits for the lead's word.
@@ -35,14 +139,16 @@ The coordinator reports lane counted 16, 5 and 9. This preview has more small le
 
 Searched across `src/`, `functions/` and `functions-path-admin/`.
 
-| Reader | What it feeds | On a lesson of today |
+| Reader | What it feeds | On a lesson of today, on `main` |
 | --- | --- | --- |
 | `collectStudentEvidence`, `src/masteryEngine.js:168` | The teacher screens above; the student's skill wheel; My Math Path; which level of a question a student gets | Finds nothing. TEKS & Mastery alone is given a corrected copy |
 | `collectAssignmentSkillIds`, `src/platform/path/masteryAdapter.js:178` | What My Math Path thinks the class is working on now | Finds nothing |
 | `buildAssessmentEvidence`, `src/platform/ccmr/assessmentEvidence.js:118` | The student's exam practice pages, and the simulator | Finds nothing |
 | `getDirectAlignmentIndex`, `src/platform/ccmr/assessmentCrosswalk.js:131` | Which exam questions exist for a skill, on the same pages | Finds nothing |
-| `summarizeRigorSequence`, `src/platform/rigor/courseRigor.js:303` | The Honors mix | Finds nothing |
-| `src/components/teacher/PathSimulator.jsx:111`, and the simulator's `SimulatedStudentExperience.jsx:162` and `teacherPathRuntime.js:76` | The Path Simulator only | Finds nothing |
+| `summarizeRigorSequence`, `src/platform/rigor/courseRigor.js:303` | The Honors mix | Finds nothing. Cured by `HONORS-MIX-READS-SECTIONS` |
+| `src/components/teacher/PathSimulator.jsx:111`, and `:173`, `:911` | The simulator's Question bench | Finds nothing. Cured by `QUESTION-BENCH-READS-SECTIONS` |
+| `src/components/teacher/SimulatedStudentExperience.jsx:162` | The simulated student's practice history | Only reads the simulator's own made-up work, which is a flat list. No fault |
+| `buildSimulationQuestionBank`, `src/platform/simulation/teacherPathRuntime.js:76` | A fallback when the simulator is given no question bank | Finds nothing. The simulator gives it the bank, so no screen shows this |
 | `src/components/teacher/PromoteToPathBank.jsx:42` | Nothing: no screen uses this file | Not reachable |
 
 **These read both shapes and are fine:** `liveTeachingSession.js`, `classworkPacing.js`, `assignmentPathLaunch.js`, `latePassNotAllowed.js`, `functions/shared/latePassStore.mjs`, `functions/lib/fullAssignmentRepair.js`.
@@ -190,6 +296,8 @@ No test suite, lint, build of `main`, emulator or first-load measure: no product
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 01:05 UTC, the lanes lead:** the rigor check: hold, write the claim. The Question bench and the Honors mix: "YES, cut one patch for" each, "waits for the owner's yes", neither may change how a class list is fetched or filtered. CCMR: hold, write the claim. The three seed additions are passed on; the Honors class is the owner's call.
+- **23 December 2026, 01:13 UTC, the lanes lead:** claims for Item Analysis' tries (hold with the `masteryEngine.js` work) and for "On Track" at zero ("waits for the owner's yes").
 - **23 December 2026, 00:56 UTC, the lanes lead:** confirm the cause on the emulator, find every other reader, count each screen with sections read, write the claim. "Do NOT cut the masteryEngine fix until I say". Seed additions go to the lead.
 - **23 December 2026, 01:01 UTC, the lanes lead:** no page of the app opens unless every request to another machine is blocked and logged, and the block has been seen refusing a real Firebase host. "Count what you find and say which tree."
 
@@ -203,4 +311,6 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | Path Simulator → Question bench | "No classroom assignment exists yet", with 13 lessons in the school | yes | teacher, visitor | `src/components/teacher/PathSimulator.jsx:111` | demo school, preview `adf44521d` |
 | Mastery → CCMR Readiness, one student | "1 student have met no exam-style question" | no | teacher, visitor | `src/platform/teacher/ccmrReadiness.js` | one made-up student, in Node |
 | Administration → Path content coverage | "misconfigured mode" and "Set VITE_MATHMASTER_EXECUTION_MODE=… and redeploy". Our own set-up words; probably the demo build only, not checked | yes | administrator, visitor | not looked up | demo school, preview `adf44521d` |
+| Path Simulator → Question bench → Submit | A right answer is recorded as skipped | yes, once the bench opens | teacher, visitor | `src/components/teacher/PathSimulator.jsx:965` | a made-up lesson, in a test |
+| Path Simulator → Question bench, the question list | Raw math marks, such as "Factor completely: $8c^3 - g^3$" | no | teacher, visitor | `src/components/teacher/PathSimulator.jsx`, the question list | demo school, preview `adf44521d` with the bench patch |
 | Mastery matrix, A2.7E | "100%" above "Insufficient" for most students: there are only a few questions on it, and nothing says so | yes | teacher, visitor | `src/masteryEngine.js:56` | demo school, preview `adf44521d` |
