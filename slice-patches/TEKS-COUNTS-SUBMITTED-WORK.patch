@@ -1,18 +1,22 @@
-From 08c5633c79040ac05cc2f9371a5668dedeb00507 Mon Sep 17 00:00:00 2001
+From f41f4efa161ddff678c002244c3a1a4ec936f584 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:21:41 +0000
+Date: Wed, 23 Dec 2026 03:08:09 +0000
 Subject: [PATCH 1/2] TEKS & Mastery counts what a student submitted, not what
  they have only started
 
 No grade changes; mastery and Item Analysis stop counting a question a student has only started.
+
+serverMasteryRecord.test.mjs pinned the old call's text. What it protects still holds and is what it checks now: the
+server's record never enters the assignment evidence.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
  .../notes/teks-counts-submitted-work.md       |  13 ++
  src/TexasStandardsDashboard.jsx               |   9 +-
  src/platform/mastery/teksDashboardStudents.js |  33 +++++
+ tests/platform/serverMasteryRecord.test.mjs   |   5 +-
  .../platform/teksCountsSubmittedWork.test.mjs | 140 ++++++++++++++++++
- 4 files changed, 192 insertions(+), 3 deletions(-)
+ 5 files changed, 196 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
  create mode 100644 src/platform/mastery/teksDashboardStudents.js
  create mode 100644 tests/platform/teksCountsSubmittedWork.test.mjs
@@ -110,6 +114,22 @@ index 000000000..fc3bc63b9
 +  }));
 +  return changed ? { ...student, gradesByAssignment } : student;
 +});
+diff --git a/tests/platform/serverMasteryRecord.test.mjs b/tests/platform/serverMasteryRecord.test.mjs
+index d8926a1e6..2e18283df 100644
+--- a/tests/platform/serverMasteryRecord.test.mjs
++++ b/tests/platform/serverMasteryRecord.test.mjs
+@@ -56,7 +56,10 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
+   assert.match(dashboard, /mathMasterRecord: \{\s*label: SERVER_RECORD_LABEL,\s*sources: SERVER_RECORD_SOURCES,/);
+   // The assignment evidence is computed from the assignments alone: the record never enters buildClassMasteryProfiles.
+   // (Decision 69: the screen's own copy of them, with a v5 lesson's questions read from its sections.)
+-  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students, assignments: masteryAssignments \}\), \[students, masteryAssignments\]\);/);
++  // The call takes the screen's own copies of the students and the lessons and nothing else, and each copy is made
++  // from the students or the lessons alone (work only started is left out of the students' copy).
++  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students: masteryStudents, assignments: masteryAssignments \}\), \[masteryStudents, masteryAssignments\]\);/);
++  assert.match(dashboard, /const masteryStudents = useMemo\(\(\) => teksDashboardStudents\(students\), \[students\]\);/);
+   assert.match(dashboard, /const masteryAssignments = useMemo\(\(\) => teksDashboardAssignments\(assignments\), \[assignments\]\);/);
+   // The dashboard is a lazy screen, so the read is not on the first load.
+   assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const TexasStandardsDashboard = lazy\(\(\) => import\('\.\.\/TexasStandardsDashboard\.jsx'\)\);/);
 diff --git a/tests/platform/teksCountsSubmittedWork.test.mjs b/tests/platform/teksCountsSubmittedWork.test.mjs
 new file mode 100644
 index 000000000..74d8fd03e
@@ -260,9 +280,9 @@ index 000000000..74d8fd03e
 2.43.0
 
 
-From 0b0cffb97a9e638f4792a8db8ecd7ba8c875426f Mon Sep 17 00:00:00 2001
+From 74927f921982e5c052b6fca1f2fa5e42e83c64f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 02:21:42 +0000
+Date: Wed, 23 Dec 2026 03:08:09 +0000
 Subject: [PATCH 2/2] Ledger: TEKS & Mastery counts what a student submitted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

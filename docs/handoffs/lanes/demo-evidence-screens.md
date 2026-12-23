@@ -20,7 +20,9 @@ All three together: `acb3f9ec7458dd7843413a1a92679adc557a60c2`.
 - A question built from a family is listed with its numbers too. It read "Solve {{equation}}". My own check missed it: it filled in every question, where the code filled in only one of the two kinds.
 - Two new tests: the family question's label has the numbers the bench draws, and a question is prepared as a student's page prepares it. The second closes the fault the audit planted that stayed green. Both go red without their line.
 
-**Ran on this cut:** the ledger, exit 0 for each and for all three; the new tests and the simulator's existing ones, 27 of 27. **Owed:** lint, build, the byte measure, the screen and the full suite.
+**Ran on this cut:** the ledger, exit 0 for each and for all three; the new tests and the simulator's existing ones, 27 of 27. Lint, build and the first-load check, exit 0. First load by content, names held still: 0 bytes more for each (135,291, 698,395, 808,961). **On screen**, in the made-up school behind the block: 129 questions in 13 lessons, none with a placeholder, and three opened in Solving Linear Equations have the same numbers in the list as on the board.
+
+**Full platform suite:** one run on all three with the held TEKS patch, on `44403d0d1fe9`, tree `b34eff6be3688456f5430f6ed79a3e5a9299b6fe`: **still running**
 
 ## 23 December 2026: TEKS & Mastery counts what a student submitted (HELD patch)
 
@@ -29,9 +31,9 @@ All three together: `acb3f9ec7458dd7843413a1a92679adc557a60c2`.
 | | |
 | --- | --- |
 | Patch | `slice-patches/TEKS-COUNTS-SUBMITTED-WORK.patch`. **Held:** waits for the lanes lead, the audit and the owner's yes |
-| sha256 | `8677ecc9366846964c1b2ed63a652636f7e9f33a337d986e434a807688b24ebe` |
-| Base, tree after | `main` `06dfdc16382ae98600e629f895a98d22be0fb378`, tree `1430e21017f766b0ac0e51c11ba7482c56af48b1` |
-| Files | `src/TexasStandardsDashboard.jsx`; new `src/platform/mastery/teksDashboardStudents.js`; its test, notes and ledger records |
+| sha256 | `f3043914ffda8dda43f41a5ee2fe0af3fdd9e4d4d4aaaef5d6c853544b344d26` |
+| Base, tree after | `main` `44403d0d1fe9`, tree `64d1f15e0d00f5754a12475d673d69835b4cc10f`. First cut on `06dfdc16382a`; the changes are the same |
+| Files | `src/TexasStandardsDashboard.jsx`; new `src/platform/mastery/teksDashboardStudents.js`; its test, notes and ledger records; one existing test, `serverMasteryRecord.test.mjs` |
 | Server functions | None |
 
 **`src/masteryEngine.js` is not changed at all.** The screen makes its own copy of the students, as it already does of the lessons, and leaves out questions only started. That one copy feeds the matrix, Item Analysis and the exports.
@@ -65,7 +67,7 @@ Left out only when **all** are true: the record says "attempted", it holds 0 tri
 | On screen, in the made-up school behind the block | Algebra I Period 1: the three students who read 64.5, 64.5 and 76.8 read 100%. Item Analysis reads 8 and 3 answers and 1 try each ([picture](demo-evidence-screens/21-item-analysis-after.jpg)) |
 | Switch ledger, lint, build, first-load check | Exit 0 each |
 | First load, by content, names held still | 0 bytes more: 135,291, 698,395 and 808,961. No first-load file changed |
-| Full platform suite, alone, four shards | Run on tree `1430e2101`: 22,160 run, 22,157 pass, **1 fail**, 2 skipped. The failure was a test that pinned one line of the screen's code word for word (`serverMasteryRecord.test.mjs`). What it protects still holds, and it is rewritten to check that. **The patch file here is the cut before that change; a new one follows** |
+| Full platform suite, alone, four shards | On `06dfdc16382a`: 22,160 run, 22,157 pass, 2 skipped and **1 fail**, then fixed. An existing test, `serverMasteryRecord.test.mjs`, pinned one line of the screen's code word for word. What it protects still holds: the server's record never enters the assignment evidence. It now checks that for the new code, and goes red when the record is let in, two ways tried. Its shard was run again on the corrected patch: 5,366 of 5,366. The run on today's `main` is with the other three patches, above |
 
 **One student's level changes** in the made-up class, from Meets to Insufficient: only two submitted questions are left, which is the rule for too little work.
 
