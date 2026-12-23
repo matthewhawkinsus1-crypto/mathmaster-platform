@@ -22,6 +22,7 @@
 | ANSWER-CHECK-8 (slice A5, part 8) | ANSWER-CHECK-7 | none: nothing loads it yet | No |
 | ANSWER-CHECK-9 (slice A5, part 9) | ANSWER-CHECK-8 | none: nothing loads it yet | No |
 | ANSWER-CHECK-10 (slice A5, part 10) | ANSWER-CHECK-9 | none: nothing loads it yet | No |
+| CARDS-SMALL-VALUES (slice A3) | the seventeen | the same as AUTHORING-CARDS | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark. [`corrections-on-hold/`](corrections-on-hold/README.md): while a Test is held, a student who never began it gets no Corrections question. [`odd-root-powers/`](odd-root-powers/README.md): the step solver marks -8 right for x^(1/3) = -2. [`write-it-as-a-root/`](write-it-as-a-root/README.md): Pre-Flight warns that the step solver cannot undo a power written as a fraction.
 
@@ -29,7 +30,7 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 ## The cut for the queue (23 December, night)
 
-**These files are for the `main` that the queue leaves, tree `43c7d5b23dbb`:** `main` `5083a3cd6` with #926, #958, #954, #934, #960 and #962 joined, by the recipes of their lanes. I built that tree and every step matched. **Do not put them on before those six are on `main`.** The older sections below are about earlier cuts; their files are in this branch's history.
+**These files are for the `main` that the queue leaves, tree `43c7d5b23dbb`:** `main` `5083a3cd6` with #926, #958, #954, #934, #960 and #962 joined, by the recipes of their lanes. I built that tree and every step matched. **Do not put them on before those six are on `main`.** The owner said yes (Q341, passed on by the integrator, 23 December): the seventeen may merge when green, with every switch off. Each switch, the key and each deploy stay their own yes. `AUTHORING_CARDS` stays off until the small-values marking fix is on `main`. The older sections below are about earlier cuts; their files are in this branch's history.
 
 | Patch | Tree after it | Against the cut before |
 | --- | --- | --- |
@@ -63,6 +64,12 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 **Before `AUTHORING_CARDS` goes on.** Audit ten found that `exponentialLogBridge` takes any decimal within 0.01 of the value, however small it is. For 5⁻³ = 0.008, "0" and "0.01" are both marked right. That is on `main` today. The card now says the exponent can be below 0, so the next part must add "Keep the value at 1/10 or more", or the marking must be mended first.
 
 **Bytes, against that `main`.** Switches off, first load: sign-in −3, student home −10, teacher home −13. That is no new code; the names of other files changed. Two teacher files grow, loaded when needed: Pre-Flight 46,215 to 47,427, the AI instructions file 22,198 to 28,778. With the two site switches on, Pre-Flight is 47,928 and first load is the same within 10 bytes. The instructions text with the switch off is the same as that `main`'s, letter for letter, for every course. On, it grows by 8,251 letters for Grade 6 and 22,243 for Algebra II.
+
+### CARDS-SMALL-VALUES, on top of the seventeen
+
+Not one of the seventeen the owner answered about. With the switch off, nothing changes. The card for `exponentialLogBridge` now also says "Keep the value at 1/10 or more", because the marking takes "0" for 0.008. A new test marks 10⁻¹: 1/10 and 0.1 are right; 0, 0.01, 1 and −0.1 are wrong. `AUTHORING_CARDS` still waits for the marking fix.
+
+Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. Full run going; audit ten has it now. **Not taken yet.**
 
 ## The recut
 
@@ -407,6 +414,7 @@ e7fdb9e60646c35cb0ec35cf713d3ef9f0b05dc590c647b4a32c14ffd6c35892  ANSWER-CHECK-7
 a87985795e4464cf27c4398f8a4c2439579fa33e4cab9f53385ce2d11fa99016  ANSWER-CHECK-8.patch
 946e4a7e76122409d4625decfc767cb5af2279ee013a6db7a1e290ddc04746c7  ANSWER-CHECK-9.patch
 c6c0364ecce2120943c4dce76feb1f129b0e33114f86010e92d94814bd16caf9  ANSWER-CHECK-10.patch
+4bc9169d47b61032a9e51f115f71c2c0ba397fe9c1a7f5509f4debf2533d1a47  CARDS-SMALL-VALUES.patch
 ```
 
 **The build, compared by file size (783 files).**

@@ -1,0 +1,55 @@
+diff --git a/docs/plans/switch-ledger/notes/authoring-cards.md b/docs/plans/switch-ledger/notes/authoring-cards.md
+index 9703319a4..6913ce5d7 100644
+--- a/docs/plans/switch-ledger/notes/authoring-cards.md
++++ b/docs/plans/switch-ledger/notes/authoring-cards.md
+@@ -14,6 +14,8 @@
+ 
+ **Exact answers.** Four tools used to mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it, and #954 mended it. Their cards now say that such an answer is fine, and a test marks the answer each card names.
+ 
++**Small values.** `exponentialLogBridge` takes a decimal within 0.01 of the key, however small the key is, so for 5⁻³ = 0.008 it marks "0" right. Audit ten found it. The card asks for a value of 1/10 or more. The integrator's condition: `AUTHORING_CARDS` stays off until the marking itself is mended on `main`.
++
+ **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
+ 
+ **Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+index eecf1b25a..b827f9664 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringCards.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"6c15b52912b91200","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
++{"key":"36f6eb5752f46deb","at":"+1,501 (added)","box":"b","what":"the cards, behind AUTHORING_CARDS, off: one example has other numbers (notes/authoring-cards.md)"}
+ ]
+diff --git a/src/platform/contract/authoringCards.js b/src/platform/contract/authoringCards.js
+index 9ac6219e5..f8d346269 100644
+--- a/src/platform/contract/authoringCards.js
++++ b/src/platform/contract/authoringCards.js
+@@ -473,7 +473,7 @@ export const ACTION_CARDS = Object.freeze([
+   {
+     actions: ['exponentialLogBridge'],
+     does: 'Writes one fact in exponential form and in logarithmic form.',
+-    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8.',
++    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8. Keep the value at 1/10 or more.',
+     example: { prompt: 'Write 5² = 25 in logarithmic form, and check the exponential form.', base: 5, exponent: 2 },
+     courses: ALGEBRA_2,
+   },
+diff --git a/tests/platform/authoringCards.test.mjs b/tests/platform/authoringCards.test.mjs
+index 03f008baa..4bd2848db 100644
+--- a/tests/platform/authoringCards.test.mjs
++++ b/tests/platform/authoringCards.test.mjs
+@@ -101,6 +101,15 @@ test('where a card says an answer can be a fraction or a root, that answer is ma
+   }
+ });
+ 
++// A decimal within 0.01 of the key is marked right, so for 5⁻³ = 0.008 the marking took "0". At 1/10 it does not.
++test('a power as small as the card allows is still marked: 0 and a decimal place slip are wrong', () => {
++  const card = ACTION_CARDS.find(({ actions }) => actions.includes('exponentialLogBridge'));
++  assert.ok(card.supply.includes('Keep the value at 1/10 or more.'));
++  const { question } = build(card, 'exponentialLogBridge', { prompt: '10⁻¹', base: 10, exponent: -1 });
++  const marked = (expAnswer) => mark(question, { tool: { logAnswer: '-1', expAnswer } }).isCorrect;
++  assert.deepEqual(['1/10', '0.1', '0', '0.01', '1', '-0.1'].map(marked), [true, true, false, false, false, false]);
++});
++
+ test('where a card says Pre-Flight stops a lesson with no model named, it does', () => {
+   const saying = ACTION_CARDS.filter(({ supply }) => supply.includes('Without it Pre-Flight stops the lesson'));
+   assert.deepEqual(saying.map(({ actions: [action] }) => action), ['analyzeData', 'predictFromModel']);
