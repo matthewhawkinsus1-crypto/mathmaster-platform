@@ -2,6 +2,39 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batches five to twelve, as landing files
+
+`landing-five-to-twelve/` holds one file for each batch, on main `c9734b4b6bbe`. They wait for the owner's yes.
+
+## Batch thirteen
+
+On main `c9734b4b6bbe`. No new words. More patches join this batch.
+
+| Patch | Walk row | What a person sees change | Who sees it |
+| --- | --- | --- | --- |
+| `ONE-NEXT-BUTTON` | 415 | A closed question has one Next button, in the bar where Submit was. Before, a big "Next Question" card stood just above it with the same job. Enter still goes on. | Students, laptop, tablet and phone, light and dark |
+| `PATH-WRONG-CHOICE-NO-TICK` | 498 | On My Math Path, a choice marked wrong shows a red ✗. Before, it kept the ✓ that means "you chose this one", and read as right. | Students, laptop, tablet and phone, light and dark |
+
+| Patch | sha256 | Tree it gives on `c9734b4b6bbe` |
+| --- | --- | --- |
+| `ONE-NEXT-BUTTON` | `a9a29c5a2d55d54ff35bf87b6eef5a4f3e3554e2bf94f4c9b4528993205f5a48` | `017edc852c82f91f2bbc17f0a6d260729dcbe17c` |
+| `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec2791a5773e9f8291d1586c620c00db512b458af85a414121affb826` | `5b11e08c59c291c5724a6b785751945976b14b47` |
+
+| First load, against main, as written / as downloaded | Sign-in | Student home | Teacher home |
+| --- | --- | --- | --- |
+| `ONE-NEXT-BUTTON` | −426 / −101 | −505 / −134 | −505 / −163 |
+| `PATH-WRONG-CHOICE-NO-TICK` | 0 / −2 | 0 / −3 | 0 / −29 |
+
+**`ONE-NEXT-BUTTON` changes tests, because the design changes, not to get them to pass.** Six test files held the big card, not three. Each now asks for exactly one way on, or no longer names the card. The patch's note lists each one, before and now. Three things the card said go with it: "keep going", which question is next, and "Shortcut: press Enter again to continue." The student screens lane's `ROW-23-ONE-CONTINUE` does the same for the card at the end of a section, on nearby lines.
+
+**`PATH-WRONG-CHOICE-NO-TICK` changes no grade.** The grade was always right. The right choice is still not marked among the cards: the server does not say which one it is. The letters B, C and D, white on white today, are fixed by the accessibility lane's `02-A11Y-K-PATH-LETTERS`.
+
+Each patch's own browser check passes (`oneNextButtonJourneys.mjs`, `pathMarkedChoiceJourneys.mjs`), fails on main (14 and 12 checks), and fails on planted faults: a second button, Enter dead, a verdict in the button's words, a mark on a choice not checked, and one verdict for two boxes. Ledger exit 0, lint clean. The full test run is still to do.
+
+![The end of a closed question. Before, a big blue Next Question card just above the bar's Next question button. After, the bar's button only](pictures/one-next-button.jpg)
+
+![My Math Path after a wrong answer. Before, a tick on the wrong choice. After, a red cross and a red edge](pictures/path-marked-choice.jpg)
+
 ## Batch twelve
 
 Six patches on main `2e9ff54b9927`. No new words.
@@ -26,7 +59,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 
 | Check, on batches seven to twelve together, on main `2e9ff54b9927` (tree `909b84592e92`) | Result |
 | --- | --- |
-| Platform tests | Running |
+| Platform tests | Running, on the landing files on main `c9734b4b6bbe` |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
 | Shared walks (forced colors, large text, teacher screens, accessibility) | Owed; they start when those on batches seven to eleven finish |
@@ -35,7 +68,7 @@ Six patches on main `2e9ff54b9927`. No new words.
 
 **`QUESTION-ARROWS-IN-SECTION`:** a question could never be moved to another section here, and still cannot; nothing on the screen says so. A sentence that did would be the owner's to write.
 
-**`FAILURE-NOTICES-TITLED-ONCE`:** the row also names the red box and "Tick all / Untick all". They are not changed. This is a second cut, as audit nine asked: in the new view the headings under the title are now level 3, so no level is skipped, and the check holds that. The first cut is void.
+**`FAILURE-NOTICES-TITLED-ONCE`:** the row also names the red box and "Tick all / Untick all". They are not changed. This is a second cut, as audit nine asked: in the new view the headings under the title are now level 3, so no level is skipped, and the check holds that. The first cut is void. Audit nine takes it.
 
 **`COMBINE-SAME-NUMBER`:** only that part of the row. Deleting an empty class on one press, and "was moved" when nothing changed, are not touched. The test school has no server for combining, so the check answers for it.
 
@@ -170,7 +203,7 @@ Six patches on main `2e9ff54b9927`. No new sentences: "Ctrl K" is what the new t
 | Platform tests | 22,206 run, 22,204 passed, 0 failed, 2 skipped |
 | Lint, build, switch ledger | Clean; built; exit 0 |
 | Browser checks | Each patch's own passes, failed on the old code, and failed on a planted fault |
-| Shared walks (forced colors, large text, teacher screens, accessibility) | Teacher screens: exit 0, 1,260 checks. Accessibility: exit 0, no new violations. Large text on student screens (batches seven to ten): exit 0. Large text on teacher screens: exit 0. Forced colors: running |
+| Shared walks (forced colors, large text, teacher screens, accessibility) | Teacher screens: exit 0, 1,260 checks. Accessibility: exit 0, no new violations. Large text on student screens (batches seven to ten): exit 0. Large text on teacher screens: exit 0. Forced colors: exit 0 |
 
 This tree holds the second cuts of `CLOSED-RECOVERY-NOT-READY`, `ATTENDANCE-KEEPS-PLACE` and `BELL-TIMES-FOLLOW-THE-DAY`.
 
@@ -333,7 +366,7 @@ Sign-in does not change. Batch seven adds nothing to any of them.
 
 **`ADMIN-ANSWER-IN-SIGHT`:** a screen reader may read an answer twice when it shows in both places.
 
-**Row 415** (two "Next question" buttons) is not here: three existing tests hold the card that would go, so it waits for the lead.
+**Row 415** (two "Next question" buttons) is not here: three existing tests hold the card that would go, so it waited for the lead. It is built now, in batch thirteen.
 
 | Patch | Browser check |
 | --- | --- |

@@ -1,0 +1,1124 @@
+From f40cb527b222b0bbfc24383c72c0ea98b550b186 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:47 +0000
+Subject: [PATCH] Polish batch twelve
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- QUESTION-ARROWS-IN-SECTION (3213d91e5aa6)
+- PACING-PREVIEW-IN-WORDS (17c1855303f4)
+- FAILURE-NOTICES-TITLED-ONCE (40e2513b2fd5)
+- GRADES-TABLE-FITS (050f2a63625b)
+- COMBINE-SAME-NUMBER (690b15a16819)
+- REPAIR-ANSWER-BESIDE-BUTTON (cce791e14a73)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    | 30 +++++++
+ .../notes/combine-same-number.md              | 11 +++
+ .../notes/failure-notices-titled-once.md      | 11 +++
+ .../switch-ledger/notes/grades-table-fits.md  | 11 +++
+ .../notes/pacing-preview-in-words.md          | 11 +++
+ .../notes/question-arrows-in-section.md       | 11 +++
+ .../notes/repair-answer-beside-button.md      | 11 +++
+ .../src/AssignmentQuestionEditorBase.jsx.json |  6 +-
+ .../admin/CombineAccountsDialog.jsx.json      |  3 +-
+ .../teacher/PacingControls.jsx.json           |  4 +
+ .../TeacherQuestionReviewPanel.jsx.json       |  7 ++
+ .../teacher/TeamsFailureNotices.jsx.json      | 12 +++
+ .../teacher/caseReview/caseReview.css.json    |  3 +
+ .../next/FamiliesFailureNotices.jsx.json      |  4 +
+ .../teacher/pageSaysTheTitle.js.json          |  3 +
+ .../assignments/questionCopyPlacement.js.json |  4 +
+ src/AssignmentQuestionEditorBase.jsx          | 14 +++-
+ .../admin/CombineAccountsDialog.jsx           |  2 +-
+ src/components/teacher/PacingControls.jsx     |  4 +-
+ .../teacher/TeacherQuestionReviewPanel.jsx    | 11 ++-
+ .../teacher/TeamsFailureNotices.jsx           | 19 +++--
+ .../teacher/caseReview/caseReview.css         |  2 +
+ .../teacher/next/FamiliesFailureNotices.jsx   |  3 +-
+ src/components/teacher/pageSaysTheTitle.js    |  8 ++
+ .../assignments/questionCopyPlacement.js      | 13 ++-
+ .../combineSameNumberJourneys.mjs             | 72 +++++++++++++++++
+ .../failureNoticesTitledOnceJourneys.mjs      | 72 +++++++++++++++++
+ .../gradesTableFitsJourneys.mjs               | 58 ++++++++++++++
+ .../pacingPreviewInWordsJourneys.mjs          | 59 ++++++++++++++
+ .../reorderWithinTheSectionJourneys.mjs       | 79 +++++++++++++++++++
+ .../repairAnswerBesideButtonJourneys.mjs      | 74 +++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 12 +++
+ .../platform/questionArrowsInSection.test.mjs | 31 ++++++++
+ 33 files changed, 654 insertions(+), 21 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/combine-same-number.md
+ create mode 100644 docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+ create mode 100644 docs/plans/switch-ledger/notes/grades-table-fits.md
+ create mode 100644 docs/plans/switch-ledger/notes/pacing-preview-in-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/question-arrows-in-section.md
+ create mode 100644 docs/plans/switch-ledger/notes/repair-answer-beside-button.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+ create mode 100644 src/components/teacher/pageSaysTheTitle.js
+ create mode 100644 tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
+ create mode 100644 tests/platform/questionArrowsInSection.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 48803a2ea52549fcc4538e35488169f5059fe1a8..1845beba31756566fc8911ae83a49c8a6009baf5 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -983,6 +983,36 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
++      - name: The question arrows stay inside their section
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
++      - name: The pacing preview has no program words
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
++      - name: Failure notices has one title
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
++      - name: The case review's grades table fits its window
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
++      - name: Combining accounts, a number that stays is not said to change
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
++      - name: The answer to a pasted repair is by its button
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/combine-same-number.md b/docs/plans/switch-ledger/notes/combine-same-number.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..358ea4a0bdb4a4ded7c44205bf144518a0e0e3cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/combine-same-number.md
+@@ -0,0 +1,11 @@
++# Combining accounts: a district ID that stays does not "change" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** Before two accounts are combined, the plan said the kept account's district ID "changes from 1234567 to 1234567".
++
++**What changes, for the root administrator who combines two accounts:** when the number stays the same, the plan says "District ID: 1234567." When it does change, it still says from what to what.
++
++**What does not:** What combining does, what it asks and what it saves are the same. No new words: some are left out.
++
++Held by tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs.
+diff --git a/docs/plans/switch-ledger/notes/failure-notices-titled-once.md b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d545c5b918df5df2d0de0cdd0fe2c9b817d6747
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
+@@ -0,0 +1,11 @@
++# Failure notices has one title (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In the new teacher view, Families, Failure notices showed its title twice, one above the other.
++
++**What changes, for teachers and coordinators in the new view:** the title shows once, at the top of the page.
++
++**What does not:** The usual view's Parent Contacts keeps its title, because it has no other. The notices, the switch and what can be sent are the same, and a screen reader still names that part of the page "Failure notices". Its headings go up one level in the new view, so that no level is skipped; they look the same. No new words.
++
++Held by tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs.
+diff --git a/docs/plans/switch-ledger/notes/grades-table-fits.md b/docs/plans/switch-ledger/notes/grades-table-fits.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6a9fe51db8c4d10982324225827a1cd2bda0f81
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-table-fits.md
+@@ -0,0 +1,11 @@
++# The case review's grades table fits its window (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In a student's case review, Grades, on a laptop the last column was cut: "Exporte", "Not exportec".
++
++**What changes, for teachers who open a case review on a laptop:** the three date headings may take two lines, which leaves room for the whole last column at 1366 and at 1280 wide.
++
++**What does not:** The same thirteen columns, in the same order, with the same values. On a phone each row is still a card. In a narrower window the table still scrolls sideways. No new words.
++
++Held by tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs.
+diff --git a/docs/plans/switch-ledger/notes/pacing-preview-in-words.md b/docs/plans/switch-ledger/notes/pacing-preview-in-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..28e44ec7c51af2deb231172561c881e96b53aa16
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-preview-in-words.md
+@@ -0,0 +1,11 @@
++# The pacing preview has no program words (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** Curriculum Pacing, "Show preview": the list opened "Confidence: low" and every skill ended with a number such as "(score 0.42)". Neither means anything to a teacher.
++
++**What changes, for teachers who open the preview:** the first line is the sentence that was already there ("Here are several good places to begin.") and each skill ends with its reason. "(provisional pacing)" still shows where it did.
++
++**What does not:** The skills, their order and their reasons are the same. Nothing about how skills are chosen changes. No new words: some are taken away.
++
++Held by tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs.
+diff --git a/docs/plans/switch-ledger/notes/question-arrows-in-section.md b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4477945f81179d3f85bd36fe0d4830d2c179408d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
+@@ -0,0 +1,11 @@
++# The question arrows stay inside their section (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In Edit Questions, before any student work, the down arrow on the last question of a section moved the card past the next section's first question. Save put it back and said nothing.
++
++**What changes, for teachers who reorder a lesson's questions:** the up arrow is off on a section's first question and the down arrow is off on its last, so every move the screen offers is one that Save keeps.
++
++**What does not:** No question moves on its own, and a move inside a section works as before. Once students have work, both arrows stay off, as now. To move a question to another section was never possible here and still is not; nothing on the screen says so. No new words.
++
++Held by tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs and tests/platform/questionArrowsInSection.test.mjs.
+diff --git a/docs/plans/switch-ledger/notes/repair-answer-beside-button.md b/docs/plans/switch-ledger/notes/repair-answer-beside-button.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1e2bcfffeccbf6cd506b85961d585013e74ffa4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-answer-beside-button.md
+@@ -0,0 +1,11 @@
++# The answer to "Stage Pasted Repair" is by its button (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** In Teacher review, on a student preview, what the panel said about a pasted repair was small grey text at the foot of a long panel, about 450 pixels below the button and easy to miss.
++
++**What changes, for teachers who bring in an AI repair:** the same text shows just under "Stage Pasted Repair". It shows there for an uploaded repair file too.
++
++**What does not:** What the panel says elsewhere stays where it was, such as under "Save teacher flag". How a repair is checked and applied is the same. No new words.
++
++Held by tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 2ed0073b7f87768b8b7608f74d0615182042142e..e320cef75897b3f206a176b3726f1113b0c01208 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,4 +1,8 @@
+ [
++{"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+-{"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
++{"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+index 148a55f451410f69b7cd4a920ff9c175d270f68f..637fd20e4fc64d524913aa83776eb23413b0a7b1 100644
+--- a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"6b4ee18318ff7931","at":"+217","box":"a","what":"Q76 (the owner's condition): the dialog draws the sentence after the unfinished-answers warning and before the confirm, from the same plan (studentGoalsCombineNotice.test.mjs)"},
+-{"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"}
++{"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"},
++{"key":"c8e5e5257b1752be","at":"+162","box":"a","what":"Batch twelve, for the owner's yes (notes/combine-same-number.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5cdfd46ee276f00b8eadfbf28ca6831172e1e7f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
++{"key":"fd04df1de94ddbba","at":"+385","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe372c6bcc871c06a070bc9be6e5f70a40f3137b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1aea9b33bd661af0","at":"+848","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"4f795f102c0e021a","at":"+462,2","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"b2fa6b3322ac7493","at":"+586,2","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"e43c9d5795e1f0fe","at":"+155,3","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"},
++{"key":"fb18b039f14326d5","at":"+645","box":"a","what":"Batch twelve, for the owner's yes (notes/repair-answer-beside-button.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1debf8cdbe1381d18ee47068068ec6402ffb470f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+@@ -0,0 +1,12 @@
++[
++{"key":"150e288bc5f5365e","at":"+296","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"1a38f4b047f54ba1","at":"+36,2","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"35834fa86ed794df","at":"+20","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"46dc3fa88b840c46","at":"+226","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"586e9d0074b590f3","at":"+196","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"b5d5bcbada6dae99","at":"+285","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"bf7e258ee2eb906f","at":"+250","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f02c642c003be494664e24d1be5cb586d7df2a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cb384547d9434d9ee730d241617c01cd4de5279
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4c242600e43db7cd","at":"+13","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"ab4cc4d3b56013e8","at":"+42","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..40ec0dad0cbcbdb0ccd34d0ddb1f51de873a9238
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"02670dd782b26ccf","at":"+1,8 (added)","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f65c3c5b423696e406cd6924ebeaa1d952cfd9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3da04828a5a6b599","at":"+25","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"645cea294afa8424","at":"+62,11","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
++]
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index e69f003ef7fa01cbfe0f8b19b9aca6f7df8a2590..6a2ed1d725e49912f5666fab411163da6d8242b9 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -29,7 +29,7 @@ import {
+   supersessionCardSummary,
+   withoutSupersessionLink,
+ } from './platform/assignments/questionSupersession.js';
+-import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
++import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
+ import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
+ import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
+ import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
+@@ -99,6 +99,12 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     () => withAppendedQuestionSections(assignment, appendedSections),
+     [assignment, appendedSections],
+   );
++  // The arrows move a question inside its section only: Save puts any other move back.
++  const sectionOf = useMemo(() => savedSectionOf({ assignment: candidateSource, questions }), [candidateSource, questions]);
++  const canMove = (index, direction) => {
++    const target = questions[index + direction];
++    return Boolean(target) && sectionOf.get(target) === sectionOf.get(questions[index]);
++  };
+   const [repairIndex, setRepairIndex] = useState(null);
+   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
+   const [repairInstruction, setRepairInstruction] = useState('');
+@@ -321,7 +327,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+   const moveQuestion = (index, direction) => {
+     if (hasLiveProtection) return;
+     const target = index + direction;
+-    if (target < 0 || target >= questions.length) return;
++    if (!canMove(index, direction)) return;
+     setQuestions((current) => {
+       const next = [...current];
+       [next[index], next[target]] = [next[target], next[index]];
+@@ -788,8 +794,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                           Suggest ×{suggestedQuestionWeight(question)}
+                         </button>
+                       )}
+-                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || index === 0} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
+-                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || index === questions.length - 1} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
++                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
++                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
+                       <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
+                       <button
+                         type="button"
+diff --git a/src/components/admin/CombineAccountsDialog.jsx b/src/components/admin/CombineAccountsDialog.jsx
+index e2e77c260c69c886bba8ca4fbff6ec1137d6bdae..d47fb9ceb98f3c4bfa5e6a867cfc9e4c95b4602c 100644
+--- a/src/components/admin/CombineAccountsDialog.jsx
++++ b/src/components/admin/CombineAccountsDialog.jsx
+@@ -159,7 +159,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
+               </div>
+             )}
+             <p style={{ lineHeight: 1.55 }}>
+-              <strong>District ID:</strong> {keepLabel} changes from {plan.districtId?.from || 'none'} to <strong>{plan.districtId?.to}</strong>.
++              <strong>District ID:</strong> {plan.districtId?.from !== plan.districtId?.to && <>{keepLabel} changes from {plan.districtId?.from || 'none'} to </>}<strong>{plan.districtId?.to}</strong>.
+               Grade exports and TEAMS use this number.
+             </p>
+             {plan.nameCarried && (
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index d7543b5e4bdeec278a70a8601ebc4d8ea8f3833d..ec574f3ab5cb271a760ac3f5cb2378876aaf2add 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -367,7 +367,7 @@ export default function PacingControls({
+         {previewOpen && (
+           <div style={{ marginTop: 14, display: 'grid', gap: 12 }}>
+             <div style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+-              Confidence: <strong>{preview.confidence.level}</strong> — {preview.confidence.message}
++              {preview.confidence.message}
+             </div>
+             {PREVIEW_ORDER.map((key) => {
+               const rows = preview[key] || [];
+@@ -382,7 +382,7 @@ export default function PacingControls({
+                     {rows.slice(0, 6).map((row) => (
+                       <li key={row.skillId}>
+                         <strong>{describeSkill(row.skillId).shortLabel}</strong> — {explainForStudent(row)}
+-                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', provisional pacing' : ''})</span>
++                        {row.pacingIsProvisional && <span style={{ color: 'var(--mm-text-subtle)' }}> (provisional pacing)</span>}
+                       </li>
+                     ))}
+                     {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}
+diff --git a/src/components/teacher/TeacherQuestionReviewPanel.jsx b/src/components/teacher/TeacherQuestionReviewPanel.jsx
+index b0ec4df43b71c7ee32b364ca080c0fc2527735c6..757488d810b0501fb0e2b473e7cd84940e8c8b11 100644
+--- a/src/components/teacher/TeacherQuestionReviewPanel.jsx
++++ b/src/components/teacher/TeacherQuestionReviewPanel.jsx
+@@ -152,7 +152,9 @@ export default function TeacherQuestionReviewPanel({
+   const [severity, setSeverity] = useState('needsEditing');
+   const [note, setNote] = useState('');
+   const [busy, setBusy] = useState(false);
+-  const [message, setMessage] = useState('');
++  const [message, showMessage] = useState('');
++  const [saidByStaging, setSaidByStaging] = useState(false);
++  const setMessage = (text) => { showMessage(text); setSaidByStaging(false); };
+   const [expanded, setExpanded] = useState(false);
+   const [pendingShot, setPendingShot] = useState(null);
+   const [repairJson, setRepairJson] = useState('');
+@@ -457,6 +459,8 @@ export default function TeacherQuestionReviewPanel({
+   };
+ 
+   const stageRepairText = async (rawText) => {
++    // Said under the button that was pressed, not at the foot of a long panel.
++    const setMessage = (text) => { showMessage(text); setSaidByStaging(true); };
+     if (!assignmentV5 || !allFlaggedQuestionIds.length) {
+       setMessage('Save at least one teacher flag before staging a repair response.');
+       return;
+@@ -579,6 +583,8 @@ export default function TeacherQuestionReviewPanel({
+     }
+   };
+ 
++  const messageLine = message && <div role="status" style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{message}</div>;
++
+   if (!assignmentId || typeof document === 'undefined') return null;
+ 
+   return createPortal(
+@@ -636,6 +642,7 @@ export default function TeacherQuestionReviewPanel({
+             <button type="button" onClick={() => stageRepairText(repairJson)} disabled={busy || !clean(repairJson) || !allFlaggedQuestionIds.length} style={{ ...buttonStyle, marginTop: 7, background: '#174ea6', color: '#fff', opacity: busy || !clean(repairJson) || !allFlaggedQuestionIds.length ? 0.55 : 1 }}>
+               Stage Pasted Repair
+             </button>
++            {saidByStaging && messageLine}
+           </section>
+ 
+           {stagedRepair && (
+@@ -838,7 +845,7 @@ export default function TeacherQuestionReviewPanel({
+           <button type="button" onClick={saveFlag} disabled={busy || !clean(note) || !questionId} style={{ ...buttonStyle, marginTop: 8, background: '#1a73e8', borderColor: '#1a73e8', color: '#fff', opacity: busy || !clean(note) || !questionId ? 0.55 : 1 }}>
+             Save teacher flag
+           </button>
+-          {message && <div role="status" style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{message}</div>}
++          {!saidByStaging && messageLine}
+         </aside>
+       )}
+       <button type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
+diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
+index 81fc64e4e31b97e3e8a4f5c6ecfcb09b956f0ff1..cc8659ceec23243cffa4bcc9d9ffaaa02743a169 100644
+--- a/src/components/teacher/TeamsFailureNotices.jsx
++++ b/src/components/teacher/TeamsFailureNotices.jsx
+@@ -17,7 +17,7 @@
+ //
+ // The browser only offers: the server rebuilds the list from its own TEAMS
+ // reading and checks every student, the text and the confirmed count.
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   NOTICE_KIND_LABEL, defaultTicked, isNoticeInFlight, noticeActions, noticeBatches, noticeConfirm, noticeRows, noticeStateTone, noticeStateWords,
+   shortDate, shortDateTime, skippedLine, skippedStudentsLine,
+@@ -26,12 +26,15 @@ import { TEAMS_NOTICE_CHANGED_EVENT } from '../../platform/teacher/teamsNoticeBr
+ import Dialog from '../../ui/Dialog.jsx';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import './teamsFailureNotices.css';
++import { PageSaysTheTitle } from './pageSaysTheTitle.js';
+ 
+ const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
+ const POLL_MS = 4000;
+ const message = (reason) => String(reason?.message || reason || 'Something went wrong.').replace(/^FirebaseError:\s*/, '');
+ 
+ export default function TeamsFailureNotices({ classes = [], contacts = [], api = null, nowValue = Date.now() }) {
++  const titled = useContext(PageSaysTheTitle);
++  const level = titled ? 3 : undefined;
+   const store = useRef(api ? Promise.resolve(api) : null);
+   const storeApi = useCallback(() => { store.current = store.current || loadStore(); return store.current; }, []);
+   const myClasses = useMemo(() => (classes || []).map((entry) => ({ classId: entry.classId || entry.id, label: entry.period || entry.name || entry.classId || entry.id, name: entry.name || '' })).filter((entry) => entry.classId), [classes]);
+@@ -190,9 +193,9 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     try { await question.run(); } finally { setBusy(false); setAsking(null); }
+   };
+ 
+-  return <section className="mm-notices" aria-labelledby="teams-notices-heading" data-teams-notices>
++  return <section className="mm-notices" aria-labelledby={titled ? undefined : 'teams-notices-heading'} aria-label={titled ? 'Failure notices' : undefined} data-teams-notices>
+     <div>
+-      <h3 id="teams-notices-heading">Failure notices</h3>
++      {!titled && <h3 id="teams-notices-heading">Failure notices</h3>}
+       <p className="mm-notices__lede">Email families through TEAMS. TEAMS attaches each student&apos;s own grade. Each email is saved in Parent Contacts.</p>
+     </div>
+     <div className="mm-notices__controls">
+@@ -220,7 +223,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+ 
+     {prepared && prepared.linked && <div className="mm-notices__panel">
+       <div className="mm-notices__head">
+-        <h4>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
++        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
+         <div className="mm-notices__buttons">
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(defaultTicked(rows))}>Tick all</button>
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(new Set())}>Untick all</button>
+@@ -244,7 +247,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     </div>}
+ 
+     {prepared && prepared.linked && <div className="mm-notices__panel mm-notices__message">
+-      <h4>Message</h4>
++      <h4 aria-level={level}>Message</h4>
+       <p className="mm-notices__meta">{kind === 'failure' ? 'One message for every family. TEAMS attaches each student\'s own grade, so do not put a grade or a name here.' : 'One message for every family. No grade is attached.'}</p>
+       {/* Empty keeps TEAMS's own subject, which names you, the course and the section (the owner kept it on every real send). */}
+       <label>Subject (leave empty to keep TEAMS&apos;s own)<input value={subject} maxLength={150} placeholder="TEAMS's subject: From: you, Course: the course and section" onChange={(event) => setSubject(event.target.value)} /></label>
+@@ -262,7 +265,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     </div>}
+ 
+     {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
+-      <h4>Sent from this class (last 2 weeks)</h4>
++      <h4 aria-level={level}>Sent from this class (last 2 weeks)</h4>
+       {noticeBatches(jobs).map((batch) => <div key={batch.id} className="mm-notices__batch">
+         <strong>{NOTICE_KIND_LABEL[batch.jobs[0].kind] || 'Message'} · {shortDateTime(batch.queuedAtMs)}</strong>
+         {batch.jobs.map((job) => <div key={job.id} className="mm-notices__job" data-tone={noticeStateTone(job.state)} data-state={job.state}>
+@@ -279,7 +282,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     {confirming && <div className="mm-notices__dialog-backdrop">
+       {/* The shared accessible dialog: focus trap, Escape (not while queueing), focus back. Cancel has the focus first. */}
+       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-confirm" onClose={() => setConfirming(null)} closeOnEscape={!busy} initialFocusRef={cancelRef}>
+-        <h4 id="teams-notice-confirm">{confirming.title}</h4>
++        <h4 aria-level={level} id="teams-notice-confirm">{confirming.title}</h4>
+         {confirming.lines.map((line) => <p key={line}>{line}</p>)}
+         <div className="mm-notices__buttons">
+           <button ref={cancelRef} type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
+@@ -290,7 +293,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+ 
+     {asking && <div className="mm-notices__dialog-backdrop">
+       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-ask" onClose={() => setAsking(null)} closeOnEscape={!busy} initialFocusRef={askCancelRef}>
+-        <h4 id="teams-notice-ask">{asking.title}</h4>
++        <h4 aria-level={level} id="teams-notice-ask">{asking.title}</h4>
+         {asking.lines.map((line) => <p key={line}>{line}</p>)}
+         <div className="mm-notices__buttons">
+           <button ref={askCancelRef} type="button" className="mm-notices__button" onClick={() => setAsking(null)} disabled={busy}>Cancel</button>
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index 355209bae2b91dc4d6b30e52547758106913f937..d16694a2086232f3afbf8624b769860574c97cab 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -59,6 +59,8 @@
+ .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
+ .cr-table th { font-size: calc(10.5 * var(--mm-px)); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mm-text-muted); white-space: nowrap; }
+ .cr-table td.cr-num { text-align: right; white-space: nowrap; }
++/* Thirteen columns: the three date headings may take two lines, so that the last column is not cut on a laptop. */
++.cr-table[data-case-grades] th:nth-child(n + 4):nth-child(-n + 6) { white-space: normal; }
+ .cr-table td:first-child { min-width: 140px; }
+ .cr-table tr[data-clickable='true'] { cursor: pointer; }
+ .cr-table tr[data-clickable='true']:hover td { background: var(--mm-surface-muted); }
+diff --git a/src/components/teacher/next/FamiliesFailureNotices.jsx b/src/components/teacher/next/FamiliesFailureNotices.jsx
+index 36a2836eccac44b9bba8c7ef6d9790cb1a25d1d7..1d1576142457c046860bb3ee66b4e198c9df8d22 100644
+--- a/src/components/teacher/next/FamiliesFailureNotices.jsx
++++ b/src/components/teacher/next/FamiliesFailureNotices.jsx
+@@ -10,6 +10,7 @@
+  */
+ import { Suspense, lazy, useMemo } from 'react';
+ import { noticeClasses } from '../../../platform/teacher/nextView/familiesModel.js';
++import { PageSaysTheTitle } from '../pageSaysTheTitle.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -38,7 +39,7 @@ export default function FamiliesFailureNotices({ classes = [], contacts = [], ac
+       {offered.classes.length === 0
+         ? <p className="tn-empty">You have no class to send notices for.</p>
+         // Opens on the first class it is given: the top bar's. A change of class starts it afresh.
+-        : <Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense>}
++        : <PageSaysTheTitle.Provider value><Suspense fallback={<p role="status" className="tn-empty">Loading…</p>}><TeamsFailureNotices key={offered.opensOn.classId} classes={offered.classes} contacts={contacts} nowValue={nowValue} /></Suspense></PageSaysTheTitle.Provider>}
+     </div>
+   );
+ }
+diff --git a/src/components/teacher/pageSaysTheTitle.js b/src/components/teacher/pageSaysTheTitle.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..710966d2462987a25652234b62f239ee92e5894d
+--- /dev/null
++++ b/src/components/teacher/pageSaysTheTitle.js
+@@ -0,0 +1,8 @@
++import { createContext } from 'react';
++
++/**
++ * True under a page that already shows this screen's title as its own level-2
++ * heading (the new view's Families > Failure notices). The screen then draws no
++ * title, keeps it as the part's name, and its headings go up one level.
++ */
++export const PageSaysTheTitle = createContext(false);
+diff --git a/src/platform/assignments/questionCopyPlacement.js b/src/platform/assignments/questionCopyPlacement.js
+index c088cbb10a8975b5a5e0dfbe5435441a64e9f371..835175505b2e6e601eca5e662aa90cab42629b33 100644
+--- a/src/platform/assignments/questionCopyPlacement.js
++++ b/src/platform/assignments/questionCopyPlacement.js
+@@ -22,7 +22,7 @@
+  *     The copy used to keep its source's section, so Save put it inside that
+  *     section and moved every later stored question one index on.
+  */
+-import { V5_SECTION_TITLES } from '../contract/assignmentSchemaV5.js';
++import { V5_SECTION_TITLES, rebuildV5SectionsFromQuestions } from '../contract/assignmentSchemaV5.js';
+ import { withAppendedQuestionSections } from '../rigor/honorsExtensionSwap.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+@@ -59,3 +59,14 @@ export const placeQuestionCopy = ({ questions = [], index, copy, assignment = {}
+     appendedSections: [...appended, section],
+   };
+ };
++
++/**
++ * Which section Save stores each question in: a Map from the question (the
++ * same object) to its section's place. A question can change places only with
++ * one of its own section: Save puts any other move back, so the editor does
++ * not offer it.
++ */
++export const savedSectionOf = ({ assignment = {}, questions = [] } = {}) => new Map(
++  rebuildV5SectionsFromQuestions(assignment, questions)
++    .flatMap((section, place) => section.questions.map((question) => [question, place])),
++);
+diff --git a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ec6fd66de614e09951ad0c0f583ad95e4da247c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+@@ -0,0 +1,72 @@
++// COMBINING ACCOUNTS: A DISTRICT ID THAT STAYS DOES NOT "CHANGE".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Sign-in Access, "Combine with another account": when the kept account already
++// had the number typed, the plan said it "changes from 1234567 to 1234567". Here:
++// the number alone; a number that does change still says from what to what. The
++// server's dry run is answered by the check: the harness has none.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const STORE = `export const combineStudentAccounts = async () => ({});
++export const previewStudentAccountMerge = async ({ districtId }) => ({ ok: true, blocking: [], warnings: [], assignments: [], districtId: { from: '1234567', to: districtId } });`;
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.route('**/src/platform/admin/studentAccountMergeStore.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: STORE }));
++  await page.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
++  await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 60000 });
++  await page.getByRole('button', { name: 'Accounts & sign-in' }).or(page.getByRole('tab', { name: 'Accounts & sign-in' })).first().click();
++  const button = page.getByRole('button', { name: /^Combine .* with another account$/ }).first();
++  await button.waitFor({ timeout: 60000 });
++  await button.click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Account to retire').selectOption({ index: 1 });
++  const plan = dialog.getByRole('region', { name: 'What would change' });
++  const ask = async (number) => {
++    await dialog.getByRole('textbox').first().fill(number);
++    await dialog.getByRole('button', { name: 'Show what would change' }).click();
++    await plan.waitFor({ timeout: 10000 });
++    return (await plan.getByText('District ID:', { exact: true }).locator('xpath=..').innerText()).trim();
++  };
++  const other = await ask('7654321');
++  check(/changes from 1234567 to 7654321\./.test(other), `${label}: a number that changes says from what to what`, other);
++  const same = await ask('1234567');
++  check(/^District ID: 1234567\. Grade exports and TEAMS use this number\.$/.test(same), `${label}: a number that stays is said once`, same);
++  await plan.scrollIntoViewIfNeeded();
++  await shot(dialog, `combine-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA number that stays is not said to change.');
+diff --git a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5469bd42f92a2eb4fec17eaf52eca70a08c7a720
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+@@ -0,0 +1,72 @@
++// FAILURE NOTICES HAS ONE TITLE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The new view, Families, Failure notices: the title stood twice, one above the
++// other. Here: once, the screen's own part is still named by it, no heading level
++// is skipped, and the usual view's Parent Contacts keeps its title and levels.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 180000 });
++  const go = async (place, tab) => {
++    await page.locator(`nav[aria-label="Teacher places"] [data-place="${place}"]`).first().evaluate((button) => button.click());
++    if (tab) await page.locator('.tn-tabs button').filter({ hasText: tab }).first().click();
++  };
++  await go('families', 'Failure notices');
++  const part = page.locator('[data-teams-notices]');
++  await part.waitFor({ timeout: 60000 });
++  const titles = page.getByRole('heading', { name: 'Failure notices', exact: true });
++  check(await titles.count() === 1, `${label}: one title`, String(await titles.count()));
++  check(await page.getByRole('region', { name: 'Failure notices' }).count() === 1, `${label}: the part is still named by it`);
++  await part.getByRole('heading', { name: /^Below / }).waitFor({ timeout: 30000 });
++  const levels = await page.getByRole('heading').evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('aria-level') || node.tagName[1])));
++  const skipped = levels.filter((level, index) => level > (index ? levels[index - 1] : 0) + 1);
++  check(levels.length > 3 && !skipped.length, `${label}: no heading level is skipped`, levels.join(' '));
++  await shot(page, `notices-${label}`);
++  await context.close();
++
++  // Today's view has no other title: the screen keeps its own, a level above its parts.
++  const usual = await newSchoolContext(browser, { viewport: { width, height } });
++  const today = await usual.newPage();
++  await today.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await today.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = today.locator('nav, aside').getByRole('button', { name: /Parent Contacts/ }).first();
++  if (!(await item.isVisible())) await today.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  await today.getByRole('button', { name: 'Failure notices', exact: true }).or(today.getByRole('tab', { name: 'Failure notices', exact: true })).first().click();
++  const region = today.getByRole('region', { name: 'Failure notices' });
++  check(await region.getByRole('heading', { name: 'Failure notices', level: 3 }).waitFor({ timeout: 30000 }).then(() => true, () => false), `${label}: today's view keeps the title`);
++  check(await region.getByRole('heading', { name: /^Below /, level: 4 }).waitFor({ timeout: 30000 }).then(() => true, () => false), `${label}: and its parts stay a level under it`);
++  await usual.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOne title.');
+diff --git a/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9fc78755d96e6ae8b8e7dd1732d8acb1ad2083a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+@@ -0,0 +1,58 @@
++// THE CASE REVIEW GRADES TABLE FITS ITS WINDOW.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Case review, Grades, on a laptop: the last column was cut ("Exporte"). Here: the
++// table is no wider than the space it has, at 1366 and at 1280, and on a phone each row is still a card.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['small laptop', 1280, 720], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Students/);
++  await page.getByPlaceholder('Search student or class').fill('Garza');
++  await page.getByRole('button', { name: 'Garza, Oakley' }).first().click();
++  await page.locator('[data-case-review-entry]').getByRole('button', { name: 'Open case review' }).click();
++  const review = page.locator('[data-case-review]');
++  await review.getByRole('button', { name: /^Build case review$/ }).click();
++  await review.getByRole('tab', { name: /Grades/ }).click();
++  const box = review.getByRole('region', { name: 'Grades by assignment' });
++  await box.waitFor({ timeout: 30000 });
++  const widths = await box.evaluate((node) => [node.scrollWidth, node.clientWidth]);
++  check(widths[0] <= widths[1] + 1, `${label}: the table fits`, widths.join(' in '));
++  await shot(page, `grades-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe table fits.');
+diff --git a/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..23dda1e6c840510f925b0b480a7d60639db1cf21
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
+@@ -0,0 +1,59 @@
++// THE PACING PREVIEW HAS NO PROGRAM WORDS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Curriculum Pacing, "Show preview": each skill ended "(score 0.42)" and the first
++// line opened "Confidence: low". Here: the line is the sentence alone, and no
++// score is shown.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  await open(/Pacing/);
++  const show = page.getByRole('button', { name: /Show preview/ });
++  await show.waitFor({ timeout: 60000 });
++  await show.click();
++  const box = page.getByRole('button', { name: /Hide preview/ }).locator('xpath=following-sibling::div[1]');
++  await box.waitFor({ timeout: 30000 });
++  const said = await box.innerText();
++  check(await box.getByRole('listitem').count() > 0, `${label}: the preview lists skills`, said);
++  check(!/\(score|Confidence:/.test(said), `${label}: no score and no "Confidence:"`, said.slice(0, 300));
++  check(/^[A-Z][^\n]+\./.test(said.trim()), `${label}: it opens with a sentence`, said.slice(0, 120));
++  await box.scrollIntoViewIfNeeded();
++  await shot(page, `pacing-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe preview has no program words.');
+diff --git a/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..59f1b98c10e4cab933a5f013218bb0cab5664267
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+@@ -0,0 +1,79 @@
++// THE QUESTION ARROWS STAY INSIDE THEIR SECTION.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Edit Questions, no student work yet. The down arrow on a section's last question
++// moved the card past the next section's first question; Save put it back and said
++// nothing. Here: the arrow is off at the section's edge, and a move inside a
++// section is what Save stores.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { editorPreflightAssignment } from '../../platform/helpers/editorPreflightFixtures.mjs';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const LESSON = editorPreflightAssignment();
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  // A whole lesson, in the place of the harness's thin library copy.
++  await page.evaluate((lesson) => {
++    const store = window.__mmHarnessStore;
++    store.importDoc('assignments/a-library', { ...lesson, ...store.exportDoc('assignments/a-library'), id: 'a-library', sections: lesson.sections });
++  }, LESSON);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(/Assignments/);
++  await page.locator('[data-assignment-group]').filter({ hasText: 'Library copies' }).locator('summary, button').first().click();
++  await page.getByRole('button', { name: /^More actions for Quadratics/ }).click();
++  await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
++  await page.locator('[data-question-card="1"]').waitFor({ timeout: 60000 });
++  const stored = () => page.evaluate(() => window.__mmHarnessStore.get('assignments/a-library').sections.map((section) => section.questions.map((question) => question.questionId)));
++  const before = await stored();
++  const firsts = []; const lasts = [];
++  before.reduce((at, ids) => { firsts.push(at + 1); lasts.push(at + ids.length); return at + ids.length; }, 0);
++  check(before.length > 2, `${label}: the lesson has sections`, JSON.stringify(before.map((ids) => ids.length)));
++  const off = (sign) => page.locator('[data-question-card]').evaluateAll((cards, wanted) => cards.filter((card) => [...card.querySelectorAll('button')].find((button) => button.innerText === wanted).disabled).map((card) => card.dataset.questionCard).join(), sign);
++  check(await off('↑') === firsts.join(), `${label}: up is off on each section's first question, and only there`, `${await off('↑')} for ${firsts}`);
++  check(await off('↓') === lasts.join(), `${label}: down is off on each section's last question, and only there`, `${await off('↓')} for ${lasts}`);
++  const down = (card) => page.locator(`[data-question-card="${card}"]`).getByRole('button', { name: '↓', exact: true });
++  await down(lasts[0]).evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `reorder-${label}`);
++  await down(firsts[1]).click();
++  await page.getByRole('button', { name: 'Save Assignment Questions', exact: true }).click();
++  await page.locator('[data-question-card="1"]').waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
++  const [one, two, ...rest] = before[1];
++  const wanted = JSON.stringify(before.map((ids, index) => (index === 1 ? [two, one, ...rest] : ids)));
++  check(JSON.stringify(await stored()) === wanted, `${label}: a move inside a section is what Save stores`, JSON.stringify((await stored())[1]));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe arrows stay inside their section.');
+diff --git a/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..83c2bc812805364c30524d30d852ab3b77c0a1ce
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
+@@ -0,0 +1,74 @@
++// THE ANSWER TO "STAGE PASTED REPAIR" IS BY ITS BUTTON.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher's preview of a lesson, Teacher review. What the panel said about a
++// pasted repair was at the foot of a long panel, out of sight of the button. Here:
++// it is just under the button, on screen, and said once; what "Save teacher flag"
++// says is still under that button.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++  // The harness's lesson names no course, and a repair needs one.
++  await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    store.importDoc('assignments/a-today', { ...store.exportDoc('assignments/a-today'), courseId: 'algebra2' });
++  });
++  await page.goto(PAGE.replace('/tests/browser/teacherWorkflow/index.html', '/teacher/preview/a-today'), { timeout: 180000 });
++  await page.getByRole('button', { name: /^Teacher review/ }).click({ timeout: 120000 });
++  const panel = page.getByRole('complementary', { name: 'Teacher question review' });
++  await panel.waitFor({ timeout: 30000 });
++  await panel.getByLabel('Repair note').fill('The second blank asks for the wrong form.');
++  const save = panel.getByRole('button', { name: 'Save teacher flag' });
++  await save.click();
++  const said = panel.getByRole('status');
++  const gap = async (button) => {
++    const [from, to] = [await button.boundingBox(), await said.boundingBox()];
++    return Math.round(to.y - from.y - from.height);
++  };
++  await said.filter({ hasNotText: 'Saving' }).waitFor({ timeout: 30000 });
++  check((await gap(save)) >= 0 && (await gap(save)) < 30, `${label}: what "Save teacher flag" says is under it`, String(await gap(save)));
++  await panel.getByLabel('Paste Repair JSON').fill('not a repair');
++  const stage = panel.getByRole('button', { name: 'Stage Pasted Repair' });
++  await stage.click({ timeout: 10000 });
++  await page.waitForTimeout(1500);
++  check(await said.count() === 1, `${label}: the answer is said once`, String(await said.count()));
++  check((await gap(stage)) >= 0 && (await gap(stage)) < 30, `${label}: the answer to the pasted repair is under its button`, `${await gap(stage)} px: ${await said.innerText()}`);
++  await shot(page, `repair-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe answer is by its button.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 81c744317b7fbe084285c3c17df0801c42195c98..5a3540669654ffd0ed37839c0303f40530cb76b1 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -154,6 +154,18 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
+   // A menu with no name.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
++  // Edit Questions: the arrows offer only a move that Save keeps.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
++  // Curriculum Pacing: the preview shows no score and no confidence level.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
++  // The new view, Families: Failure notices is titled once.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
++  // Case review, Grades: the last column is not cut on a laptop.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
++  // Combine accounts: from and to only when the district ID changes.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
++  // Teacher review: what staging says is under its button.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/questionArrowsInSection.test.mjs b/tests/platform/questionArrowsInSection.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..44086a3ed9f20f715fdabea5897eeff50da51783
+--- /dev/null
++++ b/tests/platform/questionArrowsInSection.test.mjs
+@@ -0,0 +1,31 @@
++/*
++ * THE QUESTION ARROWS OFFER ONLY A MOVE THAT SAVE KEEPS.
++ *
++ * Save builds the assignment again from each question's section, so a question
++ * moved past its section's edge went back and nothing said so. For each two
++ * neighbours of a whole lesson: savedSectionOf says they share a section
++ * exactly when Save stores the two changed over.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { editorPreflightAssignment } from './helpers/editorPreflightFixtures.mjs';
++import { getStoredAssignmentQuestions, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { savedSectionOf } from '../../src/platform/assignments/questionCopyPlacement.js';
++
++test('two neighbours share a section exactly when Save keeps their new order', () => {
++  const assignment = editorPreflightAssignment();
++  const questions = getStoredAssignmentQuestions(assignment);
++  const sectionOf = savedSectionOf({ assignment, questions });
++  const ids = (list) => list.map((question) => question.questionId).join();
++  let edges = 0;
++  questions.slice(1).forEach((after, index) => {
++    const next = [...questions];
++    [next[index], next[index + 1]] = [after, questions[index]];
++    const kept = ids(flattenV5Sections(storedAssignmentToV5(assignment, { questions: next }))) === ids(next);
++    assert.equal(sectionOf.get(questions[index]) === sectionOf.get(after), kept, `questions ${index + 1} and ${index + 2}`);
++    if (!kept) edges += 1;
++  });
++  assert.equal(edges, assignment.sections.length - 1, 'one edge between each two sections');
++});
+-- 
+2.43.0
+

@@ -1,0 +1,643 @@
+From d1a0a6c5636dfc2694960edb042d02e20d225fc1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:44:28 +0000
+Subject: [PATCH 1/2] One Next button on a closed question
+
+A closed question had a big Next Question card and the same button in the bar
+under it. The card goes, the bar's button stays, and Enter still goes on. Polish
+walk, row 415. The tests that held the card now require exactly one way on,
+because the design changes. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../switch-ledger/notes/one-next-button.md    |  22 +++
+ src/QuestionEngine.jsx                        |  59 ++------
+ src/app/student/assignmentWorkspaceView.jsx   |   2 -
+ src/index.css                                 |  18 ---
+ .../interaction/closedQuestionEnter.js        |   1 -
+ .../teacherWorkflow/oneNextButtonJourneys.mjs | 130 ++++++++++++++++++
+ .../attemptResultsInWorkArea.test.mjs         |   5 +-
+ tests/platform/heldFeedbackNextBar.test.mjs   |  61 ++++----
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ .../questionNavigationHierarchy.test.mjs      |   8 +-
+ .../studentLiveLibraryConsistency.test.mjs    |   2 +-
+ tests/platform/submitAndFinish.test.mjs       |   7 +-
+ .../workViewTerminalLifecycle.test.mjs        |  10 +-
+ 14 files changed, 215 insertions(+), 117 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/one-next-button.md
+ create mode 100644 tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..550d924c3df937feaf3e064e263ce0037f3504a0 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A closed question has one way on
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/one-next-button.md b/docs/plans/switch-ledger/notes/one-next-button.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..77cb907ad2f962d998e2f8b0640be2f961ca83e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/one-next-button.md
+@@ -0,0 +1,22 @@
++# One Next button on a closed question (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a question that was closed had two blue buttons for one thing. A big "Next Question" card stood at the end of the work, and "Next question →" stood in the bar under it (polish walk, row 415). In a quiz whose results are held, the card was also the one place that had once told a right answer from a wrong one.
++
++**What changes, for a student who has finished a question that is not the section's last:** the big card is gone. "Next question →" in the bar is the one button, in the same place as Submit, on a phone ("Next →"), a tablet and a desktop, light and dark. The end of the worked solution now sits just above the bar. Three things the card said go with it: "You got it — keep going" or "This question is closed — keep going", which question is next ("Classwork · Question 2 of 2"), and "Shortcut: press Enter again to continue." The result itself is still said above, and the top bar still says which question this is.
++
++**What does not:** Enter still goes on. The card at the end of a section, the way back to a skipped question, and every grade and try are as they were. If a student opens Work View again on a closed question, they close it to reach the button (or press Enter).
++
++Held by `tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs` and the tests below.
++
++**Tests that change, and why.** The design changes, so the tests that held the card now require exactly one way on. None was changed only to pass.
++
++| Test | Before | Now |
++| --- | --- | --- |
++| `questionNavigationHierarchy` | the large card is there | one button goes on, and no card or style for one is left |
++| `workViewTerminalLifecycle` | the card is there after every outcome | the bar's button is there after every outcome, and it is the only one |
++| `heldFeedbackNextBar` | the card's words are the same for right and wrong while results are held | the whole screen is rendered: the way on is the same for right and wrong, and nothing says "You got it" |
++| `attemptResultsInWorkArea` | the card comes last in the results | nothing in the results goes on; the way back comes last |
++| `submitAndFinish` | the card's own Enter is listed | the card is off the list, and Next is counted as one button |
++| `studentLiveLibraryConsistency` | finds the end of a style rule by the card's style | finds it by the comment that follows |
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 743d586d333e4f7091ee3e8f10f7389e1c454040..69dc8194e73dbb433bd07ce07ecb1a8378208a95 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -383,7 +383,6 @@ function QuestionEngineBody({
+   showStandardBadge = true,
+   onNextQuestion = null,
+   nextQuestionLabel = '',
+-  nextQuestionSectionLabel = '',
+   sectionComplete = false,
+   sectionLabel = '',
+   sectionQuestionCount = 0,
+@@ -3760,8 +3759,8 @@ function QuestionEngineBody({
+           messages, and the big "Next Question" card came before the worked
+           solution, so Enter skipped the one thing a closed question still
+           teaches. Now: the verdict once, what the student wrote, the worked
+-          solution, a new problem where that is allowed — and only then the way
+-          on (the card below, and Next in the action bar). A neutral panel, not
++          solution, a new problem where that is allowed. The way on is Next in the
++          action bar. A neutral panel, not
+           a red box: the solution is to be read. A CLOSED QUESTION STAYS A
+           QUESTION: the review renders from the question's data, outside the
+           module's boundary (QuestionSupplementBoundary.jsx). */}
+@@ -3836,50 +3835,11 @@ function QuestionEngineBody({
+         </section>
+       )}
+ 
+-      {/* While outcome feedback is held (a quiz or test before the teacher
+-          releases it), the bar says the question is closed either way: its
+-          words must not carry the verdict the rest of the screen withholds. */}
+-      {locked && !sectionComplete && typeof onNextQuestion === 'function' && (
+-        <div role="navigation" aria-label="Continue to the next question" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
+-          <button
+-            type="button"
+-            onClick={onNextQuestion}
+-            aria-keyshortcuts="Enter"
+-            className="mathmaster-success-next-question"
+-            style={{
+-              width: '100%',
+-              minHeight: '72px',
+-              padding: '14px 18px',
+-              border: '3px solid #0b57d0',
+-              borderRadius: '14px',
+-              background: '#1a73e8',
+-              color: '#fff',
+-              cursor: 'pointer',
+-              boxShadow: '0 8px 22px rgba(26,115,232,0.30)',
+-              display: 'flex',
+-              alignItems: 'center',
+-              justifyContent: 'space-between',
+-              gap: '16px',
+-              textAlign: 'left',
+-            }}
+-          >
+-            <span>
+-              <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 950, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.88 }}>{isCorrect && !terminalFeedbackHidden ? 'You got it — keep going' : 'This question is closed — keep going'}</span>
+-              <span style={{ display: 'block', marginTop: '3px', fontSize: 'calc(21 * var(--mm-px))', fontWeight: 950 }}>Next Question</span>
+-              {(nextQuestionLabel || nextQuestionSectionLabel) && (
+-                <span style={{ display: 'block', marginTop: '2px', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 750, opacity: 0.92 }}>
+-                  {nextQuestionSectionLabel ? `${nextQuestionSectionLabel} · ` : ''}{nextQuestionLabel}
+-                </span>
+-              )}
+-              <span style={{ display: 'block', marginTop: '5px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, opacity: 0.9 }}>{ENTER_TO_CONTINUE_HINT}</span>
+-            </span>
+-            <span aria-hidden="true" style={{ width: '44px', height: '44px', flex: '0 0 44px', display: 'grid', placeItems: 'center', borderRadius: '999px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', lineHeight: 1, fontWeight: 950 }}>→</span>
+-          </button>
+-        </div>
+-      )}
++      {/* ONE WAY ON (polish walk, row 415): Next question is the action bar's
++          button, where Submit was. No card repeats it here. */}
+ 
+       {/* NOTHING WORKABLE AHEAD, A QUESTION SKIPPED (RUN-12): the way back to
+-          it, where the Next card would be. */}
++          it, and why. */}
+       {locked && closedQuestionWayOn?.kind === 'back' && (
+         <div role="navigation" aria-label="Go back to a question you skipped" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
+           <button
+@@ -4275,11 +4235,9 @@ function QuestionEngineBody({
+         </button>
+         </>
+         ) : barContinueAction ? (
+-        // THE NEXT STEP GOES WHERE SUBMIT WAS. The large continuation card is
+-        // rendered after the question container, which on a phone is a fixed
+-        // 100dvh box with overflow hidden: after a correct answer "Next
+-        // Question" sat at y=939 of an 844px screen, clipped and unreachable
+-        // (live QA round 2). On desktop it sat ~100px below the fold.
++        // THE NEXT STEP GOES WHERE SUBMIT WAS, always on screen: a card after
++        // the question sat below a phone's screen, out of reach (live QA round
++        // 2), and repeated this button everywhere else (polish walk, row 415).
+         <button
+           ref={continueButtonRef}
+           type="button"
+@@ -4287,6 +4245,7 @@ function QuestionEngineBody({
+           data-way-on={barContinueAction.kind}
+           onClick={barContinueAction.onClick}
+           aria-label={barContinueAction.label}
++          aria-keyshortcuts="Enter"
+           style={{ minHeight: '44px', padding: '12px 20px', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold', border: 'none', borderRadius: '8px', background: '#1a73e8', color: 'white', cursor: 'pointer', boxShadow: '0 4px 6px rgba(26, 115, 232, 0.2)', whiteSpace: 'nowrap' }}
+         >
+           {barContinueAction.kind === 'back'
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f2aced2c57b92a80475c46af6c1eecee148946f8..1554d7fc9bb1f110319814b1059ef9d4384aab7d 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -533,7 +533,6 @@ export function createAssignmentWorkspaceView(
+     const engineNextEntry = visibleQuestionEntries
+       .slice(currentVisibleEntryPosition + 1)
+       .find((entry) => entryIsWorkableNow(entry)) || nextQuestionEntry;
+-    const nextQuestionSectionMeta = engineNextEntry ? (activitySectionMeta[engineNextEntry.role] || { label: engineNextEntry.role }) : null;
+     const nextQuestionDestinationLabel = engineNextEntry ? `Question ${engineNextEntry.sectionPosition + 1} of ${navigationSections.find((section) => section.role === engineNextEntry.role)?.entries.length || 1}` : '';
+     const currentNavigationSectionIndex = navigationSections.findIndex((section) => section.role === currentNavigationSection?.role);
+     const laterNavigationSections = currentNavigationSectionIndex >= 0
+@@ -1570,7 +1569,6 @@ export function createAssignmentWorkspaceView(
+               assignmentId={activeAssignmentId}
+               executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
+               nextQuestionLabel={nextQuestionDestinationLabel}
+-              nextQuestionSectionLabel={nextQuestionSectionMeta?.label || ''}
+               sectionComplete={Boolean(currentNavigationSection?.complete)}
+               sectionLabel={currentSectionMeta.label}
+               sectionQuestionCount={currentSectionQuestionCount}
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4f877e4cd1cd752b6bccf914ce9d8e95..98846a2abcc73f133b46a39e2fb4736ecb0f153c 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -329,10 +329,6 @@ body :is(
+ :root[data-theme='dark'] #root :is(.mm-button-neutral, [data-mm-button-variant='neutral']) :is(span, strong, small) {
+   color: inherit !important;
+ }
+-:root[data-theme='dark'] .mathmaster-success-next-question {
+-  background: var(--mm-primary) !important;
+-  color: var(--mm-on-primary) !important;
+-}
+ :root[data-theme='dark'] #root :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea, math-field) {
+   background: var(--mm-input-bg) !important;
+   color: var(--mm-input-text) !important;
+@@ -377,20 +373,6 @@ body :is(
+   }
+ }
+ 
+-.mathmaster-success-next-question {
+-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+-}
+-
+-.mathmaster-success-next-question:hover {
+-  transform: translateY(-1px);
+-  box-shadow: 0 11px 26px rgba(26,115,232,0.34) !important;
+-}
+-
+-.mathmaster-success-next-question:focus-visible {
+-  outline: 4px solid rgba(26,115,232,0.28);
+-  outline-offset: 3px;
+-}
+-
+ /* Reference hierarchy: the task stays compact, while scenario/data the student
+    must repeatedly use becomes the strongest visual reference immediately before
+    the work. Guided Notes live with the work instead of separating task from data. */
+diff --git a/src/platform/interaction/closedQuestionEnter.js b/src/platform/interaction/closedQuestionEnter.js
+index 62621526cf96ff30007efc5cdc7432e5829d19ed..b9129b19f28b9379e268d905f3e8715b2c80e426 100644
+--- a/src/platform/interaction/closedQuestionEnter.js
++++ b/src/platform/interaction/closedQuestionEnter.js
+@@ -14,7 +14,6 @@
+  */
+ export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
+   '.mathmaster-bar-continue',
+-  '.mathmaster-success-next-question',
+   '.mathmaster-section-completion-continue',
+   '.mathmaster-go-back-question',
+ ].join(', ');
+diff --git a/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs b/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d56631d7a53b8eaa1e4879717100c538f155daa2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
+@@ -0,0 +1,130 @@
++// ONE WAY ON FROM A CLOSED QUESTION (polish walk, row 415), in the real App
++// (in-memory Firebase, synthetic school, `questions=real`), as student 910002.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
++//
++// A closed question had two buttons for one thing: a big "Next Question" card
++// and "Next question →" in the bar. Now the bar's button is the only one. At
++// three widths, light and dark, Classwork Q1 is closed by three misses:
++//
++//   one button   exactly one button on the question goes on, whole, on screen,
++//                big enough to tap, and nothing lies over it
++//   Enter        goes on to Q2 from the closed question, as before
++//   the button   goes on to Q2 when it is pressed
++//   Work View    opened again on the closed question: no second way on inside it,
++//                and closing it leaves the bar's button
++//
++// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/oneNextButton.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/oneNextButton');
++mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const settle = (page, ms = 400) => page.waitForTimeout(ms);
++const Q2 = /A line passes through \(0, 4\) and \(3, 2\)/;
++
++const DEVICES = [
++  { name: 'desktop', viewport: { width: 1366, height: 768 }, colorScheme: 'light' },
++  { name: 'desktop-dark', viewport: { width: 1366, height: 768 }, colorScheme: 'dark' },
++  { name: 'tablet', viewport: { width: 900, height: 700 }, colorScheme: 'light' },
++  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light' },
++];
++
++// Every button on the question that goes on, by its name or its class, wherever it stands in the page.
++const waysOn = (page) => page.evaluate(() => [...document.querySelectorAll('.mathmaster-question-engine button')]
++  .filter((button) => button.getClientRects().length && /next question|you got it|keep going/i.test(`${button.getAttribute('aria-label') || ''} ${button.innerText}`))
++  .map((button) => {
++    const box = button.getBoundingClientRect();
++    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++    return {
++      words: button.innerText.replace(/\s+/g, ' ').trim(),
++      whole: box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight + 1 && box.right <= innerWidth + 1,
++      tall: Math.round(box.height),
++      clear: Boolean(top && button.contains(top)),
++    };
++  }));
++
++for (const { name, ...device } of DEVICES) {
++  // A new student's browser each time, so it opens on Q1.
++  const closeQ1 = async () => {
++    const context = await newSchoolContext(browser, device);
++    const page = await context.newPage();
++    page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&questions=real`, { waitUntil: 'networkidle' });
++    await settle(page, 2500);
++    await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++    for (const wrong of ['1/2', '2/3', '3/5']) {
++      const field = page.locator('.mathmaster-question-tool-workspace math-field:visible').first();
++      await field.waitFor({ timeout: 20000 });
++      await settle(page, 800);
++      await field.click();
++      await page.keyboard.press('Control+A');
++      await page.keyboard.press('Backspace');
++      await page.keyboard.type(wrong);
++      await settle(page, 300);
++      await page.locator('button.mathmaster-bar-submit:visible').first().click();
++      await settle(page, 1500);
++    }
++    check(await page.locator('[data-closed-question-card]:visible').count() === 1, `${name}: Classwork Q1 is closed`);
++    return page;
++  };
++  const onQ2 = async () => Q2.test(await page.locator('body').innerText());
++
++  let page = await closeQ1();
++  const found = await waysOn(page);
++  check(found.length === 1, `${name}: exactly one button goes on to the next question`, JSON.stringify(found));
++  check(/^Next( question)? ?→?$/i.test(found.at(-1)?.words || ''), `${name}: it is the bar's`, JSON.stringify(found));
++  check(found.length > 0 && found.every((button) => button.whole && button.clear && button.tall >= 44), `${name}: whole, on screen, at least 44 px, nothing over it`, JSON.stringify(found));
++  // The picture is the end of the question, where the card was.
++  await page.locator('[data-attempt-results]').first().evaluate((area) => area.scrollIntoView({ block: 'end' }));
++  await page.mouse.wheel(0, 400);
++  await settle(page, 500);
++  await page.screenshot({ path: path.join(SHOTS, `one-next-button-${name}.png`) });
++
++  const opener = page.getByRole('button', { name: /Work View|Enlarge/i }).filter({ visible: true }).first();
++  if (await opener.count()) {
++    await opener.click();
++    await settle(page, 900);
++    const inside = await page.locator('.mathmaster-work-view-host[data-open="true"] button', { hasText: /next question/i }).filter({ visible: true }).count();
++    check(inside === 0, `${name}: Work View opened again has no second way on`, String(inside));
++    await page.screenshot({ path: path.join(SHOTS, `one-next-button-${name}-work-view.png`) });
++    await page.keyboard.press('Escape');
++    await settle(page, 900);
++    check((await waysOn(page)).length === 1, `${name}: closing it leaves the bar's button`, JSON.stringify(await waysOn(page)));
++  } else console.log(`note ${name}: no Work View on this closed question`);
++
++  await page.locator('[data-closed-question-card]').first().focus();
++  await page.keyboard.press('Enter');
++  await settle(page, 1200);
++  check(await onQ2(), `${name}: Enter goes on to Classwork Q2`);
++
++  await page.context().close();
++
++  page = await closeQ1();
++  await page.locator('.mathmaster-question-engine button[data-way-on="next"]:visible').first().click();
++  await settle(page, 1200);
++  check(await onQ2(), `${name}: the button goes on to Classwork Q2`);
++  await page.context().close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nOne way on from a closed question: all checks pass.');
+diff --git a/tests/platform/attemptResultsInWorkArea.test.mjs b/tests/platform/attemptResultsInWorkArea.test.mjs
+index cf70b322057a3b3b35a757b41e39bc5af71fdac8..1bc1958f7135b29e841175098f0f6b8f61e6d59c 100644
+--- a/tests/platform/attemptResultsInWorkArea.test.mjs
++++ b/tests/platform/attemptResultsInWorkArea.test.mjs
+@@ -82,8 +82,9 @@ test('a closed question reads in order: verdict, what was written, the solution,
+     'the verdict, then what the student wrote, then the worked solution');
+   const cardEnd = results.indexOf(card) + card.length;
+   const section = results.indexOf('className={`mathmaster-section-completion-card');
+-  const next = results.indexOf('className="mathmaster-success-next-question"');
+-  assert.ok(cardEnd < section && section < next, 'only then the milestone and the way on');
++  const back = results.indexOf('className="mathmaster-go-back-question"');
++  assert.ok(cardEnd < section && section < back, 'only then the milestone and the way back');
++  assert.doesNotMatch(results, /onNextQuestion/, 'Next is the action bar\'s alone (polish walk, row 415)');
+   // The miss box steps aside for a closed question; the closed card says it once.
+   assert.match(results, /\{feedback && !feedback\.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && \(/);
+   // Each result a submit can produce is what the reveal brings into view.
+diff --git a/tests/platform/heldFeedbackNextBar.test.mjs b/tests/platform/heldFeedbackNextBar.test.mjs
+index f553e7b4a33e836e5e4afe534bdf9b4b443633df..7327fb2bd4abb83ab9e4903471dd15999c819557 100644
+--- a/tests/platform/heldFeedbackNextBar.test.mjs
++++ b/tests/platform/heldFeedbackNextBar.test.mjs
+@@ -1,44 +1,37 @@
+-// A HELD QUIZ'S "NEXT QUESTION" BAR MUST NOT SAY WHETHER THE ANSWER WAS RIGHT.
++// A HELD QUIZ'S WAY ON MUST NOT SAY WHETHER THE ANSWER WAS RIGHT.
+ //
+ // Found by job G2 in the teacher harness (?server=1): once a one-try quiz item
+-// closed, the bar read "You got it — keep going" after a right answer and
+-// "This question is closed — keep going" after a wrong one, while the same
+-// screen said "Your teacher will release correctness feedback". Product
+-// decision 3 and the feedback policy hold correctness until release.
++// closed, a big "Next Question" card read "You got it — keep going" after a
++// right answer and "This question is closed — keep going" after a wrong one,
++// while the same screen said "Your teacher will release correctness feedback".
++// Product decision 3 and the feedback policy hold correctness until release.
+ //
+-// The wording expression and the engine's own definition of
+-// terminalFeedbackHidden are evaluated together here, so the test follows
+-// what the code does, not how it is spelled.
+-import test from 'node:test';
++// That card is gone (polish walk, row 415): the action bar's button is the one
++// way on. So the rule is held on the whole screen: with feedback held, a right
++// and a wrong answer leave the same way on, and nothing says "You got it".
++import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
+-import { executableSource, region } from './helpers/sourceContract.mjs';
++import { closeEngine, decode, renderEngine } from './helpers/actionBarRender.mjs';
+ 
+-const engine = executableSource(readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'));
++after(closeEngine);
+ 
+-const hiddenDefinition = engine.match(/const terminalFeedbackHidden = ([^;]+);/);
+-const bar = region(engine, '<div role="navigation" aria-label="Continue to the next question"', '</button>', 'the Next Question bar');
+-const wording = bar.match(/\{([^{}]*'You got it — keep going'[^{}]*)\}/);
++const closed = async (status, showOutcomeFeedback) => decode((await renderEngine({
++  role: 'quiz',
++  record: { status, attemptCount: 1, totalAttempts: 1 },
++  props: { onNextQuestion: () => {}, showOutcomeFeedback, sectionLabel: 'Quiz' },
++})).html);
++const wayOn = (html) => (html.match(/<button[^>]*data-way-on[\s\S]*?<\/button>/g) || []);
+ 
+-const barText = ({ isCorrect, isExpired, showOutcomeFeedback }) => new Function(
+-  'isCorrect', 'isExpired', 'showOutcomeFeedback',
+-  `const terminalFeedbackHidden = ${hiddenDefinition[1]};\nreturn ${wording[1]};`,
+-)(isCorrect, isExpired, showOutcomeFeedback);
+-
+-test('the bar\'s wording and the held-feedback flag are where the test reads them', () => {
+-  assert.ok(hiddenDefinition, 'QuestionEngine defines terminalFeedbackHidden');
+-  assert.ok(wording, 'the Next Question bar words its heading from an expression');
+-  assert.equal((engine.match(/You got it — keep going/g) || []).length, 1, 'one place says "You got it"');
+-});
+-
+-test('feedback held: a right and a wrong answer read the same', () => {
+-  const right = barText({ isCorrect: true, isExpired: false, showOutcomeFeedback: false });
+-  const wrong = barText({ isCorrect: false, isExpired: true, showOutcomeFeedback: false });
+-  assert.equal(right, 'This question is closed — keep going');
+-  assert.equal(wrong, right, 'the words carry no verdict');
++test('feedback held: a right and a wrong answer leave the same one way on, with no verdict in it', async () => {
++  const right = await closed('correct', false);
++  const wrong = await closed('expired', false);
++  assert.equal(wayOn(right).length, 1);
++  assert.deepEqual(wayOn(wrong), wayOn(right), 'the button carries no verdict');
++  for (const html of [right, wrong]) assert.doesNotMatch(html, /You got it|keep going/);
+ });
+ 
+-test('feedback shown (practice, or released): a right answer still hears "You got it"', () => {
+-  assert.equal(barText({ isCorrect: true, isExpired: false, showOutcomeFeedback: true }), 'You got it — keep going');
+-  assert.equal(barText({ isCorrect: false, isExpired: true, showOutcomeFeedback: true }), 'This question is closed — keep going');
++test('feedback shown (practice, or released): still one way on, the same button', async () => {
++  const right = await closed('correct', true);
++  assert.equal(wayOn(right).length, 1);
++  assert.deepEqual(wayOn(await closed('expired', true)), wayOn(right));
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..c4eed0831576ceb38d0acf594de707f767cf6d69 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 415: a closed question has one Next button, in the bar, and Enter still goes on.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/questionNavigationHierarchy.test.mjs b/tests/platform/questionNavigationHierarchy.test.mjs
+index cbc2386e5afb57b28de0bf39a62fcf5ea9b7d07f..efcd85cef4a8577a5221f8699ed5af4ba7931dda 100644
+--- a/tests/platform/questionNavigationHierarchy.test.mjs
++++ b/tests/platform/questionNavigationHierarchy.test.mjs
+@@ -5,7 +5,7 @@ import { appFactorySource } from './helpers/appScreens.mjs';
+ 
+ const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
+ 
+-test('QuestionEngine owns a compact task prompt and exposes a large next-question action', async () => {
++test('QuestionEngine owns a compact task prompt and leaves the one next-question action to the bar', async () => {
+   const [engine, viewport, prompt, css] = await Promise.all([
+     read('src/QuestionEngine.jsx'),
+     read('src/components/student/MobileViewportContainer.jsx'),
+@@ -14,8 +14,10 @@ test('QuestionEngine owns a compact task prompt and exposes a large next-questio
+   ]);
+   assert.match(viewport, /mathmaster-desktop-question-anchor/);
+   assert.match(engine, /mathmaster-question-tool-workspace/);
+-  assert.match(engine, /mathmaster-success-next-question/);
+-  assert.match(engine, /Next Question/);
++  // Exactly one way on (polish walk, row 415): the action bar's button. No card repeats it, and no style is left for one.
++  assert.equal((engine.match(/onClick=\{onNextQuestion\}|onClick=\{barContinueAction\.onClick\}/g) || []).length, 1);
++  assert.equal((engine.match(/'Next question →'/g) || []).length, 1);
++  assert.doesNotMatch(`${engine}${css}`, /mathmaster-success-next-question/);
+   assert.match(viewport, /variant="task"/);
+   assert.match(prompt, /Your task/);
+   assert.match(prompt, /borderLeft: isTask \? '5px solid #5f8fd8'/);
+diff --git a/tests/platform/studentLiveLibraryConsistency.test.mjs b/tests/platform/studentLiveLibraryConsistency.test.mjs
+index 9445df407bd373fe897421150e7f4efb1392fd2c..94ceddd9292a438e0ece6e82ef119691c66c1c0c 100644
+--- a/tests/platform/studentLiveLibraryConsistency.test.mjs
++++ b/tests/platform/studentLiveLibraryConsistency.test.mjs
+@@ -35,7 +35,7 @@ test('question layout is selected by viewport size, not touchscreen hardware', (
+   assert.doesNotMatch(detectMobileBlock, /pointer:\s*coarse|matchMedia/);
+ 
+   const anchorRuleStart = css.indexOf('Compact viewports already have the dedicated QUESTION panel');
+-  const anchorRuleEnd = css.indexOf('.mathmaster-success-next-question', anchorRuleStart);
++  const anchorRuleEnd = css.indexOf('/* Reference hierarchy:', anchorRuleStart);
+   const anchorRule = css.slice(anchorRuleStart, anchorRuleEnd);
+   assert.doesNotMatch(anchorRule, /pointer:\s*coarse/);
+   assert.match(anchorRule, /max-width:\s*768px/);
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 44bc0b292d2ebe2dfdbbbd17bac66195fc8b6fff..17fd82ca49c3695a1a4ed69e0fafa43aa5525b62 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -384,9 +384,12 @@ test('nothing ahead and a question skipped: the bar and a card offer the way bac
+   assert.match(text, /class="mathmaster-bar-continue" data-way-on="back" aria-label="Go back to Practice Q1 \(not answered\)"/);
+   assert.match(text, /<span class="mathmaster-action-label-short">Go back<\/span>/, 'the phone\'s short words: the start of its name (label in name)');
+   assert.match(text, /class="mathmaster-go-back-question"[\s\S]*?Go back to Practice Q1 \(not answered\)[\s\S]*?Shortcut: press Enter again to continue\./);
+-  // With a Next, no way back is offered.
++  // With a Next, no way back is offered, and Next is one button (polish walk, row 415).
+   const withNext = await renderEngine({ role: 'practice', record: { status: 'correct', attemptCount: 1 }, props: { ...closedProps, onNextQuestion: () => {}, onGoBackToQuestion: () => {}, goBackLabel: label } });
+   assert.doesNotMatch(withNext.html, /mathmaster-go-back-question|data-way-on="back"/);
++  const goingOn = decode(withNext.html).split('<button').slice(1).map((button) => button.split('</button>')[0]).filter((button) => /next question/i.test(button));
++  assert.equal(goingOn.length, 1, 'one way on');
++  assert.match(goingOn[0], /class="mathmaster-bar-continue"/);
+ });
+ 
+ /* ---------------------------------------------- live regions, Enter, focus */
+@@ -554,7 +557,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
+     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
+   };
+   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
+-  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
++  for (const className of ['mathmaster-bar-continue', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
+     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
+     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
+   }
+diff --git a/tests/platform/workViewTerminalLifecycle.test.mjs b/tests/platform/workViewTerminalLifecycle.test.mjs
+index dec181aafeac592c3ba4b37ab6b408395443c3b4..18c6cc0f053862f75e754b35a40018eb29507b63 100644
+--- a/tests/platform/workViewTerminalLifecycle.test.mjs
++++ b/tests/platform/workViewTerminalLifecycle.test.mjs
+@@ -42,10 +42,12 @@ test('terminal Work View close is automatic cleanup, not a saved phone dismissal
+ });
+ 
+ test('every terminal outcome leaves an actionable continuation outside Work View', () => {
+-  const continuation = region(engine, 'locked && !sectionComplete', "{terminalFeedbackHidden", 'terminal continuation');
+-  assert.match(continuation, /typeof onNextQuestion === 'function'/);
+-  assert.match(continuation, /onClick=\{onNextQuestion\}/);
+-  assert.match(continuation, />Next Question</);
++  // Exactly one (polish walk, row 415): the action bar's, whatever the outcome (it asks only whether the question is locked).
++  const wayOn = region(engine, 'const closedQuestionWayOn = !locked', ': null;', 'the way on from a closed question');
++  assert.match(wayOn, /typeof onNextQuestion === 'function'\s*\? \{ kind: 'next', label: 'Next question →', onClick: onNextQuestion \}/);
++  const bar = region(engine, ') : barContinueAction ? (', ') : null}', 'the action bar after Submit');
++  assert.match(bar, /onClick=\{barContinueAction\.onClick\}/);
++  assert.equal((engine.match(/onClick=\{(?:onNextQuestion|barContinueAction\.onClick)\}/g) || []).length, 1, 'one button goes on');
+ });
+ 
+ 
+-- 
+2.43.0
+
+
+From 0f2edf9e92a7dbf002377bca762590272e734b3f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:44:50 +0000
+Subject: [PATCH 2/2] Ledger: One Next button on a closed question, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json        | 6 ++++++
+ .../src/app/student/assignmentWorkspaceView.jsx.json        | 2 ++
+ docs/plans/switch-ledger/src/index.css.json                 | 4 ++++
+ .../src/platform/interaction/closedQuestionEnter.js.json    | 3 +++
+ 4 files changed, 15 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/index.css.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index eea6d80e99a50149bc13ea9fe0ffca5fd73f3346..8acc2248a3fe13b3c0c51b2fa339abecf0b4ca4e 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,9 +1,15 @@
+ [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
++{"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
++{"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8ab21295ad8bffee85d4131ebe7bd329c8bae2d3..3be6944b9d0cc54eafcd8741a5002c6aa5453d57 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"a69ac5c60d57d028","at":"+535,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
++{"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..57263f8585d2413285bf256e5671cee913133d62
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"69e8d2395e9da30e","at":"+375,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"dbbc828651e31824","at":"+331,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..04fadb95886da3b0ba8bbd81c1c300f5faa113a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
++]
+-- 
+2.43.0
+

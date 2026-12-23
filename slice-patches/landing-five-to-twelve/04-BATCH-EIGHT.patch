@@ -1,0 +1,1361 @@
+From 42996f6e00d2cc53efcc09bc2900bd6a088c4d48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:47 +0000
+Subject: [PATCH] Polish batch eight
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- WEEKLY-COUNT-AS-SET (cd4a1d7caaa2)
+- LEFT-THE-LESSON (21897d53da5c)
+- ADMIN-ANSWER-IN-SIGHT (9221de0f0fc0)
+- ONE-COLOUR-MENU (043c7e945ad7)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    | 20 +++++
+ .../notes/admin-answer-in-sight.md            | 15 ++++
+ .../switch-ledger/notes/left-the-lesson.md    | 15 ++++
+ .../switch-ledger/notes/one-colour-menu.md    | 13 +++
+ .../notes/weekly-count-as-set.md              | 13 +++
+ docs/plans/switch-ledger/src/App.jsx.json     |  1 +
+ .../switch-ledger/src/SignInAccess.jsx.json   |  7 ++
+ .../switch-ledger/src/TeacherHome.jsx.json    |  5 +-
+ .../components/admin/ClassesAdmin.jsx.json    |  6 +-
+ .../components/student/MyMathPathApp.jsx.json |  8 +-
+ .../student/StudentGlobalNav.jsx.json         |  5 ++
+ .../teacher/LiveClassMonitor.jsx.json         |  1 +
+ .../teacher/next/NewTeacherHome.jsx.json      |  5 ++
+ .../switch-ledger/src/livePresence.js.json    |  3 +
+ .../platform/path/weekShapeByClass.js.json    |  3 +
+ .../platform/teacher/leftTheLesson.js.json    |  3 +
+ .../src/platform/teacher/liveCoaching.js.json |  3 +
+ .../teacher/nextView/homeModel.js.json        |  4 +
+ .../teacher/walkthroughMonitor.js.json        |  5 ++
+ src/App.jsx                                   |  1 +
+ src/SignInAccess.jsx                          | 20 ++++-
+ src/TeacherHome.jsx                           |  6 +-
+ src/components/admin/ClassesAdmin.jsx         | 20 ++++-
+ src/components/student/MyMathPathApp.jsx      | 25 +++++-
+ src/components/student/StudentGlobalNav.jsx   | 31 ++-----
+ src/components/teacher/LiveClassMonitor.jsx   |  2 +-
+ .../teacher/next/NewTeacherHome.jsx           |  7 +-
+ src/livePresence.js                           |  2 +
+ src/platform/path/weekShapeByClass.js         | 13 +++
+ src/platform/teacher/leftTheLesson.js         | 45 ++++++++++
+ src/platform/teacher/liveCoaching.js          |  2 +-
+ src/platform/teacher/nextView/homeModel.js    |  5 +-
+ src/platform/teacher/walkthroughMonitor.js    |  5 +-
+ .../adminAnswerInSightJourneys.mjs            | 89 +++++++++++++++++++
+ .../browser/teacherWorkflow/fakeFirestore.js  |  2 +
+ .../browser/teacherWorkflow/fakeFunctions.js  | 44 +++++++++
+ .../teacherWorkflow/leftTheLessonJourneys.mjs | 86 ++++++++++++++++++
+ .../teacherWorkflow/oneColourMenuJourneys.mjs | 78 ++++++++++++++++
+ .../weeklyCountAsSetJourneys.mjs              | 85 ++++++++++++++++++
+ tests/platform/leftTheLesson.test.mjs         | 48 ++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  8 ++
+ tests/platform/weekShapeByClass.test.mjs      | 36 ++++++++
+ 42 files changed, 747 insertions(+), 48 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+ create mode 100644 docs/plans/switch-ledger/notes/left-the-lesson.md
+ create mode 100644 docs/plans/switch-ledger/notes/one-colour-menu.md
+ create mode 100644 docs/plans/switch-ledger/notes/weekly-count-as-set.md
+ create mode 100644 docs/plans/switch-ledger/src/SignInAccess.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/livePresence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+ create mode 100644 src/platform/path/weekShapeByClass.js
+ create mode 100644 src/platform/teacher/leftTheLesson.js
+ create mode 100644 tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+ create mode 100644 tests/platform/leftTheLesson.test.mjs
+ create mode 100644 tests/platform/weekShapeByClass.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index ce1aaad9a58258304dbd58f5f06b7693a7bbd299..1761744f5c1089473b41ddcdc63e590c8680deb6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -873,6 +873,26 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
++      - name: A class starts the week its teacher set
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
++      - name: Worked and left is not "Not started"
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
++      - name: An administration answer is on the screen
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++      - name: The student menu has one look
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/admin-answer-in-sight.md b/docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..699713b32174ef829c162b07b11ad3c9e88f37b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/admin-answer-in-sight.md
+@@ -0,0 +1,15 @@
++# Administration's answer to a press is seen (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What changes.** On Administration → Classes & rosters and Accounts & sign-in (and a teacher's Student Access), the page says what happened in a box at the top. These pages are long. When that box is out of sight, the same words now also come in the corner notice the app already uses. When the box is in sight, nothing more is said.
++
++**Why.** Pressing Delete on a class with students was refused more than 2,500 pixels above the window, so the button seemed to do nothing. The same was true of a class archived and a name saved.
++
++**What does not change.** Every word, the box itself, and what each button does. No new sentence. A student's screens are not touched.
++
++**One thing to know.** A screen reader may read the answer twice when it comes in both places.
++
++**The picture.** Delete pressed on a class that has students: before, nothing; after, the reason.
++
++Held by `tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/left-the-lesson.md b/docs/plans/switch-ledger/notes/left-the-lesson.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..29f0358df4cca3249274ff3696793f65f1cc1b6b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/left-the-lesson.md
+@@ -0,0 +1,15 @@
++# Worked and left is not "Not started" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student who answered questions in class and then left the lesson, finished or not, read "Not started" on Home, in red, with "Check the device and the sign-in".
++
++**What changes, for a teacher:** the student's box reads "No assignment open", in amber, with the lesson and the number answered: "Systems of Equations — Lesson 3 · 2 answered". They are not counted among the students who need a look. In the new view the row reads "No assignment open · 2 answered", listed under "all here". Every word is already on this screen.
++
++Their box also loses its four buttons (Watch Practice, Adjust Path, Small-group candidate, Parent follow-up): Home shows those only for a student it has flagged, so a student who is working has none either.
++
++**What does not:** a student who answered nothing in this class still reads "Not started", with the same advice. Work from another time of day does not count. No grade, no stored data and nothing new is read: Home already holds each visit's summary.
++
++**Not covered:** the number is what was answered in this class, not the whole lesson, and the box cannot say "finished": Home does not hold grades while a class is on.
++
++Held by `tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs` and `tests/platform/leftTheLesson.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/one-colour-menu.md b/docs/plans/switch-ledger/notes/one-colour-menu.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9794747fab84a589bbae15af82956ad2f7a083f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/one-colour-menu.md
+@@ -0,0 +1,13 @@
++# The student menu has one look (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the menu on every student page was six buttons in six solid colors. The colors meant nothing, and they drew the eye before the page's one main button.
++
++**What changes, for a student:** the five places they are not on look alike: white, with a grey edge, as the phone's own "More" button already looks. The place they are on is blue. In dark mode, the same in dark colors.
++
++**What does not:** the names, their order, their size, where the menu sits, and what each one opens. The count of late or missing work stays on Assignments. The new student view has its own menu and is not touched.
++
++**Not covered:** the menu still sits in a different place on some pages.
++
++Held by `tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/weekly-count-as-set.md b/docs/plans/switch-ledger/notes/weekly-count-as-set.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfb6bd1498e7a5dec657c8d252305d5d57462b6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-count-as-set.md
+@@ -0,0 +1,13 @@
++# A class starts the week its teacher set (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher set Weekly Path to 5 or 6 sessions for a regular class. Every student whose week was not set yet was stopped: "This skill could not start. This weekly commitment has not been assigned yet." The student's app never read the teacher's number. It planned 4, and the server, which asks for the teacher's number, refused the week.
++
++**What changes, for a student:** My Math Path reads the class's number before it plans the week, so the week has the sessions the teacher set and starts.
++
++**What does not:** weeks already set, classes with nothing set (4, or 5 for Honors), the server, and the grade rule. The due day, "You select every session", college readiness and intervention mode still do not reach a student's app: each would change what counts or what is given, so each is a decision for the owner.
++
++**One read more:** opening My Math Path reads the settings page once.
++
++Held by `tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs` and `tests/platform/weekShapeByClass.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index b9272e9b526a08e36504a6ea59fff6f7ff46d372..a8f5122a5338394fb8bb2b9d904867d179f1f035 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"}
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b8f3d4d85bbd7e70def125ede3615e9de83fb0fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index b89ba862196d1c2bfb2a1f9996d14d70d0b381fe..19b59eeef277806733a37b7d5ca3d7261a840016 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"49ff97e4c4816e10","at":"+50,3","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"6355fb2f90cb0744","at":"+2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"8e04b78493b2a666","at":"+309","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+-{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"}
++{"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index 9ace528cefdf3a0a1be8025da24cbb33f552dbdb..2cf92832d302c8104d8c9414cf2231b8e2b350c8 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,4 +1,8 @@
+ [
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+-{"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"}
++{"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"4be28cd10d761434","at":"+10","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index c1da54c8246d684c3a891c05b6bd78ac1b0c9f2f..6dec5bbdee8fed1936e6e16fb834e7e352f8bddb 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,5 +1,11 @@
+ [
++{"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+-{"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"}
++{"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"fc848b6fd65e6c1f","at":"+28,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e665361191acb0948a8dba764bbd00e66ce87540
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGlobalNav.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"c87dd9200f706c5f","at":"+69,0","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"},
++{"key":"ecc542db2188488e","at":"+131,6","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"},
++{"key":"f136b584f0a39908","at":"+104,0","box":"a","what":"The student menu's places look alike, and the one the student is on is blue, for the owner's yes (notes/one-colour-menu.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d3d40c0c72458c16599aabefeb339578..026357a4fc6f766fa03e9d31d244ad3efae0023e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..76ac0006982742a70eb11237d97ffb87dd9ec642
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"243a2e7a4468f500","at":"+75,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"6036ac42cb1a8c5f","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..24ca70ee3c03feb36cf4c8d95b1db29e0da27211
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json b/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b344deed60aaf7069a25131fe61bc9a75266c41a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weekShapeByClass.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b659c42554e8e95","at":"+1,13 (added)","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a40f1bfc3398384cae859a480daed31d59dca510
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4465b6f16be01919","at":"+1,45 (added)","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e42652397524b2fa60024732d1e21e1a6ffcd671
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8d66bb656e99bc1a","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7457792053b77ff57fd4713137e3fa666378e1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5e2377670d85ae36","at":"+112","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"6960b8c6b6add3d1","at":"+106,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json b/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..45aed1111955b8b430f9fe9708cbc41fe7e9d4b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/walkthroughMonitor.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3951ee122eccb5a0","at":"+38","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"806d094d15a81b42","at":"+47","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"d01da7fb2ac10f81","at":"+134","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 63dbd866d994c65d9628f325f51105bb33bdf7ec..74d67e516c758b8b32716488af7860aa552b3271 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4401,6 +4401,7 @@ function App() {
+           initialSessionConfig={mathPathArrival?.sessionConfig || null}
+           pathOptions={studentPathOptionsNow()}
+           weeklyGoalConfig={studentWeeklyGoalConfig}
++          onWeeklyGoals={setWeeklyGoalsByClass}
+           weeklyPathFacts={studentWeeklyPathFacts}
+           courseId={studentCourseId}
+           studentRecord={studentRecord}
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce29028716f1e44d17885f29242bed882d12d16..5403e17aa824e869751b7a93ef821e06c5e9c476 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -1,4 +1,4 @@
+-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from './auth/authService';
+ import { validateStudentNameInput } from '../functions/shared/studentIdentity.mjs';
+ import {
+@@ -18,6 +18,7 @@ import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
+ import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
+ import { PASTED_LIST_ROSTERING } from './platform/admin/pastedRosterSwitch.js';
+ import Dialog from './ui/Dialog.jsx';
++import { useToast } from './ui/Toast.jsx';
+ 
+ // Root administrator only, and rarely: loaded when it is opened.
+ const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
+@@ -95,6 +96,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
++  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
++  // at the top of a long page: after "Reset PIN" or a teacher's grant it was hundreds of
++  // pixels up.
++  // When it is out of sight the same words also come in the corner notice; in
++  // sight, nothing more is said. (ClassesAdmin.jsx does the same.)
++  const answerRef = useRef(null);
++  const { showToast } = useToast();
++  const answer = error || status;
++  const answerTone = error ? 'error' : 'success';
++  useEffect(() => {
++    const box = answerRef.current?.getBoundingClientRect();
++    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
++  }, [answer, answerTone, showToast]);
+   const [pendingAction, setPendingAction] = useState(null);
+   const [search, setSearch] = useState('');
+   const [teacherEmail, setTeacherEmail] = useState('');
+@@ -300,12 +314,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       {adminMode && !loading && !isRootAdmin && <div role="alert" style={{ ...card, background: 'var(--mm-warning-soft)', borderColor: '#f9ab00', color: 'var(--mm-warning-text)' }}><strong>Administration is visible, but server authorization is not active yet.</strong> The signed-in session does not currently carry the root-admin claim. Deploy the matching Functions build, then sign out and back in so the token refreshes. No privileged action is enabled until the server confirms root authority.</div>}
+ 
+       {error && (
+-        <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
++        <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: '#d93025', color: 'var(--mm-error-text)' }}>
+           <strong>Could not complete that.</strong> {error}
+         </div>
+       )}
+       {status && !error && (
+-        <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
++        <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: '#137333', color: 'var(--mm-success-text)' }}>
+           {status}
+         </div>
+       )}
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 9940385a85e4b94fe07367da932467a084b00d67..a23cf544afe2439f84d665a8786c649fe91cb0f9 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
+ import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+ import {
+   CLASS_PERIODS,
+@@ -149,10 +150,11 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   // presence document still appears, as "Not started".
+   // Memoized so the identity lookups below (studentIdentityIndexFor caches one
+   // index per roster array) are not rebuilt on renders that changed nothing.
+-  const monitoredStudents = useMemo(() => allStudents.map((student) => ({
++  const classStartMs = currentClass?.window ? currentClass.window.start.getTime() : null;
++  const monitoredStudents = useMemo(() => withLeftLessons(allStudents.map((student) => ({
+     ...student,
+     liveStatus: presenceById[student.id] || null,
+-  })), [allStudents, presenceById]);
++  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, studentSessionSummaries, classStartMs]);
+   const hasClassInSession = Boolean(currentClass);
+   const supportRoster = useMemo(() => (hasClassInSession
+     ? studentsInClass({
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index 10a7045995f5b4a7bc5d175b0f32c7a779006e19..f4c194ede932aee945170a42ddcc4d47440b0ea1 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useMemo, useState } from 'react';
++import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService';
+ import { compareStudentsByName, formatStudentLabel, formatStudentName, studentIdentityIndexFor } from '../../platform/studentName';
+ import {
+@@ -7,6 +7,7 @@ import {
+ } from '../../../functions/shared/classModel.mjs';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+ import { accountStatusMessage } from './accountStatusMessage.js';
++import { useToast } from '../../ui/Toast.jsx';
+ 
+ // Where an administrator establishes the school: classes, who teaches them,
+ // what course they are, and who is in them.
+@@ -34,6 +35,19 @@ export default function ClassesAdmin() {
+   const [busy, setBusy] = useState(null);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
++  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
++  // at the top of a long page: after "Create class" it was 2,500 pixels up, and a
++  // refused Delete looked like nothing at all.
++  // When it is out of sight the same words also come in the corner notice; in
++  // sight, nothing more is said. (SignInAccess.jsx does the same.)
++  const answerRef = useRef(null);
++  const { showToast } = useToast();
++  const answer = error || status;
++  const answerTone = error ? 'error' : 'success';
++  useEffect(() => {
++    const box = answerRef.current?.getBoundingClientRect();
++    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
++  }, [answer, answerTone, showToast]);
+   const [draft, setDraft] = useState(EMPTY_CLASS);
+   const [selectedClassId, setSelectedClassId] = useState('');
+   const [confirming, setConfirming] = useState(null);
+@@ -130,8 +144,8 @@ export default function ClassesAdmin() {
+ 
+   return (
+     <div>
+-      {error && <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
+-      {status && <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
++      {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
++      {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+ 
+       {/* The migration is the deployment gate for the scoped security rule, so
+           it reports rather than just runs, and it can be re-run safely. */}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index c4935e0b6212bced89a9773412993b84d46481cc..9d12e2fcea88006035eea337063e466ed3fc516b 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -26,7 +26,8 @@ import { buildStudentLearningProfile } from '../../platform/profile/studentLearn
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
+ import { buildWeeklyGoal, evaluateWeeklyGoalProgress, matchWeeklyGoalCompletions, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+-import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
++import { weekShapeByClass } from '../../platform/path/weekShapeByClass.js';
++import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, fetchWeeklyGoalSettings, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
+ import { collectWeeklyPathSessions } from '../../../functions/shared/weeklyPathCompletion.mjs';
+ import { describeWeeklySessionEnd, sessionLaunchKey } from '../../platform/path/pathSessionEnd.js';
+ import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
+@@ -146,6 +147,8 @@ export const MyMathPathExperience = ({
+   ccmrPlan = null,
+   ccmrPlanLoaded = true,
+   ccmrPlanSettled = true,
++  // The class's sessions per week has been read, or plainly cannot be: the week waits for it too.
++  weekShapeSettled = true,
+   ccmrPlanError = null,
+   onSaveCcmrPlan = null,
+   // Injected by the Teacher Path Simulator so a practice session runs against
+@@ -343,9 +346,9 @@ export const MyMathPathExperience = ({
+     ccmrPlan,
+   }) : null), [pathOptions, ccmrPlanSettled, courseId, learningProfile, masteryData, evidenceEvents, honors, weeklyGoalConfig, coverage, ccmrPlan]);
+ 
+-  const proposedWeeklyGoal = useMemo(() => (weeklyPlan ? buildWeeklyGoal({
++  const proposedWeeklyGoal = useMemo(() => (weeklyPlan && weekShapeSettled ? buildWeeklyGoal({
+     plan: weeklyPlan, config: weeklyGoalConfig || {}, honors, studentId, courseId,
+-  }) : null), [weeklyPlan, weeklyGoalConfig, honors, studentId, courseId]);
++  }) : null), [weeklyPlan, weekShapeSettled, weeklyGoalConfig, honors, studentId, courseId]);
+   const [assignedWeeklyGoal, setAssignedWeeklyGoal] = useState(null);
+   const frozenWeeklySnapshotRef = useRef(null);
+   // One try at a time to freeze the week, none for a minute after one fails
+@@ -1066,6 +1069,21 @@ export const MyMathPathApp = (props) => {
+   // one — so the week waits for the server. It stops waiting after a few
+   // seconds, so an offline Chromebook still shows its week.
+   const [ccmrPlanWaitExpired, setCcmrPlanWaitExpired] = useState(false);
++  // THE CLASS'S SESSIONS PER WEEK. The server sets the week the teacher asked
++  // for, so a week proposed before the setting is read is refused, and not
++  // tried again for a minute. The week waits for it as it waits for the plan
++  // above, and for no longer.
++  const { onWeeklyGoals } = props;
++  const [weekShapeKnown, setWeekShapeKnown] = useState(!onWeeklyGoals);
++  useEffect(() => {
++    if (!onWeeklyGoals) return undefined;
++    let cancelled = false;
++    fetchWeeklyGoalSettings()
++      .then((goals) => { if (!cancelled) onWeeklyGoals(weekShapeByClass(goals)); })
++      .catch((caught) => console.error('Could not load the weekly Path settings:', caught))
++      .then(() => { if (!cancelled) setWeekShapeKnown(true); });
++    return () => { cancelled = true; };
++  }, [studentId, onWeeklyGoals]);
+   useEffect(() => {
+     setCcmrPlanWaitExpired(false);
+     const timer = setTimeout(() => setCcmrPlanWaitExpired(true), 8000);
+@@ -1090,6 +1108,7 @@ export const MyMathPathApp = (props) => {
+       ccmrPlan={ccmrView.plan}
+       ccmrPlanLoaded={ccmrView.editable}
+       ccmrPlanSettled={ccmrView.settled}
++      weekShapeSettled={weekShapeKnown || ccmrPlanWaitExpired}
+       ccmrPlanError={ccmrView.error}
+       onSaveCcmrPlan={readOnly ? null : saveCcmrPlan}
+     />
+diff --git a/src/components/student/StudentGlobalNav.jsx b/src/components/student/StudentGlobalNav.jsx
+index 7f976b6deac344d3f934b045c60a2937a07edbe5..ba048bc06c683c99036faa86f70f84f812aefdf9 100644
+--- a/src/components/student/StudentGlobalNav.jsx
++++ b/src/components/student/StudentGlobalNav.jsx
+@@ -67,27 +67,6 @@ const destinationHref = (destination) => studentPathFor({ dashboardMode: STUDENT
+ // same place, rather than reaching past it into the navigation model.
+ export { STUDENT_DESTINATION, STUDENT_DESTINATION_LABEL, STUDENT_DESTINATION_ORDER };
+ 
+-const TONE = Object.freeze({
+-  [STUDENT_DESTINATION.HOME]: '#174ea6',
+-  [STUDENT_DESTINATION.ASSIGNMENTS]: '#1a73e8',
+-  [STUDENT_DESTINATION.GRADES]: '#12633a',
+-  [STUDENT_DESTINATION.REWARDS]: '#6a1b9a',
+-  [STUDENT_DESTINATION.MATH_PATH]: '#5b21b6',
+-  [STUDENT_DESTINATION.SECURE_EXAMS]: '#3c4043',
+-});
+-
+-// The CURRENT destination is drawn as text on the surface, so it needs the
+-// themed text color of the same hue — the saturated TONE above (a fill behind
+-// white text) is too dark to read on a dark surface.
+-const ACTIVE_TEXT = Object.freeze({
+-  [STUDENT_DESTINATION.HOME]: 'var(--mm-primary-text)',
+-  [STUDENT_DESTINATION.ASSIGNMENTS]: 'var(--mm-primary)',
+-  [STUDENT_DESTINATION.GRADES]: 'var(--mm-success-text)',
+-  [STUDENT_DESTINATION.REWARDS]: 'var(--mm-accent-text)',
+-  [STUDENT_DESTINATION.MATH_PATH]: 'var(--mm-accent-text)',
+-  [STUDENT_DESTINATION.SECURE_EXAMS]: 'var(--mm-text)',
+-});
+-
+ export default function StudentGlobalNav({
+   current = null,
+   onNavigate = null,
+@@ -123,7 +102,6 @@ export default function StudentGlobalNav({
+     >
+       {STUDENT_DESTINATION_ORDER.map((destination) => {
+         const active = current === destination;
+-        const tone = TONE[destination];
+         const folded = groups.folded.includes(destination);
+         return (
+           <a
+@@ -150,9 +128,12 @@ export default function StudentGlobalNav({
+               minHeight: MIN_TOUCH_TARGET_PX,
+               padding: dense ? '9px 12px' : '10px 15px',
+               borderRadius: 9,
+-              border: active ? `2px solid ${tone}` : '2px solid transparent',
+-              background: active ? 'var(--mm-surface)' : tone,
+-              color: active ? ACTIVE_TEXT[destination] : '#fff',
++              // One look for every place, the "More" button's own. Six solid
++              // colors meant nothing, and outshone the page's one main button.
++              // Blue marks where the student is, and nothing else.
++              border: active ? '2px solid var(--mm-primary-text)' : '2px solid var(--mm-border)',
++              background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
++              color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)',
+               fontWeight: 900, fontSize: dense ? 'calc(13 * var(--mm-px))' : 'calc(14 * var(--mm-px))',
+               cursor: active ? 'default' : 'pointer',
+               overflowWrap: 'anywhere',
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 58a862f8c8ce991f735b8d40ac5c59cb31211bc6..877593a3b4cb8e9ae21d086be0cef5d81d0ff851 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -289,7 +289,7 @@ function StudentTile({
+           )}
+         </>
+       ) : (
+-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
++        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
+       )}
+ 
+       {suggestion && (
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index dbf268a49686c827e46cede276fac9f36e264b98..7cc3951d9be8479371343da578884c1bca721c86 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -30,6 +30,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+ import {
+   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+ } from '../../../platform/teacher/nextView/homeModel.js';
++import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
+ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+ import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+@@ -51,7 +52,7 @@ const NEEDS_YOU_SHOWN = 5;
+ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
+-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
++    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', liveFocus = null,
+     onOpenStudent, onOpenAssignment, onSelectClass,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+@@ -71,8 +72,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   );
+   const current = classInSession(day, activeClassId);
+   const monitored = useMemo(
+-    () => allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })),
+-    [allStudents, presenceById],
++    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })), studentSessionSummaries, current?.startMs),
++    [allStudents, presenceById, studentSessionSummaries, current?.startMs],
+   );
+   const roomModel = useMemo(
+     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 6953c7405acc92d6e9a33c3ab88ed3e70baeabf2..322495c1d9c33cfb2d9461e9401ef9bf87f3f21c 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -246,6 +246,8 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
+       flags: [LIVE_FLAGS.NOT_STARTED],
+       severity: LIVE_SEVERITY.ALERT,
+       headline: 'Not started',
++      // Worked in this class and left the lesson (platform/teacher/leftTheLesson.js).
++      ...student?.leftRow,
+     };
+   }
+ 
+diff --git a/src/platform/path/weekShapeByClass.js b/src/platform/path/weekShapeByClass.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..acf5edb52138adde43b9ba8cedd0c5606925f530
+--- /dev/null
++++ b/src/platform/path/weekShapeByClass.js
+@@ -0,0 +1,13 @@
++/**
++ * What a student's own app takes from the classes' weekly settings: how many
++ * sessions the week holds and the day it starts. The server checks a proposed
++ * week against exactly these two (weeklySessionsForClass, weekStartsOn in
++ * functions/shared/weeklyPathSlotAuthority.mjs), so a browser that does not
++ * know them has its week refused. The other settings (due day, who selects,
++ * college readiness) do not reach a student yet: a due day decides what counts
++ * as late, and "You select every session" with nothing selected is an empty
++ * week, so each is a decision of its own.
++ */
++export const weekShapeByClass = (goalsByClass) => Object.fromEntries(
++  Object.entries(goalsByClass || {}).map(([classId, { sessions, weekStartsOn }]) => [classId, { sessions, weekStartsOn }]),
++);
+diff --git a/src/platform/teacher/leftTheLesson.js b/src/platform/teacher/leftTheLesson.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..258a8967795ff1af84d999d13c3d627b0af5c1bf
+--- /dev/null
++++ b/src/platform/teacher/leftTheLesson.js
+@@ -0,0 +1,45 @@
++/*
++ * A STUDENT WHO WORKED, THEN LEFT THE LESSON.
++ *
++ * A student's live record is deleted when they leave a lesson, so on Home and
++ * in the live room one who had finished read "Not started", in red, with the
++ * advice to check their device. The server keeps a short summary of each visit
++ * (studentSessionSummaries), and Home already reads them. This puts the work of
++ * this class beside a student with nothing open, as
++ *
++ *   leftRow: what classifyLiveStudent (livePresence.js) says of them instead
++ *   of "Not started", with leftLesson: { assignmentTitle, answered }
++ *
++ * only when they answered something since the class began. Opening a lesson and
++ * closing it is still "Not started", and so is work from another time of day.
++ * A student with a lesson open is untouched.
++ */
++import { LIVE_SEVERITY } from '../../livePresence.js';
++
++// The Warm-Up opens a few minutes before class (minutesBeforeClass), so work
++// done then belongs to this class.
++const BEFORE_CLASS_MS = 10 * 60 * 1000;
++
++export const withLeftLessons = (students, sessionSummaries, classStartMs) => {
++  if (!classStartMs || !sessionSummaries?.length) return students;
++  const since = classStartMs - BEFORE_CLASS_MS;
++  const byStudent = new Map();
++  sessionSummaries.forEach((visit) => {
++    if (!(Number(visit?.endedAt) >= since) || !(Number(visit.answered) > 0)) return;
++    if (!byStudent.has(visit.studentId)) byStudent.set(visit.studentId, []);
++    byStudent.get(visit.studentId).push(visit);
++  });
++  if (!byStudent.size) return students;
++  return students.map((student) => {
++    const visits = byStudent.get(student.id);
++    if (!visits || student.liveStatus?.assignmentId) return student;
++    const last = visits.reduce((latest, visit) => (Number(visit.endedAt) > Number(latest.endedAt) ? visit : latest));
++    // A visit counts what was answered in it, so visits to one lesson add up.
++    const answered = visits.filter((visit) => visit.assignmentId === last.assignmentId)
++      .reduce((total, visit) => total + Number(visit.answered), 0);
++    return {
++      ...student,
++      leftRow: { flags: [], severity: LIVE_SEVERITY.WATCH, headline: 'No assignment open', leftLesson: { assignmentTitle: last.assignmentTitle || '', answered } },
++    };
++  });
++};
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 42a75d23d2b22e5956dfda2b738b1b30441c1379..17037c9f09a571c4a3a980c6ebd0c105ff22a656 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -52,7 +52,7 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+ 
+   // Not a teaching problem. A student who is not in the room does not need a
+   // different question; they need to be here.
+-  if (has(row, LIVE_FLAGS.OFFLINE)) return null;
++  if (has(row, LIVE_FLAGS.OFFLINE) || row.leftLesson) return null;
+ 
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index d49c46dcb5c548c7664f16a8573b68c1ac9264fb..a967d093c2d0787f8c303061f1db8a80e7dda959 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -103,12 +103,13 @@ export const buildHomeRoom = ({
+     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
+     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
+     const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
+-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : ROOM_FILTER.WORKING;
++    // Worked in this class and left the lesson: neither working nor not started, so only "all" lists them.
++    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
+     return {
+       id: row.id,
+       name: row.name,
+       nameMissing: row.nameMissing,
+-      status: row.headline,
++      status: row.leftLesson ? `${row.headline} · ${row.leftLesson.answered} answered` : row.headline,
+       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
+       group,
+       asked,
+diff --git a/src/platform/teacher/walkthroughMonitor.js b/src/platform/teacher/walkthroughMonitor.js
+index 565503554d7b0825e95fdf689a2df94506688685..4febebe6d14a6cfee9b9b55f7692525ec4ce0b7e 100644
+--- a/src/platform/teacher/walkthroughMonitor.js
++++ b/src/platform/teacher/walkthroughMonitor.js
+@@ -35,7 +35,7 @@ const stateAt = (live, teacherQuestionIndex) => (
+   String(live?.classworkQuestionStates || '')[teacherQuestionIndex] || '.'
+ );
+ 
+-const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
++const reasonFor = ({ student = null, status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
+   if (live?.helpRequestedAt || live?.helpRequested) return 'Help requested';
+   if (status === WALKTHROUGH_STATUS.DONE) {
+     return questionState === 'n' ? 'Not required for this student (fewer items)' : 'Teacher question completed';
+@@ -44,6 +44,7 @@ const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, ques
+   if (status === WALKTHROUGH_STATUS.AHEAD) return attendance.mark === 'late' ? 'Late arrival · working ahead' : 'Working ahead';
+   if (status === WALKTHROUGH_STATUS.ELSEWHERE) return 'Working another assignment';
+   if (status !== WALKTHROUGH_STATUS.NEEDS_CHECK) return '';
++  if (!live?.assignmentId && student?.leftRow) return 'No assignment open';
+   if (!live?.assignmentId) return attendance.mark === 'late' ? 'Late arrival · not started' : 'Not started';
+   const latePrefix = attendance.mark === 'late' ? 'Late arrival · ' : '';
+   if (offline) return `${latePrefix}${behindBy || 0} behind · connection inactive`;
+@@ -130,7 +131,7 @@ export function buildWalkthroughMonitor({
+       helpRequested: Boolean(live?.helpRequestedAt || live?.helpRequested),
+       reason: '',
+     };
+-    row.reason = reasonFor({ status, behindBy, inactive, offline, live, attendance, questionState });
++    row.reason = reasonFor({ student, status, behindBy, inactive, offline, live, attendance, questionState });
+     all.push(row);
+   }
+ 
+diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6920da198619f91ac22c9603a5e1b84cdd7eb72a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+@@ -0,0 +1,89 @@
++// AN ADMINISTRATION ANSWER IS SEEN WHERE THE PERSON IS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Classes & rosters and Accounts & sign-in say what happened in a box at the top
++// of a long page. Pressing Delete on a class with students was refused 2,500
++// pixels up: the button seemed to do nothing. Here: a refusal, a save and a saved
++// name are each on the screen after the press, and an answer whose box is already
++// in sight is not said twice.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const inSight = (page, words) => page.evaluate((text) => [...document.querySelectorAll('[role="alert"], [role="status"], .mm-toast')]
++  .filter((node) => node.textContent.includes(text))
++  .map((node) => ({ corner: node.classList.contains('mm-toast'), ...(({ top, bottom }) => ({ top, bottom }))(node.getBoundingClientRect()) }))
++  .map((box) => ({ ...box, seen: box.top >= 0 && box.bottom <= window.innerHeight })), words);
++for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const admin = page.getByRole('button', { name: /^Administration$/ });
++  if (!(await admin.first().isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await admin.first().click();
++  const press = async (name, words) => {
++    const button = page.getByRole('button', { name, exact: true }).first();
++    await button.waitFor({ timeout: 60000 });
++    await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    await button.click();
++    await page.waitForFunction((text) => [...document.querySelectorAll('[role="alert"], [role="status"]')].some((node) => node.textContent.includes(text)), words, { timeout: 20000 });
++    await page.waitForTimeout(700);
++    return inSight(page, words);
++  };
++  const refused = await press('Delete', 'still in this class');
++  check(refused.some((box) => box.seen), `${label}: a refused Delete says why on the screen`, JSON.stringify(refused));
++  await shot(page, `refused-${label}`);
++  const archived = await press('Archive', 'archived. Its roster and history are kept.');
++  check(archived.some((box) => box.seen), `${label}: a class archived says so on the screen`, JSON.stringify(archived));
++  await page.getByRole('tab', { name: /Accounts/ }).evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  const edit = page.getByRole('button', { name: /^Edit name for / }).last();
++  await edit.waitFor({ timeout: 60000 });
++  await edit.evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  await page.getByLabel('First name').last().fill('Zara');
++  const named = await press('Save name', 'Name saved');
++  check(named.some((box) => box.seen), `${label}: a saved name says so on the screen`, JSON.stringify(named));
++  await shot(page, `named-${label}`);
++  // In sight already: once.
++  await page.locator('.mm-toast').first().waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
++  await page.waitForFunction(() => !document.querySelector('.mm-toast'), null, { timeout: 30000 });
++  await page.getByRole('tab', { name: /Classes/ }).evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
++  const restoreShown = page.getByRole('checkbox', { name: 'Show archived' });
++  await restoreShown.waitFor({ timeout: 60000 });
++  await restoreShown.evaluate((node) => node.click());
++  const restore = page.getByRole('button', { name: 'Restore', exact: true }).first();
++  await restore.waitFor({ timeout: 20000 });
++  await page.locator('h3', { hasText: /No classes exist yet|Roster migration check/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await restore.evaluate((node) => node.click());
++  await page.getByText(/ restored\.$/).first().waitFor({ timeout: 20000 });
++  await page.waitForTimeout(700);
++  const once = await inSight(page, ' restored.');
++  check(once.length === 1 && !once[0].corner && once[0].seen, `${label}: an answer already in sight is said once`, JSON.stringify(once));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery administration answer is on the screen after the press.');
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index e1566194c7e4cd6b929cde24cb1bd0e4d2a7a5a4..5997993b0d4785d54ba9e41c3c7888fbf49520c7 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -460,6 +460,8 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
+ export const getDoc = async (ref) => {
+   traceCall('getDoc', ref.path);
+   await draftNetwork(ref.path);
++  // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
++  if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
+   bump(stats.reads, ref.path);
+   if (servedByOpenListener(ref)) bump(stats.readsServedByListener, ref.path);
+   else billDocuments(ref.path, [ref.path]);
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index fd62feaa1ff929e070f238b25222ad16a8a9d253..cd509a15299a15d20e00500ad8b2b3832b6dd943 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -126,6 +126,7 @@ import {
+ } from '../../../functions/shared/studentDistrictId.mjs';
+ import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
+ import { collectWeeklyPathSessions, weeklyCompletionWindow } from '../../../functions/shared/weeklyPathCompletion.mjs';
++import { freezeWeeklyPathGoalProposal, weeklySessionsForClass } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+ import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
+ import {
+   HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
+@@ -698,6 +699,25 @@ const handlers = {
+       bootstrapTeachers: [],
+     };
+   },
++  // setClassStatus (functions/accountsFunctions.js): a root admin archives or
++  // restores a class, or deletes an empty one; one with students is refused in
++  // the real function's words.
++  setClassStatus: ({ classId: rawId, action = 'archive' } = {}) => {
++    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
++    const classId = String(rawId || '').trim();
++    if (!classId) throw callableError('invalid-argument', 'classId is required.');
++    const path = `classes/${classId}`;
++    if (!harnessStore.get(path)) throw callableError('not-found', 'That class no longer exists.');
++    const memberCount = rosterPaths().filter((where) => harnessStore.get(where).classId === classId).length;
++    if (action === 'delete') {
++      if (memberCount) throw callableError('failed-precondition', `${memberCount} student${memberCount === 1 ? ' is' : 's are'} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`);
++      harnessStore.delete(path);
++      return { classId, deleted: true, memberCount: 0 };
++    }
++    const status = action === 'restore' ? 'active' : 'archived';
++    harnessStore.update(path, { status, updatedAt: Timestamp.now() });
++    return { classId, status, memberCount };
++  },
+   // setStudentName (functions/index.js): the same authorization (root admin,
+   // the roster teacher, or the class's teacher of record), the same field-mask
+   // read, the same validation against both ids, and the same write — the three
+@@ -1461,6 +1481,30 @@ const handlers = {
+     }
+     return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
+   },
++  // Setting a student's week (functions/mathPathFunctions.js), only for a
++  // journey that asks for it with `weekFreeze=1`: every other journey's week
++  // stays unset, as before. The refusal and the count are the server's own
++  // (functions/shared/weeklyPathSlotAuthority.mjs).
++  ...(new URLSearchParams(window.location.search).get('weekFreeze') === '1' ? {
++    resolveWeeklyPathGoalSnapshot: ({ goal } = {}) => {
++      const studentId = requireStudent();
++      const path = `weeklyPathGoalSnapshots/${studentId}__${goal?.weekKey}`;
++      if (harnessStore.get(path)) return { success: true, goal: harnessStore.get(path) };
++      const student = harnessStore.get(`grades/${studentId}`);
++      const classRecord = harnessStore.get(`classes/${student.classId}`);
++      const config = harnessStore.get('settings/weeklyPathGoals')?.byClass?.[student.classId] || null;
++      const honors = String(classRecord?.courseLevel || '').toLowerCase() === 'honors';
++      let frozen;
++      try {
++        frozen = freezeWeeklyPathGoalProposal(goal, {
++          studentId, classId: student.classId, courseId: goal?.courseId, now: Date.now(),
++          requestedSessions: weeklySessionsForClass({ config, honors }), weekStartsOn: config?.weekStartsOn ?? 1,
++        });
++      } catch (error) { throw rejection(error.code || 'internal', error.message); }
++      harnessStore.set(path, { ...frozen, assignmentState: 'assigned' });
++      return { success: true, goal: harnessStore.get(path) };
++    },
++  } : {}),
+   // A student entering a Live Challenge they were invited to (functions/index.js
+   // joinLiveChallenge), as far as a lobby needs it: only the room on their own
+   // invite; their row is marked joined and the invite says joined (running
+diff --git a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ca953618d704e2dac9e94bc9755527a1e1222a8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+@@ -0,0 +1,86 @@
++// WORKED, THEN LEFT: NOT "NOT STARTED".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student who answered in class and left the lesson read "Not started" on Home,
++// in red, with "Check the device and the sign-in". Their live record is deleted
++// when they leave; the visit's summary (the server's own function writes it here)
++// is what Home already holds. One with no work still reads "Not started".
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const { buildMergedSessionSummary } = createRequire(import.meta.url)('../../../functions/lib/studentSessionSummary.js');
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  const label = width > 640 ? 'laptop' : 'phone';
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const db = await page.evaluate((key) => Object.fromEntries(JSON.parse(localStorage.getItem(key))), STORE);
++  const inClass = Object.entries(db).filter(([where, data]) => /^grades\/[^/]+$/.test(where) && data.classId === 'c-alg2-p3').map(([where, data]) => ({ id: where.split('/')[1], ...data }));
++  const left = inClass.filter((student) => db[`presence/${student.id}`]?.answeredCount === 2 && !db[`presence/${student.id}`].currentAttempts)[0];
++  const never = inClass.find((student) => !db[`presence/${student.id}`]);
++  const nameOf = (student) => [student.firstName, student.lastName].filter(Boolean).join(' ') || student.name;
++  // They leave: the browser deletes the live record, and the server keeps the visit.
++  const live = db[`presence/${left.id}`];
++  const visit = { ...buildMergedSessionSummary({ live, gradeData: left, studentId: left.id, observedAt: live.updatedAt }), authorizedTeacherEmails: [left.assignedTeacherEmail || Object.values(db).find((data) => data?.teacherOfRecord)?.teacherOfRecord].filter(Boolean) };
++  await page.addInitScript(([key, id, summary]) => {
++    const rows = JSON.parse(localStorage.getItem(key) || 'null');
++    if (rows) localStorage.setItem(key, JSON.stringify([...rows.filter(([where]) => where !== `presence/${id}` && where !== 'studentSessionSummaries/left'), ['studentSessionSummaries/left', summary]]));
++  }, [STORE, left.id, visit]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const tile = (student) => page.locator(`[data-live-tile="${student.id}"]`);
++  await tile(left).waitFor({ timeout: 60000 });
++  await page.waitForTimeout(3000);
++  const said = (await tile(left).innerText()).replace(/\s+/g, ' ');
++  check(/No assignment open/.test(said) && /Lesson 3: Elimination · 2 answered/.test(said), `${label}: ${nameOf(left)} worked and left: the tile says so`, said);
++  check(!/Not started|Has not started|Check the device/.test(said), `${label}: it does not say "Not started"`, said);
++  const other = (await tile(never).innerText()).replace(/\s+/g, ' ');
++  check(/Not started/.test(other) && /Has not started/.test(other), `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
++  await tile(left).scrollIntoViewIfNeeded();
++  await shot(page, `left-${label}`);
++  const newView = page.getByRole('button', { name: 'Try the new teacher view' });
++  await newView.scrollIntoViewIfNeeded();
++  await newView.click();
++  await page.locator('.tn-roster').waitFor({ timeout: 60000 });
++  await page.waitForTimeout(2500);
++  const count = async (name) => Number(await page.locator('.tn-count').filter({ hasText: name }).locator('.tn-count__value').innerText());
++  await page.locator('.tn-count').filter({ hasText: 'need you' }).click();
++  check(!(await page.locator('.tn-roster').innerText()).includes(nameOf(left)), `${label}: the new Home does not list them under "need you"`);
++  const working = await count('working');
++  await page.locator('.tn-count').filter({ hasText: 'all here' }).click();
++  const row = (await page.locator('.tn-roster').innerText()).split(nameOf(left))[1]?.slice(0, 60).replace(/\s+/g, ' ');
++  check(/^ ?No assignment open · 2 answered/.test(row || ''), `${label}: under "all here" it says the same`, row);
++  check(working === 2, `${label}: and they are not counted as working`, String(working));
++  await shot(page, `left-new-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA student who worked and left is not called "Not started".');
+diff --git a/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..63953f58f59903e8c4094ffc95a75a41cc845e0c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+@@ -0,0 +1,78 @@
++// THE STUDENT MENU HAS ONE LOOK, AND BLUE MARKS WHERE YOU ARE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Six menu buttons were six solid colours that meant nothing, and outshone the
++// page's one main button. Here, on each student page, in light and dark: every
++// place but the current one looks the same, none is a solid block of color, the
++// current one stands apart, and each name can be read (4.5 to 1).
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const STUDENT = '910002';
++const read = (page) => page.evaluate(() => {
++  const rgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
++  const light = (color) => { const [r, g, b] = rgb(color).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
++  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
++  const surface = getComputedStyle(document.documentElement).getPropertyValue('--mm-surface').trim();
++  return [...document.querySelectorAll('.mm-student-nav > a')].filter((node) => node.offsetParent).map((node) => {
++    const style = getComputedStyle(node);
++    return { name: node.firstChild.textContent, current: node.getAttribute('aria-current') === 'page', look: `${style.backgroundColor} ${style.color} ${style.borderColor}`, ratio: ratio(style.backgroundColor, style.color), surface };
++  });
++});
++for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&as=student&studentId=${STUDENT}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText(/Welcome,/).first().waitFor({ timeout: 90000 });
++  for (const place of ['Home', 'Assignments', 'Grades', 'My Rewards', 'My Math Path', 'Tests & Exams']) {
++    const link = page.locator('.mm-student-nav > a').filter({ hasText: place }).first();
++    if (place !== 'Home') {
++      if (!(await link.isVisible())) await page.locator('.mm-student-nav__more').first().click();
++      await link.click();
++    }
++    await page.locator('.mm-student-nav > a[aria-current="page"]').filter({ hasText: place }).first().waitFor({ timeout: 60000 });
++    const more = page.locator('.mm-student-nav__more').first();
++    if (await more.isVisible() && await more.getAttribute('aria-expanded') !== 'true') await more.click();
++    for (const theme of ['light', 'dark']) {
++      await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
++      await page.waitForTimeout(400);
++      const links = await read(page);
++      const others = links.filter((entry) => !entry.current);
++      const looks = new Set(others.map((entry) => entry.look));
++      const here = links.filter((entry) => entry.current);
++      check(links.length === 6 && looks.size === 1, `${label}, ${place}, ${theme}: the other five look the same`, `${links.length} links, ${looks.size} looks`);
++      check(here.length === 1 && here[0].name === place && !looks.has(here[0].look), `${label}, ${place}, ${theme}: ${place} stands apart`, JSON.stringify(here));
++      check(links.every((entry) => entry.ratio >= 4.5), `${label}, ${place}, ${theme}: each name can be read`, links.map((entry) => `${entry.name} ${entry.ratio.toFixed(1)}`).join(', '));
++      if (place === 'Home' || place === 'Grades') await shot(page, `menu-${place}-${theme}-${label}`);
++    }
++    await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOne look for the menu, and blue for where the student is.');
+diff --git a/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff3158faca56e3af84ef01dc7fd6d48e19f2eb28
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+@@ -0,0 +1,85 @@
++// A CLASS SET TO 5 OR 6 SESSIONS CAN START ITS WEEK.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher set Weekly Path to 5 sessions. Each student's app still planned 4, the
++// server refused the week, and "Start session 1" answered "This weekly commitment
++// has not been assigned yet." The student's app now reads the class's number, and
++// its first try waits for it. The teacher's own clicks set the number here; the
++// refusal and the count are the server's rule (weeklyPathSlotAuthority.mjs).
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const STUDENT = '910002';
++const stored = (page) => page.evaluate((key) => Object.fromEntries(JSON.parse(localStorage.getItem(key))), STORE);
++for (const [count, width, height] of [[5, 1366, 768], [6, 390, 844], [3, 1366, 768], [null, 1366, 768]]) {
++  const label = `${count ? `set to ${count}` : 'nothing set'}, ${width > 640 ? 'laptop' : 'phone'}`;
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  const refused = [];
++  page.on('console', (message) => { if (/Could not freeze/.test(message.text())) refused.push(message.text().split('\n')[0]); });
++  await page.goto(`${PAGE}?reset=1&weeklyPath=ok`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const classId = (await stored(page))[`grades/${STUDENT}`].classId;
++  if (count) {
++    await open(page, /Weekly Path/);
++    await page.getByRole('heading', { name: 'Weekly Path goal' }).waitFor({ timeout: 60000 });
++    await page.locator('button[aria-pressed]').filter({ hasText: new RegExp(`^${count}$`) }).click();
++    const save = page.getByRole('button', { name: /^Save/ });
++    if (await save.count()) await save.first().click();
++    await page.waitForFunction(([key, id, sessions]) => {
++      const goals = Object.fromEntries(JSON.parse(localStorage.getItem(key)))['settings/weeklyPathGoals'];
++      return goals?.byClass?.[id]?.sessions === sessions;
++    }, [STORE, classId, count], { timeout: 20000 });
++  }
++  await page.setViewportSize({ width, height });
++  await page.goto(`${PAGE}?weeklyPath=ok&weekFreeze=1&weeklySettingsMs=2500&as=student&studentId=${STUDENT}`, { waitUntil: 'domcontentloaded' });
++  await page.getByText(/Welcome,/).first().waitFor({ timeout: 60000 });
++  const path = page.getByRole('tab', { name: /My Math Path/ }).or(page.getByRole('link', { name: /My Math Path/ })).or(page.getByRole('button', { name: /My Math Path/ })).or(page.getByRole('menuitem', { name: /My Math Path/ })).first();
++  if (!(await path.isVisible())) await page.getByRole('button', { name: /More/ }).first().click();
++  await path.click();
++  await page.getByText('Your Weekly Math Path').waitFor({ timeout: 60000 });
++  // The setting answers 2.5 seconds late: the week waits for it.
++  const asked = count || 4;
++  const text = async () => (await page.locator('#root').innerText()).replace(/\s+/g, ' ');
++  for (let i = 0; i < 60 && !Object.keys(await stored(page)).some((where) => where.startsWith(`weeklyPathGoalSnapshots/${STUDENT}__`)); i += 1) await page.waitForTimeout(250);
++  const week = Object.entries(await stored(page)).find(([where]) => where.startsWith(`weeklyPathGoalSnapshots/${STUDENT}__`))?.[1];
++  check(week?.sessions?.length === asked, `${label}: the week is set, with ${asked} sessions`, week ? `${week.sessions.length} sessions` : `not set. ${refused[0] || ''}`);
++  check(refused.length === 0, `${label}: the server refused nothing`, refused[0]);
++  const said = await text();
++  check(new RegExp(`0 of ${asked} done`, 'i').test(said), `${label}: the student is asked for ${asked}`, said.match(/\d of \d done/i)?.[0]);
++  await shot(page, `week-${count || 'none'}-${width > 640 ? 'laptop' : 'phone'}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA class starts the week its teacher set.');
+diff --git a/tests/platform/leftTheLesson.test.mjs b/tests/platform/leftTheLesson.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..71c217e0d28db7cea9d7ba43fded74b2e611250c
+--- /dev/null
++++ b/tests/platform/leftTheLesson.test.mjs
+@@ -0,0 +1,48 @@
++/*
++ * A student who worked in this class and left the lesson is not "Not started"
++ * (leftTheLesson.js; livePresence.js, homeModel.js, walkthroughMonitor.js).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { classifyLiveStudent, LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
++import { withLeftLessons } from '../../src/platform/teacher/leftTheLesson.js';
++import { suggestMove } from '../../src/platform/teacher/liveCoaching.js';
++import { buildWalkthroughMonitor } from '../../src/platform/teacher/walkthroughMonitor.js';
++
++const START = Date.parse('2026-12-16T17:00:00Z');
++const MIN = 60_000;
++const student = { id: 's1', firstName: 'Sample', lastName: 'Student', liveStatus: null };
++const visit = (changes = {}) => ({ studentId: 's1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', endedAt: START + 20 * MIN, answered: 3, ...changes });
++const read = (visits, one = student) => classifyLiveStudent(withLeftLessons([one], visits, START)[0], { nowValue: START + 30 * MIN });
++
++test('work in this class, then nothing open: said so, in amber, with no advice about the device', () => {
++  const row = read([visit(), visit({ endedAt: START + 5 * MIN, answered: 2 }), visit({ assignmentId: 'a0', endedAt: START + MIN, answered: 9 })]);
++  assert.equal(row.headline, 'No assignment open');
++  assert.equal(row.severity, LIVE_SEVERITY.WATCH);
++  assert.deepEqual(row.leftLesson, { assignmentTitle: 'Lesson 3', answered: 5 });
++  assert.equal(row.isOnline, false);
++  assert.equal(suggestMove({ row }), null);
++});
++
++test('still "Not started": nothing answered, work before class, or no visit at all', () => {
++  for (const visits of [[], [visit({ answered: 0 })], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
++    const row = read(visits);
++    assert.equal(row.headline, 'Not started');
++    assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
++    assert.equal(suggestMove({ row }).headline, 'Has not started');
++  }
++  assert.equal(read([visit({ endedAt: START - 5 * MIN })]).headline, 'No assignment open', 'the Warm-Up opens before the bell');
++});
++
++test('a lesson that is open wins over a visit that ended', () => {
++  const live = { assignmentId: 'a2', updatedAt: START + 30 * MIN, lastInteractionAt: START + 30 * MIN, questionStates: '...', questionIndex: 0 };
++  assert.match(read([visit()], { ...student, liveStatus: live }).headline, /^Working/);
++});
++
++test('the class count of students to look at leaves them out, and the walkthrough says the same', () => {
++  const students = withLeftLessons([student, { ...student, id: 's2' }], [visit()], START);
++  assert.equal(summarizeLiveClass(students, { nowValue: START + 30 * MIN }).counts.needsAttention, 1);
++  const monitor = buildWalkthroughMonitor({ students, assignmentId: 'a1', nowValue: START + 30 * MIN });
++  const reasons = JSON.stringify(monitor);
++  assert.ok(reasons.includes('No assignment open') && reasons.includes('Not started'));
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d9be2e2f1a3f93c88d292355388a415ba23dd79f..30f387dcb03981cc895991b94b24001acc57d276 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -110,6 +110,14 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teamsTabWithoutClassesJourneys']],
+   // A closed lesson's Recovery is not "Ready"
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/closedRecoveryNotReadyJourneys']],
++  // Set to 5 or 6, no student could start the week.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyCountAsSetJourneys']],
++  // Home told the teacher to check the device of a student who had finished.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/leftTheLessonJourneys']],
++  // A refused Delete said why 2,500 pixels above the window.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
++  // Six solid colors that meant nothing.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/weekShapeByClass.test.mjs b/tests/platform/weekShapeByClass.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..318eb7d4796ab098bdd815a3de73c9b59ff46c64
+--- /dev/null
++++ b/tests/platform/weekShapeByClass.test.mjs
+@@ -0,0 +1,36 @@
++/*
++ * A student's app plans the number of sessions the server will ask for
++ * (weekShapeByClass.js, MyMathPathApp.jsx).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { weekShapeByClass } from '../../src/platform/path/weekShapeByClass.js';
++import { normalizeWeeklyGoalConfig, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
++import { weeklySessionsForClass } from '../../functions/shared/weeklyPathSlotAuthority.mjs';
++
++const stored = (changes) => ({ c1: normalizeWeeklyGoalConfig(changes) });
++
++test('the student plans the count the server asks for, at every number a teacher can choose', () => {
++  for (const sessions of [3, 4, 5, 6]) {
++    const goals = stored({ sessions });
++    assert.equal(weeklyPlanClassInputs({ config: weekShapeByClass(goals).c1 }).sessions, weeklySessionsForClass({ config: goals.c1 }));
++  }
++});
++
++test('only the count and the day the week starts reach the student', () => {
++  const goals = stored({ sessions: 5, weekStartsOn: 0, dueDayOfWeek: 5, selectionMode: 'teacherSelected', ccmrExpectation: 'required', interventionMode: true });
++  assert.deepEqual(weekShapeByClass(goals), { c1: { sessions: 5, weekStartsOn: 0 } });
++  const read = normalizeWeeklyGoalConfig(weekShapeByClass(goals).c1);
++  assert.equal(read.dueDayOfWeek, 0, 'no change to when work counts as late');
++  assert.equal(read.selectionMode, 'automatic', 'never an empty week');
++  assert.deepEqual(weekShapeByClass(null), {});
++});
++
++test('the week waits for the setting, and a failed read does not hold it', () => {
++  const path = readFileSync(new URL('../../src/components/student/MyMathPathApp.jsx', import.meta.url), 'utf8');
++  assert.match(path, /weeklyPlan && weekShapeSettled \? buildWeeklyGoal/);
++  assert.match(path, /weekShapeSettled=\{weekShapeKnown \|\| ccmrPlanWaitExpired\}/);
++  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
++  assert.match(app, /onWeeklyGoals=\{setWeeklyGoalsByClass\}/);
++});
+-- 
+2.43.0
+

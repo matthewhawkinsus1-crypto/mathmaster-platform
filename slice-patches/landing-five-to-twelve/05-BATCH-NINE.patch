@@ -1,0 +1,863 @@
+From 8e6cc31d75c849a308388b2d4ab48a99df4226b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:47 +0000
+Subject: [PATCH] Polish batch nine
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- LABEL-BESIDE-ITS-BOX (7cef6ad5f5bb)
+- NEEDS-REVIEW-AGREES (bea0ca7c4cf4)
+- PATH-GREETS-BY-NAME (747a3a769da1)
+- CLASS-PAGE-FOLLOWS-THE-BAR (0ba8571d9c2e)
+- NO-SEARCH-NO-MATCH (98bc248c2ffa)
+- FIND-WITH-AND (f5154e7e89d1)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    | 30 ++++++++
+ .../notes/class-page-follows-the-bar.md       | 11 +++
+ .../switch-ledger/notes/find-with-and.md      | 11 +++
+ .../notes/label-beside-its-box.md             | 11 +++
+ .../notes/needs-review-agrees.md              | 11 +++
+ .../switch-ledger/notes/no-search-no-match.md | 11 +++
+ .../notes/path-greets-by-name.md              | 11 +++
+ .../src/ClassesWorkspace.jsx.json             |  3 +
+ .../switch-ledger/src/LiteralGrader.jsx.json  |  3 +
+ .../switch-ledger/src/SignInAccess.jsx.json   |  1 +
+ .../teacher/StudentsRoster.jsx.json           |  3 +
+ .../gradeTransferHistory.js.json              |  3 +
+ .../teacher/nextView/teacherPlaces.js.json    |  3 +
+ src/ClassesWorkspace.jsx                      |  7 ++
+ src/LiteralGrader.jsx                         |  6 +-
+ src/SignInAccess.jsx                          |  3 +-
+ src/components/teacher/StudentsRoster.jsx     |  2 +-
+ .../gradeTransfer/gradeTransferHistory.js     |  9 ++-
+ .../teacher/nextView/teacherPlaces.js         |  3 +-
+ .../classPageFollowsTheBarJourneys.mjs        | 72 +++++++++++++++++++
+ .../teacherWorkflow/findWithAndJourneys.mjs   | 62 ++++++++++++++++
+ .../labelBesideItsBoxJourneys.mjs             | 67 +++++++++++++++++
+ .../needsReviewAgreesJourneys.mjs             | 70 ++++++++++++++++++
+ .../noSearchNoMatchJourneys.mjs               | 64 +++++++++++++++++
+ .../pathGreetsByNameJourneys.mjs              | 57 +++++++++++++++
+ tests/platform/findIgnoresLoneMarks.test.mjs  | 20 ++++++
+ .../needsReviewAgreesWithItsCount.test.mjs    | 18 +++++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 12 ++++
+ 28 files changed, 579 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/class-page-follows-the-bar.md
+ create mode 100644 docs/plans/switch-ledger/notes/find-with-and.md
+ create mode 100644 docs/plans/switch-ledger/notes/label-beside-its-box.md
+ create mode 100644 docs/plans/switch-ledger/notes/needs-review-agrees.md
+ create mode 100644 docs/plans/switch-ledger/notes/no-search-no-match.md
+ create mode 100644 docs/plans/switch-ledger/notes/path-greets-by-name.md
+ create mode 100644 docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+ create mode 100644 tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+ create mode 100644 tests/platform/findIgnoresLoneMarks.test.mjs
+ create mode 100644 tests/platform/needsReviewAgreesWithItsCount.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 1761744f5c1089473b41ddcdc63e590c8680deb6..f18104539d645a4824a417bd1299caec43f65740 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -893,6 +893,36 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
++      - name: An answer label stands beside its box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
++      - name: Grade Export does not contradict itself
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
++      - name: A student's Math Path says their name in reading order
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
++      - name: The Classes page shows the class chosen above it
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
++      - name: Student Access speaks of a search only after one
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
++      - name: Find finds a page with "&" in its name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/class-page-follows-the-bar.md b/docs/plans/switch-ledger/notes/class-page-follows-the-bar.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..934bce728e516990eb7c8a45b76a14f5188511fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-page-follows-the-bar.md
+@@ -0,0 +1,11 @@
++# The Classes page shows the class chosen above it (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on the Classes page, a teacher who chose a class in the bar at the top still saw the list of all classes. The page read that choice only as it opened.
++
++**What changes, for a teacher:** choosing a class in the bar shows that class at once, choosing another shows that one, and "All classes" goes back to the list.
++
++**What does not:** the class cards and "All Classes" on the page work as before. No words, grades or settings change.
++
++Held by `tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/find-with-and.md b/docs/plans/switch-ledger/notes/find-with-and.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..805ed4c56a451acfd85cff2036538f77d01c7f9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-with-and.md
+@@ -0,0 +1,11 @@
++# Find finds "TEKS & Mastery" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the new teacher view, a teacher or coordinator who typed "TEKS & Mastery" in Find was told "Nothing matches that." Find looked for the "&" as if it were a word.
++
++**What changes, for a teacher in the new teacher view:** a mark on its own is not looked for, so the page is found by that name.
++
++**What does not:** every real word typed must still match. Today's teacher view is the same.
++
++Held by `tests/browser/teacherWorkflow/findWithAndJourneys.mjs` and `tests/platform/findIgnoresLoneMarks.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/label-beside-its-box.md b/docs/plans/switch-ledger/notes/label-beside-its-box.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..99146b451645d4f672bd69a1dec42c5132ad92ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/label-beside-its-box.md
+@@ -0,0 +1,11 @@
++# "y =" stands beside its answer box (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on an equation question, "y =" stood at the far left of the row and its answer box in the middle, 238 pixels apart on a laptop.
++
++**What changes, for a student:** the two stand together in the middle.
++
++**What does not:** the size of the box, how an answer is typed, and the phone, where "y =" is above its box as before.
++
++Held by `tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/needs-review-agrees.md b/docs/plans/switch-ledger/notes/needs-review-agrees.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f93cb3cf604a8f389a12d20493b23c1c14f6c00a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/needs-review-agrees.md
+@@ -0,0 +1,11 @@
++# Grade Export does not contradict itself (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a lesson where one student's grade waits for the teacher, the row said "112 finalized grades" and then "No finalized grade could be produced yet".
++
++**What changes, for a teacher:** when the lesson has finalized grades, the row says "Needs review" and "Open the grades to check." The false half of the sentence is gone.
++
++**What does not:** a lesson with no finalized grade says what it said before. Every grade, what can be exported, and every button are the same.
++
++Held by `tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs` and `tests/platform/needsReviewAgreesWithItsCount.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/no-search-no-match.md b/docs/plans/switch-ledger/notes/no-search-no-match.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4fe731741990f81f50228cdca865242dfd6d6880
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-search-no-match.md
+@@ -0,0 +1,11 @@
++# Student Access speaks of a search only after one (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher with no students yet opened Student Access and read "No students match that search", though nothing was searched.
++
++**What changes, for a teacher or an administrator with an empty roster:** the page says "0 students on the roster", as it did, and nothing about a search.
++
++**What does not:** a search that finds nobody still says "No students match that search."
++
++Held by `tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/path-greets-by-name.md b/docs/plans/switch-ledger/notes/path-greets-by-name.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..47859f7469d5d0ab5582552ed4de14abb7da3ecd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-greets-by-name.md
+@@ -0,0 +1,11 @@
++# A student's Math Path says their name in reading order (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher who opened a student and then My Math Path saw "Welcome back, Garza, Oakley!", the list's last-name-first order inside a sentence.
++
++**What changes, for a teacher:** it says "Welcome back, Oakley Garza!", and the line above it says "Oakley Garza · My Math Path", as the student's own page does.
++
++**What does not:** lists of students stay last name first. Nothing on the student's own screen changes.
++
++Held by `tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cae9b7818544024f1e77e8cd974255ef3255f60b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8aed609cb0556983eae48e113d51ca49181f61cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index b8f3d4d85bbd7e70def125ede3615e9de83fb0fb..e9b190541331af9455cb34116e9c4b14cee10b5c 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..597833ab4d52db8ed951da003e2419c0107362ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a6bf55ffd8918df9308ff8e10c3d8470389c180
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..26a885c7b21dd846ed2cc544134b48c3f9cd0518
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f690a0d36e7327ed","at":"+183,2","box":"a","what":"A page is found by a name with \"&\" in it, for the owner's yes (notes/find-with-and.md)"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 4a7d3ecfc00dac7b41600a9f65f32ede03fb9ff5..7193eafe660071418de743f128e907e57997ee35 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -35,6 +35,13 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+     || classOptions.find((entry) => entry.period === initialPeriod)?.key
+     || null;
+   const [selectedClassKey, setSelectedClassKey] = useState(() => initialKey);
++  // The class bar above this page chooses a class too. Follow it: read only as the
++  // page opened, a class chosen there left this page on the list, or on another class.
++  const [followedClassId, setFollowedClassId] = useState(initialClassId);
++  if (followedClassId !== initialClassId) {
++    setFollowedClassId(initialClassId);
++    setSelectedClassKey(initialClassId);
++  }
+   const selectedClass = classOptions.find((entry) => entry.key === selectedClassKey) || null;
+   // The choice is lifted, not just held here. This component unmounts whenever
+   // the teacher visits another tab, so a class kept only in local state is a
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index 385f67d4d69ddf043e18471244bd162345d8be73..27ec7d7be9aeaa2f50851c067d4570af734b76d6 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -55,7 +55,11 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+             <MathDisplay value={`${displayedSolveFor} =`} format={solveForLatex ? 'latex' : 'ascii-math'} inline ariaLabel={`${variable || displayedSolveFor} equals`} />
+           </div>
+         ) : null}
+-        <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++        {/* A box of its own: the field's automatic margins would push the
++            "y =" before it to the far left of the row. */}
++        <div style={{ flex: '0 1 540px', minWidth: 0 }}>
++          <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++        </div>
+       </div>
+       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
+     </div>
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 5403e17aa824e869751b7a93ef821e06c5e9c476..d6aecfe65df5076babfe76ce8b8007419e64f6b1 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -430,7 +430,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+           style={{ ...inputStyle, width: '100%', maxWidth: '420px', marginBottom: '14px' }}
+         />
+ 
+-        {!loading && filteredStudents.length === 0 && (
++        {/* Only about a search: an empty roster is counted above ("0 students on the roster"). */}
++        {!loading && search.trim() && filteredStudents.length === 0 && (
+           <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>
+         )}
+ 
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e24758b2437cab3b27d6d272f626b3adc2bffb83..fcd1bc38ac2e2d7e6df0ba397a9a5f5da362cc97 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -325,7 +325,7 @@ export default function StudentsRoster({
+           </div>
+         )}
+ 
+-        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected)} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
++        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected, { lastFirst: false })} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} /></div></section>}
+ 
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
+index f6307e88115485efccf4c690decddc773b508819..ae3aab4d117a459d6f4918b502d46b01cbcd1558 100644
+--- a/src/platform/gradeTransfer/gradeTransferHistory.js
++++ b/src/platform/gradeTransfer/gradeTransferHistory.js
+@@ -246,7 +246,14 @@ export const exportStatusLabel = (summary) => {
+       };
+     }
+     case EXPORT_STATUS.WAITING_EXTENSION: return { label: 'Waiting on extensions', tone: 'neutral', detail: 'Students with an active extension are held back until their own deadline.' };
+-    case EXPORT_STATUS.NEEDS_REVIEW: return { label: 'Needs review', tone: 'danger', detail: 'No finalized grade could be produced yet. Open the grades to check.' };
++    // The row counts the lesson's finalized grades just before this sentence. One
++    // student's grade can need a teacher while everyone else's is finalized, so
++    // "no finalized grade" is said only when there is none.
++    case EXPORT_STATUS.NEEDS_REVIEW: return {
++      label: 'Needs review',
++      tone: 'danger',
++      detail: `${summary.fullRowCount > 0 ? '' : 'No finalized grade could be produced yet. '}Open the grades to check.`,
++    };
+     case EXPORT_STATUS.ID_PROBLEM: return { label: 'Student ID missing', tone: 'danger', detail: 'Add the district student ID for the students listed, then export.' };
+     case EXPORT_STATUS.NOTHING_TO_SEND: return { label: 'Nothing to send', tone: 'neutral', detail: 'Every student is excused for this section.' };
+     default: return { label: 'Not due yet', tone: 'neutral', detail: 'Grades finalize after the final (late) deadline.' };
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 4c0b74410b1b1506637c88c654a758583f4d7574..cfb52509219e14f6c6da903b2b07b90dabf64880 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -180,7 +180,8 @@ export const PHONE_BAR_PLACES = Object.freeze(['home', 'class', 'grading', 'team
+  * only in the keywords.
+  */
+ export const findScreens = (query, { limit = 5, places = TEACHER_PLACES } = {}) => {
+-  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
++  // A mark on its own, as the "&" in "TEKS & Mastery", is not a word to look for.
++  const words = String(query ?? '').toLowerCase().split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+   if (!words.length || words.join('').length < 2) return [];
+   const scored = [];
+   places.forEach((place) => place.tabs.forEach((entry) => {
+diff --git a/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs b/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..813bcb18aba52023cedb2de7904fc6f81712b212
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
+@@ -0,0 +1,72 @@
++// THE CLASSES PAGE SHOWS THE CLASS CHOSEN IN THE BAR ABOVE IT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The Classes page read the chosen class only as it opened. Choosing one in the
++// class bar on the same page changed the bar and left the list of all classes (or
++// another class) below it. Here: choosing a class shows it, choosing another shows
++// that one, "All classes" goes back to the list, and the page's own cards and its
++// way back still work and move the bar.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Classes$/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  const list = page.getByRole('heading', { name: 'Classes', exact: true });
++  await list.waitFor({ timeout: 60000 });
++  const bar = page.locator('button[aria-haspopup]').filter({ hasText: '▾' }).first();
++  const choose = async (name) => {
++    await bar.click();
++    await page.getByRole('option', { name }).or(page.getByRole('menuitemradio', { name })).or(page.getByRole('menuitem', { name })).first().click();
++    await page.waitForTimeout(900);
++  };
++  const shown = async () => ((await list.isVisible().catch(() => false)) ? 'the list' : (await page.getByRole('heading', { level: 2 }).allInnerTexts()).join(' / '));
++  await choose(/Algebra I — Period 1/);
++  check(/Algebra I — Period 1/.test(await shown()), `${label}: a class chosen in the bar is the class shown`, await shown());
++  await shot(page, `class-page-${label}`);
++  await choose(/Algebra II Lab — Period 3/);
++  check(/Algebra II Lab — Period 3/.test(await shown()), `${label}: choosing another shows that one`, await shown());
++  await choose(/All classes/);
++  check((await shown()) === 'the list', `${label}: "All classes" goes back to the list`, await shown());
++  if ((await shown()) === 'the list') {
++    await page.getByRole('button', { name: /^Algebra I — Period 5.*students/ }).last().click();
++    await page.waitForTimeout(900);
++    check(/Algebra I — Period 5/.test(await shown()) && /Algebra I — Period 5/.test(await bar.innerText()), `${label}: a card still opens its class and moves the bar`, `${await shown()} | ${await bar.innerText()}`);
++    await page.getByRole('button', { name: 'All Classes' }).last().click();
++    await page.waitForTimeout(900);
++    check((await shown()) === 'the list' && /All classes/.test(await bar.innerText()), `${label}: the way back still works`, `${await shown()} | ${await bar.innerText()}`);
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe page follows the bar.');
+diff --git a/tests/browser/teacherWorkflow/findWithAndJourneys.mjs b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef5f71b68d4f5eb7d46ea346e52a2ac342b51c22
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+@@ -0,0 +1,62 @@
++// FIND FINDS "TEKS & MASTERY".
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// In the new teacher view, Find answered "Nothing matches that" to the page's own
++// name, because it looked for the "&" as a word. Here: the page is found by that
++// name and opens, and a search that matches nothing still says so.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await page.getByRole('button', { name: /Try the new teacher view/ }).first().click();
++  await page.waitForTimeout(1500);
++  await page.getByRole('button', { name: /Find/ }).first().click();
++  const box = page.getByRole('dialog').locator('input').first();
++  await box.waitFor({ timeout: 30000 });
++  await box.fill('TEKS & Mastery');
++  await page.waitForTimeout(700);
++  const dialog = page.getByRole('dialog').first();
++  const said = (await dialog.innerText()).replace(/\s+/g, ' ');
++  check(!/Nothing matches/.test(said) && /Mastery/.test(said), `${label}: "TEKS & Mastery" finds the page`, said.slice(0, 200));
++  await shot(page, `find-${label}`);
++  await box.fill('TEKS & zzzz');
++  await page.waitForTimeout(700);
++  check(/Nothing matches/.test(await dialog.innerText()), `${label}: a search that matches nothing still says so`, (await dialog.innerText()).slice(0, 200));
++  await box.fill('TEKS & Mastery');
++  await page.waitForTimeout(700);
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(2500);
++  check(!(await dialog.isVisible().catch(() => false)) && await page.getByRole('heading', { name: /Mastery/ }).count() > 0, `${label}: Enter opens it`, (await page.getByRole('heading').allInnerTexts()).slice(0, 6).join(' / '));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nFind finds the page.');
+diff --git a/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs b/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e6ec9222c9793c5db746e6bf23e6decc90280f6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
+@@ -0,0 +1,67 @@
++// "y =" STANDS BESIDE ITS ANSWER BOX.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// On an equation question the "y =" stood at the far left of the row and its answer
++// box in the middle: the box's own automatic margins took the space between them.
++// Here, on a laptop, a tablet and a phone: the two are close together, the box is
++// as wide as it was, and nothing runs off the screen.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 768], ['small-laptop', 1024, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&questions=real&as=student&studentId=910002`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByRole('button', { name: /^(Continue|Start assignment)$/ }).first().click({ timeout: 90000 });
++  const back = page.getByRole('button', { name: 'Previous question' }).first();
++  await back.waitFor({ timeout: 60000 });
++  for (let i = 0; i < 8 && !(await page.getByText('Solve 2y = 10 for y.').first().isVisible()); i += 1) { if (await back.isEnabled()) await back.click(); await page.waitForTimeout(700); }
++  const field = page.locator('math-field').first();
++  await field.waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1200);
++  const at = await page.evaluate(() => {
++    const input = document.querySelector('math-field');
++    const row = input.closest('.mathmaster-math-input-row');
++    let node = row.parentElement;
++    while (node && !/y\s*=/.test(node.parentElement.textContent.slice(0, 40)) ) node = node.parentElement;
++    const name = [...node.parentElement.children].find((child) => !child.contains(input));
++    const box = (item) => { const { left, right, top, bottom, width: wide } = item.getBoundingClientRect(); return { left, right, top, bottom, wide }; };
++    return { name: box(name), said: name.textContent.trim(), row: box(row), page: document.documentElement.scrollWidth };
++  });
++  const sameLine = at.name.bottom > at.row.top && at.name.top < at.row.bottom;
++  const gap = at.row.left - at.name.right;
++  check(/^y\s*=/.test(at.said), `${label}: the "y =" is there`, at.said);
++  if (sameLine) check(gap >= 0 && gap <= 24, `${label}: it stands beside its box`, `${Math.round(gap)} pixels apart`);
++  else check(at.row.top - at.name.bottom <= 24 && Math.abs((at.name.left + at.name.right) / 2 - (at.row.left + at.row.right) / 2) < 30, `${label}: it stands over its box`, JSON.stringify(at));
++  check(at.row.wide >= Math.min(540, width * 0.6), `${label}: the box is as wide as it was`, `${Math.round(at.row.wide)} pixels`);
++  check(at.page <= width, `${label}: nothing runs off the screen`, `${at.page} pixels`);
++  await shot(page, `label-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe label stands beside its box.');
+diff --git a/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs b/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..42b0e7cf68c3838133eb48d02ef247af3aa52505
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
+@@ -0,0 +1,70 @@
++// GRADE EXPORT DOES NOT CONTRADICT ITSELF.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// On a lesson already uploaded, one student's exit ticket Recovery waits for the
++// teacher. The row counted the lesson's finalized grades and then said "No
++// finalized grade could be produced yet". Here: the count stays, the false half
++// is gone, and the row still sends the teacher to the grades.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const rows = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORE);
++  // Last week's lesson in Period 3 was exported: mark it uploaded, and hold one student's exit ticket Recovery.
++  let held = false;
++  const next = rows.map(([where, data]) => {
++    if (where.startsWith('gradeTransferSnapshots/') && data.assignmentId === 'a-lastweek' && data.classId === 'c-alg2-p3') return [where, { ...data, uploadConfirmedAt: data.createdAt }];
++    if (!held && /^grades\/[^/]+$/.test(where) && data.classId === 'c-alg2-p3' && data.gradesByAssignment?.['a-lastweek']) {
++      held = true;
++      return [where, { ...data, sectionRecoveryByAssignment: { ...data.sectionRecoveryByAssignment, 'a-lastweek': { dol: { section: 'dol', status: 'held' } } } }];
++    }
++    return [where, data];
++  });
++  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORE, JSON.stringify(next)]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Grade Export/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  const row = page.locator('.tw-export-row[data-export-status="needsReview"]').first();
++  await row.waitFor({ timeout: 60000 });
++  await row.scrollIntoViewIfNeeded();
++  const said = (await row.innerText()).replace(/\s+/g, ' ');
++  check(/[1-9]\d* finalized grades/.test(said), `${label}: the row counts its finalized grades`, said);
++  check(!/No finalized grade/.test(said), `${label}: it does not say there are none`, said);
++  check(/Needs review/.test(said) && /Open the grades to check\./.test(said), `${label}: it still sends the teacher to the grades`, said);
++  await shot(page, `needs-review-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe row agrees with its count.');
+diff --git a/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs b/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c7a66eb2b970d56e4ad054721eca70a3ddda3f5
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
+@@ -0,0 +1,64 @@
++// STUDENT ACCESS SPEAKS OF A SEARCH ONLY AFTER ONE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher with no students yet opened Student Access and read "No students match
++// that search." though nothing was searched. Here: the page says "0 students on the
++// roster" and nothing about a search; a search that finds nobody still says so.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const openAccess = async () => {
++    const item = page.locator('nav, aside').getByRole('button', { name: /Student Access/ }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++    await page.getByText(/\d+ students? on the roster/).waitFor({ timeout: 60000 });
++  };
++  await openAccess();
++  await page.getByLabel('Search students').fill('zzzz');
++  check(await page.getByText('No students match that search.').isVisible(), `${label}: a search that finds nobody says so`);
++  // The same teacher before any student is theirs.
++  const rows = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORE);
++  const next = rows.map(([where, data]) => (/^grades\/[^/]+$/.test(where) ? [where, { ...data, assignedTeacherEmail: 'another.teacher@example.org' }] : [where, data]));
++  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORE, JSON.stringify(next)]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.locator('nav, aside').first().waitFor({ timeout: 90000 });
++  await openAccess();
++  check(await page.getByText(/^0 students on the roster/).isVisible(), `${label}: the page says there are no students`, await page.getByText(/on the roster/).innerText());
++  check(await page.getByText('No students match that search.').count() === 0, `${label}: and says nothing about a search`);
++  await page.getByLabel('Search students').scrollIntoViewIfNeeded();
++  await shot(page, `no-search-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nIt speaks of a search only after one.');
+diff --git a/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..34645e32bc60ea176d1efdff70dbd87eeb67f303
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+@@ -0,0 +1,57 @@
++// A STUDENT'S PATH, AS THE TEACHER SEES IT, SAYS THEIR NAME AS THEY READ IT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Students, a student, My Math Path shows the student's own page. It greeted them
++// "Welcome back, Garza, Morgan!": the list's last-name-first order inside a
++// sentence. The student's own page says "Morgan Garza". Here: both do.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Students/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  const row = page.getByRole('row', { name: /Garza, Oakley/ }).first();
++  await row.waitFor({ timeout: 60000 });
++  await row.getByRole('button', { name: 'Open', exact: true }).click();
++  await page.getByRole('tab', { name: /My Math Path/ }).or(page.getByRole('button', { name: /^My Math Path$/ })).first().click({ timeout: 60000 });
++  const greeting = page.getByRole('heading', { name: /Welcome back/ });
++  await greeting.waitFor({ timeout: 60000 });
++  await greeting.scrollIntoViewIfNeeded();
++  const said = await greeting.innerText();
++  check(said === 'Welcome back, Oakley Garza!', `${label}: the page greets them by their name`, said);
++  check(await page.getByText('Oakley Garza · My Math Path').count() === 1, `${label}: and is headed with it`, await page.getByText(/· My Math Path$/).first().innerText().catch(() => 'no heading'));
++  await shot(page, `greets-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe page says the name as the student reads it.');
+diff --git a/tests/platform/findIgnoresLoneMarks.test.mjs b/tests/platform/findIgnoresLoneMarks.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f05156e8f0604b8ec5f9df9653a49220830b2138
+--- /dev/null
++++ b/tests/platform/findIgnoresLoneMarks.test.mjs
+@@ -0,0 +1,20 @@
++// Find, new teacher view: "TEKS & Mastery" answered "Nothing matches that",
++// because the "&" was looked for as a word. A mark on its own is not a word.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { findScreens } from '../../src/platform/teacher/nextView/teacherPlaces.js';
++
++const ids = (query) => findScreens(query).map((entry) => entry.tabId);
++
++test('a page is found by its name with an "&" in it', () => {
++  assert.equal(ids('TEKS & Mastery')[0], 'standards');
++  assert.deepEqual(ids('TEKS & Mastery'), ids('TEKS Mastery'));
++  assert.deepEqual(ids('teks - mastery'), ids('TEKS Mastery'));
++});
++
++test('every real word must still match, and marks alone find nothing', () => {
++  assert.deepEqual(ids('TEKS & zzzz'), []);
++  assert.deepEqual(ids('&'), []);
++  assert.deepEqual(ids('& &'), []);
++  assert.deepEqual(ids('a &'), [], 'one letter still finds nothing');
++});
+diff --git a/tests/platform/needsReviewAgreesWithItsCount.test.mjs b/tests/platform/needsReviewAgreesWithItsCount.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..01b08b8b6141b0b3ff12675124650b8781c0df74
+--- /dev/null
++++ b/tests/platform/needsReviewAgreesWithItsCount.test.mjs
+@@ -0,0 +1,18 @@
++// Grade Export: "112 finalized grades · No finalized grade could be produced yet"
++// contradicted itself. The sentence is said only of a lesson with no finalized grade.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { EXPORT_STATUS, exportStatusLabel } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++
++const said = (fullRowCount) => exportStatusLabel({ status: EXPORT_STATUS.NEEDS_REVIEW, fullRowCount });
++
++test('a lesson with finalized grades is not told it has none', () => {
++  assert.equal(said(112).detail, 'Open the grades to check.');
++  assert.equal(said(1).detail, 'Open the grades to check.');
++  assert.equal(said(112).label, 'Needs review');
++});
++
++test('a lesson with no finalized grade still says so', () => {
++  assert.equal(said(0).detail, 'No finalized grade could be produced yet. Open the grades to check.');
++  assert.equal(said(undefined).detail, 'No finalized grade could be produced yet. Open the grades to check.');
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 30f387dcb03981cc895991b94b24001acc57d276..708f7106cda26be17d07530bc9826a4bd46dab70 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -118,6 +118,18 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
+   // Six solid colors that meant nothing.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
++  // 238 pixels stood between "y =" and its answer box.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
++  // "31 finalized grades · No finalized grade could be produced yet".
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/needsReviewAgreesJourneys']],
++  // "Welcome back, Garza, Oakley!"
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pathGreetsByNameJourneys']],
++  // The page read the chosen class only as it opened.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
++  // "No students match that search" on an empty roster nobody had searched.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
++  // Find looked for the "&" as a word.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+

@@ -1,0 +1,948 @@
+From bc46cec79f94acf85a8bae027c7902dfc8fbabe3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:47 +0000
+Subject: [PATCH] Polish batch ten
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- ATTENDANCE-KEEPS-PLACE (befb89474e92)
+- ATTENDANCE-BY-LAST-NAME (c4bb0c877291)
+- CLASSES-SAID-ONCE (dc7913f753a2)
+- CLASS-MEMBERSHIP-IS-TEXT (153ea5df0b39)
+- FIND-KEY-FOR-THIS-COMPUTER (2063f3c0522a)
+- PERIOD-ONCE-IN-CHOICES (5de0397ab532)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    | 30 +++++++
+ .../notes/attendance-by-last-name.md          | 11 +++
+ .../notes/attendance-keeps-place.md           | 13 +++
+ .../notes/class-membership-is-text.md         | 11 +++
+ .../switch-ledger/notes/classes-said-once.md  | 11 +++
+ .../notes/find-key-for-this-computer.md       | 11 +++
+ .../notes/period-once-in-choices.md           | 11 +++
+ .../src/ClassesWorkspace.jsx.json             |  4 +-
+ .../src/app/screenScopes.js.json              |  3 +
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
+ .../app/teacher/assignmentsTabView.jsx.json   |  1 +
+ .../teacher/AttendanceHistoryPanel.jsx.json   |  6 ++
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../teacher/LiveAttendancePanel.jsx.json      |  6 ++
+ .../teacher/StudentsRoster.jsx.json           |  1 +
+ src/ClassesWorkspace.jsx                      |  4 +-
+ src/app/screenScopes.js                       |  3 +-
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ src/app/teacher/assignmentsTabView.jsx        |  2 +-
+ .../teacher/AttendanceHistoryPanel.jsx        | 20 ++---
+ .../teacher/LessonPreflightModal.jsx          |  2 +-
+ .../teacher/LiveAttendancePanel.jsx           | 11 +--
+ src/components/teacher/StudentsRoster.jsx     |  2 +-
+ .../attendanceByLastNameJourneys.mjs          | 67 ++++++++++++++
+ .../attendanceKeepsPlaceJourneys.mjs          | 89 +++++++++++++++++++
+ .../classMembershipIsTextJourneys.mjs         | 58 ++++++++++++
+ .../classesSaidOnceJourneys.mjs               | 72 +++++++++++++++
+ .../findKeyForThisComputerJourneys.mjs        | 53 +++++++++++
+ .../periodOnceInChoicesJourneys.mjs           | 76 ++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 12 +++
+ 30 files changed, 568 insertions(+), 26 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/attendance-by-last-name.md
+ create mode 100644 docs/plans/switch-ledger/notes/attendance-keeps-place.md
+ create mode 100644 docs/plans/switch-ledger/notes/class-membership-is-text.md
+ create mode 100644 docs/plans/switch-ledger/notes/classes-said-once.md
+ create mode 100644 docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+ create mode 100644 docs/plans/switch-ledger/notes/period-once-in-choices.md
+ create mode 100644 docs/plans/switch-ledger/src/app/screenScopes.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+ create mode 100644 tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f18104539d645a4824a417bd1299caec43f65740..d0363b8aac36407ade37c86d5e54d9e3d330e4f6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -923,6 +923,36 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
++      - name: Marking attendance keeps your place
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
++      - name: Attendance goes by last name
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
++      - name: The Classes page says a period once
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
++      - name: A line that does nothing is not a button
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
++      - name: Find names the keys this computer has
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
++      - name: Choosing classes for a lesson says a period once
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/attendance-by-last-name.md b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d17b15e9020488c444535f5fe88f1e0e4bfa62ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
+@@ -0,0 +1,11 @@
++# Attendance goes by last name (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the live room's attendance and Attendance History listed students by first name. Students and the Discipline Tracker go by last name.
++
++**What changes, for a teacher:** both attendance lists go by last name, the order Students uses.
++
++**What does not:** how a name is written there ("Oakley Garza"), the marks, and what is saved. A student with no name on file is still last.
++
++Held by `tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/attendance-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d189507991acfdc709395fe245425fcf2e9d588
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
+@@ -0,0 +1,13 @@
++# Marking attendance keeps your place (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher who marks attendance by keyboard lost their place after every mark: the button switched itself off while it saved, so nothing on the page was marked as the one in use. In Chrome, the next Tab still went on to the next button.
++
++**What changes, for a teacher who uses the keyboard:** the button just pressed keeps its blue outline, and the keyboard stays on it, in the live room and on Attendance History.
++
++While a mark is saving in Attendance History, the buttons fade as they do in the live room; before, their words went gray.
++
++**What does not:** a second press while a mark is saving still does nothing. What is saved is the same.
++
++Held by `tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/class-membership-is-text.md b/docs/plans/switch-ledger/notes/class-membership-is-text.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dad74f82e4559c422013e02f988addc27093ab0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-membership-is-text.md
+@@ -0,0 +1,11 @@
++# A line that does nothing is not a button (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a student's page, a teacher who is not an administrator saw a button, "Class membership is managed in Administration". Pressing it did nothing.
++
++**What changes, for a teacher who is not an administrator:** the same words are a plain line of text.
++
++**What does not:** an administrator still has the class list there. "Support evidence report" beside it is still a button.
++
++Held by `tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/classes-said-once.md b/docs/plans/switch-ledger/notes/classes-said-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..de606259600e8ec58db72ebdd48c43fd93e09f32
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classes-said-once.md
+@@ -0,0 +1,11 @@
++# The Classes page says a period once (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** each class card said "Algebra II — Period 3" and then "Period 3" again, and the bar above said "Showing the class across all classes".
++
++**What changes, for a teacher:** a class whose name holds its period says it once, on its card and on its page. The bar no longer has that sentence on this page.
++
++**What does not:** a class whose name does not hold its period still shows it under the name. The sentence stays on every other page, where it says something ("Showing grades for this class").
++
++Held by `tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/find-key-for-this-computer.md b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f71a9026083227620ab98eae6356e2d817e9190
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
+@@ -0,0 +1,11 @@
++# Find names the keys this computer has (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in today's teacher view, "Find…" showed the Mac shortcut (⌘K) on every computer. A Chromebook or a Windows laptop has no such key.
++
++**What changes, for a teacher on a Chromebook or Windows:** it reads "Ctrl K", the words the new teacher view already uses. Those keys open Find, as they did.
++
++**What does not:** on a Mac it still reads ⌘K.
++
++Held by `tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/period-once-in-choices.md b/docs/plans/switch-ledger/notes/period-once-in-choices.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..356e29c70564b55cf4e253b1fe99808d29839888
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/period-once-in-choices.md
+@@ -0,0 +1,11 @@
++# Choosing classes for a lesson says a period once (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the class tick boxes of "Dates & Classes", and of the review before assigning, read "Algebra II — Period 3 · Period 3".
++
++**What changes, for a teacher:** a class whose name holds its period says it once.
++
++**What does not:** a class whose name does not hold its period still shows it ("Morning group · Period 1"). Which classes are ticked, and what is saved, are the same.
++
++Held by `tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index cae9b7818544024f1e77e8cd974255ef3255f60b..089bb113240c857d01b1a822c41caa316c9b5d8e 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"}
++{"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
++{"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/screenScopes.js.json b/docs/plans/switch-ledger/src/app/screenScopes.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d698380c62e3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/screenScopes.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f1a6ed8db1c9196f","at":"+33,2","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0e94597a922dee2779a017f3898c3381816869d4..8e8932045460bd98b9eeb281d097b8eabdafc806 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
+ {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 484948b45b8982b48937e685205871a2351268c3..51200aa3eee1ef045d85a6ed0207e665daf93701 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3e48f7d094ffbb6cb91665193e68a945b172630
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"a25eabc9188929e6","at":"+2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"aa5dab45d3b16277","at":"+314","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
++{"key":"d6c2eda49f7718c1","at":"+310,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
++{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8a6d3a02787aedb87cf00bb50891d37cb684cf8f..8895d1b12ea642fa41452c877b9917e2a1edf2bf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
++{"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..819011ed8a02e712c19abcf3b5c853c54c5968c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"a36170fb067965de","at":"+28","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
++{"key":"d2b82b53776e1870","at":"+56,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
++{"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 597833ab4d52db8ed951da003e2419c0107362ce..de912c73d9181b2064d3d52cf65400bd7132c1c0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
+ {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"}
+ ]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 7193eafe660071418de743f128e907e57997ee35..daaf1c504011394db43f955ffee9294fa466cb15 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -71,7 +71,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+                 onClick={() => chooseClass(classRecord.key)}
+                 style={{ textAlign: 'left', padding: '18px', borderRadius: '12px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', cursor: 'pointer' }}
+               >
+-                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div><div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>
++                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div>{!classRecord.name?.includes(period) && <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>}
+                 <div style={{ marginTop: '8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{periodStudents.length} student{periodStudents.length === 1 ? '' : 's'}</div>
+                 <div style={{ marginTop: '3px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{openCount} active assignment{openCount === 1 ? '' : 's'}</div>
+               </button>
+@@ -124,7 +124,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
+         <div>
+           <button type="button" onClick={() => chooseClass(null)} style={{ border: 'none', background: 'transparent', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', padding: 0, marginBottom: '6px' }}>&larr; All Classes</button>
+-          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>
++          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2>{!selectedClass.name?.includes(selectedPeriod) && <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>}
+         </div>
+         <div className="tw-row">
+           {onOpenLive && <button type="button" className="tw-btn" onClick={() => onOpenLive(classContext)}>Live view</button>}
+diff --git a/src/app/screenScopes.js b/src/app/screenScopes.js
+index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a505498d99 100644
+--- a/src/app/screenScopes.js
++++ b/src/app/screenScopes.js
+@@ -30,7 +30,8 @@ export const RECOVERY_ANNOUNCEMENT_MODES = new Set(['assignments', 'assignmentsC
+  */
+ export const CLASS_SCOPED_TABS = Object.freeze({
+   home: { scopeLabel: 'Showing what needs attention' },
+-  classesWorkspace: { scopeLabel: 'Showing the class' },
++  // No line of its own: "Showing the class for this class" said nothing.
++  classesWorkspace: {},
+   students: { scopeLabel: 'Showing the roster' },
+   grades: { scopeLabel: 'Showing grades' },
+   weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 74533ab32715c95894d27367dda95109735204f7..466213d9bbd0a75d07f27d74aad59124f2a964b4 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1055,7 +1055,7 @@ export default function TeacherWorkspace({
+             >
+               <span aria-hidden="true">🔍</span>
+               <span>Find…</span>
+-              <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>⌘K</kbd>
++              <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
+             </button>
+             {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
+             {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index 140c77aaffd82eae9da3e048e19a9dca057bd7e0..fb49391fa7c8d512bed318bef117d0aa5ae3f60a 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -340,7 +340,7 @@ export function renderAssignmentsTab(scope) {
+                                     : [...(current.assignedClassIds || []), classRecord.classId];
+                                   const periods = [...new Set(classes.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
+                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
+-                                })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
++                                })} /> {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+                               </label>
+                             );
+                           })}
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index 1ee18ef0c54de889bc69431c9ea9ff35539e5ce4..9a69e032f582f42844881c643c522bfac0298bfb 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName } from '../../platform/studentName';
++import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentLabel, formatStudentName } from '../../platform/studentName';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { classifySchoolDay, localDateKeyOf, MEETING_STATUS } from '../../platform/attendance/classMeetings.js';
+ import {
+@@ -160,15 +160,8 @@ export default function AttendanceHistoryPanel({
+     supportEvents: scopedEvents, classId, dateKey,
+   }), [scopedEvents, classId, dateKey]);
+ 
+-  // Named students by name; any with no name on file after them, by id.
+-  const sortedRoster = useMemo(() => roster
+-    .map((student) => ({
+-      student,
+-      id: String(student?.id || student?.studentId || ''),
+-      name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
+-    }))
+-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+-    .map((entry) => entry.student), [roster]);
++  // Named students by last name, as on Students; any with no name on file after them, by id.
++  const sortedRoster = useMemo(() => [...roster].sort(compareStudentsByName), [roster]);
+ 
+   const submitCorrection = async (student, mark) => {
+     if (!onRecordCorrection) return;
+@@ -307,10 +300,11 @@ export default function AttendanceHistoryPanel({
+                     <button
+                       key={option.value}
+                       type="button"
+-                      disabled={busyStudentId === id}
+-                      onClick={() => submitCorrection(student, option.value)}
++                      // Not `disabled`: that drops the keyboard's focus after every mark.
++                      aria-disabled={busyStudentId === id || undefined}
++                      onClick={() => { if (busyStudentId !== id) submitCorrection(student, option.value); }}
+                       aria-pressed={effective?.mark === option.value}
+-                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
++                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)', opacity: busyStudentId === id ? 0.55 : 1 }}
+                     >
+                       {option.label}
+                     </button>
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 3c814ed6919f8c86fb1fad460003255dc1246b16..6b713d61ca58fe45a69098b14fb81f10bec58a1c 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1577,7 +1577,7 @@ export const LessonPreflightModal = ({
+             return (
+               <label key={classRecord.classId || classRecord.period} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '0 14px', background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', borderRadius: 999, fontWeight: 800, cursor: 'pointer' }}>
+                 <input type="checkbox" style={checkboxStyle} checked={selected} onChange={() => toggleClassChoice(classRecord)} />
+-                {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
++                {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
+               </label>
+             );
+           })}
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index 63db22af7a7414f5a3550be33c45a72e6c385e10..a7cc40aef202b535d0d7c5e427efeb1ba21c1fed 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -4,7 +4,7 @@
+  * arrives then, or before with the workspace's idle prefetch
+  * (app/teacher/teacherPanels.js, teacher's first load).
+  */
+-import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../platform/studentName';
++import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
+ import { smallButtonStyle } from './liveMonitorStyles.js';
+ 
+@@ -17,7 +17,7 @@ const ATTENDANCE_LABEL = {
+ };
+ 
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null }) {
+-  // Named students by name, then any with no name on file (by id). The id is
++  // Named students by last name, as on Students, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+   const sorted = roster
+     .map((student) => ({
+@@ -25,7 +25,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+       id: String(student?.id || student?.studentId || ''),
+       name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
+     }))
+-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
++    .sort((a, b) => compareStudentsByName(a.student, b.student));
+   return (
+     <div style={{ margin: '-4px 0 14px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)' }}>
+       <div style={{ fontWeight: 900, color: 'var(--mm-text-strong)' }}>Today&apos;s Live Attendance</div>
+@@ -53,8 +53,9 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                   <button
+                     key={value}
+                     type="button"
+-                    disabled={busy}
+-                    onClick={() => onMark(student, value)}
++                    // Not `disabled`: that drops the keyboard's focus after every mark.
++                    aria-disabled={busy || undefined}
++                    onClick={() => { if (!busy) onMark(student, value); }}
+                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
+                     style={{ ...smallButtonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+                   >
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index fcd1bc38ac2e2d7e6df0ba397a9a5f5da362cc97..b3191d1f7634faf6f6ee4f1186685978fc8ba740 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -276,7 +276,7 @@ export default function StudentsRoster({
+             {isRootAdmin ? (
+               <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>
+             ) : (
+-              <button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800 }}>Class membership is managed in Administration</button>
++              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Class membership is managed in Administration</span>
+             )}
+             <button type="button" onClick={() => onGenerateIEPReport(selected)} style={{ padding: '9px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button>
+           </div>
+diff --git a/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..01c8172f9e8def3dde463cc4df0445d7625d9c8c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+@@ -0,0 +1,67 @@
++// ATTENDANCE LISTS STUDENTS BY LAST NAME, AS STUDENTS DOES.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Attendance went by first name, while Students, Weekly Path and the Discipline
++// Tracker go by last name, so a teacher reading a class list down one page lost
++// their place on the other. Here: the live room's attendance and Attendance
++// History list the class in the order Students uses.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const inRoom = async () => {
++    await page.getByRole('button', { name: 'Attendance', exact: true }).first().click();
++    await page.getByText("Today's Live Attendance").waitFor({ timeout: 60000 });
++  };
++  const inHistory = async () => {
++    const item = page.locator('nav, aside').getByRole('button', { name: /Attendance History/ }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++    await page.getByRole('button', { name: 'Show history' }).first().waitFor({ timeout: 60000 });
++  };
++
++  const names = (root) => root.evaluateAll((all) => all.map((item) => item.textContent.trim()).filter((said) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(said)));
++  const byLast = (list) => [...list].sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop()) || a.localeCompare(b));
++  await inRoom();
++  const room = await names(page.getByText("Today's Live Attendance").locator('..').locator('strong'));
++  check(room.length >= 6, `${label}: the live room lists the class`, room.length);
++  check(JSON.stringify(room) === JSON.stringify(byLast(room)), `${label}: the live room goes by last name`, room.join(', '));
++  await shot(page, `last-name-room-${label}`);
++  await inHistory();
++  const history = await names(page.locator('strong'));
++  check(history.length >= 6, `${label}: Attendance History lists the class`, history.length);
++  check(JSON.stringify(history) === JSON.stringify(byLast(history)), `${label}: Attendance History goes by last name`, history.join(', '));
++  await shot(page, `last-name-history-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nAttendance goes by last name.');
+diff --git a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4396018dae5dad036219a6ad7b8d1ab363a8f03
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+@@ -0,0 +1,89 @@
++// A KEYBOARD USER KEEPS THEIR PLACE WHILE MARKING ATTENDANCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// After each mark the pressed button was switched off while it saved, which dropped
++// the keyboard's place: no button was marked as the one in use.
++// (In Chromium the next Tab still found
++// its way to the next button.) Here, in the live room and on Attendance History: the mark is saved, the
++// keyboard is still on the button pressed, and Tab goes on to the next one. And
++// while a mark is saving, the student's buttons are faded and more presses save
++// nothing more.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const inRoom = async () => {
++    await page.getByRole('button', { name: 'Attendance', exact: true }).first().click();
++    await page.getByText("Today's Live Attendance").waitFor({ timeout: 60000 });
++  };
++  const inHistory = async () => {
++    const item = page.locator('nav, aside').getByRole('button', { name: /Attendance History/ }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++    await page.getByRole('button', { name: 'Show history' }).first().waitFor({ timeout: 60000 });
++  };
++
++  const where = () => page.evaluate(() => { const at = document.activeElement; return `${at.tagName} ${(at.innerText || at.getAttribute('aria-label') || '').trim().slice(0, 40)}`; });
++  for (const [place, open] of [['the live room', inRoom], ['Attendance History', inHistory]]) {
++    await open();
++    const late = page.getByRole('button', { name: 'Late', exact: true }).first();
++    await late.scrollIntoViewIfNeeded();
++    await late.focus();
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(1500);
++    check(await late.getAttribute('aria-pressed') === 'true', `${label}, ${place}: the mark is saved`);
++    check(await where() === 'BUTTON Late', `${label}, ${place}: the keyboard stays on the button`, await where());
++    await shot(page, `keeps-place-${place === 'the live room' ? 'room' : 'history'}-${label}`);
++    await page.keyboard.press('Tab');
++    check(/^BUTTON (Absent|Excused)$/.test(await where()), `${label}, ${place}: Tab goes on to the next one`, await where());
++    // Three presses at once, before the first is saved.
++    const events = () => page.evaluate(() => window.__mmHarnessStore.paths('').filter((entry) => /upport|ttendance/.test(entry)).length);
++    const before = await events();
++    const faded = await page.getByRole('button', { name: 'Present', exact: true }).first().evaluate(async (button) => {
++      // The page redraws right after each press, and the save takes longer.
++      const redrawn = () => new Promise((resolve) => { queueMicrotask(resolve); });
++      button.click();
++      await redrawn();
++      const { opacity } = getComputedStyle(button);
++      button.click();
++      await redrawn();
++      button.click();
++      return opacity;
++    });
++    await page.waitForTimeout(1500);
++    check(faded === '0.55', `${label}, ${place}: the buttons are faded while a mark is saving`, faded);
++    check(await events() === before + 1, `${label}, ${place}: three presses save one mark`, `${await events() - before} records`);
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe keyboard keeps its place.');
+diff --git a/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a57405d57592ed3e9504c33a246dea2a602eeadc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
+@@ -0,0 +1,58 @@
++// A LINE THAT DOES NOTHING IS NOT DRAWN AS A BUTTON.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// On a student's page a teacher who is not an administrator saw a button,
++// "Class membership is managed in Administration". Pressing it did nothing. Here
++// it is a line of text, and the working button beside it stays one.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++
++  await open(/Students$/);
++  await page.getByRole('row', { name: /Garza, Oakley/ }).first().getByRole('button', { name: 'Open', exact: true }).click();
++  const line = page.getByText('Class membership is managed in Administration');
++  await line.waitFor({ timeout: 60000 });
++  check(await page.getByRole('button', { name: /Class membership is managed/ }).count() === 0, `${label}: it is not a button`);
++  check(await line.isVisible(), `${label}: the line is still there`);
++  check(await page.getByRole('button', { name: 'Support evidence report' }).isVisible(), `${label}: the real button beside it is still one`);
++  await line.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await shot(page, `membership-${label}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA line that does nothing is a line.');
+diff --git a/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..991e3c759d92a3e6622f1912211b71bb05d9642f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+@@ -0,0 +1,72 @@
++// THE CLASSES PAGE SAYS A PERIOD ONCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Each class card read "Algebra II — Period 3", then "Period 3" under it, and the
++// bar above said "Showing the class across all classes". Here: a card whose name
++// holds its period says it once, a class whose name does not still says it, and
++// the bar names the class and nothing else.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const open = async (name) => {
++    const item = page.locator('nav, aside').getByRole('button', { name }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++  };
++
++  await open(/Classes$/);
++  await page.getByRole('heading', { name: 'Classes', exact: true }).waitFor({ timeout: 60000 });
++  const said = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
++  const card = async (name) => (await page.getByRole('button', { name }).filter({ hasText: /active assignment/ }).first().innerText()).replace(/\s+/g, ' ');
++  check((await card(/Algebra I — Period 1/)).split('Period 1').length === 2, `${label}: a card says its period once`, await card(/Algebra I — Period 1/));
++  check(!/Showing the class/.test(await said()), `${label}: the bar does not say "Showing the class across all classes"`);
++  await shot(page, `said-once-${label}`);
++  await page.getByRole('button', { name: /Algebra I — Period 1/ }).filter({ hasText: /active assignment/ }).first().click();
++  const heading = page.getByRole('heading', { name: 'Algebra I — Period 1', exact: true });
++  await heading.waitFor();
++  const top = (await heading.locator('..').innerText()).replace(/\s+/g, ' ');
++  check(top.split('Period 1').length === 2, `${label}: nor does the class page say it twice`, top);
++  check(!/Showing the class/.test(await said()), `${label}: nor "Showing the class for this class"`);
++  // A class whose name does not hold its period.
++  const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')));
++  const next = rows.map(([where, data]) => (/^classes\/[^/]+$/.test(where) && data.name === 'Algebra I — Period 1' ? [where, { ...data, name: 'Morning group' }] : [where, data]));
++  await page.addInitScript((value) => localStorage.setItem('mm-teacher-workflow-harness-db-v1', value), JSON.stringify(next));
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(/Classes$/);
++  await page.getByRole('button', { name: /Morning group/ }).filter({ hasText: /active assignment/ }).first().waitFor({ timeout: 60000 });
++  check(/Morning group Period 1 /.test(await card(/Morning group/)), `${label}: a name without its period still says it`, await card(/Morning group/));
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA period is said once.');
+diff --git a/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d86f8cfff8d47c5499e01e4dc2ee35fb1714bb59
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+@@ -0,0 +1,53 @@
++// FIND NAMES THE KEYS THIS COMPUTER HAS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Find showed the Mac shortcut on every computer. A Chromebook or a Windows
++// laptop has no such key. Here: a Chromebook and Windows read "Ctrl K", a Mac
++// still reads its own, and the keys named open Find.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const AGENTS = [
++  ['Chromebook', 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Ctrl K', 'Control+k'],
++  ['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Ctrl K', 'Control+k'],
++  ['Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', '⌘K', 'Meta+k'],
++];
++for (const [label, userAgent, keys, press] of AGENTS) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, userAgent });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const shown = (await page.getByRole('button', { name: /Find/ }).first().locator('kbd').innerText()).trim();
++  check(shown === keys, `${label}: Find reads "${keys}"`, shown);
++  await shot(page, `find-key-${label.toLowerCase()}`);
++  await page.keyboard.press(press);
++  check(await page.getByRole('dialog').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${label}: and those keys open it`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nFind names the keys this computer has.');
+diff --git a/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..381e0c0bb8f2495e546d472e614a9ffaebbf607c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+@@ -0,0 +1,76 @@
++// CHOOSING CLASSES FOR A LESSON SAYS A PERIOD ONCE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The class tick boxes of Dates & Classes, and of the review before assigning,
++// read "Algebra II — Period 3 · Period 3". Here: a class whose name holds its
++// period says it once, and a class whose name does not still says it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const LESSON = readFileSync(new URL('../../../teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', import.meta.url));
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  // One class whose name does not hold its period.
++  const rows = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORE);
++  const next = rows.map(([where, data]) => (/^classes\/[^/]+$/.test(where) && data.name === 'Algebra I — Period 1' ? [where, { ...data, name: 'Morning group' }] : [where, data]));
++  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORE, JSON.stringify(next)]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  const tab = page.locator('nav, aside').getByRole('button', { name: /Assignments/ }).first();
++  if (!(await tab.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await tab.click();
++  const holds = async (place, root) => {
++    const choices = root.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).filter({ hasText: /Period 3|Morning group/ });
++    await choices.first().waitFor({ timeout: 120000 });
++    const said = (await choices.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
++    check(said.includes('Algebra II — Period 3'), `${label}, ${place}: a period in the name is said once`, said.join(' | '));
++    check(said.includes('Morning group · Period 1'), `${label}, ${place}: a name without it still says it`, said.join(' | '));
++    await choices.first().scrollIntoViewIfNeeded();
++    await shot(page, `period-once-${place === 'the review' ? 'review' : 'dates'}-${label}`);
++  };
++  const more = page.getByRole('button', { name: /^More actions for/ }).first();
++  await more.waitFor({ timeout: 60000 });
++  await more.click();
++  await page.getByRole('menuitem', { name: 'Dates & Classes', exact: true }).first().click();
++  await holds('Dates & Classes', page.locator('#root'));
++  // The review of a new lesson: a real lesson file, through the real creator.
++  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'lesson.json', mimeType: 'application/json', buffer: LESSON });
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 300000 });
++  await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Classes/ }).click();
++  await holds('the review', review);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA period is said once in the choices.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 708f7106cda26be17d07530bc9826a4bd46dab70..bee379cfbf2629d4ba2f660e44112e35cfa944b6 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -130,6 +130,18 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
+   // Find looked for the "&" as a word.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
++  // Each mark dropped the keyboard's place.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
++  // Two attendance lists went by first name, the rest of the product by last.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
++  // "Algebra II — Period 3", then "Period 3" again.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
++  // A button that did nothing for a teacher.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
++  // The Mac shortcut was shown on a Chromebook.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
++  // "Algebra II — Period 3 · Period 3"
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+

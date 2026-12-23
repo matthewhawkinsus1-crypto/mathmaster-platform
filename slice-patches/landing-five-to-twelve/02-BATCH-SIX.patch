@@ -1,0 +1,769 @@
+From 9067c04b2c5d1919352b2ad94c0fdad87cd7c890 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:16:47 +0000
+Subject: [PATCH] Polish batch six
+
+One commit for these patches of the polish fixes lane, each audited on its own:
+- DEMO-PATH-NAMED (5eef9f58acd0)
+- UPGRADE-NAMES-THE-QUESTION (d55d617b1e38)
+- ACCOUNTS-TAB-NAMED (8683e4d17f6e)
+- NO-DATABASE-TEXT (99dbf60ede8b)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  20 ++++
+ .../switch-ledger/notes/accounts-tab-named.md |  11 ++
+ .../switch-ledger/notes/demo-path-named.md    |  11 ++
+ .../switch-ledger/notes/no-database-text.md   |  11 ++
+ .../notes/upgrade-names-the-question.md       |  11 ++
+ .../components/admin/ClassesAdmin.jsx.json    |   4 +
+ .../components/demo/DemoExperience.jsx.json   |   5 +
+ .../components/student/MyMathPathApp.jsx.json |   5 +
+ .../student/PathSessionPlayer.jsx.json        |   3 +
+ .../AssignmentContentUpgradeModal.jsx.json    |  10 +-
+ .../teacher/UpgradeQuestionWords.jsx.json     |   3 +
+ src/components/admin/ClassesAdmin.jsx         |   4 +-
+ src/components/demo/DemoExperience.jsx        |   6 +-
+ src/components/student/MyMathPathApp.jsx      |  12 +-
+ src/components/student/PathSessionPlayer.jsx  |   2 +
+ .../teacher/AssignmentContentUpgradeModal.jsx |  28 ++++-
+ .../teacher/UpgradeQuestionWords.jsx          |  17 +++
+ .../accountsTabNamedJourneys.mjs              |  50 +++++++++
+ .../teacherWorkflow/demoPathNamedJourneys.mjs |  71 ++++++++++++
+ .../noDatabaseTextJourneys.mjs                |  71 ++++++++++++
+ .../upgradeNamesTheQuestionJourneys.mjs       | 106 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   8 ++
+ .../platform/phase8DemoAdminPractice.test.mjs |   4 +-
+ 23 files changed, 459 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/accounts-tab-named.md
+ create mode 100644 docs/plans/switch-ledger/notes/demo-path-named.md
+ create mode 100644 docs/plans/switch-ledger/notes/no-database-text.md
+ create mode 100644 docs/plans/switch-ledger/notes/upgrade-names-the-question.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json
+ create mode 100644 src/components/teacher/UpgradeQuestionWords.jsx
+ create mode 100644 tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index c52aca3ae5d28fc7a737b3ed9864c916da2067f7..80ff553e2ebd06a09c5dbcea06b5bc93f136019a 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -838,6 +838,26 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
++      - name: Demo school, a student's My Math Path
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
++      - name: Upgrade to Content V2 names and shows its questions
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
++      - name: Classes & rosters names a tab that is there
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
++      - name: My Math Path, when the server refuses
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/accounts-tab-named.md b/docs/plans/switch-ledger/notes/accounts-tab-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..08073e0826c74c1a02f0255fdfb0817b5f357fbb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accounts-tab-named.md
+@@ -0,0 +1,11 @@
++# Classes & rosters names the right tab (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on Administration, Classes & rosters, two lines sent you to "Sign-in access". No tab has that name.
++
++**What changes:** both say "Accounts & sign-in", the tab's own name.
++
++**What does not:** everything else on the tab. Search and adding a student there are not part of this.
++
++Held by `tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/demo-path-named.md b/docs/plans/switch-ledger/notes/demo-path-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8c4dd9412ab73ae85bb5d33d72f7cd2fbab010f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-path-named.md
+@@ -0,0 +1,11 @@
++# The demo school names the skill (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the demo school, a student's My Math Path session was headed "this skill" and labelled "LIVE · CLIENT ONLY · NO SERVER DATA". Its last screen spoke of server requests and recommendation writes.
++
++**What changes:** the session is headed with the skill's own name ("Systems of Equations"), and both screens carry the label the rest of the demo student view has, "VIEW AS DEMO STUDENT". The last screen says how many were correct. No new words.
++
++**What does not:** the questions, the marking, a real student's My Math Path. The page before it still says the session runs only in this browser.
++
++Held by `tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/no-database-text.md b/docs/plans/switch-ledger/notes/no-database-text.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..683a56e3c96c3ad0143a660aa1a0fb2afa5f335b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-database-text.md
+@@ -0,0 +1,11 @@
++# My Math Path shows no database text (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** when the server refused to give a student's mastery record or practice history, My Math Path showed the database's own words ("evaluation error at L1204:26…") to the teacher and to the student.
++
++**What changes:** the red box says "Mastery data is unavailable." or "Practice history is temporarily unavailable.", sentences these screens already had. With no Wi-Fi it says so. The raw text goes to the browser console, for support.
++
++**What does not:** what is read, who may read it, and the rest of the screen.
++
++Held by `tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/upgrade-names-the-question.md b/docs/plans/switch-ledger/notes/upgrade-names-the-question.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..87b9fc24c6cf3a9bfc7c6d4c8daf3941d8dee83a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/upgrade-names-the-question.md
+@@ -0,0 +1,11 @@
++# A content upgrade shows questions a teacher can read (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the Upgrade to Content V2 dialog named questions by the lesson file's ids ("m3l1-dol-1") and showed wording with its blanks unfilled ("Solve {{equation}}.").
++
++**What changes:** each question is named by its place ("Question 1"). Wording with blanks shows an example with its equation written as mathematics, marked "For example:", with the same numbers before and after. A blank that cannot be filled shows as ____.
++
++**What does not:** what the upgrade does, its choices, and every other line of the dialog.
++
++Held by `tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ace528cefdf3a0a1be8025da24cbb33f552dbdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..342dd3530d0019507a8bc236422dac692189f16d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1da54c8246d684c3a891c05b6bd78ac1b0c9f2f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..846c7c57440923d0e594f9405dd1ae8d3183d66d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+index aaa51dc2a18a010979ae3510a142b51edce7682f..b7e1251efd8379904eb81d7ecb196c79b9286d66 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"}
++{"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"8f746341d7e93c4f","at":"+52,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"a27ff42333a1dadd","at":"+238,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"b0efbd41b870f1a5","at":"+1","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"b13020896150922c","at":"+18,14","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
++{"key":"c9f1e2b67f3efb84","at":"+262","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json b/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e1711ec9cc6d7ddb69e869dd78e3a67c69bad69
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"727f41e5fd94fdde","at":"+1,17 (added)","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
++]
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index 8f1cc49d81f1f1235b24ee5f605cd620630d414a..10a7045995f5b4a7bc5d175b0f32c7a779006e19 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -380,7 +380,7 @@ export default function ClassesAdmin() {
+             {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
+           </button>
+           {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
+-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Sign-in access before assigning one.</span>}
++          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
+         </div>
+       </section>
+ 
+@@ -498,7 +498,7 @@ export default function ClassesAdmin() {
+           ))}
+         </div>
+         <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+-          Permanent deletion lives with the student account under Sign-in access, and asks for the student ID to be typed.
++          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
+         </p>
+       </section>
+     </div>
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index bec00508b7e736a1b34f2475e6b1749b2f1c6203..2fbc7f2fbb6c97b7eb6bfdef0f9583a1f0516c40 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -132,7 +132,7 @@ function DemoMathPathSession({ student, onBack, onUpdate }) {
+   const [grading, setGrading] = useState(null);
+   const current = questions[index];
+   const finished = completed >= questions.length && questions.length > 0;
+-  const session = { sessionKind: 'practice', requiredQuestions: questions.length, target: { alignmentKey: student.mathPath.current }, summary: { completedQuestions: completed, correctQuestions: correct, independentSuccesses: correct } };
++  const session = { sessionKind: 'practice', requiredQuestions: questions.length, skillName: student.mathPath.current, target: { alignmentKey: student.mathPath.current }, summary: { completedQuestions: completed, correctQuestions: correct, independentSuccesses: correct } };
+ 
+   const persist = (patch) => onUpdate({ demoSession: { index, attempts, completed, correct, ...patch } });
+   const submit = async (payload) => {
+@@ -161,11 +161,11 @@ function DemoMathPathSession({ student, onBack, onUpdate }) {
+   };
+ 
+   if (!questions.length) return <section style={card}><button type="button" onClick={onBack} style={button}>← Back</button><p>No demo path questions are configured.</p></section>;
+-  if (finished) return <section style={{ ...card, textAlign: 'center', maxWidth: 620, margin: '0 auto' }}><span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>CLIENT-ONLY DEMO PATH</span><h2>Path session complete</h2><p>{correct} of {questions.length} questions were completed correctly. No server request, mastery evidence, or recommendation write was created.</p><button type="button" onClick={onBack} style={primaryButton}>Return to My Math Path</button></section>;
++  if (finished) return <section style={{ ...card, textAlign: 'center', maxWidth: 620, margin: '0 auto' }}><span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>VIEW AS DEMO STUDENT</span><h2>Path session complete</h2><p>{correct} of {questions.length} questions were completed correctly.</p><button type="button" onClick={onBack} style={primaryButton}>Return to My Math Path</button></section>;
+ 
+   return (
+     <div>
+-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="button" onClick={onBack} style={{ ...button, border: 0, color: 'var(--mm-primary)' }}>← Back to My Math Path</button><span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>LIVE · CLIENT ONLY · NO SERVER DATA</span></div>
++      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><button type="button" onClick={onBack} style={{ ...button, border: 0, color: 'var(--mm-primary)' }}>← Back to My Math Path</button><span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>VIEW AS DEMO STUDENT</span></div>
+       <PathSessionPlayer
+         key={current.questionInstanceId}
+         // The teacher's page has its main; the student's session inside it is not a second (TT27).
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d0dee3bc18577396ee92ac44f549beaa..c4935e0b6212bced89a9773412993b84d46481cc 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -9,6 +9,7 @@ import MyMathPathProgress from './MyMathPathProgress.jsx';
+ import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
+ import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
++import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+ import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+ import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
+@@ -961,9 +962,16 @@ export const MyMathPathApp = (props) => {
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+     ]);
+     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
+-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
++    else {
++      // The database's own words ("evaluation error at L1204") are for support, not for the page.
++      console.error('Could not load the mastery state:', masteryResult.reason);
++      setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
++    }
+     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
+-    else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
++    else {
++      console.error('Could not load the practice history:', historyResult.reason);
++      setHistoryError(studentErrorSentence(historyResult.reason, 'Practice history is temporarily unavailable.'));
++    }
+     if (passProgressResult.status === 'fulfilled') {
+       setSkillProgressByTEKS(passProgressResult.value?.byTeksCode || {});
+     } else {
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a9245ce10e32a0423e609f84244c745b..21017cab9dd3e9025e6d431899276f37d5a12fe1 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -85,6 +85,8 @@ const DECISION_TONE = {
+ 
+ /** The skill a student is working on, named the way a student names it. */
+ const skillNameFor = (questionInstance, session) => {
++  // The demo school's skills are named, not standards with a code to look up.
++  if (session?.skillName) return session.skillName;
+   const code = toDisplayCode(
+     questionInstance?.teksCode
+     || questionInstance?.alignmentKey
+diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+index 633b5573a9fa38fe4e7ddaf6ac3b1adebc4868da..1c0ad83e356dfd388e35554c323b871c88b1cbfb 100644
+--- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
++++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+ import Dialog from '../../ui/Dialog.jsx';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService.js';
+ 
+@@ -15,6 +15,20 @@ const LABELS = {
+   fundamental: 'Fundamental correction',
+ };
+ 
++const questionsOf = ({ sections, questions }) => (
++  sections?.length ? sections.flatMap((section) => section?.questions || []) : questions || []
++);
++
++// A question by its place in the lesson, as every other screen names it. Its
++// id is the lesson file's own.
++const placeOf = (questions, { questionId, flatIndex = questions.findIndex((question) => question?.questionId === questionId) }) => (
++  Number.isInteger(flatIndex) && flatIndex >= 0 ? `Question ${flatIndex + 1}` : questionId
++);
++
++// The mathematics and the generator, asked for only once there are words to
++// show. If they cannot be fetched, the words are shown as they were sent.
++const QuestionWords = lazy(() => import('./UpgradeQuestionWords.jsx').catch(() => ({ default: ({ text }) => text })));
++
+ function upgradeError(error, fallback) {
+   const errorCode = String(error?.code || '').trim();
+   const reason = String(error?.details?.reason || '').trim();
+@@ -35,6 +49,8 @@ export default function AssignmentContentUpgradeModal({
+   onUpgraded,
+ }) {
+   const [preview, setPreview] = useState(null);
++  const liveQuestions = questionsOf(assignment);
++  const releaseQuestions = questionsOf(targetAssignment);
+   const [loading, setLoading] = useState(true);
+   const [committing, setCommitting] = useState(false);
+   const [error, setError] = useState(null);
+@@ -204,22 +220,23 @@ export default function AssignmentContentUpgradeModal({
+                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+                   {preview.recovery.map((entry) => (
+                     <li key={entry.questionId}>
+-                      <strong>{entry.questionId}</strong>: {entry.ok ? 'Recovery will be added.' : `No Recovery: ${(entry.issues || []).map((item) => item.message).join(' ')}`}
++                      <strong>{placeOf(liveQuestions, entry)}</strong>: {entry.ok ? 'Recovery will be added.' : `No Recovery: ${(entry.issues || []).map((item) => item.message).join(' ')}`}
+                     </li>
+                   ))}
+                 </ul>
+               </div>
+             )}
+ 
++            <Suspense fallback={null}>
+             <div style={{ display: 'grid', gap: 10 }}>
+               {(preview.changes || []).filter((change) => change.classification !== 'unchanged').map((change) => (
+                 <article key={change.questionId} style={{ border: '1px solid var(--mm-border)', borderRadius: 9, padding: 12 }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+-                    <strong>{change.questionId}</strong>
++                    <strong>{placeOf(liveQuestions, change)}</strong>
+                     <span>{LABELS[change.classification] || change.classification}</span>
+                   </div>
+-                  {change.beforePrompt && <p style={{ marginBottom: 4 }}><strong>Before:</strong> {change.beforePrompt}</p>}
+-                  {change.afterPrompt && <p style={{ marginTop: 4 }}><strong>V{preview.toVersion}:</strong> {change.afterPrompt}</p>}
++                  {change.beforePrompt && <p style={{ marginBottom: 4 }}><strong>Before:</strong> <QuestionWords text={change.beforePrompt} questions={liveQuestions} questionId={change.questionId} /></p>}
++                  {change.afterPrompt && <p style={{ marginTop: 4 }}><strong>V{preview.toVersion}:</strong> <QuestionWords text={change.afterPrompt} questions={releaseQuestions} questionId={change.questionId} /></p>}
+                   {change.reason && <p style={{ color: 'var(--mm-text-muted)' }}>{change.reason}</p>}
+                   {change.classification === 'fundamental' && (
+                     <label style={{ display: 'block', fontWeight: 800 }}>
+@@ -242,6 +259,7 @@ export default function AssignmentContentUpgradeModal({
+                 </article>
+               ))}
+             </div>
++            </Suspense>
+           </>
+         )}
+ 
+diff --git a/src/components/teacher/UpgradeQuestionWords.jsx b/src/components/teacher/UpgradeQuestionWords.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e257a3c58eca7c90617c6734dc1e207d58c716d
+--- /dev/null
++++ b/src/components/teacher/UpgradeQuestionWords.jsx
+@@ -0,0 +1,17 @@
++import { generateQuestion } from '../../problemGenerator.js';
++import MathText from '../common/MathText.jsx';
++
++/**
++ * A question's wording in the content upgrade dialog, as a student reads it.
++ * One written with blanks ("Solve {{equation}}.") is filled by the generator
++ * that fills it for the class, from the same draw before and after, and marked
++ * an example. One it cannot fill shows ____ for each blank.
++ */
++export default function UpgradeQuestionWords({ text, questions, questionId }) {
++  if (!/\{\{[^{}]*\}\}/.test(text)) return <MathText>{text}</MathText>;
++  const question = questions.find((entry) => entry?.questionId === questionId);
++  const built = question ? String(generateQuestion(question, `preview|preview|${questionId}`)?.prompt || '') : '';
++  return built && !/\{\{/.test(built)
++    ? <>For example: <MathText>{built}</MathText></>
++    : <MathText>{text.replace(/\{\{[^{}]*\}\}/g, '____')}</MathText>;
++}
+diff --git a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bcdd98f35f5a3a3201d6d19214fac977ac9b9a9
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+@@ -0,0 +1,50 @@
++// CLASSES & ROSTERS SENDS AN ADMINISTRATOR TO A TAB THAT IS THERE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// Two lines on the Classes & rosters tab said "under Sign-in access". No tab has
++// that name: it is "Accounts & sign-in". Here: each tab the page names is one of
++// the tabs beside it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${PAGE}?reset=1&rootAdmin=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.getByRole('button', { name: /^Administration$/ }).first().click({ timeout: 90000 });
++const tabs = page.getByRole('tablist', { name: 'Administration sections' });
++await tabs.waitFor({ timeout: 60000 });
++const names = (await tabs.getByRole('tab').allInnerTexts()).map((name) => name.trim());
++const note = page.getByText(/Permanent deletion lives with/);
++await note.waitFor({ timeout: 30000 });
++await note.scrollIntoViewIfNeeded();
++const said = (await note.innerText()).match(/under (.+?), and/)?.[1];
++check(names.includes(said), 'the tab it names is a tab', `"${said}" is not one of ${names.join(' | ')}`);
++check(!/Sign-in access/.test(await page.locator('main').last().innerText()), 'the old name is gone');
++await shot(page, 'accounts-tab');
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nEvery tab the page names is there.');
+diff --git a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2903aaa08cdf16686c0ee6388e4d2c6d46525164
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+@@ -0,0 +1,71 @@
++// THE DEMO SCHOOL NAMES THE SKILL.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// In the demo school a visitor opens a student's My Math Path. The session was
++// headed "this skill" and labelled "LIVE · CLIENT ONLY · NO SERVER DATA", and its
++// last screen spoke of servers and writes. Here: the skill's own name, and no
++// programmer's label, from the first question to the last screen.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++await open(page, /Demo Experience/);
++await page.getByRole('button', { name: 'Students', exact: true }).last().click();
++await page.getByRole('button', { name: /View as/ }).first().click();
++await page.getByRole('navigation', { name: 'Demo student sections' }).getByRole('button', { name: 'My Math Path' }).click();
++const skill = (await page.getByText('CURRENT PATH').locator('xpath=following-sibling::h3').innerText()).trim();
++await page.getByRole('button', { name: /(Start|Continue) live path/ }).click();
++const heading = page.locator('main header strong').first();
++await heading.waitFor({ timeout: 30000 });
++await page.waitForTimeout(800);
++check((await heading.innerText()).trim() === skill, `the session is headed with the skill, ${skill}`, await heading.innerText());
++const LABEL = /CLIENT[- ]ONLY|SERVER DATA|server request|recommendation write/i;
++const main = page.locator('main').last();
++check(!LABEL.test(await main.innerText()), 'no programmer\'s label on the session');
++await shot(page, 'demo-path');
++// Every question, answered wrongly until it closes, to the last screen.
++const over = page.getByRole('heading', { name: 'Path session complete' });
++for (let press = 0; press < 40 && !(await over.isVisible()); press += 1) {
++  const box = page.getByRole('textbox').last();
++  if (await box.isVisible().catch(() => false)) await box.fill('0').catch(() => {});
++  await page.getByRole('button', { name: /^(Check|Submit|Next|Try)/ }).first().click({ timeout: 3000 }).catch(() => {});
++  await page.waitForTimeout(150);
++}
++check(await over.isVisible(), 'the last screen is reached');
++check(!LABEL.test(await main.innerText()), 'no programmer\'s label on the last screen');
++await shot(page, 'demo-path-over');
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe demo session is named for its skill.');
+diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6c92af304ae99c262fb024540f40ade6ff75739
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+@@ -0,0 +1,71 @@
++// NO DATABASE TEXT ON A MATH PATH.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// When the server refused to give a student's mastery record, My Math Path showed
++// the database's own words in a red box ("evaluation error at L1204:26"). Here:
++// the screen's own sentence, for the teacher and for the student.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const RAW = "evaluation error at L1204:26 for 'get' @ L1204, false for 'get' @ L1311";
++const refuse = async (page) => page.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
++  const response = await route.fetch();
++  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
++  await route.fulfill({ response, body });
++});
++for (const who of ['teacher', 'student']) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${who}: page error ${error.message}`));
++  await refuse(page);
++  if (who === 'teacher') {
++    await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    await open(page, /Students$/);
++    await page.locator('table tbody tr').filter({ hasText: 'Harper' }).first().getByRole('button', { name: 'Open', exact: true }).click({ timeout: 30000 });
++    await page.getByRole('tab', { name: 'My Math Path', exact: true }).click({ timeout: 30000 });
++  } else {
++    await page.goto(`${PAGE}?reset=1&as=student&studentId=910001&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText(/Welcome, /).first().waitFor({ timeout: 60000 });
++    await page.getByRole('link', { name: /My Math Path/ }).or(page.getByRole('button', { name: /My Math Path/ })).first().click();
++  }
++  const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
++  await alert.waitFor({ timeout: 45000 }).catch(() => {});
++  const words = (await page.locator('main').last().innerText());
++  check(!/evaluation error|@ L\d/.test(words), `${who}: no database text`, (words.match(/.*evaluation error.*/) || [''])[0]);
++  check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
++  await alert.scrollIntoViewIfNeeded().catch(() => {});
++  await shot(page, `path-refused-${who}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA refusal is said in words.');
+diff --git a/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..62162b6781beee009bfef93dbd682f6af22841ed
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
+@@ -0,0 +1,106 @@
++// A CONTENT UPGRADE SHOWS QUESTIONS, NOT THE LESSON FILE.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The dialog named each question by the file's own id ("m3l1-dol-1") and showed
++// its wording with the blanks unfilled ("Solve {{equation}}."). Here: "Question
++// 4", an example with its equation typeset, the same numbers before and after,
++// and ____ where nothing can fill a blank.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const open = async (page, name) => {
++  const item = page.locator('nav, aside').getByRole('button', { name }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++};
++
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++// Unit 3, Lesson 1's own question.
++const TEMPLATE = {
++  questionId: 'm3l1-dol-1', activityRole: 'warmup', prompt: 'Solve {{equation}}.', dok: 2, difficultyBand: 2,
++  standard: 'A.5A', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }], studentActions: ['solveStepByStep'],
++  questionFamily: { id: 'linear.multiStepEquation', version: 2, constraints: { solutionCase: 'one' } },
++};
++const PLAN = {
++  fromVersion: 1, toVersion: 2, liveAssignmentRevision: 1, targetAssignmentRevision: 1, planHash: 'harness', affectedStudentCount: 6,
++  counts: { clarificationOnly: 2 }, recovery: [{ questionId: 'm3l1-dol-1', ok: true }],
++  changes: [
++    { questionId: 'm3l1-dol-1', flatIndex: 0, classification: 'clarificationOnly', beforePrompt: 'Solve {{equation}}.', afterPrompt: 'Solve {{equation}}. Show each step.' },
++    { questionId: 'm3l1-gone-2', flatIndex: 1, classification: 'clarificationOnly', beforePrompt: 'Is {{value}} a solution?', afterPrompt: 'Is $x = 4$ a solution?' },
++  ],
++};
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport: device });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++  // This plan, in place of any the harness answers with.
++  await page.route(/teacherWorkflow\/fakeFunctions\.js/, async (route) => {
++    const response = await route.fetch();
++    const body = (await response.text()).replace(/harness\.calls\.push\(\{[^}]*\}\);/, `$& if (name === 'previewAssignmentContentUpgrade') return { data: ${JSON.stringify(PLAN)} };`);
++    await route.fulfill({ response, body });
++  });
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.addInitScript(([key, template]) => {
++    const saved = localStorage.getItem(key);
++    if (!saved || saved.includes('"familyId":"harness-family"')) return;
++    localStorage.setItem(key, JSON.stringify(JSON.parse(saved).map(([where, data]) => {
++      const version = { 'assignments/a-today': 1, 'assignments/a-library': 2 }[where];
++      if (!version) return [where, data];
++      const question = { ...template, prompt: version === 2 ? 'Solve {{equation}}. Show each step.' : template.prompt };
++      const put = (questions) => [question, ...(questions || []).slice(1)];
++      return [where, {
++        ...data, contentLineage: { familyId: 'harness-family', version },
++        ...(data.questions ? { questions: put(data.questions) } : {}),
++        ...(data.sections ? { sections: data.sections.map((section, index) => (index ? section : { ...section, questions: put(section.questions) })) } : {}),
++      }];
++    })));
++  }, [STORE, TEMPLATE]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await open(page, /Assignments$/);
++  await page.getByRole('button', { name: /Elimination/ }).first().waitFor({ timeout: 20000 });
++  await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++  await page.getByRole('menuitem', { name: /Upgrade to Content V2/ }).click();
++  const dialog = page.getByRole('dialog', { name: 'Upgrade assignment content' });
++  await dialog.getByRole('button', { name: /Upgrade and Save/ }).waitFor({ timeout: 20000 });
++  await dialog.locator('article').first().waitFor({ timeout: 20000 });
++  await dialog.locator('article').first().scrollIntoViewIfNeeded();
++  await page.waitForTimeout(1500);
++  const words = await dialog.innerText();
++  check(!/m3l1-/.test(words), `${device.name}: no file id`, (words.match(/m3l1-\S*/g) || []).join(' '));
++  check(/Question 1/.test(words) && /Question 2/.test(words), `${device.name}: each question by its place`);
++  check(!/\{\{/.test(words), `${device.name}: no unfilled blank`, (words.match(/.*\{\{.*/) || [''])[0]);
++  const lines = dialog.locator('article').first().locator('p');
++  const maths = await lines.evaluateAll((all) => all.slice(0, 2).map((line) => [...line.querySelectorAll('math-span')].map((math) => math.getAttribute('aria-label') || math.textContent).join('|')));
++  check(maths.length === 2 && maths[0] && maths[0] === maths[1], `${device.name}: an example with its equation typeset, the same before and after`, JSON.stringify(maths));
++  check(/For example: Solve/.test(words), `${device.name}: it is marked an example`);
++  check(/Is ____ a solution\?/.test(words), `${device.name}: a blank nothing can fill is a blank`);
++  await shot(page, `upgrade-questions-${device.name}`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe upgrade dialog shows questions a teacher can read.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 3e288e9adbcb820d0326aad14ae02c3e74ef4de1..a681777071da26f8b0b642e822dcbbfb6a4440fa 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -96,6 +96,14 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
++  // The demo school names the skill.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
++  // The upgrade dialog shows questions, not the lesson file.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/upgradeNamesTheQuestionJourneys']],
++  // Classes & rosters names a tab that is there.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
++  // A refused My Math Path read is said in words.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/phase8DemoAdminPractice.test.mjs b/tests/platform/phase8DemoAdminPractice.test.mjs
+index 4164dff20f39a99b92f33af184350bdda78bc1f4..e958fc9bd5d481862e992be39d0e491b4822ae31 100644
+--- a/tests/platform/phase8DemoAdminPractice.test.mjs
++++ b/tests/platform/phase8DemoAdminPractice.test.mjs
+@@ -45,7 +45,9 @@ test('blank demo student has a fresh experience and at least one current live as
+ test('demo uses the real question renderer and live client-only Path player instead of a hard-coded showcase equation', () => {
+   assert.match(demoSource, /QuestionEngine/);
+   assert.match(demoSource, /PathSessionPlayer/);
+-  assert.match(demoSource, /CLIENT-ONLY DEMO PATH|CLIENT ONLY/);
++  // Said in a visitor's words, beside the button that starts the session. The programmer's labels are gone.
++  assert.match(demoSource, /Demo path sessions run entirely in this browser/);
++  assert.doesNotMatch(demoSource, /CLIENT[- ]ONLY|NO SERVER DATA|No server request/);
+   assert.match(demoSource, /Start Guided Presentation/);
+   assert.match(demoSource, /DEMO TEACHER ACCOUNT/);
+   assert.doesNotMatch(demoSource, /pathSessionService|submitPathResponse|startMyMathPathSession/);
+-- 
+2.43.0
+

@@ -1,6 +1,7 @@
 # Polish fixes
 
-- **State (2026-12-23, 10:14 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Audit nine takes five of batch twelve, and has a second cut of the sixth.
+- **State (2026-12-23, 11:20 UTC):** the owner said yes to polish groups 1 to 5 and 7 to 9. The landing set for them, `slice-patches/landing/`, is **not to be landed as it is**: it is cut again after pull requests #901, #925, #926, #928 and finding 57, and one patch in file 04 fails the large-text walk. Audit eight takes batches three and four, second cuts included. Batches five to nine, twenty-three patches, are audited; seven to nine, and batches ten and eleven, twelve patches, are audited too. All passed their full run and wait for the shared walks. Audit nine takes five of batch twelve, and has a second cut of the sixth.
+- **Landing files for batches five to twelve:** `slice-patches/landing-five-to-twelve/`, on main `c9734b4b6bbe`, for when the owner says yes.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
 - **Before a batch goes to the lead:** the full test run, and the shared walks (forced colors, accessibility, large text) on everything together.
 - **Next:** rows no other lane holds, checked first against `docs/handoffs/lanes/polish-from-lanes-lead.md` on `claude/lanes-lead`.
@@ -63,49 +64,51 @@
 | 380 | ACCOUNTS-TAB-NAMED | Batch six, the tab's name only: audited, TAKE; waits for the owner |
 | 241 | NO-DATABASE-TEXT | Batch six: audited, TAKE; waits for the owner |
 | 55, 246 | | Dropped: the student screens lane has them |
-| 420 | RECOVERY-SAYS-THE-CAP | Batch seven: audited, TAKE; full run clean; walks going |
-| N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: audited, TAKE; full run clean; walks going |
-| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven, second cut: audited, TAKE; full run clean; walks going |
+| 420 | RECOVERY-SAYS-THE-CAP | Batch seven: audited, TAKE; full run and walks clean |
+| N62 | TEAMS-TAB-WITHOUT-CLASSES | Batch seven: audited, TAKE; full run and walks clean |
+| 419 | CLOSED-RECOVERY-NOT-READY | Batch seven, second cut: audited, TAKE; full run and walks clean |
 | N65 | | Dropped: the grades 6 to 8 tools lane has a fuller fix |
 | 416 | | Not worth a patch: it would save about 30 pixels, and the new student view replaces that header |
-| 436 | WEEKLY-COUNT-AS-SET | Batch eight: audited, TAKE; full run clean; walks going |
-| 406 | LEFT-THE-LESSON | Batch eight: audited, TAKE; full run clean; walks going |
-| 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: audited, TAKE; full run clean; walks going |
-| 164 | ONE-COLOUR-MENU | Batch eight: audited, TAKE; full run clean; walks going |
-| 414 | LABEL-BESIDE-ITS-BOX | Batch nine: audited, TAKE; full run clean; walks going |
-| 441 | NEEDS-REVIEW-AGREES | Batch nine: audited, TAKE; full run clean; walks going |
-| 444 | PATH-GREETS-BY-NAME | Batch nine: audited, TAKE; full run clean; walks going |
-| 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: audited, TAKE; full run clean; walks going |
-| N59 | NO-SEARCH-NO-MATCH | Batch nine: audited, TAKE; full run clean; walks going |
-| N75 | FIND-WITH-AND | Batch nine: audited, TAKE; full run clean; walks going |
-| 179 | ATTENDANCE-KEEPS-PLACE | Batch ten, second cut: audited, TAKE; full run clean; walks going |
-| 220 | ATTENDANCE-BY-LAST-NAME | Batch ten: audited, TAKE; full run clean; walks going |
-| 200 | CLASSES-SAID-ONCE | Batch ten: audited, TAKE; full run clean; walks going |
-| 190 | CLASS-MEMBERSHIP-IS-TEXT | Batch ten: audited, TAKE; full run clean; walks going |
-| 96 | FIND-KEY-FOR-THIS-COMPUTER | Batch ten: audited, TAKE; full run clean; walks going |
-| 92 | PERIOD-ONCE-IN-CHOICES | Batch ten: audited, TAKE; full run clean; walks going |
-| 457 | SESSIONS-PER-WEEK-NAMED | Batch eleven: audited, TAKE; full run clean; walks going |
-| 429 | BELL-TIMES-FOLLOW-THE-DAY | Batch eleven, second cut: audited, TAKE; full run clean; walks going |
-| N66 | AWARD-BUTTON-SAYS-AWARD | Batch eleven: audited, TAKE; full run clean; walks going |
-| 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: audited, TAKE; full run clean; walks going |
-| 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: audited, TAKE; full run clean; walks going |
-| 310 | PREVIEW-SECTION-NAMED | Batch eleven: audited, TAKE; full run clean; walks going |
+| 436 | WEEKLY-COUNT-AS-SET | Batch eight: audited, TAKE; full run and walks clean |
+| 406 | LEFT-THE-LESSON | Batch eight: audited, TAKE; full run and walks clean |
+| 449 | ADMIN-ANSWER-IN-SIGHT | Batch eight: audited, TAKE; full run and walks clean |
+| 164 | ONE-COLOUR-MENU | Batch eight: audited, TAKE; full run and walks clean |
+| 414 | LABEL-BESIDE-ITS-BOX | Batch nine: audited, TAKE; full run and walks clean |
+| 441 | NEEDS-REVIEW-AGREES | Batch nine: audited, TAKE; full run and walks clean |
+| 444 | PATH-GREETS-BY-NAME | Batch nine: audited, TAKE; full run and walks clean |
+| 447, N5 | CLASS-PAGE-FOLLOWS-THE-BAR | Batch nine: audited, TAKE; full run and walks clean |
+| N59 | NO-SEARCH-NO-MATCH | Batch nine: audited, TAKE; full run and walks clean |
+| N75 | FIND-WITH-AND | Batch nine: audited, TAKE; full run and walks clean |
+| 179 | ATTENDANCE-KEEPS-PLACE | Batch ten, second cut: audited, TAKE; full run and walks clean |
+| 220 | ATTENDANCE-BY-LAST-NAME | Batch ten: audited, TAKE; full run and walks clean |
+| 200 | CLASSES-SAID-ONCE | Batch ten: audited, TAKE; full run and walks clean |
+| 190 | CLASS-MEMBERSHIP-IS-TEXT | Batch ten: audited, TAKE; full run and walks clean |
+| 96 | FIND-KEY-FOR-THIS-COMPUTER | Batch ten: audited, TAKE; full run and walks clean |
+| 92 | PERIOD-ONCE-IN-CHOICES | Batch ten: audited, TAKE; full run and walks clean |
+| 457 | SESSIONS-PER-WEEK-NAMED | Batch eleven: audited, TAKE; full run and walks clean |
+| 429 | BELL-TIMES-FOLLOW-THE-DAY | Batch eleven, second cut: audited, TAKE; full run and walks clean |
+| N66 | AWARD-BUTTON-SAYS-AWARD | Batch eleven: audited, TAKE; full run and walks clean |
+| 434 | CONVERSATION-NAMES-THE-STUDENT | Batch eleven: audited, TAKE; full run and walks clean |
+| 309 | STATUS-UNDER-ITS-HEADING | Batch eleven: audited, TAKE; full run and walks clean |
+| 310 | PREVIEW-SECTION-NAMED | Batch eleven: audited, TAKE; full run and walks clean |
 | 400 | QUESTION-ARROWS-IN-SECTION | Batch twelve: audited, TAKE; full run going |
 | N67 | PACING-PREVIEW-IN-WORDS | Batch twelve: audited, TAKE; full run going |
-| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve, second cut: back with audit nine; full run going |
+| 202 | FAILURE-NOTICES-TITLED-ONCE | Batch twelve, second cut: audited, TAKE; full run going |
 | 249 | GRADES-TABLE-FITS | Batch twelve: audited, TAKE; full run going |
 | 453 | COMBINE-SAME-NUMBER | Batch twelve: audited, TAKE; full run going |
 | 431 | REPAIR-ANSWER-BESIDE-BUTTON | Batch twelve: audited, TAKE; full run going |
 | 469, N78 | | Left: the accessibility review lane has patches |
 | 460, 462 | | Left: other lanes have patches on those files |
-| 439 | | Left: it chooses which lesson opens, so it is not only polish |
+| 439 | | Given by the lead, after 499. It chooses which lesson opens |
 | 451, 452 | | Left: they need words from the owner |
 | 248 | | Left: hiding a 100% leaves an empty list with a sentence that would be wrong |
 | 277 | | Left: it needs a sentence from the owner |
 | N73 | | Left: the help panel it names is not on main |
 | 442 | | Left: one of the landing patches and another lane change that file |
 | 157 | | Left: five lanes have patches on that file |
-| 415 | | Waits for the lead: three tests hold the card that would go |
+| 415 | ONE-NEXT-BUTTON | Batch thirteen: with audit nine |
+| 498 | PATH-WRONG-CHOICE-NO-TICK | Batch thirteen: with audit nine |
+| 477, 493, 499 | | Next, in the lead's order |
 | 371 | | For the owner, below |
 
 ### Landing order in the gradebook
@@ -154,7 +157,7 @@ A teacher can set a class's due day, turn on "You select every session", and tur
 
 ### An empty Students page (seen with N59)
 
-On Students, a teacher with no students reads "No students match that search.", though nothing was searched. Student Access had the same fault and already counts "0 students on the roster", so there the sentence was only taken away. Students counts nothing, so it needs a sentence of its own from the owner.
+On Students, a teacher with no students reads "No students match that search.", though nothing was searched. Student Access had the same fault and already counts "0 students on the roster", so there the sentence was only taken away. Students counts nothing, so it needs a sentence of its own from the owner. **Proposed:** "No students yet. Students appear here once they are added to one of your classes."
 
 ### Pages that do not exist
 

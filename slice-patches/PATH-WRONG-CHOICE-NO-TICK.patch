@@ -1,0 +1,423 @@
+From 171e8a917d45c4019edd9b6824d176930d0b56ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:53:03 +0000
+Subject: [PATCH 1/2] A wrong choice on My Math Path has no tick
+
+On My Math Path the tick of a chosen option stayed when the answer was marked
+wrong, and read as right. It is now a red cross. Polish walk, row 498. Display
+only: no grade changes. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../switch-ledger/notes/path-marked-choice.md |  11 ++
+ src/components/student/PathResponseFields.jsx |  16 ++-
+ src/components/student/PathSessionPlayer.jsx  |  15 +++
+ .../teacherWorkflow/pathMarkedChoice.html     |   3 +
+ .../pathMarkedChoiceJourneys.mjs              | 105 ++++++++++++++++++
+ .../teacherWorkflow/pathMarkedChoiceMain.jsx  |  53 +++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ tests/platform/pathChoiceGroup.test.mjs       |  11 ++
+ 9 files changed, 217 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-marked-choice.md
+ create mode 100644 tests/browser/teacherWorkflow/pathMarkedChoice.html
+ create mode 100644 tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/pathMarkedChoiceMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 6f7a3e7a6cfb10d630bd85b4eed71b5496830a4b..6ea7382d0122800e5f841fc5e2e954e0f6c2fad7 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A wrong choice on My Math Path has no tick
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/path-marked-choice.md b/docs/plans/switch-ledger/notes/path-marked-choice.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b041f4bbebf0b2799c333bc3fab39e2e2fff2aa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-marked-choice.md
+@@ -0,0 +1,11 @@
++# A wrong choice does not carry a tick (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on My Math Path, the choice a student picks gets a ✓, meaning "you chose this one". When the answer was marked wrong the ✓ stayed, beside "Not yet. Try again.", and told the student they were right (polish walk, row 498). The grade was always correct.
++
++**What changes, for a student on a My Math Path question with choices:** when the answer is checked and the choice is wrong, it shows a red ✗ and a red edge instead of the ✓. A right choice keeps its ✓. If the student then picks another choice, that one has a ✓ again until it is checked. A screen reader hears that the group is not valid. No new words.
++
++**What does not:** what is right, the score, the tries, the feedback and the worked solution are the same. The right choice is still not pointed out among the cards: the worked solution under it gives the answer. Questions on assignments and tests are not touched.
++
++Held by `tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs` and `tests/platform/pathChoiceGroup.test.mjs`.
+diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
+index a56cd7e0bb0c74efecc9636a924208bed4951069..b0068ca19008ca2c27b2157c646916b5d06be1ff 100644
+--- a/src/components/student/PathResponseFields.jsx
++++ b/src/components/student/PathResponseFields.jsx
+@@ -101,7 +101,9 @@ const DEFAULT_HINT = {
+ // arrow keys move AND choose, Home and End go to the ends, and the chosen card
+ // carries a ✓ besides its colour. Each card used to be a tab stop with no arrow
+ // keys. Choosing is never answering: no key here checks the answer.
+-function ChoiceGroup({ field, choices, value, onChange, disabled }) {
++// A choice marked wrong carries a ✗: the ✓ of a chosen card stayed beside the
++// words "Not quite", and read as "right" (polish walk, row 498).
++function ChoiceGroup({ field, choices, value, onChange, disabled, wasRight = null }) {
+   const legendId = useId();
+   const optionProps = useChoiceGroup({
+     ids: choices.map((choice) => String(choice.id)),
+@@ -115,9 +117,10 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
+       <legend id={legendId} style={{ ...LABEL, padding: 0 }}><MathText>{field.label || 'Choose one'}</MathText></legend>
+       {/* Named by the legend, which is read as mathematics: the raw label of a
+           question with a formula in it is `$…$`. */}
+-      <div role="radiogroup" aria-labelledby={legendId} style={{ display: 'grid', gap: 9 }}>
++      <div role="radiogroup" aria-labelledby={legendId} aria-invalid={wasRight === false || undefined} style={{ display: 'grid', gap: 9 }}>
+         {choices.map((choice, index) => {
+           const selected = String(value ?? '') === String(choice.id);
++          const wrong = selected && wasRight === false;
+           return (
+             <button
+               key={choice.id}
+@@ -133,7 +136,7 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
+                 minHeight: 52,
+                 padding: '11px 14px',
+                 textAlign: 'left',
+-                border: `2px solid ${selected ? '#1a73e8' : 'var(--mm-border)'}`,
++                border: `2px solid ${wrong ? 'var(--mm-error-text)' : selected ? '#1a73e8' : 'var(--mm-border)'}`,
+                 borderRadius: 11,
+                 background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
+                 color: 'var(--mm-text-strong)',
+@@ -160,7 +163,9 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
+               >
+                 {String.fromCharCode(65 + index)}
+               </span>
+-              <ChoiceMark selected={selected} />
++              {wrong
++                ? <span aria-hidden="true" data-choice-mark="wrong" style={{ flex: '0 0 auto', marginRight: 6, fontWeight: 900, color: 'var(--mm-error-text)' }}>✗</span>
++                : <ChoiceMark selected={selected} />}
+               <MathText style={{ flex: 1, minWidth: 0 }}>{choice.label}</MathText>
+             </button>
+           );
+@@ -277,6 +282,8 @@ export const PathResponseFields = ({
+   stepsClosed = false,
+   stepsOptional = false,
+   draftKey = null,
++  // The verdict on what stands in a field now: true, false, or null when it has not been checked.
++  wasRight = () => null,
+   // Told whether every field's step lets its box open (true with no step).
+   onStepsOpenChange = null,
+ }) => {
+@@ -313,6 +320,7 @@ export const PathResponseFields = ({
+           value={values[field.id]}
+           onChange={(next) => onChangeField(field.id, next)}
+           disabled={disabled}
++          wasRight={wasRight(field.id)}
+         />
+       );
+     }
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a9245ce10e32a0423e609f84244c745b..ca3204ff88cd761a0797519fc2d96a37917f1c83 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -351,6 +351,13 @@ export const PathSessionPlayer = ({
+   useActionBarFocusReveal(workspaceRef);
+ 
+   const instanceId = questionInstance?.questionInstanceId || '';
++  // The responses the last result is about: a choice changed since then has not been checked.
++  const [checked, setChecked] = useState(null);
++  const responsesRef = useRef(responsesByQuestion);
++  responsesRef.current = responsesByQuestion;
++  useEffect(() => {
++    setChecked(lastGradingResult ? { grading: lastGradingResult, values: responsesRef.current[instanceId] || {} } : null);
++  }, [lastGradingResult, instanceId]);
+   // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+   // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
+   useAnswerFormRules(questionInstance?.responseFields);
+@@ -630,6 +637,13 @@ export const PathSessionPlayer = ({
+   const stepsReady = stepsOptional || !pathFieldsHaveSteps(fields) || (stepsOpen.instanceId === instanceId && stepsOpen.open);
+   const complete = pathResponseComplete(fields, values) && stepsReady;
+ 
++  // The server's word on a field, while it still holds what the server read.
++  const wasRight = (fieldId) => {
++    if (!checked || checked.grading !== lastGradingResult || checked.values[fieldId] !== values[fieldId]) return null;
++    const verdict = checked.grading.parts?.find((part) => part.id === fieldId) || (fields.length === 1 ? checked.grading : null);
++    return typeof verdict?.isCorrect === 'boolean' ? verdict.isCorrect : null;
++  };
++
+   const setFieldValue = (fieldId, value) => {
+     setResponsesByQuestion((current) => ({
+       ...current,
+@@ -733,6 +747,7 @@ export const PathSessionPlayer = ({
+           onSubmit={submit}
+           disabled={isSubmitting || finalized}
+           stepsClosed={finalized}
++          wasRight={wasRight}
+           stepsOptional={stepsOptional}
+           draftKey={`path-${instanceId}`}
+           onStepsOpenChange={(open) => setStepsOpen((current) => (current.instanceId === instanceId && current.open === open ? current : { instanceId, open }))}
+diff --git a/tests/browser/teacherWorkflow/pathMarkedChoice.html b/tests/browser/teacherWorkflow/pathMarkedChoice.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..60489a4a52afe7b5d7322d325573eadc334501d4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pathMarkedChoice.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>My Math Path: a marked choice</title></head>
++<body><div id="root"></div><script type="module" src="./pathMarkedChoiceMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b81f64a7abe5c5c8d008fac1e94b2c25bdacc30c
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
+@@ -0,0 +1,105 @@
++// A CHOICE MARKED WRONG DOES NOT CARRY A TICK (polish walk, row 498), on the
++// real My Math Path player with a made-up question (pathMarkedChoiceMain.jsx).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
++//
++// The ✓ on a choice means "this is the one you chose". It stayed when the
++// answer was marked wrong, beside "Not yet. Try again.", and read as "right".
++// At three widths, light and dark:
++//
++//   chosen      ✓ on the card chosen, before anything is checked
++//   wrong       ✗ on it, a red edge, and the group says it is not valid
++//   changed     another card chosen has a ✓: it has not been checked
++//   right       ✓ on the right one
++//   closed      a last miss: ✗ stays on the choice, over the worked solution
++//   two boxes   a right choice beside a wrong number keeps its ✓
++//   lost send   a second answer that never reached the server is not marked
++//
++// Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/pathMarkedChoice.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/pathMarkedChoice');
++mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const SCREENS = [
++  { name: 'desktop', theme: 'light', viewport: { width: 1366, height: 900 } },
++  { name: 'desktop-dark', theme: 'dark', viewport: { width: 1366, height: 900 } },
++  { name: 'tablet', theme: 'light', viewport: { width: 800, height: 900 } },
++  { name: 'phone', theme: 'light', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++];
++
++for (const { name, theme, ...device } of SCREENS) {
++  const context = await browser.newContext(device);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  const open = async (query = '') => {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/pathMarkedChoice.html?theme=${theme}${query}`, { waitUntil: 'networkidle' });
++    await page.getByRole('radio').first().waitFor({ timeout: 60000 });
++  };
++  // What each card shows, A to C: ✓, ✗ or nothing.
++  const marks = async () => (await page.getByRole('radio').evaluateAll((cards) => cards.map((card) => card.innerText.match(/[✓✗]/)?.[0] || '-'))).join('');
++  const pick = async (index) => { await page.getByRole('radio').nth(index).click(); await page.waitForTimeout(150); };
++  const send = async () => { await page.getByRole('button', { name: 'Check my answer' }).click(); await page.waitForTimeout(400); };
++  const says = async (want, label) => { const now = await marks(); check(now === want, `${name}: ${label}`, `${now}, not ${want}`); };
++
++  await open();
++  await pick(0);
++  await says('✓--', 'the card chosen has a ✓');
++  await send();
++  await says('✗--', 'marked wrong, it has a ✗');
++  check(await page.getByRole('radiogroup').getAttribute('aria-invalid') === 'true', `${name}: and the group says so to a screen reader`);
++  await pick(2);
++  await says('--✓', 'another card chosen has not been checked: ✓');
++  check(await page.getByRole('radiogroup').getAttribute('aria-invalid') === null, `${name}: and the group no longer says it is wrong`);
++  await pick(0);
++  await send();
++  await says('✗--', 'closed on a miss, the ✗ stays');
++  check(/The answer is/.test(await page.locator('body').innerText()), `${name}: over the worked solution`);
++  await page.screenshot({ path: path.join(SHOTS, `path-marked-choice-${name}.png`), fullPage: true });
++
++  await open();
++  await pick(1);
++  await send();
++  await says('-✓-', 'the right one keeps its ✓');
++
++  await open('&parts=2');
++  await pick(1);
++  const box = page.locator('math-field').first();
++  await box.click();
++  await page.keyboard.type('4');
++  await page.keyboard.press('Tab');
++  await page.waitForTimeout(200);
++  await send();
++  check(/Try again/.test(await page.locator('body').innerText()), `${name}: a wrong number beside a right choice is a miss`);
++  await says('-✓-', 'and the right choice keeps its ✓');
++
++  await open('&send=fails');
++  await pick(0);
++  await send();
++  await pick(2);
++  await send();
++  await says('--✓', 'an answer that never reached the server is not marked');
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nA marked choice: all checks pass.');
+diff --git a/tests/browser/teacherWorkflow/pathMarkedChoiceMain.jsx b/tests/browser/teacherWorkflow/pathMarkedChoiceMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..807ec27b640e23ea7809a978dac90a5aa7745fa3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/pathMarkedChoiceMain.jsx
+@@ -0,0 +1,53 @@
++/*
++ * The page pathMarkedChoiceJourneys.mjs drives: the real My Math Path player on
++ * a made-up question, with the server's answer given here. `?parts=2` adds a
++ * number box, so the server's word is one for each box. `?send=fails` drops the
++ * second send, as a lost connection does.
++ */
++import React, { useState } from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../../src/index.css';
++import '../../../src/App.css';
++import PathSessionPlayer from '../../../src/components/student/PathSessionPlayer.jsx';
++
++const params = new URLSearchParams(window.location.search);
++if (params.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
++const twoParts = params.get('parts') === '2';
++const KEY = { pick: 'b', check: '5' };
++const question = {
++  questionInstanceId: 'marked-choice', questionType: 'multiPart', activityRole: 'practice', attemptsAllowed: 2, attemptsUsed: 0, applicableSupports: [],
++  prompt: 'Which value of $x$ makes $x + 3 = 5$ true?',
++  responseFields: [
++    { id: 'pick', label: 'Choose one', inputProfile: 'choice', choices: [{ id: 'a', label: '$x = 8$' }, { id: 'b', label: '$x = 2$' }, { id: 'c', label: '$x = 3$' }] },
++    ...(twoParts ? [{ id: 'check', label: 'Put your value in. What is $x + 3$?', inputProfile: 'number' }] : []),
++  ],
++};
++
++function Session() {
++  const [sends, setSends] = useState(0);
++  const [grading, setGrading] = useState(null);
++  const send = async ({ responses }) => {
++    setSends(sends + 1);
++    if (params.get('send') === 'fails' && sends > 0) return;
++    const parts = question.responseFields.map(({ id }) => ({ id, isCorrect: String(responses[id]) === KEY[id] }));
++    const attemptNumber = sends + 1;
++    const isCorrect = parts.every((part) => part.isCorrect);
++    setGrading({ isCorrect, score: isCorrect ? 1 : 0, parts, attemptNumber, attemptsRemaining: 2 - attemptNumber, questionFinalized: isCorrect || attemptNumber === 2 });
++  };
++  const closed = Boolean(grading?.questionFinalized);
++  return (
++    <PathSessionPlayer
++      session={{ sessionId: 'marked-choice', status: 'active', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } }}
++      questionInstance={{ ...question, attemptsUsed: sends }}
++      lastGradingResult={grading}
++      lastFeedback={grading ? { message: grading.isCorrect ? 'Correct.' : closed ? 'Not this time. Read how it works below.' : 'Not yet. Try again.' } : null}
++      solutionReview={closed ? { headline: 'Undo the 3.', reasoning: ['Subtract 3 from both sides.'], answerSummary: 'The answer is $x = 2$.' } : null}
++      isSubmitting={false}
++      studentProfile={{}}
++      onSubmitAnswer={send}
++      onContinue={closed ? () => {} : null}
++    />
++  );
++}
++
++createRoot(document.getElementById('root')).render(<Session />);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871eed9985f8c60028db78f950409fc81ee..9d209d71d33ecc6c3882a8708b428af08a73af6b 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Polish walk, row 498: on My Math Path a choice marked wrong shows a ✗, not the ✓ of a chosen one.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/pathChoiceGroup.test.mjs b/tests/platform/pathChoiceGroup.test.mjs
+index 30ec4fc9df032c214867e051d2969c761bf1a8b7..539a008712624745d08b3a4b05bd0b5397779066 100644
+--- a/tests/platform/pathChoiceGroup.test.mjs
++++ b/tests/platform/pathChoiceGroup.test.mjs
+@@ -55,6 +55,17 @@ test('a card chosen: it is the Tab stop, checked, and marked with a ✓ that is
+   assert.doesNotMatch(readableText(radios[1]), /✓/);
+ });
+ 
++test('a chosen card marked wrong carries a ✗, never the ✓ of a chosen one (polish walk, row 498)', async () => {
++  const shown = async (wasRight) => {
++    const { root, markup } = await render({ values: { pick: 'b' }, wasRight: () => wasRight });
++    const [group] = findAll(root, (node) => node.attrs.role === 'radiogroup');
++    return [(markup.match(/[✓✗]/g) || []).join(''), group.attrs['aria-invalid']];
++  };
++  assert.deepEqual(await shown(null), ['✓', undefined], 'not checked');
++  assert.deepEqual(await shown(true), ['✓', undefined], 'right');
++  assert.deepEqual(await shown(false), ['✗', 'true'], 'wrong');
++});
++
+ test('the group is named by its legend, and each card by its own words (the letter badge is decoration)', async () => {
+   const { markup, root } = await render();
+   const [group] = findAll(root, (node) => node.attrs.role === 'radiogroup');
+-- 
+2.43.0
+
+
+From 5558c6d1e035001b50727ccb21d6a769262eb7a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:53:04 +0000
+Subject: [PATCH 2/2] Ledger: A wrong choice on My Math Path has no tick, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/student/PathResponseFields.jsx.json   | 9 +++++++++
+ .../src/components/student/PathSessionPlayer.jsx.json    | 5 +++++
+ 2 files changed, 14 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7759f5d84832dd53fd8c49c4d354df329107eae8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"08b64404f595b961","at":"+285,2","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"2cf28dc81d7b0844","at":"+120","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"8854a05c2ec64927","at":"+123","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"94253ac463660001","at":"+166,3","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"b524d9ad4059905a","at":"+104,3","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"ce0302b582b37782","at":"+139","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"fd34d4bc5f6b67fe","at":"+323","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd7f93229effad1a4e0b0bbd03020b61852d0981
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
++{"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
++]
+-- 
+2.43.0
+
