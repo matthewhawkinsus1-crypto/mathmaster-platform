@@ -2068,6 +2068,17 @@ that last commit can matter to the seven: I see no way. Its four files are tests
 line above an empty answer box; the seven touch none of them, none names Plane Space, and its contract test passes on
 patch 7's tree there (26 of 26). The integrator wants one more rebuild, on main once #954 has merged; that is owed.
 
+**#954 at `96ae078d0775`** (the twenty polish rows added, tree `f2eb32d13037`). The seven files are unchanged. Applied
+by me with `git am`, the content lane's lesson patch before 7 as before, the trees are the lane's: `241bcf61c5da`,
+`764c4942736b`, `a065c126a55f`, `ac4ede76527f`, `0e78c0dfd69d`, `cfd7f60252e9`, `6f5400011a15`. Ledger, each patch
+against the one before it: exit 0, all seven. **Ledger for the stack against #954's head: exit 0 after patch 1, exit
+1 from patch 2 on** ("recorded hunks are gone": a later patch changes lines an earlier one recorded). So the seven
+pass the ledger check landed one after another, each on a main that holds the one before; in one branch they would
+need the ledger refreshed. I did not check whether that was already so on the earlier bases. No build, suite or
+browser on this head by me or, as the lane says, by the lane. The lane reports patch 6 gated on the previous head
+(tree `82e5ffc07c24`): lint 0, tools 2,103 of 2,103, off build 0 lines different, `test:platform` 22,426 tests,
+22,424 pass, 0 fail, 2 skipped, emulator 26 of 26.
+
 **Not checked on the new cut:** my own keyboard drive and my planted faults (the lines are the same; I did not repeat
 them); the browser checks on the trees of 2 to 6 one by one; the switch-on build's bytes; the emulator suites.
 
