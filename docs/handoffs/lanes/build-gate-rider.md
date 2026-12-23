@@ -19,7 +19,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 **A worked solution of the tool's own:** [the design](build-gate-rider-worked-solution.md). The lanes lead said yes to its first piece, the method lines; it waits for the integrator's design check. The lines are written and called by nothing (patch 8, held), and a test that is red on purpose holds when they may show (`slice-patches/gate-rider/ahead/`, not to be taken).
 
-**Main moved again, to `c9734b4b6` (23 December, 10:08 UTC).** Patches 1 and 2 stopped applying, in record files only, and are cut again; 3 to 9D apply unchanged. Trees, order and what was run there: the README. The full suite, `tests/tools`, the plain checks and CI's browser jobs still have to run on that main.
+**Main moved again, to `c9734b4b6` (23 December, 10:08 UTC).** Patches 1 and 2 stopped applying, in record files only, and are cut again; 3 to 9D apply unchanged. Trees, order and what was run there: the README. Then to `5e709c6d2` (11:21 UTC), where all apply unchanged. What still runs there: CI's browser jobs.
 
 **Before that, main moved to `e9327740c`, then `2e9ff54b9`.** Patch 4 stopped applying at the first and patch 2 at the second (#929 adds the same ledger file). A cut of each is beside it; the README's first lines say which to take. Patch 5 applies on all three. On `2e9ff54b9` with all seven patches: The full platform suite, once, alone: 22,224 tests, 22,222 pass, 0 fail, 2 skipped. (With the two earlier cuts of patch 6: 22,216 tests, 22,214 pass, 0 fail, 2 skipped, each time.) Hashes, trees and what ran: `slice-patches/gate-rider/README.md`.
 
@@ -268,7 +268,9 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 
 ## CI's browser checks
 
-**Main `2e9ff54b9`: 39 of 65 jobs done, the rest running.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
+**Main `5e709c6d2`: running.** All 83 browser jobs CI would run for this stack, the join included (tree `36f0e946519a1d798822cf6a6cc0b02e1286f807`), through the shared runner `ci.mjs`. The result goes here.
+
+**Main `2e9ff54b9`: 50 of 65 jobs done, then stopped, because main moved.** The list is every CI check whose own page or driver imports or names a file the patches change. The first 23 jobs ran on plain main and on that main with patches 1 to 8, EXIT-TICKET-TIMING-ENDS and 5. The others ran with 9A to 9D as well; for their main side this page cites CI's own run on that commit, 51261092933, which passed. No check but `gateRider.mjs` opens a file 9A to 9D change.
 
 **Red: two, and both are red on main in a container like this one** (the shared rig's `KNOWN-LOCAL-RESULTS.md`). `secureExamNavigation.mjs`: the browser will not resize its window; the same 2 of 564 fail on both sides, seen here. `forcedColorsSelfTest.mjs`: this Chromium recolours a planted formula.
 
@@ -334,6 +336,22 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 | student-teacher-journeys / pass3-student-journeys | `node tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs` | CI: passed | 0 |
 | theme-certification / browser-readability | `npm run certify:dark-mode` | CI: passed | 0 |
 | theme-certification / browser-readability | `node tests/browser/colourAloneCues.mjs` | CI: passed | 0 |
+| theme-certification / forced-colours / 0 | `node tests/browser/forcedColorsSelfTest.mjs` | CI: passed | 1 |
+| theme-certification / forced-colours / 0 | `node tests/browser/forcedColorsCertification.mjs` | CI: passed | 0 |
+| theme-certification / forced-colours / 1 | `node tests/browser/forcedColorsSelfTest.mjs` | CI: passed | 1 |
+| theme-certification / forced-colours / 1 | `node tests/browser/forcedColorsCertification.mjs` | CI: passed | 0 |
+| theme-certification / forced-colours-lab / 0 | `node tests/browser/forcedColorsSelfTest.mjs` | CI: passed | 1 |
+| theme-certification / forced-colours-lab / 0 | `node tests/browser/forcedColorsCertification.mjs` | CI: passed | 0 |
+| theme-certification / forced-colours-lab / 1 | `node tests/browser/forcedColorsSelfTest.mjs` | CI: passed | 1 |
+| theme-certification / forced-colours-lab / 1 | `node tests/browser/forcedColorsCertification.mjs` | CI: passed | 0 |
+| work-view-browser-matrix / work-view-opener-cover | `node tests/browser/workViewOpenerCover.mjs` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-ratchet | `npm run certify:accessibility` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-ratchet | `node tests/browser/accessibilityKeyboardReachSelfTest.mjs` | CI: passed | 0 |
+| accessibility-certification / browser-keyboard-sweep / 2 | `node tests/browser/keyboardSweep.mjs --gate --viewport=chromebook --shard=3/3` | CI: passed | 0 |
+| accessibility-certification / browser-keyboard-sweep / 3 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=1/3` | CI: passed | 0 |
+| accessibility-certification / browser-keyboard-sweep / 4 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=2/3` | CI: passed | 0 |
+| accessibility-certification / browser-keyboard-sweep / 5 | `node tests/browser/keyboardSweep.mjs --gate --viewport=phone --shard=3/3` | CI: passed | 0 |
+| accessibility-certification / browser-accessibility-math-tools-lab | `npm run certify:accessibility` | CI: passed | 0 |
 | accessibility-certification / browser-accessibility-math-tools-lab-contrast | `npm run review:contrast` | CI: passed | 0 |
 | accessibility-certification / browser-accessibility-math-tools-lab-contrast-dark | `npm run review:contrast` | CI: passed | 0 |
 | accessibility-certification / browser-accessibility-new-teacher-view | `npm run certify:accessibility` | CI: passed | 0 |
@@ -353,7 +371,6 @@ It exits 1. The join is cut, `GATE-RIDER-JOIN-RECORDS.patch`, and with it the wh
 | work-view-stage-4-certification / certify / 6 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
 | work-view-stage-4-certification / certify / 7 | `node tests/browser/workViewCertification.mjs` | CI: passed | 0 |
 | work-view-stage-4-certification / certify / 7 | `node tests/browser/workViewTerminalTransition.mjs` | CI: passed | 0 |
-
 
 ## The walk, 23 December
 
