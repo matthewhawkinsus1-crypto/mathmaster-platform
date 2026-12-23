@@ -46,11 +46,13 @@ The real app was opened in the sealed rig with made-up students, at 1366 and 390
 
 The five are `mk_8_8C_solve_across_a_bracket`, `mk_6_2D_least_of_four_negatives`, `mk_8_7A_second_drum_of_the_same_height`, `mk_8_8D_third_angle_from_an_exterior_one` and `mk_6_2E_fraction_written_as_a_quotient`. No picture is on the branch.
 
-**On the My Math Path route a student cannot reach them on `main` today.** In the emulator I corrected the stored coverage index and put each changed question first in line. Three things follow, none caused by the patches:
+**On the My Math Path route a student cannot reach them on `main` today.** In the emulator I corrected the stored index and put each changed question first in line. Only the course and ASVAB banks were loaded then, which hid the second fault below. None of this comes from the patches.
 
-1. **Exam practice in My Math Path is refused for every exam.** `rebuildStoredPathCoverage` (`functions/mathPathFunctions.js:535`) keeps only course questions, so the index it stores counts no published ASVAB, SAT, ACT or TSIA2 question. The page then says the practice is not available for the skill. Given the whole bank, the same builder finds 34 of 45 grade 8 and 40 of 52 grade 6 ASVAB skills published. What production holds is not known. Not fixed here.
-2. **Three grade 8 skills stay shut even with the index corrected.** 8.7A, 8.8C and 8.8D say "This skill is not part of ASVAB math practice", though the crosswalk lists them. The cause was not looked for.
-3. **The fixes need a button pressed.** After the deploy a root administrator must press "Refresh ASVAB release", or My Math Path keeps the old questions. This lane said before that there was no publish step. That was wrong.
+After the deploy a root administrator must also press "Refresh ASVAB release", or My Math Path keeps the old questions. This lane said before that there was no publish step. That was wrong.
+
+## My Math Path refuses practice it says is open (23 December)
+
+**With the whole bank loaded, course practice will not start on 72 of the 128 open skills in grades 6 to 8, graded weekly sessions included. Exam practice is refused on every skill.** Both causes are in `functions/mathPathFunctions.js`. What production holds is not known. [The trace, the counts and the design](../../plans/path-practice-refused.md). No patch is cut: it waits for the lead, the integrator and the owner.
 
 ## The five ASVAB questions no other lane touches
 
@@ -160,8 +162,12 @@ All twenty faults audit three found by reading are in `tests/platform/fixtures/w
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| My Math Path, grade 8: "Start Level 1" on "Approximating irrational numbers", or "Start session 4 of 4" on the weekly card | "This skill could not start. No active secure question family is published for texas:8.2B." | yes | student | `functions/mathPathFunctions.js:2686` | made-up grade 8 students, whole bank loaded, 1366 and 390 |
+| My Math Path, CCMR, search 8.8C in grade 8 | "This skill is not part of ASVAB math practice." It is, but the class has not reached it yet | yes | student | `src/platform/ccmr/assessmentPathways.js:512` | made-up grade 8 student, 1366 and 390 |
+| Teacher, Pacing: save the class at window 5. Then sign in as a student of that class and open My Math Path | The student's page still shows window 1 work as current | yes | teacher, student | `src/App.jsx:2282` | made-up class and student, position written into the emulator, 1366 |
+| My Math Path, an exam session the server refuses | "digitalSAT practice for A.5A is not published yet." The exam is named by its code name | yes | student | `functions/mathPathFunctions.js:2408` | made-up Algebra I students, index corrected by hand, 1366 and 390 |
 | My Math Path, a skill's College & Career page | "ASVAB practice is not available for this skill", and, by the code, the same for SAT, ACT and TSIA2 on every skill | yes | student | `functions/mathPathFunctions.js:535` | made-up students in the emulator, 1366 and 390 |
-| My Math Path, multiple choice: pick a wrong option | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |
+| My Math Path, open any multiple-choice question, pick a wrong option, press "Check my answer" | The wrong option the student picked carries a ✓, and the right option is not marked. The solution below does give the right answer | yes | student | not traced | made-up students in the emulator, 1366 and 390 |
 | Secure Test player, large headings | Letters are set so close that the words of a heading seem to run together | no | student | not traced | made-up students in the emulator |
 | My Math Path, grade 7 or 8: answer a multiple-choice question, then read the solution | The answer line reads "correctOrder", "piSmaller" or "planA" instead of the answer. 102 questions | yes | student; teacher in the Path preview | `functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json`, `answerSummary`. Fixed in a content-fixes patch, not yet on `main` | none: read from the bank, not in a browser |
 | ASVAB practice, `mk_6_2D_least_of_four_negatives` | A right answer is marked wrong: −76 is refused, −75.75 is taken as the least | yes | student | `scripts/author-asvab-mk.mjs`, `least-of-four-negatives`. Fixed in ASVAB-5 | none: read from the bank, not in a browser |

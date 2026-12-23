@@ -25,7 +25,7 @@ index 000000000..c554a247f
 +]
 diff --git a/docs/plans/switch-ledger/notes/asvab-angle-beside.md b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
 new file mode 100644
-index 000000000..baf35ff3d
+index 000000000..62bdacbe5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
 @@ -0,0 +1,5 @@
@@ -33,10 +33,10 @@ index 000000000..baf35ff3d
 +
 +- **Box (d), a fix.** One ASVAB practice question asked for "the third interior angle" when two were unknown and both were offered. It now says which one. Its key does not change. No grader changes.
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
-+- **When a student sees it.** With the next functions deploy, so it waits for the owner.
++- **When a student sees it.** Practice tests take the new question with the next functions deploy, so it waits for the owner. My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release".
 diff --git a/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
 new file mode 100644
-index 000000000..78a3118b4
+index 000000000..8a3b5d7e0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/asvab-fraction-as-a-quotient.md
 @@ -0,0 +1,5 @@
@@ -44,10 +44,10 @@ index 000000000..78a3118b4
 +
 +- **Box (d), a fix.** One ASVAB practice question could draw 4 over 2, where 4 - 2 is right as well as 4 divided by 2. That one draw is left out. No grader changes.
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
-+- **When a student sees it.** With the next functions deploy, so it waits for the owner.
++- **When a student sees it.** Practice tests take the new question with the next functions deploy, so it waits for the owner. My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release".
 diff --git a/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
 new file mode 100644
-index 000000000..896b103e4
+index 000000000..76f0b0853
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
 @@ -0,0 +1,5 @@
@@ -55,10 +55,10 @@ index 000000000..896b103e4
 +
 +- **Box (d), a fix.** One ASVAB practice question marked the second least value in every version. The fraction now sits just below the whole number beside it, as its solution always said. No grader changes.
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
-+- **When a student sees it.** With the next functions deploy, so it waits for the owner.
++- **When a student sees it.** Practice tests take the new question with the next functions deploy, so it waits for the owner. My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release".
 diff --git a/docs/plans/switch-ledger/notes/asvab-second-drum.md b/docs/plans/switch-ledger/notes/asvab-second-drum.md
 new file mode 100644
-index 000000000..6731eb33d
+index 000000000..a178b96b1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/asvab-second-drum.md
 @@ -0,0 +1,5 @@
@@ -66,10 +66,10 @@ index 000000000..6731eb33d
 +
 +- **Box (d), a fix.** One ASVAB practice question asks for a volume in cubic cm and its options left pi out. The four options now carry it. The option marked right is the same one. No grader changes.
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
-+- **When a student sees it.** With the next functions deploy, so it waits for the owner.
++- **When a student sees it.** Practice tests take the new question with the next functions deploy, so it waits for the owner. My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release".
 diff --git a/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
 new file mode 100644
-index 000000000..2952ad2e1
+index 000000000..eb34bce11
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/asvab-solve-across-a-bracket.md
 @@ -0,0 +1,5 @@
@@ -77,7 +77,7 @@ index 000000000..2952ad2e1
 +
 +- **Box (d), a fix.** One ASVAB practice question marked a wrong solution right in every version. Its key, solution and wrong options now follow the printed equation. No grader changes, and nothing stored is marked again.
 +- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
-+- **When a student sees it.** ASVAB practice takes the new question with the next functions deploy, so it waits for the owner.
++- **When a student sees it.** Practice tests take the new question with the next functions deploy, so it waits for the owner. My Math Path keeps the old ASVAB questions until a root administrator presses "Refresh ASVAB release".
 diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
 index 11a6d4462..a24e550ec 100644
 --- a/drafts/asvab-mk-challenge.json
