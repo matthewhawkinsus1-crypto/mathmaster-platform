@@ -2,6 +2,57 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Four sign-in patches (P36 re-cut, P39, P41, P42): TAKE, each once the owner says yes
+
+**Covers:** `claude/lane-review-teacher-first-hour` @ `fa9ecc5bd`. Base main `870b3d78159b`. I rebuilt each alone, and all four together in two opposite orders. Every tree is the lane's; the four together make `ab0967362d04` both ways.
+
+| Patch | sha256 | Tree | First load, lane | First load, mine | Verdict |
+|---|---|---|---:|---:|---|
+| P36 `sign-in-no-firebase-text` | `21b79b2b11f3` | `849a66078d65` | 44 | 44 | **TAKE** once the owner says yes |
+| P39 `password-reset-no-connection` | `768b568bc2a4` | `456083c1b65c` | 19 | **17** | **TAKE** once the owner says yes |
+| P41 `teacher-form-after-failed-sign-in` | `77177e681e0c` | `20b538acaabe` | 9 | 9 | **TAKE** once the owner says yes |
+| P42 `slow-sign-in-way-on` | `e358e2bdfa46` | `0e783b890345` | 93 | 93 | **TAKE** once the owner says yes, **told of the second tab below** |
+
+The figures are compressed bytes by content, the same on sign-in, student Home and teacher Home. All four together add **165**. They also wait on the lane's heavy gates, which are running.
+
+I drove main and all four together at 1366 by 768, with the Auth and Firestore emulators, the real server functions and made-up accounts.
+
+### P36: only sentences written for people
+This replaces my verdict below on the first cut (`593f41583bf4`).
+
+- **No server sentence is hidden.** I took the 825 sentences written directly into the server's errors and put each through main's code and this one. None changes. Sentences the server builds from a variable are not in that count.
+- **What stops being shown:** the library's texts, the browser's own ("Failed to fetch"), and the database's ("Missing or insufficient permissions."). Each now says the plain sentence. The screens that use this function throw no message of their own that would be lost.
+- **A web filter's page:** main says "Response is not valid JSON object."; the patch says "Can't reach MathMaster right now. Check the Wi-Fi and try again."
+- **Still shown as written, on main too:** "Request was cancelled." and "Bad Request". By reading, neither comes up in an ordinary sign-in.
+- The code now goes to the console, which answers the point I raised.
+
+### P39: a password reset with no connection
+With no connection, or behind a web filter, it now says "No connection. Check the network and try again." A known, an unknown, a disabled and a badly formed address all still get the one sentence, and with no connection a known and an unknown address read the same.
+
+### P41: back to the teacher's form
+I made the step after a right password fail. Main comes back with the student's form, the patch with the teacher's. The next sign-in works on both. A refused password remembers nothing.
+
+### P42: a way on after ten seconds
+With the server not answering, the sentence and the button came at 10.3 seconds.
+
+- **It cannot loop.** Nothing reloads unless the button is pressed: one press, one reload, and none in the 12 seconds after.
+- **"The person then signs in again" is not always so.** Straight after a password sign-in, yes, with and without "Keep me signed in". But a student coming back to an old session stayed signed in, and the page tried again by itself. That is the better outcome; the note should say "usually".
+- **A second tab is signed out.** A teacher kept signed in, with MathMaster open and working in one tab, opens a second tab while the server is slow and presses "Try again". **The first tab goes to the sign-in screen.** Work not yet saved there can be lost, such as next steps typed in a Case Review, which signing out clears. Main does the same when that page is reloaded by hand, and by reading also when the wait finally fails. So the patch does not create this, but its button invites it, where waiting a few more seconds might have lost nothing.
+- **A Test in progress.** The button is never on the screen with a Test: it shows only before the app has loaded. By reading, the copy of an answer kept on the device is cleared only when that Test is finished, not by signing out, so it is there after signing in again. I checked that signing out leaves the device's other stored entries alone; I did not run a real Test through it.
+
+**Raise only:** the button is the browser's plain one, about 21 pixels tall, beside screens whose buttons are 44.
+
+### My own breaks: all 14 go red
+P36: the web-filter rule out; raw text shown again; no console line; an unknown email told apart; server sentences hidden. P39: never says "No connection"; every refusal told apart; an unknown address told apart. P41: the role not remembered; remembered before the password is accepted. P42: after 60 seconds; at once; a button that does nothing; shown while the workspace loads.
+
+**Also run, on all four together:** 45 related test files, 457 tests, all pass; lint finds no error. The ledger passes on each and on all four. **Not run by me:** the full suite; Google sign-in on these cuts, since none of them changes it.
+
+**For the owner:**
+1. "When something fails at sign-in, we would show only sentences written for people, never the software's own text. It adds 44 bytes to every first page. Yes?"
+2. "When someone presses Reset password with no connection, we would say **No connection. Check the network and try again.** instead of promising an email. 17 bytes. Yes?"
+3. "When a teacher's sign-in fails halfway, the teacher's form would come back, not the student's. 9 bytes. Yes?"
+4. "When signing in takes more than ten seconds, we would say **This is taking longer than usual.** with a **Try again** button. Pressing it usually means signing in again, and it can sign out another MathMaster tab open on the same account. 93 bytes. Yes?"
+
 ## Two small question-screen patches: the empty answer box, and the teacher's line check
 
 **Covers:** `claude/lane-polish-fixes-question-screen` @ `f22a51582`. I rebuilt both trees; they are the lane's.
