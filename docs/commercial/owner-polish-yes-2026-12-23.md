@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 16:44 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 33, 129 rows.** Groups 17 to 33 are new; 33 was added at 15:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Four rows are on hold, 346, 411, 495 and 496: a yes to their groups does not cover them yet.** Row 159 is off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 17:47 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 37, 154 rows.** Groups 17 to 37 are new; 34 to 37 were added at 17:47. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **One row is on hold, 346: a yes to its group does not cover it yet.** Rows 159, 411, 495 and 496 are off hold. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -39,6 +39,10 @@
 | 31 | New: Edit Questions, Pacing, Failure notices, case review, Administration | 6 | nothing |
 | 32 | New: the search box in College & Career | 1 | nothing |
 | 33 | New: "Are you sure?" questions, and messages while marking attendance | 2 | about 230 bytes for students, 251 for teachers |
+| 34 | New: small fixes on student screens | 4 | about 130 fewer; the rest nothing, or up to 3 bytes |
+| 35 | New: Live Challenge at large text | 2 | nothing |
+| 36 | New: teachers and administrators | 12 | 27 bytes for teachers (row 439), 17 (rows 127 and 390); the rest nothing, or up to 15 |
+| 37 | New: Live Challenge before a demo | 7 | row 536: 17 bytes; the rest: not looked up |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -196,7 +200,7 @@ Merging these changes nothing a class sees. **Your yes also covers bringing the 
 | Row | Today | After | Check |
 |---|---|---|---|
 | 409 | In a browser that blocks all site data, pressing Sign in does nothing. | The person gets in, and reads: "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." Goes in after two other sign-in patches. | `be522d92`, audit one |
-| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
+| 411 | On an upright tablet, the reference sheet covers half the question. | The question and the sheet stand side by side. **To know:** it is merged only together with two more sheet fixes: the phone version (group 24), and the Work View one (row 495, group 26). | `d64ab76431fa`, the squeeze lane's audit. **Off hold.** A fourth fix goes in with it (`9722ae5fed55`): when a student has made the text larger and a formula no longer fits its card, the formula is drawn a little smaller, so all of it can be read. At ordinary text nothing changes. A yes here covers that too |
 | 420 (part) | A Recovery shows 100%, then a final 90%, with no reason. | The student reads "A Recovery counts up to 90%." when the limit lowered the score. The teacher's list has the same gap; group 27 mends it. | `85d523712414`, audit one |
 
 ## Group 16 (new): printed worksheets and answer keys
@@ -314,7 +318,7 @@ The polish fixes lane ran the whole test suite on these: no failures. "Audit" is
 | Row | Today | After | Check |
 |---|---|---|---|
 | 33 (rest) | On a laptop, student pages sit in a middle column with blank strips down both sides. | They fill the window. The words stay in the middle at about today's width. **To know:** on a very wide screen, My Math Path's title and buttons move out to the two edges. It goes in only on top of row 33 in group 12. | `b259d26e7eb0`, the student polish audit |
-| 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
+| 496 | On a phone, the reference sheet covers the whole question. | It takes the lower part of the screen, or the right half when the phone is held sideways, and the question stays in sight. It goes in only with row 411 in group 15. | `0ee4b1bc550c`, the student polish audit. **Off hold.** A fourth fix goes in with it (`9722ae5fed55`): when a student has made the text larger and a formula no longer fits its card, the formula is drawn a little smaller, so all of it can be read. At ordinary text nothing changes. A yes here covers that too |
 
 ## Group 25 (new): attendance, class names, small teacher fixes
 
@@ -341,7 +345,7 @@ Audits eight and nine wrote "take" for all twelve, and the lane's whole test sui
 |---|---|---|---|
 | 475 | In the dark theme, "Incorrect — review below" is pale pink on pale pink after the last try. | It can be read. | `2c66b6dcf519`, the student polish audit (note 15) |
 | 476, **choose one** | On a phone, when a question closes on a miss, the page runs past the words "Incorrect — review below". | **A:** the page stops where the student sees those words and their own answer, and they scroll down to the solution. **B:** the page stops where it does today, and the bar above the work also says "Incorrect", "Almost" or "Correct". The audit would choose A. | A `185975bf8859`, B `fb2c67c47a08`, the student polish audit (note 15) |
-| 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit. **On hold since 15:47:** with very large text, on a phone held sideways, the sheet cuts eight of its formulas |
+| 495 | In an ordinary assignment, the reference sheet covers Close, Submit and part of the answer box in Work View. | They stand side by side. It goes in only with rows 411 and 496. | `865cb9ee3399`, the student polish audit. **Off hold.** A fourth fix goes in with it (`9722ae5fed55`): when a student has made the text larger and a formula no longer fits its card, the formula is drawn a little smaller, so all of it can be read. At ordinary text nothing changes. A yes here covers that too |
 | 451 (part) | A teacher saves bell times for a period not ticked "Meets", and reads "A/B schedule saved". No Warm-Up opens. If the save fails, nothing is said. | "Saved, but "Meets" is not ticked for Period 3. Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again." On a failure: "Could not save the A/B schedule. Your changes are still here. Save again." | `908cc0bfa406`, audit three |
 
 ## Group 27 (new): five faults that two lanes had each mended
@@ -423,11 +427,62 @@ Audit three wrote "take" for both. They go in together with row 469 (group 22) a
 | 510 | On an "Are you sure?" question, the second click of a double-click answers yes before anyone has read it. One double tap can end a student's Test. | The press that opened the question can no longer answer it: not the second half of a double-click, a held Enter, or a finger already down. A new press can. | `6b7eff81b5ac` and `024987bce24c` |
 | 521 | While a teacher marks attendance, each mark puts up its own message. Four in three seconds cover half or more of the buttons in view. | A plain "saved" message takes the place of the last one. A mark that failed, and every warning about a student's extension, keeps its own message. | `6fa67f91f007` |
 
+## Group 34 (new): small fixes on student screens
+
+The audits wrote "take" for every row in groups 34 to 36, and the lane's whole test suite is clean on all of them together (22,529 tests, none failed). None of them changes a grade.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 415 | After a question closes, a big "Next Question" card stands just above a button that does the same. | One Next button. Enter still goes on. The card's "keep going" goes with it. | `a9a29c5a2d55`, audit nine |
+| 498 | In My Math Path a choice marked wrong keeps its ✓, and reads as right. | It shows a red ✗. The grade was always right. | `5e6aa941a7da`, audit nine |
+| 482 | On the reference sheet, "Close" runs past the edge of its button. | The button is as wide as its word. | `f0fcf407095c`, audit eleven |
+| 244 | In Live Challenge with no connection, "Offline — reconnecting…" lies over the buttons and the score. | One line, lower down. It still crosses the lower edge of the buttons. | `0f6db06ce58d`, audit eleven |
+
+## Group 35 (new): Live Challenge at large text
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 290 | The projector cuts a long title. | The whole title, on its own line. A very long one still ends in dots. | `c891c3138892`, audit eleven |
+| 527 | In the lobby, "Start Challenge" is cut off and cannot be reached. | The button is always there; the words above it scroll. | `776ba2afe433`, audit eleven |
+
+## Group 36 (new): teachers and administrators
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 439 | Grades can open on a lesson nobody has begun. | It opens on the first lesson someone in the class has begun. | `9ee8cc3736f6`, audit nine |
+| 477 | Home says "Establishing Baseline" beside every student, though the level was never looked up. | The badge shows only where the level is known. | `54bafdab6622`, audit eight |
+| 157 | Student Access: its opening words are centered, and it repeats the period and your own email. | The words start at the left; each thing is said once. | `8b946fdb0378`, audit eleven |
+| 442 | "1 unique students". | "1 unique student". | `01c4016ec2df`, audit eleven |
+| 462 | Inspect Response says "Teacher-assigned result" before a teacher has changed anything. | Only after a teacher has. | `17054a2bdcc6`, audit eleven |
+| 252 | On a phone the two lines of "Math Tools Preview Bench" lie over each other. | Two clean lines. | `4ffcd9b5a654`, audit eleven |
+| 127 and 390 | Two timers of one kind do not say which lesson each is for. | Each gives its lesson's title. One timer looks as it did. | `b8e733522b3b`, audit eleven |
+| 248 | Case review lists a 100% under "Lowest DOLs". | Only grades under 100%. Two new sentences: "No DOL grade below 100% is recorded in this selection." and "DOL section grades (MathMaster grade contributions) on DOLs the student answered, below 100%, lowest first; at most five." | `113be64e8c8f`, audit eleven |
+| 378 | The Discipline Tracker and Grade Export name one district's own form and system. | The sentences you chose in Q292 and Q293. | `b98c4cab321e` and `883e2de72103`, audit eleven |
+| 511 | In Assignments, after "Clear filter" by keyboard, the keyboard is nowhere. | It is on the heading "Assignments". | `cfda07422545`, audit eleven |
+| 490, first half | On a phone, the headings in Combine accounts break inside words: "Retir / ed acco / unt". | They break between words, and the last column can be reached. | `0c94dbb61d44`, audit eleven |
+
+The sentence you chose in Q294, "No students yet. Students appear here once they are added to one of your classes.", is built and passed too (`0fd9fd9698aa`). It has no row on the polish list. A yes to this group covers it.
+
+## Group 37 (new): Live Challenge before a demo
+
+A lane played every game with three made-up students, as a visitor would. Audit eleven wrote "take" for all seven, from reading the program; it did not look in a browser. The lane's whole test suite is clean on them together (22,411 passed, none failed), but for one test added to row 539 since. No switches.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 536 | In Solver Race a student who does nothing is paid. Three idle students got 900 points each and shared first place. | Work left as it was given earns 0. **This changes what the game pays.** | `b8d556ac158c` |
+| 538 | A student who had scrolled down sees the results, the next round and the finish cut off at the top. | Each opens at its top. Nothing moves while a student is answering. | `4f570254b5ab` |
+| 539 | "New leader" is spoken when everyone has 0, and not when someone really takes the lead. | It is spoken only when one student is in front, with points. | `5ae6a026be2a` |
+| 540 | On the projector, "End the game now?" opens under the controls and squashes the results. | It opens in the middle, over the whole screen. | `3e85090f5252` |
+| 541 | The class screen says "Place two points" while students are choosing an equation. | "Choose its equation.", "Build its equation.", or, in a game with both, "Draw it or name it, as your screen asks." | `35e71fd895ba` |
+| 542 | Setup says the class sees the top 5. With 3 students the standings show no names. | It adds: "With 3 players or fewer the standings show no names; choose Full standings to show them." | `33525fd3dcdd` |
+| 543 | The report after a game says "texas:A.3E". | "A.3E". | `d1b0a058143a` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), and twenty rows from the tool-sample lane (Q316). They are not on this page.
-- **Next, when their checks are clean:** rows 83, 127, 157, 194, 244, 248, 252, 254, 290, 390, 415, 439, 442, 462, 477, 482, 490, 498, 499 with 526, 511, 517, 518, 519, 520 and 527.
+- **You have said yes already, by number:** rows 494 (Q319), 516 (Q315), 522 (Q313), 232 (Q306), 194, 517, 518, 519 and 520 (Q322), and twenty rows from the tool-sample lane (Q316). They are not on this page.
+- **Two fixes for one fault:** row 83 (the 3-2-1 box in Live Challenge) and row 3 (no equation on the projector). Two lanes mended each, so one must be chosen before I ask you. Rows 34, 35 and 36, which you have said yes to, now have a second fix as well.
+- **Next, when their checks are clean:** row 254, and 499 with 526.
 
 ## Notes
 
