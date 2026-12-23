@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-23, 04:18 UTC: the Recovery screens walked as a visiting teacher; ten polish rows
+
+**Tree:** the demo school on `claude/preview-new-student-view`, commit `19a69d6ac`, with my four cuts applied. **Behind the block:** the shared sealed rig from `claude/lane-safari-firefox-walk`. Its proof passed before any page opened, every check in it, and during the walk no page asked for another machine: the last line in the block's log is the proof's own.
+
+**How it was walked.** 1366 by 768, one window for the teacher and one for the student. Grades, Algebra II — Period 3, the lesson "Remainder & Factor Theorems", the row with the "R", its Details, then Assignment details and "Show who can recover"; then the same student's Grades and results. The script scrolled the named part into view for each picture. No page errors.
+
+**Worst for a demo:** the assignment page says in green that a student can recover, on a lesson where nobody can, with "30 closed" right below it.
+
+**One is mine.** Cut 2's new note stands above Question 1 and speaks of the exit ticket, which is Questions 28 and 29 at the far end. On the short lesson I took my pictures from, that did not show. I have not changed cut 2: it is approved and in the lanes lead's gates.
+
+**Not walked:** the Recovery settings when a lesson is assigned, a phone, large text, and a Recovery in progress, which the demo school does not have.
+
+**Correction about earlier pictures.** Those in `pictures/` were taken on emulators with a made-up project, without this block and without a log, so I cannot show that no page asked for anything else.
+
+**Design read:** the lanes lead has been asked to pass `docs/plans/2026-12-23-recovery-opens-again-design.md` to audit one.
+
 ## 2026-12-23, 04:03 UTC: the second grading cut's test is written ahead; it found a hole in the design
 
 **The delivery is unchanged:** the four files below. Their stale "not given yet" line is corrected later, in one note-only re-cut, when the integrator names the landing main (the lanes lead, 04:02 UTC).
@@ -472,6 +488,16 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Grades, Algebra II — Period 3, Remainder & Factor Theorems, Assignment details, Warm-Up & DOL Recovery | In green: "Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions." The lesson closed on Dec 18, so nobody can. Press "Show who can recover" and the numbers right below say 30 closed and 29 closed (`recovery-turn-in-build/visitor-walk/15-hub-roster.jpg`) | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:64` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, press the Completed number | "Adler, Quinn. Finished. The higher of the original and the Recovery is recorded." The student's Recovery was 100% and 90% is recorded: the 90% cap is not mentioned (`recovery-turn-in-build/visitor-walk/18-hub-roster-end.jpg`) | yes | teacher, visitor | `src/platform/recovery/teacherRecoveryRoster.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same place, the list under "Ready" | "Warm-Up Q1: ready — its own Question Family", five times: our own word, which no visitor knows | yes | teacher, visitor | `src/platform/recovery/recoveryReadinessCopy.js:32` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Grades, same lesson, Details for Adler, Quinn | The first thing in a good student's record is "Academic integrity consequence", with "Prohibited cellphone use" already chosen. The Recovery and the answers are below it (`recovery-turn-in-build/visitor-walk/12-details-recovery.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx`, `AssignmentGradeOverrideControls` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same Details, the question cards | The note says "Exit ticket: ... The questions below show the original answers." It stands above Question 1, a Warm-Up question. The exit ticket is Questions 28 and 29, at the far end, and no card says which part of the lesson it belongs to. The missing labels are on main; the note is my cut 2 (`recovery-turn-in-build/visitor-walk/13-details-questions.jpg`) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same Details, "Back to class list" | A plain grey browser button among styled ones | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Grades, class table, the DOL column | A small "R" touching the next column's "Standard". What it means shows only when a mouse rests on it (`recovery-turn-in-build/visitor-walk/11-gradebook-row.jpg`) | no | teacher | `src/app/teacher/gradebookTabView.jsx` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| As the student Quinn Adler: Grades, See results, Remainder & Factor Theorems | "Original 21%, Recovery 100%, Final 90%", with no word on why 100% became 90% (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | student, visitor | `src/components/student/SectionRecoveryPanel.jsx:141` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| Same page, "Your answers and solutions" | "Your answers could not be loaded right now. Try again." Pressing Try again three times changes nothing. Seen in the demo school only, whose stand-in server seems to have no answer for it; not checked on the real one (`recovery-turn-in-build/visitor-walk/22-student-results.jpg`) | yes | visitor | `src/platform/student/reviewMyWorkModel.js:55`; the demo school's `fakeFunctions.js` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
+| The whole demo school | One student has a finished Recovery and none has one open, so a visitor can never be shown a student taking one | no | visitor | `tests/browser/teacherWorkflow/demoSchoolAlgebraTwo.js:300` | demo school: preview `19a69d6ac` with my four cuts, behind the proved block |
 | Student, any page just after signing in, with two Recoveries open; phone, large text | The "2 Recovery opportunities" pop-up covers 53% of the window for 10 seconds, the sentence being read included (claim and pictures: entry of 2026-12-23, "a pop-up covers half the page") | no | student | `src/platform/recovery/studentRecoveryNotices.js:133`, `src/ui/uiKit.css:15` | invented school, tests/browser/teacherWorkflow fixture |
 | Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | invented school, tests/browser/teacherWorkflow fixture |
 | Grades, class table, Overall column, laptop | "1/6 ANSWERED" and "100% ON THOSE" break over two lines inside tall ovals, so a row fills a third of the window | yes | teacher | `src/app/teacher/gradebookTabView.jsx` | invented school, tests/browser/teacherWorkflow fixture |
