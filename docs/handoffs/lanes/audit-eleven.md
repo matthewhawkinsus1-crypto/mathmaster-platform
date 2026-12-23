@@ -25,7 +25,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-4-3 (the places lane's copy, `f763f53149f7`) | | SV-6-2 | `4a7f6e4a752c` (matches) | No verdict: read (third round), but the screens lane's own final cut `598bb429` replaces it |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
-| Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE** when the full suite running here on `be671976e976` ends; the change asked is made |
+| Grab the Graph 01 handles, 02 CI, 03 follow-ups, 04 the test asked for | `b5f1e00a8a3e`, `35f2d278e973`, `2350efb2d4fc`, `c47b180284d1` | main `32a5b9bb4` | `87393e2d3273`, `67c0fa12d035`, `be671976e976`, `f928e799aaca` (all match) | Screen half of 01, 03 and 04: **TAKE**; the change asked is made |
 | final-repair-count, second cut (CI repair lane) | `54b8d9e0e03d0d0481d5b532f567410fcd4053bad11dd6697c9005007b5f7c9c` | main `3c11bfcef` | `13287d9736d1` (matches) | **TAKE** when the full suite queued here ends; +5 gzip bytes on sign-in |
 | LC-19 step 1, the careful clock, second cut | `ac7c837594e655a1de7a6f46ade40ba1cc79a3b14971ff874ef9b777068e2372` | main `3c11bfcef` | `f1a40d190159` (matches) | **TAKE**, switch off; both changes owed are made. Full suite queued here |
 | LC-19 step 2, guessing does not pay | `81bd858a15a2638d2be9fe8ac959778531a1e35cb6494ebba4ea7cd7ab799f02` | step 1 | `7294df6ea23b` (matches) | **TAKE WITH CHANGES**, switch off: two changes before the switch may go on (fourth round). Full suite queued here |
@@ -407,6 +407,10 @@ sets the switch true without the alias (the lane names a test for it), and what 
 `c47b180284d1` on the lane's branch at `f6e78256a`; 01 to 03 unchanged. One file, `tests/browser/grabTheGraph.mjs`. Applies on
 `be671976e976`, tree `f928e799aaca` matches. Browser check 70 of 70; with `preventDefault` out of the arrow-key handler it is red
 for the vertex and for the arm. Ledger 0, lint 0. The change asked in the third round is closed.
+
+Full suite, `npm run test:platform`, on tree `be671976e976` (after 03; 04 adds only a browser check): 22,117 tests, 22,114
+pass, 1 fail, 2 skipped. The one failure is `testsAffected.test.mjs`, the shallow-clone failure that plain main has here too.
+**Verdict on the screen half of 01, 03 and 04: TAKE.**
 
 ### final-repair-count (CI repair lane, `claude/lane-ci-repair`)
 
