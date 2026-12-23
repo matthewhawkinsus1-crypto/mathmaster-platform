@@ -1,0 +1,10 @@
+// The simplest-radical-form reader, old against new, on random answers: nothing right may become wrong, and what becomes right must have nothing left to do.
+const [A,B]=process.argv.slice(2);const L=async r=>import(r+'/functions/shared/simplestRadicalFormEquivalence.mjs');const a=await L(A),b=await L(B);
+let state=5;const rnd=n=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)%n;};const pick=l=>l[rnd(l.length)];
+const at=()=>pick(['2','3','5','10','√2','√3','√5','x','y','x^2','y^4','√x','∛2','1','7','\\sqrt{11}','4','|x|','-1']);
+const mon=()=>pick([at,()=>at()+at(),()=>pick(['2','3','5'])+pick(['√2','√3','√5','√x'])])();
+const sum=()=>mon()+pick(['+','-'])+mon();const den=()=>pick(['1','2','3','14','x','x^2','(-1)','(25-11)','(x+1)','7','39','(2)','3x']);
+const f=()=>pick([()=>`(${mon()}/${den()})${mon()}`,()=>`(${mon()}/${den()})${mon()}/${den()}`,()=>`${pick(['2','3','5','-3','1','0'])}(${sum()})/${den()}`,()=>`${pick(['2','3','5'])}/${den()}(${sum()})`,()=>`(${pick(['2','5','1'])}/${den()})(${sum()})`,()=>`\\frac{${mon()}}{${den()}}${mon()}`,()=>`(${sum()})/${den()}`,()=>`${mon()}(${mon()}/${den()})(${mon()}/${den()})`,()=>`${pick(['2','3'])}(${sum()})`,()=>`(\\frac{${mon()}}{${den()}})${mon()}+${mon()}`,()=>`${mon()}/${den()}${pick(['+','-'])}${mon()}/${den()}`])();
+let n=0,lost=0,gained=0,over1=0,why=0;const ex=[];for(let i=0;i<Number(process.argv[4]||120000);i++){const v=f();n++;let p,q;p=a.isSimplestRadicalForm(v);q=b.isSimplestRadicalForm(v);if(p&&!q){lost++;if(lost<6)console.log('LOST',v);}if(!p&&q){gained++;if(ex.length<400)ex.push(v);if(/(\/|\}\{)\(?-?1\)?(?![\d])/.test(v)&&/\([^()]*[+-][^()]*\)/.test(v.replace(/\(-1\)/g,'1'))){over1++;if(over1<7)console.log('OVER1',v);}}
+ if(!p&&!q){const k=a.parseRadicalExpression(v);if(k&&a.radicalFormMiss(v,v.replace(/^/,''))!==b.radicalFormMiss(v,v)){why++;if(why<6)console.log('REASON',v);}}}
+console.log({compared:n,rightToWrong:lost,wrongToRight:gained,ofThoseABracketOverOne:over1,reasonChanged:why});console.log(ex.filter((_,i)=>i%16===0).join('   '));

@@ -1,4 +1,4 @@
-From 340800d654c5ad161581650be34c4bbb0c818ea9 Mon Sep 17 00:00:00 2001
+From 469db9eab69ef3fe140bdc0463895eebbeba6cf1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:46:05 +0000
 Subject: [PATCH] Take a common factor over a denominator, read a fraction in
@@ -6,14 +6,14 @@ Subject: [PATCH] Take a common factor over a denominator, read a fraction in
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
 ---
- .../simplestRadicalFormEquivalence.mjs.json   |   9 ++
- .../notes/checker-findings-a1.md              |  16 +++
+ .../simplestRadicalFormEquivalence.mjs.json   |  14 ++
+ .../notes/checker-findings-a1.md              |  20 +++
  .../interaction/answerShapeGuard.js.json      |   3 +
- .../shared/simplestRadicalFormEquivalence.mjs |  37 ++++-
- src/platform/interaction/answerShapeGuard.js  |   8 ++
- ...factorOverDenominatorAndPointHold.test.mjs | 128 ++++++++++++++++++
+ .../shared/simplestRadicalFormEquivalence.mjs |  63 ++++++--
+ src/platform/interaction/answerShapeGuard.js  |   9 ++
+ ...factorOverDenominatorAndPointHold.test.mjs | 142 ++++++++++++++++++
  .../simplestRadicalFormEquivalence.test.mjs   |  10 +-
- 7 files changed, 203 insertions(+), 8 deletions(-)
+ 7 files changed, 247 insertions(+), 14 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/checker-findings-a1.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
@@ -21,25 +21,30 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
 
 diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
 new file mode 100644
-index 000000000..8a1141045
+index 000000000..a3e66c972
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,14 @@
 +[
-+{"key":"23cecbfac9e100a7","at":"+53,6","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
-+{"key":"351044722c90369e","at":"+685,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
-+{"key":"4bd55020fc1c9fc0","at":"+714,3","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
-+{"key":"6a0da0d32fc2919d","at":"+760,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"02cc72653f5bd8ad","at":"+671,2","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
++{"key":"18119bc76959c8c5","at":"+686,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"4a6d0329896e098e","at":"+715,3","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
++{"key":"5cf988858fec05bb","at":"+674","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"5efd17bf420e75c6","at":"+746","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"67e545eb1b80a1eb","at":"+763,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"6c443bfa139c08f6","at":"+733,2","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
 +{"key":"7e3df2b4de2cf0ee","at":"+746,3","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
-+{"key":"952703a6913bca25","at":"+670,2","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
-+{"key":"c63019c2ecd54c4e","at":"+732,2","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
++{"key":"c1077ba3f5c9c389","at":"+737,5","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"c76899cf2193a242","at":"+53,7","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them."},
++{"key":"d3cdb592a678aaf7","at":"+719","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"f5044eccb0cef9a3","at":"+782,11","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator that is not 1, and a fraction in brackets in front of a root, are read as the simplified answers they are, only after the reading as before has refused them. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-a1.md b/docs/plans/switch-ledger/notes/checker-findings-a1.md
 new file mode 100644
-index 000000000..2d279dd76
+index 000000000..03e5f17d4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-a1.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,20 @@
 +# CHECKER-FINDINGS-A1: why each box
 +
 +Rows 9, 33 and 13 of `docs/plans/2026-12-22-checker-findings-triage.md`.
@@ -49,27 +54,31 @@ index 000000000..2d279dd76
 +Box d (a fix to live grading; the hunks that are only comments are box c). `functions/shared/simplestRadicalFormEquivalence.mjs`.
 +
 +- **Row 9.** `5(5+√11)/14` is right for `(25+5√11)/14`. The whole common factor must be out, the fraction in lowest terms and the denominator worked out. With nothing under it, `2(1+√3)` stays wrong. The owner decided both for the secure test (Q152, Q161); this gives lessons the same rule.
++- **Over 1 is not over a denominator.** `3(2+√5)/1` stays wrong for `6+3√5` (audit one). Taking it would go round Q161, and Q153 on "Multiply and simplify" and "Expand and simplify".
 +- **Row 33.** `(y⁴/x⁴)√x` is right for `(y⁴√x)/x⁴`. The comment already said so; the code did not look inside the brackets.
++- **Nothing right becomes wrong, by the way it is built.** An answer is read exactly as before first. Only one that is refused is read again with these two rules, so the second reading can only turn a refusal into a yes. The reason a refused answer is given is still the first reading's. 120,000 random answers against main: none lost, no reason changed.
 +- **One expectation moved.** `simplestRadicalFormEquivalence.test.mjs` pinned `7(3-√7)/2` and `7/2(3-√7)` as wrong on 19 November. The reason is written beside it.
 +- No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this one function.
 +
++**For the owner: an issued test.** Because the function is shared, this rule would also apply to a secure test that is already issued, if one were graded again. In Q152 he said issued tests keep their old grading. This patch grades nothing again by itself.
++
 +## Row 13: a point in a number box
 +
-+Box d. `src/platform/interaction/answerShapeGuard.js`. `(0,4)` where the key is 4 was sent and marked wrong. It is now held, as `y=4` already is, with "Write only the number, not a point in brackets." No try is spent. The guard is shared by lessons and My Math Path. Secure tests and Live Challenge do not use it, so nothing changes there. No verdict changes on the server.
++Box d. `src/platform/interaction/answerShapeGuard.js`. `(0,4)` where the key is 4 was sent and marked wrong. It is now held, as `y=4` already is, with "Write only one number, without brackets around it." No try is spent. The sentence also fits `(1,250)`, which is held too. The guard is shared by lessons and My Math Path. Secure tests and Live Challenge do not use it, so nothing changes there. No verdict changes on the server.
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 new file mode 100644
-index 000000000..38a93a6a0
+index 000000000..e33e2e709
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c821a1ace43dff1d","at":"+62,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
++{"key":"eb0dc2be05aaad1d","at":"+62,9","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
 +]
 diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
-index c9bf24f5c..404a99aba 100644
+index c9bf24f5c..39527a8da 100644
 --- a/functions/shared/simplestRadicalFormEquivalence.mjs
 +++ b/functions/shared/simplestRadicalFormEquivalence.mjs
-@@ -50,6 +50,12 @@
+@@ -50,6 +50,13 @@
  //     denominator: ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are
  //     −½(1 − √3) and −(1 − √3)/2. A whole number in front of a bracket is a
  //     product still to multiply out: −4(2 + √3) is the question retyped;
@@ -77,61 +86,79 @@ index c9bf24f5c..404a99aba 100644
 +//     nothing to do: 5(5 + √11)/14 is (25 + 5√11)/14 (the owner's Q152 and
 +//     Q161 for the secure test, 2026-12-22; here for every box that uses this
 +//     reader). The whole common factor must be out, the fraction in lowest
-+//     terms and the denominator worked out: 2(10 + 2√3)/7, 10(5 + √11)/28 and
-+//     5(5 + √11)/(25 − 11) still have a step left;
++//     terms and the denominator worked out and not 1: 2(10 + 2√3)/7,
++//     10(5 + √11)/28, 5(5 + √11)/(25 − 11) and 3(2 + √5)/1 still have a step
++//     left;
  //   - brackets that change nothing, ∛((V)²), are not there.
  // A decimal stays refused wherever it is (w^0.5 for w^(1/2)): a box that
  // compares form takes the exact notation.
-@@ -661,7 +667,8 @@ const product = (factors) => (factors.length === 1 ? factors[0] : { t: 'prod', n
+@@ -661,9 +668,10 @@ const product = (factors) => (factors.length === 1 ? factors[0] : { t: 'prod', n
  /**
   * The whole expression as numerator over denominator: (√3 − 1)/2,
   * y⁴√x/x⁴, (y⁴/x⁴)·√x and 9a⁶/b⁸ all have one. A fraction standing as a
 - * factor gives its parts to the whole, so (y⁴/x⁴)√x reads as y⁴√x over x⁴.
-+ * factor gives its parts to the whole, in brackets or not, stacked or typed
-+ * with a slash, so (y⁴/x⁴)√x reads as y⁴√x over x⁴.
++ * factor gives its parts to the whole. `opened`: so does one in brackets,
++ * stacked or typed with a slash, and (y⁴/x⁴)√x reads as y⁴√x over x⁴.
   */
- const quotientOf = (tree) => {
+-const quotientOf = (tree) => {
++const quotientOf = (tree, opened) => {
    let sign = 1;
-@@ -675,7 +682,14 @@ const quotientOf = (tree) => {
+   let node = tree;
+   for (;;) {
+@@ -675,7 +683,14 @@ const quotientOf = (tree) => {
    const top = [];
    const bottom = [...node.den];
    node.num.forEach((factor) => {
 -    if (factor.t === 'frac') { top.push(factor.num); bottom.push(factor.den); } else top.push(factor);
-+    const inner = unwrap(factor);
++    const inner = opened ? unwrap(factor) : factor;
 +    if (inner.t === 'frac') {
 +      top.push(inner.num);
 +      bottom.push(inner.den);
-+    } else if (inner.t === 'prod' && inner.den.length) {
++    } else if (opened && inner.t === 'prod' && inner.den.length) {
 +      top.push(...inner.num);
 +      bottom.push(...inner.den);
 +    } else top.push(factor);
    });
    if (!bottom.length) return { numerator: tree, denominator: null };
    return { numerator: signed(product(top)), denominator: product(bottom) };
-@@ -697,7 +711,9 @@ const signedSum = (node) => {
+@@ -697,9 +712,11 @@ const signedSum = (node) => {
   * ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3),
   * (√3 − 1)·½ and −(1 − √3)/2. The numerator as { sign, sum, over }, the sum
   * taken over `over` (1 when the fraction bar is the bracket's own), or null.
 - * A whole number in front stays a product to multiply out (readTerm).
-+ * A whole number in front comes back as `times`: a common factor taken out
-+ * when the whole has a denominator, and otherwise a product still to multiply
-+ * out (simplestFormProblem).
++ * A whole number in front is null too, except when `opened`: then it comes
++ * back as `times`, a common factor taken out when the whole has a denominator
++ * (formProblem).
   */
- const bracketOverNumber = (numerator) => {
+-const bracketOverNumber = (numerator) => {
++const bracketOverNumber = (numerator, opened) => {
    const whole = signedSum(numerator);
-@@ -713,8 +729,8 @@ const bracketOverNumber = (numerator) => {
+   if (whole) return { ...whole, over: 1 };
+   let sign = 1;
+@@ -713,20 +730,25 @@ const bracketOverNumber = (numerator) => {
    if (bracketAt < 0) return null;
    const bracket = signedSum(node.num[bracketAt]);
    const coefficient = exponentFraction(node.num[1 - bracketAt]);
 -  if (!coefficient || Math.abs(coefficient.p) !== 1) return null;
 -  return { sign: sign * bracket.sign * coefficient.p, sum: bracket.sum, over: coefficient.q };
-+  if (!coefficient || !coefficient.p || (Math.abs(coefficient.p) !== 1 && coefficient.q !== 1)) return null;
++  if (!coefficient || !coefficient.p || (Math.abs(coefficient.p) !== 1 && !(opened && coefficient.q === 1))) return null;
 +  return { sign: sign * bracket.sign * Math.sign(coefficient.p), sum: bracket.sum, over: coefficient.q, times: Math.abs(coefficient.p) };
  };
  
- /** Why this expression is not in simplest form, LEFT or UNREAD, or null when it is. */
-@@ -727,6 +743,9 @@ const simplestFormProblem = (tree) => {
-   const bracket = bracketOverNumber(numerator);
+-/** Why this expression is not in simplest form, LEFT or UNREAD, or null when it is. */
+-const simplestFormProblem = (tree) => {
+-  const { numerator, denominator } = quotientOf(tree);
++const formProblem = (tree, opened) => {
++  const { numerator, denominator } = quotientOf(tree, opened);
++  // Over 1 is not over a denominator: 3(2 + √5)/1 is the product again (Q161).
++  if (opened && denominator && (denominator.t === 'prod' ? denominator.num : [denominator])
++    .some((factor) => Math.abs(evaluate(factor, {})) === 1)) return LEFT;
+   const cleared = denominator && denominatorProblem(denominator);
+   if (cleared) return cleared;
+   // ½(√3 − 1) and its spellings, read as (√3 − 1)/2; without a fraction
+   // (−(2 + √3)) the bracket is still to be multiplied out.
+-  const bracket = bracketOverNumber(numerator);
++  const bracket = bracketOverNumber(numerator, opened);
    const overNumber = bracket && bracket.over > 1;
    if (overNumber && denominator) return LEFT; // ½(√3 − 1)/2: a fraction of a fraction
 +  // 5(5 + √11)/14 has its common factor out. With no denominator, 2(1 + √3)
@@ -140,13 +167,13 @@ index c9bf24f5c..404a99aba 100644
    const aboveNodes = bracket && (overNumber || denominator)
      ? termsOf(bracket.sum).map((term) => (bracket.sign < 0 ? { t: 'neg', arg: term } : term))
      : termsOf(numerator);
-@@ -738,6 +757,14 @@ const simplestFormProblem = (tree) => {
+@@ -738,6 +760,14 @@ const simplestFormProblem = (tree) => {
    // Like terms combined.
    if (new Set(terms.map((term) => term.signature)).size !== terms.length) return LEFT;
    if (!below) return null;
 +  if (times > 1) {
-+    // All of the common factor is out, and the denominator is worked out
-+    // (not 25 − 11). The factor then counts toward lowest terms, below.
++    // All of the common factor is out, and the denominator is worked out (not
++    // 25 − 11). The factor then counts toward lowest terms, below.
 +    const inside = terms.map((term) => term.coefficient);
 +    if (!inside.every(Number.isInteger) || inside.reduce((divisor, value) => gcd(divisor, value), 0) !== 1) return LEFT;
 +    if (new Set(below.map((term) => term.info.signature)).size !== below.length) return LEFT;
@@ -155,11 +182,29 @@ index c9bf24f5c..404a99aba 100644
    // Not a complex fraction: nothing above or below has a fraction of its own.
    const denominatorTerms = below.map((term) => term.info);
    if ([...terms, ...denominatorTerms].some((term) => term.denominator !== 1)) return LEFT;
+@@ -749,6 +779,17 @@ const simplestFormProblem = (tree) => {
+     [...terms, ...denominatorTerms].every((term) => term.powers.has(name)))) ? LEFT : null;
+ };
+ 
++/**
++ * Why this expression is not in simplest form, LEFT or UNREAD, or null when it
++ * is. Read as written first, and only then with a bracketed fraction opened and
++ * a common factor over a denominator taken as out, so that second reading can
++ * only turn a refusal into a yes: (2/1)√3/5 stays right.
++ */
++const simplestFormProblem = (tree) => {
++  const why = formProblem(tree, false);
++  return why && formProblem(tree, true) && why;
++};
++
+ /** Is this expression written in simplest form? */
+ export const isSimplestRadicalForm = (value) => {
+   const tree = typeof value === 'string' ? parseRadicalExpression(value) : value;
 diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
-index de9be6df4..e217a3344 100644
+index de9be6df4..25bc97e93 100644
 --- a/src/platform/interaction/answerShapeGuard.js
 +++ b/src/platform/interaction/answerShapeGuard.js
-@@ -59,6 +59,14 @@ export const equalsSignProblemForResponse = (field = {}, value = '', { keys = []
+@@ -59,6 +59,15 @@ export const equalsSignProblemForResponse = (field = {}, value = '', { keys = []
    if (!noKeys && format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
      return 'Write only the number, without an equals sign. Leave out the part before "=".';
    }
@@ -167,19 +212,20 @@ index de9be6df4..e217a3344 100644
 +  // key is 4. The student has the idea in the wrong shape, so the box says so,
 +  // as it does for `y=4`, and no try is spent. It says it for a wrong point
 +  // too, so it gives nothing away, and no number key is ever written as a
-+  // point, so a Path box (noKeys) says it as well.
++  // point, so a Path box (noKeys) says it as well. The sentence fits `(1,250)`
++  // too, a thousands comma in brackets.
 +  if (format === 'number' && /^\(.*,.*\)$/.test(normalizeAnswer(value)) && !keys.some((key) => key.includes(','))) {
-+    return 'Write only the number, not a point in brackets.';
++    return 'Write only one number, without brackets around it.';
 +  }
    if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
      return 'Write the full equation, including the equals sign.';
    }
 diff --git a/tests/platform/factorOverDenominatorAndPointHold.test.mjs b/tests/platform/factorOverDenominatorAndPointHold.test.mjs
 new file mode 100644
-index 000000000..f9ad3ae9d
+index 000000000..87811ce2b
 --- /dev/null
 +++ b/tests/platform/factorOverDenominatorAndPointHold.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,142 @@
 +/*
 + * THREE RIGHT ANSWERS THE CHECKER REFUSED (docs/plans/2026-12-22-checker-findings-triage.md,
 + * rows 9, 33 and 13), on the lessons' own questions.
@@ -260,6 +306,12 @@ index 000000000..f9ad3ae9d
 +    assert.equal(isSimplestRadicalForm(value), false, value);
 +    assert.equal(same(value, key), false, value);
 +  }
++  // Over 1 is not over a denominator (audit one, 2026-12-23): it would go round
++  // Q161, and Q153 on the secure Test's "Multiply and simplify".
++  for (const value of ['3(2+√5)/1', '3/1(2+√5)', '\\frac{3}{1}\\left(2+\\sqrt{5}\\right)', '\\frac{3\\left(2+\\sqrt{5}\\right)}{1}', '-3(2+√5)/(-1)', '(3/1)(2+√5)', '3(2+√5)/(2-1)']) {
++    assert.equal(same(value, '6+3√5'), false, value);
++  }
++  assert.equal(same('8(1+√2)/1', '8+8√2'), false);
 +  // …and the student is still told that is the reason.
 +  assert.equal(radicalFormMiss('2(1+√3)', '2+2√3'), 'notSimplest');
 +  assert.equal(radicalFormMiss('10(5+√11)/28', '(25+5√11)/14'), 'notSimplest');
@@ -275,16 +327,24 @@ index 000000000..f9ad3ae9d
 +    assert.equal(verdict(cw4, 'simplified', value), 'wrong', value);
 +  }
 +  assert.equal(same('(4/6)√3', '2√3/3'), false, 'not in lowest terms');
++  // Read as before first, so nothing that was right is lost (audit one).
++  for (const [value, key] of [['(2/1)√3/5', '2√3/5'], ['(6+3√5)/1', '6+3√5'], ['(2/3)√3', '2√3/3'], ['(1/2)(√3-1)', '(√3-1)/2']]) {
++    assert.equal(same(value, key), true, value);
++  }
++  assert.equal(same('(7/(-1))√3', '-7√3'), false, 'as on main');
++  assert.equal(same('(y/1)√x/x', 'y√x/x'), true, 'as on main');
++  // The reason a refused answer is given is the first reading's.
++  assert.equal(radicalFormMiss('(3-1/x^2)5/2', '(3-1/x^2)5/2'), 'notSimplest');
 +});
 +
 +test('a point in a number box is held with a sentence, and no try is spent (row 13)', () => {
-+  const HOLD = 'Write only the number, not a point in brackets.';
++  const HOLD = 'Write only one number, without brackets around it.';
 +  const dol = question('m3t2l1-dol-2');
 +  const box = dol.answerFields.find((entry) => entry.id === 'b1');
 +  assert.equal(box.label, 'y-intercept of y = 2x + 4');
 +  keyIsRight(dol, 'b1');
 +  // The same sentence for the right point and a wrong one: nothing is given away.
-+  for (const value of ['(0,4)', '(0, 4)', '\\left(0,4\\right)', '(4,0)', '(0,-9)']) {
++  for (const value of ['(0,4)', '(0, 4)', '\\left(0,4\\right)', '(4,0)', '(0,-9)', '(1,250)']) {
 +    assert.equal(formatProblemForResponse(box, value), HOLD, value);
 +    assert.equal(pathEntryProblem({ inputProfile: 'number' }, value), HOLD, `${value} on My Math Path`);
 +  }

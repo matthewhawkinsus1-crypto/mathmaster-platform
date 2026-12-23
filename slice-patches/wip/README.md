@@ -10,14 +10,14 @@
 
 A3 also edits a list, `scripts/grading-parity-real-items-review.json`, which is not named yet either.
 
-They can be taken in order and stopped after any one. A2 also applies on main without A1. A3 needs A2, whose spare bytes pay for it.
+They can be taken in order and stopped after any one. A2 and A3 each also apply on main alone, but they were only tested in order.
 
 All on main `06dfdc16382ae98600e629f895a98d22be0fb378`:
 
 | Draft | Tree it gives | sha256 of the file |
 |---|---|---|
-| A1 | `b33361086c16ce5cfb70119a35f27d82ada7e9d3` | `1c334a433e999d592c862ba732873e2a728cd3bd19147aaba00093be188853b1` |
-| A2 | `65bdca001cb6879fd79306b8a3a2fad7bff406a9` | `50aca2d6a75ea8f3d75eb5bd3a0663b0a7fab72e07d8d3a68b5d4e3ec11e8c63` |
-| A3 | `aed77d3abd7c3e72485c4decb31cbd7a7069fd4a` | `d40a7824d50ae2eecf925bacc6c44471dcb2b440d39bceb56f3f0f6edeb6e275` |
+| A1 | `de98cb348a111535fcffca5679c2957f553f2aeb` | `3d7b4b42f5af2781cc6b029e55225b21cb4b6c6876d0a7d7edc04c67e06a58aa` |
+| A2 | `e2473db75351696d93330bc3fc5e7eb52ca271c5` | `cd1257abc16a85760f141d7581af1d7abb4fc11ae175f5b1627584902f1660e8` |
+| A3 | `784bb30ae5afdbe1ba374c696cf09b8897a42d52` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
 
 What they do and what ran: `docs/handoffs/lanes/checker-findings-build.md`.

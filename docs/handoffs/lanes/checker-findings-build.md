@@ -28,9 +28,31 @@ Newest first. Raised only, unless the row is in this lane's own files.
 - **2026-12-23, 01:15 UTC, the lanes lead.** Row 29 goes to the owner as its own question. Deliver A2 with row 29 and with row 11 alone, so that either can be taken. The review list may lose only the answers A2 truly fixes; the audit will check the 39 and the 19. Then: "you are right, and right to hold: the go-ahead names two files only." It is asking the integrator for the other names and the owner for rows 9, 11, 13, 29 and 33. Keep the patches as drafts; the audit can read drafts meanwhile.
 - **2026-12-23, 01:11 UTC, the lanes lead.** Cut A1 and A2 as delivered patches on main `5f52032a5c5c`, with sha256, trees, ledger, A2's full suite count, the emulator suites that reach those functions and the first load by content; it goes to audit one. Say whether A1 or A2 meets or contradicts Q247 or Q248. Group B still waits for the owner.
 
-No audit verdict yet.
+- **2026-12-23, 02:14 UTC, the lanes lead.** Stop the suites, build the audit's changes on top of the recut, run the full suites once on the result and send those hashes. The older three hashes are dropped.
+
+## Audit verdicts
+
+- **2026-12-23, 02:10 UTC, audit one on the drafts, as the lanes lead relayed it.** "A1 TAKE WITH ONE SMALL CHANGE, A2 TAKE WITH ONE CHANGE, A3 TAKE. [...] Build both changes on main 06dfdc16382a and send new sha256s; the audit checks only the difference."
+  - **A2:** key `x=-5, 100`; typed `x=-5,100` is right on main and wrong with A2. "Change: when the key itself has a comma outside brackets, leave the typed commas alone. Pin those cases."
+  - **A1:** `3(2+√5)/1` and `3/1(2+√5)` become right for `6+3√5`, which goes round Q153 and Q161. "Change: count a denominator only when it is not 1; pin it. Also `(2/1)√3/5` goes right to wrong: fix it or say so in the note." Also the wording: `(1,250)` in a number box keyed 1250 was told "not a point in brackets".
+  - **A3, optional, "do it":** accept − and – inside brackets as outside (16 of the 39 boxes).
+  - "Say in A1's note for the owner: the function is shared, so A1 would apply to an already issued test if one were graded again; Q152 said issued tests keep their old grading."
+  - "Still held for the integrator's word on your files. Full platform suite and your mutations on the new cuts before delivery."
+  - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+- **2026-12-23, about 02:50 UTC: every change audit one asked for is in, on main `06dfdc163`.** Trees and sha256: `slice-patches/wip/README.md`. Still drafts.
+  - **A1.** A bracket over 1 is a product to multiply out, so `3(2+√5)/1`, `3/1(2+√5)` and `-3(2+√5)/(-1)` are refused. The new reading runs only when main's reading refuses, so it can turn a no into a yes and never the reverse; `(2/1)√3/5` stays right. The hold now says "Write only one number, without brackets around it." The note has the issued-test paragraph for the owner.
+  - **A2.** Commas are dropped only from the typed answer, and only when the key has no comma of its own outside brackets. Keys written `{,}` are covered too.
+  - **A3.** All of −, – and — are read inside the brackets. The file's own copy of the spelling step is gone, which pays for it.
+  - **The sweep:** 214,631 answers in 3,886 boxes, main against all three. 64 boxes gain a right answer (57 lesson, 6 My Math Path, 1 secure test). In 2,009 number boxes a typed point is held instead of marked wrong. Nothing right became wrong, every key is still right, and the screen and server never differ.
+  - **Random answers, main against all three:** radicals 120,000, commas 150,000, polynomials 400,000: none right to wrong.
+  - **Q260:** the 205,800 pairs still give the same verdicts as main.
+  - **Mutations:** 17 of 17, 17 of 17 and 12 of 12 caught.
+  - **First load against main, with file names held still:** A1 0; A1 and A2 -21 bytes; all three -229 bytes on the student and teacher homes, 0 at sign-in. Build and budget exit 0. Ledger exit 0 against each parent and main. Lint: no error.
+  - **Applies** on top of `GRADER-READER-KNOWS-FUNCTIONS` with no conflict in a three-way apply; no test was run on that combination.
+  - **Running now:** the full platform suite on all three together, then twelve emulator suites.
 
 - **2026-12-23, about 02:30 UTC: the three drafts are recut on main `06dfdc163`, and none of them touches Q260.**
   - **Q260** (an answer such as `2/x + 1` is read in the normal order of operations; the integrator's side builds it). I graded 205,800 pairs of such answers and keys on main and with each draft: every verdict is the same. On main it is the `equivalentExpression` setting that takes `2/x+1` for `2/(x+1)`. No draft touches `equivalentExpression.mjs`, and neither does group B or the plan for group C.
