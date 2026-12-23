@@ -29,6 +29,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | question-clock-counts-in-full, second cut (CI repair lane) | `a8a33341327b7e3be62d9b3f0af49587aec111c442fb2e8eab217f36ca9c83d9` (first cut `82ea56b114c2`) | main `5f52032a5` | `efa1b4a0981b` (matches) | **NOT YET** (one: nobody has shown the fault on a production build, and the lane has withdrawn its browser result; tenth round). The code itself I found no fault in. It would add 167 gzip bytes to a student's first load and change what a stored field means |
+| LC-19 step 3, the pace (Live Challenge lane) | `e9d4e33dfaa45a735522d6e9784e58f5d18b0690451e0a377f9f042f5ef70492` | step 2 on main `3c11bfcef` | `23a385d473e9` (matches) | **TAKE WITH CHANGES**, switch off (two, eleventh round). Switch off: 0 bytes, the build is main's |
+| LC-23, the game's length (Live Challenge lane) | `a1e5141418914e7ad383f88fb30d28997416d332b0205485ba3ca1a108fbd73d` | step 3 | `0ce3159028a3` (matches) | **TAKE** when the full suite queued here on `a2fb415cde72` ends. Switch off: 0 bytes |
+| LC-19 step 2 follow-up, the live race order (Live Challenge lane) | `b914c3bf6f3d01e335c1d93b9f358b78efef36cc3a06a16dd4196dafe5357904` | LC-23 | `a2fb415cde72` (matches) | **TAKE** when that suite ends; it closes my first change on step 2. Switch off: 0 bytes |
 | SV-6-1 places, SV-6-2 mount, SV-6-3 first-load check, SV-6-4 and SV-6-5 Live Challenge: the final cuts | `defc8865f570`, `85b03843a54b`, `43f63a1d5932`, `92277c8d04e1`, `f7cf36d7711c` | main `5f52032a5`, SV-M, then the lane's 31 rows with SV-4-3 `ccafdc25` | last tree `eb88ec60c848` (matches) | **TAKE**; the check owed is made. Full suite here on `c737dd82c185` (the same tree less 15 lines of one browser driver): 22,283 tests, 22,280 pass, 1 fail (`testsAffected`, the shallow clone's), 2 skipped. These replace my verdicts on the earlier cuts above |
 | SV-6-4 Live Challenge, the place | `d757c382f3e2118c79340a68c0838029b9b7cfba219b774ee162b08cc77d2d86` | the lane's copy on main `3c11bfcef`, row 26 (`2a07f29db0a8`) | `9fa6eb78a737` (matches) | **TAKE**, with SV-6-5 |
 | SV-6-5 Live Challenge, the mount | `da1a1a37e0e708f20b831f0a37a6e8b11425a13c203da6886b2efc6c549d7efa` | SV-6-4 | `c884d542765d` (matches) | **TAKE**, with SV-6-4; the lane will cut one ledger record again, so the checksum will change |
@@ -800,6 +803,41 @@ So the verdict is **NOT YET**, one reason: the patch changes what is stored and 
 load, for a fault no one has shown a student can reach. Its code is sound as far as I read and tested it (8 of 8; 8 planted
 faults red), and I saw it do no harm on the real screen. If someone shows the fault on a production build, this cut can be
 judged again as it stands. An earlier audit's reading of 8, 1, 2, 3, 1 on main should be checked the same way.
+
+## Eleventh round, 23 December: Live Challenge step 3 (pace), LC-23 (length), and the step 2 follow-up
+
+Lane branch at `681334b7a`. Three patches, applied in that order on my step 2 tree (main `3c11bfcef`). Checksums and trees
+match. All behind switches that ship off (`LIVE_CHALLENGE_PACE`, new; it needs the careful clock).
+
+| Check, on each of the three rows | Result |
+| --- | --- |
+| Switch ledger against main | exit 0, each |
+| Lint | exit 0 |
+| Switch-off build against main `3c11bfcef`, fixed stamp | identical, 783 files, each. **0 bytes on any first load** |
+| First-load budget | within baseline |
+| Step 3's node tests | 15 of 15. LC-23's: 11 of 11 |
+| The two emulator tests (`liveChallengePace`, `liveChallengeFairGuessing`), Firestore emulator | 11 of 11 |
+
+**Read:** every product hunk. Quick, Regular and More time are 1.5, 2 and 3 times the careful time; a game saved by its
+seconds is read as Regular up to 45 and More time from 60. A page that sends no pace gets the usual one. The follow-up
+writes the race's points beside a line-graph room's result only when the room carries the guess rule.
+
+**Planted faults: 14, 13 red.** Ten red in the node tests (the switch shipped on; on without the careful clock; Quick as the
+careful time; 30 seconds read as Quick; the clock ignoring the pace; the picker and the length line not folded away; "at
+most" ignoring the pace; the generated table stale). Four of the server's lines are green in the node tests and red only on
+the emulator: a room made with a pace while the switch is off; the closing cut left at 70% with a pace; the race points
+written without the rule; never written. **One green everywhere:** class memory keeping a pace while the switch is off.
+
+**Step 3, changes, two:**
+1. With the pace on, a "No clock" round starts with the closing cut off, so one student who never answers holds the round
+   open until the teacher ends it. The lane asks this itself. It needs the integrator's ruling before the switch goes on.
+2. A test that goes red when class memory keeps or gives back a pace with the switch off.
+
+**Step 2:** the follow-up closes my first change (the live race order in line rooms; red both ways on the emulator). The
+second stays as the lane lists it: a finished stamped line game says "graphs completed" after the switch goes off.
+
+**Polish, none new.** Not checked: a live round in a browser with the pace on (no drive of mine: the switches are off and I
+read the screens' tests only); the other emulator suites; a screen reader; the full suite (queued on `a2fb415cde72`).
 
 ## Polish notes
 
