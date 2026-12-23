@@ -8,7 +8,9 @@
 | My Math Path, a digit typed and taken back | cured | not touched |
 | A Test reopened with its step done and no answer yet | by its code, the cursor goes to the answer box, as on main | the student clicks or tabs to it |
 
-**One thing of mine is offered on top of theirs:** `slice-patches/step-keeps-the-cursor/STEP-CURSOR-platform-test.patch`, a test only, sha256 `ba020190cc8a4ccd6c9ba3d06804c0f8dc31a760a220cf06412f4f4b093d56b9`. It holds the secure Test part of the fix in the platform suite, where theirs holds it in browser checks and one check of the source text. On main `0d0883f236ff` with their patch the tree is `7bbb45bd23aba0718ff1c17651f3a25149362b3c`. Its 4 tests pass there, and 2 go red when their secure line is put back to main's. Ledger and lint exit 0. The step journey of their `secureExamNavigation.mjs` passes, 102 of 102. I did not run the full suite on their patch.
+**One thing of mine is offered on top of theirs:** `slice-patches/step-keeps-the-cursor/STEP-CURSOR-platform-test.patch`, a test only, sha256 `ba020190cc8a4ccd6c9ba3d06804c0f8dc31a760a220cf06412f4f4b093d56b9`. It holds the secure Test part of the fix in the platform suite, where theirs holds it in browser checks and one check of the source text. On main `0d0883f236ff` with their patch the tree is `7bbb45bd23aba0718ff1c17651f3a25149362b3c`. Its 4 tests pass there, and 2 go red when their secure line is put back to main's. Ledger and lint exit 0. The step journey of their `secureExamNavigation.mjs` passes, 102 of 102. 
+
+**The full platform suite, at the integrator's request,** on main `dc8f618d28a3` with their patch and this test: 22,328 tests, 22,326 pass, 0 fail, 2 skipped. Tree `4da9ccc50be4faa3e934a7be4224c5a40d84f509`; with their patch alone, `e95189888a14c34b9460170518b7bef999be721b`. Ledger, lint and writing exit 0. The browser checks were not run again on this main.
 
 Everything below is about my withdrawn patch, which is in history at `6c8e9a8ef`.
 
