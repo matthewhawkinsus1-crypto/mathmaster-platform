@@ -1,0 +1,334 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e01e205e5f9594b8e2c643e010502b7595d24e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"5db6783e11672893","at":"+97,4","box":"d","what":"a comment: how each piece of the list is read"},
++{"key":"b7ff73cbd60bfc38","at":"+1","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"e0f788a20f6ec134","at":"+104,8","box":"d","what":"an intercept typed 3/2, 1 1/2 or with a pasted minus is that number, where the whole list was refused: a right answer marked wrong; typedListFractions.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+index 708bee2681fe300078983dc9e40abfb7788a0f71..016e193513a345a44967cb6e07511bcbe3bc33a6 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -1,6 +1,10 @@
+ [
+ {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
++{"key":"6f06f2af5e2ac474","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"a4a78857fa0e6cd0","at":"+466,6","box":"d","what":"a comment: how each piece of the list is read"},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/relationMapping/relationSets.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/relationMapping/relationSets.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..03a79e5e9c080d9636e5eef56c52d2e7cd872bc4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/relationMapping/relationSets.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5fbe47b0ea1e1ddb","at":"+17","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"bb3740542dba162b","at":"+13,3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"d4108796e2f6627b","at":"+38,11","box":"d","what":"a domain or range piece typed 1/2 or 1 1/2 is that number, not a word to skip: a right answer marked wrong, and {1, 1/2, 3} marked right for {1, 3}; typedListFractions.test.mjs"},
++{"key":"dfd5668c68de9928","at":"+32,5","box":"d","what":"a comment: how each piece of the list is read"}
++]
+diff --git a/docs/plans/switch-ledger/notes/typed-lists-read-fractions.md b/docs/plans/switch-ledger/notes/typed-lists-read-fractions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0cbcd0bcfbd764ed18ae957e7a4d85f0a5bfed6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/typed-lists-read-fractions.md
+@@ -0,0 +1,14 @@
++# Three typed lists read fractions (polish row 555): the boxes
++
++Every hunk is box **(d), a fix**, with no switch. Relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values read each number as a decimal only. "1/2" was marked wrong and "0.5" right. For the exclusion 1/3 no entry was right.
++
++**Some answers turn from right to wrong, and should.** In relation mapping and function operations a fraction was skipped, so "1, 1/2" was right where only 1 is excluded. It is now one value too many. In function operations a value typed with a pasted minus was skipped the same way. A piece with a slash that is no number, such as "3/0", is no longer skipped either. A word is still skipped, as before.
++
++**With a space between, a whole number and a fraction are a mixed number:** in the intercept boxes "1 1/2" is 1.5, as in every number box, not 1 and 1/2.
++
++**Two existing expectations were changed, because they stated the fault.**
++
++- `functionInvestigation2SharedGrading.test.mjs`, "intercepts": "-1, 6/2" for -1 and 3 was expected wrong ("a fraction was never accepted here"). It is now expected right, and a new line expects "-1, 5/2" wrong.
++- `functionOperationsLabSharedGrading.test.mjs`, "partial credit": "2, -1/2" where only 2 is excluded was expected right. It is now expected wrong, with the score a wrong exclusion already had. The skipped piece in that check is now "x".
++
++**Needs a Functions deploy, with or before Hosting.** No stored work is marked again. **It waits for the owner's yes.**
+diff --git a/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs b/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
+index 86af215695c32aae047f22537f7825661df6bee8..271367ad2314e9b0ceaa2388d869f6900c95d36d 100644
+--- a/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
++++ b/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
+@@ -1,4 +1,4 @@
+-import { evaluateFunctionSpec, nearlyEqual, round } from '../shared/toolMath.mjs';
++import { evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
+ 
+ export const INVESTIGATION_FAMILIES = [
+   'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot',
+@@ -94,11 +94,21 @@ export const interceptsForSpec = (spec = {}) => {
+   return { x: uniqueSorted(roots), y: Number.isFinite(y) ? round(y, 6) : null };
+ };
+ 
++// Numbers apart by a comma, a semicolon or a space, each a decimal, a fraction
++// or a mixed number; one that is no number refuses the list. A whole number and
++// then a fraction, with only a space between, is a mixed number ("1 1/2" is
++// 1.5, as in every number box) or, when it cannot be one ("1 3/2"), nothing.
+ export const parseNumericList = (value) => {
+   const text = String(value ?? '').trim().toLowerCase();
+   if (!text || ['none', 'no', '∅', 'empty'].includes(text)) return [];
+-  const values = text.split(/[;,\s]+/).filter(Boolean).map(Number);
+-  return values.every(Number.isFinite) ? uniqueSorted(values) : null;
++  const values = text
++    .replace(/[−–—]/g, '-')
++    .replace(/\s*\/\s*/g, '/')
++    .replace(/(^|[;,\s])([+-]?\d+)\s+(?=\d+\/\d+(?:[;,\s]|$))/g, '$1$2_')
++    .split(/[;,\s]+/)
++    .filter(Boolean)
++    .map((piece) => parseNumericAnswer(piece.replace('_', ' ')));
++  return values.every((number) => number !== null) ? uniqueSorted(values) : null;
+ };
+ 
+ export const numericSetsMatch = (left, right, tolerance = 1e-4) => {
+diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+index 6efac012e5537f624a66b3e120081049a4c7211e..e4132f0ebe5bb3fe109e231f352ded446dc7c62f 100644
+--- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
++++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+@@ -1,5 +1,6 @@
+ import { sameValue } from '../../answerEquivalence.mjs';
+ import { normalizeAlgebraicText, parsePolynomial } from '../../algebraicForm.mjs';
++import { parseNumericAnswer } from '../shared/toolMath.mjs';
+ 
+ const EPSILON = 1e-9;
+ 
+@@ -462,16 +463,27 @@ export const functionOperationAnswerMatches = (operation, submitted, expected, {
+  * there are no exclusions, and right when 0 happened to be the one exclusion.
+  * A stray trailing comma ("2, -5,") read as an extra 0 the same way. Blank
+  * pieces are dropped, exactly as other unreadable pieces already were.
++ *
++ * A fraction or a mixed number is a number too (polish row 555): "1/2" was
++ * dropped like a word, so the exclusion 1/3 had no entry that was right, and
++ * "1, 1/2" was right where only 1 is excluded. A piece with a slash that is no
++ * number ("3/0") is never dropped: the answer is null, which matches nothing,
++ * not even "there are none".
+  */
+-export const parseExcludedValues = (submitted) => String(submitted ?? '')
+-  .split(',')
+-  .map((value) => value.trim())
+-  .filter((value) => value !== '')
+-  .map(Number)
+-  .filter(Number.isFinite);
++export const parseExcludedValues = (submitted) => {
++  const pieces = String(submitted ?? '')
++    .replace(/[−–—]/g, '-')
++    .split(',')
++    .map((value) => value.trim())
++    .filter((value) => value !== '');
++  const values = pieces.map(parseNumericAnswer);
++  if (pieces.some((piece, index) => values[index] === null && piece.includes('/'))) return null;
++  return values.filter((value) => value !== null);
++};
+ 
+ export const restrictionsMatch = (submitted, expectedValues = []) => {
+   const values = Array.isArray(submitted) ? submitted : parseExcludedValues(submitted);
++  if (values === null) return false;
+   const actual = uniqueSortedNumbers(values);
+   const expected = uniqueSortedNumbers(expectedValues);
+   return actual.length === expected.length
+diff --git a/functions/shared/toolMath/relationMapping/relationSets.mjs b/functions/shared/toolMath/relationMapping/relationSets.mjs
+index 97073c6d357c9dd90007f5636b40523eb26b7c03..515e717910069edc702f799486afc59a6d7affa4 100644
+--- a/functions/shared/toolMath/relationMapping/relationSets.mjs
++++ b/functions/shared/toolMath/relationMapping/relationSets.mjs
+@@ -10,10 +10,11 @@
+  * was right in an assignment and wrong on the Path (MP07). The Path contract
+  * now reads this rule too, so the three cannot drift apart again.
+  *
+- * Pure and import-free on purpose: pathToolContracts.mjs is on the student
+- * app's startup path and the registry grader is not, so the Path reads the
+- * rule from here rather than from the grader.
++ * Pure, and light on purpose: the Path's contract reads the rule from here
++ * rather than from the registry grader. Its one import is the number reader the
++ * contract's file already loads.
+  */
++import { parseNumericAnswer } from '../shared/toolMath.mjs';
+ 
+ export const uniqueSorted = (values) => [...new Set(values.map(Number))].sort((a, b) => a - b);
+ 
+@@ -28,15 +29,23 @@ export const uniqueSorted = (values) => [...new Set(values.map(Number))].sort((a
+  * read as {0, 2} and a right answer was marked wrong, with "The domain is not
+  * right". A minus pasted from the prompt ("(−2, 5)") or typed as a dash was
+  * dropped the same way (walkthrough 2026-11-06, Algebra II Honors Lesson 1).
++ *
++ * A fraction or a mixed number is a number too (polish row 555): "1/2" was
++ * dropped like a word, so {1/2, 3} was wrong for {0.5, 3} and {1, 1/2, 3} was
++ * right for {1, 3}. A piece with a slash that is no number ("3/0", "1 5/4") is
++ * never dropped: the list then reads as nothing, which matches no domain.
+  */
+-export const parseList = (input) => String(input || '')
+-  .replace(/[{}]/g, ' ')
+-  .replace(/[−–—]/g, '-')
+-  .split(/[,;]/)
+-  .map((part) => part.trim())
+-  .filter(Boolean)
+-  .map(Number)
+-  .filter((value) => Number.isFinite(value));
++export const parseList = (input) => {
++  const pieces = String(input || '')
++    .replace(/[{}]/g, ' ')
++    .replace(/[−–—]/g, '-')
++    .split(/[,;]/)
++    .map((part) => part.trim())
++    .filter(Boolean);
++  const values = pieces.map(parseNumericAnswer);
++  if (pieces.some((piece, index) => values[index] === null && piece.includes('/'))) return [];
++  return values.filter((value) => value !== null);
++};
+ 
+ /** Same values once each, in any order. */
+ export const sameSet = (left, right) => {
+diff --git a/tests/platform/typedListFractions.test.mjs b/tests/platform/typedListFractions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e43dfd88ba260dd6fc9b322642be42e91453203
+--- /dev/null
++++ b/tests/platform/typedListFractions.test.mjs
+@@ -0,0 +1,103 @@
++/*
++ * A FRACTION IS A NUMBER IN A TYPED LIST TOO (polish row 555).
++ *
++ * Three text boxes read each number of a list as a decimal only: the domain
++ * and range of a relation, the intercepts of a function, and the x-values a
++ * quotient excludes. "1/2" was marked wrong and "0.5" right; and where the
++ * reader skipped what it could not read, one fraction too many was marked
++ * right. Checked through the grader the browser's Check runs and the one the
++ * server runs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import relationGrader, { parseList } from '../../functions/shared/serverGrading/tools/relationMapping.mjs';
++import investigationGrader from '../../functions/shared/serverGrading/tools/functionInvestigation2.mjs';
++import operationsGrader from '../../functions/shared/serverGrading/tools/functionOperationsLab.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import { parseNumericList } from '../../functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs';
++import { parseExcludedValues } from '../../functions/shared/toolMath/functionOperations/functionOperationsMath.mjs';
++
++const verdict = (grader, question, work) => {
++  const browser = gradeToolCheck(grader, question, work);
++  const server = gradeServerResponse({ question, response: JSON.parse(JSON.stringify(browser.toolResponse)) });
++  assert.equal(server.graded, true, JSON.stringify(work));
++  assert.equal(server.isCorrect, browser.isCorrect, `browser and server agree on ${JSON.stringify(work)}`);
++  return browser.isCorrect;
++};
++const check = (mark, right, wrong) => {
++  for (const typed of right) assert.equal(mark(typed), true, `right: "${typed}"`);
++  for (const typed of wrong) assert.equal(mark(typed), false, `wrong: "${typed}"`);
++};
++
++test('relation mapping: a domain and a range typed with fractions', () => {
++  const relation = { type: 'relationMapping', ask: ['domain', 'range'], pairs: [[0.5, 3], [-0.25, 1.5]] };
++  check(
++    (domainText) => verdict(relationGrader, relation, { domainText, rangeText: '1.5, 3' }),
++    ['0.5, -0.25', '1/2, -1/4', '{-1/4, 1/2}', '−1/4; 1 / 2', '–1/4, 2/4', '1/2, 1/2, -1/4'],
++    ['1/2', '1/2, 1/4', '2, -4', '1/2, -1/4, 3/4', '1/2, -1/4, 3/0', '1/2, -1/4, 1 5/4', ''],
++  );
++  check(
++    (rangeText) => verdict(relationGrader, relation, { domainText: '1/2, -1/4', rangeText }),
++    ['3, 1.5', '3, 3/2', '{1 1/2, 3}', '6/2, 3/2'],
++    ['3, 1/2', '3', '3, 11/2'],
++  );
++});
++
++test('relation mapping: one fraction too many is not skipped', () => {
++  const whole = { type: 'relationMapping', ask: ['domain'], pairs: [[1, 2], [3, 5]] };
++  check(
++    (domainText) => verdict(relationGrader, whole, { domainText }),
++    ['1, 3', '{3, 1}', '3/3, 3'],
++    ['1, 1/2, 3', '1, 3, 7/3', '1, 3, 3/0', '1, 3, 1 5/4', '1/3'],
++  );
++});
++
++test('function investigation: intercepts typed as fractions', () => {
++  // f(x) = 2x + 3: x-intercept -3/2, y-intercept 3. g(x) = 4x² − 1: ±1/2, −1.
++  const line = { type: 'functionInvestigation2', mode: 'intercepts', function: { type: 'linear', a: 2, h: 0, k: 3 } };
++  check(
++    (xIntercepts) => verdict(investigationGrader, line, { xIntercepts, yIntercept: '3' }),
++    ['-1.5', '-3/2', '−3/2', '-1 1/2', ' -3 / 2 ', '−1.5'],
++    ['3/2', '-2/3', '-3/2, 1/2', '-1 3/2', '-3/0', 'none', ''],
++  );
++  const parabola = { type: 'functionInvestigation2', mode: 'intercepts', function: { type: 'quadratic', a: 4, h: 0, k: -1 } };
++  check(
++    (xIntercepts) => verdict(investigationGrader, parabola, { xIntercepts, yIntercept: '-1' }),
++    ['-0.5, 0.5', '-1/2, 1/2', '1/2 -1/2', '1/2; −1/2', '1/2 , -1/2'],
++    ['1/2', '1/2, -1/2, 1/4', '1/2 -1/2 1', '-1 1/2, 1/2'],
++  );
++  assert.equal(verdict(investigationGrader, { ...line, function: { type: 'linear', a: 3, h: 0.5, k: 0 } }, { xIntercepts: '1/2', yIntercept: '-3/2' }), true);
++});
++
++test('function operations: the excluded x-values typed as fractions', () => {
++  const question = (coefficients) => ({
++    type: 'functionOperationsLab', operations: ['quotient'],
++    f: { type: 'linear', a: 1, h: 0, k: 5 }, g: { type: 'polynomial', coefficients },
++  });
++  const mark = (coefficients, quotient) => (restrictions) => verdict(operationsGrader, question(coefficients), { responses: { quotient }, restrictions });
++  check(mark([2, -1], '(x+5)/(2x-1)'), ['0.5', '1/2', ' 1 / 2 ', '2/4', '1/2,'], ['-1/2', '2', '1/2, 3/4', '1/2, 3/0', '']);
++  // 1/3 had no entry that was right: a rounded decimal is not the value.
++  check(mark([3, -1], '(x+5)/(3x-1)'), ['1/3'], ['0.33', '3', '1/3, 1/2']);
++  check(mark([2, 3], '(x+5)/(2x+3)'), ['-3/2', '−3/2', '-1 1/2', '−1.5'], ['3/2', '-1 3/2']);
++  // One too many used to be skipped, and the list passed.
++  check(mark([1, -1], '(x+5)/(x-1)'), ['1', '2/2'], ['1, 1/2', '1, 7/3', '1, 3/0', '1, 1 5/4']);
++});
++
++test('no exclusions: a fraction is an exclusion, and a blank box is none', () => {
++  const question = { type: 'functionOperationsLab', operations: ['quotient'], f: { type: 'linear', a: 1, h: 0, k: 5 }, g: { type: 'polynomial', coefficients: [2] } };
++  const mark = (restrictions) => verdict(operationsGrader, question, { responses: { quotient: '(x+5)/2' }, restrictions });
++  check(mark, [''], ['1/2', '3/0', '0']);
++});
++
++test('what the three readers read before, they still read', () => {
++  assert.deepEqual(parseList('{1, two, 3}'), [1, 3]);
++  assert.deepEqual(parseList('{−3; 0.5, 1e2, +4}'), [-3, 0.5, 100, 4]);
++  assert.deepEqual(parseList(''), []);
++  assert.deepEqual(parseNumericList('3 -1'), [-1, 3]);
++  assert.deepEqual(parseNumericList('3, -1; 3'), [-1, 3]);
++  assert.deepEqual(parseNumericList('None'), []);
++  assert.equal(parseNumericList('3, x'), null);
++  assert.deepEqual(parseExcludedValues('2, x, -5,'), [2, -5]);
++  assert.deepEqual(parseExcludedValues(''), []);
++});
+diff --git a/tests/tools/functionInvestigation2SharedGrading.test.mjs b/tests/tools/functionInvestigation2SharedGrading.test.mjs
+index 346641e2fffbba9fefea77d4ef9d373e2cc4d9e0..a0f126a8d71cc038d6972063e5979a4e7e5b0425 100644
+--- a/tests/tools/functionInvestigation2SharedGrading.test.mjs
++++ b/tests/tools/functionInvestigation2SharedGrading.test.mjs
+@@ -403,8 +403,9 @@ test('intercepts: set equality in any order or separator, "none", and partial cr
+   assert.equal(verdict(q, { xIntercepts: '3', yIntercept: '-3' }).score, 0.5, 'a missing root is wrong');
+   assert.equal(verdict(q, { xIntercepts: '-1, 3, 5', yIntercept: '-3' }).score, 0.5, 'an extra root is wrong');
+   assert.equal(verdict(q, { xIntercepts: 'abc', yIntercept: '-3' }).parts['x-intercepts'], false);
+-  // The tool reads numbers with Number(): a fraction was never accepted here.
+-  assert.equal(verdict(q, { xIntercepts: '-1, 6/2', yIntercept: '-3' }).parts['x-intercepts'], false);
++  // A fraction is a number here as in every number box (polish row 555).
++  assert.equal(verdict(q, { xIntercepts: '-1, 6/2', yIntercept: '-3' }).parts['x-intercepts'], true);
++  assert.equal(verdict(q, { xIntercepts: '-1, 5/2', yIntercept: '-3' }).parts['x-intercepts'], false);
+ 
+   const none = question({ mode: 'intercepts', function: { type: 'rational', a: 2, h: 0, k: 0 } });
+   for (const word of ['none', 'NONE', ' None ', '∅', 'empty', 'no']) {
+diff --git a/tests/tools/functionOperationsLabSharedGrading.test.mjs b/tests/tools/functionOperationsLabSharedGrading.test.mjs
+index 8a01f665fa17498210748ec9ce03ce8c71ad1fed..37b3f6103b7288e5d67497c4a3ca6c4d78cd05b5 100644
+--- a/tests/tools/functionOperationsLabSharedGrading.test.mjs
++++ b/tests/tools/functionOperationsLabSharedGrading.test.mjs
+@@ -187,10 +187,13 @@ test('default operations: partial credit is the mean of operation shares, half a
+   assert.deepEqual(failedIds(restrictionWrong), ['quotient-restrictions']);
+   assert.equal(restrictionWrong.score, 0.875);
+ 
+-  // Exclusions are read with Number(), as they always were: "-1/2" is not a
+-  // number to the lab, so that piece is ignored rather than read as −0.5.
+-  const unreadablePiece = assertLegacyParity(BASIC, { ...BASIC_KEY, restrictions: '2, -1/2' }, 'unreadable piece');
++  // A piece that is no number is ignored, as it always was. "-1/2" is one: it
++  // used to be ignored too, so an extra exclusion passed (polish row 555).
++  const unreadablePiece = assertLegacyParity(BASIC, { ...BASIC_KEY, restrictions: '2, x' }, 'unreadable piece');
+   assert.deepEqual(failedIds(unreadablePiece), []);
++  const extraFraction = grade(BASIC, { ...BASIC_KEY, restrictions: '2, -1/2' });
++  assert.deepEqual(failedIds(extraFraction), ['quotient-restrictions']);
++  assert.equal(extraFraction.score, 0.875);
+   assert.equal(grade(BASIC, { ...BASIC_KEY, restrictions: '2, -0.5' }).score, 0.875, 'an extra exclusion is wrong');
+ 
+   const factored = assertLegacyParity(BASIC, { ...BASIC_KEY, responses: { ...BASIC_KEY.responses, product: '(2x+1)(x-2)' } }, 'unexpanded product');

@@ -145,4 +145,16 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - **The fix is one line:** each number of the list is read as the workshop's one-number boxes read theirs.
 - **One kind of list turns from right to wrong, and should:** a fraction used to be skipped, so "1, 1/2, 2" was right for x + 2. In 16,900 made-up lists, only lists with a fraction read differently.
 - **Built-in questions:** the one built-in Division question has whole-number answers, so today only teacher-written questions meet this.
-- **The other tools' boxes:** [SWEEP-TYPED-NUMBERS.md](SWEEP-TYPED-NUMBERS.md). Three more text boxes have the same fault; not fixed.
+- **The other tools' boxes:** [SWEEP-TYPED-NUMBERS.md](SWEEP-TYPED-NUMBERS.md). Three more text boxes have the same fault: row 555, below. The browser's number boxes: [OWNER-NOTE-NUMBER-BOXES.md](OWNER-NOTE-NUMBER-BOXES.md).
+
+## Row 555: three typed lists that read no fractions
+
+`ROW-555.patch` (`8367c20feed4`), its own patch, on #954's join (tree `29a1c4f6fc05`): tree `6fe2b4c8a69c`; after rows 533, 534, 546, 549 and 554, `c675e50bfc2c`. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes.** No switch, no stored work marked again.
+
+- **True on main:** relation mapping's domain and range, function investigation's intercepts and function operations' excluded x-values mark "1/2" wrong and "0.5" right. For an exclusion of 1/3 no entry is right.
+- **The other half:** relation mapping and function operations skipped a fraction, so "1, 1/2" was right where only 1 is excluded. It is now wrong. "3/0" and "1 5/4" are not skipped either.
+- **A pasted minus** is now read in the intercept and excluded-value boxes, as it already was in the domain and range.
+- **Two existing expectations are changed,** because they stated the fault; the patch's note under `docs/plans/switch-ledger/notes/` names both, old and new.
+- **Checked:** 84,672 made-up lists in the three readers; only lists with a slash or a pasted minus read differently.
+- **Built-in questions:** none has a fraction in these boxes.
+- **Seen, not changed:** relation mapping's typed boxes for plotting a point do nothing when "1/2" is typed.

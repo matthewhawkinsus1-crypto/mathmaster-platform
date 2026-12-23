@@ -1,6 +1,6 @@
 # Typed numbers in every tool's boxes (row 554's sweep)
 
-Run on #954's join (tree `29a1c4f6fc05`), before any of the marking patches. Method: 916 shared-grading tests were run and every answer a tool grader called right was kept (26,830); then each typed number in it was retyped in each form and marked again. Kinds of box were read from the tool's source. **No product file was changed for this table; only row 554 has a patch.**
+Run on #954's join (tree `29a1c4f6fc05`), before any of the marking patches. Method: 916 shared-grading tests were run and every answer a tool grader called right was kept (26,830); then each typed number in it was retyped in each form and marked again. Kinds of box were read from the tool's source. **No product file was changed for this table; rows 554 and 555 are the patches that came of it.**
 
 ## Boxes where a student can type the fraction and it is marked wrong
 
@@ -14,7 +14,7 @@ These are plain text boxes, so the page lets the fraction be typed.
 | Function investigation, Intercepts: x-intercepts, y-intercept | **wrong** | **wrong** | **wrong** | right | right | **wrong** |
 | Function operations, quotient: excluded x-values | **wrong** | **wrong** | **wrong** | right | right | **wrong** |
 
-The first two rows are row 554's patch. The other three are not fixed.
+The first two rows are row 554's patch, the other three row 555's.
 
 **The same reader also passes a wrong list.** In relation mapping and function operations (and in the workshop before row 554) a fraction is skipped, not refused. Where only 1 is excluded, "1, 1/2" is marked right. Function investigation refuses the whole list, so it has no such pass.
 
@@ -22,7 +22,7 @@ Relation mapping's typed x- and y-coordinate boxes for plotting a point also rea
 
 ## Boxes that take no fraction at all
 
-These are the browser's own number boxes: a slash cannot be entered, so nothing is marked wrong, but a student whose answer is 2/3 has to round. A box marked "exact" then has no right entry for 2/3.
+These are the browser's own number boxes. In Chromium a typed slash is dropped, so "2/3" becomes 23. A student whose answer is 2/3 has to round, and a box marked "exact" then has no right entry. See [OWNER-NOTE-NUMBER-BOXES.md](OWNER-NOTE-NUMBER-BOXES.md).
 
 - Transformations: a, b, h, k (identify, match), and the shift, scale and point boxes, whose grader does read fractions.
 - Graphing lines, slope and intercept (**exact**: `Number(value) === key`).
