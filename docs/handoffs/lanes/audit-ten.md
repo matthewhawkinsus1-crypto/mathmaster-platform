@@ -27,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, final, after tool-sample 2: the lane's full run is clean, 22,186 tests, 0 fail, emulator 699 of 699, Home 692.1 KB on its base. It does not need 9. On the newer main one ledger record shared with 2 must be written again. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, sixth cut `82bc8254202c…`, on #932 | **TAKE WITH CHANGES**: both things owed are paid. Two kinds of box still lose some right answers, a key typed back as itself among them. No key in this repository is touched. Replaces every earlier cut |
-| Tool-sample 4b, fifth cut `826ab4b8956b…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Nothing wrong found in it. Replaces every earlier cut |
+| Tool-sample 9, seventh cut `6af33460aad5…`, on #932 | **TAKE**, once the landing set's full run is clean. Nothing is owed. Replaces every earlier cut |
+| Tool-sample 4b, sixth cut `ed812357b79c…`, on 9, 1 and 3 | **TAKE**, once the landing set's full run is clean. Its marking code is the same as in the fifth cut. Replaces every earlier cut |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1168,6 +1168,19 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Owed:** (1) writing a perfect square as a square is progress, and so is the arithmetic beside it; (2) dividing by a common factor in two goes ends where one go does; (3) working out a fraction beside a finished letter earns; (4) the note for the owner names the work that still ends lower.
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
+
+## Tool-sample 9, seventh cut (`6af33460aad5…`, on #932, tree `f1ba986b7cc7`) and 4b, sixth cut (`ed812357b79c…`): TAKE, once the full run is clean
+
+Run on 9 alone against #932, and on the landing set (main `2e9ff54b9`, #937, #932, 7, 9, 1, 3, 4b; tree `33b1f852551a`) against main with #937 and #932. The numbers are the same on both.
+
+- **Every key typed back as itself or turned round,** 539,136 checks in 25 modes: no wrong answer gained. 352 right ones are lost, down from 549. All 352 are f(|x|) > … turned round, which is not owed. All the kinds in the sixth cut's table are right again.
+- **The 208 keys with a function's value in this repository:** 2,607 checks, 0 lost.
+- **Wrong answers:** of 1,601 random wrong pairs that count as the same today, 431 are left. f(x)² typed x·f(x) is refused now. f(2)² typed 2f(2) is refused, but P(2)² typed 2P(2) is still taken, as it is today.
+- **A new set, on the landing set only:** two or three function values together among other letters. 19,014 right forms, 0 lost; 11,028 wrong ones, 0 taken. A sum of twelve values is right in either order.
+- 7 of 7 faults of mine in the new code turn its tests red. 3,095 tests of answer reading and nearby pass.
+- The landing set: ledger 0 against main, lint 0, build 0, a student's Home 689.0 KB of 693.0.
+
+**Not run by me:** the full suite and the emulator, which the lane is running.
 
 ## Tool-sample 9, sixth cut (`82bc8254202c…`, on #932, tree `815e562c277b`): TAKE WITH CHANGES
 
