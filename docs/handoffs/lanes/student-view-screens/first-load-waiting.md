@@ -1,47 +1,68 @@
-# First load of student Home: what is waiting
+# First load of student Home and teacher Home: what is waiting
 
-Measured 23 December on main `c31cb695c453`. The limit is 709,627 bytes as downloaded (gzip 9). Main is at 705,686, so **3,941 bytes are left**.
+Measured 23 December, 17:30 UTC, on main `6cfea1a5890e`, with the measure CI uses (gzip 9). The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192. **Going over the baseline is allowed; CI fails only above the limit.**
 
-Each row is that change alone on main. "As written" is the uncompressed size. A change of 0 as written can still move the downloaded size by up to about 40 bytes, because the names of the files inside the page change.
+| | Main now | Baseline | Limit | Left |
+| --- | --- | --- | --- | --- |
+| **Student Home** | 705,686 | 701,435 | 709,627 | **3,941** |
+| **Teacher Home** | 819,937 | 820,484 | 828,676 | **8,739** |
+
+## Added up, in the order the integrator gave
+
+Each line is main with every line above it merged too, really built. Bytes as downloaded.
+
+| After | Student Home | Left | Teacher Home, added up | Left |
+| --- | --- | --- | --- | --- |
+| Main | 705,686 | 3,941 | 819,937 | 8,739 |
+| #954 typed-answer marking | 705,795 | 3,832 | 820,065 | 8,611 |
+| #959 content fixes 2 to 7 | 705,792 | 3,835 | 820,054 | 8,622 |
+| #901 a teacher sees only their own classes | 706,507 | 3,120 | 821,136 | 7,540 |
+| #925 fourteen polish fixes | 706,647 | 2,980 | 821,334 | 7,342 |
+| #926 teacher view | 706,651 | 2,976 | 821,253 | 7,423 |
+| #958 answers after solutions, late arrivals | 707,053 | 2,574 | 821,768 | 6,908 |
+| #957 Test questions apart | 707,127 | 2,500 | 821,843 | 6,833 |
+| #956 Live Challenge landing 1 | 707,102 | 2,525 | 821,826 | 6,850 |
+| #960 five screen fixes | 707,104 | 2,523 | 821,836 | 6,840 |
+| #961 the step box keeps the cursor | 707,085 | 2,542 | 821,805 | 6,871 |
+| #947 accessibility report gaps | 707,071 | 2,556 | 821,839 | 6,837 |
+| #934 a question opens on its work | 707,137 | 2,490 | 821,891 | 6,785 |
+| #945 quiz marks from the server | 707,137 | 2,490 | 821,889 | 6,787 |
+| #949 odd roots | 707,157 | 2,470 | 821,927 | 6,749 |
+| #951 step credit | 707,194 | 2,433 | 821,957 | 6,719 |
+| #955 row 232 | 707,311 | 2,316 | 822,071 | 6,605 |
+| #953 CI repair | 707,311 | 2,316 | 822,071 | 6,605 |
+
+**Neither page goes over.** Student Home is the tight one: 2,316 left at the end, against 6,605 on teacher Home.
+
+- Two pull requests met another in source: #926 in `LessonPreflightModal.jsx` and #958 in `teacher/next/ToReview.jsx`. The pull request's side was taken, for measuring only.
+- Not in it: the wording pull request and content fixes 8, which could not be found; and everything in the next table.
+
+## Waiting, and not in that order
+
+Each alone on main `c31cb695c453`, which has the same browser code. A change of 0 as written can still move the downloaded size by up to about 40 bytes, because the names of the built files change.
 
 | Waiting change | Student Home, downloaded | As written | Teacher Home, downloaded |
 | --- | --- | --- | --- |
-| **This lane** | | | |
-| Row 232 (#955) | +148 | +376 | +157 |
 | Exit ticket timing | +75 | +98 | +368 |
+| Row 494 | +15 | 0 | +15 |
+| Row 405 | +11 | +22 | +13 |
 | Rows 236 and 233 | +56 | +45 | +72 |
 | Row 459, without its join | +27 | 0 | +224 |
-| Row 405 | +11 | +22 | +13 |
-| Rows 480, 494, 517, 194, 518, 519, 520 | +5 to +31 each | 0 | -2 to +50 each |
-| The five in #960 together (517, 194, 518, 519, 520), measured | +24 | 0 | +28 |
-| **All of this lane together, measured** | **+251** | **+541** | **+754** |
-| **Open pull requests** | | | |
+| Row 480 | +15 | 0 | +11 |
 | #873 district claims (holds #869 to #872) | +835 | +1,902 | +906 |
-| #901 a teacher sees only their own classes | +693 | +1,304 | +1,052 |
-| #958 answers after solutions | +444 | +903 | +577 |
-| #925 fourteen polish fixes | +163 | +389 | +219 |
-| #928 accessibility group 1 (see below) | +162 | +454 | +460 |
-| #954 typed-answer marking | +109 | +315 | +128 |
-| #934 a question opens on its work | +94 | +187 | +105 |
-| #935 inspect a right answer | +34 | 0 | +45 |
-| #951 step credit | +32 | +9 | +45 |
-| #945 quiz marks from the server | +30 | 0 | +11 |
-| #956 Live Challenge landing 1 | +24 | 0 | +27 |
-| #949 odd roots | +22 | 0 | +32 |
-| #957 Test questions apart | +16 | 0 | +26 |
-| #947 accessibility report gaps | +12 | -3 | +54 |
-| #959 content fixes 2 to 7 | +7 | 0 | 0 |
+| #928 accessibility group 1, measured on the older main it came from | +162 | +454 | +460 |
 | #885 pasted list | +2 | 0 | +6 |
 | #950 student view, group 2 | 0 | 0 | 0 |
-| #926 teacher view (see below) | -6 | 0 | -86 |
-| **Pull requests, added up** | **+2,673** | | |
-| **Everything above, added up** | **+2,924** | | |
+| **Added up** | **+1,198** | | **+2,075** |
 
-That would leave about **1,000 bytes**.
+With these too, about 1,100 would be left on student Home and about 4,500 on teacher Home. Other lanes' patches with no pull request yet, such as accessibility groups 2 and 3, are not counted.
 
-## Limits of this table
+## What could load later on teacher Home
 
-- The pull requests were measured one at a time and added up, not built together.
-- #926 and #928 conflict with main in source, so they were measured against the older main they were cut from.
-- The other open pull requests either change no browser code (#952, #953, #938) or are older than 12 December and were not measured.
-- Patches that wait on other lanes' branches and have no pull request yet are not here. Accessibility groups 2 and 3 are among them. The slice that made room (`FL-1`, #937) is already on main, so the 3,941 counts it.
+The most each could save, downloaded. Nothing has been built.
+
+| | Bytes | |
+| --- | --- | --- |
+| The teacher kit (`src/app/teacher/teacherKit.js`) | 20,542 | Mostly for presses, not for drawing. Home waits for it on purpose, so part must stay |
+| The Texas standards' text (`functions/shared/texasStandards.mjs`, `texasMiddleSchoolStandards.mjs`) | 12,006 | Also in student Home's first load |
+| The live class tiles (`LiveClassMonitor.jsx`) | 11,009 | Could come just after Home draws, with their space held |
