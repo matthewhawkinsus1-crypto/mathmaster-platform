@@ -1,0 +1,44 @@
+--- (no more arguments) -> exit 0
+COUNT (read only: no record was changed).
+Roster rows read: 1209. Deactivated, so they cannot sign in and are left out below: 1.
+Students whose row holds no class id: 2
+Students whose row holds a class id that is not text: 1
+Students whose row holds a class id with a space before or after it: 14
+Sign-in links read: 2. Students they name who have no roster row: 1
+[stderr] Backend: the EMULATORS (Firestore at 127.0.0.1:8181) for demo-read-scope, not a real project.
+--- --max-rows 700 -> exit 0
+COUNT (read only: no record was changed).
+STOPPED EARLY: only the first 700 roster rows were read (--max-rows 700). Every count below is of those rows alone, not of the whole roster.
+Roster rows read: 700. Deactivated, so they cannot sign in and are left out below: 0.
+Students whose row holds no class id: 0
+Students whose row holds a class id that is not text: 0
+Students whose row holds a class id with a space before or after it: 7
+Sign-in links naming a student with no roster row: NOT COUNTED, because the roster was not read whole.
+[stderr] Backend: the EMULATORS (Firestore at 127.0.0.1:8181) for demo-read-scope, not a real project.
+--- --max-rows 1209 -> exit 0
+COUNT (read only: no record was changed).
+STOPPED EARLY: only the first 1209 roster rows were read (--max-rows 1209). Every count below is of those rows alone, not of the whole roster.
+Roster rows read: 1209. Deactivated, so they cannot sign in and are left out below: 1.
+Students whose row holds no class id: 2
+Students whose row holds a class id that is not text: 1
+Students whose row holds a class id with a space before or after it: 14
+Sign-in links naming a student with no roster row: NOT COUNTED, because the roster was not read whole.
+[stderr] Backend: the EMULATORS (Firestore at 127.0.0.1:8181) for demo-read-scope, not a real project.
+--- --max-rows 1210 -> exit 0
+COUNT (read only: no record was changed).
+Roster rows read: 1209. Deactivated, so they cannot sign in and are left out below: 1.
+Students whose row holds no class id: 2
+Students whose row holds a class id that is not text: 1
+Students whose row holds a class id with a space before or after it: 14
+Sign-in links read: 2. Students they name who have no roster row: 1
+[stderr] Backend: the EMULATORS (Firestore at 127.0.0.1:8181) for demo-read-scope, not a real project.
+--- --out /tmp/claude-0/s/279606858501/scratchpad/cnt-out -> exit 0
+COUNT (read only: no record was changed).
+Roster rows read: 1209. Deactivated, so they cannot sign in and are left out below: 1.
+Students whose row holds no class id: 2
+Students whose row holds a class id that is not text: 1
+Students whose row holds a class id with a space before or after it: 14
+Sign-in links read: 2. Students they name who have no roster row: 1
+Their ids are in /tmp/claude-0/s/279606858501/scratchpad/cnt-out/read-scope-students.json (private).
+[stderr] Backend: the EMULATORS (Firestore at 127.0.0.1:8181) for demo-read-scope, not a real project.
+database unchanged after five runs: true

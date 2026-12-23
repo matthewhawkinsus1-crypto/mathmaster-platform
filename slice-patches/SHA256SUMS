@@ -1,5 +1,8 @@
-8fb8dca5e8a3d96da68076e343e59f45c2226678d8ffaf9b96bf7bf06bd50d22  ./README.md
+5fdad2e3c0f607fc3bc1b47be0d43bc2124ee6f19b9caab30fda726ec0dadd84  ./README.md
+caf6a29d6eaf530fb1871f7b7e9b4c4e323355358b28d16d1fbf8f4fb806c687  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
+5c0a9c34889cb4dac68ae8514bb59edaea2b7d9cc77d3bbf87f63c819cf11377  ./assignment-read-scope/count-by-hand-on-the-emulator.txt
+15e7b8634c78f0175dfff5f954440e93bf832ef0036502279ff81d831ada9658  ./assignment-read-scope/count-planted-faults.txt
 d9a023ab5ee662401fe01ac5efbb66500e1c6bb873e0cd4924e7fac5bc855c97  ./base-seeds-on-630dbeb6/BASE-SEEDS.patch
 d837c17026dec57db5b9d26124160c8be8ab0926f756d8b7390dd34fc812770c  ./base-seeds-on-630dbeb6/drivers-on-the-base.txt
 433d889fff9af812e8d05bb9ef1dad184b0d8db969757064a490f6eff585006f  ./base-seeds-on-630dbeb6/emulators.txt

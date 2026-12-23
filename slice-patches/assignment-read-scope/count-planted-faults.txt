@@ -1,0 +1,20 @@
+C1 an empty class id passes -> RED: 3 of 7 fail; first: - a stored class id is judged as the rules meet it
+C2 a class id that is not text passes -> RED: 2 of 7 fail; first: - a stored class id is judged as the rules meet it
+C3 a stray space is not seen -> RED: 2 of 7 fail; first: - a stored class id is judged as the rules meet it
+C4 a deactivated row is counted among the three -> RED: 1 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
+C5 stopping early is not said -> RED: 1 of 7 fail; first: - it says when it stopped early, and never counts links from a roster it did not 
+C6 links are counted from a roster not read whole -> RED: 1 of 7 fail; first: - it says when it stopped early, and never counts links from a roster it did not 
+C7 it reads past the limit -> RED: 1 of 7 fail; first: - it says when it stopped early, and never counts links from a roster it did not 
+C8 only the first page is read -> RED: 2 of 7 fail; first: - it reads a page at a time and every page: the counts do not depend on the page 
+C9 whole records are read -> RED: 4 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
+C10 the lines leave out STOPPED EARLY -> RED: 1 of 7 fail; first: - it says when it stopped early, and never counts links from a roster it did not 
+C11 a link to a student who is on the roster is counted -> RED: 2 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
+C12 the wrong status is read as deactivated -> RED: 2 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
+C13 the links are cut without saying so -> RED: 1 of 7 fail; first: - it says when it stopped early, and never counts links from a roster it did not 
+C14 a failed read exits 0 -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C15 the project need not be typed twice -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C16 --max-rows is not checked -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C17 the ids file is written without --out -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C18 the ids file is not private -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C19 the tool writes to the database -> RED: 1 of 7 fail; first: - the command: the project typed twice or nothing is opened; a limit that is not 
+C20 the library walks another collection -> RED: 5 of 7 fail; first: - each kind is counted once, a deactivated row apart, and a link by the student i
