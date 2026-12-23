@@ -24,7 +24,7 @@ With the redraw cured, TEAMS and today's Grade Export could still open on the cl
 | Ledger, lint, `audit:theme-colors`, build and budget, on `14ba2d47c` and merged with main `5f52032a5` (tree `0c52ad0ed09ae445c1dd9b4c0269e05941813512`) | exit 0 |
 | First load, as written, for the fix alone | sign-in 0, a student's Home +14, a teacher's Home +114 |
 | First load of groups 1, 2, 3 and the fix, measured on one tree against main `32a5b9bb4` | as written: sign-in +1,520, a student's Home +3,983, a teacher's Home +4,824; as downloaded: +398, +1,426, +1,749 |
-| Full `npm run -s test:platform` | on main `5f52032a5` with #928 and the fix: 22,123 pass, 0 fail, 2 skipped; on the fix alone: running |
+| Full `npm run -s test:platform` | on main `5f52032a5` with #928 and the fix: 22,123 pass, 0 fail, 2 skipped; on the fix alone: 22,107 pass, 0 fail, 2 skipped; on the join (audit nine): 22,148 pass, 0 fail, 2 skipped |
 
 **First load, held as written (the owner's yes, Q256).** All on one tree, against main `32a5b9bb4`:
 
@@ -62,6 +62,18 @@ Group 1 made the student's name in the gradebook a row header. `recoveryHoldJour
 | The whole journey, on the join | 450 checks pass, no findings |
 | T1 and T3 on main `06dfdc163`, which has no row header | 51 checks pass |
 | DOL column drawn from another section, on purpose | all four checks fail |
+
+## 2a-2. `A11Y-GROUP-1-PLAIN-WALK-ON-926.patch`: goes into the finished merge of #928 on #926
+
+sha256 `2799cb7457830dcb78b2bdf1a80b3b7d671cb8d2ba0f28f75503dff04869f324`, 2,533 bytes, on 2 with 2a; tree `c181d17d2ffa9ccba2fc5a42f63b7a35739509a1`. A test only. It is not for #928 as it stands: `plainDistrictWalk.mjs` comes with #926.
+
+With group 1 the screen before stays shown while the next one opens. The walk took its words for the new screen's, then read "Loading Live Challenge…" and called it blank. The screen itself opens. The walk now waits until the new screen has opened, and has a new finding, "never opened".
+
+| Check, with the page-load limit raised to 90 seconds for this busy machine | Result |
+| --- | --- |
+| The join, walk as it was | 2 findings: Live Challenge blank |
+| The join, and #926 alone, new walk | 72 screens each, no findings |
+| Today's screens' code held back, on purpose | "never opened" is reported |
 
 ## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page of the new view
 

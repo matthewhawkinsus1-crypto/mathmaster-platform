@@ -1,0 +1,37 @@
+From 7db2717a6a8c29de1877c0b51f9647ce0ae9e353 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:17:10 +0000
+Subject: [PATCH] Plain-district walk: a screen is read once it has opened, not
+ while the one before it is still shown
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiPhKYg7f9JfFLSirY
+---
+ tests/browser/teacherWorkflow/plainDistrictWalk.mjs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
+index 0013fff73f7ce98a77e45658128cd3ee1d9ee260..d178f8ad95ff97c6d6763edec588bbf85d73b43f 100644
+--- a/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
++++ b/tests/browser/teacherWorkflow/plainDistrictWalk.mjs
+@@ -34,14 +34,16 @@ const read = (page, root) => page.evaluate(({ root: selector, source }) => {
+ }, { root, source: NOT_HERE.source });
+ 
+ const check = async (page, at, root) => {
+-  // Until the screen has stopped saying it is opening or loading.
+-  await page.waitForFunction((selector) => { const text = document.querySelector(selector)?.innerText || ''; return text.trim() && !/^(Loading|Opening)\b[^\n]{0,60}$/.test(text.trim()); }, root, { timeout: 15_000 }).catch(() => {});
++  // Until the screen has stopped saying it is opening or loading. While one opens, the screen before it stays
++  // on the page (.tw-opening says so): its words are not the new screen's.
++  await page.waitForFunction((selector) => { const text = document.querySelector(selector)?.innerText || ''; return !document.querySelector('.tw-opening') && text.trim() && !/^(Loading|Opening)\b[^\n]{0,60}$/.test(text.trim()); }, root, { timeout: 15_000 }).catch(() => {});
+   await page.waitForTimeout(900);
+   // Folded parts are read too: a teacher opens them.
+   await page.evaluate((selector) => document.querySelectorAll(`${selector} details:not([open])`).forEach((item) => { item.open = true; }), root);
+   await page.waitForTimeout(300);
+   const screen = await read(page, root);
+   seen.push(`${at}: ${screen.words} words; ${screen.headings.slice(0, 2).join(' / ') || '(no heading)'}`);
++  if (await page.locator('.tw-opening').count()) findings.push(`${at}: never opened`);
+   if (screen.words < 6) findings.push(`${at}: blank`);
+   screen.names.forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
+   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `plain-${at.replace(/\W+/g, '-')}.png`) });
+-- 
+2.43.0
+
