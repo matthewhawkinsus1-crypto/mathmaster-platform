@@ -4,12 +4,32 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 167 "L", VERDICT-IN-THE-LAST-TRY-LINE, fourth cut `6d5d8b834fe74a92e37a304360484e63d608d847d6b1112e5a0a2844aa875978`, 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on this cut is in
+
+It is instead of C, never with it. The first three cuts are dead. The cuts for the landing order are confirmed in the entry below: after the 26 and A `b51a6fc93602…dc06`, after the 26 without A `fbeff6a79a34…e4b5`.
+
+- **Trees on `474dd9eef5ed`:** alone `6b3d66cfa527`, with A and B `0ec32f792984`, both as stated. Ledger 0, lint 0, first load 0 / 0 / 0.
+- **What a student sees:** on the last miss the page stops where it stops today, and the red line there begins "Incorrect." or "Almost." [Main left, L right](ll-audit-student-polish-pictures/verdict-in-the-last-try-line.jpg) (picture from the first cut; the words and the place are the same).
+- **How it is written now:** the word is part of the shared outcome words, so one live region says it once. It is added only while the question is closed, so a teacher's extra try does not leave "Incorrect." before "You have 1 try left". My Math Path and Recovery practice keep their own sentence.
+- **In Spanish** the words are "Incorrecto." and "Casi.", added at my request: main keeps every outcome sentence translated, and the second cut had left these two out. `readAloudAndTranslate.test.mjs` gains one line that holds them. That is the only existing test it changes, and it only adds to it.
+- **The real app, run by me:** 35 of 35 at each of 1024 by 768, 1366 by 768, 1366 by 633 and 820 by 1180, reduced clutter included; phones at 390 and 360 with A and B, 4 of 4 each.
+- **Platform tests:** 444 files near it, with A and B on: 4,511 of 4,511.
+- **Eight faults planted, eight red:** the word never drawn, the space lost, hidden from a screen reader, kept after an extra try, its own rule for "Almost", and the three cases where no word may be shown.
+- **The red that came and went at 1366 by 633 is main's,** and BAR-CLEAR-OF-THE-LAST-TRY-LINE is for it. On one server, taking turns, main rested under the bar in 2 of 12 runs and L in 0 of 12.
+- **Not run:** Safari, a real screen reader, CI. Its new browser check is in no workflow.
+
+*Questions for the owner:*
+
+1. On a laptop, when a student misses the last try, may the red line begin with "Incorrect." or "Almost."? I would say yes: of the three choices it is the one that names the verdict and still shows where the solution is.
+2. After a short question the word is then on the screen twice. Is that fine? I would say yes.
+3. Are "Incorrecto." and "Casi." the right words in Spanish?
+
 ### ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE, third cut `23a65101a0bf7e6f25228459e516a4c1ee784015c5e8ca2511a429b9ef76265e`, 2026-12-23: TAKE, once the owner says yes and CI's browser jobs are in
 
 It lands after the three sheet patches. The first two cuts are dead.
 
 - **Read as a difference from the second cut:** the two lines I asked for in its browser check, and nothing else. No product code changed. Tree `e861c29fb0b7` on `5e709c6d28ac`, `8c0b85025602` on `0d0883f236ff`, both as stated. Ledger 0 on its base. First load 0 / 0 / 0, as measured on the first cut; the one line added since is the gap, and the lane measured 0 with it.
-- **Tests:** `harnessSchoolClock` and `referenceSheetShell` 14 of 14, and its browser check 34 of 34 with those same two lines, run by me. The lane reports the full platform suite on the exact tree, 22,221 run, 22,219 passed, 0 failed, 2 skipped, `tests/tools` 2,031 of 2,031, and all 21 plain CI steps exit 0. Of 312 platform test files near it, in four parts, my first three parts exit 0 and the last is running.
+- **Tests:** `harnessSchoolClock` and `referenceSheetShell` 14 of 14, and its browser check 34 of 34 with those same two lines, run by me. The lane reports the full platform suite on the exact tree, 22,221 run, 22,219 passed, 0 failed, 2 skipped, `tests/tools` 2,031 of 2,031, and all 21 plain CI steps exit 0. I ran the 312 platform test files near it: 3,206 of 3,206.
 - What it does, what it costs and the faults I planted are in the earlier entry below.
 - **Not run by either of us:** Safari, a real phone, a real screen reader.
 
@@ -54,11 +74,11 @@ It lands after the three sheet patches. The first two cuts are dead.
 
 - `tests/tools` 2,031 of 2,031; the sixteen plain checks each exit 0; `switchLedger.test.mjs` 14 of 14.
 - First load by content: 0 at sign-in, −74 on student Home, −74 on teacher Home.
-- 607 platform test files near these patches are running; the count follows.
+- 607 platform test files near these patches: 6,049 run, 6,049 passed, 0 failed, 0 skipped.
 
 On `5e709c6d28ac` the same set, with the first cuts of L and the strip in it: `tests/tools` 2,031 of 2,031, plain checks 0, and 4,469 of 4,471 in the nearby platform tests. The two reds were those two first cuts, and both are cured.
 
-**L's fourth cut and the strip's third cut:** what I have so far is right, and the verdicts wait for the platform tests near them, which are running.
+**L's fourth cut and the strip's third cut** are in the entries above.
 
 ### Every tree on main `480698680928`, 2026-12-23: all verdicts carry over
 
