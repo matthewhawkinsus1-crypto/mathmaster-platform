@@ -16,10 +16,10 @@ index 791125b16..63b700f2e 100644
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/projector-equation.md b/docs/plans/switch-ledger/notes/projector-equation.md
 new file mode 100644
-index 000000000..14c7b3a71
+index 000000000..6829233b0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/projector-equation.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The projector shows the equation in Solver Race (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -31,17 +31,18 @@ index 000000000..14c7b3a71
 +**What does not:** the questions, the timing, the scores and the student's screen. A question that already says its equation is not shown twice.
 +
 +Held by `tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs`, which draws all 49 kinds of Solver Race equation at five sizes.
++
++**Never a wrong number:** the size comes from the most room each sign can take, so no digit can fall off the edge. 4,363 different equations the server can make were measured, and none is wider than its room. The check measures the drawn signs themselves with the maths fonts loaded; with the earlier, shorter count it goes red.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 new file mode 100644
-index 000000000..59f8bb819
+index 000000000..336453049
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +[
 +{"key":"1c049e067d7e7f9d","at":"+576","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"},
-+{"key":"55d34d9a4c6f44d2","at":"+3","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"},
-+{"key":"9353dff539b82bd0","at":"+599,4","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"},
-+{"key":"c3b1c2cb253cacf7","at":"+591","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"}
++{"key":"4c7324e6ddea917e","at":"+599,6","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"},
++{"key":"55d34d9a4c6f44d2","at":"+3","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 index d6d20543c..94424fcc8 100644
@@ -56,15 +57,15 @@ index d6d20543c..94424fcc8 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/roundEquation.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/roundEquation.js.json
 new file mode 100644
-index 000000000..d0ddea63f
+index 000000000..0ceb6e843
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/roundEquation.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d6d30f40735832b2","at":"+1,33 (added)","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"}
++{"key":"a7f7713e61abc1ab","at":"+1,35 (added)","box":"a","what":"The projector and the teacher's round panel show the equation of a Solver Race round, for the owner's yes (notes/projector-equation.md)"}
 +]
 diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-index 65374d2eb..aec3fde6f 100644
+index 65374d2eb..648d8db4c 100644
 --- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 +++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 @@ -1,5 +1,6 @@
@@ -82,23 +83,16 @@ index 65374d2eb..aec3fde6f 100644
    const promptSize = prompt.length > 220 ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
    const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
    return (
-@@ -586,7 +588,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
-         {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
-             Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
-             can reach and scroll from. */}
--        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto' }}>
-+        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto', containerType: 'inline-size' }}>
-           <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
-           <MathText
-             as="div"
-@@ -594,6 +596,10 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+@@ -594,6 +596,12 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
            >
              {room?.currentQuestion?.prompt}
            </MathText>
 +          {/* As large as the wall allows, and never wider than this box: a long equation is drawn smaller, not cut off. */}
-+          <MathText as="div" style={{ marginTop: '4vh', fontSize: `min(calc(8vh * var(--mm-text-scale, 1)), calc(84 * var(--mm-px)), calc(100cqi / ${roundEquationEms(equation)}))`, color: '#fff' }}>
-+            {equation}
-+          </MathText>
++          <div style={{ containerType: 'inline-size' }}>
++            <MathText as="div" style={{ marginTop: '4vh', paddingBottom: '.35em', fontSize: `min(calc(8vh * var(--mm-text-scale, 1)), calc(84 * var(--mm-px)), calc(100cqi / ${roundEquationEms(equation)}))`, color: '#fff' }}>
++              {equation}
++            </MathText>
++          </div>
          </div>
          <div>
            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
@@ -124,10 +118,10 @@ index c6188de68..786b6e59a 100644
            <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{timerLabel}</div>
 diff --git a/src/components/liveChallenge/roundEquation.js b/src/components/liveChallenge/roundEquation.js
 new file mode 100644
-index 000000000..6e7f46f2d
+index 000000000..014613826
 --- /dev/null
 +++ b/src/components/liveChallenge/roundEquation.js
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,35 @@
 +// THE EQUATION OF THE ROUND, FOR A SCREEN THAT SHOWS ONLY ITS PROMPT.
 +//
 +// A Solver Race question's prompt is "Solve for x using the algebra workspace."
@@ -157,10 +151,12 @@ index 000000000..6e7f46f2d
 +};
 +
 +/**
-+ * About how many ems wide the equation draws, never fewer than it does: a sign
-+ * or a digit with its spacing is at most 0.62. A screen divides its width by this.
++ * How many ems wide the equation can draw, never fewer than it does: a sign
++ * with its spacing is at most 1.34, a bracket 0.42, a digit or letter 0.6.
++ * A screen divides its width by this, so a short count would cut off a digit.
 + */
-+export const roundEquationEms = (text) => 1.3 + 0.62 * flat(text.replace(/\\(?:le|ge|cdot) /g, '=')).length;
++export const roundEquationEms = (text) => [...text.replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
++  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5);
 diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
 new file mode 100644
 index 000000000..d056112e4
@@ -177,10 +173,10 @@ index 000000000..d056112e4
 +</html>
 diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 new file mode 100644
-index 000000000..79015ac4f
+index 000000000..217ea11b2
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,98 @@
 +// THE PROJECTOR SHOWS THE EQUATION OF A SOLVER RACE ROUND.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -213,12 +209,18 @@ index 000000000..79015ac4f
 +const failures = [];
 +const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html`;
 +
-+const read = (page) => page.evaluate(() => {
++// What is measured is the ink: every drawn sign in the shadow root, with the maths fonts loaded. The host's own box is narrower.
++const read = (page) => page.evaluate(async () => {
++  await Promise.all(['KaTeX_Main', 'KaTeX_Math'].map((name) => document.fonts.load(`20px ${name}`)));
++  await document.fonts.ready;
++  await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
 +  const box = document.querySelector('[role="region"][aria-label="Question"]');
 +  const frame = box.getBoundingClientRect();
 +  const drawn = [...box.querySelectorAll('math-span')].map((node) => {
-+    const rect = node.getBoundingClientRect();
++    const ink = [node, ...(node.shadowRoot?.querySelectorAll('.ML__latex *') || [])].map((part) => part.getBoundingClientRect()).filter(({ width }) => width);
++    const rect = { left: Math.min(...ink.map(({ left }) => left)), right: Math.max(...ink.map(({ right }) => right)), bottom: Math.max(...ink.map(({ bottom }) => bottom)) };
 +    return {
++      fonts: ['KaTeX_Main', 'KaTeX_Math'].every((name) => document.fonts.check(`20px ${name}`)),
 +      source: node.textContent,
 +      visible: (node.shadowRoot || node).textContent,
 +      drawn: Boolean(node.shadowRoot?.querySelector('.ML__latex, .ML__base')),
@@ -238,7 +240,8 @@ index 000000000..79015ac4f
 +  if (!one.drawn) return 'the equation did not draw';
 +  if (/[*/]|<=|>=/.test(one.visible)) return `it reads "${one.visible}"`;
 +  if (signs(one.source) !== signs(equation)) return `it says "${one.source}"`;
-+  if (!one.inside) return 'it runs out of the box';
++  if (!one.fonts) return 'the maths fonts did not load, so its width is not known';
++  if (!one.inside) return 'it runs out of the box, so the class cannot see all of it';
 +  return one.size < (innerWidth > 1300 ? 48 : innerWidth > 1000 ? 36 : 20) ? `it is ${one.size}px` : '';
 +};
 +

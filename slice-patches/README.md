@@ -8,7 +8,7 @@
 
 | Patch | The change |
 | --- | --- |
-| `PROJECTOR-EQUATION` | A long equation is drawn whole on the projector: checked at 1024, 1280, 1366 and 1920 wide, and on a phone |
+| `PROJECTOR-EQUATION` | Every equation is drawn whole. 4,363 different equations were measured and none is wider than its room; 299 were drawn on the real projector at five sizes. The cut before this one could lose the last digit: do not use it |
 | `ASSIGNMENT-ROWS` | A paused, archived or Library row no longer also reads "OPEN" or "LATE" |
 | `PLANES-FIT` | The axis names are at least 12 pixels tall on screen and the plane names 10.5, and no name is hidden behind a plane |
 | `TEACHER-NOT-ADDED-YET` | The product is unchanged; a check was added that the sign-in card goes as soon as a role is chosen |
@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | `PLANES-FIT` | `cdc860c344691e780c4d1ca408d01f8c74cf1535f9d31d7689d191052c86ca8a` | `870b3d781` | `8fd404692a43fd34814e5414c3c2d35cac6da96e` |
 | `VIEW-STUDENT-WORK` | `c3270de89f9c6e5db1f942e41739ff016da6beb7427039930ab67667c20b9862` | `5f52032a5` | `21d38627a83be3316538a69820080c1934d0ecf5` |
-| `PROJECTOR-EQUATION` | `8cba2b135831fbabadf96be7ffea87f5cd48e2070617514114a78889af08c055` | `870b3d781` | `91ad219ea5b715961ebf4551907618b6ab3786f2` |
+| `PROJECTOR-EQUATION` | `5c5bdfb8ba3c6238d78184c30eeaa73a184a71aed02b006f585e3d261766f248` | `870b3d781` | `0c258204b34fea37f29f37c5dd48e5dd7de9bbec` |
 | `GRADEBOOK-TABLE` | `633aae768acb01780288fb6dff72e282e607aaf4f1acda470c6b4325f938b774` | `32a5b9bb4` | `dc2817fce2b9b7b9e315ed6a7384b0ea79ddbd2d` |
 | `ASSIGNMENT-ROWS` | `50b0d10f3342d508578f859542d14c1f30a3562a03a67c55aa006a0d0301dc09` | `870b3d781` | `4e62e4d36d844becefd6f31e9b543e07a2b759bd` |
 | `TEACHER-NOT-ADDED-YET` | `faa10d35b51cd5e488328a325ada9f82a00757ffa5c37c3cfe86d1bf0796f422` | `870b3d781` | `d359c3e980a59e35d78f658d8cac447b4bc57d0c` |
