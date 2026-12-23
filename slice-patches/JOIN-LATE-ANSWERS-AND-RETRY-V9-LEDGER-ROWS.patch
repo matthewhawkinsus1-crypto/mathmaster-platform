@@ -1,0 +1,92 @@
+Records only, no code: the switch-ledger rows for LATE-TEST-ANSWERS 1 to 4 and HELD-RETRY-V9-AFTER-LATE-ANSWERS-ONLY-AFTER-THE-YES landing in ONE pull request. Not to be used before the owner's yes to the draft's words. Apply last. Base for the check: main 5e709c6d28ac. Resulting tree: 52010442687e.
+
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index f0aebba8f..ce762f87d 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,18 +1,17 @@
+ [
+-{"key":"04c957bc48ed5a1b","at":"+17,2","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"0527121f39c23771","at":"+733","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"32501d0aa8dd644c","at":"+17,4","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
+ {"key":"3928efaa64b154db","at":"+1081","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"39efdebd683dd652","at":"+577","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"3f243bdc21664467","at":"+813","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"407e4eaf6d894850","at":"+1172","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"43b3300ba94caebe","at":"+892,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"46323e313d1779da","at":"+524,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"491812a6a804441b","at":"+948","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"4a4186996d974ecb","at":"+213,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"529876a5c8e30072","at":"+123,0","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"54d69d19de17b7b4","at":"+1237","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
+ {"key":"551879fb7c429714","at":"+194,5","box":"a","what":"the save line's words when a save failed; the owner said yes (retry-a-failed-save)"},
+ {"key":"5bd79c48aef2379f","at":"+730,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"5da53e8a93c4c3e6","at":"+1152,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"64fab9a4b1d77ee9","at":"+551,5","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"668246ec5f1c8edb","at":"+700","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"6c6053c8f03d7278","at":"+1072,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -20,16 +19,15 @@
+ {"key":"74fc4c0ac7b15449","at":"+551,33","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"764f35143205c317","at":"+974","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"778833426087df58","at":"+523","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+-{"key":"7c74f2d191177015","at":"+19,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"8a4cad30aeb2bdd3","at":"+1089","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"961a0b1df715f26b","at":"+1036","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"9791640bee9b6b5e","at":"+705,4","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"97c252e8be0bfd6e","at":"+1152,4","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
+ {"key":"991e61ed3ba7c5bf","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"9dbbea71a2245a62","at":"+156","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"9eb5512b83a31ef7","at":"+690","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"a3168ed7286dd98f","at":"+941","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"abc02d00b3257fb4","at":"+1140","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"ac77defbb837f45a","at":"+612,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"add8efdcef2d28c3","at":"+1040,3","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"ae37dffbac18186e","at":"+209,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -45,7 +43,6 @@
+ {"key":"e1bde6c0f96f496a","at":"+691","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"e2b31cb6014db897","at":"+121,2","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"e8f98ed32985c5b9","at":"+166,10","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"ee5ccbc781a79a75","at":"+1056","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"f6351aa42c9590a3","at":"+526,11","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+index 508313da2..a3e844d68 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+@@ -1,8 +1,5 @@
+ [
+-{"key":"02feae410c982be6","at":"+578,5","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+-{"key":"3b5909edea7468f5","at":"+558","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+-{"key":"3e3a4f6e1314c706","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"43d151347c0508c3","at":"+595","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"5798da567570f947","at":"+583,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes (retry-a-failed-save)"},
+-{"key":"d6ca858c4acc945d","at":"+591","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"}
++{"key":"3c110639aa1e8a18","at":"+558","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
++{"key":"986cebf6a5359be6","at":"+595","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
++{"key":"b397291620c77a1d","at":"+578,9","box":"a","what":"two parts in one hunk: the finished screen says when the last answer may be missing, the owner said yes (retry-a-failed-save); and the late-answer words, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slice 4)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+index b7b686be2..8af0e095d 100644
+--- a/docs/plans/switch-ledger/src/services/secureExamService.js.json
++++ b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"1069e654f91a3a1d","at":"+559","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"1c23bc5c8a2e5170","at":"+414,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
++{"key":"2387f82b0dfd2d9d","at":"+406,2","box":"d","what":"two parts in one hunk: a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save); and late answers, behind lateTestAnswers, off for every district (Q171, Q172, Q197; late-test-answers, slices 3 and 4)"},
+ {"key":"43e825f7b97886f4","at":"+469,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"44bb902cf5aad274","at":"+489","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"5dfda52f7e1f3001","at":"+214,3","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+@@ -8,9 +9,7 @@
+ {"key":"94c7ab73a08993f1","at":"+479","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"964516ecdf6d6b03","at":"+473,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"9979431dae230520","at":"+218","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+-{"key":"aa871afae2bd9d46","at":"+406","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+ {"key":"bb95621b0825e343","at":"+565,17","box":"b","what":"behind lateTestAnswers, off for every district: a student whose last answer missed the end of a Test's time is told so (Q171, Q172, Q197; late-test-answers, slice 4)"},
+ {"key":"edfd924e6cd48711","at":"+433","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+-{"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"},
+-{"key":"f831c74df2fbc146","at":"+407","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
++{"key":"efd8dda3587c6f5b","at":"+194","box":"b","what":"behind lateTestAnswers, off for every district: the device keeps an answer that missed the end of a Test's time and sends it for the teacher (Q171, Q172, Q197; late-test-answers, slice 3)"}
+ ]
