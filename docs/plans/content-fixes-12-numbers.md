@@ -1,6 +1,6 @@
 # Content fixes 12: the last "1x" and "+ 0", and two points from audit ten
 
-**What reaches students:** nothing when this is merged. My Math Path questions change only when the owner says yes to two steps: `npm run deploy:path-admin`, then "Publish certified course Path release" in the admin screen. A teacher re-imports the corrected lesson, or uses "Apply Corrected Question". A question already issued keeps its own words, and work already marked keeps its mark.
+**What reaches students:** nothing when this is merged. My Math Path questions change only when the owner says yes to two steps: `npm run deploy:path-admin`, then "Publish certified course Path release" in the admin screen. A teacher re-imports the corrected lesson, or uses "Apply Corrected Question". A question already issued keeps its own words, and work already marked keeps its mark. One ASVAB question is in this patch too: it changes when the owner says yes to a default functions deploy and then "Refresh ASVAB release".
 
 - **Patch:** `slice-patches/CONTENT-FIXES-12-NUMBERS.patch`, on top of `CONTENT-FIXES-11-HINTS-SAT-5.patch`.
 - **31 course questions** printed a number the way no textbook does: "1x", "1i", "+ 0" or "+ -5". The polish lane found 19 and a wider scan found the rest. Two of the 33 moved to patch 3, which had to fix them for another reason. Each now prints it properly, or no longer draws that number.
@@ -16,6 +16,13 @@ Audit seven found these. Each explanation said "the first equation" or "the seco
 
 `pathQuestionChecker.test.mjs` now fails, in all nine banks, when an explanation names a shuffled option by its place. It finds these five and no others. Five questions are listed by name because they mean a row, an interval, a time or a survey option in the question itself.
 
+## Four more, from audits seven and ten
+
+- `mm_asvab_mk_A_2D_constant_taken_upside_down`: a wrong option, "the two letters should be swapped", gives x = (6/18)y, which is the right rule. That was a second right answer. The option now says to add the constant, which is false.
+- `mm_A2_7A_v2_conjugate-product-minus-real-pure-real`: the solution said "Subtract -8". It now writes the subtraction out.
+- `mm_gen_7_7_9C_decomposition-choice`: the solution used w, h, b and t, which the question never names. It now uses the numbers.
+- `mm_A_12B_v2_evaluate-negative-input`, version 5: the solution printed "1(-6)+ 10". It now prints "(-6)+ 10".
+
 ## Proof
 
 - Each version of every course question was drawn 60 times, 83,820 draws. No prompt or tool equation prints "1x", "1i", "+ 0" or "+ -". One choice prints "4 + 0 = 4" on purpose: it shows the identity property. Some worked solutions still subtract a real 0, such as "22 - 0 = 22".
@@ -24,7 +31,7 @@ Audit seven found these. Each explanation said "the first equation" or "the seco
 
 ## familyVersion and a student's stored mastery
 
-`familyVersion` goes up by one in the 37 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
+`familyVersion` goes up in the 40 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
 
 ## Release identity
 

@@ -1,5 +1,129 @@
+diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
+index 9c23676b5..b5cd441be 100644
+--- a/docs/platform/writing-standard/long-explanations.txt
++++ b/docs/platform/writing-standard/long-explanations.txt
+@@ -2854,13 +2854,13 @@ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-8  step:0a263b4e29e6  22  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-8  tip:a7ea7b41aaf9  40  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  hint:ad4e3a3074ab  17  lesson
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  screen:c427dad29cc8  38  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  screen:4908a58c2cad  38  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:20b3e7880780  23  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:4908a58c2cad  38  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:595162679411  21  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:a82602d20793  28  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:c427dad29cc8  38  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:db4bb0f40ba0  19  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:f20cd8a2b6c1  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:8485c5126e44  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:a3d0915a638c  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-cw-9  step:e95065fd2916  28  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-dol-1  step:4b4cf9bb867e  20  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-dol-1  step:689549091532  23  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json  m3t2l2-dol-1  step:e4d00edb071a  16  lesson
+@@ -3068,13 +3068,13 @@ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Hono
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-8  step:0a263b4e29e6  22  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-8  tip:a7ea7b41aaf9  40  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  hint:ad4e3a3074ab  17  lesson
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  screen:c427dad29cc8  38  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  screen:4908a58c2cad  38  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:20b3e7880780  23  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:4908a58c2cad  38  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:595162679411  21  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:a82602d20793  28  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:c427dad29cc8  38  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:db4bb0f40ba0  19  platform
+-teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:f20cd8a2b6c1  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:8485c5126e44  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:a3d0915a638c  19  platform
++teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-cw-9  step:e95065fd2916  28  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-dol-2  step:0b87f397b212  19  lesson
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-pr-1  example:418dc525a423  9  platform
+ teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json  m3t2l2h-pr-1  feedback:ebd7767154c8  19  lesson
+@@ -3224,14 +3224,15 @@ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variabl
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  feedback:af3d2237aecf  20  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  feedback:cc12030d7514  20  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  hint:d85e3835ef40  25  lesson
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  screen:0512095e007c  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:0512095e007c  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  screen:025e0b9e2021  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  screen:ebc3d3fdfae7  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:025e0b9e2021  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:0b52ab394b10  25  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:0e8c9d572c6d  22  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:7351c7e3a2d9  25  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:748bfc205e14  30  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:952be1221c9c  16  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:953f01d9ac75  24  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:97a982638b99  21  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:cdb35944d65e  30  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-13  step:ebc3d3fdfae7  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-14  feedback:5b31a7c7dd7c  22  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-14  feedback:edea247a1608  19  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json  m3t2l4-cw-14  hint:321d3fcc25d2  21  lesson
+@@ -3503,14 +3504,15 @@ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variabl
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  feedback:af3d2237aecf  20  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  feedback:cc12030d7514  20  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  hint:d85e3835ef40  25  lesson
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  screen:0512095e007c  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:0512095e007c  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  screen:025e0b9e2021  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  screen:ebc3d3fdfae7  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:025e0b9e2021  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:0b52ab394b10  25  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:0e8c9d572c6d  22  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:7351c7e3a2d9  25  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:748bfc205e14  30  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:952be1221c9c  16  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:953f01d9ac75  24  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:97a982638b99  21  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:cdb35944d65e  30  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-13  step:ebc3d3fdfae7  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-14  feedback:5b31a7c7dd7c  22  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-14  feedback:edea247a1608  19  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-cw-14  hint:321d3fcc25d2  21  lesson
+@@ -3683,28 +3685,27 @@ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variabl
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  feedback:ac424003b3dd  17  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  hint:50fe4a8f1652  32  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  hint:b6f285bb15a0  26  lesson
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  screen:6ec49e16e16a  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  screen:ebc3d3fdfae7  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:0b52ab394b10  25  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  screen:0512095e007c  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:0512095e007c  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:0e8c9d572c6d  22  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:6ec49e16e16a  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:7351c7e3a2d9  25  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:748bfc205e14  30  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:953f01d9ac75  24  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:cdb35944d65e  30  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:ebc3d3fdfae7  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-15  step:97a982638b99  21  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  feedback:055cdf2b7073  21  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  feedback:19a000af9951  16  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  feedback:19a000af9951  16  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  hint:0168830a171e  13  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  hint:2a1ce0cef570  19  lesson
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  screen:329e95a52439  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  screen:791d5b67415d  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  screen:6ec49e16e16a  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  screen:ebc3d3fdfae7  33  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:0b52ab394b10  25  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:0e8c9d572c6d  22  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:329e95a52439  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:66ffd8497cff  25  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:791d5b67415d  33  platform
+-teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:823eeacb0a9a  30  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:6ec49e16e16a  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:953f01d9ac75  24  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:9860663e4074  19  lesson
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:cdb35944d65e  30  platform
++teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-16  step:ebc3d3fdfae7  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-17  hint:338afb4dda81  29  lesson
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-17  screen:0512095e007c  33  platform
+ teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json  m3t2l4h-p-17  step:0512095e007c  33  platform
 diff --git a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
-index 8ecfaa62b..6479bdc91 100644
+index 8ecfaa62b..6d03ddcc6 100644
 --- a/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
 +++ b/scripts/content/algebra1M3Inequalities/l4GraphingInequalities.mjs
 @@ -26,21 +26,19 @@ import '../../lib/operatorLoadGuard.mjs';
@@ -54,7 +178,7 @@ index 8ecfaa62b..6479bdc91 100644
      dok: 3,
      difficultyBand: 3,
 -    prompt: 'Write the inequality the graph shows. Find the slope of its boundary line first.',
-+    prompt: 'Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.',
++    prompt: 'Write the inequality in x and y shown by the graph. Find the slope of its boundary line first.',
      graph: inequalityFigure([NOT_THE_ORIGIN_KEY]),
      directionSteps: ['Find the boundary line.', 'Use a test point to choose the side.', 'Write the inequality.'],
      responses: [
@@ -138,7 +262,7 @@ index d0f98cdb7..42b0ffd9e 100644
   * One Systems Workspace inequality item. `constraints` are the hidden grading
   * canon ({ m, b, relation } or { A, B, C, relation }, A·x + B·y + C relation
 diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
-index f9c63ab3b..93c8b2853 100644
+index f9c63ab3b..0c9af116f 100644
 --- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
 +++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json
 @@ -1064,29 +1064,25 @@
@@ -288,7 +412,7 @@ index f9c63ab3b..93c8b2853 100644
            "dok": 3,
            "difficultyBand": 3,
 -          "prompt": "Write the inequality the graph shows. Find the slope of its boundary line first.",
-+          "prompt": "Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.",
++          "prompt": "Write the inequality in x and y shown by the graph. Find the slope of its boundary line first.",
            "graph": {
              "xMin": -10,
              "xMax": 10,
@@ -303,7 +427,7 @@ index f9c63ab3b..93c8b2853 100644
            ],
            "hints": [
 diff --git a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
-index 377801b2c..bf5f68e0f 100644
+index 377801b2c..708486932 100644
 --- a/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
 +++ b/teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json
 @@ -1069,29 +1069,25 @@
@@ -453,7 +577,7 @@ index 377801b2c..bf5f68e0f 100644
            "dok": 3,
            "difficultyBand": 3,
 -          "prompt": "Write the inequality the graph shows. Find the slope of its boundary line first.",
-+          "prompt": "Write the inequality in x and y that the graph shows. Find the slope of its boundary line first.",
++          "prompt": "Write the inequality in x and y shown by the graph. Find the slope of its boundary line first.",
            "graph": {
              "xMin": -10,
              "xMax": 10,

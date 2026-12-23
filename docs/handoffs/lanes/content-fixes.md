@@ -22,12 +22,13 @@ Every patch is on this branch. [`slice-patches/README.md`](../../../slice-patche
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | passed by audits seven, eight and ten; its full run is going |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | passed by audits seven and eight; its full run is going |
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks; seven Grade 8 questions rewritten, with new keys | passed by audits eight and ten; cut again with one more test and no question changed; its full run is going |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; back with audits seven, eight and ten; the two land together; not yet gated |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | 3-TO-5-EXAM cut again with the audits' findings fixed; passed by audits seven and ten if the two land together; back with audit eight; not yet gated |
 | CONTENT-FIXES-6-OWN-POINT, 7-AXIS-STEPS, 8-ROW-ORDER | rows 7, 43 and 26: tool code | not yet gated; tried in a browser; the run is going |
 | CONTENT-FIXES-9-HINTS-ALGEBRA | a hint of its own for 113 Algebra families | not yet gated |
 | CONTENT-FIXES-10 and 11, six patches | a hint of its own for 723 SAT, ACT and TSIA2 families | not yet gated |
 | CONTENT-FIXES-12-NUMBERS | the last "1x" and "+ 0" in 32 course questions, five Grade 8 explanations that named the wrong option, and audit ten's two wording points | not yet gated |
 | CONTENT-FIXES-13-EMPTY-BOXES | sample answers out of 40 empty boxes in Algebra 1 M3 T2 Lessons 4 and 5 (polish row 13) | not yet gated |
+| PR-1 to PR-4 | marking, 2-COURSE, 3 with 4, and 5, cut again for pull requests on `main` with #931 | bank and lesson tests pass on each; one full run on the last is to come |
 | HINTS-GRADES-6-TO-8, six patches | a hint of its own for 649 grade 6 to 8 families; the note says why not 676 | not yet gated; cut again once the grades 6 to 8 lane's three patches are on `main` |
 
 **Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.

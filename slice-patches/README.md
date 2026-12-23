@@ -32,11 +32,22 @@ Each patch's ledger is exact on its own base. Put several in one pull request an
 | `CONTENT-FIXES-11-HINTS-SAT-3.patch` | `CONTENT-FIXES-11-HINTS-SAT-2` (`903d94df4`) | `cdf52d4bd` | `312e572b5` | `1e028b0f60e2d46c72f0c9905eef34f09d478077ddb95d5fa3b3dac4cf717ef8` | cut again on the new patch 3; not yet gated | `docs/plans/content-fixes-10-hints-exams.md` |
 | `CONTENT-FIXES-11-HINTS-SAT-4.patch` | `CONTENT-FIXES-11-HINTS-SAT-3` (`cdf52d4bd`) | `d8336f09d` | `080932400` | `e2e21190bdd48d7974061ca559d6279074847d05e5fff85076c2331bd99bcb02` | cut again on the new patch 3; not yet gated | `docs/plans/content-fixes-10-hints-exams.md` |
 | `CONTENT-FIXES-11-HINTS-SAT-5.patch` | `CONTENT-FIXES-11-HINTS-SAT-4` (`d8336f09d`) | `0060aaf2a` | `022e900b6` | `551ab87b8dbf9d1d715391b23ec330737f9645e725704d2c6d2962051cdcb1c7` | cut again on the new patch 3; not yet gated | `docs/plans/content-fixes-10-hints-exams.md` |
-| `CONTENT-FIXES-12-NUMBERS.patch` | `CONTENT-FIXES-11-HINTS-SAT-5` (`0060aaf2a`) | `bb6d2d662` | `495bf11b5` | `8256130ebdff6b9e5ae9feb63db9a908fca503d7cb123c2051806b3e1a56c39c` | cut again on the new patch 3; not yet gated | `docs/plans/content-fixes-12-numbers.md` |
-| `CONTENT-FIXES-13-EMPTY-BOXES.patch` | `CONTENT-FIXES-12-NUMBERS` (`bb6d2d662`) | `8341e4511` | `cc8be8fac` | `bb08dba6c7fdd4ad550085b65490a24570e533d6ef3a5bddc57139de4ad93b66` | not yet gated | `docs/plans/content-fixes-13-empty-boxes.md` |
+| `CONTENT-FIXES-12-NUMBERS.patch` | `CONTENT-FIXES-11-HINTS-SAT-5` (`0060aaf2a`) | `22510e27b` | `12cbb7435` | `805410aeafb7861f68bf7b9e3033459daf4aa5fa44cc0077c9d8a2c2b9ebd195` | cut again on the new patch 3; not yet gated | `docs/plans/content-fixes-12-numbers.md` |
+| `CONTENT-FIXES-13-EMPTY-BOXES.patch` | `CONTENT-FIXES-12-NUMBERS` (`22510e27b`) | `856ab62a2` | `dbb3944a0` | `5f488a4d487262f088c46cef7f4fc185eefe77f7cd92d01f2904212a08aecc86` | not yet gated | `docs/plans/content-fixes-13-empty-boxes.md` |
 | `HINTS-GRADES-6-TO-8-1.patch` | `CONTENT-FIXES-8-ROW-ORDER` (`0fee722e9`) | `6d4040013` | `f18f6d013` | `00d4858859aeacb2fd40366d7f3939cb0f5d000c45942b31799099c2401d2a4f` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-2.patch` | `HINTS-GRADES-6-TO-8-1` (`6d4040013`) | `1db7e906b` | `cdf6d680a` | `08c66bc240262c3afb2c2fd1c3af642f289121c76c162894a3d8371f7f370723` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-3.patch` | `HINTS-GRADES-6-TO-8-2` (`1db7e906b`) | `3348516f5` | `c8f2a9a76` | `bf83e5865e2a5a68104d3dfc95875d22402b30a7c7b327dd4fa27fa49bcc0de5` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-4.patch` | `HINTS-GRADES-6-TO-8-3` (`3348516f5`) | `29a597d81` | `33fdd660b` | `234b86aaeca4aa936f8f1d72015af416f19ecccedd2d64ce1b777aa9425f3e0c` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-5.patch` | `HINTS-GRADES-6-TO-8-4` (`29a597d81`) | `e6eebeae5` | `c553676e7` | `b86b23788f2049698eafa22d551479d67d03e2e443e205002c67ea366bd86ac7` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
 | `HINTS-GRADES-6-TO-8-6.patch` | `HINTS-GRADES-6-TO-8-5` (`e6eebeae5`) | `49b31cc72` | `c1f0cc4a6` | `9a4c09dbaa7be28c7ee883b9fef831e710b293b4267f3ea9f190c814f60b3622` | will be cut again on the new patch 3 | `docs/plans/hints-grades-6-to-8.md` |
+
+## The same patches, cut for pull requests
+
+Apply these in this order on `main` `06dfdc163` with pull request 931 merged. Each holds the same questions as the patches named, with one set of ledger records and the Path release identity rebuilt. If `main` changes a bank or the release identity first, they need a new cut.
+
+| File | Holds | Commit | Tree | sha256 |
+|---|---|---|---|---|
+| `PR-1-MARKING.patch` | 1-MARKING-COMBINED | `bb339bd68` | `34cc6e751` | `f0c1b85d7a17996eb1d6ca709763832f80b21a57cfcabf63e59f7f438f52eaed` |
+| `PR-2-COURSE.patch` | 2-COURSE | `d598306d5` | `2ccf4b2b8` | `09fce046389962c970b7786884e812b17613ee8532f80f796aa4fb941649ca25` |
+| `PR-3-WORDING-AND-EXPLANATIONS.patch` | 3-WORDING and 4-EXPLANATIONS | `35ce08c67` | `f29bee80b` | `c35b4dc3fc754b4cc5b8174c0ec320ba070c748398137427c4fe1d71a3d9d14e` |
+| `PR-4-TAGS.patch` | 5-TAGS | `8d4be6ae1` | `8d98028d3` | `8e1e518711292f67315c1c12699a6f24d0bda02da5d04d79a326a5da3e924f9d` |

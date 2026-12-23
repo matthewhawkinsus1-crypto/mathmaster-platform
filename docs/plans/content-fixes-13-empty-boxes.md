@@ -18,7 +18,7 @@ The 40 boxes no longer carry an example of their own. The platform then gives it
 |---|---|---|
 | L4 Classwork 12 | write a linear inequality for the graph | write a linear inequality in x and y for the graph |
 | L4 Classwork 13 | Write a linear inequality for graphs a, b and c. | Write a linear inequality in x and y for graphs a, b and c. |
-| L4 Practice 12 | Write the inequality the graph shows. | Write the inequality in x and y that the graph shows. |
+| L4 Practice 12 | Write the inequality the graph shows. | Write the inequality in x and y shown by the graph. |
 | L4 Honors Practice 15 | Write the inequality. | Write the inequality in x and y. |
 | L4 Honors Practice 16, label | With y alone | With y alone, in terms of x |
 | L5 Classwork 15, two labels | … inequality with y alone | … inequality with y alone, in terms of x |
@@ -32,4 +32,4 @@ L4 Practice 6 keeps its words. Its answers are x < 3 and y ≥ −2, so the one-
 
 ## Gates
 
-Not yet gated. 245 tests that read these lessons pass, and the switch ledger exits 0.
+Not yet gated. 794 lesson, example and writing tests pass, and the switch ledger exits 0.

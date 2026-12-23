@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
-index f3e55ba07..d338e2ee4 100644
+index f3e55ba07..da6f749b1 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
 @@ -21,7 +21,7 @@
@@ -98,7 +98,23 @@ index f3e55ba07..d338e2ee4 100644
  {"key":"d379da127d301d8c#20","at":"+20379","box":"d","what":"mm_A_9B_v2_recover-start: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"d379da127d301d8c#3","at":"+8863","box":"d","what":"mm_A_3E_v2_reflection-slope: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"d379da127d301d8c#4","at":"+9193","box":"d","what":"mm_A_3F_v2_workspace-solve: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -783,7 +791,7 @@
+@@ -718,6 +726,7 @@
+ {"key":"dab61b3f34589514","at":"+12810","box":"d","what":"mm_A_5A_v2_context-equation: a fix from the content review: hints that name the first move. No grader changes."},
+ {"key":"dac076eeb9837c4d","at":"+16688,2","box":"d","what":"mm_A_7A_v2_standard-form-to-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"dba375b5b5bc6292","at":"+24354","box":"d","what":"mm_A_10D_v2_distribute-monomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
++{"key":"dbacde27f5b5173f","at":"+28763,2","box":"d","what":"mm_A_12B_v2_evaluate-negative-input: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"dc1b96be1fc3119c","at":"+22443,2","box":"d","what":"mm_A_9E_v2_exponential-regression-context-decay: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"dc487643281e9423","at":"+24887","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"dd61511add173061","at":"+7836","box":"d","what":"mm_A_3C_v2_multi-feature-intercepts: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -760,6 +769,7 @@
+ {"key":"e109032850fd8b72","at":"+20401","box":"d","what":"mm_A_9B_v2_recover-start: a fix from the content review: hints that name the first move. No grader changes."},
+ {"key":"e109039f80b8cc57","at":"+27158","box":"d","what":"mm_A_11B_v2_error-power-of-power-rational: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"e1f0e4ecce9302b2","at":"+30260","box":"d","what":"mm_A_12E_v2_temperature-style: a fix from the content review: hints that name the first move. No grader changes."},
++{"key":"e20e5561addac8b9","at":"+28499","box":"d","what":"mm_A_12B_v2_evaluate-negative-input: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"e28afe32862d95de","at":"+19827","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e28afe32862d95de#2","at":"+21481","box":"d","what":"mm_A_9D_v2_context-growth-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"e378e8c52286a323","at":"+19231","box":"d","what":"mm_A_8B_v2_quadratic-regression-context-projectile: a fix from the content review: hints that name the first move. No grader changes."},
+@@ -783,7 +793,7 @@
  {"key":"eb8069272f03b0fb","at":"+19775,3","box":"d","what":"mm_A_9A_v2_reflected-range-graph: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"eba67353341ff15d","at":"+27128","box":"d","what":"mm_A_11B_v2_add-rational-exponents: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebb633bd83519a92","at":"+8134","box":"d","what":"mm_A_3D_v2_graph-solid-above: a fix from the content review: hints that name the first move. No grader changes."},
@@ -107,7 +123,7 @@ index f3e55ba07..d338e2ee4 100644
  {"key":"ebd0af8d00112422#10","at":"+10348","box":"d","what":"mm_A_3H_v2_system-solid-overlap: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ebd0af8d00112422#11","at":"+10716","box":"d","what":"mm_A_3H_v2_system-mixed-boundaries: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ebd0af8d00112422#12","at":"+10806","box":"d","what":"mm_A_3H_v2_system-context-feasible-region: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -872,6 +880,7 @@
+@@ -872,6 +882,7 @@
  {"key":"f4b42999ccc59247","at":"+8189","box":"d","what":"mm_A_3D_v2_graph-dashed-below: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"f53a85f6d04e8f13","at":"+22180,2","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"f5c8c2e4b0da5fdb","at":"+2795","box":"d","what":"mm_A_2E_v2_parallel-through-point: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -116,7 +132,7 @@ index f3e55ba07..d338e2ee4 100644
  {"key":"f72f5ac507a7b33a","at":"+24743,2","box":"d","what":"mm_A_10D_v2_reverse-factor-from-expanded: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"f7e3054d035bb9f5","at":"+19009","box":"d","what":"mm_A_8B_v2_quadratic-regression-interpolation: a fix from the content review: wording a student can read. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
-index 64d25163a..9b0288da1 100644
+index 64d25163a..f82037348 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
 @@ -58,6 +58,7 @@
@@ -136,7 +152,15 @@ index 64d25163a..9b0288da1 100644
  {"key":"19d10a182edab669","at":"+21805,4","box":"d","what":"mm_A2_6D_v2_linear-reading-deviation: a fix from the content review: hints that name the first move. No grader changes."},
  {"key":"19d2dce765baf277","at":"+34398,2","box":"d","what":"mm_A2_7I_v2_square-root-lower-bounded-all-notations: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"1a12e6621f927da7","at":"+15785","box":"d","what":"mm_A2_5A_v2_exponential-compression-translation-analysis: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -168,6 +171,7 @@
+@@ -123,6 +126,7 @@
+ {"key":"24547bc39355617e","at":"+12114,2","box":"d","what":"mm_A2_4D_v2_coefficient-table-to-attributes: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"2496a52e22085cf0","at":"+24677,4","box":"d","what":"mm_A2_6H_v2_average-speed-equation: a fix from the content review: hints that name the first move. No grader changes."},
+ {"key":"25b8ad9417f54868","at":"+30699","box":"d","what":"mm_A2_7D_v2_cubic-noninteger-rational-root: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
++{"key":"26896bb99f595e32","at":"+28556","box":"d","what":"mm_A2_7A_v2_conjugate-product-minus-real-pure-real: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"26d94e8aef05c813","at":"+33596,10","box":"d","what":"mm_A2_7H_v2_no-real-two-thirds-negative: an empty solution set in words is right too."},
+ {"key":"26d9c2ea2a28f5db","at":"+24441,5","box":"d","what":"mm_A2_6H_v2_opposing-rates-error-repair: the same equation with its sums added, its terms in another order or its rate as a fraction is right too."},
+ {"key":"26daa08b2165da63","at":"+21957","box":"d","what":"mm_A2_6D_v2_missing-absolute-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+@@ -168,6 +172,7 @@
  {"key":"32b8e2f6be756e48","at":"+3503","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
  {"key":"330242cbf4abd4b1","at":"+33554","box":"d","what":"mm_A2_7G_v2_cube-root-variable-power: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"332a17e10f56452b","at":"+21809","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -144,7 +168,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"336cdb00300216ed","at":"+31243","box":"d","what":"mm_A2_7E_v2_sum-cubes-linear-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"3402d00fad51c465","at":"+21378","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: the prompt printed the equation it asks for as an example."},
  {"key":"34358aaef07c9e9b","at":"+36512","box":"d","what":"mm_A2_8C_v2_prediction-model-variants: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -175,6 +179,8 @@
+@@ -175,6 +180,8 @@
  {"key":"35117567908f47f4","at":"+11726","box":"d","what":"mm_A2_4D_v2_positive-complete-square: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"356464252b1453bd","at":"+6357","box":"d","what":"mm_A2_3C_v2_error-finish-ordered-pairs: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"357b710ea7b00a79","at":"+4930","box":"d","what":"mm_A2_3A_v2_linear-quadratic-error-repair: a fix from the content review: explanations that solve the question. No grader changes."},
@@ -153,7 +177,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"35e30fb4b054f623","at":"+22111,2","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"35f8f7e177a9c2fa","at":"+4888","box":"d","what":"mm_A2_3A_v2_linear-quadratic-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3637af5234bf8a37","at":"+29847","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a later label printed an earlier answer."},
-@@ -196,9 +202,10 @@
+@@ -196,9 +203,10 @@
  {"key":"388c78512948cc83","at":"+21581","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"3899358950da2dcb","at":"+30357","box":"d","what":"mm_A2_7D_v2_cubic-integer-roots-synthetic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"389dd4c55dd07a04","at":"+12608","box":"d","what":"mm_A2_4E_v2_quadratic-context-interpolation: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -165,7 +189,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"39fdf2a8053896ee","at":"+7632","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3a1a5e6c543afc9e","at":"+28130","box":"d","what":"mm_A2_7A_v2_subtract-pure-imaginary-edge: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"3a1b09cda986e80e","at":"+12768","box":"d","what":"mm_A2_4E_v2_square-root-regression-extrapolation: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -250,6 +257,10 @@
+@@ -250,6 +258,10 @@
  {"key":"45af131fbacdb632#2","at":"+9454","box":"d","what":"mm_A2_4A_v2_nonzero-x-coefficient-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"45b75f17c076966c","at":"+29011","box":"d","what":"a fix from the content review. No grader changes."},
  {"key":"45ef9fb59baa41f7","at":"+644","box":"d","what":"mm_A2_2A_v2_reciprocal-graph-attributes: a fix from the content review: wording a student can read. No grader changes."},
@@ -176,7 +200,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"4723dcaadbd3f769","at":"+10977,64","box":"d","what":"mm_A2_4C_v2_reverse-build-from-effects: the same equation with one half as a fraction, or named g(x), is right too."},
  {"key":"472f53460a513a9f","at":"+21634","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"47c32285fab052dc","at":"+24888","box":"d","what":"mm_A2_6I_v2_shifted-isolate-complete: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -283,6 +294,7 @@
+@@ -283,6 +295,7 @@
  {"key":"5006f868b6027da2","at":"+2656","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"500753c7cec78847","at":"+13737","box":"d","what":"mm_A2_4F_v2_isolation-error-repair: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"50356562447ace75","at":"+2210","box":"d","what":"mm_A2_2B_v2_square-root-to-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -184,7 +208,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"50d753352ce9ddba","at":"+34223","box":"d","what":"mm_A2_7H_v2_square-root-extraneous-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"510f7dff3d53f869","at":"+32922","box":"d","what":"mm_A2_7F_v2_quotient-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"51146454b622503b","at":"+29647,6","box":"d","what":"mm_A2_7C_v2_cubic-linear-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -332,12 +344,12 @@
+@@ -332,12 +345,12 @@
  {"key":"592bbb32b3fbc42a","at":"+22328","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"597e5a8d18fbc77d","at":"+14985","box":"d","what":"mm_A2_4H_v2_number-line-exterior-inclusive: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"5986edd1e01f0ce2","at":"+26658","box":"d","what":"mm_A2_6K_v2_two-vertical-asymptotes-domain: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -201,7 +225,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"5a2a7fce5a9afacc#5","at":"+22768","box":"d","what":"mm_A2_6F_v2_negative-outside-and-interval: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5a2a7fce5a9afacc#6","at":"+23240","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5a2a7fce5a9afacc#7","at":"+24258","box":"d","what":"mm_A2_6G_v2_inside-factor-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -413,6 +425,7 @@
+@@ -413,6 +426,7 @@
  {"key":"69cf94aa3602f775","at":"+8041,3","box":"d","what":"mm_A2_3F_v2_mixed-strict-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"6a088b6203c1fe39","at":"+8284","box":"d","what":"mm_A2_3F_v2_context-no-solution-policy: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"6a0cbf0003c47d33","at":"+21896,4","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: a fix from the content review: hints that name the first move. No grader changes."},
@@ -209,7 +233,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"6a787b28599d0e83","at":"+22439,2","box":"d","what":"mm_A2_6E_v2_zero-distance-one-solution: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"6a87d6b5882f0470","at":"+4539,2","box":"d","what":"mm_A2_3A_v2_graph-linear-quadratic-system: the parabola box takes any form of the same equation; no form is asked."},
  {"key":"6a9b7c00153dd0c4","at":"+26872","box":"d","what":"mm_A2_6K_v2_squared-denominator-positive-range: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -467,6 +480,8 @@
+@@ -467,6 +481,8 @@
  {"key":"74a5d382e1302fcb","at":"+8691","box":"d","what":"mm_A2_3G_v2_strict-boundary-rejection: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"74b326bb91d7f9a1","at":"+29736","box":"d","what":"mm_A2_7C_v2_cubic-quadratic-exact: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"74bd50ca9ca413a5","at":"+7083","box":"d","what":"mm_A2_3D_v2_error-perform-missing-check: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -218,7 +242,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"74e3bc1d33d22a05","at":"+9555","box":"d","what":"mm_A2_4A_v2_graph-three-points-standard-form: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"751584b6c70711e5","at":"+30143","box":"d","what":"mm_A2_7C_v2_quartic-quadratic-premature-stop-error: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"758e02d3b781a836","at":"+21578,2","box":"d","what":"mm_A2_6D_v2_pair-midpoint-reverse: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -508,6 +523,8 @@
+@@ -508,6 +524,8 @@
  {"key":"7bbea0f1e69ecc3c","at":"+22830,2","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"7bc4179fd93804e1","at":"+31498","box":"d","what":"mm_A2_7E_v2_quartic-grouping-sign-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"7bf6c4ca9e80c189","at":"+22562","box":"d","what":"mm_A2_6E_v2_negative-isolated-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -227,22 +251,20 @@ index 64d25163a..9b0288da1 100644
  {"key":"7c5764a2383548f6","at":"+2201","box":"d","what":"mm_A2_2B_v2_square-root-to-quadratic: every plotted point is reflected, so a numbered point is the point plotted in that place."},
  {"key":"7c5ca837e179ecfc","at":"+34005,2","box":"d","what":"mm_A2_7H_v2_shifted-three-halves-one-solution: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"7cdb22854f493fc0","at":"+26247,2","box":"d","what":"mm_A2_6J_v2_defined-candidate-missing-substitution-error: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -555,10 +572,10 @@
+@@ -555,9 +573,9 @@
  {"key":"84b59055f5e7ed65","at":"+17357,28","box":"d","what":"mm_A2_5C_v2_common-natural-log-pair: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"84d0e82c76904a83","at":"+31650","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"84d173caf9b64e49","at":"+31603","box":"d","what":"mm_A2_7E_v2_quartic-grouping-sign-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
 -{"key":"859da539b4e206f0","at":"+36665","box":"d","what":"mm_A2_8C_v2_prediction-model-variants: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 -{"key":"859da539b4e206f0#2","at":"+12416","box":"d","what":"mm_A2_4E_v2_quadratic-regression-table: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 -{"key":"859da539b4e206f0#3","at":"+19964","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
--{"key":"859da539b4e206f0#4","at":"+22818","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"859da539b4e206f0","at":"+22781","box":"d","what":"mm_A2_6F_v2_negative-outside-and-interval: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
 +{"key":"859da539b4e206f0#2","at":"+28307","box":"d","what":"mm_A2_7A_v2_subtract-pure-imaginary-edge: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-+{"key":"859da539b4e206f0#3","at":"+28556","box":"d","what":"mm_A2_7A_v2_conjugate-product-minus-real-pure-real: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-+{"key":"859da539b4e206f0#4","at":"+28649","box":"d","what":"mm_A2_7A_v2_i-square-error-full-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"859da539b4e206f0#3","at":"+28649","box":"d","what":"mm_A2_7A_v2_i-square-error-full-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"859da539b4e206f0#4","at":"+22818","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"85dd245aa3aea137","at":"+31264,9","box":"d","what":"mm_A2_7F_v2_sum-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
  {"key":"85dd245aa3aea137#2","at":"+31595,9","box":"d","what":"mm_A2_7F_v2_difference-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
- {"key":"85ea4ec2b3f97992","at":"+3645,3","box":"d","what":"mm_A2_2D_v2_right-quadratic-root-composition: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -570,6 +587,7 @@
+@@ -570,6 +588,7 @@
  {"key":"884596ff8eba38a1","at":"+36227","box":"d","what":"mm_A2_8B_v2_exponential-regression-growth-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
  {"key":"887336b100bdc536","at":"+37119","box":"d","what":"mm_A2_8C_v2_critical-judgment-model-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"88949181bbe2225b","at":"+8516","box":"d","what":"mm_A2_3G_v2_two-inclusive-feasible: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -250,7 +272,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"89856ffab1b89ca1","at":"+13294","box":"d","what":"mm_A2_4F_v2_multistep-square-root: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"89c010d6ff9c734f","at":"+30846,9","box":"d","what":"mm_A2_7D_v2_quartic-repeated-root-multiplicity: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"89e849093be46f06","at":"+24218,4","box":"d","what":"mm_A2_6H_v2_round-trip-current-equation: the same equation with its sums added, its terms in another order or its rate as a fraction is right too."},
-@@ -591,6 +609,8 @@
+@@ -591,6 +610,8 @@
  {"key":"8fdaabaa404d0e6d","at":"+22846","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"90bfa74c5c6cf866","at":"+12978","box":"d","what":"mm_A2_4E_v2_technology-entry-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"915d1f6be8552a0a","at":"+13038","box":"d","what":"mm_A2_4E_v2_technology-entry-error-repair: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -259,17 +281,18 @@ index 64d25163a..9b0288da1 100644
  {"key":"91b735eb13dd3e2b","at":"+8607","box":"d","what":"mm_A2_3G_v2_strict-boundary-rejection: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"91b74376d9a06751","at":"+31293","box":"d","what":"mm_A2_7E_v2_cubic-grouping-linear-quadratic: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"91d9ce8e08f22fea","at":"+31690,4","box":"d","what":"a fix from the content review. No grader changes."},
-@@ -666,7 +686,9 @@
+@@ -666,7 +687,10 @@
  {"key":"a46e46171d4c15f5","at":"+6221","box":"d","what":"mm_A2_3C_v2_error-finish-ordered-pairs: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a4bcf29b1bf412d0","at":"+1651,2","box":"d","what":"mm_A2_2B_v2_linear-reflection-write: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"a50e2582ca0ee607","at":"+31933,9","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: the box says it takes set-builder notation and shows an example."},
 +{"key":"a5a0bcdaae66939b","at":"+36677","box":"d","what":"mm_A2_8B_v2_quadratic-regression-transcription-error: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
  {"key":"a5a7b30c34f483b4","at":"+22768,9","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: the same distance with its terms in another order is right too."},
++{"key":"a697601f435fc3b6","at":"+28597","box":"d","what":"mm_A2_7A_v2_conjugate-product-minus-real-pure-real: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
 +{"key":"a70565f9aea0c233","at":"+28381,4","box":"d","what":"mm_A2_7A_v2_subtract-pure-imaginary-edge: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
  {"key":"a734e324678493bd","at":"+20060","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a75e485312bed5c6","at":"+11182,75","box":"d","what":"mm_A2_4C_v2_graph-horizontal-stretch: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"a81c97c648bf8bad","at":"+23004","box":"d","what":"mm_A2_6F_v2_strict-or-two-rays: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -781,7 +803,7 @@
+@@ -781,7 +805,7 @@
  {"key":"bc43ab3e5c954024","at":"+34038","box":"d","what":"mm_A2_7H_v2_two-solutions-two-thirds: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bc4a86e6c9bae5a5","at":"+32604,2","box":"d","what":"mm_A2_7F_v2_product-rational-degree-variants: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bc5e3933d871e828","at":"+18424,2","box":"d","what":"mm_A2_5E_v2_positive-domain-but-wrong-value: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -278,7 +301,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"bc711b225afea782#2","at":"+11664,4","box":"d","what":"mm_A2_4D_v2_negative-maximum-range: the same function named y, or its bare expression, is right too."},
  {"key":"bc7888a0f0a6e6e9","at":"+34215","box":"d","what":"mm_A2_7H_v2_square-root-extraneous-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"bcef34511b97843b","at":"+9807","box":"d","what":"mm_A2_4A_v2_error-repair-coefficient-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
-@@ -932,6 +954,7 @@
+@@ -932,6 +956,7 @@
  {"key":"de864900236ba5f0","at":"+21927,13","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: the second version asked for the equation it printed; it now prints the equation before that step."},
  {"key":"de8c3f7edeadc8f4","at":"+10948,2","box":"d","what":"mm_A2_4C_v2_graph-horizontal-stretch: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"de950162cda4e253","at":"+14653","box":"d","what":"mm_A2_4H_v2_standard-form-critical-zeros: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
@@ -286,7 +309,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"deb8a1daa4029581","at":"+30067","box":"d","what":"mm_A2_7C_v2_quartic-quadratic-premature-stop-error: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"def0de02e0899772","at":"+8019","box":"d","what":"mm_A2_3F_v2_mixed-strict-overlap: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"df02f64642583292","at":"+3430","box":"d","what":"mm_A2_2D_v2_table-counterexample: everything the student needs to choose an answer is now in the prompt."},
-@@ -959,7 +982,7 @@
+@@ -959,7 +984,7 @@
  {"key":"e4824b794746656b","at":"+19911","box":"d","what":"mm_A2_6B_v2_scaled-linear-radicand: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"e4a0f198e5f04974","at":"+27793","box":"d","what":"mm_A2_6L_v2_direct-variation-error-full-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"e4a25048479d490a","at":"+22068","box":"d","what":"mm_A2_6E_v2_two-case-complete: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -295,7 +318,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"e4f42e0ec645f6dc#10","at":"+23792","box":"d","what":"mm_A2_6G_v2_negative-b-point-map: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#11","at":"+23916","box":"d","what":"mm_A2_6G_v2_graph-horizontal-stretch: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#12","at":"+24367","box":"d","what":"mm_A2_6H_v2_combined-work-equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -970,7 +993,7 @@
+@@ -970,7 +995,7 @@
  {"key":"e4f42e0ec645f6dc#17","at":"+37524","box":"d","what":"mm_A2_8C_v2_interpolation-extrapolation-model-variants: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#18","at":"+15557","box":"d","what":"mm_A2_5A_v2_logarithmic-scaled-graph-attributes: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#19","at":"+16052","box":"d","what":"mm_A2_5A_v2_log-attribute-error-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -304,7 +327,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"e4f42e0ec645f6dc#20","at":"+16396","box":"d","what":"mm_A2_5B_v2_decay-explicit-and-recursive: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#21","at":"+16813","box":"d","what":"mm_A2_5B_v2_growth-factor-error-repair: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#22","at":"+17521","box":"d","what":"mm_A2_5D_v2_nonpower-exponential-log-solve: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -981,7 +1004,7 @@
+@@ -981,7 +1006,7 @@
  {"key":"e4f42e0ec645f6dc#27","at":"+21732","box":"d","what":"mm_A2_6D_v2_scaled-equation-from-two-solutions: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#28","at":"+22125","box":"d","what":"mm_A2_6E_v2_scaled-linear-inside: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#29","at":"+22661","box":"d","what":"mm_A2_6F_v2_negative-outside-and-interval: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -313,7 +336,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"e4f42e0ec645f6dc#30","at":"+23124","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#31","at":"+24124","box":"d","what":"mm_A2_6G_v2_inside-factor-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"e4f42e0ec645f6dc#32","at":"+26022","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -1123,6 +1146,7 @@
+@@ -1123,6 +1148,7 @@
  {"key":"e9d3bf3f5b90b7f2","at":"+25659","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
  {"key":"e9d3bf3f5b90b7f2#2","at":"+25666","box":"d","what":"mm_A2_6J_v2_rounded-residual-tolerance: the label states the rounding and the tolerance is that place."},
  {"key":"ea832f5bbfd76e8e","at":"+23324,4","box":"d","what":"mm_A2_6F_v2_context-linear-tolerance: a fix from the content review: hints that name the first move. No grader changes."},
@@ -321,7 +344,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"eb9cf7399701f3bc","at":"+14930","box":"d","what":"mm_A2_4H_v2_downward-opening-strict-between: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebca586d61cd5a6f","at":"+7629","box":"d","what":"mm_A2_3E_v2_region-description-system: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
  {"key":"ebe18d7b0c03e87a","at":"+2623","box":"d","what":"mm_A2_2C_v2_left-quadratic-branch: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
-@@ -1145,6 +1169,7 @@
+@@ -1145,6 +1171,7 @@
  {"key":"eee4cfedeab11c86","at":"+24857,4","box":"d","what":"mm_A2_6H_v2_dilution-equation: a fix from the content review: hints that name the first move. No grader changes."},
  {"key":"ef694e2c8c85e743","at":"+13489","box":"d","what":"mm_A2_4F_v2_context-radical-model: a fix from the content review: wording a student can read. No grader changes."},
  {"key":"ef75ae68eb1e60a1","at":"+10889","box":"d","what":"mm_A2_4C_v2_point-map-horizontal-reflection: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
@@ -329,7 +352,7 @@ index 64d25163a..9b0288da1 100644
  {"key":"ef77a6e5659ef868","at":"+3996","box":"d","what":"mm_A2_2D_v2_unrestricted-quadratic-error-analysis: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ef77a6e5659ef868#10","at":"+9914","box":"d","what":"mm_A2_4B_v2_vertical-down-vertex-directrix: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"ef77a6e5659ef868#11","at":"+10089","box":"d","what":"mm_A2_4B_v2_horizontal-right-infer-vertex: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -1209,11 +1234,17 @@
+@@ -1209,11 +1236,17 @@
  {"key":"f9dfbcdec42033ef","at":"+390,8","box":"d","what":"mm_A2_2A_v2_symmetry-family-graph: a sentence form of the same symmetry or behavior is right too."},
  {"key":"fa4dfef03889891c","at":"+3879","box":"d","what":"mm_A2_2D_v2_left-quadratic-root-composition: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"fa8f2c652ce6892d","at":"+15739","box":"d","what":"mm_A2_5A_v2_log-attribute-error-repair: the draw in which the mistake shown is correct is gone."},
@@ -347,6 +370,27 @@ index 64d25163a..9b0288da1 100644
  {"key":"fb6e4112677060ad","at":"+10641,3","box":"d","what":"mm_A2_4C_v2_combined-symbolic-effects: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"fb6e4112677060ad#2","at":"+21947,3","box":"d","what":"mm_A2_6D_v2_missing-absolute-error-repair: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
  {"key":"fb6e4112677060ad#3","at":"+26633,3","box":"d","what":"mm_A2_6K_v2_translated-reciprocal-three-notations: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index 282f47169..d01913b42 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -575,7 +575,7 @@
+ {"key":"3d2740e4bc3e93aa","at":"+26450","box":"d","what":"mm_asvab_mk_6_2C_order_three_values: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3d49c9011a977a71","at":"+96805","box":"d","what":"mm_asvab_mk_A2_6B_side_of_a_cubical_tank: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3d49c9011a977a71#2","at":"+103619","box":"d","what":"mm_asvab_mk_A2_7H_scaling_a_cube_by_a_rational_power: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+-{"key":"3dba889602af1e91","at":"+14729","box":"d","what":"mm_asvab_ar_8_12A_term_difference_on_one_loan: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"3dba889602af1e91","at":"+77013","box":"d","what":"mm_asvab_mk_A_2D_constant_taken_upside_down: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"3dba889602af1e91#10","at":"+69445","box":"d","what":"mm_asvab_mk_8_7B_curved_surface_unrolled: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"3dba889602af1e91#11","at":"+69991","box":"d","what":"mm_asvab_mk_8_7B_ends_left_out_of_the_total: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"3dba889602af1e91#12","at":"+71373","box":"d","what":"mm_asvab_mk_8_7D_adding_the_two_moves: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -692,6 +692,7 @@
+ {"key":"56524144c4cd5bcd#2","at":"+21140","box":"d","what":"mm_asvab_ar_7_10C_bill_from_hours: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"5688f85c4a3686e8","at":"+64466","box":"d","what":"mm_asvab_mk_8_5F_steady_increase_read_as_proportional: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"56ab00d79163dec1","at":"+107068","box":"d","what":"mm_asvab_ar_6_4G_bill_with_tip_and_split: the amount was not a whole number and no rounding was asked for. The prompt now asks for the nearest dollar."},
++{"key":"56ac336155069d5d","at":"+77080","box":"d","what":"mm_asvab_mk_A_2D_constant_taken_upside_down: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"56d52d0bb654e672","at":"+145879","box":"d","what":"mm_asvab_mk_8_5H_change_that_would_make_a_charge_proportional: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"56d66c6b5ae05e3a","at":"+164822","box":"d","what":"mm_asvab_mk_A2_6B_extra_capacity_of_a_larger_cubical_tank: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"5726e17e36c31c53","at":"+80067","box":"d","what":"mm_asvab_mk_A_3A_hourly_rate_from_point_slope_form: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
 index f1fd194b4..1eeff6baa 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
@@ -371,7 +415,7 @@ index f1fd194b4..1eeff6baa 100644
  {"key":"bdaabfa53032409b","at":"+8676,4","box":"d","what":"mm_gen_6_6_7B_verbal-equation: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"c20721d7dab4fa60","at":"+1321","box":"d","what":"mm_gen_6_6_2D_middle-value: a fix from the content review: explanations that match the question. No grader changes."},
 diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
-index 21d27946b..038da1d9a 100644
+index 21d27946b..c364dffb4 100644
 --- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 +++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
 @@ -1,7 +1,9 @@
@@ -384,7 +428,15 @@ index 21d27946b..038da1d9a 100644
  {"key":"0c8f0d290a121c67","at":"+11195","box":"d","what":"mm_gen_7_7_11B_equation-true: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"0e9abb204c6fefac","at":"+13235,2","box":"d","what":"mm_gen_7_7_13A_pretax-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"0fbe2ef882f965f6","at":"+11039","box":"d","what":"mm_gen_7_7_11A_solve-at-least: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -32,6 +34,8 @@
+@@ -16,6 +18,7 @@
+ {"key":"14b1e30647e121d0","at":"+7571","box":"d","what":"mm_gen_7_7_8A_formula-choice: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"174ab56a1fade5bd","at":"+559","box":"d","what":"mm_gen_7_7_3A_multiply-fraction-integer: the story now makes sense for every number it draws."},
+ {"key":"1c338f37ceb11d2d","at":"+5210","box":"d","what":"mm_gen_7_7_6D_compare-probabilities: a fix from the content review: explanations that match the question. No grader changes."},
++{"key":"1d0cb1f49a07ce4a","at":"+9300,2","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
+ {"key":"1dcad0dd31acc686","at":"+2372","box":"d","what":"mm_gen_7_7_4D_discount-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
+ {"key":"1f65254dd5740ca3","at":"+13882","box":"d","what":"mm_gen_7_7_13F_coupon-vs-percent: a fix from the content review: explanations that match the question. No grader changes."},
+ {"key":"2186110465b6f4c0","at":"+316","box":"d","what":"mm_gen_7_7_2_subset-statement: a whole number is no longer drawn, so only one statement is true."},
+@@ -32,6 +35,8 @@
  {"key":"33612ebb743f4b66","at":"+9079","box":"d","what":"mm_gen_7_7_9C_two-rectangles: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"34fbd7e5d30f7faa","at":"+10542","box":"d","what":"mm_gen_7_7_10C_at-most-scenario: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"3551e72a97fb5ea9","at":"+4028","box":"d","what":"mm_gen_7_7_6A_missing-outcome: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -393,7 +445,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"38c94239249fe61e","at":"+6655","box":"d","what":"mm_gen_7_7_6I_coin-experimental: the prompt says to write the probability as a fraction, the only form the key took to every place."},
  {"key":"3a625ca2fae52e4e","at":"+10103,4","box":"d","what":"mm_gen_7_7_10B_greater-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"3b8299573b15f861","at":"+6328","box":"d","what":"mm_gen_7_7_6H_more-likely: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -47,6 +51,8 @@
+@@ -47,14 +52,16 @@
  {"key":"4d936501d6ceca6f","at":"+10070","box":"d","what":"mm_gen_7_7_10B_greater-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"5036c133bc69a801","at":"+96","box":"d","what":"mm_gen_7_7_2_fraction-region: everything the student needs to choose an answer is now in the prompt."},
  {"key":"520d699f52935d1f","at":"+8301","box":"d","what":"mm_gen_7_7_8C_formula-compare: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -401,8 +453,9 @@ index 21d27946b..038da1d9a 100644
 +{"key":"587adb40490965d6","at":"+11493","box":"d","what":"mm_gen_7_7_11B_candidate-table: a fix from the content review: the last 1x, + 0 and + -5, and a regression question that needs its data. No grader changes."},
  {"key":"58e0702547e94d25","at":"+10129","box":"d","what":"mm_gen_7_7_10B_at-least-ray: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"5a3e3f4dbcc71667","at":"+9280","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
- {"key":"5c703ccca9c3c34d","at":"+10036","box":"d","what":"mm_gen_7_7_10B_greater-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -54,7 +60,7 @@
+-{"key":"5c703ccca9c3c34d","at":"+10036","box":"d","what":"mm_gen_7_7_10B_greater-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"5c703ccca9c3c34d","at":"+9261","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"5c703ccca9c3c34d#2","at":"+10118","box":"d","what":"mm_gen_7_7_10B_at-least-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5c703ccca9c3c34d#3","at":"+10194","box":"d","what":"mm_gen_7_7_10B_less-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5c703ccca9c3c34d#4","at":"+10273","box":"d","what":"mm_gen_7_7_10B_at-most-ray: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5dbda4277099af3a","at":"+11023","box":"d","what":"mm_gen_7_7_11A_solve-at-least: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -411,7 +464,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"5e537cca93427d94#10","at":"+3417","box":"d","what":"mm_gen_7_7_5B_compare-circles: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#11","at":"+4371","box":"d","what":"mm_gen_7_7_6B_biased-simulation-error: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#12","at":"+4819","box":"d","what":"mm_gen_7_7_6C_reasonableness: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -65,7 +71,7 @@
+@@ -65,7 +72,7 @@
  {"key":"5e537cca93427d94#17","at":"+7184","box":"d","what":"mm_gen_7_7_7_compare-representations: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#18","at":"+7329","box":"d","what":"mm_gen_7_7_8A_volume-ratio: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#19","at":"+7529","box":"d","what":"mm_gen_7_7_8A_formula-choice: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -420,7 +473,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"5e537cca93427d94#20","at":"+7672","box":"d","what":"mm_gen_7_7_8B_relationship: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#21","at":"+7961","box":"d","what":"mm_gen_7_7_8B_error-formula: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#22","at":"+8034","box":"d","what":"mm_gen_7_7_8C_circumference-formula: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -76,7 +82,7 @@
+@@ -76,7 +83,7 @@
  {"key":"5e537cca93427d94#27","at":"+10416","box":"d","what":"mm_gen_7_7_10C_equation-scenario: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#28","at":"+10500","box":"d","what":"mm_gen_7_7_10C_at-most-scenario: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#29","at":"+10581","box":"d","what":"mm_gen_7_7_10C_at-least-scenario: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -429,7 +482,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"5e537cca93427d94#30","at":"+10743","box":"d","what":"mm_gen_7_7_10C_error-story: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#31","at":"+10821","box":"d","what":"mm_gen_7_7_11A_add-equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#32","at":"+10886","box":"d","what":"mm_gen_7_7_11A_subtract-equation: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -87,7 +93,7 @@
+@@ -87,7 +94,7 @@
  {"key":"5e537cca93427d94#37","at":"+11474","box":"d","what":"mm_gen_7_7_11B_candidate-table: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#38","at":"+11823","box":"d","what":"mm_gen_7_7_11C_angle-equation-choice: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#39","at":"+11891","box":"d","what":"mm_gen_7_7_12A_compare-medians: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -438,7 +491,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"5e537cca93427d94#40","at":"+11960","box":"d","what":"mm_gen_7_7_12A_compare-iqr: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#41","at":"+12106","box":"d","what":"mm_gen_7_7_12A_shape-center-spread: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"5e537cca93427d94#42","at":"+12616","box":"d","what":"mm_gen_7_7_12C_compare-sample-means: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -104,7 +110,9 @@
+@@ -104,7 +111,9 @@
  {"key":"66b97e07ff27a0cc","at":"+10155","box":"d","what":"mm_gen_7_7_10B_at-least-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"694707bbbeaafc67","at":"+4925","box":"d","what":"mm_gen_7_7_6D_spinner-favorable: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"6c9e3807a152372a","at":"+13718","box":"d","what":"mm_gen_7_7_13F_percent-discount: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -448,7 +501,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"7e89905d36ccc3ca","at":"+7371","box":"d","what":"mm_gen_7_7_8A_volume-ratio: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"80a582deae77f4c7","at":"+10846","box":"d","what":"mm_gen_7_7_11A_add-equation: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"80a582deae77f4c7#2","at":"+10911","box":"d","what":"mm_gen_7_7_11A_subtract-equation: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -115,7 +123,7 @@
+@@ -115,7 +124,7 @@
  {"key":"85ad1b2a8ecd3fad","at":"+2333,3","box":"d","what":"mm_gen_7_7_4D_sales-tax-total: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"85ad1b2a8ecd3fad#2","at":"+13221,3","box":"d","what":"mm_gen_7_7_13A_pretax-price: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"8617883ade21b54b","at":"+12148","box":"d","what":"mm_gen_7_7_12A_shape-center-spread: a fix from the content review: explanations that match the question. No grader changes."},
@@ -457,7 +510,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"86915fb8c0064577#10","at":"+9255","box":"d","what":"mm_gen_7_7_9C_decomposition-choice: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"86915fb8c0064577#11","at":"+9606","box":"d","what":"mm_gen_7_7_9D_net-method: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"86915fb8c0064577#12","at":"+9885","box":"d","what":"mm_gen_7_7_10A_match-model: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
-@@ -123,16 +131,17 @@
+@@ -123,16 +132,17 @@
  {"key":"86915fb8c0064577#14","at":"+11014","box":"d","what":"mm_gen_7_7_11A_solve-at-least: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"86915fb8c0064577#15","at":"+13254","box":"d","what":"mm_gen_7_7_13A_compare-tax-rates: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
  {"key":"86915fb8c0064577#16","at":"+13998","box":"d","what":"mm_gen_7_7_13F_incentive-order: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
@@ -479,7 +532,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"89377e57f710996c","at":"+8003","box":"d","what":"mm_gen_7_7_8B_error-formula: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"8c325c52d7fda272","at":"+9005","box":"d","what":"mm_gen_7_7_9C_rectangle-triangle: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"8cfd03fa32edf0a2","at":"+5478","box":"d","what":"mm_gen_7_7_6E_identify-complement: a fix from the content review: explanations that match the question. No grader changes."},
-@@ -143,6 +152,7 @@
+@@ -143,6 +153,7 @@
  {"key":"959dbfacbeb77289","at":"+592","box":"d","what":"mm_gen_7_7_3A_divide-fractions: the story now makes sense for every number it draws."},
  {"key":"99de65ed31670541","at":"+10704","box":"d","what":"mm_gen_7_7_10C_reverse-interpret: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"9a9d0e5070311e2c","at":"+14040","box":"d","what":"mm_gen_7_7_13F_incentive-order: a fix from the content review: explanations that match the question. No grader changes."},
@@ -487,7 +540,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"9bc5b191bf3b20a7","at":"+4937","box":"d","what":"mm_gen_7_7_6D_spinner-favorable: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"9c014b18dc0d55cb","at":"+10310","box":"d","what":"mm_gen_7_7_10B_at-most-ray: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"9d3d9611c8041311","at":"+1478","box":"d","what":"mm_gen_7_7_4B_cost-per-item: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -170,13 +180,17 @@
+@@ -170,13 +181,17 @@
  {"key":"b46b7941cd4ab019","at":"+3782","box":"d","what":"mm_gen_7_7_5C_compare-scales: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ba27fa4bdb09b227","at":"+13261","box":"d","what":"mm_gen_7_7_13A_compare-tax-rates: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ba4ddbef7df1884f","at":"+9992","box":"d","what":"mm_gen_7_7_10A_reverse-total: a fix from the content review: tags match the standard asked. No grader changes."},
@@ -505,7 +558,7 @@ index 21d27946b..038da1d9a 100644
  {"key":"c971034a52ce48c5","at":"+5550","box":"d","what":"mm_gen_7_7_6E_complement-check: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"c971034a52ce48c5#2","at":"+11362","box":"d","what":"mm_gen_7_7_11B_boundary-inclusive: a fix from the content review: explanations that match the question. No grader changes."},
  {"key":"cc36b63e0e25d7d7","at":"+13786","box":"d","what":"mm_gen_7_7_13F_rebate-final: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
-@@ -207,6 +221,7 @@
+@@ -207,6 +222,7 @@
  {"key":"e9870dcdad43dfec","at":"+8309","box":"d","what":"mm_gen_7_7_8C_formula-compare: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
  {"key":"ea0a250bccb7ccef","at":"+9965","box":"d","what":"mm_gen_7_7_10A_reverse-total: a fix from the content review: tags match the standard asked. No grader changes."},
  {"key":"ee08d8b10b32dfda","at":"+1420,2","box":"d","what":"mm_gen_7_7_4A_graph-point: a fix from the content review: plainer wording and tidy numbers. No grader changes."},
@@ -681,27 +734,25 @@ index 000000000..f79c23a75
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published. The lesson labels change when a teacher re-imports the lesson.
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-index 5038e6ae3..62df9d436 100644
+index 5038e6ae3..fb3909dbe 100644
 --- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
 +++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
-@@ -3,6 +3,7 @@
+@@ -1,4 +1,5 @@
+ [
++{"key":"00c3ead4fd38d842","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"030c9fbd4b039806","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"0a956da1d578f444","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"4bfea3dd3140d951","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"683f52e8ecc8cab2","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"7134e55504866c7d","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"768c549c74cf4a6a","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"87487fecc325ee11","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
- {"key":"8d298287fdc8fa55","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
 @@ -12,5 +13,6 @@
  {"key":"e6aef3f1208f0490","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"ed192c6545bbe2c6","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
  {"key":"eff11032f7d8a696","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
 -{"key":"f075c4ae8c8ba6fd","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
 +{"key":"f075c4ae8c8ba6fd","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
-+{"key":"f41ccc533db5885e","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"fbf768d37dd89647","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
  ]
 diff --git a/drafts/algebra1.json b/drafts/algebra1.json
-index 1c04b5f00..7fc4799a8 100644
+index 1c04b5f00..984a33351 100644
 --- a/drafts/algebra1.json
 +++ b/drafts/algebra1.json
 @@ -6495,7 +6495,7 @@
@@ -826,6 +877,26 @@ index 1c04b5f00..7fc4799a8 100644
            },
            "h": {
              "type": "int",
+@@ -28475,7 +28492,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
+-      "familyVersion": 8,
++      "familyVersion": 9,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -28739,8 +28756,8 @@
+           "solutionReview": {
+             "headline": "A negative input and a negative output are different operations.",
+             "reasoning": [
+-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
+-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
++              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
++              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
+               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
+             ],
+             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
 @@ -29769,7 +29786,7 @@
        ],
        "courseId": "algebra1",
@@ -858,7 +929,7 @@ index 1c04b5f00..7fc4799a8 100644
            }
          },
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index cf144778e..aae7e307b 100644
+index cf144778e..a6ee3f533 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -13575,7 +13575,7 @@
@@ -1145,10 +1216,19 @@ index cf144778e..aae7e307b 100644
        "courseId": "algebra2",
        "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
 -      "familyVersion": 6,
-+      "familyVersion": 7,
++      "familyVersion": 8,
        "questionType": "response",
        "activityRole": "practice",
        "calculatorPolicy": "inherit",
+@@ -28538,7 +28590,7 @@
+         "headline": "Conjugates multiply to a real number.",
+         "reasoning": [
+           "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
+-          "Subtract {{c}} to get {{re}}.",
++          "Then ${{product}}-{{c|paren}}={{re}}$.",
+           "The imaginary component is 0, so the final result is purely real."
+         ],
+         "answerSummary": "${{re}}$"
 @@ -28561,13 +28613,16 @@
            },
            "b": {
@@ -1278,8 +1358,52 @@ index cf144778e..aae7e307b 100644
            "generator": {
              "parameters": {
                "a": {
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index 1eb1c1bac..af82f1ddd 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -45139,7 +45139,7 @@
+    },
+    "courseId": "algebra1",
+    "familyId": "mathmaster:asvab:mk:A.2D:constant-taken-upside-down",
+-   "familyVersion": 3,
++   "familyVersion": 4,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 3,
+@@ -45206,7 +45206,7 @@
+     },
+     {
+      "id": "choice-d",
+-     "label": "The constant is right, but the two letters should be swapped.",
++     "label": "The constant is right, but it should be added to $x$, not multiplied.",
+      "error": "ratioReversed"
+     }
+    ],
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index d0fc7461b..58e7421c7 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -77010,7 +77010,7 @@
+       },
+       "courseId": "algebra1",
+       "familyId": "mathmaster:asvab:mk:A.2D:constant-taken-upside-down",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -77077,7 +77077,7 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "The constant is right, but the two letters should be swapped.",
++          "label": "The constant is right, but it should be added to $x$, not multiplied.",
+           "error": "ratioReversed"
+         }
+       ],
 diff --git a/drafts/fidelity-v2/algebra1/A.12B.json b/drafts/fidelity-v2/algebra1/A.12B.json
-index 75a9c8515..cefd2fcf5 100644
+index 75a9c8515..741b47979 100644
 --- a/drafts/fidelity-v2/algebra1/A.12B.json
 +++ b/drafts/fidelity-v2/algebra1/A.12B.json
 @@ -211,7 +211,7 @@
@@ -1303,6 +1427,26 @@ index 75a9c8515..cefd2fcf5 100644
            },
            "h": {
              "type": "int",
+@@ -283,7 +286,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
+-      "familyVersion": 8,
++      "familyVersion": 9,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -547,8 +550,8 @@
+           "solutionReview": {
+             "headline": "A negative input and a negative output are different operations.",
+             "reasoning": [
+-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
+-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
++              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
++              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
+               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
+             ],
+             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
 diff --git a/drafts/fidelity-v2/algebra1/A.12D.json b/drafts/fidelity-v2/algebra1/A.12D.json
 index 29f31f1d3..410f40183 100644
 --- a/drafts/fidelity-v2/algebra1/A.12D.json
@@ -1600,7 +1744,7 @@ index e21cfd3a9..a3f055c6b 100644
          },
          "derived": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.7A.json b/drafts/fidelity-v2/algebra2/A2.7A.json
-index 3c0c5e2ae..e89f175df 100644
+index 3c0c5e2ae..aacf708ed 100644
 --- a/drafts/fidelity-v2/algebra2/A2.7A.json
 +++ b/drafts/fidelity-v2/algebra2/A2.7A.json
 @@ -12,7 +12,7 @@
@@ -1763,10 +1907,19 @@ index 3c0c5e2ae..e89f175df 100644
        "courseId": "algebra2",
        "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
 -      "familyVersion": 6,
-+      "familyVersion": 7,
++      "familyVersion": 8,
        "questionType": "response",
        "activityRole": "practice",
        "calculatorPolicy": "inherit",
+@@ -370,7 +406,7 @@
+         "headline": "Conjugates multiply to a real number.",
+         "reasoning": [
+           "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
+-          "Subtract {{c}} to get {{re}}.",
++          "Then ${{product}}-{{c|paren}}={{re}}$.",
+           "The imaginary component is 0, so the final result is purely real."
+         ],
+         "answerSummary": "${{re}}$"
 @@ -393,13 +429,16 @@
            },
            "b": {
@@ -1944,7 +2097,7 @@ index d4c965ee4..c63030ab1 100644
          },
          "derived": {
 diff --git a/drafts/grade7.json b/drafts/grade7.json
-index dcbbf16b9..58c7b97f5 100644
+index dcbbf16b9..721df5bc6 100644
 --- a/drafts/grade7.json
 +++ b/drafts/grade7.json
 @@ -441,7 +441,7 @@
@@ -2022,6 +2175,26 @@ index dcbbf16b9..58c7b97f5 100644
        "choices": [
          {
            "id": "A",
+@@ -9252,7 +9258,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9291,8 +9297,8 @@
+       "solutionReview": {
+         "headline": "Model each component with its own area formula, then add.",
+         "reasoning": [
+-          "The rectangle contributes $wh$.",
+-          "The triangle contributes $bt/2$, so the correct model adds those terms."
++          "The area of the rectangle is ${{w}}\\cdot{{h}}$.",
++          "The area of the triangle is half of ${{b}}\\cdot{{t}}$. Add the two areas."
+         ],
+         "answerSummary": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
+       },
 @@ -10346,7 +10352,7 @@
        ],
        "courseId": "grade7",
@@ -2327,7 +2500,7 @@ index b15fec530..60dc22dfe 100644
          {
            "id": "answer",
 diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
-index bdb969c34..d4abc24e8 100644
+index bdb969c34..c2bcfc06b 100644
 --- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
 +++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
 @@ -2,8 +2,8 @@
@@ -2336,8 +2509,8 @@ index bdb969c34..d4abc24e8 100644
    "releaseLine": "course",
 -  "releaseId": "course-path-v2-99f4fb1fd54b753c",
 -  "contentHash": "99f4fb1fd54b753c7e48132d4be74959abe9b787c4a279728807c3b54304d6db",
-+  "releaseId": "course-path-v2-751bd75b7cd55579",
-+  "contentHash": "751bd75b7cd55579efbfb68670a2341c00d46fab7caf8408d1ce3913d6e5ba31",
++  "releaseId": "course-path-v2-c2a3d874234059b1",
++  "contentHash": "c2a3d874234059b1eb150b34b72e9ee21987688630c8f0753a243858a239334f",
    "questionCount": 1161,
    "courses": [
      "grade6",
@@ -2355,8 +2528,8 @@ index bdb969c34..d4abc24e8 100644
        "file": "grade7_pathQuestionBank_seed.json",
 -      "sha256": "9c8ca2a3c167ac89421f6370688f4e7c8009f1c061d14addbe6f2bc28adeceb1",
 -      "bytes": 431931
-+      "sha256": "be939e40ebc9fcdb482842d34826efa3a43d82c1fb7f437610935e21ecf60708",
-+      "bytes": 432141
++      "sha256": "f2a6f5c51379e4788eca68e6d238d4ff2d7acd4109288dfe4f890e0a802dcc29",
++      "bytes": 432161
      },
      {
        "courseId": "grade8",
@@ -2371,16 +2544,16 @@ index bdb969c34..d4abc24e8 100644
        "file": "algebra1_pathQuestionBank_seed.json",
 -      "sha256": "6af0afdb1c945e9a9906faf12623368253b178d3b8cf97509e126ca8977d4762",
 -      "bytes": 962957
-+      "sha256": "09dea4b98642e7d412fc1da038c4637fdb3f6dfc213ca376c1a10e491c2a73c2",
-+      "bytes": 963364
++      "sha256": "7873f637751624306af35db88c00029ca85cd33a90fb12fe8e52a630baf8e439",
++      "bytes": 963374
      },
      {
        "courseId": "algebra2",
        "file": "algebra2_pathQuestionBank_seed.json",
 -      "sha256": "f13ba0543843f6d959e5b357761096092d750f4b8a46f8394be7a39695fa2011",
 -      "bytes": 1184384
-+      "sha256": "ca32bcdabf551c9574abc625010c1ea50adf74b7dc4a5efb23ebe8081b53bf39",
-+      "bytes": 1185539
++      "sha256": "52ff697193ed57213cef25d6d48bc735664200e1411e96f76a2ae2f1e17c0a5d",
++      "bytes": 1185548
      }
    ],
    "documents": [
@@ -2442,7 +2615,7 @@ index bdb969c34..d4abc24e8 100644
        "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
        "courseId": "algebra2",
 -      "contentHash": "da8e81c4f5dbb997b077bdce8eedb0dcd9ea27a2aa4b14fcafd0c12de7aa70a9",
-+      "contentHash": "3069506195d134864af8a3a005fede3d880161f950038b0ad7e8bea898bb13ff",
++      "contentHash": "f6ae124a6197897b1a1e8958257439ebd558491ae7fb00e8adbf2f1c63078bb6",
        "samples": 12
      },
      {
@@ -2485,6 +2658,15 @@ index bdb969c34..d4abc24e8 100644
        "courseId": "algebra1",
 -      "contentHash": "9696834547a6c9826c46f4eef998231b38d545df22714a8326085934a37aac7a",
 +      "contentHash": "cf5a7cba41341b2329671387d5a482ab15a0e73f958d97f22f9467a611412388",
+       "samples": 12
+     },
+     {
+@@ -2066,7 +2066,7 @@
+       "id": "mm_A_12B_v2_evaluate-negative-input",
+       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
+       "courseId": "algebra1",
+-      "contentHash": "ad1d512e15345f012133cc628842e851ffb48206f02a7f8d511d24e2c1d9f209",
++      "contentHash": "cdbe97a9010b26d7cdd41999a3a92d23c1eb2a1a7862fa6e0a8d1491d4d9990f",
        "samples": 12
      },
      {
@@ -2619,6 +2801,15 @@ index bdb969c34..d4abc24e8 100644
        "samples": 12
      },
      {
+@@ -6525,7 +6525,7 @@
+       "id": "mm_gen_7_7_9C_decomposition-choice",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+       "courseId": "grade7",
+-      "contentHash": "0d06478a37f43d15a31031cc4a1a408472cd536211e2b3b046ff075b5e23b8e1",
++      "contentHash": "460c29ce2a0e34aa08aec6364ec52d5f968c7564c7afe1b2da59711273112a12",
+       "samples": 12
+     },
+     {
 @@ -7400,7 +7400,7 @@
        "id": "mm_gen_8_8_5A_compare-representations",
        "familyId": "mathmaster:8.5A:gen-compare-representations",
@@ -2714,17 +2905,17 @@ index bdb969c34..d4abc24e8 100644
    ],
    "build": {
 -    "builtAt": "2026-12-23T00:29:27.354Z",
-+    "builtAt": "2026-12-23T01:47:06.252Z",
++    "builtAt": "2026-12-23T02:25:22.364Z",
      "builtBy": "scripts/build-course-path-release-v2.mjs",
 -    "gitCommit": "b0f82b486f1f333a45e101dda248be000fa87204",
-+    "gitCommit": "e430bddfc55603795027da2a45ef4a75ad0d0da0",
++    "gitCommit": "783600d7bd424ea3e133bfd34432440fea20cb2f",
      "nodeVersion": "v22.24.0",
 -    "certificationMs": 1421
-+    "certificationMs": 1960
++    "certificationMs": 1611
    }
  }
 diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 0101043bb..db099af46 100644
+index 0101043bb..02f86bb9c 100644
 --- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 @@ -6499,7 +6499,7 @@
@@ -2849,6 +3040,26 @@ index 0101043bb..db099af46 100644
            },
            "h": {
              "type": "int",
+@@ -28479,7 +28496,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
+-      "familyVersion": 8,
++      "familyVersion": 9,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -28743,8 +28760,8 @@
+           "solutionReview": {
+             "headline": "A negative input and a negative output are different operations.",
+             "reasoning": [
+-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
+-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
++              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
++              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
+               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
+             ],
+             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
 @@ -29773,7 +29790,7 @@
        ],
        "courseId": "algebra1",
@@ -2881,7 +3092,7 @@ index 0101043bb..db099af46 100644
            }
          },
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 4366af8fb..765e45824 100644
+index 4366af8fb..3b5867b7b 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -13579,7 +13579,7 @@
@@ -3168,10 +3379,19 @@ index 4366af8fb..765e45824 100644
        "courseId": "algebra2",
        "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
 -      "familyVersion": 6,
-+      "familyVersion": 7,
++      "familyVersion": 8,
        "questionType": "response",
        "activityRole": "practice",
        "calculatorPolicy": "inherit",
+@@ -28542,7 +28594,7 @@
+         "headline": "Conjugates multiply to a real number.",
+         "reasoning": [
+           "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
+-          "Subtract {{c}} to get {{re}}.",
++          "Then ${{product}}-{{c|paren}}={{re}}$.",
+           "The imaginary component is 0, so the final result is purely real."
+         ],
+         "answerSummary": "${{re}}$"
 @@ -28565,13 +28617,16 @@
            },
            "b": {
@@ -3301,6 +3521,28 @@ index 4366af8fb..765e45824 100644
            "generator": {
              "parameters": {
                "a": {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..58e7421c7 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -77010,7 +77010,7 @@
+       },
+       "courseId": "algebra1",
+       "familyId": "mathmaster:asvab:mk:A.2D:constant-taken-upside-down",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -77077,7 +77077,7 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "The constant is right, but the two letters should be swapped.",
++          "label": "The constant is right, but it should be added to $x$, not multiplied.",
+           "error": "ratioReversed"
+         }
+       ],
 diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
 index 8201b5461..50730e5f5 100644
 --- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
@@ -3345,7 +3587,7 @@ index 8201b5461..50730e5f5 100644
          },
          "derived": {
 diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index 8b46374dd..d02527514 100644
+index 8b46374dd..078f8b3b6 100644
 --- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
 @@ -441,7 +441,7 @@
@@ -3423,6 +3665,26 @@ index 8b46374dd..d02527514 100644
        "choices": [
          {
            "id": "A",
+@@ -9252,7 +9258,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9291,8 +9297,8 @@
+       "solutionReview": {
+         "headline": "Model each component with its own area formula, then add.",
+         "reasoning": [
+-          "The rectangle contributes $wh$.",
+-          "The triangle contributes $bt/2$, so the correct model adds those terms."
++          "The area of the rectangle is ${{w}}\\cdot{{h}}$.",
++          "The area of the triangle is half of ${{b}}\\cdot{{t}}$. Add the two areas."
+         ],
+         "answerSummary": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
+       },
 @@ -10346,7 +10352,7 @@
        ],
        "courseId": "grade7",
@@ -3786,8 +4048,30 @@ index 9265362d2..20f98fccf 100644
        },
        "generator": {
          "parameters": {
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 7f6f62f27..129c09185 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -11293,7 +11293,7 @@ mk('A.2D', 'value-after-an-increase', {
+ });
+ 
+ mk('A.2D', 'constant-taken-upside-down', {
+-  familyVersion: 3,
++  familyVersion: 4,
+   courseId: 'algebra1',
+   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
+   prompt: 'For a variation through $({{x1}}, {{y1}})$ a student writes $y = \\frac{{{x1}}}{{{y1}}}x$. What is wrong?',
+@@ -11309,7 +11309,7 @@ mk('A.2D', 'constant-taken-upside-down', {
+     { label: 'The constant is $y$ divided by $x$, which is ${{k}}$, so the rule is $y = {{k}}x$.', correct: true },
+     { label: 'Nothing is wrong, since both given numbers appear in the rule.', error: 'usedGivenValue' },
+     { label: 'The rule needs a constant added on the end as well.', error: 'partialTotal' },
+-    { label: 'The constant is right, but the two letters should be swapped.', error: 'ratioReversed' },
++    { label: 'The constant is right, but it should be added to $x$, not multiplied.', error: 'ratioReversed' },
+   ],
+   reasoning: ['Put $x = {{x1}}$ into the wrong rule. It does not give ${{y1}}$, so the rule misses the point.', 'The constant must be ${{y1}} \\div {{x1}} = {{k}}$.'],
+   answerSummary: { headline: 'The constant of variation is $y \\div x$, in that order.', text: 'The rule should be $y = {{k}}x$.' },
 diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
-index 0101043bb..db099af46 100644
+index 0101043bb..02f86bb9c 100644
 --- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
 @@ -6499,7 +6499,7 @@
@@ -3912,6 +4196,26 @@ index 0101043bb..db099af46 100644
            },
            "h": {
              "type": "int",
+@@ -28479,7 +28496,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
+-      "familyVersion": 8,
++      "familyVersion": 9,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -28743,8 +28760,8 @@
+           "solutionReview": {
+             "headline": "A negative input and a negative output are different operations.",
+             "reasoning": [
+-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
+-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
++              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
++              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
+               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
+             ],
+             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
 @@ -29773,7 +29790,7 @@
        ],
        "courseId": "algebra1",
@@ -3944,7 +4248,7 @@ index 0101043bb..db099af46 100644
            }
          },
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 4366af8fb..765e45824 100644
+index 4366af8fb..3b5867b7b 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -13579,7 +13579,7 @@
@@ -4231,10 +4535,19 @@ index 4366af8fb..765e45824 100644
        "courseId": "algebra2",
        "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
 -      "familyVersion": 6,
-+      "familyVersion": 7,
++      "familyVersion": 8,
        "questionType": "response",
        "activityRole": "practice",
        "calculatorPolicy": "inherit",
+@@ -28542,7 +28594,7 @@
+         "headline": "Conjugates multiply to a real number.",
+         "reasoning": [
+           "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
+-          "Subtract {{c}} to get {{re}}.",
++          "Then ${{product}}-{{c|paren}}={{re}}$.",
+           "The imaginary component is 0, so the final result is purely real."
+         ],
+         "answerSummary": "${{re}}$"
 @@ -28565,13 +28617,16 @@
            },
            "b": {
@@ -4364,6 +4677,28 @@ index 4366af8fb..765e45824 100644
            "generator": {
              "parameters": {
                "a": {
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index d0fc7461b..58e7421c7 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -77010,7 +77010,7 @@
+       },
+       "courseId": "algebra1",
+       "familyId": "mathmaster:asvab:mk:A.2D:constant-taken-upside-down",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -77077,7 +77077,7 @@
+         },
+         {
+           "id": "choice-d",
+-          "label": "The constant is right, but the two letters should be swapped.",
++          "label": "The constant is right, but it should be added to $x$, not multiplied.",
+           "error": "ratioReversed"
+         }
+       ],
 diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
 index 8201b5461..50730e5f5 100644
 --- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
@@ -4408,7 +4743,7 @@ index 8201b5461..50730e5f5 100644
          },
          "derived": {
 diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
-index 8b46374dd..d02527514 100644
+index 8b46374dd..078f8b3b6 100644
 --- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
 @@ -441,7 +441,7 @@
@@ -4486,6 +4821,26 @@ index 8b46374dd..d02527514 100644
        "choices": [
          {
            "id": "A",
+@@ -9252,7 +9258,7 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -9291,8 +9297,8 @@
+       "solutionReview": {
+         "headline": "Model each component with its own area formula, then add.",
+         "reasoning": [
+-          "The rectangle contributes $wh$.",
+-          "The triangle contributes $bt/2$, so the correct model adds those terms."
++          "The area of the rectangle is ${{w}}\\cdot{{h}}$.",
++          "The area of the triangle is half of ${{b}}\\cdot{{t}}$. Add the two areas."
+         ],
+         "answerSummary": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
+       },
 @@ -10346,7 +10352,7 @@
        ],
        "courseId": "grade7",
@@ -4850,7 +5205,7 @@ index 9265362d2..20f98fccf 100644
        "generator": {
          "parameters": {
 diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
-index caaa73151..655774733 100644
+index caaa73151..369eb1ea8 100644
 --- a/src/platform/path/pathReleaseManifest.generated.js
 +++ b/src/platform/path/pathReleaseManifest.generated.js
 @@ -10,14 +10,14 @@
@@ -4859,15 +5214,15 @@ index caaa73151..655774733 100644
  export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
 -  releaseId: "course-path-v2-99f4fb1fd54b753c",
 -  contentHash: "99f4fb1fd54b753c7e48132d4be74959abe9b787c4a279728807c3b54304d6db",
-+  releaseId: "course-path-v2-751bd75b7cd55579",
-+  contentHash: "751bd75b7cd55579efbfb68670a2341c00d46fab7caf8408d1ce3913d6e5ba31",
++  releaseId: "course-path-v2-c2a3d874234059b1",
++  contentHash: "c2a3d874234059b1eb150b34b72e9ee21987688630c8f0753a243858a239334f",
    schemaVersion: 1,
    compilerSchemaVersion: 2,
    questionCount: 1161,
    courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
    courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
 -  builtAt: "2026-12-23T00:29:27.354Z",
-+  builtAt: "2026-12-23T01:47:06.252Z",
++  builtAt: "2026-12-23T02:25:22.364Z",
  });
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
