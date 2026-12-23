@@ -473,6 +473,14 @@ certifications and browser runs were done per patch on `c9734b4b6` / `e9327740c`
 this tree. Not in this order: `every-question-server-log-on-failure.patch` (a workflow change,
 the owner's yes).
 
+### The same order on main `474dd9eef5ed02152dbe2b71477019801cc1e3ea` (owner's yes Q288)
+
+The four patches still apply unchanged, same sha256s. Trees after, applied in order:
+1 `4287af7f58994e2f3d6858ffd0d15f6faadcd106`, 2 `21a9a3c828073c65c31302664541c4307d94ae7e`,
+3 `8606c6df7f365c80cce3f664190e63435a00f8db`, 4 `f9d5379b2824576c5e48f758b4ec315c43dc6e47`.
+On the last tree: the same 81 platform tests pass, lint passes. To be opened only once audit
+four has given its verdicts on 2, 3 and 4.
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
