@@ -10,7 +10,7 @@ import representationBridgeGrader from '../../../functions/shared/serverGrading/
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import LinearMultipleRepresentationsBoard from './LinearMultipleRepresentationsBoard.jsx';
-import { intervalTruth, pairKey } from '../linearTableWorkbench/linearTableWorkbenchMath.js';
+import { intervalRowOrder, intervalTruth, pairKey } from '../linearTableWorkbench/linearTableWorkbenchMath.js';
 import { choiceBankFor, EXPRESSION_MEANING_DIMENSIONS } from '../expressionMeaning/expressionMeaningMath.js';
 import { lineFromPoints } from '../graphing2/graphingMath.js';
 import { lineReadoutLatex, lineReadoutText } from '../graphing2/lineReadout.js';
@@ -252,7 +252,8 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
       return next.length > 2 ? next.slice(next.length - 2) : next;
     });
   };
-  const [rowI, rowJ] = selectedRows.length === 2 ? selectedRows : [null, null];
+  // Smaller x first, whichever row was tapped first: the order the grader reads.
+  const [rowI, rowJ] = selectedRows.length === 2 ? intervalRowOrder(derived.rows, selectedRows) : [null, null];
   const truth = rowI != null && rowJ != null ? intervalTruth(derived.rows[rowI], derived.rows[rowJ]) : null;
   const currentPairKey = rowI != null && rowJ != null ? pairKey(rowI, rowJ) : null;
   const alreadyRecorded = currentPairKey != null && tableEvidence.some((entry) => pairKey(entry.i, entry.j) === currentPairKey);

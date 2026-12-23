@@ -2770,7 +2770,6 @@ teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.j
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:2afc6fa25cdb  18  platform
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:a4052e2c647e  21  platform
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:b358829358dd  27  platform
-teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  hint:b4cd1e3226ce  18  lesson
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:3a5ee4b5da5c  32  platform
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:3a5ee4b5da5c  32  platform
 teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json  m3t2l1h-pr-8  screen:4fb5c8ede056  40  platform

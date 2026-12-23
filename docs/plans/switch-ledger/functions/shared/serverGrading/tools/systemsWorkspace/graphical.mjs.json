@@ -1,0 +1,10 @@
+[
+{"key":"299b4f29246eab63","at":"+437,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"2d9a723cd59b19ec","at":"+414,5","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+{"key":"45eb84e436bf45be","at":"+452","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"4649f8e8b1dc075c","at":"+45","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+{"key":"60ae2ad20d701068","at":"+358","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"7ec7438a4f819a3d","at":"+463","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"baaa7c6f6c798168","at":"+409,4","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
+]

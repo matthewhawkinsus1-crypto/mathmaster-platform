@@ -502,7 +502,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 0,
@@ -1064,7 +1065,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 2,
@@ -1353,7 +1355,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -1588,7 +1591,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 10,
@@ -2330,7 +2334,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": -4,
@@ -2579,7 +2584,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -3320,7 +3326,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 6,
