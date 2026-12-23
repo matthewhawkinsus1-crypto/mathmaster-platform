@@ -4,7 +4,44 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Look-back at edited checks, 23 December (read this first)
+## Newest: three faults seen on paper, and the three re-cuts, 23 December (read this first)
+
+**Verdicts now:** 2.R2, 4.R2 and 5B.R5 are **TAKE** for their test edits. 11 and 8 become **TAKE WITH CHANGES**. Every other verdict stands. 1 to 4E are still not ready: the lane reports one browser check red (`studentShellLargeText`) and is tracing it.
+
+### Three faults on paper
+
+The real-text lane printed every sheet with the stack to 12 and reported three layout faults. All three are real. I printed three unlike lessons to PDF on `main` `2e9ff54b9927` and on the stack to 12, in all three exports (District DOL1 graph review, DOL5 STAAR practice, Rational Exponents), and looked at pages of each. I then laid out all 171 sheets on `main` and after patches 3, 4, 5, 10, 11 and 12, without drawing them; after 7 and 8, the DOL1 review only.
+
+| Laid out, 171 sheets | `main` | after 3 | after 4 | after 5 | after 10 | after 11 | after 12 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sheets that cannot be printed at all | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pages: student, teacher, key | 751, 902, 627 (163 sheets) | 786, 1159, 788 | 1033, 1441, 788 | 1125, 1519, 829 | 1202, 1739, 939 | 1162, 1597, 936 | 1162, 1597, 936 |
+| Pages where a question's box meets or crosses the foot's line | 0 | 0 | 0 | 0 | 0 | **249** | 249 |
+| Questions that run on to a page without their graph: student, teacher, key | 0, 0, 0 | 2, 8, 4 | 23, 47, 4 | 23, 50, 4 | **63, 126, 4** | 58, 107, 4 | 58, 107, 4 |
+
+- **The box over the foot's line: patch 11, not on `main`.** 11 raised the foot (`FOOT_MARGIN` 36, its line now at 987) and left `CONTENT_BOTTOM` at 995, so a box can end 8 lower than the line. 249 pages of 3,695, on 110 of 171 sheets (45 student, 47 teacher, 18 key); the other lane counted 242 on 109. **Change asked: `CONTENT_BOTTOM` no lower than 979, and a test that ties it to the foot.** Tried here at 979: 0 pages, no sheet stopped, 3,763 pages in all against 3,695 (3,880 after 10).
+- **The graph left behind: made possible by 3, begun by 4, mostly 8.** In the DOL1 review it is 12 questions of the student sheet, from 8 (pages: 28 on `main`, 34 after 7, 41 after 8, 40 after 11). `main` never splits a question, for two reasons: it stops the whole export at one taller than a page (8 sheets), and it prints none of these parts, so there the same 12 questions show a graph, a box and nothing to answer. Nothing is lost on the stack, but a student turns back and forth. **Change asked before 8: print the graph again on the page where the question goes on.** One patch on the page flow would mend 4's too. I do not hold 1 to 4E for it: 23 questions on 12 student sheets, for the lead to weigh.
+- **The empty box under a printed answer: on `main`.** 966 of the 974 questions whose answer `main`'s teacher copy prints. The stack prints an answer for all 1,729 and has the box under 1,565 (1,677 before 11). No verdict changes. Leaving it off the teacher copy would be a small patch of its own.
+- **Did I look at made pages? Too few.** Before today I had read about 60 pages of real PDFs out of thousands, 15 of them from the R4 cut. The rest was layout measured by program, models and tests. My "none over the foot" compared a box with the sheet's own limit, 995, not with the line that is drawn, so it could not see patch 11's fault. I had noted near-empty pages and higher page counts, but not the missing graph as a fault.
+
+### The re-cuts of 2, 4 and 5B
+
+At `36f8fa593` on the worksheet lane's branch. Rebuilt on `main` `2e9ff54b9927`.
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 2-ANSWER-KEY.R2 | `3acdf64ebbfb18f9dadc3d5f42d42e2437ad70e08406d3e9c86977dd74401260` | **TAKE** for the test edits; its code was another audit's |
+| 4-PARTS-AND-CHOICES.R2 | `5a23ca6356e2bf3cc30000809ecd565dc88ded07f783730f67ed1ae1e8a6e2f3` | **TAKE** |
+| 5B-GRAPHS-SAY-ALL.R5 | `711b7c0d993b1e668330eeb60236613e2b9761af5990a3ee9f07eea7c90e720d` | **TAKE** |
+
+- **Product code** (`src`, `functions`, `scripts`, `vite.config.js`) is identical to what I passed at every step, 1 to 13, 4D, 4B and 4C.
+- **The edits, read line by line,** hold only `await`, async, `assert.rejects`, the answers handed in, one title line more, and in 5B the marks read in the file the lines moved to while `GraphDisplay.jsx` must make both calls.
+- **`main`'s own copies** exit 1, red only at the tests that need those changes: 2 of 3, 1 of 9, 3 of 7 and 2 of 12 for 2; 2 of 11 and 1 of 6 for 4; 1 of 13 and 1 of 5 for 5B.
+- **Planted faults on the edited tests alone, all red:** four on 4's export, three on 2's, two on 2's worker, four on 5B's ends, each of those in both of its files.
+- **Every later file applies unchanged.** Trees on `2e9ff54b9927`: 4 `7ed747d83de8`, 4E `c6ac4099d6ec` (replaces `82627f833675`), 4D `254b6a183f6d`, 5B `b0e6d465f9b5`, 12 `f6b8c2ac0079`, 13 `0e43cb7bdf73`, 4B `4e7f233bc6ce`, 4C `7742029d8090`. Switch ledger exit 0 at every step, 4D and 4B included. The nine edited files: 74 of 74 after 12 and after 4C.
+- **Not run by me:** the full suite on the re-cut trees, `test:rules`, `build:firebase`, CI's browser checks.
+
+## Look-back at edited checks, 23 December (2, 4 and 5B since cut again, above)
 
 The lead asked every audit to go back over each EXISTING test a TAKE edits: run `main`'s own copy against the patched code, break the edited check by itself, and say whether it is as strict. Done on `main` `2e9ff54b9927` (1 to 4E is tree `82627f833675`, through 4D `a05a3c92852f`). **Two of my TAKEs hold a weaker edit. I had passed both as harmless.**
 
@@ -23,7 +60,7 @@ The lead asked every audit to go back over each EXISTING test a TAKE edits: run 
 - **5B, what gets through.** `GraphDisplay.jsx` calls neither the open and closed ends nor the arrows: `main`'s copy goes red, the edited one stays green, because the words it looks for are now in the other file. The second edited test does catch it. The strict edit reads `GraphDisplay.jsx` alone and asks for the two calls.
 - **2 (`13b236a0…`, the other audit's) has the same swap** in `currentContentExport`, `reducedWorkloadTeacherSurfaces` and `teacherAssignmentWorksheetExport`. With the wrong student's sheet printed, a question lost, or the sections named wrongly, the first three edited files stay green. `main`'s first two with `await` go red on all three faults. Of three new worksheet tests run on patch 2's stack through patch 3, only the lost question is caught. The third file also needs the answers handed in: there is no `Worker` in Node. Patch 2's two edits to `questionEditorPreflightFindings` hold: a worker that answers the editor with nothing, and a third file that starts the worker, each turn it red.
 - **Within the stack,** later patches also change tests that earlier ones brought. One floor is lowered: 8 asks for 55 planes without numbers where 5 asked for 58, because it prints none where no step asks for a graph. Patch 4 makes the same swap to the inner function in two of the stack's own tests.
-- **Verdicts now: 4 and 5B are TAKE WITH CHANGES, tests only.** Their code is as audited. The other TAKEs stand, but everything from 7 on waits behind 5B.
+- **Verdicts then: 4 and 5B are TAKE WITH CHANGES, tests only.** Their code is as audited. The other TAKEs stand, but everything from 7 on waits behind 5B.
 
 ## Round four: the finished cut, R4
 
@@ -34,12 +71,12 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every 
 | P-PRINT-CODE-APART.R2 | **TAKE, only with the integrator's yes** to `vite.config.js` | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
 | PT-LOADS-ARE-LISTED (a test; replaces 12T) | **TAKE**, with P | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` | `f21e9ed3d5c4` |
 | 5.R4 | **TAKE**, behind P and PT | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `425ba985c424` |
-| 5B.R4 | **TAKE WITH CHANGES**, a test only: see the look-back | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
+| 5B.R4 | **Replaced by 5B.R5, TAKE** | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
 | 7.R4 | **TAKE**, behind P and PT | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `7d8eafbe1369` |
-| 8.R4 | **TAKE**, behind P and PT | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
+| 8.R4 | **TAKE WITH CHANGES**: the graph again where a question goes on (see the top) | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
 | 9.R4 | **TAKE**, behind P and PT | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `c827d6440886` |
 | 10.R4 | **TAKE**, behind P and PT | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `04211515bb2b` |
-| 11.R4 | **TAKE**, behind P and PT | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
+| 11.R4 | **TAKE WITH CHANGES**: the box over the foot's line (see the top) | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
 | 12.R4 | **TAKE**, behind P and PT | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `707558cad285` |
 | 13.R2 | **TAKE**; a visible change for the owner to decide by itself | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `be98ef0e1b7b` |
 | 4B.ON-12.R4 | **TAKE**, only together with the two EVEN-CHOICE-SHUFFLE patches | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
@@ -49,7 +86,7 @@ Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Every 
 - **Full suite on 1 to 12 with P, PT, the shuffle pair, 4B and 4C** (tree `3db7746b3061`): 24,290 tests, 24,287 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. Six faults planted, all red: 7's graph choices and 8's steps now follow the even order too. The shuffle pair itself is another lane's and was not audited here. 13 and 4B were never put in one tree together.
 - **On newer `main` `2e9ff54b9927`:** 1 to 4E apply unchanged (tree `82627f833675`), and so do P to 13 behind them (tree `01aa1f262c95`). I ran no tests there. The interval patch, 4D, the shuffle pair, 4B and 4C were not tried on it.
 - Four more faults planted in what is new in R4 (9's rounding, 7's arrowheads, 13's lines): all red.
-- **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the foot. I read 15 pages taken at random, and four single questions earlier.
+- **Real PDFs of this cut, all 57 lessons in the three exports,** on the tree after 12.R4: 171 files, 3,695 pages, none stopped, none over the sheet's own limit. (**Wrong as first read:** 249 pages meet or cross the foot's line; see the top.) I read 15 pages taken at random, and four single questions earlier.
 - Seen on the real student screen for the first re-cut of 7 and 8, not again for R4: choices and cards in the same order. 25 lists that come at a later step of a question were never seen on screen.
 - **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
 - **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P put on `main` alone leaves the built site identical, 784 files. On 4E, where it stands in this stack, it adds 5,997 bytes on disk and none to the first load. (I first wrote here that it left the site the same on 4E. I had not seen that; it was wrong.)
@@ -213,6 +250,10 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, any export, with patch 11 (page 2 of DOL5 STAAR practice) | The bottom edge of the question's box is drawn across the line above the page foot | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `CONTENT_BOTTOM` and `FOOT_MARGIN`, lines 17 and 19 | built-in lesson, "Sample Student" |
+| The same, District DOL1 review, classwork 7, student sheet, with patch 8 | The last three parts, "axis of symmetry" among them, stand on a page of their own with no graph, and the rest of the page is empty | yes | student, teacher | `src/platform/resources/worksheetPageFlow.js`, `carryOver` | built-in lesson, "Sample Student" |
+| The same, teacher copy, live on `main` | An empty box to work in under an answer already printed | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `questionNode` | built-in lesson, "Sample Student" |
+| The same, District DOL1 review, student sheet, live on `main` | "Use the graph shown to describe this quadratic function completely", a graph and a box: none of the parts it asks | yes | student, teacher | the worksheet lane's patches 4 and 8 mend it | built-in lesson, "Sample Student" |
 | **Student's question screen, live on `main`:** Algebra 2 Honors, Inverse Linear Functions, warm-up 3, and six more domain and range questions | The choice [0, ∞) reads "0, ∞)", and [2, ∞) reads "2, ∞)": the opening bracket is gone | yes | student, teacher, visitor | `src/MathDisplay.jsx`, its `ascii-math` format, through MathLive | built-in lesson, made-up viewer |
 | Printed worksheet, "Analyze the exponential parent function f(x)=2ˣ" (graph analysis) | The y-axis runs to 2000, so the curve lies flat on the x-axis and the y-intercept cannot be read. The screen's own window is −2 to 6 | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdfModel.js`, `graphBounds` | built-in lesson, "Sample Student" |
 | Printed worksheet, District DOL1 review, warm-up question 4 (with patch 7) | A page with one sentence on it and nothing else. The six graphs are on the next page and the two answer lines on the page after | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `cardsNode`: the cards are one block that cannot part | built-in lesson, "Sample Student" |
