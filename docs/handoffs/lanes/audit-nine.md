@@ -62,13 +62,28 @@ Each changes the usual view, so each also needs the owner's yes.
 
 ## The landing order on main `c9734b4b6bbe`: #901, #925, #926 and #928 TAKE, in that order, once CI's full run passes on each
 
-**Newest: main `0d0883f236ff` (#942 and #944 are in). These are the trees that count now:**
+**Newest: main `dc8f618d28a3` (#936 and #946 are in). These are the trees that count now:**
+
+| Step | Tree | What stops | Checks |
+| --- | --- | --- | --- |
+| #901 (`9e624b78bb60`) | `c673ee2c70a7` | nothing | ledger exit 0 |
+| then the wording pull request (the goals lane's three and `TEACHER-READS-THE-WEEK`) | `18f5a53a9f0a` | nothing | ledger exit 0 |
+| then #925 | `f1329a8111b0` | the same seven files, same diff `02ab7d522360` | ledger exit 0 |
+| then #926, with the roster fix | `f0f6cc0cbcee` | as before, and `inertFirebase.mjs` | ledger, lint and build exit 0; 1,186 related tests pass, 0 fail; `setupGuard`, `colleagueClass` and `accessibilityTeacherStudentDetailTabs` pass |
+
+- **All four are the teacher view lane's trees too.** #926 I built twice: with the lane's `926-after-925-with-roster-fix.diff` (`39c601287589`), and by my own join. Both give the same tree.
+- **To use that diff:** first take the landed copy of all 18 files it names, not only those where git stops, and remove `homeModel.js.json`, which is new.
+- **The verdicts stand.** The two merges change none of the files listed for the waiting pull requests, and not `firestore.rules`.
+- **The lane's full suite** on #926's tree before this move (`e49e371a3427`): 24,374 pass, 0 fail, 2 skipped. Its run on `f0f6cc0cbcee` is not finished, and I have not run a full suite on it.
+- **#928** waits for its own lane's join.
+
+**Before that, main `0d0883f236ff` (#942 and #944 in). Void as trees:**
 
 | Step | Tree | What stops | Checks |
 | --- | --- | --- | --- |
 | main into #901, pushed as `9e624b78bb60` | `0c5738755ddc` | the workflow and four ledger records | ledger, lint and build exit 0; 3,358 related tests pass, 0 fail; `setupGuard` and `colleagueClass` pass |
 | then #925 | `428034421af7` | also `studentNameJourneys.mjs` | the teacher view lane's join, `925-conflicts-after-901.diff` `02ab7d522360`; ledger, lint and build exit 0; 264 related tests pass, 0 fail; journeys N5 and N6 pass |
-| then #926, with the roster fix | `e49e371a3427` | also `LessonPreflightModal.jsx` (two imports, keep both), `fakeFunctions.js` (two functions, keep both) and `fixture.js` | built by the teacher view lane and by me apart, the same tree; ledger, lint and build exit 0; 927 related tests pass, 0 fail; `setupGuard` and `colleagueClass` pass. The lane's full suite is running |
+| then #926, with the roster fix | `e49e371a3427` | also `LessonPreflightModal.jsx` (two imports, keep both), `fakeFunctions.js` (two functions, keep both) and `fixture.js` | built by the teacher view lane and by me apart, the same tree; ledger, lint and build exit 0; 927 related tests pass, 0 fail; `setupGuard` and `colleagueClass` pass. The lane's full suite: 24,374 pass, 0 fail, 2 skipped |
 | then #928, with its patches and a new record | new tree to come (was `6fc733e08e6a`) | also `preflightSteps.js`, see below | ledger, lint and build exit 0; 1,329 related tests pass, 0 fail; `setupGuard` and `studentName` pass |
 
 - **How to join:** in the workflow keep both sides' steps, the pull request's first, except for #926: there the landed step goes first, because #926 opens a new job at that place and the step would fall into it; in a ledger record keep every key from both sides, sorted by key.
