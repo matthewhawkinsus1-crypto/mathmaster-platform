@@ -65,7 +65,9 @@ The lead's ruling (18:20 UTC): nothing moves. All five patches apply with the sa
 
 All five patches apply with the same bytes, and none shares a file with #901. Trees after 1 to 4: `0f8c666611d60a2952cec1b2f522268734c17660`, `8c7099c48a6f6d547b1fd710628d61afe42974d9`, `0fa94d40efae1cbe3f2aee998a08830ef7c66848`, `5c120edadbb0f83d876c84a78a90930071ec4d90`. Ledger 0 for each and for the four together; the tool's tests with #901's new one, 64 pass. **EXIT-TICKET-TIMING-ENDS (`bd7687ecd7ad…`), under patch 5, does not apply here:** its ledger record of `workspaceAssignmentActions.js` moved. That is for its own lane; the tree after patch 5 waits for it.
 
-**The browser list from here:** 47 jobs run now on `7ce89961f5ce`. The 39 that start the teacher test school's server have not started on it; they run once, at the end, on the newest main then (`teacher-ids.json`).
+**The browser list from here:** 46 jobs run now on `7ce89961f5ce`. 40 use the teacher test school and have not started on it; they run once, at the end, on the newest main then (`teacher-ids.json`): the 39 whose steps start its server, and `pass3-student-screens-2`, two of whose drivers start it themselves.
+
+**The build comparison for #901** (the lead, 19:48 UTC): 14 built files differ, none a question tool or a marking file. Main's own first load moves by +24 bytes at sign-in, +653 student, +970 teacher, so a first-load figure is always given with its main. CI has one new command, `colleagueClassJourneys.mjs`, in the journeys workflow: it runs with the teacher jobs. `7ce89961f5ce` will have no CI result of its own.
 
 ### A tenth time: `7ce89961f5ce` (#951)
 
