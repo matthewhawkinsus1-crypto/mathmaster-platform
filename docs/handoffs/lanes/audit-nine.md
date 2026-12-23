@@ -74,7 +74,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - **All four are the teacher view lane's trees too.** #926 I built twice: with the lane's `926-after-925-with-roster-fix.diff` (`39c601287589`), and by my own join. Both give the same tree.
 - **To use that diff:** first take the landed copy of all 18 files it names, not only those where git stops, and remove `homeModel.js.json`, which is new.
 - **The verdicts stand.** The two merges change none of the files listed for the waiting pull requests, and not `firestore.rules`.
-- **The lane's full suite** on #926's tree before this move (`e49e371a3427`): 24,374 pass, 0 fail, 2 skipped. Its run on `f0f6cc0cbcee` is not finished, and I have not run a full suite on it.
+- **The lane's full suite** on #926's tree before this move (`e49e371a3427`): 24,374 pass, 0 fail, 2 skipped. On `f0f6cc0cbcee`: 24,425 pass, 0 fail, 2 skipped, and five journeys pass. I have not run a full suite on it.
 - **#928** waits for its own lane's join.
 
 **Before that, main `0d0883f236ff` (#942 and #944 in). Void as trees:**
@@ -133,7 +133,7 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **Red on main:** the new tests and the walk's new checks fail on main's program code (four tests, two checks at each size).
 - **Nothing loosened:** one line of `weeklyPathSwapWiring.test.mjs` is replaced by two stricter ones; the walk only gains checks; the two helpers refuse as before when no answer is made up.
 - **Faults of mine:** seven, all caught: a classmate's week, another week's, a count while unknown, the student's box hidden while loading, the student's greeting lost, the teacher greeted, the plan called "This week".
-- **Ran:** lint and build exit 0 on the three; 1,571 related tests pass, 0 fail; the walk passes at both sizes. No full suite on these three alone; the teacher view lane's is running on the tree that holds them.
+- **Ran:** lint and build exit 0 on the three; 1,571 related tests pass, 0 fail; the walk passes at both sizes. No full suite on these three alone; the teacher view lane's passed on `f0f6cc0cbcee`, which holds them.
 - **Ledger:** exit 0 against main at each step. The second patch rewrites two of the first's records, so against the first alone it exits 1. That is why they belong in one pull request.
 - **Raised, holds nothing:** a student the server does not count in the class (a disabled account, or no class) still reads "0 of 4", as on main. Audit two found this too.
 
