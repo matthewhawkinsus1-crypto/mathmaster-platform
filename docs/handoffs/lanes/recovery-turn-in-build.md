@@ -31,11 +31,11 @@ All four together, in order: tree `dd590d83f9e9caabcab72b2fd7c7ede6766a700d`. Cu
 
 | Check | Cut 1 alone, on `870b3d781` | All four, on `5f52032a5c5c` |
 |---|---|---|
-| Full platform suite, 4 shards | exit 0, 0, 0, 0: 5,567, 5,476, 5,608 and 5,470 pass; 2 skipped | running |
-| 12 emulator test files that touch grading, cut 1's own 23 tests included | exit 0: 151 pass | waiting |
-| `test:district-jobs:emulator` | exit 0: 15 pass | waiting |
-| `test:rules` | running | waiting |
-| `callable-isolation`, `warmup-reopen`, `callable-boundaries` | waiting | not planned: no server file differs between the two mains |
+| Full platform suite, 4 shards | exit 0, 0, 0, 0: 5,567, 5,476, 5,608 and 5,470 pass; 2 skipped | exit 0, 0, 0, 0: 5,580, 5,392, 5,606 and 5,573 pass; 2 skipped |
+| 12 emulator test files that touch grading, cut 1's own 23 tests included | exit 0: 151 pass | exit 0: 151 pass |
+| `test:district-jobs:emulator` | exit 0: 15 pass | exit 0: 15 pass |
+| `test:rules` | exit 0: 449 pass | exit 0: 454 pass |
+| `callable-isolation`, `warmup-reopen`, `callable-boundaries` | exit 0, 0, 0: 5, 1 and 101 pass | not run: no file under `functions/` differs between the two mains |
 | Lint, build, first-load budget, switch ledger | exit 0 each | exit 0 each; the ledger also for each cut alone |
 | Mutations of cut 1 | 37 of 37 red | |
 
@@ -57,7 +57,7 @@ A student saved an answer, time ran out, and no result has reached the page. Thi
 | **A**, in the cut now | "Time is up. Your saved answers were not turned in, so your original score stands for now." |
 | **B**, from the audit | "Time is up. No result has reached this page yet. Your original score stands for now." |
 
-**I recommend B.** A is untrue in two rare cases: a page that lost its connection at the close, whose answers were in fact turned in; and a device whose clock is more than five minutes fast. B is true in both. A yes to B changes one sentence and the test that holds it. Pictures of A: `recovery-not-turned-in-after-...`. A picture of B follows.
+**I recommend B.** A is untrue in two rare cases: a page that lost its connection at the close, whose answers were in fact turned in; and a device whose clock is more than five minutes fast. B is true in both. A yes to B changes one sentence and the test that holds it. Pictures of A: `recovery-not-turned-in-after-...`. Pictures of B: `recovery-no-result-yet-wording-b-...`, taken the same way; for the two with large text the script first closed a pop-up that lay over the page.
 
 With either, "your original score" speaks of a score that is not there when the student never answered the original section. The same holds for the sentence shown when nothing was saved. It is listed in the note's Limits.
 
@@ -376,6 +376,7 @@ No file joins or leaves. Cut 3 does not grow because the new words are shorter a
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Student, any page a few seconds after signing in, with a Recovery open; phone, large text | The "2 Recovery opportunities" pop-up covers most of the page, the sentence being read included, until it is closed | no | student | `src/platform/recovery/studentRecoveryNotices.js:132`, `src/ui/Toast.jsx` | invented school, tests/browser/teacherWorkflow fixture |
 | Teacher dashboard, top of every page | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under the title, whatever the class or school | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | invented school, tests/browser/teacherWorkflow fixture |
 | Grades, class table, Overall column, laptop | "1/6 ANSWERED" and "100% ON THOSE" break over two lines inside tall ovals, so a row fills a third of the window | yes | teacher | `src/app/teacher/gradebookTabView.jsx` | invented school, tests/browser/teacherWorkflow fixture |
 | Student: Grades, See results, Continue, a finished Recovery; phone, large text | "Original", "Recovery" and "Final" run into each other | no | student | `src/components/student/SectionRecoveryRunner.jsx:758` | invented school, tests/browser/teacherWorkflow fixture |
