@@ -3015,6 +3015,28 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   );
 }
 
+/*
+ * Which of `studentIds` the caller teaches, by each roster row's own classes;
+ * null for the root administrator, who sees every student. A post is a column
+ * of one teacher's course, but the push writes a row on it for every student
+ * of the ASSIGNMENT, and an assignment can be shared with a class of another
+ * teacher ("not linked to this Classroom course" rows, with a grade).
+ */
+async function studentsTaughtByCaller(db, request, studentIds) {
+  const email = callerEmail(request);
+  if (email && authLib.isRootAdminEmail(email)) return null;
+  const ids = [...new Set(studentIds.map((id) => String(id || "")).filter((id) => id && !id.includes("/")))];
+  if (!email || !ids.length) return new Set();
+  const taught = new Set((await db.collection("classes").where("teacherOfRecord", "==", email).select().get()).docs.map((doc) => doc.id));
+  if (!taught.size) return new Set();
+  const { classIdsOfStudent } = await import("./shared/rosterMembership.mjs");
+  const reads = [];
+  for (let start = 0; start < ids.length; start += 300) {
+    reads.push(db.getAll(...ids.slice(start, start + 300).map((id) => db.collection("grades").doc(id)), { fieldMask: ["classId"] }));
+  }
+  return new Set((await Promise.all(reads)).flat().filter((row) => classIdsOfStudent(row.data()).some((id) => taught.has(id))).map((row) => row.id));
+}
+
 exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
@@ -3038,12 +3060,18 @@ exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeS
     logger.warn("The grade passback monitor read many rows for one teacher", { teacherUid, posts: publicationIds.size, rows: read.docs.length, queries: read.queries, concerns: rowConcerns });
   }
   // Pushes waiting in the paced queue (lib/classroomPushQueue.js).
-  const waiting = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
+  const waitingHere = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
     .filter((entry) => ownAssignments.has(entry.assignmentId));
-  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
-  const syncs = classroomGradeSyncRows.newestGradeSyncs(read.docs
+  const onOwnPosts = read.docs
     .map((doc) => ({ id: doc.id, ...doc.data() }))
-    .filter((item) => publicationIds.has(String(item.publicationId))))
+    .filter((item) => publicationIds.has(String(item.publicationId)));
+  const ownStudents = await studentsTaughtByCaller(db, request, [...onOwnPosts, ...waitingHere].map((entry) => entry.studentId));
+  const taughtHere = (entry) => ownStudents === null || ownStudents.has(String(entry.studentId || ""));
+  const waiting = waitingHere.filter(taughtHere);
+  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
+  const syncs = classroomGradeSyncRows.newestGradeSyncs(onOwnPosts
+    // Before the newest 500 are taken: another teacher's rows must not push this one's off the list.
+    .filter(taughtHere))
     .map((item) => ({
       ...item,
       queued: queuedPushes.has(`${item.assignmentId}/${item.studentId}`),

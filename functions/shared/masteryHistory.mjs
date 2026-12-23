@@ -199,6 +199,25 @@ export const derivedMasteryAuthorization = (evidence = {}) => ({
   authorizedTeacherEmails: Array.isArray(evidence?.authorizedTeacherEmails) ? evidence.authorizedTeacherEmails : [],
 });
 
+const namesATeacher = (record) => Array.isArray(record?.authorizedTeacherEmails) && record.authorizedTeacherEmails.length > 0;
+
+/**
+ * Which record that context is taken from: the first of these that names a
+ * teacher. Only a My Math Path answer's event carries the list; an assignment
+ * answer, a released exam, a modeling lab and Live Challenge do not, and
+ * copying their empty one took the teacher off the student's mastery record
+ * (and the student off the teacher's TEKS dashboard) at the next answer.
+ *   evidence  the event being applied, when it says who may read it;
+ *   stored    the mastery profile as it stands (a class move keeps its list
+ *             current, accountsFunctions.js reauthorizeStudentRecords);
+ *   current   the student's class today (buildAuthorizationContext), for a
+ *             student whose record has never named anyone.
+ * Undefined when none does: the caller reads `current` only then.
+ */
+export const masteryAuthorizationSource = ({ evidence = null, stored = null, current = null } = {}) => (
+  [evidence, stored, current].find(namesATeacher)
+);
+
 /**
  * The whole studentMasteryHistory document after one mastery update.
  *

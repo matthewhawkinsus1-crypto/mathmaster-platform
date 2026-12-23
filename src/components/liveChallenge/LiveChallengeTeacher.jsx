@@ -72,6 +72,7 @@ import {
   scorePresentation,
   standingsRows,
 } from '../../platform/liveChallenge/challengeStandingsModel.js';
+import { hostedRoomIsGone } from '../../platform/liveChallenge/challengeJoinRetry.js';
 import { hostRoster, invitedCountFor } from '../../platform/liveChallenge/challengePresenceModel.js';
 import { replayExperienceFromRoom, replayRequestFromRoom, replaySummary } from '../../platform/liveChallenge/challengeReplayModel.js';
 import { useChallengeClock, useLatest, usePreviousRoundSummary, useRoundSolution, useRoundSummary, useStandingsPublisher } from '../../platform/liveChallenge/challengeHooks.js';
@@ -327,11 +328,11 @@ function AudioMixer({ mix, onMixChange, onEnable, audioReady }) {
     <section style={{ ...panel, padding: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
         <strong>Game Audio</strong>
-        {slider('music', 'Music')}{slider('announcer', 'Announcer')}{slider('effects', 'Effects')}
+        {slider('music', 'Music')}{slider('announcer', 'Announcer')}
         <button type="button" onClick={() => onMixChange({ muted: !mix?.muted })} style={secondary}>{mix?.muted ? 'Unmute All' : 'Mute All'}</button>
         <button type="button" onClick={onEnable} style={{ ...secondary, color: 'var(--mm-primary-text)' }}>{audioReady ? 'Audio Ready' : 'Enable Audio'}</button>
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Sound plays only from this screen, never from students&apos; devices, and nothing depends on it.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Music and the announcer play from this screen. Sound effects play on students&apos; own devices.</p>
     </section>
   );
 }
@@ -503,11 +504,14 @@ export default function LiveChallengeTeacher({
     setShowAliases(false);
     if (!roomId) return undefined;
     rememberHostedRoom(roomId);
+    let everRead = false;
     return watchLiveChallengeRoom(roomId, (next) => {
+      everRead = everRead || Boolean(next);
       setRoomMissing(!next);
       setRoom((current) => acceptChallengeSnapshot(current, next));
     }, (error) => {
       console.warn('Live Challenge room listener failed:', error);
+      if (hostedRoomIsGone(error, { everRead })) { setRoomMissing(true); return; }
       setMessage(teacherErrorSentence(error, 'Could not load the Live Challenge.'));
     });
   }, [roomId]);

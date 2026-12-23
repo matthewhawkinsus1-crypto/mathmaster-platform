@@ -7,7 +7,8 @@
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
-const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require("./lib/aiSpend");
+const { assertAiAllowed, reserveAiSpend } = require("./lib/aiSpend");
+const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require("./lib/assignmentAiMeter");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
@@ -264,36 +265,6 @@ let tenancyModule = null;
 async function assignmentAiDistrict(auth) {
   if (!tenancyModule) tenancyModule = await import("./shared/districtTenancy.mjs");
   return tenancyModule.requestDistrict(auth);
-}
-let aiPolicyModule = null;
-async function aiPolicy() {
-  if (!aiPolicyModule) aiPolicyModule = await import("./shared/aiLessonImportPolicy.mjs");
-  return aiPolicyModule;
-}
-/** The most one request can cost: its input (a third of a token a character, plus the fixed instructions) and the output cap. */
-async function assignmentAiReserveMicros(promptCharacters) {
-  const { LARGE_MODEL_MICROS, LESSON_DRAFT_LIMITS } = await aiPolicy();
-  const inputTokens = Math.ceil(Math.max(0, promptCharacters) / 3) + LESSON_DRAFT_LIMITS.instructionTokens;
-  return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
-}
-/** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
-async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
-  const { costMicrosOf } = await aiPolicy();
-  const tokensIn = Number(usage?.inputTokens) || 0;
-  const tokensOut = Number(usage?.outputTokens) || 0;
-  // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
-  // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
-  // answer or error is never replaced by this.
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
-      return;
-    } catch (error) {
-      if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held
-      if (attempt === 2) logger.error("An assignment AI spend could not be settled; its reservation stays held", { ledgerId: spend?.ledgerId, monthId: spend?.monthId, maxMicros: spend?.maxMicros, message: String(error?.message ?? error).slice(0, 200) });
-    }
-  }
 }
 
 // Shared body for every integrated AI call. One reservation, one provider round
