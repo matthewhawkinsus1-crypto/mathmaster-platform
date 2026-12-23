@@ -2,6 +2,57 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Two small question-screen patches: the empty answer box, and the teacher's line check
+
+**Covers:** `claude/lane-polish-fixes-question-screen` @ `f22a51582`. I rebuilt both trees; they are the lane's.
+
+| Patch | sha256 | On | Tree | Verdict |
+|---|---|---|---|---|
+| ANSWER-BOX-EMPTY-UNDER-EXAMPLE | `64127eca9395` | main `870b3d78159b` | `e31f6202ad16` | **TAKE** once the owner says yes |
+| MODELING-LAB-TEACHER-LINE-CHECK | `c1906d45a819` | COMBINED-SEVEN, `414a60f53a6c` | `b5bb5ed59490` | **TAKE** |
+
+### ANSWER-BOX-EMPTY-UNDER-EXAMPLE
+When the line above a box says "For example -7", the box is now empty. One line of code does it. The same value decides both: if there is an example, the line shows it and the box is empty; if there is none, the box says "Type your answer". The screen draws the line for every typed box that has an example, so no box loses its example.
+
+**The eight expectations that moved: all true moves, none a loosening.** I ran main's own three test files on the patch: exactly these eight fail, and nothing else.
+
+| # | Test | Before | Now | My reading |
+|---|---|---|---|---|
+| 1 | `answerPlaceholderFits`: a declared format | the box holds the example | the box is empty; the same four examples are checked in the line | true move |
+| 2 | `answerPlaceholderFits`: every format | the box holds the example, never "for example" | empty if there is an example, else "Type your answer"; still ten characters at most | true move, and stricter: it holds both halves of the rule |
+| 3 | `answerPlaceholderFits`: a format implied by the box's kind | the box holds `{1, 2, 3}` | empty, with the same example in the line | true move |
+| 4 | `inequalityExample`: with and without x and y | the box holds the example | empty, with the same two examples | true move |
+| 5 to 8 | `algebra1Module3InequalityLessons`: Lessons 4 and 5, regular and Honors | reads the box | reads the author's words in the box, or else the line | true move: it reads what the student sees, and still checks that it is in x and y and is never marked right |
+
+**The new browser check** (`emptyAnswerBox`, 1366 by 768 and by 633): with main's code 2 of 4 fail, and the box shows -6. With the patch 4 of 4 pass.
+
+| What I broke | Platform tests | Browser check |
+|---|---|---|
+| Every box is empty, example or not | red | red |
+| An author's own words are dropped | red | red |
+| The line above is not drawn | **stay green** (the two files I ran) | red |
+
+**First load by content:** 0 bytes on sign-in, student Home and teacher Home. The ledger passes. The 55 related test files, 641 tests, all pass.
+
+**Raise only**
+- `src/MultiAnswerGrader.jsx:348` still says "The box keeps the example alone". That comment is now wrong.
+- The line above is not tied to the box for a screen reader. A student who moves straight into the box hears its name but not the example. In a plain text box the example inside used to be offered to a screen reader; now it is not.
+- An example that an author typed into a box stays there, as the lane says, so some boxes will still look filled in.
+
+**For the owner:** "Where the line above an answer box already says *For example -7*, we would leave the box empty, so it does not look as if an answer is already there. This reverses the earlier choice to show the example in the box too. Yes?"
+
+### MODELING-LAB-TEACHER-LINE-CHECK
+This closes the gap I raised. It is a test only; no product file changes. It draws the real lab as a teacher's preview and as a student sees it, using the same setting that `LessonPreflightModal.jsx:2026` gives it. All 6 checks pass.
+
+| What I broke | Result |
+|---|---|
+| The teacher loses the line | red: 1 check, the teacher's |
+| The line goes to students and not to the teacher | red: 4 checks |
+
+It draws the lab by itself, not inside the teacher's whole review window, as the lane says. The ledger passes.
+
+**Not run by me, for either:** the full suite. The lane reports it green for the first patch, and not run for the second.
+
 ## The secure Test's time warning (Q215), re-cut: TAKE
 
 **Covers:** `claude/lane-review-student-chromebook-day` @ `be80531e5`, `slice-patches/TEST-TIME-WARNING-WORDS.patch`, sha256 `5ab63357e475`. Base main `870b3d78159b`. My tree is `0ff97d190a9b`, the lane's.
