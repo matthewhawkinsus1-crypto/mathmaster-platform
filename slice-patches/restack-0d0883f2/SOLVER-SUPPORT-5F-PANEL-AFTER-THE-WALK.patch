@@ -1,0 +1,452 @@
+From faecec548760d70e8620c270a00b79dcebd3b81d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:04:22 +0000
+Subject: [PATCH] Solver as a support, slice 5f: Enter in the solver never
+ submits the question, closing it loses nothing, and what opens is on the
+ screen
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice5.md            |   9 ++
+ .../solverSupport/SolverSupportPanel.jsx.json |  20 ++-
+ .../solverSupport/useSolverSupport.jsx.json   |   2 +
+ .../solverSupport/SolverSupportPanel.jsx      |  65 +++++++--
+ .../solverSupport/useSolverSupport.jsx        |  10 +-
+ tests/browser/solverSupportNewStudentView.mjs | 127 +++++++++++++++++-
+ tests/platform/solverSupportButton.test.mjs   |  21 ++-
+ 7 files changed, 237 insertions(+), 17 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+index 59eb3c132336f3106a31c5f150b9407245eae12b..a7a93395d3bd9ee19f769b3bbf0cb1c78f96b142 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice5.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+@@ -44,3 +44,12 @@ Both **(b)**, and both only in a build with the button. Off, the build is byte f
+ ## 5e: the owner's preview, and the check that presses it
+ 
+ Tests only: nothing under `src/` or `functions/` changes. `tests/browser/solverSupportPreview.mjs` opens locks 1 and 2 for a page served from a config under `tests/`; `node tests/browser/solverSupportNewStudentView.mjs` presses the button in the new student view, on a phone and a laptop, and reads what the made-up server (the real server's own record builder) stored.
++
++## 5f: what the walk found in the panel
++
++Every hunk is **(b)**: the same files, still in no built site while the button's switch is off. No new words.
++
++- **Enter is the panel's own.** The question took Enter from the equation box: with an answer typed above, the first Enter went to Submit and the second spent a try. Now Enter in the equation box Starts the solver, and no Enter in the panel reaches the question.
++- **Closing loses nothing.** The equation and the moves are kept for the question, per student, assignment, question and version, while the page is open: closing the solver, or going to another question and back, loses neither. Opened again, the equation is in its box; Start on the same one goes on from the last finished step, and a changed one starts a new board. Nothing is stored or sent, so a reload starts afresh. A move placed but not finished is not kept.
++- **Opening kept work is not a move:** the next attempt is still the student's own.
++- **What is opened is on the screen:** the equation box, and after Start the equation, are scrolled clear of the pinned task card (at 200% text it hid the box). After Start the keyboard's place is on the board.
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/SolverSupportPanel.jsx.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/SolverSupportPanel.jsx.json
+index 931796ac632938926c97efa973dac4fa313d245c..4bc295f4af963e8c0b992be963a0fc5bfbccc96e 100644
+--- a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/SolverSupportPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/SolverSupportPanel.jsx.json
+@@ -1,3 +1,21 @@
+ [
+-{"key":"5e43b98936945483","at":"+1,200 (added)","box":"b","what":"slice 5b: the student's button and panel, loaded by nothing until slice 5c and then only in a build with SOLVER_SUPPORT_BUTTON on (off as shipped), behind the district switch (off for every district); solverSupportButton.test.mjs"}
++{"key":"01efda8ad1dc5de2","at":"+68,12","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"420caf54a857acdd","at":"+134,2","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"4752a0a6ba89b973","at":"+146","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"5e43b98936945483","at":"+1,200 (added)","box":"b","what":"slice 5b: the student's button and panel, loaded by nothing until slice 5c and then only in a build with SOLVER_SUPPORT_BUTTON on (off as shipped), behind the district switch (off for every district); solverSupportButton.test.mjs"},
++{"key":"72c2416b9dcef99b","at":"+158","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"7e2cfae2edb2f40e","at":"+90,3","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"84a0ed482914ea0f","at":"+209,2","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"8cf626216b85ddc5","at":"+142","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"925a7892fa8d20a4","at":"+206","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"a0c339905ebf3fb6","at":"+196","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"aeb9f3d18feeac99","at":"+154,2","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"af39222cb6eee027","at":"+19,4","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"bcb44b6970ce03ce","at":"+88","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"bf2a893bb1769722","at":"+175","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"d5aab6807de49d3b","at":"+99,0","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"e2d900b958b6e5bb","at":"+113,15","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"e322dc5384b8907a","at":"+191","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"e7efc568a66baca5","at":"+102","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"fc13d18421c745ef","at":"+96,3","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/useSolverSupport.jsx.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/useSolverSupport.jsx.json
+index 820751fc810bd7cf51edf700a79757fc16cfe1bd..d16fd2948d75b6122fe33c44619a3687d31097a8 100644
+--- a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/useSolverSupport.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/useSolverSupport.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"228280b72a12bca1","at":"+79","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
++{"key":"97797d0eff244854","at":"+22,8","box":"b","what":"slice 5f: Enter in the panel is its own, closing it keeps the work on the page, and what opens is scrolled clear of the pinned bars; the panel is in no built site while SOLVER_SUPPORT_BUTTON is off (as shipped), and behind the district switch (off for every district); solverSupportButton.test.mjs and the browser check"},
+ {"key":"a23addbced812ff2","at":"+1,76 (added)","box":"b","what":"slice 5b: the student's button and panel, loaded by nothing until slice 5c and then only in a build with SOLVER_SUPPORT_BUTTON on (off as shipped), behind the district switch (off for every district); solverSupportButton.test.mjs"}
+ ]
+diff --git a/src/platform/algebra/solverSupport/SolverSupportPanel.jsx b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+index 4fb453192b7e90f45b2c87be7acfc7434a274168..6574ff11215ec0667aafafd41bf1f19a973f3463 100644
+--- a/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
++++ b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+@@ -16,6 +16,10 @@
+  *     or refused: the board's equation changes, a step is committed or undone, or
+  *     the board refuses a try (onSlip). Never on opening the panel, the set-up,
+  *     Start, typing a value or close. The host marks the attempt being worked.
++ *   - Enter in the panel is the panel's (data-mm-enter-owner): in the equation box it Starts, and it never reaches the
++ *     question, whose Enter would submit the answer above and spend a try.
++ *   - Closing loses nothing. `kept` is the host's, one per question: what was typed, the board's equation and its steps.
++ *     Opened again, the equation is in its box to check or change, and Start on the same one goes on from the last step.
+  *   - The result is shown, never copied: "Your result: … Does … make sense in
+  *     the question?" Only after a move, and "done with help" only while the try being
+  *     worked is marked (`marked`), so the panel never says what is not recorded.
+@@ -61,6 +65,18 @@ export const solverSupportResult = (equation, letter) => {
+   return null;
+ };
+ 
++/** Brings `element` to the middle of the screen, then clear of a bar pinned over it: the page's own centring does not count the task card. */
++const showClear = (element) => {
++  if (!element?.scrollIntoView) return;
++  element.scrollIntoView({ block: 'center' });
++  const place = element.getBoundingClientRect();
++  let over = document.elementFromPoint(place.left + place.width / 2, place.top + place.height / 2);
++  if (!over || over.contains(element) || element.contains(over)) return;
++  while (over && !['sticky', 'fixed'].includes(getComputedStyle(over).position)) over = over.parentElement;
++  const bar = over?.getBoundingClientRect();
++  if (bar && bar.top < place.top) window.scrollBy(0, place.top - bar.bottom - 8);
++};
++
+ const box = { marginTop: 14, padding: '14px 16px', border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface)', textAlign: 'left' };
+ const note = { margin: '0 0 6px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.45 };
+ const button = { minHeight: 44, minWidth: 44, padding: '9px 16px', borderRadius: 999, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+@@ -69,20 +85,21 @@ const primary = (enabled) => (enabled
+   : { ...button, border: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', cursor: 'not-allowed' });
+ const entryBox = { display: 'block', width: '100%', maxWidth: 520, boxSizing: 'border-box', minHeight: 48, marginTop: 6, padding: '8px 12px', border: '2px solid var(--mm-border-strong, var(--mm-border))', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontFamily: 'inherit', fontSize: 'calc(18 * var(--mm-px))' };
+ 
+-export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, marked = false, onResult = null, onClose = null }) {
++export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, marked = false, kept = null, onResult = null, onClose = null }) {
+   const text = SOLVER_SUPPORT_TEXT;
+-  const [typed, setTyped] = useState('');
+-  const [letter, setLetter] = useState(null);
++  const work = useRef(kept || {}).current;
++  const [typed, setTyped] = useState(work.typed || '');
++  const [letter, setLetter] = useState(work.letter || null);
+   const [board, setBoard] = useState(null);
+   const [result, setResult] = useState(null);
+   const [moved, setMoved] = useState(false);
+-  // Opened by the student's press: the caret goes to the equation, and Start is brought into view, clear of the
+-  // bars that lie over the bottom of the screen.
++  useEffect(() => { Object.assign(work, { typed, letter }); }, [work, typed, letter]);
++  // Opened by the student's press: the caret goes to the equation box, and the box to the middle of the screen, clear of
++  // the bars that lie over the top and the bottom (with large text they leave little more than the middle).
+   const entryRef = useRef(null);
+-  const actionsRef = useRef(null);
+   useEffect(() => {
+     entryRef.current?.focus({ preventScroll: true });
+-    actionsRef.current?.scrollIntoView?.({ block: 'center' });
++    showClear(entryRef.current);
+   }, []);
+   const check = useMemo(() => checkSolverSetup(typed, letter), [typed, letter]);
+   const relation = check.status === SETUP_STATUS.READY && check.workspace !== 'step';
+@@ -93,23 +110,40 @@ export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, mark
+   const onMoveRef = useRef(onMove);
+   onMoveRef.current = () => { setMoved(true); onMove?.(); };
+   const lastSteps = useRef(0);
++  const start = () => {
++    if (check.status !== SETUP_STATUS.READY || relation) return;
++    const wanted = { equation: check.equation, letter: check.letter };
++    if (JSON.stringify(work.board) !== JSON.stringify(wanted)) Object.assign(work, { board: wanted, equation: null, steps: [] });
++    lastSteps.current = work.steps.length;
++    setMoved(work.steps.length > 0);
++    setBoard(work.board);
++  };
++  // Started: the keyboard's place goes to the board, and the equation to the middle of the screen.
++  const boardRef = useRef(null);
++  useEffect(() => {
++    if (!board) return;
++    boardRef.current?.focus({ preventScroll: true });
++    showClear(boardRef.current?.querySelector('.algebra-expression-anchor') || boardRef.current);
++  }, [board]);
+   const lastEquation = useRef(null);
+   const onRefusedMove = useCallback(() => onMoveRef.current?.(), []);
+   const onWorkStepsChange = useCallback((steps) => {
+     const count = Array.isArray(steps) ? steps.length : 0;
+     if (count !== lastSteps.current) onMoveRef.current?.();
+     lastSteps.current = count;
+-  }, []);
++    work.steps = count ? steps : [];
++  }, [work]);
+   const onBoardState = useCallback((state) => {
+     const latex = (Array.isArray(state?.parts) ? state.parts[0]?.response : undefined) ?? '';
+     if (lastEquation.current !== null && latex !== lastEquation.current) onMoveRef.current?.();
+     lastEquation.current = latex;
+   }, []);
+   const onEquationChange = useCallback((equation) => {
++    work.equation = equation;
+     const found = solverSupportResult(equation, board?.letter);
+     setResult(found);
+     onResult?.(found);
+-  }, [board, onResult]);
++  }, [work, board, onResult]);
+   const boardQuestion = useMemo(() => (board ? {
+     type: 'stepAlgebra',
+     leftExpression: board.equation.left,
+@@ -117,9 +151,11 @@ export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, mark
+     solveFor: board.letter,
+     workspaceDifficulty: 5,
+   } : null), [board]);
++  // Read once, as the board is put on the screen: where the student left it.
++  const boardRecord = useMemo(() => (board && work.equation ? { algebraState: { equation: work.equation } } : null), [work, board]);
+ 
+   return (
+-    <section data-solver-support-panel aria-label={text.title} style={box}>
++    <section data-solver-support-panel data-mm-enter-owner="solver-support" aria-label={text.title} style={box}>
+       <p data-solver-support-cost style={{ ...note, fontWeight: 700 }}>{text.cost}</p>
+       <p data-solver-support-check-equation style={note}>{text.checkEquation}</p>
+       {!board && (
+@@ -136,6 +172,7 @@ export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, mark
+               data-solver-support-equation
+               value={typed}
+               onChange={(event) => { setTyped(event.target.value); setLetter(null); }}
++              onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }}
+               style={entryBox}
+             />
+           </label>
+@@ -151,12 +188,12 @@ export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, mark
+             <p role="status" data-solver-support-setup-message data-reason={check.reason} style={{ margin: '10px 0 0', color: 'var(--mm-text)' }}>{check.message}</p>
+           )}
+           {relation && <p role="status" data-solver-support-setup-message data-reason="relationWorkspace" style={{ margin: '10px 0 0', color: 'var(--mm-text)' }}>{text.relation}</p>}
+-          <div ref={actionsRef} style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
++          <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+             <button
+               type="button"
+               data-solver-support-start
+               disabled={check.status !== SETUP_STATUS.READY || relation}
+-              onClick={() => setBoard({ equation: check.equation, letter: check.letter })}
++              onClick={start}
+               style={primary(check.status === SETUP_STATUS.READY && !relation)}
+             >
+               {text.start}
+@@ -166,9 +203,11 @@ export default function SolverSupportPanel({ StepByStepAlgebraCore, onMove, mark
+         </div>
+       )}
+       {board && StepByStepAlgebraCore && (
+-        <div data-solver-support-board>
++        <div ref={boardRef} data-solver-support-board role="group" aria-label={text.yourEquation} tabIndex={-1} style={{ outline: 'none' }}>
+           <StepByStepAlgebraCore
+             question={boardQuestion}
++            questionRecord={boardRecord}
++            initialWorkSteps={work.steps}
+             onStateChange={onBoardState}
+             embedded
+             embeddedTitle={text.yourEquation}
+diff --git a/src/platform/algebra/solverSupport/useSolverSupport.jsx b/src/platform/algebra/solverSupport/useSolverSupport.jsx
+index 65502398ea26f8d349baf1e6d332e979ed53f86b..5cbfb3321c9c5ee08d6d7f970adcf0a0da1105ed 100644
+--- a/src/platform/algebra/solverSupport/useSolverSupport.jsx
++++ b/src/platform/algebra/solverSupport/useSolverSupport.jsx
+@@ -19,6 +19,14 @@ const openButton = { minHeight: 44, marginTop: 12, padding: '9px 16px', borderRa
+ /** The assignment's calculator setting: out of its whole toolPolicy, or as a host that hands the setting alone sends it. */
+ export const calculatorModeOf = (setting) => (setting && typeof setting === 'object' ? setting.calculator || null : setting);
+ 
++// The solver's work on each question, by draft key (it names the student, assignment, question and version): kept while
++// this page is open, so closing the solver, or going to another question and back, loses none of it. Never stored or sent.
++const keptWork = new Map();
++const keptWorkFor = (key) => {
++  if (!keptWork.has(key)) keptWork.set(key, {});
++  return keptWork.get(key);
++};
++
+ /** `questionKey` names the question and its version; `record` holds how many attempts it has had. Returns { slot, mark }: `mark` adds the flag to what an attempt records. */
+ export function useSolverSupport({
+   assignmentToolPolicy, executionScope, assessmentContext, activityRole, activityPolicy, course, outcomesShown,
+@@ -68,7 +76,7 @@ export function useSolverSupport({
+     slot: offered && Panel && !locked ? (
+       <div data-solver-support-slot style={{ textAlign: 'center' }}>
+         {open
+-          ? <Panel key={questionKey} StepByStepAlgebraCore={StepByStepAlgebraCore} marked={used} onMove={recordMove} onClose={close} />
++          ? <Panel key={questionKey} StepByStepAlgebraCore={StepByStepAlgebraCore} marked={used} onMove={recordMove} kept={keptWorkFor(draftKey || questionKey)} onClose={close} />
+           : <button ref={buttonRef} type="button" className="mm-button-neutral" data-solver-support-button onClick={() => setOpenFor(questionKey)} style={openButton}>Solve it step by step</button>}
+       </div>
+     ) : null,
+diff --git a/tests/browser/solverSupportNewStudentView.mjs b/tests/browser/solverSupportNewStudentView.mjs
+index dc7ecd2581d0ab12a7d49c97fa79617926da64f3..1118669ac062a1d9e5d52230644c05cfa343cb35 100644
+--- a/tests/browser/solverSupportNewStudentView.mjs
++++ b/tests/browser/solverSupportNewStudentView.mjs
+@@ -14,6 +14,8 @@
+  *   - opening, setting up and Start mark nothing; a move spends no try and marks the attempt it was made in, as the
+  *     server's own code records it: not independent. The next attempt, with no move, is the student's own;
+  *   - a move, then leaving the question and coming back: the attempt is still marked;
++ *   - Enter in the solver Starts it and never reaches the question's Submit: no try is spent;
++ *   - closing the solver, or going to another question and back, loses neither the equation nor a move;
+  *   - the panel says "done with help" only of a try that is marked, and refuses what it could not record;
+  *   - no button with the assignment's setting off, with the district off, with no calculator on the assignment, or on the DOL.
+  */
+@@ -53,10 +55,15 @@ const DEVICES = {
+ /** Opens today's lesson on a section whose every question is the seeded one. */
+ const EQUATION = 'What value of w makes the equation 3(w + 3) = 2(w − 8) true?';
+ const STORY = 'A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shirts and paid $168 in all. How many adult T-shirts did it order?';
+-const open = async ({ device, student = '910003', section = 'classwork', setting = true, district = 'on', prompt = EQUATION, answer = '-25', calculator = null }) => {
++const open = async ({ device, student = '910003', section = 'classwork', setting = true, district = 'on', prompt = EQUATION, answer = '-25', calculator = null, text = null }) => {
+   const context = await newSchoolContext(browser, { ...DEVICES[device], reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+   await context.route('**/*', (route) => (/^(data|blob):|^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
++  if (text) { // the browser's own text size, as a student sets it
++    const session = await context.newCDPSession(page);
++    await session.send('Page.enable');
++    await session.send('Page.setFontSizes', { fontSizes: { standard: text, fixed: Math.round(text * 0.8) } });
++  }
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(error.message));
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&questions=real&studentView=new&server=1&district=${district}`, { timeout: 180000 });
+@@ -267,6 +274,124 @@ for (const [device, student, section, story] of [
+   console.log('✓ the panel says what is recorded');
+ }
+ 
++{
++  // Enter in the solver never reaches the question's Submit: with an answer typed, it Starts the solver and spends no try.
++  const { page, close } = await open({ device: 'laptop' });
++  const spent = () => page.evaluate(() => Object.values(window.__mmHarnessStore.get('grades/910003')?.gradesByAssignment?.['a-today'] || {}).filter((record) => Number(record?.totalAttempts) > 0).length);
++  const onSubmit = () => page.evaluate(() => Boolean(document.activeElement?.closest('.mathmaster-bar-submit')));
++  const board = page.locator('[data-solver-support-board]');
++  await type(page, '99');
++  await button(page).click();
++  await page.keyboard.type('w + 9 =');
++  for (let press = 0; press < 3; press += 1) { await page.keyboard.press('Enter'); await page.waitForTimeout(400); }
++  assert.equal(await board.count(), 0, 'an equation that is not ready is not Started');
++  assert.equal(await onSubmit(), false, 'Enter did not move to Submit');
++  await page.keyboard.type(' -16');
++  await page.keyboard.press('Enter');
++  await board.locator('.algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++  assert.ok(await board.evaluate((element) => element === document.activeElement), 'Started: the keyboard is on the board');
++  for (let press = 0; press < 2; press += 1) { await page.keyboard.press('Enter'); await page.waitForTimeout(400); }
++  await balancedMove(page, board, 'Subtract', '9');
++  await cancelTerm(page, board, '+ 9');
++  await board.locator('math-field').first().focus();
++  for (let press = 0; press < 2; press += 1) { await page.keyboard.press('Enter'); await page.waitForTimeout(400); }
++  await page.waitForTimeout(1500);
++  assert.equal(await onSubmit(), false);
++  assert.equal(await spent(), 0, 'no try is spent');
++  assert.match(await page.locator('.mathmaster-bar-submit').first().innerText(), /1 of 3/);
++  await submit(page);
++  assert.equal((await stored(page, '910003')).totalAttempts, 1, 'Submit itself still spends one, so the count above means something');
++  await close();
++  console.log('✓ Enter in the solver spends no try');
++}
++{
++  // Closing, or going to another question and back, loses nothing; another equation starts a board of its own.
++  const { page, errors, close } = await open({ device: 'phone' });
++  const board = page.locator('[data-solver-support-board]');
++  const box = page.locator('[data-solver-support-equation]');
++  const start = page.locator('[data-solver-support-start]');
++  const shown = () => board.locator('.algebra-expression-anchor').evaluateAll((sides) => sides.map((side) => side.innerText.replace(/\s+/g, ' ').trim()).join(' = '));
++  const reopen = async () => {
++    await button(page).click();
++    assert.equal(await box.inputValue(), '3w + 9 = 2w - 16', 'the equation is there to check or change');
++    await start.click();
++    await board.locator('.algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++    await page.waitForTimeout(500);
++  };
++  await startSolver(page, '3w + 9 = 2w - 16');
++  assert.ok(await uncovered(board.locator('.algebra-expression-anchor').first()), 'Started: the equation is on the screen, with nothing over it');
++  const typed = await shown();
++  await balancedMove(page, board, 'Subtract', '2w');
++  await cancelTerm(page, board, '- 2 w');
++  await page.waitForTimeout(600);
++  const moved = await shown();
++  assert.notEqual(moved, typed);
++  await board.getByRole('button', { name: 'Close the solver' }).click();
++  await reopen();
++  assert.equal(await shown(), moved, 'closed and opened: the move is still made');
++  await page.locator('.mathmaster-question-engine').first().evaluate(() => { window.__sameDocument = true; });
++  await page.getByRole('button', { name: /^Previous question/ }).first().click();
++  await page.waitForTimeout(1500);
++  assert.equal(await box.count(), 0, 'another question: the solver is closed');
++  await page.getByRole('button', { name: /^Next question/ }).first().click();
++  await page.locator('math-field').first().waitFor({ timeout: 60000 });
++  await page.waitForTimeout(1500);
++  assert.equal(await page.evaluate(() => window.__sameDocument), true);
++  await reopen();
++  assert.equal(await shown(), moved, 'away and back: the move is still made');
++  page.once('dialog', (dialog) => dialog.accept());
++  await board.getByRole('button', { name: 'Start over' }).click();
++  await page.waitForTimeout(500);
++  assert.equal(await shown(), typed, 'Start over goes to the equation as it was typed, not to where the work was picked up');
++  await board.getByRole('button', { name: 'Close the solver' }).click();
++  await button(page).click();
++  await box.fill('w + 9 = -16');
++  await start.click();
++  await board.locator('.algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++  assert.doesNotMatch(await shown(), /3/, 'another equation is a new board');
++  assert.deepEqual(errors, []);
++  await close();
++  console.log('✓ closing and coming back lose nothing');
++}
++{
++  // Opening kept work again is not a move: the next attempt is still the student's own.
++  const { page, close } = await open({ device: 'laptop' });
++  const board = page.locator('[data-solver-support-board]');
++  await startSolver(page, '3w + 9 = 2w - 16');
++  await balancedMove(page, board, 'Subtract', '2w');
++  await cancelTerm(page, board, '- 2 w');
++  await page.waitForTimeout(600);
++  await type(page, '99');
++  await submit(page);
++  assert.equal((await stored(page, '910003')).supportUsage.solverSupportUsed, true, 'the attempt with the move is marked');
++  await board.getByRole('button', { name: 'Close the solver' }).click();
++  await button(page).click();
++  await page.locator('[data-solver-support-start]').click();
++  await board.locator('.algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++  await page.waitForTimeout(600);
++  await type(page, '98');
++  await submit(page);
++  const second = await stored(page, '910003', 2);
++  assert.equal(second.totalAttempts, 2);
++  assert.equal(second.supportUsage?.solverSupportUsed, undefined, 'Started again on kept work, no move made');
++  await close();
++  console.log('✓ opening kept work again marks nothing');
++}
++{
++  // Text at 200%: the box the caret is in, then the equation, are on the screen with nothing over them.
++  const { page, close } = await open({ device: 'laptop', text: 32 });
++  await button(page).click();
++  await page.waitForTimeout(600);
++  assert.ok(await uncovered(page.locator('[data-solver-support-equation]')), 'the equation box');
++  await page.keyboard.type('w + 9 = -16');
++  await page.keyboard.press('Enter');
++  await page.locator('[data-solver-support-board] .algebra-expression-anchor').first().waitFor({ timeout: 15000 });
++  await page.waitForTimeout(600);
++  assert.ok(await uncovered(page.locator('[data-solver-support-board] .algebra-expression-anchor').first()), 'the equation');
++  await close();
++  console.log('✓ large text');
++}
++
+ for (const [name, options] of [['the setting off', { setting: false }], ['the district off', { district: 'off' }], ['the assignment with no calculator', { calculator: 'none' }], ['the DOL', { section: 'dol' }]]) {
+   const { page, close } = await open({ device: 'phone', ...options });
+   await page.waitForTimeout(1500);
+diff --git a/tests/platform/solverSupportButton.test.mjs b/tests/platform/solverSupportButton.test.mjs
+index d3daafa2707e5d83d30bd54a1f42db81a198fde4..9e6bf8d822b07a3b45cf716147be37cd07b17017 100644
+--- a/tests/platform/solverSupportButton.test.mjs
++++ b/tests/platform/solverSupportButton.test.mjs
+@@ -193,7 +193,10 @@ test('the panel solves for the student in nothing: level 5, no hint, no grading,
+   ]);
+   assert.match(source, /hintsAllowed=\{false\}/);
+   assert.match(source, /workspaceDifficulty: 5,/);
+-  assert.doesNotMatch(source, /onStepGrade|questionRecord|maximumAttempts|onGrade|workedExample/);
++  assert.doesNotMatch(source, /onStepGrade|maximumAttempts|onGrade|workedExample/);
++  // The one record the board is handed is the panel's own: the equation it was left on, never the student's record.
++  assert.deepEqual(source.match(/questionRecord.*/g), ['questionRecord={boardRecord}']);
++  assert.match(source, /const boardRecord = useMemo\(\(\) => \(board && work\.equation \? \{ algebraState: \{ equation: work\.equation \} \} : null\), \[work, board\]\);/);
+   // A move is a change from the board's last report, or a refused try. Which report is a move is pressed in the browser driver.
+   assert.match(source, /if \(count !== lastSteps\.current\) onMoveRef\.current\?\.\(\);/);
+   assert.match(source, /if \(lastEquation\.current !== null && latex !== lastEquation\.current\) onMoveRef\.current\?\.\(\);/);
+@@ -210,6 +213,22 @@ test('the panel solves for the student in nothing: level 5, no hint, no grading,
+   assert.equal((source.match(/onMoveRef\.current\?\.\(\)/g) || []).length, 3, 'nothing else is a move');
+ });
+ 
++test('Enter in the panel is the panel\'s: the question, whose Enter submits the answer above, leaves it alone', () => {
++  const html = renderToStaticMarkup(React.createElement(panel.default, { onMove() {} }));
++  assert.match(html, /^<section data-solver-support-panel="true" data-mm-enter-owner="solver-support"/, 'the whole panel, board included');
++  assert.match(executableSource(read('src/QuestionEngine.jsx')), /if \(event\.target\?\.closest\?\.\('\[data-mm-enter-owner\]'\)\) return;\n\s*const multipart/, 'the question asks this before it does anything with Enter');
++  // That no try is spent, with an answer already typed, is pressed in tests/browser/solverSupportNewStudentView.mjs.
++});
++
++test('closing loses nothing: the equation is back in its box, and the work is the question\'s own, on this page only', () => {
++  const html = renderToStaticMarkup(React.createElement(panel.default, { onMove() {}, kept: { typed: 'w + 9 = -16', letter: null } }));
++  assert.match(html, /data-solver-support-equation="true"[^>]* value="w \+ 9 = -16"/);
++  assert.doesNotMatch(html, /data-solver-support-start="true" disabled/, 'Start is ready');
++  const host = executableSource(read(`${D}useSolverSupport.jsx`));
++  assert.match(host, /kept=\{keptWorkFor\(draftKey \|\| questionKey\)\}/, 'one per student, assignment, question and version');
++  for (const file of ['useSolverSupport.jsx', 'SolverSupportPanel.jsx']) assert.doesNotMatch(executableSource(read(`${D}${file}`)), /localStorage|sessionStorage|writeQuestionDraft|fetch\(/, `${file}: nothing is stored or sent`);
++});
++
+ test('only these files reach the rules, the set-up check and the entry', () => {
+   const importers = (name) => {
+     const found = [];
+-- 
+2.43.0
+

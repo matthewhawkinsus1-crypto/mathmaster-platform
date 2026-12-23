@@ -11,7 +11,13 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## MAIN MOVED AGAIN: `474dd9eef5ed` (#942, 13:05 UTC, 23 Dec). The chain to use is `slice-patches/restack-474dd9ee/`
+## NEWEST MAIN: `0d0883f236ff` (#944). The chain to use is `slice-patches/restack-0d0883f2/`
+
+- **4 did not apply** (one ledger record) and is cut again, sha256 `a95cf48761d7`, with a note and a test on what #944 means for the setting: once students have work, a teacher can turn the solver neither on nor off in that lesson. No product line changed. With audit three, who asked for it. All else applies as the same files. Trees: thirteen `a0aba4045ab1`, alternative `c7656e6ba86d`, letter pair on main `39074a521730`.
+- **`n5a`, `n5b` and `n5m` now stand on this main,** so everything below that has not started runs here, not on `474dd9eef5ed`: the emulator suites, the nearest browser jobs, `pass3-secure-screens`, the platform suite. Main's own `setupGuardJourneys.mjs` is added to the thirteen's list.
+- Light checks, both stacks: running, `$S/light7.sh`, results `$S/light7/progress`.
+
+## MAIN MOVED AGAIN: `474dd9eef5ed` (#942, 13:05 UTC, 23 Dec). Its chain is `slice-patches/restack-474dd9ee/`
 
 - **5C did not apply** (`vite.config.js`, import order) and is cut again, sha256 `55945eb1a877`; CONFIRMED by audit three (13:26), with ledger, trees and first load 0 checked there. No patch waits for an audit. All else applies as the same files. Trees: thirteen `588190112fa2`, alternative `e717b58c08d9`, letter pair on main `e483e04f93fc`. Ledger exit 0 throughout. Told the lead.
 - The 85 and 72 browser jobs still finish on `c9734b4b6bbe`. **Everything below that says it will run on `480698680928` with `n5a`, `n5b` or `n5m` now runs on `474dd9eef5ed`:** those trees were moved before any of it started, and the lead agreed. The lead wants to know if the plain `pass3-secure-screens` run now passes here. The thirteen's list has two more jobs: `pass3-student-screens-2`, and our own browser check inside the new student view.
