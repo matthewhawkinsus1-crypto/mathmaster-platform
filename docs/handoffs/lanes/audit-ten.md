@@ -33,7 +33,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 2 `e29e7572a018…` and 6 `1c41429e7c13…`, cut again for main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. Only their ledger records differ from the cuts taken before |
 | Tool-sample 10 `c6ea3e34870e…`, 11 `d5fed15c21df…` and 12 `46e78f945cdf…`, in order on the landing set, 2 and 6 | **TAKE**, each, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. Nothing owed |
 | Tool-sample 13, DATA-MODEL-IS-NAMED, second cut `a3066295ef7f…`, on 12 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The one thing owed is paid. Replaces `43e6fd26d09f…` |
-| Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records |
+| Tool-sample 13b `f561f90a612f…`, in place of 13 on a main with #944 | **TAKE**. The same lines as 13 outside the ledger records. On main `0d0883f23` with #946: ledger 0 after each of 12, 13b, 14 and 15, lint 0 |
 | Tool-sample 14, EMPTY-BOX-IS-EMPTY, second cut `1f2faadd45e9…`, on 13 | **TAKE**, final: the lane's full run on tree `67803533c5dc` is clean, 22,313 tests, 0 fail, and 704 of 704 on the emulator. The older test is brought up to date and is no looser. The look of the screens is for audit eight. Replaces `c00a766f7982…` |
 | Tool-sample 15, INVERSE-SAME-ALGEBRA `4be44ebf47ec…`, on 14 | **TAKE**, final. The lane reports the owner's yes (Q284), and the same full run is clean. It adds no wrong one |
 | Tool-sample 9, `81ffd12b78d2…`, on main `c9734b4b6bbe` and 7 | **TAKE**, final: the lane's full run is clean, 22,284 tests, 0 fail, and 704 of 704 on the emulator. The seventh cut, `6af33460aad5…`, with its ledger records written for the new main |
@@ -51,14 +51,16 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ANSWER-CHECK-3 `f255823de046…`, after ANSWER-CHECK-2 | **TAKE**: nothing loads it. Two things are owed before any screen shows "checked": guided notes, and hints that name a wrong answer in words |
 | ANSWER-CHECK-6, second cut `450a9270dea6…`, after ANSWER-CHECK-5 | **TAKE**, final: the lane's full run is clean, 22,213 tests, 0 fail. Nothing loads it. A screen that shows "checked" must say that the hints still need reading. Replaces `217e691fd7de…` |
 | ODD-ROOT-POWERS `e774ac45d8c0…`, on main `c9734b4b6bbe` | **TAKE**, final: the lane's full run is clean, 22,225 tests, 0 fail, 2 skipped. It mends the step solver fault on main. Live on deploy: Functions and the site |
-| WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, once its full run is clean. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
+| WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Final when its emulator suites on that tree are clean too. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, once the full run on tree `e33dc0bee` is clean. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
 | ANSWER-CHECK-7, second cut `b09e8cd31b83…`, after ANSWER-CHECK-6 | **TAKE**, final: the lane's full run is clean, 22,219 tests, 0 fail. Nothing loads it. Replaces `18d1d22a5c78…` |
 | SUBMIT-STAYS-READY, second cut `95d7958ae83c…` (polish fixes), on main `5e709c6d2` | **TAKE** the engine code, once the owner says yes and a full run is clean. Both tests owed are there. The site only. Replaces `b04d7e50c85a…` |
-| CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, once a full run holds it. Live on deploy: Functions. Do not land `abad7c4cc585…` |
+| CORRECTIONS-ON-HOLD, second cut `e83572956a59…`, on SECURE-TEST-ON-HOLD | **TAKE**, and the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Final when its emulator suites on that tree are clean too. Live on deploy: Functions. Do not land `abad7c4cc585…` |
+| TEST-QUESTIONS-APART `e7dbce99d0fd…`, on main `c9734b4b6bbe` | **TAKE**, once audit four's verdict is up and its emulator suites on `ae21f48092f3` are clean; the full run there is. Functions and Hosting |
 | WHOLE-SKILL-IS-READ `45d95535e1ae…`, on TEST-QUESTIONS-APART | **TAKE**, once a full run is clean and TEST-QUESTIONS-APART, which it stands on, has its verdicts. Live on deploy: Functions |
-| The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**, once the full run of all fourteen is clean. Off, or loaded by nothing |
+| The built-in AI patches, cut again on main `c9734b4b6bbe`: PROVIDER-MOVE `4157d68aed2c…`, LESSON-LINKS `fdef4cad3873…`, INSTRUCTION-ALARMS `c225d5b8baaf…`, TEST-NETWORK-GUARD `41b00d6fba4f…`, AUTHORING-CARDS `cb3e79a5939a…`, CARDS-CORRECTIONS `7269a04fb00b…`, ANSWER-CHECK `36e6f060bb98…`, -2 `9b779db8a8f8…`, CARDS-PREDICT `6640ff3b04c8…`, ANSWER-CHECK-3 `fb0ec6167b54…`; -4 to -7 are the same files | My earlier verdict on each **carries over**: the full run of all fourteen, on tree `ae21f48092f3`, is clean (22,350 tests, 0 fail). Final when its emulator suites are clean too. Off, or loaded by nothing |
 | PRECALCULUS-E3-ENDINGS `b4b601e85956…`, on GEOMETRY-A8 | **TAKE** for the marking. Behind NEW_COURSES, off |
 | ANSWER-CHECK-4 `389911bbe194…` and ANSWER-CHECK-5 `5f292d839bd7…`, after ANSWER-CHECK-3 | **TAKE** both, final: the lane's full run is clean, 22,206 tests, 0 fail, with all thirteen AI patches. Nothing loads them. The worked example is closed in 5. A screen that shows "checked" must say that the hints still need reading |
 | CARDS-PREDICT `70076406cdfa…` | **TAKE**, switch off |
@@ -1219,6 +1221,14 @@ A test compares what four server calls answer, read and write with a recording m
 - **The second cut** (`95d7958ae83c…`, tree `671dfbf906f6`): `src` is the same; only the test page and its driver changed. Both faults that stayed green are now red, on a laptop and a phone.
 - **Collision:** PLANE-SPACE-6 and 7 and this one both change the ledger record `src/QuestionEngine.jsx.json`; whoever lands second writes it again. The tool-sample, built-in AI and blank-submit sets take it as it is.
 - **Not shown:** my try at a change from another device did not reach the open page.
+
+## TEST-QUESTIONS-APART (`e7dbce99d0fd…`, tree `3edf62d08a7a`): TAKE
+
+- **The mark it reads is there:** all 45 secure Test questions in the repository say `test`, in the file and as stored; all 3,337 practice questions say `practice`. So no practice question is lost.
+- **Every reader is covered:** practice (start, release check, next question), the coverage index, live games (choosing, showing, a dry run, progress, an answer) and the teacher's simulator. Students cannot read the bank; the rules let a teacher alone. A Test, its Retest and its Corrections read by id and do not pass this check.
+- 7 of 7 faults of mine red. My Path suite 36 of 36 with WHOLE-SKILL-IS-READ on it. Ledger 0, lint 0.
+- **To know:** it knows a Test question only by that mark. A new Test question stored without it would be practice. Whoever imports the new numbers should check the mark first.
+- **To know:** a skill's stored coverage changes only when the coverage index is rebuilt.
 
 ## WHOLE-SKILL-IS-READ (`45d95535e1ae…`, tree `c4585ae9f109`): TAKE, once a full run holds it
 
