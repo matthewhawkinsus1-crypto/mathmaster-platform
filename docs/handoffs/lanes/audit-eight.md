@@ -27,7 +27,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 
 ### Third batch of polish fixes (no switch)
 
-From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. All seven match on sha256 and tree, ledger 0 and lint 0 each, and each also applies to today's main `870b3d781`. All need the owner's yes. **My full suite on the seven together is queued, so each TAKE stands only if it passes.** The lane's: 22,114 pass, 0 fail, 2 skipped.
+From `claude/lane-polish-fixes` (`922199798`), each alone on main `32a5b9bb4`. All seven match on sha256 and tree, ledger 0 and lint 0 each, and each also applies to today's main `870b3d781`. All need the owner's yes. My full suite on the seven together is clean: 22,107 tests, 22,105 pass, 0 fail, 2 skipped. The lane's: 22,114 pass, 0 fail, 2 skipped. The three owed below are still owed.
 
 | Patch | Verdict | Built files that differ from main |
 | --- | --- | --- |
@@ -91,10 +91,27 @@ Read at the integrator's request. The answer keys are audit ten's. Both need the
 - **`CONTENT-FIXES-5-TAGS` (`8adae35af667`, tree `ba618da98`): TAKE for its wording and tags.** I read the ten course questions that change, seven of them new Grade 8 questions, and 32 lesson questions with a new tag. Each new tag fits what its question asks. Nothing owed.
 - **Both:** each family drawn 40 times, old and new. No draw failed, no option is shown twice, no blank is left unfilled, brackets match, and 1,968 written sums work out. Ledger 0 and lint 0 each. Not run by me: the full suite.
 
+### Accessibility group 1: a fault, and its fix (no switch)
+
+**#928 should not merge without a fix.** In #928, a class chosen while a screen is still opening stops that screen from ever opening, and the page redraws without end. This is so in today's view and in the new one. I ran the lane's cases on #928 alone: two of three fail.
+
+**My audit of group 1 missed this.** I checked opening screens by keyboard, but I never pressed anything else while one was opening. For any patch that leaves the page live during a wait, I now press the other controls during it.
+
+- **`A11Y-GROUP-1-FIX` (`05fb6f86ae81`, on #928 `14ba2d47c`, tree `9f0ea4428a5e`): TAKE WITH CHANGES, with the owner's yes.** The endless redraw is gone in both views, and TEAMS opens on the chosen class in the new view.
+  - **Owed: today's view can open Grade Export on the wrong class.** Class: Algebra II, Period 3. Press Grade Export, and choose Algebra I, Period 5 while it opens. Grade Export opens with Period 3 ticked. Chosen before the press, it opens on Period 5. The patch's note says a class chosen while a screen opens is that screen's class; in today's view it is not. The class bar there calls `setActiveClass` alone, while the sidebar's press carries the old class. Please add a case for it.
+  - **Owed: the wrong screen can open after a change of view.** Today's sidebar does not record which screen is opening. Open TEAMS in the new view, go to today's view, then Home, press Analytics, switch to the new view and choose a class while it opens. TEAMS opens instead of Analytics. It takes many steps, but it has the same cause: today's sidebar should record the screen it opens.
+  - **Owed: say what else changes, for the owner.** Today, when a student has nothing saved yet in a lesson, the clock on the question goes back to 0 each time the page redraws, which typing causes. In a 16 second visit it read 8, then 1, 2, 3, 1, 2, 3, 1. With the fix it runs on to 18. That is better, but it changes the time saved with a first answer, and so the "unusually fast" signal teachers see. Students with saved work see no change. I found no grade that uses the time.
+  - **What I tried that held:** two class changes in a row; a second place pressed, then a class; Home again; browser Back; quick search opened and closed; All classes in the Gradebook; the class list by arrow keys, which keeps its focus; a change to today's view; and Grades in today's view, which opens on the chosen class.
+  - **The shared empty tracker is safe.** I froze it, and nothing tried to write to it: 41 "Ask my teacher" checks (raised hand included), the save line, saved drafts and the Practice Pass journeys all pass at 1366. At 390 only the drafts and Practice Pass journeys ran.
+  - **Planted faults:** a new tracker on every draw, two of three cases red; the class chooser's new line taken out, the TEAMS case red.
+  - Ledger 0, lint 0, build 0. Two built files differ from #928, the shared app file and the teacher workspace, besides the list of files. First load grows by 8 bytes.
+  - **Not run by me:** the full suite on it. I will run it on the next cut.
+- The new join and the new cut of patch W carry the same code, so they carry the same two faults. They wait for the next cut.
+
 ### Accessibility patch W: "Assign to class" (no switch)
 
 - `A11Y-W-ASSIGN-FROM-LIBRARY` (`f35ad108cdfb`): **TAKE, once the lane's full suite is clean, with the owner's yes.** It does not need the join: it also goes on #926 alone, where its two checks pass. The lane is cutting it again on the corrected group 1. This verdict is for this cut only, and the new one gets its own checks.
-- `JOIN-GROUP-1-ON-926` (`01db67b06477`): **my TAKE is withdrawn.** On 23 December the lane's own teacher journeys found a fault in the two together: the class chooser stays live while a screen opens, so the new screen can open on the old class. I wait for the new join and its test.
+- `JOIN-GROUP-1-ON-926` (`01db67b06477`): **my TAKE is withdrawn.** On 23 December the lane's own teacher journeys found a fault in the two together: the class chooser stays live while a screen opens, so the new screen can open on the old class. I ran #926's journeys myself, at 1366 in light: 24 of 24 pass on #926 alone, and 21 with 3 failures on the join. The cause was in group 1 itself: see above.
 - **Why I passed the join:** I read its three lines and saw that each kept both changes. I ran the ledger, lint, the build and W's own two checks. I did not run #926's journeys (`newTeacherViewParityJourneys.mjs`) on it, and I did not say so. Reading showed that both changes were there, not that they work together. From now on, a join gets both sides' browser checks before a verdict.
 
 What I found on the two together:
