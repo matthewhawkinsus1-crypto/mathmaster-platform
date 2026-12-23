@@ -48,7 +48,14 @@ Main moved: a teacher sees only their own classes (#901). App.jsx, TeacherHome, 
 | the bar patch, `039301c2…` | `f16203369bb7` | form 2 after the sheets, `520a9775…` | `7045563f75b9` |
 | 167 L, `b51a6fc9…` | `494627bb618f` | | |
 
-The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The two platform test files main changed, with all of them applied: 15 of 15. Main's new browser journey and some of my own checks are running with the order on; the counts follow. **Not run on this main:** the rest of the platform suite, the emulator and rules suites, CI.
+The ledger is 0 against the step before at each; against main, 0 up to the four sheets and 1 from the strip on, as before. The two platform test files main changed, with all of them applied: 15 of 15. **Not run on this main:** the rest of the platform suite, the emulator and rules suites, CI.
+
+**In the browser on tree `f65920f80845`,** the order through the strip on this main, 19:55 UTC, the cured rig, CI's text fonts and the math fonts. All exit 0:
+
+- Main's new `colleagueClassJourneys.mjs`: C1 to C12 passed, and the same on main alone.
+- My own checks, the same counts as before: the bar 12 of 12; the last-try line 35 of 35 at the three laptop sizes and 820x1180, 4 of 4 at both phones; submit and finish 61; restored draft 171; live challenge by keyboard 46; the reference strip 53. This is not CI's whole browser list.
+
+**First load:** main's own grew with this move, by the runner lane's build: sign-in +24 bytes, student home +653, teacher home +970. The figures on this page are what each patch adds to the main named beside it, not totals on this one.
 
 ### Every tree on main `7ce89961f5ce`, 2026-12-23, 19:20 UTC
 
