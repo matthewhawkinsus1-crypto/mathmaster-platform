@@ -32,6 +32,15 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | The rig's own server on 5188 (`contrastReview.mjs`, `studentShellLargeText.mjs`, my measures of the line) | Its config allows linked folders, for this reason. Not asked directly | Stand |
 | My two new checks, each with a server of its own on a linked folder | Would probably be refused. Not asked | Stand: neither page draws a formula (searched the files they are drawn from) |
 
+### The base changed again, 19:20 UTC: a running list now stays on its main
+
+> MAIN MOVED A TENTH TIME: 7ce89961f5ce [...] (#951, step credit is for progress toward the answer). [...] this rule now holds for every lane and every later move: 1. STOP NOTHING. A browser list, a suite or an emulator run that is going is FIXED on the main it runs on. [...] 2. [...] say whether each of your patches applies [...], whether any touches one of the files above or its ledger record, and your ledger result there. [...] 3. After your list ends, on the newest main then: run again only (a) the browser jobs that a build comparison [...] names, by the search of drivers, helpers and pages in my 18:31 rule [...], (b) jobs whose test server or real server functions mark a step [...], and (c) your top tree's platform suite and emulator suites once. [...] No reply needed unless point 2 finds something.
+
+(Between 18:27 and 18:31 the lead also ruled that every finished browser job runs again unless a search shows it cannot reach step algebra or Pre-Flight. Mine all run on `716113f5d045`, so none stands on an older main.)
+
+- **All five apply unchanged on `7ce89961f5ce`.** Trees there: `EV-1` `089da5ec37f2`; with `EV-1-VITE` `7aa29b97bff7`; `EV-1` with `EV-1C` `99dabe34350b`; `CR-1` `b7097061731a`; with `CR-1-VITE` `9e71ab041406`; all five `fb7becc477aee1a5eb6bf2478f06a6d4a3af5760`. Ledger and its order test: exit 0 for each and for all five. No patch of mine touches a file #951 changed or its ledger record. Three of its tests (`stepProgress`, `serverDecidesEveryMark`, `linearInterceptsOrchestrator`): 41 of 41 on all five.
+- **On `716113f5d045`** (tree `5fe516071ed7`): `tests/tools`, plain checks, rules and the build comparison, each exit 0. Browser jobs with the switches on: 6 of 38 done, all passed.
+
 ### An addition on which finished jobs run again, 18:27 UTC
 
 > These FINISHED jobs open the step solver, the systems workspace, the Representation Bridge or Pre-Flight, so they fall under point 2 and run again once on 716113f5d045: the accessibility jobs: ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text/1 to /3, teacher-large-text/1 and /2, forced colours [...]; the Lab's jobs; Work View stage 4 and the Work View matrix; [...] student-runtime [...]; student-teaching. [...] A job you cannot place: run it again, do not guess. Earlier results stay in your file as evidence for their own mains.
