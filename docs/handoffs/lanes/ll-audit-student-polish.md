@@ -4,6 +4,20 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### The assignment's formula sheet and the strip: verdicts, 2026-12-23, 17:25 UTC
+
+The lane's full suite is in, on the exact tree I confirmed, `5327278cb4ca` (main `c31cb695c453`, the landing order, the four sheets, the strip). As the lane reports, not run by me: platform 22,488 of 22,490, 0 failed, 2 skipped; `tests/tools` 2,031 of 2,031; 21 of 21 plain steps. With my own reading and measuring at 16:35 UTC, below:
+
+| Patch | Verdict | Question for the owner |
+| --- | --- | --- |
+| ASSIGNMENT-SHEET-FORMULAS-FIT, `9722ae5fed55…`, landing as ASSIGNMENT-SHEET-FOUR-JOINED, `3294c5909dba…` | **TAKE, once the owner says yes** | When a student has made the text larger and a formula no longer fits its card, may it be drawn a little smaller so all of it can be read? At ordinary text nothing changes. |
+| The strip, `8543a60dc9f3…`, landing as `c4eeaecd69c3…` | **TAKE, once the owner says yes** | On most iPhones and small Androids, may the reference sheet be a strip that shows one formula at a time, with arrows, so the question stays in sight? |
+
+- **What the strip costs:** no two formulas side by side, no group headings, and at 200% text a formula can be as small as 18 pixels.
+- **How they land:** the three sheet patches only together with FORMULAS-FIT, so as FOUR-JOINED. The strip after that, as a step of its own; in one pull request with them the ledger fails. The four stand without the strip. If the owner refuses it, form 2 needs one more cut.
+- **On the newest main, `6cfea1a5890e`:** the four `dd941e705a38`, the strip `ac53e1a10fe1`, as the lane states too. That move changed no page file.
+- **Still owed:** CI's browser jobs, running at the lane with no result yet. **Not run by me or reported:** the emulator and rules suites, Firefox, Safari, a real phone.
+
 ### The squeeze lane's files for landing, confirmed 2026-12-23, 16:55 UTC, on main `c31cb695c453` after L (`ff999f3812c1`)
 
 | Step | File, sha256 | Tree | Ledger on the step |
