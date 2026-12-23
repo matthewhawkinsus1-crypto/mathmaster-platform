@@ -4,7 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| CCMR-COUNTS-LESSON-EXAM-QUESTIONS `8f80f5aca99a…` | **TAKE WITH CHANGES** (one, tried), once the owner says yes; best after EV-1C |
+| CCMR-COUNTS-LESSON-EXAM-QUESTIONS, re-cut `73f6db796908…` | **CONFIRMED: TAKE**, once the owner says yes; best after EV-1C |
+| The same patch, first cut `8f80f5aca99a…` | TAKE WITH CHANGES (one); replaced by the re-cut |
 | WEEKLY-PATH-PRACTICE-EXISTS (Q253), re-cut `235f060adbdc…` | **TAKE WITH CHANGES** (one, tried; without it a CI browser check goes red), once the owner says yes |
 | WHOLE-BANK-CHECKER, re-cut `26d70388881e…` | **TAKE WITH CHANGES** (two lines, tried); my two earlier changes are made |
 | WHOLE-BANK-CHECKER `1ec5a6f52ad0…` | **TAKE WITH CHANGES** (two, small) |
@@ -60,6 +61,10 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## CCMR-COUNTS-LESSON-EXAM-QUESTIONS, the re-cut: CONFIRMED
+
+**Covers:** sha256 `73f6db7969084c67073a5c21b56af8bc72f761fa36c59a5d2c3f6d2476a80bb9` on main `e9327740ce0d`. My tree is `8e035764f06c`, the lane's. Ledger 0. The only product lines that differ from the cut I read are my change, as I wrote it. Three tests are new: every choice in the exam menu, a class that changes (the planted fault that had stayed green), and work only started. 228 related tests pass, the unchanged guard test among them. The lane corrected me on started work, and is right; the section below is corrected. The TAKE stands, once the owner says yes. The lane's full suite on this cut was still running.
 
 ## CCMR-COUNTS-LESSON-EXAM-QUESTIONS: TAKE WITH CHANGES (one), once the owner says yes
 
@@ -138,7 +143,7 @@ index a83ef9670..b73fa7917 100644
 ### To know when it lands
 
 - **Best after EV-1C**, as the lane says. Before that the course column is a dash, and a student with five or more answers, even at 100%, still reads "Too little exam-style evidence". That is not quite true either: what is missing is the course figure.
-- **TEKS-COUNTS-SUBMITTED-WORK does not reach this view.** That patch leaves started-only questions out of the matrix and Item Analysis, but this view is still given every student record. In a made-up record, a question with work saved and no try counted as one wrong. When both are on, hand this view `students={masteryStudents}`.
+- **Corrected: work only started is not counted here.** I had said it was, and that this view should be given `students={masteryStudents}`. That was wrong. My made-up record was a bare "attempted" with no try count, which every screen reads as one try. Records with 0 tries, a real saved step among them, are not counted. Nothing needs changing.
 - Both patches add the same ledger file; the second one in joins the two lists.
 - With one exam chosen, the label in the last column still says "No exam-style evidence".
 
@@ -368,7 +373,7 @@ CONTENT-FIXES-4-EXPLANATIONS, sha256 `fe6c079eb7ba…`, is still the file on tha
 
 The draft (`bf038aec29b3297cd763b2fa9869c882299c27a92acd02a1188181f389f9ceb4`, tree `7fef553dced1`, mine too) changes only those two lines and adds a test. It is wrong for 0 of 40. Its test is red on patch 4 as cut and green on the draft, and that lane's patches 5 to 13 go on top unchanged. **The combined file PR-3-WORDING-AND-EXPLANATIONS holds the same fault.** Neither should land as it is.
 
-**Not run by me yet:** the full suite. The lane did not run shards 1 and 3 again after its last change, so I am running all four on main `e9327740ce0d` with the five, the checker and the record written again (tree `2c010ae31c3d`). Nothing here loads in a student's first page: no file under `src/` changes. I did not try the five in a browser, and I did not check the lane's account of 3,061 questions read by separate sessions.
+**The full suite.** The lane did not run shards 1 and 3 again after its last change, so I ran all four on main `e9327740ce0d` with the five, the checker's first cut and the record written again (tree `2c010ae31c3d`): 22,202 tests, 22,199 pass, 2 skipped (they need the database emulator), 1 fail. The one that fails is "over past pull requests, the affected set includes every test…", which fails here on plain main too, for want of older history. Nothing here loads in a student's first page: no file under `src/` changes. I did not try the five in a browser, and I did not check the lane's account of 3,061 questions read by separate sessions.
 
 ## The three re-cuts from the demo evidence lane: CONFIRMED
 
