@@ -320,3 +320,7 @@ withholds. It counts nothing in real classes until Functions are deployed.
 
 **Second cut.** Audit eleven asked for one change: the switch-ledger records. The second cut adds
 them (twelve hunks, box (a), Q229) and the ledger notes; code and tests are unchanged.
+
+**Owner's yes to the first-load change (Q246, 23 December 2026, 00:55 UTC, relayed by the
+integrator).** For the second cut (`54b8d9e0…`), as audit eleven measured it in exact gzip bytes:
+sign-in 5 more, student 21 fewer, teacher 38 fewer, and the lazy Live Challenge chunk 69 more.
