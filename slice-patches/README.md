@@ -26,6 +26,18 @@ Bases: `main` is `c9734b4b6` for the checker and `e9327740c` for the ASVAB files
 
 **`PATH-OPEN-SKILLS-START-TEST.patch`** (now split into A and B, below): sha256 `1bb7d56cb1fe5ccbb7fd018fb5194fc95492c0d6c083f0284be3e9879ea2fcb8`, base `main` `c9734b4b6`, tree after `e9b8e9d8d5a0`. One test file, no product code. **It is red on `main`, 7 of 9, on purpose,** so it lands only with the cure in [the design](../docs/plans/path-practice-refused.md). CI's own step for My Math Path picks it up. With the trial cure that whole step passes, 21 of 21, in under 5 minutes.
 
+### HELD: the report of saved My Math Path settings
+
+`REPORT-SAVED-PATH-SETTINGS.patch`, sha256 `b8afdd3c003ba1bae16dc85b5934a064a681d88d177a6c3b78d11d19f26ad449`, base `main` `5e709c6d2`, tree after `93845abb9b9b`. It waits for the integrator's word, by file: `scripts/report-saved-path-settings.mjs` and `scripts/lib/savedPathSettings.mjs`.
+
+- **Only the owner runs it on the live project. It can change nothing.** No lane has run it on anything but the emulator with made-up classes.
+- It refuses unless the project is typed twice, and says what it will read before it reads.
+- Classes are shown by id and counts. `--names` adds names. It prints to the screen only.
+- **Ran:** the real command in the emulator on four made-up classes (a saved position, an override, a raised goal, nothing saved), and every document was the same afterwards. Its five tests, the operator tools' own tests, lint, the writing check and the ledger are clean.
+- **Seen red:** a write added, a write by a computed name, a field added to what is read, names shown unasked, and the lockout missed.
+- One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
+- No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
+
 ### On `main` `5e709c6d2`
 
 Nothing had to be cut again.
@@ -119,7 +131,7 @@ On `main` `c9734b4b6` with the two SECURE-TEST patches, the checker and ASVAB-FI
 | `validate:authoring-v5`, the authoring boundary, retired source, theme colour and answer acceptance audits | 0 |
 | The switch ledger, the writing check, lint, build, the first-load budget | 0 |
 | The checker over the new bank | 0 new faults, 0 changed answers |
-| Full platform suite, four shards | shards 1 to 3 are 0; the last is running |
+| Full platform suite, four shards | 0: 22,271 tests, 22,269 pass, 0 fail, 2 skipped |
 
 ## What ran
 

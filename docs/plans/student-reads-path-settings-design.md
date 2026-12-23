@@ -57,7 +57,7 @@ Weeks already stored keep their count and skills until they end.
 1. **Curriculum Pacing:** "Manual pacing override is active" means a position is saved. Under "Skill overrides" it says how many are active. "Show preview" lists what a new student would be offered once this lands.
 2. **Weekly Path:** "Sessions per week" shows the goal.
 
-**B. A read-only report, if there are too many classes to open.** One row for each class that has something saved: goal against the default, saved position, and how many skills are hidden, opened, recommended or made a priority, with the oldest date. It reads the three documents and the class list, no student record, and writes nothing. Overrides carry a date. Positions and goals do not, so their age cannot be shown. It would run against the emulator unless told otherwise, and **only the owner runs it on production.** It is not built.
+**B. A read-only report, if there are too many classes to open.** One row for each class that has something saved: goal against the default, saved position, and how many skills are hidden, opened, recommended or made a priority, with the oldest date. It reads the three documents and the class list, no student record, and writes nothing. Overrides carry a date. Positions and goals do not, so their age cannot be shown. **Only the owner runs it on production.** It is cut as a held patch, REPORT-SAVED-PATH-SETTINGS ([table](../../slice-patches/README.md)).
 
 **Recommended:** B, then clear what is stale, then land the cure.
 
