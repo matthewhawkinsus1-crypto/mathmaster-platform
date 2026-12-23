@@ -1,5 +1,5 @@
 import fs from 'node:fs'; const { chromium } = await import(`${process.env.RIG}/engine.mjs`);
-export const PORT = { main: 5410, p1: 5411, p12: 5412, a: 5413, b: 5414 };
+export const PORT = { main: 5410, p1: 5411, p12: 5412, f1: 5412, f2: 5413, f2c: 5414 };
 export const LAUNCH = { calc: '[data-graphing-calculator-launcher]', sheet: '[data-sat-reference-launcher]' };
 export const PANEL = { calc: '[data-exam-tool-panel="graphingCalculator"]', sheet: '[data-exam-tool-panel="referenceSheet"]' };
 export const launch = (text = 1) => chromium.launch({ args: ['--no-sandbox', `--blink-settings=defaultFontSize=${16 * text}`] });
@@ -14,7 +14,7 @@ export const openTest = async (p, own = false) => {
   await p.goto(`${p.app}tests`); const card = own ? p.locator('article', { hasText: 'Unit 5 Test: Data' }).first().getByRole('button').last() : p.locator('article', { hasText: /SAT/ }).first().getByRole('button', { name: /^(Start|Resume|Continue|Open)/ }).last();
   await card.click({ timeout: 30000 });
   for (let i = 0; i < 25 && !(await p.locator('[data-secure-question-column] main').count()); i += 1) { const b = p.getByRole('button', { name: /^(start|resume|begin).*test/i }).first(); if (await b.isVisible().catch(() => false)) await b.click().catch(() => {}); await p.waitForTimeout(400); }
-  await p.locator('[data-secure-question-column] main').waitFor();
+  await p.locator('[data-secure-question-column] main').waitFor({ timeout: 40000 });
 };
 export const openLesson = async (p) => {
   await p.locator('nav[aria-label="Student navigation"]').first().getByText('Assignments', { exact: true }).click(); await p.waitForTimeout(600);

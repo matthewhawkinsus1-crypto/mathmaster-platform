@@ -37,7 +37,7 @@ if (!(await db.doc('assignments/made-up-lesson').get()).exists) {
   await db.doc('assignments/made-up-lesson').set({ title: 'Data Lesson with References', schemaVersion: 5, assignmentType: 'practice', contentVersion: 1, assignedClassIds: [classId], assignedClassPeriods: ['Period 1'], releaseAt: Date.now() - 864e5, dueAt: Date.now() + 5 * 864e5, lateDueAt: Date.now() + 9 * 864e5, createdAt: new Date(Date.now() - 864e5).toISOString(), toolPolicy: { calculator: 'graphing' },
     sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions: [{ questionId: 'data-1', type: 'multiAnswer', referenceSheet: 'staarAlgebra1', alignmentKeys: ['texas:A.5A'], prompt: DATA.prompt, stimulus: { kind: 'table', table: Q.data.stimulus.table }, answerFields: [{ id: 'answer', label: 'Mean distance (miles)', answer: '38.6', inputProfile: 'text' }] }] }] });
 }
-for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(async (studentId, k) => {
+for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(async (studentId, k) => {
   await call('createStudentAccount', { studentId, firstName: 'Sam', lastName: `Example${from + i + k}`, displayName: `Sam Example${from + i + k}`, classId, classPeriod: 'Period 1', teacherEmail: school.teacher }, admin);
   await db.doc(`studentCredentials/${studentId}`).set({ studentIdKey: studentId, ...hashPasscode('2580'), resetRequired: false });
   const { session } = await call('createSecureExamSession', { studentId, examType: 'digitalSAT', questionCount: 14 }, teacher);

@@ -1,7 +1,69 @@
 # Audit: the question beside the calculator and the reference sheet
 
-- **State (2026-12-23):** patch 2 as it stands today is measured, device by device. Waiting for the two new cuts: (a) patch 2 with the added test, and (b) the second form. **No verdict here yet on either.**
-- **Read:** `claude/lane-secure-test-squeeze` @ `be2964f99b25`, on main `e9327740ce0d`.
+- **State (2026-12-23):** verdicts on both forms are below. My full suite run on form 2 is still going.
+- **Read:** `claude/lane-secure-test-squeeze` @ `ce78bb7d1042`, on main `e9327740ce0d`.
+
+## Verdicts
+
+| Patch | sha256 | Tree on `e9327740ce0d` | Verdict |
+| --- | --- | --- | --- |
+| 1. `TEST-TOOLS-ROOM-REMEASURED` | `b5e6b8a6ec24` | `66afc57c80a8` | **TAKE** (audit three's verdict; it still applies and passes the ledger) |
+| Form 1. `TEST-QUESTION-KEEPS-READABLE-WIDTH` | `82482607924d` | `2102b1f6f5f0` | **DO NOT TAKE.** It works as written, but it hides the whole question from students who need to copy numbers from it, most often those with large text in a teacher's own Test |
+| Form 2. `TEST-ONE-TOOL-FOR-LARGE-TEXT` | `ba0cc3d8e232` | `5fcbd3d82bd1` | **TAKE**, once the owner says yes |
+
+Both trees on `44403d0d1fe9` are the lane's too. Take one form, never both, in a pull request of its own after patch 1.
+
+## For the owner: what the student sees
+
+| Device | Today | Form 1 | Form 2 |
+| --- | --- | --- | --- |
+| Chromebook, ordinary text | one or both tools beside the question | the same | the same |
+| Chromebook, text at 150% or 200%, both tools pressed in a practice test | both open, the question two or three words a line | one tool at a time, five or six words a line | the same as form 1 |
+| Chromebook, text at 200%, calculator in a teacher's Test | the question beside the calculator | **no question until the calculator is closed** | as today |
+| 1024 wide, or zoom 125%, large text | the question beside the tool | **no question** at 200%; in a teacher's Test at 150% too | as today |
+| Zoom 150% | the question beside the tool | the same at ordinary text; **no question** at large text | as today |
+| Zoom 175% | a thin question beside the tool | **no question** | as today |
+| Upright tablet | a thin question beside the tool | **no question** | as today |
+| Phone | the tool covers the question | the same | the same |
+
+In every row the student can see the clock. "No question" means no task, no numbers, no answer box and no Next, until they close the tool. In the other rows of a Test all of these can be reached, by scrolling if needed.
+
+**One thing to add to the owner's question, for either form.** On an ordinary assignment at 1366 wide with text at 150% or 200%, opening the calculator now closes the reference sheet, and the other way round. Today both stay open, with the calculator half hidden under the sheet. I think the new way is better, but it is a change outside tests that the README does not mention. ([picture](ll-audit-test-squeeze/shots/09-assignment-sheet-then-calculator.jpg))
+
+Suggested words: "For students using large text on a Chromebook, may one tool be open at a time, in tests and on assignments, so the question or the calculator is not squeezed or covered?"
+
+Pictures: [tablet and 175% zoom, three ways](ll-audit-test-squeeze/shots/07-three-ways-tablet-and-zoom.jpg), [large text, three ways](ll-audit-test-squeeze/shots/08-three-ways-large-text.jpg).
+
+## Found on the way, already on main: the Test's scratchpad loses its drawing
+
+In a secure Test, draw on the scratchpad, press "Save & Close", and open it again: **the page is blank.** No calculator and no turning is needed, and no patch here causes it. I saw it on main, in a practice test.
+
+The cause is `openScratchpad` in `src/QuestionEngine.jsx:2117`. It asks its host for the saved pages and, when there is no answer, replaces the pages it was holding with nothing. The secure Test gives it no way to load or save. Ordinary assignments do; I did not test them.
+
+It needs a lane of its own.
+
+## How form 2 was checked
+
+- **Screens, compared with main:** a practice test, 82 of 84 the same; the two that differ are the large-text ones with both tools pressed, at 1366. A teacher's Test, 42 of 42 the same. An ordinary assignment with large text, 54 of 56 the same; the two that differ are the case above. At ordinary text its screens are the same too.
+- **Form 1** has the same code under `src/` as the patch 2 measured below, so the table below is its table.
+- **Nothing lost:** the same six walks as below, all passed. The reference sheet's place is kept. With both tools open and the window made narrower, or the text made larger, the tool in use stays.
+- **Scratchpad drawing:** lost on main and with both forms, by the fault above, so nothing can be said about it here.
+- **Security:** no security file is touched. Using the tools flags nothing, and leaving the tab is recorded as on main.
+- **Tests that can fail:** I broke form 2 eight ways and each was caught.
+- **First load, by content:** 0 bytes on all three pages, both forms. The budget check passes.
+- **Ledger:** exit 0 for each form over patch 1.
+
+| Applied before or after | Form 1 | Form 2 |
+| --- | --- | --- |
+| Save-retry draft alone (`06d2dec24345`) | `5c02f95a7447` | `bbd1ad408c95` |
+| The four late-answer patches, then their save-retry draft (`e4bd919758f2`) | `d263e3ebd01b` | `89a8bf6ecb92` |
+| Storage patch (`be522d925339`) | `1033cfe6bff3` | `cda1c7e9ffe7` |
+
+These are the lane's trees, the same in both orders. Applied only, not run. **The save-retry draft and the storage patch conflict with each other** in one ledger record (`SecureExamContainer.jsx.json`), with or without these forms.
+
+**Not run on the new cuts:** Safari, Firefox, real devices, real full screen, the browser's own zoom, STAAR mode, dark mode, forced colours, and the lane's own browser checks. The lane's separate patch for the assignment sheet lying over the question has not reached me.
+
+# Earlier: patch 2 as first cut (`82723d9050e9`), device by device
 
 ## New since the first audit
 
@@ -80,6 +142,7 @@ The scripts are in `ll-audit-test-squeeze/rig/`.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| Ordinary assignment, upright tablet or 175% zoom, press References | The sheet covers half of the task, the table and the answer box | yes | student | `src/App.css:1091` at 768 upright; the rule at 781 not found | made-up lesson with a table |
+| Secure Test, More or work bar, Scratchpad: draw, Save & Close, open again | The drawing is gone | yes | student | `src/QuestionEngine.jsx:2117` | made-up student and question |
+| Ordinary assignment, upright tablet or 175% zoom, press References | The sheet covers half of the task, the table and the answer box | yes | student | `src/App.css:1091` at 768 upright; at 781, `src/components/student/MathToolMobileLayout.css:53` (found by the lane) | made-up lesson with a table |
 | Ordinary assignment, 1366 wide, browser text at 200%, scroll to the answer box | The button bar at the bottom covers the answer box | yes | student | the bar is `mathmaster-desktop-action-bar`; line not looked for | the same |
 | The same sheet | "Close" runs over the edge of its button | no | student | `src/components/assessment/AssignmentReferenceSheet.jsx` | the same |

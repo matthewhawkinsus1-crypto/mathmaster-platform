@@ -36,4 +36,4 @@ await Promise.all(TEXT.map(async (text, ti) => { const browser = await launch(te
       if (p.problems.length) console.log(tag, 'page errors', p.problems);
     } catch (e) { console.log(`${tag} STOPPED ${e.message.split('\n')[0]}`); await p?.screenshot({ path: `${out}/${tag}-STOPPED.png` }); } }));
   await browser.close(); }));
-fs.writeFileSync(`${process.env.S}/shots/${surface}-${builds.replace(/,/g, '_')}.json`, JSON.stringify(rows)); console.log(`${surface}: ${rows.length} cells`);
+fs.writeFileSync(`${process.env.S}/shots/${surface}-${builds.replace(/,/g, '_')}${process.env.PART || ''}.json`, JSON.stringify(rows)); console.log(`${surface}: ${rows.length} cells`);
