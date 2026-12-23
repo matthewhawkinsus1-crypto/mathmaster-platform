@@ -4,6 +4,48 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### GRADES-CAUGHT-UP (teacher first hour lane), read 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+
+- sha256 read: `8065012a6e39783d3b3dd24c31d927b498cb26194b0cf4e32e4b10a0499ce480`, `slice-patches/grades-caught-up.patch` on `claude/lane-review-teacher-first-hour`. Trees rebuilt: `143559eb305e0d58ad7302bc8c3837a21cea1215` on main `e9327740c` and `5744e22607a9cab1d8f9bf0b59ff85a0f8291063` on main `2e9ff54b9`, both as stated.
+- First load by content 0 on sign-in and both Homes. Ledger 0, lint 0. No grade and no server function changes.
+
+**Why a change is needed.** For a Test, the patch goes by the row's Start button, and that button is there even while the student can do nothing. I ran the app's own rules for eight stages of a Test:
+
+| Stage of the Test | Can the student act? | With the patch | With the change below |
+| --- | --- | --- | --- |
+| Review done, the teacher has not opened the Test | no | **"You still have open work in Assignments."** | "You're all caught up" |
+| Test ready, or in progress | yes | still open work | still open work |
+| Corrections to do | yes | the list is shown | the list is shown |
+| Submitted, retest being prepared, or passed | no | "You're all caught up" | "You're all caught up" |
+
+**The exact change**, in `src/components/student/StudentGradeCenter.jsx`: in `hasOpenWork`, `(today && !today.testCycle` becomes `(today`. The dashboard already works out whether a Test can be worked on now. The comment and the check in `gradesCaughtUp.test.mjs` that says a Test's row button is the answer then need turning round: a Test that cannot be worked on now is not open work. I tried the change on all eight stages. The recut has a new hash, and I need to read it again.
+
+**The question to put to the owner:** when nothing can be made up but a student still has open work, may Grades say "Nothing to make up right now. You still have open work in Assignments." instead of "You're all caught up"?
+
+**What the lane asked**
+
+- *Are the two edited tests looser?* No. The browser check asks for the new words and refuses the old ones, where it only asked for the old ones. The other still pins the whole line that draws the list, with the new property in it.
+- *Open work when nothing can be done, or the reverse?* For a Test waiting on the teacher, yes, as above. For ordinary lessons I found none by reading: work that is finished, excused, closed by the teacher, settled by a teacher's grade or waiting for a section to open is left out.
+- *Only a Recovery left:* the dashboard counts that as work the student can do, so the sentence is true if it is ever shown. I read this and did not run it.
+
+**What ran.** Its tests and the other Grades tests: 67 of 67. Faults planted: 9, all red. `studentGradesRaise` in the browser at 1366 by 768 and 390 by 844: 2 red on main, passes with the patch. **Not run:** the whole suite (the lane reports it green on `e9327740c`), the rules suite, build:firebase, Firefox, Safari. The sentence was seen on the test page, not in the running school.
+
+### ASSIGNMENT-SHEET-BESIDE-QUESTION (secure Test squeeze lane), read 2026-12-23: TAKE, once the owner says yes
+
+**It lands only together with ASSIGNMENT-SHEET-ON-A-PHONE**, by the lead's rule. I have not read that one: its hash was still changing.
+
+- sha256 read: `d64ab76431fa485f3b589b3add9757138d87f19c4d0a5c0b0566152ee4b8fd76`. Trees rebuilt: `e094a0e7ad4181c2980f047550edf77a35d0d5bf` on main `e9327740c`, as stated, and `882c5334fc4ab90f7598fd13079b3daf59812abb` on main `2e9ff54b9`.
+- First load by content 0 on all three. Ledger 0, lint 0. One file under `src/`.
+- **It does what it says.** Its browser check misses at 3 of 6 sizes on main (768 by 1024, 780 by 439, 844 by 390) and passes at all 6 with the patch. At 820, 1024 and 1366 the question is the same width as before. On main at 768 and at 844, a press on the answer box was refused because the sheet lay over it; with the patch it can be typed in.
+- **Turning the screen with the sheet open** works both ways on a tablet, and from sideways to upright on a phone. Closing it gives the question back exactly what it had.
+- Faults planted: 3, all red. The tests that name the sheet: 61 of 61.
+
+**The question to put to the owner:** on an upright tablet, or a small screen held sideways, may the reference sheet sit beside the question, which gets narrower, instead of lying over half of it?
+
+**Worth knowing, not from this patch.** In Work View at 768 wide the sheet still covers part of the answer box; main does the same. The sheet's Close button runs a few pixels past its own edge on a test page, with and without the patch.
+
+**Not run:** the whole suite (the lane reports it clean), the sheet and the graphing calculator open together (my script could not find the calculator's button), the real assignment screen (I used the lane's test page with the real question engine), text at 200%, touch, Firefox, Safari, the rules suite, build:firebase.
+
 ### Batch 2 of the student screens lane, read 2026-12-23: ten patches
 
 Read at `claude/lane-polish-student-screens` @ `f7a1ec456b839e5ec1400decbcec37e5d074925c`, rebuilt on main `2e9ff54b9927ae09a6f1065fd8adde3a4ac47be6`. Every tree matches the one the lane states. The switch ledger exits 0 for each. Lint 0 on the ten together. No server function changes.
