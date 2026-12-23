@@ -29,7 +29,7 @@
 | `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
 | `REVIEW-TITLE-ONCE` | `44403d0d1` | `e367349e20952124c22d615f3d8975bc3607ee851edcd537081f424231e3b30c` | `7826125dcd3dbe6e7f43eda6d2787d75c8ddad8c` |
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
-| `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `df9d2be50a15153d4d586cb661f00921c594520721484cd0f38aa492ddcc485e` | `f1f2ff40b05de95084b513f5717a4b31f159b3f8` |
+| `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `2d3fe252e63eab0f1ff2e5bbce483ca4fc1395327b981cf48ce78ef2c3d4624e` | `da4bb647041df908adf9051529198fab7c152b87` |
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
 | `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51` | `42fe62f5031fae904ee457c325b8656b0077ba1d` |
 | `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `61d042a417770c496c38ade32ddb22020269a06afede62e18db8114be0df92c2` | `9a5aedfd77d01006c8e45785b818570faa7f7404` |
@@ -40,7 +40,7 @@
 
 **On main `06dfdc163` (tree `27839cff8fbb`):** the seven patches cut on `870b3d781` apply cleanly, one at a time. `REVIEW-TITLE-ONCE` still needs #901 first.
 
-**Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `EXIT-TICKET-BACK-UNTIMED`; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` changed for audit one's points as well; each part below says how. The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
+**Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST` and `REVIEW-TITLE-ONCE`, and in `EXIT-TICKET-BACK-UNTIMED` but for one test line that audit three asked for; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` changed for audit one's points as well; each part below says how. The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
 
 **What the runs below were on:** the on-screen checks were done on the cuts on `06dfdc163`.
 
@@ -79,7 +79,7 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **Demo school, shared sealed rig, 1366 and 1024 by 768:** both exit tickets of 3×3 Systems taken out and saved, then one put back and saved: "Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup." Putting the second one back says nothing more. Following the advice turns the timing on.
 - **Is it true?** Yes: at 1366, with the class's Warm-Up running, a student picked "Exit ticket (DOL) Q1" from the question list and it opened.
 - **Known remainder**, now in the note of `EXIT-TICKET-TIMING-ENDS`: in an older lesson with no exit ticket section, a teacher can take out the very question being timed, and another is timed in its place, as on main.
-- **Tests:** three more in `exitTicketTimingAfterEdit.test.mjs` (13 in all); three planted faults, each red. 163 tests in the files that name this code pass.
+- **Tests:** three more in `exitTicketTimingAfterEdit.test.mjs` (13 in all); four planted faults, each red. Audit three ran 2,256 saves over the 47 lessons with an exit ticket: the notice shows in the 141 where a ticket comes back while the timing is off, and in no other. 163 tests in the files that name this code pass.
 
 ## `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` (a draft; lands nowhere before the integrator's go-ahead by file)
 

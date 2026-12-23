@@ -1,15 +1,15 @@
-From fc4867a2eafdefd3963b6a368dfd343e8bf6b66d Mon Sep 17 00:00:00 2001
+From 60963de29e57ecada6b6a690d34e3bdb27b6df92 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:46:44 +0000
+Date: Wed, 23 Dec 2026 04:03:10 +0000
 Subject: [PATCH 1/2] Putting an exit ticket back says its timing is still off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../notes/exit-ticket-back-untimed.md         | 11 ++++++++
+ .../notes/exit-ticket-back-untimed.md         | 11 +++++++
  .../notes/exit-ticket-timing-ends.md          |  2 ++
- src/app/teacher/workspaceAssignmentActions.js | 11 ++++++++
- .../exitTicketTimingAfterEdit.test.mjs        | 28 +++++++++++++++++++
- 4 files changed, 52 insertions(+)
+ src/app/teacher/workspaceAssignmentActions.js | 11 +++++++
+ .../exitTicketTimingAfterEdit.test.mjs        | 29 +++++++++++++++++++
+ 4 files changed, 53 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
@@ -70,7 +70,7 @@ index 31330e386..17a87b38f 100644
      setQuestionEditorAssignment(null);
      await fetchAssignments();
 diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
-index a22961415..5eebf206e 100644
+index a22961415..483ac8101 100644
 --- a/tests/platform/exitTicketTimingAfterEdit.test.mjs
 +++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 @@ -28,6 +28,8 @@ const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
@@ -82,7 +82,7 @@ index a22961415..5eebf206e 100644
  let app;
  let compiledPatch;
  before(async () => {
-@@ -165,3 +167,29 @@ test('a changed grade weight with the exit ticket kept: its timing stays, and on
+@@ -165,3 +167,30 @@ test('a changed grade weight with the exit ticket kept: its timing stays, and on
    assert.equal('dol.enabled' in saved.data, false);
    assert.deepEqual(saved.notices, []);
  });
@@ -108,6 +108,7 @@ index a22961415..5eebf206e 100644
 +  const back = (await save(await emptied(), putBack)).after;
 +  assert.deepEqual((await save(back, (questions) => questions)).notices, []);
 +  assert.deepEqual((await save(lesson({ dol: { enabled: false } }), (questions) => questions)).notices, []);
++  assert.deepEqual((await save(await emptied(), (questions) => questions)).notices, [], 'a lesson that still has none');
 +  const timed = await emptied();
 +  timed.dol.enabled = true;
 +  assert.deepEqual((await save(timed, putBack)).notices, []);
@@ -116,9 +117,9 @@ index a22961415..5eebf206e 100644
 2.43.0
 
 
-From 94acf172c47c1a15eefaa5bc1bdb7265350cf0a1 Mon Sep 17 00:00:00 2001
+From a695ad8c2540ee04100de35ba9388c900ea41473 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:46:45 +0000
+Date: Wed, 23 Dec 2026 04:03:12 +0000
 Subject: [PATCH 2/2] Switch ledger: Putting an exit ticket back says its
  timing is still off
 
