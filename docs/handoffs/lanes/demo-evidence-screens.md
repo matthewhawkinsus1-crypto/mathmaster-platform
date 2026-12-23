@@ -4,7 +4,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 ## 23 December 2026, 14:12 UTC: the browser results below were drawn in the wrong font
 
-These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is wider. A word that fits here can clip or wrap on CI. **So no browser job that measures anything counts until it has run again in CI's fonts.** One red here was probably the font: `pass3-graph-feature-rush` failed with the twelve, and the runner's lane saw the same job fail on `main` alone in Inter and pass whole in CI's fonts. It is in the list to run again.
+These containers drew the app's text in Inter. CI draws some of it in DejaVu Sans, which is wider, and most student and teacher screens in Liberation Sans, which is narrower. So a layout pass in Inter may fail on CI, and a layout red in Inter may be false. **So no browser job that measures anything counts until it has run again in CI's fonts.** One red here was probably the font: `pass3-graph-feature-rush` failed with the twelve, and the runner's lane saw the same job fail on `main` alone in Inter and pass whole in CI's fonts. It is in the list to run again.
 
 | Results, on both `2e9ff54b9927` and `c9734b4b6bbe` | Standing |
 | --- | --- |
@@ -12,6 +12,8 @@ These containers draw plain text in Inter; CI draws it in DejaVu Sans, which is 
 | `private-controls`; `teacher-drafts`; and, inside `teams-family-emails`, `teamsEmailPage` and `teamsReportCardPage` | Kept, drawn in Inter: none of these measures anything. The first two pass; the other two are the known local row |
 | Full suite, tool tests, plain checks, builds, first-load bytes, emulator suite | Not affected: no browser |
 | Pictures 01 to 44 | **All drawn in Inter.** They show the right words and numbers. Line breaks and widths can differ in CI's fonts. Any retaken for the owner will be in CI's fonts |
+
+**Nothing in this lane was changed, held or blocked because of a layout red**, so no decision has to be looked at again.
 
 **Running again now, in CI's fonts:** 67 of the 69 jobs, on the twelve together on `c9734b4b6bbe`, teacher side first.
 
