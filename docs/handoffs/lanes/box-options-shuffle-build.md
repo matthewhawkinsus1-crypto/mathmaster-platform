@@ -5,6 +5,12 @@
 
 ## Latest, newest first
 
+### 2026-12-23 15:05 UTC: one red in CI's fonts, and the math fonts
+
+- **Red: `student-runtime`, on 1 + 2C, main `0d0883f236ff`, in CI's fonts.** One check of `composedOutcomePolicy.mjs`: "DOL model: the table does not claim to be checked against a function the student never wrote". Every other check in it passed, and so did the job's 14 other drivers. The check reads the page's words once, as soon as the network is quiet, on the driver's first page. The later checks on the same page passed. It passed twice before in Inter, on 1 + 2C and on 1 + 2A. The machine was loaded (about 12 on 4 processors). **Likely cause: the words were not drawn yet. Not proved.** Its one re-run is by itself on a quiet machine; if red again, main alone.
+- **Math fonts and a linked `node_modules`:** this lane's trees do link theirs. **No result waits for it.** CI's jobs through the rig get the packages mounted inside their own copy, and no server log there shows a refused file. This lane's own screen checks in the real app did run with links. They read the order of written choices with no formula in them.
+- **Platform suite on 1 + 2C-MIN, main `0d0883f236ff`:** shards 1 to 3 exit 0, 16,874 tests, 16,872 passed, 0 failed, 2 skipped. Shard 4 is running.
+
 ### 2026-12-23 14:35 UTC: the browser jobs start again in CI's fonts
 
 **Every browser job, screen check and picture in the entries below this one was drawn in Inter, which CI does not use.** Some of CI's text is wider than that (`system-ui`, in DejaVu Sans) and some narrower (`"Segoe UI"`, in Liberation Sans, on most screens). So by the lanes lead's ruling a check that measures text, size or position in Inter is not counted, whether it passed or failed. Nothing in this lane was changed or held because of such a check.
