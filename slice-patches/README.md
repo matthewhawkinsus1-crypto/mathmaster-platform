@@ -199,7 +199,7 @@ Each ran with its patch and on main, at 1366 by 768 and, where height matters, 6
 
 ## Two held patches: STAAR view's colour choices
 
-**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **The browser results below are from the cuts on main `2e9ff54b9927`;** the patches' own lines are the same.
+**Held, each for the owner's own yes. Not for audit yet:** the test folders, CI's browser jobs and the first-load count are still to run. Base: main `c9734b4b6bbe`. The second goes on top of the first; the first can land by itself. On each of these cuts, `switchLedger.test.mjs`, `staarShell.test.mjs` and `audit:theme-colors` exit 0. **The browser results below are from earlier cuts, on main `2e9ff54b9927`.** The product lines are the same. One line of the second patch's check is newer than those results and has not run in a browser yet: it fails if no formula digit is seen.
 
 | Patch | What a student sees | sha256 | Tree |
 | --- | --- | --- | --- |
