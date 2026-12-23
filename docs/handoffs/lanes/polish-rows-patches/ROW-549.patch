@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json b/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..b9ce4e57e591d64f5b4e6014dd11c0749ce3b010
+index 0000000000000000000000000000000000000000..4476cb209a2d97942878a4d4319c603ad7c41f83
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/absoluteValueForms.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"333586d4c46e0c91","at":"+1,108 (added)","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"}
++{"key":"5e8bd9fb733a4d8b","at":"+1,108 (added)","box":"d","what":"the reader: each absolute value as one letter, so |x-3| over 2 is |x-3|/2 and |x||y| is |x|*|y|; bars in doubt are not read: a right answer the grader marked wrong; it can only turn a refusal into a right; absoluteValueForms.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 index 1ba753c3275b90f54c78d879a28a4dabe40b34e8..3abca2299b688d0802898c49a278fc41ea119c1a 100644
@@ -45,14 +45,14 @@ index 0000000000000000000000000000000000000000..79533fc5c21e407fb73e6e985483076e
 +**Needs a Functions deploy.** No stored work is marked again. **It waits for the owner's yes.**
 diff --git a/functions/shared/absoluteValueForms.mjs b/functions/shared/absoluteValueForms.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d37fb30ab97a7f88410a6ec7be8a693ae7c7e619
+index 0000000000000000000000000000000000000000..6bb653687753f747f3a5d8e11599bbd7640db9dd
 --- /dev/null
 +++ b/functions/shared/absoluteValueForms.mjs
 @@ -0,0 +1,108 @@
 +/*
 + * AN ABSOLUTE VALUE IS ONE FACTOR, HOWEVER THE BOX WRITES WHAT IS ROUND IT.
 + *
-+ * The answer box turns the slash of `|x-3|/2` into `\frac{\left|x-3\right|}{2}`
++ * The answer box turns the slash of `|x-3|/2` into `\frac{\left|x-3\right|}{2}`.
 + * The reader that stacks a plain-text quotient knows numbers, letters and
 + * brackets, not bars, so the key's own answer was marked wrong; and `|x||y|` was
 + * refused for the key `|x|*|y|`. Here each absolute value is written as one
