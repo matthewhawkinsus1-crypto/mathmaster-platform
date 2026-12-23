@@ -4,7 +4,7 @@ Branch `claude/lane-together-tester-two`. Base: `main` `3c11bfcefb1f` (tree `ea6
 
 ## Plane Space and Shapes in Exit Tickets, Quizzes and Tests
 
-A separate order: [kept-out-of-tests.md](together-tester-two/kept-out-of-tests.md). One real hole, Shapes as a version of a quiz question, and one decision for the owner.
+A separate order: [kept-out-of-tests.md](together-tester-two/kept-out-of-tests.md). Re-run on `main` `06dfdc16382a`: nothing changed. One real hole, Shapes as a version of a quiz question; the server marks it, and a teacher can reach it by hand through Paste AI Replacement, not by uploading. A title or a purpose can be set to exit ticket or test by hand, and the work stays Classwork. One decision for the owner. On the way: F6.
 
 ## Step 3: the walk, every switch on
 
@@ -129,8 +129,8 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 | F2 | SERIOUS | The same pair | **"Turn the planes" opens with Submit below the screen** (764 to 808 of 768), with Start over and Sound. In today's view Submit is on the screen, but the picture's turn buttons and Reset view are cut (736 to 780). [Picture](together-tester-two/pictures/F2-turn-the-planes-submit-below.png) |
 | F3 | SERIOUS for a demo | All off too; worse in the new student view. Not caused by Grab the Graph | **After Submit on a graph match, the graph leaves the screen.** "Correct!" is read under an empty panel. All off, a strip of the graph is left (-248 to 132, under the bars); in the new view none (-461 to -227). The long "Transformation bridge" panel pushes the verdict down. One Submit in each of four builds, three with all on. [Picture](together-tester-two/pictures/F3-correct-under-an-empty-panel.png) |
 | F4 | SERIOUS for a demo | All off too | **The graph to match is squashed.** A unit up is 62% of a unit across, so y = \|x\| is not at 45 degrees; 54% with Grab the Graph. The new view keeps the shape but the grid is 291 by 156 px, so Grab's half step up is about 5 px. Measured twice in the new view with Grab, once in each other build. [Picture](together-tester-two/pictures/F4-squashed-graph.png) |
-
 | F5 | MINOR, reported, not bisected here | All on. The grades 6-8 lane reports the same button covering long questions, without these switches | **A bar-graph question opens with its answer box behind "Check my answer".** The button floats at 710 to 758; the box begins at 746, and its label is hidden. Scrolling shows it. Two students. [Picture](together-tester-two/pictures/F5-display-answer-box-under-button.png) |
+| F6 | SERIOUS when it happens; it needs an AI reply that leaves out the question's role, which the copied request asks it to keep | **All off too: plain `main` `06dfdc16382a`, one run; two runs with all on.** Not caused by any switch | **A quiz question repaired by pasting an AI reply leaves the quiz.** The editor says "Question replacement accepted", with no word about the section; after Save the lesson holds an empty Quiz and a new Practice section with the question in it. Elena Navarro, new teacher view, 1366 by 768: a quiz kept in the Library, its question editor, Repair / Rewrite with AI, Paste AI Replacement, Save. [Picture, accepted](together-tester-two/pictures/F6-pasted-main.png). What a student is then given was not opened |
 
 ### For the merge order only (no visitor sees these)
 
@@ -151,6 +151,9 @@ Raise only. Each row was seen on one walk, in the new teacher and student views;
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 |---|---|---|---|---|---|
+| Edit questions on a Library lesson, ↓ on the last question of a section | The card moves below the next section's question; Save puts it back and says nothing | no | teacher | `AssignmentQuestionEditorBase.jsx:320` | Elena Navarro; a made-up two-section lesson; all on |
+| Edit questions, after an AI reply is pasted | The green "Question replacement accepted" notice, which says to save, lies over Save Assignment Questions. [Picture](together-tester-two/pictures/F6-pasted-main.png) | yes | teacher | | Elena Navarro; plain `main`, all off |
+| Last question of a section, new student view, after Submit | "Continue to your results" is cut off in the right-hand column: "Continue to your re" | yes | student | | Kai Adler; all on; one look |
 | Plane Space or Shapes, student with the Larger text support, new student view | Buttons and tabs grow a great deal; the task, the directions and the words beside the controls do not. "More" is cut to "Mo…", "Assignments" fills the rail edge to edge. [Picture](together-tester-two/pictures/P-larger-text-plane-space.png) | yes | student | `studentQuestion.css` | Quinn Adler; all on |
 | Any question, new student view, while the Warm-Up is open | "Warm-Up is active" lies over half of Submit in Build it until it is closed | yes | student | | Kai Adler; all on |
 | Any question, new student view | "Warm-Up open" twice and "Full screen" twice on one screen; "Open Work View" hangs over the edge of the tool's blue title bar | yes | student | | Kai Adler; all on |
