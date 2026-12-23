@@ -1,0 +1,402 @@
+From 0d6225f21b57e6d54c887b8b34fde09e163c5741 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:27:56 +0000
+Subject: [PATCH] Want a solved inequality solved
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../shared/answerEquivalence.mjs.json         |  10 +-
+ .../notes/checker-findings-b2.md              |  11 ++
+ .../interaction/answerShapeGuard.js.json      |   2 +
+ functions/shared/answerEquivalence.mjs        |  85 +++++------
+ src/platform/interaction/answerShapeGuard.js  |  10 +-
+ .../platform/solvedInequalityAnswer.test.mjs  | 134 ++++++++++++++++++
+ tests/platform/solverRace.test.mjs            |  10 +-
+ 7 files changed, 208 insertions(+), 54 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b2.md
+ create mode 100644 tests/platform/solvedInequalityAnswer.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index c18cca88e..8242abf77 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,11 +1,15 @@
+ [
+ {"key":"02d0d9882808311b","at":"+213,4","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"04db7c9e3e2b2415","at":"+2078","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"17e77a2432b32231","at":"+811,7","box":"c","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): a comment: row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load."},
++{"key":"236277e96911b78e","at":"+2192","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"427b97c86d11d8af","at":"+839","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"54bfca77cf36c944","at":"+858","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"604716622f8786d5","at":"+1463","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"741caceb215227cb","at":"+219,2","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"77e91ca102556346","at":"+250","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"863d1b403f1eda53","at":"+2381,3","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a25481e3b9b7ba43","at":"+430","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+@@ -14,6 +18,10 @@
+ {"key":"abadcbcec6f95cbf","at":"+851","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"bd1bdd18dea24e41","at":"+1432,16","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"cc2b2132de156ae1","at":"+2073,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"ce6e220527ad79b4","at":"+2177,2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"e1cf5ff7dcd4f768","at":"+2367","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+-{"key":"eea96cda96936b9e","at":"+228","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."}
++{"key":"e492b3a5046a3951","at":"+826,5","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"eea96cda96936b9e","at":"+228","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"f1ac8b9491a0373a","at":"+819,6","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"f6a17b42972ce530","at":"+2324,12","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-b2.md b/docs/plans/switch-ledger/notes/checker-findings-b2.md
+new file mode 100644
+index 000000000..d490056e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-b2.md
+@@ -0,0 +1,11 @@
++# CHECKER-FINDINGS-B2: why each box
++
++Rows 5, M7, M16 and M46 of `docs/plans/2026-12-22-checker-findings-triage.md`. The owner's page is `docs/plans/2026-12-22-solved-inequality-owner-page.md`. **It needs the owner's own yes: it makes answers wrong that are right today.**
++
++Box d (a fix to live grading; a hunk that is only a comment is box c). `functions/shared/answerEquivalence.mjs` and `src/platform/interaction/answerShapeGuard.js`. No switch is possible: the lesson screen and the server share the first file.
++
++- **The fix.** Where the key is a solved inequality, `m>175`, a typed answer must have its letter alone too. `6000-16m<3200` and `2m>350` are no longer right. `175<m`, `m>350/2` and `m>174+1` still are.
++- **In a lesson it is held, not marked wrong:** "Solve it: get the letter alone on one side, with the number on the other." No try is used. My Math Path has no key on the device, so there it is marked wrong.
++- **Only a typed answer.** The comparison the graphing tools, answer choices and Solver Race use is as it was. A key with two letters, a chain, or a name in function notation is read as before.
++- **What pays for it.** The one-letter inequality reader in the same file is written more tightly. It read 247,438 texts the same as main's, and it has a test of its own.
++- **One test moved, `solverRace.test.mjs:556`.** Its title and comment said that assignments and My Math Path keep taking an unsolved inequality, and this patch ends that for typed answers. All its old checks still hold, because the shared comparison is unchanged; the words now say what is true, and one check is added.
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index e33e2e709..b2e249983 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"1560d75bd0298149","at":"+2","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a lesson box keyed by a solved inequality holds an unsolved one with a sentence, and no try is used. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
++{"key":"937b5d8f0e4f42bb","at":"+88,8","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a lesson box keyed by a solved inequality holds an unsolved one with a sentence, and no try is used. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"eb0dc2be05aaad1d","at":"+62,9","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
+ ]
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 7eba41806..1df8c0900 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -808,50 +808,26 @@ export const parseFiniteSetNotation = (value) => {
+ 
+ export const looksLikeFiniteSetNotation = (value) => parseFiniteSetNotation(value) !== null;
+ 
++/*
++ * One letter between numbers: `x>4`, `4<x`, `4<x<=9`. Range quantities are
++ * routinely written either as V or V(t), f or f(x); in an inequality these name
++ * the same dependent quantity, and the argument is notation, not a second
++ * variable. Deliberately narrow: one function letter and one single-letter
++ * argument only.
++ */
+ const canonicalSimpleInequality = (value) => {
+-  const text = normalizeAnswer(value);
+-  if (!text || text.includes('!=')) return null;
+-
+-  // Range quantities are routinely written either as V or V(t), f or f(x).
+-  // In an inequality these name the same dependent quantity; the argument is
+-  // notation, not a second mathematical variable. Keep this deliberately
+-  // narrow: one function letter and one single-letter argument only.
+-  const quantityPattern = '[a-z](?:\\([a-z]\\))?';
+-  const canonicalQuantity = (variable) => {
+-    const match = /^([a-z])(?:\([a-z]\))?$/.exec(String(variable || ''));
+-    return match ? match[1] : null;
+-  };
+-
+-  const constraint = (variable, operator, bound) => {
+-    const numeric = asNumber(bound);
+-    const quantity = canonicalQuantity(variable);
+-    if (!quantity || numeric === null) return null;
+-    const side = operator === '>' || operator === '>=' ? 'lower' : 'upper';
+-    return { variable: quantity, side, operator, bound: numeric };
+-  };
+-
+-  const direct = text.match(new RegExp('^(' + quantityPattern + ')(<=|>=|<|>)(-?\\d+(?:\\.\\d+)?)$'));
+-  if (direct) {
+-    const item = constraint(direct[1], direct[2], direct[3]);
+-    return item ? { variable: item.variable, constraints: [item] } : null;
+-  }
+-
+-  const reversed = text.match(new RegExp('^(-?\\d+(?:\\.\\d+)?)(<=|>=|<|>)(' + quantityPattern + ')$'));
+-  if (reversed) {
+-    const item = constraint(reversed[3], REVERSED_RELATION[reversed[2]], reversed[1]);
+-    return item ? { variable: item.variable, constraints: [item] } : null;
+-  }
+-
+-  const chained = text.match(new RegExp('^(-?\\d+(?:\\.\\d+)?)(<=|>=|<|>)(' + quantityPattern + ')(<=|>=|<|>)(-?\\d+(?:\\.\\d+)?)$'));
+-  if (!chained) return null;
+-
+-  const first = constraint(chained[3], REVERSED_RELATION[chained[2]], chained[1]);
+-  const second = constraint(chained[3], chained[4], chained[5]);
+-  if (!first || !second) return null;
+-  return {
+-    variable: first.variable,
+-    constraints: [first, second].sort((a, b) => a.side.localeCompare(b.side)),
++  // `4<x<=9` is 4, <, x, <=, 9.
++  const [first, sign, middle, nextSign, last, ...more] = normalizeAnswer(value).split(/([<>]=?)/);
++  const constraint = (quantity, operator, bound) => {
++    const name = /^([a-z])(\([a-z]\))?$/.exec(quantity);
++    return name && /^-?\d+(\.\d+)?$/.test(bound)
++      ? { variable: name[1], operator, bound: Number(bound) } : null;
+   };
++  // `4<x` is `x>4`: the bound first, its sign turned round.
++  const turned = constraint(middle, REVERSED_RELATION[sign], first);
++  const constraints = nextSign ? [turned, constraint(middle, nextSign, last)] : [constraint(first, sign, middle) || turned];
++  return !more.length && constraints.every(Boolean)
++    ? { variable: constraints[0].variable, constraints: constraints.sort((a, b) => b.operator.charCodeAt() - a.operator.charCodeAt()) } : null;
+ };
+ 
+ export const sameSimpleInequality = (left, right, tolerance = 1e-6) => {
+@@ -860,8 +836,7 @@ export const sameSimpleInequality = (left, right, tolerance = 1e-6) => {
+   if (!a || !b || a.variable !== b.variable || a.constraints.length !== b.constraints.length) return false;
+   return a.constraints.every((constraint, index) => {
+     const other = b.constraints[index];
+-    return constraint.side === other.side
+-      && constraint.operator === other.operator
++    return constraint.operator === other.operator
+       && Math.abs(constraint.bound - other.bound) <= tolerance;
+   });
+ };
+@@ -2199,8 +2174,8 @@ const compoundInequalitySet = (value) => {
+       if (variable !== null && parsed.variable !== variable) return null;
+       variable = parsed.variable;
+       for (const constraint of parsed.constraints) {
+-        const closed = constraint.operator === '<=' || constraint.operator === '>=';
+-        if (constraint.side === 'lower') {
++        const closed = constraint.operator.length > 1;
++        if (constraint.operator[0] === '>') {
+           if (constraint.bound > interval.min || (constraint.bound === interval.min && !closed)) interval = { ...interval, min: constraint.bound, minClosed: closed };
+         } else if (constraint.bound < interval.max || (constraint.bound === interval.max && !closed)) {
+           interval = { ...interval, max: constraint.bound, maxClosed: closed };
+@@ -2214,7 +2189,7 @@ const compoundInequalitySet = (value) => {
+   // spellings of the same set compare equal.
+   const pieces = groups
+     .filter((piece) => piece.min < piece.max || (piece.min === piece.max && piece.minClosed && piece.maxClosed))
+-    .sort((a, b) => a.min - b.min || Number(b.minClosed) - Number(a.minClosed));
++    .sort((a, b) => a.min - b.min || b.minClosed - a.minClosed);
+   const merged = [];
+   for (const piece of pieces) {
+     const last = merged[merged.length - 1];
+@@ -2346,6 +2321,18 @@ const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
+   return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
+ };
+ 
++/**
++ * SOLVED FORM: one letter alone on one side of one relation, and no letter on
++ * the other: `m>175`, `175<m`, `x=2`. False for any other single relation
++ * (`6000-16m<3200`, `2m>350`), and null for what is not one: a chain, or an
++ * entry still being typed (`5>`). A name in function notation is not a letter.
++ */
++export const letterAlone = (value) => {
++  const [first, , second, ...more] = withoutWholeBrackets(normalizeAnswer(value)).split(/([<>]=?|!?=)/);
++  const alone = (one, other) => /^1?[a-z]$/i.test(one) && !/[a-z]/i.test(other.replace(/\\[a-z]+/g, ''));
++  return first && second && !more.length ? alone(first, second) || alone(second, first) : null;
++};
++
+ /*
+  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
+  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
+@@ -2391,7 +2378,9 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
+   if (sameNumericPair(left, right, tolerance, { mixedNumbers: orderedPair })) return true;
+   if (sameNumberWithVariableName(left, right, tolerance)) return true;
+   if (sameSimpleInequality(left, right, tolerance)) return true;
+-  if (sameLinearInequality(left, right, tolerance)) return true;
++  // A typed answer to a solved key must be solved: `6000-16m<3200` has the
++  // solutions of `m>175` and is the question typed back (row 5).
++  if (!(typed && letterAlone(right) && !letterAlone(left)) && sameLinearInequality(left, right, tolerance)) return true;
+   if (sameFormPreservingEquation(left, right)) return true;
+   if (sameFormPreservingExpression(left, right)) return true;
+   // Expanded polynomial answers are mathematical expressions, so harmless
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index 25bc97e93..5a666c224 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -1,5 +1,5 @@
+ import { answerFormatOf } from './answerFormatHints.js';
+-import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
++import { fieldAllowsArithmetic, letterAlone, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
+ import { answerFormHold } from './useAnswerFormRules.js';
+ import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
+ 
+@@ -85,6 +85,14 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
+   // The equals sign, read as above (expression, number and equation boxes).
+   const equalsSign = equalsSignProblemForResponse(field, value, { keys });
+   if (equalsSign) return equalsSign;
++  // An inequality not solved yet, where the key is solved (m3l3-cw-4 also takes
++  // the chain 0<=b<=420), and no key is an unsolved one: the grader
++  // says no (answerEquivalence sameValue), whether or not its solutions are the
++  // key's, so the sentence gives nothing away and no try is spent.
++  const inequality = (text) => /[<>]/.test(normalizeAnswer(text));
++  if (inequality(value) && letterAlone(value) === false && keys.some(letterAlone) && keys.every((key) => inequality(key) && letterAlone(key) !== false)) {
++    return 'Solve it: get the letter alone on one side, with the number on the other.';
++  }
+   // A number box takes the value, never the calculation (GR01). The grader
+   // refuses `64 − 6` for every key unless the field allows a calculation, so
+   // this asks the grader's own question (fieldAllowsArithmetic) and holds back
+diff --git a/tests/platform/solvedInequalityAnswer.test.mjs b/tests/platform/solvedInequalityAnswer.test.mjs
+new file mode 100644
+index 000000000..b57e527bc
+--- /dev/null
++++ b/tests/platform/solvedInequalityAnswer.test.mjs
+@@ -0,0 +1,134 @@
++/*
++ * A SOLVED INEQUALITY (rows 5, M7, M16 and M46 of
++ * docs/plans/2026-12-22-checker-findings-triage.md): "Solve 6000 - 16m < 3200"
++ * took the question typed back, because it has the key's solutions.
++ *
++ * A typed answer to a solved key must have its letter alone. Lesson boxes are
++ * graded on the screen and on the server, and the two must agree; My Math Path
++ * boxes through the server's own grader. The key is the control.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import test from 'node:test';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { letterAlone, sameCompoundInequality, sameSimpleInequality, sameValue } from '../../functions/shared/answerEquivalence.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const HOLD = 'Solve it: get the letter alone on one side, with the number on the other.';
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++const lessonQuestions = readdirSync(path.join(ROOT, 'teacher-import-jsons'), { recursive: true })
++  .map(String).filter((name) => name.endsWith('.json')).sort()
++  .flatMap((name) => parseAssignmentBlueprintText(readFileSync(path.join(ROOT, 'teacher-import-jsons', name), 'utf8')).questions)
++  .map((authored) => plain(authored.questionFamily ? resolveFamilyPreviewInstance(authored, { index: 0 }).question : authored));
++
++/** One box answered, the others holding their keys; the screen and the server must agree. */
++const isRight = (asked, boxId, value) => {
++  const answers = { ...Object.fromEntries(asked.answerFields.map((entry) => [entry.id, String(entry.answer)])), [boxId]: value };
++  const screen = gradeMultiAnswerResponse(asked, answers);
++  const response = plain(normalizeOrdinaryResponse({ question: asked, answerState: { parts: screen.parts } }));
++  const server = gradeServerResponse({ question: deliveredQuestionForGrading(asked), response });
++  const [seen, kept] = [screen, server].map((result) => result.parts.find((part) => part.id === boxId).isCorrect === true);
++  assert.equal(seen, kept, `${asked.questionId} ${boxId} ${value}: the screen and the server differ`);
++  return seen;
++};
++
++const SOLVED = /^\s*([a-z])\s*(<=|>=|<|>|≤|≥)\s*(-?\d+(?:\.\d+)?)\s*$/;
++const TURNED = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '≤': '≥', '≥': '≤' };
++const spellings = (key) => {
++  const [, letter, sign, bound] = SOLVED.exec(key);
++  const x = Number(bound);
++  return {
++    solved: [key, `${bound}${TURNED[sign]}${letter}`, `${letter}${sign}${x * 2}/2`, `${letter}${sign}(${bound})`, `${letter}${sign}\\frac{${x * 2}}{2}`],
++    unsolved: [`2${letter}${sign}${x * 2}`, `${letter}+3${sign}${x + 3}`, `-${letter}${TURNED[sign]}${-x}`, `${letter}-(${bound})${sign}0`],
++  };
++};
++
++test('every lesson box keyed by a solved inequality wants it solved, and holds an unsolved one with a sentence', () => {
++  let boxes = 0;
++  for (const asked of lessonQuestions) {
++    for (const field of asked.answerFields || []) {
++      const key = String(field.answer ?? '');
++      if (!SOLVED.test(key) || field.choices?.length || field.options?.length) continue;
++      boxes += 1;
++      const { solved, unsolved } = spellings(key);
++      for (const value of solved) {
++        assert.equal(isRight(asked, field.id, value), true, `${asked.questionId} ${field.id} ${value}`);
++        assert.equal(formatProblemForResponse(field, value), '', `${asked.questionId} ${field.id} ${value} is not held`);
++      }
++      for (const value of unsolved) {
++        assert.equal(isRight(asked, field.id, value), false, `${asked.questionId} ${field.id} ${value}`);
++        assert.equal(formatProblemForResponse(field, value), HOLD, `${asked.questionId} ${field.id} ${value}`);
++      }
++    }
++  }
++  assert.ok(boxes >= 30, `${boxes} boxes`);
++});
++
++test('My Math Path refuses the printed inequality typed back, and takes it solved (M7, M16, M46)', async () => {
++  for (const [key, copied] of [['x>18', 'x+2>20'], ['x>=14', '9x-9>=117'], ['x<=-3', '3x-12<=-21'], ['x<=8', '6(x-6)<=12']]) {
++    const verdict = async (value) => (await mathPath.gradeResponse({ fields: [{ id: 'answer', expected: key, inputProfile: 'inequality' }] }, { responses: { answer: value } })).fieldResults[0].isCorrect;
++    assert.equal(await verdict(key), true, key);
++    assert.equal(await verdict(copied), false, `${copied} for ${key}`);
++  }
++});
++
++test('only a typed answer to a solved key changes', () => {
++  const box = (answer) => ({ answer, inputProfile: 'inequality' });
++  // Two letters, a chain, and a key in function notation are read as before.
++  for (const [value, key] of [['3x+y<10', 'y<-3x+10'], ['3<x<5', '3<x<5'], ['f(x)>=2', 'f(x)>=2'], ['2x>8', '3x>12']]) {
++    assert.equal(matchesFieldAnswer(value, box(key)), true, `${value} for ${key}`);
++    assert.equal(formatProblemForResponse(box(key), value), '', `${value} for ${key}`);
++  }
++  // The comparison itself, which the graphing tools call, is as it was.
++  assert.equal(sameValue('2x>8', 'x>4'), true);
++  assert.equal(sameValue('2x>8', 'x>4', 1e-6, { typed: true }), false);
++  // The hold is for an inequality in a box keyed by one, and never for an unfinished entry.
++  assert.equal(formatProblemForResponse({ answer: 'x=2', inputProfile: 'equation' }, '2\\left(x\\right)=4'), '');
++  assert.notEqual(formatProblemForResponse({ answer: 'x=2', inputProfile: 'equation' }, '2x<4'), HOLD);
++  assert.equal(formatProblemForResponse({ answer: 'x>4', acceptedAnswers: ['3x>12'], inputProfile: 'inequality' }, '2x>8'), '', 'an unsolved spelling is a key');
++  for (const value of ['x>', '5>', '4<x<9', 'x>5']) assert.equal(formatProblemForResponse(box('x>4'), value), '', value);
++  assert.equal(formatProblemForResponse({ answer: 'x=2', inputProfile: 'inequality' }, '2x<4'), '', 'the key is an equation');
++  assert.equal(formatProblemForResponse(box('x>4'), '2x=8'), '', 'the entry is an equation');
++  assert.equal(formatProblemForResponse(box('3<x<5'), '2x>6'), '', 'the key is a chain');
++  // It says the same for a wrong one, so it gives nothing away.
++  assert.equal(formatProblemForResponse(box('x>4'), '2x>9'), HOLD);
++});
++
++test('what counts as solved', () => {
++  for (const value of ['m>175', '175<m', 'M≥3', '1x>4', '(x<2)', 'x=2', 'x>\\frac{1}{2}', 'x>2-5']) assert.equal(letterAlone(value), true, value);
++  for (const value of ['2m>350', '6000-16m<3200', 'x>4x-12', 'x+y<3', '-x<4', '3>2', 'f(x)>2', '2x=4']) assert.equal(letterAlone(value), false, value);
++  for (const value of ['', null, 'x', '5>', '>5', '1<x<3']) assert.equal(letterAlone(value), null, String(value));
++});
++
++test('the one-letter reader, written again to pay for the rule, reads what it read', () => {
++  for (const [left, right] of [
++    ['x>4', '4<x'], ['x>=-2.5', '-2.5<=x'], ['V(t)<8', 'V<8'], ['8>V(t)', 'v<8'], ['4<x<=9', '9>=x>4'], ['1<f(x)<3', '1<f<3'], ['x≤3', 'x\\le 3'], ['x>4.0', 'x>4'],
++  ]) {
++    assert.equal(sameSimpleInequality(left, right), true, `${left} and ${right}`);
++    assert.equal(sameSimpleInequality(right, left), true, `${right} and ${left}`);
++  }
++  for (const [left, right] of [
++    ['x>4', 'x>=4'], ['x>4', 'x<4'], ['x>4', 'y>4'], ['x>4', '4<x<9'], ['4<x<9', '4<x<=9'], ['4<x<9', '4>x>9'],
++    // Not one letter between numbers, even against themselves.
++    ['x!=4', 'x!=4'], ['x=4', 'x=4'], ['2x>8', '2x>8'], ['x>', 'x>'], ['>4', '>4'], ['x>y', 'x>y'], ['1<2', '1<2'], ['1<x<3<5', '1<x<3<5'], ['xy>4', 'xy>4'], ['', ''],
++  ]) assert.equal(sameSimpleInequality(left, right), false, `${left} and ${right}`);
++  for (const [left, right] of [['x<-1 or x>2', 'x>2 or x<-1'], ['-1<x<2', 'x>-1 and x<2'], ['x<=1 or x>=1', 'x>=1 or x<=1'], ['x>=1 or x>1 or x<0', 'x<0 or x>=1'], ['x>1 or x>=1', 'x>=1 or x>1']]) {
++    assert.equal(sameCompoundInequality(left, right), true, `${left} and ${right}`);
++  }
++  for (const [left, right] of [['x<-1 or x>2', 'x<=-1 or x>2'], ['-1<x<2', 'x>-1 or x<2'], ['x>1 or x>=1', 'x>1 or x>1']]) {
++    assert.equal(sameCompoundInequality(left, right), false, `${left} and ${right}`);
++  }
++});
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index 331c6e525..720aab3c8 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -553,10 +553,12 @@ test('each branch of an absolute-value inequality answer must be solved too', ()
+   assert.equal(grade(none, 'no solution').isCorrect, true);
+ });
+ 
+-test('the other inequality graders are untouched: Inequality Rush, assignments and Path keep accepting an equivalent inequality', () => {
+-  // The Solver Race rule is in gradeSolverRaceRelation only. The generic answer check (assignments,
+-  // answerEquivalence.mjs sameValue) and the Path notation check (sameSimpleInequality) still say an
+-  // equivalent inequality is the same answer.
++test('the Solver Race rule is its own: the shared comparisons keep accepting an equivalent inequality', () => {
++  // The Solver Race rule is in gradeSolverRaceRelation only. The shared comparisons (answerEquivalence.mjs
++  // sameValue as the tools call it, sameSimpleInequality, sameLinearInequality) still say an equivalent
++  // inequality is the same answer. Moved by CHECKER-FINDINGS-B2: a TYPED assignment or Path answer to a
++  // solved key must be solved too (row 5, the same rule the owner made here on 17 December).
++  assert.equal(sameValue('2*x < 10', 'x < 5', 1e-6, { typed: true }), false);
+   assert.equal(sameValue('2*x < 10', 'x < 5'), true);
+   assert.equal(sameValue('x+1 < 6', 'x < 5'), true);
+   assert.equal(sameSimpleInequality('5 > x', 'x < 5'), true);
+
+base-commit: 4235d5467821f021e71ef738c595bdb284d28463
+-- 
+2.43.0
+

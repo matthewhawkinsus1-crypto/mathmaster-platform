@@ -21,3 +21,26 @@ All on main `06dfdc16382ae98600e629f895a98d22be0fb378`:
 | A3 | `784bb30ae5afdbe1ba374c696cf09b8897a42d52` | `b426ca804dff43840f8123064b445bdd4f7cd7f1fe4b3c29ffc1d5684f26c3d9` |
 
 What they do and what ran: `docs/handoffs/lanes/checker-findings-build.md`.
+
+## Group B, held
+
+Five more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Each needs the owner's own yes. B2 to B5 make unfinished answers wrong that are right today.** Their files are ones group A already asked for.
+
+| Draft | What it does | Product files |
+|---|---|---|
+| **B1:** rest of row 29 | `(-12x^7)` is right for `-12x^7` | `simplifiedPolynomialForm.mjs`, and the list `scripts/grading-parity-real-items-review.json` |
+| **B2:** rows 5, M7, M16, M46 | "Solve" no longer takes an unsolved inequality | `answerEquivalence.mjs`, `answerShapeGuard.js` |
+| **B3:** rows 78, M84 | A box that asks for an equation no longer takes its solution | `answerEquivalence.mjs` |
+| **B4:** row M82 | `49=49` is no longer right for `7^2=49` | `answerEquivalence.mjs` |
+| **B5:** point-slope | `y-2=-4x+24` is no longer right for `y-2=-4(x-6)` | `answerEquivalence.mjs` |
+
+| Draft | Tree it gives | sha256 of the file |
+|---|---|---|
+| B1 | `99136a08e4747a1e6e18736247c000c79feacbf8` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
+| B2 | `003722ee3099592c3c18b5074d3ce8bf6dc5bf9e` | `a74c36eb24d4f2e504b0870d91f0d9a5c24c40217ed85935440185b5529bae47` |
+| B3 | `e8e06450c70875d6b2388cf6da45e3937d960615` | `ec0e3b94b475d4c4a6234baf948526a0aa570b397da121365c251dd61c3cc4c6` |
+| B4 | `d541775e7fcf904efda13d2150e373ce441091a9` | `1f94f1f0f0aea25d30c767e02d907fcc0b8cdbee863955fce88c8b104cddd557` |
+| B5 | `bdd40325d4633241f9711ed1d4c830988b576a67` | `6a6d0b862cdc142174f530c8880274f061abb010bd6bcef8bd78e064b95112ad` |
+
+- **The switch ledger passes for each patch against the one before it.** Against main with several applied at once it does not: neighbouring edits join into new hunks. If several go into one pull request, run `node scripts/switch-ledger.mjs --write-pending --prune` there and box the joined hunks.
+- **They stack.** B3 uses a helper B2 adds, and B4 and B5 edit the same lines. B1 stands apart: B2 does not need it.

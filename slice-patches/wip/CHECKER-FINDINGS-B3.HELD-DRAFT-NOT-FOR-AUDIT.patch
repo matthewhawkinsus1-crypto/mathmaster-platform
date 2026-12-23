@@ -1,0 +1,120 @@
+From 0af2365131dac68b730d4d8b2e7f1cc44d1840d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:29:17 +0000
+Subject: [PATCH] Keep a solution out of the box that asks for its equation
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../shared/answerEquivalence.mjs.json         |  1 +
+ .../notes/checker-findings-b3.md              | 10 ++++
+ functions/shared/answerEquivalence.mjs        |  6 +++
+ .../platform/equationNotItsSolution.test.mjs  | 49 +++++++++++++++++++
+ 4 files changed, 66 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b3.md
+ create mode 100644 tests/platform/equationNotItsSolution.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 8242abf77..2339e0838 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"02d0d9882808311b","at":"+213,4","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
+ {"key":"04db7c9e3e2b2415","at":"+2078","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside a typed equation or expression, outside brackets, is read as grouping when the key has no comma of its own; and three second copies of helpers in this file are replaced by the first, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/thousandsCommaInEquation.test.mjs."},
++{"key":"080e5fa268c5aff0","at":"+1457,6","box":"d","what":"CHECKER-FINDINGS-B3 (docs/plans/switch-ledger/notes/checker-findings-b3.md): rows 78 and M84: a box that asks for an equation does not take its solution. Tests: tests/platform/equationNotItsSolution.test.mjs."},
+ {"key":"17e77a2432b32231","at":"+811,7","box":"c","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): a comment: row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load."},
+ {"key":"236277e96911b78e","at":"+2192","box":"d","what":"CHECKER-FINDINGS-B2 (docs/plans/switch-ledger/notes/checker-findings-b2.md): row 5: a typed answer to a solved inequality must have its letter alone; and the one-letter inequality reader is written more tightly, with no verdict changed, so nothing is added to the first load. Tests: tests/platform/solvedInequalityAnswer.test.mjs."},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-b3.md b/docs/plans/switch-ledger/notes/checker-findings-b3.md
+new file mode 100644
+index 000000000..a3c4ac1d3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-b3.md
+@@ -0,0 +1,10 @@
++# CHECKER-FINDINGS-B3: why each box
++
++Rows 78 and M84 of `docs/plans/2026-12-22-checker-findings-triage.md`. On top of CHECKER-FINDINGS-B2, whose reader it uses. **It needs the owner's own yes: it makes an answer wrong that is right today.**
++
++Box d (a fix to live grading). `functions/shared/answerEquivalence.mjs`. No switch is possible: the lesson screen and the server share this file.
++
++- **The fix.** A box that asks for the equation after substituting, `2x+1=-x+7`, no longer takes its solution, `x=2`. Another step, `3x=6`, is still right.
++- **Only boxes with the setting `polynomialRelation`,** and only when the answer is one letter equal to a number and the key is not. Five lesson boxes and one on My Math Path.
++- **A generated zero is not work left:** `x=4` for `x+0=4` stays right.
++- **To know:** a teacher's own box with this setting, keyed `y-5=0`, would no longer take `y=5`. No shipped question is keyed so.
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 1df8c0900..4cc0ab35f 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -1454,6 +1454,12 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
+     return delta.size ? delta : null;
+   };
+ 
++  // The last step in the first step's box (rows 78 and M84): `x=2` solves
++  // `2x+1=-x+7` and is not that equation. Another step, `3x=6`, is still taken,
++  // and so is `x=4` for a generated `x+0=4`, which is the same two sides.
++  if (letterAlone(student)
++    && ![student, String(student).split('=').reverse().join('=')].some((written) => sameLinearEquation(written, right))) return false;
++
+   const a = relationPolynomial(student);
+   const b = relationPolynomial(right);
+   if (!a || !b) return false;
+diff --git a/tests/platform/equationNotItsSolution.test.mjs b/tests/platform/equationNotItsSolution.test.mjs
+new file mode 100644
+index 000000000..be07ea67c
+--- /dev/null
++++ b/tests/platform/equationNotItsSolution.test.mjs
+@@ -0,0 +1,49 @@
++/*
++ * THE LAST STEP IN THE FIRST STEP'S BOX (rows 78 and M84 of
++ * docs/plans/2026-12-22-checker-findings-triage.md): a box that asks for the
++ * equation after substituting, 2x+1=-x+7, took its solution, x=2.
++ */
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import test from 'node:test';
++
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const onPath = async (field, value) => (await mathPath.gradeResponse({ fields: [{ id: 'answer', inputProfile: 'equation', ...field }] }, { responses: { answer: value } })).fieldResults[0].isCorrect;
++/** A lesson box and a My Math Path box with the same key, which must agree. */
++const verdict = async (value, key, more = {}) => {
++  const lesson = matchesFieldAnswer(value, { answer: key, inputProfile: 'equation', ...more });
++  assert.equal(await onPath({ expected: key, ...more }, value), lesson, `${value} for ${key}: a lesson and My Math Path differ`);
++  return lesson;
++};
++const relation = { equivalence: 'polynomialRelation' };
++
++test('a box that asks for the equation does not take its solution', async () => {
++  // The five lesson boxes and the My Math Path box: key, solution, another step.
++  for (const [key, solution, step] of [
++    ['2x + 1 = -x + 7', 'x=2', '3x=6'],
++    ['3x - 2(2x - 1) = 4', 'x=-2', '-x+2=4'],
++    ['1.25x + 1.05(8x) = 30', 'x=30/9.65', '9.65x=30'],
++    ['6*x+10*6=10*x', 'x=15', '60=4x'],
++  ]) {
++    assert.equal(await verdict(key, key, relation), true, key);
++    assert.equal(await verdict(step, key, relation), true, `${step} for ${key}`);
++    const [letter, value] = solution.split('=');
++    for (const typed of [solution, `${value}=${letter}`, `(${letter}=${value})`, `1${letter}=${value}`]) {
++      assert.equal(await verdict(typed, key, relation), false, `${typed} for ${key}`);
++    }
++  }
++});
++
++test('…and nothing else changes in these boxes', async () => {
++  for (const [value, key] of [
++    // A line, a model in two letters, and a key that is itself solved.
++    ['y=449-x', 'x+y=449'], ['2x+2y=898', 'x+y=449'], ['x+y=449', 'y=449-x'], ['x=2', 'x=2'], ['3x=6', 'x=2'], ['2=x', 'x=2'],
++    // A generated zero is no work: x+0=4 is x=4.
++    ['x=4', 'x+(0)=4'], ['4=x', 'x+(0)=4'], ['x=8/2', 'x+(0)=4'], ['y=-2', 'y+0=-2'],
++  ]) assert.equal(await verdict(value, key, relation), true, `${value} for ${key}`);
++  assert.equal(await verdict('x=3', '2x + 1 = -x + 7', relation), false);
++  // A box without the setting is not read this way at all.
++  assert.equal(await verdict('x=4', 'x+(0)=4'), true);
++});
+
+base-commit: 0d6225f21b57e6d54c887b8b34fde09e163c5741
+-- 
+2.43.0
+

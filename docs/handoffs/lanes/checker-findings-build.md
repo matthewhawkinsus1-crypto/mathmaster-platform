@@ -3,7 +3,7 @@
 - **Branch:** `claude/lane-checker-findings-build`, from main `3c11bfcef`.
 - **Task:** the 25 rows in `docs/plans/content-fixes-checker-findings.md` (branch `claude/lane-content-fixes`). Rows 7, 26 and 43 belong to others.
 - **Reports to:** the lanes lead.
-- **Cut so far:** nothing. Group A is three stacked patches, saved as drafts in `slice-patches/wip/`, waiting for the go-ahead and the owner's yes. Nothing may apply them.
+- **Cut so far:** nothing delivered. Group A (A1 to A3) and group B (B1 to B5) are drafts in `slice-patches/wip/`, waiting for the go-ahead and the owner's yes. Nothing may apply them.
 
 ## Polish notes
 
@@ -30,7 +30,12 @@ Newest first. Raised only, unless the row is in this lane's own files.
 
 - **2026-12-23, 02:14 UTC, the lanes lead.** Stop the suites, build the audit's changes on top of the recut, run the full suites once on the result and send those hashes. The older three hashes are dropped.
 
+- **2026-12-23, 04:07 UTC, the lanes lead.** Group A's suites received; audit one's verdict is TAKE on all three; they wait for the integrator's files and the owner's rows. Build group B as held drafts on the newest main, one small patch per finding, right answers marked wrong first, with the same checks. Do not touch how a fraction plus or minus something is read (Q260, Q261) or function notation in a key (Q271).
+- **2026-12-23, 04:12 UTC, the lanes lead.** The file list is agreed. "Agreed that 'none right to wrong' cannot hold for B2 to B5: for those, list every right-to-wrong answer, show each is unfinished work and that no key is refused, and write the one sentence the owner would say yes to for each." State the moved expectation in B2's note and tell the solver lane. Deliveries to audit one after A.
+
 ## Audit verdicts
+
+- **2026-12-23, 04:07 UTC, audit one, as the lanes lead relayed it:** TAKE on A1, A2 and A3 as recut.
 
 - **2026-12-23, 02:10 UTC, audit one on the drafts, as the lanes lead relayed it.** "A1 TAKE WITH ONE SMALL CHANGE, A2 TAKE WITH ONE CHANGE, A3 TAKE. [...] Build both changes on main 06dfdc16382a and send new sha256s; the audit checks only the difference."
   - **A2:** key `x=-5, 100`; typed `x=-5,100` is right on main and wrong with A2. "Change: when the key itself has a comma outside brackets, leave the typed commas alone. Pin those cases."
@@ -41,6 +46,40 @@ Newest first. Raised only, unless the row is in this lane's own files.
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+- **2026-12-23, about 05:00 UTC: group B is built as five held drafts, B1 to B5,** on main `e9327740c` with group A applied. Trees and sha256: `slice-patches/wip/README.md`. Nothing is applied anywhere.
+
+  **What the owner would say yes to:**
+
+  | Draft | The sentence |
+  |---|---|
+  | B1 | "Where a box asks for a simplified polynomial, one pair of brackets round a one-term answer, `(-12x^7)`, is right." |
+  | B2 | "Where the answer is a solved inequality such as `m > 175`, the student must get the letter alone: a lesson says 'Solve it' and uses no try, and My Math Path marks it wrong." |
+  | B3 | "Where a box asks for the equation after substituting, its solution, `x = 2`, is not the answer." |
+  | B4 | "Where a box asks for `7^2 = 49`, `49 = 49` is not the answer." |
+  | B5 | "Where a box asks for point-slope form, `y - 2 = -4x + 24`, with the bracket multiplied out, is not the answer." |
+
+  **The sweep, group A against group B** (214,631 answers, 3,886 boxes):
+
+  | Draft | Boxes that gain a right answer | Boxes where a right answer stops being right | Keys refused |
+  |---|---|---|---|
+  | B1 | 10 | 0 | 0 |
+  | B2 | 0 | 78: 37 in lessons, held with no try used; 41 on My Math Path, marked wrong | 0 |
+  | B3 | 0 | 6: 5 in lessons, 1 on My Math Path | 0 |
+  | B4 | 0 | 3, all on My Math Path | 0 |
+  | B5 | 0 | 3, all on My Math Path (asked directly; the sweep has no such entry) | 0 |
+
+  - **Every answer that stops being right is listed** in `checker-findings-build/group-b-right-to-wrong.txt`, 439 different ones. None of B2's has its letter alone. B3's are the solution, B4's the worked-out number, B5's the bracket multiplied out.
+  - **30,000 random equations and inequalities, main against group B:** every change is one of those kinds. Two spellings also go: `7*7=49` and `7^2=49.0` for `7^2=49`.
+  - **The sweep found a fault in my first B5,** which refused the key with its sides swapped. It is fixed and pinned.
+  - **A correction to A3's words.** I had listed `+(-63)` as a constant written that way. It is a constant inside a sum, `n^2-2n+(-63)`, with a sign left to tidy, so B1 leaves it refused. The known-mistakes list goes from 19 answers to 10.
+  - **One expectation moved in B1:** a lone `(x)`, refused since a code review in October. In B2 the words of `solverRace.test.mjs:556` move and no check does; the solver lane is told.
+  - **Solver Race is the same** on 680 rounds and 3,600 answers. Tools, answer choices and keys in function notation are not touched, and neither are Q260, Q261 and Q271.
+  - **Mutations:** 6, 22, 4, 4 and 6, all caught.
+  - **First load against main, group A included, student and teacher homes:** B1 -249 bytes, B2 -607, B3 -518, B4 -503, B5 -380; compressed with names held still -80, -120, -72, -78, -25. Sign-in 0. B3, B4 and B5 each add to the patch before them and stay below main. B2 pays by writing one reader more tightly: 247,438 texts read the same.
+  - **Ledger** exit 0 for each against the patch before it. Lint, build and budget exit 0.
+  - **Server functions:** 101, in `checker-findings-build/server-functions.txt`.
+  - **Running now:** the full platform suite on all eight patches, then twelve emulator suites. **Not run:** a browser check on a screen.
 
 - **2026-12-23, about 02:50 UTC: every change audit one asked for is in, on main `06dfdc163`.** Trees and sha256: `slice-patches/wip/README.md`. Still drafts.
   - **A1.** A bracket over 1 is a product to multiply out, so `3(2+√5)/1`, `3/1(2+√5)` and `-3(2+√5)/(-1)` are refused. The new reading runs only when main's reading refuses, so it can turn a no into a yes and never the reverse; `(2/1)√3/5` stays right. The hold now says "Write only one number, without brackets around it." The note has the issued-test paragraph for the owner.
@@ -155,6 +194,8 @@ In `docs/handoffs/lanes/checker-findings-build/`, all read only. Set `MM_ROOT` t
 | `toolkeys.mjs` | Solved inequality keys inside tool questions |
 | `fnsel.mjs <base> <head>` | The server functions a change reaches. Run it from the root of a checkout |
 | `spf.mjs`, `brk.mjs <old checkout> <new checkout>` | The simplified-polynomial reader, and the bracket helpers, old against new |
+| `eqs.mjs`, `eqfuzz.mjs`, `cmpd.mjs`, `csib.mjs`, `spf1.mjs` | Group B: every equation box; random equations and inequalities; the compound and one-letter inequality readers; one term in brackets |
+| `mutations/run.py <checkout> <list>` | Runs a list of mutations and says which the tests catch |
 | `q260.mjs <out>` | Verdicts on answers such as `2/x+1`, to compare two checkouts |
 | `lib.mjs`, `lib-path.mjs` | The answer-checker lane's harness, copied unchanged |
 

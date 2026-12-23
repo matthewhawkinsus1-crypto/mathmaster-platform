@@ -1,0 +1,7 @@
+{"tests":["tests/platform/wholeBracketPolynomial.test.mjs","tests/platform/simplifiedPolynomialForm.test.mjs"],"mutations":[
+{"name":"one term no longer taken","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"\\((.+)\\)\\s*$/.exec(value)","b":"\\((\\s*\\S.*[-+−–—].+)\\)\\s*$/.exec(value)"},
+{"name":"off","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"(!whole || readTypedPolynomial(whole[1]).problem) && ","b":""},
+{"name":"inside not checked","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"(!whole || readTypedPolynomial(whole[1]).problem)","b":"!whole"},
+{"name":"editor brackets","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"(?:\\\\left)?\\((.+)","b":"\\((.+)"},
+{"name":"sign in front","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"/^\\s*(?:\\\\left)?\\((.+)","b":"/^[\\s-]*(?:\\\\left)?\\((.+)"},
+{"name":"spaces after","file":"functions/shared/simplifiedPolynomialForm.mjs","a":"\\)\\s*$/.exec(value)","b":"\\)$/.exec(value)"}]}
