@@ -12,7 +12,7 @@
 
 ## Where it stands
 
-**The base is now `main` `0d0883f23` (23 December), the fifth today.** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. The new trees are in [the patch table](../../../slice-patches/README.md). Runs in progress stay on `c9734b4b6` and are labelled so. The run queued for the newer `main` was moved to this one before it began.
+**The base is now `main` `dc8f618d2` (23 December, 15:09), the sixth today.** The grading code changed in it, and the checker still finds 0 new faults. Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches `src/App.jsx`, `src/app/lazyScreens.js` or `vite.config.js`. The new trees are in [the patch table](../../../slice-patches/README.md). Runs in progress stay on `c9734b4b6` and are labelled so. The run queued for the newer `main` was moved to this one before it began.
 
 **Gated.** On `main` `e9327740c` with all of it on: 22,213 tests, 22,211 pass, 0 fail, 2 skipped, all four shards in one run. Lint and build exit 0, and the first load does not change by a byte. What was and was not run is in [the patch table](../../../slice-patches/README.md).
 

@@ -44,20 +44,20 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
-### On `main` `0d0883f23`
+### On `main` `dc8f618d2`
 
-`main` moved a fifth time (23 December). Nothing had to be cut again.
+`main` moved a sixth time (15:09, 23 December), and this time the grading code changed with it. Nothing had to be cut again.
 
-| Patch | Tree on `0d0883f23` |
+| Patch | Tree on `dc8f618d2` |
 |---|---|
-| ASVAB-1, 2, 3, 5, 6, in that order | `a3bd75506fc0`, `e69e3b704e1f`, `a79ee9259857`, `3ae522220b57`, `5006ef52c98a` |
-| ASVAB-FIVE-ON-MAIN | `537022d75652` |
-| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `1919e6dcd680`. The checker run there: 0 new faults |
-| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `2baae5748deb`, `b67a6cd121d7`, `696ddac50e8d` |
-| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `430fafe4c783`; `707c38dba51e` |
-| All of them together, with the answer record written again | `4b6a69160dbc`. The switch ledger is clean. It holds the report's third cut, which differs from this one by its test file only |
+| ASVAB-1, 2, 3, 5, 6, in that order | `09ab8fd3fdbd`, `6d1d14dffd70`, `3fb6b5da83ac`, `90573455e0f2`, `cc43b163234d` |
+| ASVAB-FIVE-ON-MAIN | `2c59bb4618fd` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `9444bc20d2a4`. The checker run there, through the changed grader: 0 new faults, 0 changed answers |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `08de76e2e0da`, `8c10bb8ccb75`, `5e6ee5d8445c` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `58f4e7929175`; `6a4427d7a415` |
+| All of them together, with the answer record written again | `fb43c14dae55`. The switch ledger is clean |
 
-The run on this last tree is queued: tests/tools, the plain checks, the tests near these patches, the My Math Path and Test Cycle emulator suites, the rules suite, and CI's emulator-backed browser jobs nearest them.
+The full stack was run on `0d0883f23` (tree `4b6a69160dbc`, with the report's third cut): tests/tools, every plain check, the tests near these patches, first load by content (0 bytes), the three My Math Path emulator suites, Test Cycle certification, the two callable suites and the rules suite all exit 0. CI's browser jobs nearest these patches are running there. On `dc8f618d2`, tests/tools, the plain checks, the tests near these patches and the My Math Path suites are queued.
 
 ### HELD: My Math Path practice that will not open
 
