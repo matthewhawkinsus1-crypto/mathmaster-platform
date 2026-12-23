@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SOLVER-SUPPORT 5C, 5D, 5E on `5f52032a` | **TAKE**, each |
 | WORKSHEET-1-NUMBER-LINE `2852ebe6b9d3…` | **TAKE**, once the owner says yes |
 | SOLVED-BOARD-WORDS `f6b79031b312…` | **TAKE WITH CHANGES** (four), words to the owner; a live Solver Race marking fault found beside it |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
@@ -46,6 +47,52 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## THE SOLVER CHAIN'S LAST THREE CUTS: 5C, 5D and 5E, TAKE
+
+**Covers:** `claude/lane-solver-anywhere-design` at `87b60d1b90e3`, `slice-patches/restack-5f52032a/`, on main `5f52032a5c5c`. I applied all twelve from scratch. Every tree matches the lane's, and the ledger exits 0 for each against its parent.
+
+**The nine I read before are the same files,** byte for byte by sha256. Their tree here is `fa65562972a7`.
+
+| Cut | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| 5C, the button | `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e` | `72f8f32b838d` | **TAKE** |
+| 5D, the student's lesson | `65fa8a2611ab6bc241113e84eb40e9d13a7ad6c333ff7cdc05098cf1aeddb522` | `f0f3fdd6a7c4` | **TAKE** |
+| 5E, the preview and its check (tests only) | `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` | `aa3bd655c90e` | **TAKE** |
+
+Nothing here reaches a student, so nothing in it waits for the owner. Turning the button on is his decision.
+
+### Switch off
+
+- **The built site is 5A's, byte for byte.** I built 5A, 5C and 5E with the release's mode, and compared every file: no difference. No built file holds a trace of the button.
+- **First load** against main: 0 / 0 / 0 by content, no file changed. `functions/` and the rules do not change after 5B.
+
+### Switch on, in the preview only
+
+Read in a sealed, blocked and logged browser. Real Firebase calls were refused first; the pages tried no outside host. The page is the made-up school, signed in as a made-up student, in a lesson opened from Home.
+
+- **The lane's check:** all 12 cases pass, phone and laptop.
+- **What a student sees:** "Solve it step by step" under the answer box. The panel says first that a move makes the question count "as done with help", that it still earns its points, and what it counts less toward. Opening it, setting it up and Start mark nothing.
+- **What is recorded:** I answered the same question right twice, once alone and once after two moves. The student is told "Correct" both times. The two stored records differ in three things only: the solver mark, "independent" turned to no, and the time spent. **The mark is not lowered.** It is recorded on the try the move was made in.
+- **What a teacher sees: nothing yet.** The mark is kept in the record, but no teacher screen reads it. The student is told the question counts as done with help, and the teacher cannot see that it did. That is for a later slice, before any district turns this on.
+- **No button** with the assignment's setting off, the district off, no calculator, or on a DOL. The Recovery screen never hands the setting over, so it has none.
+- **The second try:** built as "no", as told. With the finished board still open, the next try counts as the student's own unless they make another move.
+- **First load with the button on:** sign-in 0; each home page +70 bytes.
+
+### The seven red tests: was the code mended, or the tests?
+
+**The code, and three test lines moved with it.** 5C changes one assertion and 5D two, in `assignmentCalculatorSetting.test.mjs` and `graphingCalculatorPromptPreflight.test.mjs`. Each held the exact text of a line these cuts rewrite. Each still holds the whole new line, including what it does with the switch off. Nothing is loosened, skipped or removed.
+
+### Faults planted by me: 10 of 12 red
+
+Red, among them: the switch set on, an address that turns it on, the attempt not marked, the queue dropping the mark, every record marked, and a mark that never ends. The two green ones leave no trace of the button in the site: the hook chosen in every build, and the note that lets the build drop its call. What they can cost is a few bytes, and no test here compares bytes. Not a condition.
+
+### Two things to know
+
+1. **Over 3w − 2w = −9 − 16 the board says "solved", but the panel gives no result line** and does not say "done with help", though the try is marked. The panel wants the letter alone. The letter-alone patch the lane is cutting should settle it.
+2. **Work closed by the deadline without Submit carries no solver mark.** The lane says so itself. Settle it before a district turns this on.
+
+**Run:** 776 of 776 in the solver, calculator, district and switch tests, and 754 of 754 in the question screen, submission and outbox tests. **Still running:** my full platform suite on `aa3bd655c90e`; the result will be added here. **Not run by me:** rules, callable tests, and the owner's preview branch.
 
 ## WORKSHEET-1-NUMBER-LINE: TAKE, once the owner says yes
 
@@ -115,7 +162,7 @@ Every student sees these words on merge; there is no switch. "When a student fin
 
 ### Not run
 
-My full platform suite on this patch is still running; its result will be added here. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson. They were first opened without a network block; repeated in a sealed, blocked and logged browser, they gave the same words and tried no outside host.
+My full platform suite on this patch, 22,113 tests: 22,110 pass, 2 skipped (they need the emulator), 1 fails: "over past pull requests…", which fails the same way on plain main here, because this copy holds only recent history. I did not run the rules or callable tests (nothing under `functions/` changes), or a phone. The browser pages were test pages with made-up questions, not a signed-in student's lesson. They were first opened without a network block; repeated in a sealed, blocked and logged browser, they gave the same words and tried no outside host.
 
 ## THE PARENT LOGIN DESIGN, tip `23a9d437b88e`: CONFIRMED but for three things today's records cannot answer
 
