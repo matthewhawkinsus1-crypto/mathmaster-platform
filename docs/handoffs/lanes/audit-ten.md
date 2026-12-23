@@ -9,6 +9,10 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Patch | State |
 | --- | --- |
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**, if my full run is clean (waiting its turn). The hole is real and closed |
+| REPLACEMENT-ASKS-THE-SECTION `a42f90dc88c7…`, on CLIENT-VERDICT | **TAKE**. The server's rule and the screen's agree on every question in the repository |
+| DOL-QUIZ-SERVER-MARKED-ONLY `3f26757b406a…` | **TAKE WITH CHANGES**: three kinds of question MathMaster cannot mark still pass. Owner's yes, teachers see it |
+| AUDIT-SERVER-MARKED-ONLY `c72e643ed861…`, on top of it | **TAKE** with the same change, which is in the shared rule |
+| SOLVELITERAL-KEEPS-ITS-KEY `c191d80d85c5…` | **TAKE**. Its count tool is with audit four |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
 | CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
@@ -203,6 +207,49 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## REPLACEMENT-ASKS-THE-SECTION (sha256 `a42f90dc88c7…`, on CLIENT-VERDICT, tree `6dd42f9ace4d`): TAKE
+
+The server now gives a new version of a finished question only where the student's screen would offer one.
+
+- **Could a real request be dropped?** I asked the server's rule and the screen's rule about all 1,849 questions in the repository's 70 lesson files. They agree on every one; 453 can be replaced. No DOL question can.
+- **The section is the stored question's**, not the one the delivery names. A delivery that says "practice" about a DOL question is refused.
+- **The two decisions in its note are right.** A limit raised after the student asked still gives them the new question they were promised. The test it turns round held a DOL replacement that no screen offers.
+- **An older device** gets a receipt, not an error. A replacement holds no work, so none is lost.
+- **Planted faults:** 7, all red.
+- **Gates here:** ledger 0, lint 0, 104 of 104 signed-in callable tests, 4 of 4 in the emulator file that names replacements. **Not run by me:** the full platform suite. The lane ran it once, on this patch with its two neighbours.
+
+## DOL-QUIZ-SERVER-MARKED-ONLY (sha256 `3f26757b406a…`, on main `32a5b9bb4`, tree `24c191f35276`): TAKE WITH CHANGES
+
+It says it refuses a DOL or Quiz question that MathMaster cannot mark itself. For most it does. For three kinds it does not.
+
+**Owed: refuse these too, with a test for each.** In a DOL, the whole of Pre-Flight gives no error, and the server then records what the student's device says (`gradedBy: client`):
+
+1. **A question whose key is where no grader looks.** `solveLiteral` as main imports it: the answer is in `answer`, and the grader reads only `acceptedAnswers`. The code says other checks speak for a missing key. They do not here, because they are content with `answer`. SOLVELITERAL-KEEPS-ITS-KEY mends new imports, not lessons already stored.
+2. **An `algebra` question with no equation**, which draws its own numbers in the browser.
+3. **An `algebra` question whose equation cannot be read**, such as `2x+3`.
+
+The rule calls all three `other` (`no-answer-key`, `no-readable-equation`) and lets them by. Unknown types and broken Question Families are also `other`, but Pre-Flight already stops those.
+
+- **What it does refuse is right:** variants, browser generators, number lines and fraction drills. Pre-Flight and the repair rule gave the same answer on all 1,849 repository questions, each put in a DOL and in a Quiz. None of them is refused, so no lesson of ours is stopped.
+- **Planted faults:** 9 over this patch and the next. 6 red. 3 green: a section role written in capitals, a question the teacher excluded, and an older flat list of questions, all in the repair rule.
+- **Gates here:** ledger 0, lint 0, build 0, first load within its limit, its tests and the next patch's 19 of 19.
+
+## AUDIT-SERVER-MARKED-ONLY (sha256 `c72e643ed861…`, on the one above, tree `fd2cbf4df342`): TAKE, with the same change
+
+Full Assignment Audit's two commits now ask the same rule before they write. The change owed above belongs in the shared rule, so it covers this too. 111 of 111 signed-in callable tests; ledger 0. A repair elsewhere in a lesson that already holds such a question still goes through. Its three green faults are listed above; tests for them are suggested, not owed.
+
+**A related hole, on main today and in neither patch.** The rule tells whether the server can mark an honest answer. A hostile browser can still avoid being marked. For a tool question it sends a plain typed response in place of the tool's work, with "correct" beside it; the server cannot read it as that tool's work and records the device's verdict. I tried this on 3,698 placements in a DOL or Quiz: 1,322 with a stored question were credited. So were the 1,088 with a Question Family, but my request left out the record of which version the student had, so that number is only what happens without it. This belongs to a patch of its own: in a DOL or Quiz, hold a response the server cannot read instead of believing the device.
+
+## SOLVELITERAL-KEEPS-ITS-KEY (sha256 `c191d80d85c5…`, on main `3c11bfcef`, tree `952a5f1d1ad5`): TAKE
+
+On main, a `solveLiteral` question that comes in through the import has no key a grader reads and shows no formula, so every answer is wrong. With the patch it has both.
+
+- **13 questions of my own** through the real import, then the device's and the server's graders: the two agree on every answer, and no wrong answer is right.
+- **Nothing else moves:** the repository's lesson files import to the same questions, byte for byte. None of them has one of these.
+- **Planted faults:** 10. 8 red. 2 green: a key with two equals signs cut short, and `solveForLatex` dropped.
+- **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
+- **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
 ## BLANK-SUBMIT-SPENDS-NO-TRY, recut (sha256 `c4c01f4a84a8…`, on main `32a5b9bb4` with GEOMETRY-A and TOOL-FEEDBACK, tree `8be7a00bddab`): TAKE
 
