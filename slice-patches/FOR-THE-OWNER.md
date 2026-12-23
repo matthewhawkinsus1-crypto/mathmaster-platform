@@ -39,7 +39,7 @@
 | No. | Row, group | Now | After | First load | Patch |
 | --- | --- | --- | --- | --- | --- |
 | fix 11 | 420 (rest), 27 | The teacher's list shows a Recovery of 100% and a recorded 90%, with no reason. | "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." | 0 | `RECOVERY-SAYS-THE-CAP` `2388f236dbd7` |
-| fix 12 | N62, 23 | In the new teacher view, TEAMS is a blank page for a teacher with no class. | "You have no classes yet." | 0 | `TEAMS-TAB-WITHOUT-CLASSES` `4647690e3357` |
+| fix 12 | N62, 23 | Withdrawn: nothing to answer. A pull request ahead of this one already puts a sentence on the empty TEAMS tab. | | | | |
 | fix 13 | 419, 27 | A lesson that closed days ago says in green "Ready: a student who needs it can recover the Warm-Up and the DOL". | "Closed", and "The final submission date has passed, so Recovery is closed." If a student was given more time, it still says "Ready". | 0 | `CLOSED-RECOVERY-NOT-READY` `04d653f0c27a` |
 
 ### File 04, batch eight
@@ -57,7 +57,7 @@
 | --- | --- | --- | --- | --- | --- |
 | fix 18 | 414, 27 | On a laptop, "y =" stands far to the left of its answer box. | The two stand together in the middle. | 0 | `LABEL-BESIDE-ITS-BOX` `7cef6ad5f5bb` |
 | fix 19 | 441, 27 | Grade Export says "112 finalized grades" and then "No finalized grade could be produced yet". | "Needs review", and "Open the grades to check." | 0 | `NEEDS-REVIEW-AGREES` `bea0ca7c4cf4` |
-| fix 20 | 444, 23 | A teacher who opens a student's My Math Path reads "Welcome back, Garza, Oakley!". | "Welcome back, Oakley Garza!" | 0 | `PATH-GREETS-BY-NAME` `747a3a769da1` |
+| fix 20 | 444, 23 | A teacher who opens a student's My Math Path sees it headed "Garza, Oakley", the way a list is written. (The "Welcome back" there goes with a pull request ahead of this one.) | "Oakley Garza" | 0 | `PATH-GREETS-BY-NAME` `747a3a769da1` |
 | fix 21 | 447, N5, 23 | On Classes, choosing a class in the bar at the top does nothing. The page still lists every class. | The page shows the class you choose, and "All classes" goes back to the list. | 0 | `CLASS-PAGE-FOLLOWS-THE-BAR` `0ba8571d9c2e` |
 | fix 22 | N59, 23 | A teacher with no students yet reads "No students match that search", though nothing was searched. | That line comes only after a search. | 0 | `NO-SEARCH-NO-MATCH` `98bc248c2ffa` |
 | fix 23 | N75, 23 | In the new teacher view, Find answers "Nothing matches that." to "TEKS & Mastery". | It finds the page. | 0 | `FIND-WITH-AND` `f5154e7e89d1` |

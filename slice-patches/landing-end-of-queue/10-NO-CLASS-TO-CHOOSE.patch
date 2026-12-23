@@ -1,4 +1,4 @@
-From 82a78017aeae0e8ad048b7ad649750c87de35673 Mon Sep 17 00:00:00 2001
+From 00351db158fe8cad25cc01423ba2922d179890bd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:04 +0000
 Subject: [PATCH] Home asks for a class only when there is one to choose
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 660c428bb80036e0e332a38c7aee591ce788a04a..725842daa52b4d049cdb37c5536c555b0ea01802 100644
+index 660c428bb..725842daa 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -1052,6 +1052,11 @@ jobs:
@@ -36,7 +36,7 @@ index 660c428bb80036e0e332a38c7aee591ce788a04a..725842daa52b4d049cdb37c5536c555b
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/no-class-to-choose.md b/docs/plans/switch-ledger/notes/no-class-to-choose.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a5a7f29e2cb539284ae7cb0e67ba788d3e4a2c0e
+index 000000000..a5a7f29e2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/no-class-to-choose.md
 @@ -0,0 +1,11 @@
@@ -52,7 +52,7 @@ index 0000000000000000000000000000000000000000..a5a7f29e2cb539284ae7cb0e67ba788d
 +
 +Held by `tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index 5e586722781de3cae494febd24a1e9833f7b16eb..c9ae0b92ac409a7be0bb061c707f754d657fdcf8 100644
+index 5e5867227..c9ae0b92a 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 @@ -1,4 +1,5 @@
@@ -62,7 +62,7 @@ index 5e586722781de3cae494febd24a1e9833f7b16eb..c9ae0b92ac409a7be0bb061c707f754d
  {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
  {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 262eac7e918f54b691de872761a4bc99ed399621..5c6b5b90686deb93d1aaf57a6acda3d306682851 100644
+index 262eac7e9..5c6b5b906 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -193,7 +193,8 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
@@ -77,7 +77,7 @@ index 262eac7e918f54b691de872761a4bc99ed399621..5c6b5b90686deb93d1aaf57a6acda3d3
        onOpenWeeklyPath={onOpenWeeklyPath}
 diff --git a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b0453cb9430562027567e8f059dcf1d0b60ddc67
+index 000000000..b0453cb94
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
 @@ -0,0 +1,75 @@
@@ -157,7 +157,7 @@ index 0000000000000000000000000000000000000000..b0453cb9430562027567e8f059dcf1d0
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nHome asks for a class only when there is one to choose.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 8dfd8384e1a0ded32b5a1f02d3051890cd37f5d0..6742a9d7854fbcd5279b491a193fd69a7623c4a6 100644
+index 2d8f86cdf..b001c53d3 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -177,6 +177,8 @@ const DRIVERS = [

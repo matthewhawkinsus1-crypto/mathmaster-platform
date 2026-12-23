@@ -1,0 +1,99 @@
+From a4c526a5ef68161ee3be87eed03b21aaf1b51057 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 23:34:49 +0000
+Subject: [PATCH] The two Honors checks read "Ready to create" on a phone where
+ it now stands
+
+Row 485 keeps those words for the last step on a phone. Both checks looked for them on the Classes step.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../dol2ReviewHonorsJourneys.mjs                | 11 ++++++++++-
+ .../teacherWorkflow/honorsCcmrJourneys.mjs      | 17 +++++++++++++----
+ 2 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
+index bd5937367..326197afe 100644
+--- a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
+@@ -122,6 +122,15 @@ const goToStep = async (page, label) => {
+   await reviewDialog(page).getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: new RegExp(label) }).click();
+   await page.waitForTimeout(250);
+ };
++// On a phone the bar says "Ready to create" on the last step only, the step that
++// creates: go there to read it, then back to the classes.
++const readyText = async (page, device) => {
++  if (device.name !== 'phone') return footerText(page);
++  await goToStep(page, 'Check');
++  const said = await footerText(page);
++  await goToStep(page, 'Classes');
++  return said;
++};
+ 
+ const checkLayout = async (page, label) => {
+   const seen = await page.evaluate((minTap) => {
+@@ -192,7 +201,7 @@ const journey = async (page, device, server, label) => {
+   expect(label, /Honors version checked\./.test(panel) && /already contains audited CCMR Practice that passes MathMaster’s checks/.test(panel), `Review says the review already carries its audited CCMR (${panel.slice(0, 240)})`);
+   expect(label, (await honorsPanel(page).locator('[data-honors-ccmr-item]').count()) === 0, 'no Practice question is replaced for Honors');
+   expect(label, server.state.requests.some((request) => request.includeCandidates && request.ensurePracticeTarget), 'the audited bank was asked for the Honors version');
+-  expect(label, /Ready to create/.test(await footerText(page)), `Review is ready to create (${(await footerText(page)).slice(0, 160)})`);
++  expect(label, /Ready to create/.test(await readyText(page, device)), `Review is ready to create (${(await readyText(page, device)).slice(0, 160)})`);
+   await checkLayout(page, `${label} Honors panel`);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
+ 
+diff --git a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+index 8982d4704..73c085b7d 100644
+--- a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
++++ b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+@@ -167,6 +167,15 @@ const goToStep = async (page, label) => {
+   await reviewDialog(page).getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: new RegExp(label) }).click();
+   await page.waitForTimeout(250);
+ };
++// On a phone the bar says "Ready to create" on the last step only, the step that
++// creates: go there to read it, then back to the classes.
++const readyText = async (page, device) => {
++  if (device.name !== 'phone') return footerText(page);
++  await goToStep(page, 'Check');
++  const said = await footerText(page);
++  await goToStep(page, 'Classes');
++  return said;
++};
+ 
+ // Layout: the page never scrolls sideways, and the controls this change adds
+ // (and the footer that creates) are thumb-sized.
+@@ -263,7 +272,7 @@ const SCENARIOS = {
+       expect(label, /refers to a graph in its prompt, but the question contains none/.test(said), `with its actual failure (${said.slice(0, 200)})`);
+       expect(label, /The graph of/.test(said), 'and its actual prompt');
+     }
+-    expect(label, /Ready to create/.test(await footerText(page)), `Review is ready to create (${(await footerText(page)).slice(0, 160)})`);
++    expect(label, /Ready to create/.test(await readyText(page, device)), `Review is ready to create (${(await readyText(page, device)).slice(0, 160)})`);
+     await checkLayout(page, `${label} Honors panel`);
+     await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
+ 
+@@ -360,7 +369,7 @@ const SCENARIOS = {
+ 
+     await honorsPanel(page).getByRole('button', { name: 'Keep the authored Practice for Honors' }).click();
+     await waitForHonorsState(page, ['keptAuthored']);
+-    expect(label, /Ready to create/.test(await footerText(page)), `Review is ready once the teacher decides (${(await footerText(page)).slice(0, 160)})`);
++    expect(label, /Ready to create/.test(await readyText(page, device)), `Review is ready once the teacher decides (${(await readyText(page, device)).slice(0, 160)})`);
+     await checkLayout(page, `${label} kept`);
+     const before = await assignmentPaths(page);
+     await (await createButton(page, device)).click();
+@@ -379,12 +388,12 @@ const SCENARIOS = {
+     expect(label, (await honorsState(page)) === 'error', `a failed bank call is shown (${await honorsState(page)})`);
+     const panel = await textOf(honorsPanel(page));
+     expect(label, /MathMaster could not prepare the Honors version\./.test(panel) && /your review is kept/.test(panel), `with what happened (${panel.slice(0, 200)})`);
+-    expect(label, !/Ready to create/.test(await footerText(page)), 'Create waits');
++    expect(label, !/Ready to create/.test(await readyText(page, device)), 'Create waits');
+     await checkLayout(page, `${label} error`);
+     await honorsPanel(page).getByRole('button', { name: 'Try again' }).click();
+     await waitForHonorsState(page, ['ready', 'needsDecision', 'invalid']);
+     expect(label, (await honorsState(page)) === 'ready', `"Try again" prepares the Honors version (${await honorsState(page)})`);
+-    expect(label, /Ready to create/.test(await footerText(page)), 'and Review is ready to create');
++    expect(label, /Ready to create/.test(await readyText(page, device)), 'and Review is ready to create');
+   },
+ };
+ 
+-- 
+2.43.0
+

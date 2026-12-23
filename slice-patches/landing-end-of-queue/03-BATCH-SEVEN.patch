@@ -1,11 +1,12 @@
-From 07ee7b01c95e2f6d7796095d4d7f267dc8686bad Mon Sep 17 00:00:00 2001
+From b37aeaf986ee0d3f29421a72af42f26e3b66b403 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch seven
 
 One commit for these patches of the polish fixes lane, each audited on its own:
 - RECOVERY-SAYS-THE-CAP (2388f236dbd7)
-- TEAMS-TAB-WITHOUT-CLASSES (4647690e3357)
+- TEAMS-TAB-WITHOUT-CLASSES (4647690e3357), its check only: main now says so
+  itself, in its own words
 - CLOSED-RECOVERY-NOT-READY (04d653f0c27a)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
@@ -13,14 +14,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../workflows/student-teacher-journeys.yml    |  15 +++
  .../notes/closed-recovery-not-ready.md        |  11 ++
  .../notes/recovery-says-the-cap.md            |  11 ++
- .../notes/teams-tab-without-classes.md        |  11 ++
  .../components/teacher/AssignmentHub.jsx.json |   6 +-
- .../teacher/GradeTransferCenter.jsx.json      |   1 +
  .../teacher/RecoveryReadinessPanel.jsx.json   |   8 ++
  .../recovery/recoveryReadinessCopy.js.json    |   5 +
  .../recovery/teacherRecoveryRoster.js.json    |   6 +
  src/components/teacher/AssignmentHub.jsx      |  12 +-
- .../teacher/GradeTransferCenter.jsx           |   2 +
  .../teacher/RecoveryReadinessPanel.jsx        |  11 +-
  .../recovery/recoveryReadinessCopy.js         |   9 ++
  .../recovery/teacherRecoveryRoster.js         |  23 +++-
@@ -30,10 +28,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../platform/closedRecoveryNotReady.test.mjs  |  31 +++++
  .../finishedRecoverySaysItsLimit.test.mjs     |  25 ++++
  .../platform/pass3BrowserDriversInCi.test.mjs |   6 +
- 20 files changed, 436 insertions(+), 10 deletions(-)
+ 17 files changed, 422 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
  create mode 100644 docs/plans/switch-ledger/notes/recovery-says-the-cap.md
- create mode 100644 docs/plans/switch-ledger/notes/teams-tab-without-classes.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
@@ -44,7 +41,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/finishedRecoverySaysItsLimit.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 41f89a577f3d5769a131cc5de7f8b0bcda9a9415..d2834bbb27a2f849b6997e2aef1f0e60f8dcc3d7 100644
+index 41f89a577..d2834bbb2 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -897,6 +897,21 @@ jobs:
@@ -71,7 +68,7 @@ index 41f89a577f3d5769a131cc5de7f8b0bcda9a9415..d2834bbb27a2f849b6997e2aef1f0e60
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md b/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..b32d711a3681073cb5d2eb061fa8181f45e2735d
+index 000000000..b32d711a3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/closed-recovery-not-ready.md
 @@ -0,0 +1,11 @@
@@ -88,7 +85,7 @@ index 0000000000000000000000000000000000000000..b32d711a3681073cb5d2eb061fa8181f
 +Held by `tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs` and `tests/platform/closedRecoveryNotReady.test.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/recovery-says-the-cap.md b/docs/plans/switch-ledger/notes/recovery-says-the-cap.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1339a21ecddf9e524a549917f079fcd58cf2e81
+index 000000000..e1339a21e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/recovery-says-the-cap.md
 @@ -0,0 +1,11 @@
@@ -103,25 +100,8 @@ index 0000000000000000000000000000000000000000..e1339a21ecddf9e524a549917f079fcd
 +**What does not:** every score, the limit, and what is recorded. Where a teacher kept the original, the line is as it was.
 +
 +Held by `tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs` and `tests/platform/finishedRecoverySaysItsLimit.test.mjs`.
-diff --git a/docs/plans/switch-ledger/notes/teams-tab-without-classes.md b/docs/plans/switch-ledger/notes/teams-tab-without-classes.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..6e7c8812ada2a5d88cc13373bdf439b400c94af6
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/teams-tab-without-classes.md
-@@ -0,0 +1,11 @@
-+# A TEAMS tab is never a blank page (lane: polish fixes)
-+
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
-+
-+**What was wrong:** in the new teacher view, a teacher with no class yet who opened TEAMS saw the word "Sync", or "Differences", and nothing under it.
-+
-+**What changes:** under the title it says "You have no classes yet.", the sentence Families already uses.
-+
-+**What does not:** the page for a teacher with a class, and Files (CSV).
-+
-+Held by `tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-index c60cb9bed235d1d3a9f580e2f9a5a9748294eb25..ceb02d8267ae361565fff689eff698c6a3c4d165 100644
+index c60cb9bed..ceb02d826 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 @@ -3,9 +3,13 @@
@@ -139,21 +119,9 @@ index c60cb9bed235d1d3a9f580e2f9a5a9748294eb25..ceb02d8267ae361565fff689eff698c6
 +{"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 +{"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
  ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index eb6ea0cbf020f7c7dd17c8c7b2ce19b006ee469b..8d2604551fe936865b26b9400d53edf9347cf156 100644
---- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -17,6 +17,7 @@
- {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
- {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
- {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
-+{"key":"e34bcc4e665acd27","at":"+881,2","box":"a","what":"A TEAMS tab is never a blank page, for the owner's yes (notes/teams-tab-without-classes.md)"},
- {"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
- {"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..977b50f0fa34dd914bcee5c1f29d19f63eb24dac
+index 000000000..977b50f0f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryReadinessPanel.jsx.json
 @@ -0,0 +1,8 @@
@@ -167,7 +135,7 @@ index 0000000000000000000000000000000000000000..977b50f0fa34dd914bcee5c1f29d19f6
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e9b22aa574a5941364aa15587e022e8939842443
+index 000000000..e9b22aa57
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
 @@ -0,0 +1,5 @@
@@ -178,7 +146,7 @@ index 0000000000000000000000000000000000000000..e9b22aa574a5941364aa15587e022e89
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7e0f474304af662ab03af2f6015c7b4818ca7f26
+index 000000000..7e0f47430
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryRoster.js.json
 @@ -0,0 +1,6 @@
@@ -189,7 +157,7 @@ index 0000000000000000000000000000000000000000..7e0f474304af662ab03af2f6015c7b48
 +{"key":"db1eff53d48c089b","at":"+207","box":"a","what":"A finished Recovery says its limit, for the owner's yes (notes/recovery-says-the-cap.md)"}
 +]
 diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
-index 36844ed980e572aee67db896c5bd4250e7d74d4a..2935ef3af52735d69eeb36f483726ffe66c11df1 100644
+index 36844ed98..2935ef3af 100644
 --- a/src/components/teacher/AssignmentHub.jsx
 +++ b/src/components/teacher/AssignmentHub.jsx
 @@ -14,7 +14,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
@@ -226,21 +194,8 @@ index 36844ed980e572aee67db896c5bd4250e7d74d4a..2935ef3af52735d69eeb36f483726ffe
        {versionLine && <div className="tw-small tw-muted" data-recovery-content-version={content.version}>{versionLine}</div>}
        {preparable.length > 0 && (
          <div className="tw-notice" data-recovery-preparable={preparable.length}>
-diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index fcf4ef6d721de13801c1dc02e518cc3f45092359..20e70b11a46a69cc69caaa0f6d5c5703cd2d8f98 100644
---- a/src/components/teacher/GradeTransferCenter.jsx
-+++ b/src/components/teacher/GradeTransferCenter.jsx
-@@ -907,6 +907,8 @@ export default function GradeTransferCenter({
-       <h2 id="grade-transfer-heading" className="tn-home__title">{TEAMS_VIEW_TITLE[view] || 'TEAMS'}</h2>
-       {view === 'outlook' && onOpenFailureNotices && <button type="button" className="tw-link tw-small" onClick={() => onOpenFailureNotices(syncClasses.length === 1 ? syncClasses[0].classId : null)}>Send failure notices for this class</button>}
-     </div>}
-+    {/* A TEAMS tab draws a card for each class, so with no class it was its title and nothing under it. */}
-+    {view && !showsFiles && stateLoaded && listBuilt && authorizedClasses.length === 0 && <p className="tn-empty">You have no classes yet.</p>}
-     {!view && <div>
-       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
-       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
 diff --git a/src/components/teacher/RecoveryReadinessPanel.jsx b/src/components/teacher/RecoveryReadinessPanel.jsx
-index 4c8280934dbe26b72b062f16cb410e4be0f5335d..3182d3595cb1a76d58004306f319273f70fcd657 100644
+index 4c8280934..3182d3595 100644
 --- a/src/components/teacher/RecoveryReadinessPanel.jsx
 +++ b/src/components/teacher/RecoveryReadinessPanel.jsx
 @@ -12,7 +12,7 @@
@@ -294,7 +249,7 @@ index 4c8280934dbe26b72b062f16cb410e4be0f5335d..3182d3595cb1a76d58004306f319273f
          </div>
        )}
 diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
-index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..9e4d81c0e5669e59ccdbe1428462c1cf51184533 100644
+index 3897b0c16..9e4d81c0e 100644
 --- a/src/platform/recovery/recoveryReadinessCopy.js
 +++ b/src/platform/recovery/recoveryReadinessCopy.js
 @@ -13,8 +13,16 @@ const STATUS = Object.freeze({
@@ -323,7 +278,7 @@ index 3897b0c16ec60c2ee2e63708c305c94564f2fe8f..9e4d81c0e5669e59ccdbe1428462c1cf
      return 'Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions.';
    }
 diff --git a/src/platform/recovery/teacherRecoveryRoster.js b/src/platform/recovery/teacherRecoveryRoster.js
-index 93501fe35f91915bbe1ddad18a4a39f5a60526cb..146ba3944b8d9e0674d8555d2e71364a686923b5 100644
+index 93501fe35..146ba3944 100644
 --- a/src/platform/recovery/teacherRecoveryRoster.js
 +++ b/src/platform/recovery/teacherRecoveryRoster.js
 @@ -30,6 +30,7 @@
@@ -379,7 +334,7 @@ index 93501fe35f91915bbe1ddad18a4a39f5a60526cb..146ba3944b8d9e0674d8555d2e71364a
        sections[section].groups[group].push(row);
 diff --git a/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4e72135a82b889236446c93bb80f24a4c25908d0
+index 000000000..4e72135a8
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
 @@ -0,0 +1,107 @@
@@ -492,7 +447,7 @@ index 0000000000000000000000000000000000000000..4e72135a82b889236446c93bb80f24a4
 +console.log('\nA closed lesson does not offer a Recovery.');
 diff --git a/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..82f4150d2a40eb28c03739167fea3de56e5c4fff
+index 000000000..82f4150d2
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
 @@ -0,0 +1,72 @@
@@ -570,7 +525,7 @@ index 0000000000000000000000000000000000000000..82f4150d2a40eb28c03739167fea3de5
 +console.log('\nA finished Recovery says why it counts for 90%.');
 diff --git a/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs b/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1112f4c21d6f278cc74f2fb45e08d1b83e4e1924
+index 000000000..6f793ab3f
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
 @@ -0,0 +1,74 @@
@@ -606,7 +561,7 @@ index 0000000000000000000000000000000000000000..1112f4c21d6f278cc74f2fb45e08d1b8
 +const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
 +
 +const STORE = 'mm-teacher-workflow-harness-db-v1';
-+const SAID = 'You have no classes yet.';
++const SAID = 'No classes to show. If you should have one, reload this page.';
 +for (const [width, height] of [[1366, 768], [390, 844]]) {
 +  const label = width > 640 ? 'laptop' : 'phone';
 +  const context = await newSchoolContext(browser, { viewport: { width, height } });
@@ -640,7 +595,7 @@ index 0000000000000000000000000000000000000000..1112f4c21d6f278cc74f2fb45e08d1b8
 +  await teams();
 +  for (const name of ['Differences', 'Sync']) {
 +    const text = await tab(name);
-+    check(text.includes(SAID), `${label}: with no class, ${name} says so`, JSON.stringify(text.slice(0, 200)));
++    check(text.split(SAID).length === 2 && !text.includes('You have no classes yet'), `${label}: with no class, ${name} says so, once`, JSON.stringify(text.slice(0, 200)));
 +    await shot(page, `teams-${name}-${label}`);
 +  }
 +  await context.close();
@@ -650,7 +605,7 @@ index 0000000000000000000000000000000000000000..1112f4c21d6f278cc74f2fb45e08d1b8
 +console.log('\nA TEAMS tab always says something.');
 diff --git a/tests/platform/closedRecoveryNotReady.test.mjs b/tests/platform/closedRecoveryNotReady.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..dab043993e445ccb9fba13bea077c68c007ebf14
+index 000000000..dab043993
 --- /dev/null
 +++ b/tests/platform/closedRecoveryNotReady.test.mjs
 @@ -0,0 +1,31 @@
@@ -687,7 +642,7 @@ index 0000000000000000000000000000000000000000..dab043993e445ccb9fba13bea077c68c
 +});
 diff --git a/tests/platform/finishedRecoverySaysItsLimit.test.mjs b/tests/platform/finishedRecoverySaysItsLimit.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..79d3694fc8092649fbce177ab37d408d9c7581b6
+index 000000000..79d3694fc
 --- /dev/null
 +++ b/tests/platform/finishedRecoverySaysItsLimit.test.mjs
 @@ -0,0 +1,25 @@
@@ -717,7 +672,7 @@ index 0000000000000000000000000000000000000000..79d3694fc8092649fbce177ab37d408d
 +  assert.equal(recoveryRosterReason('recovery-completed'), 'Finished. The higher of the original and the Recovery is recorded.');
 +});
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index ab6e814e5aa7a7d3c858338aec9e5588ce2f2457..98a59a41a47a3b59f45e27176d194ee0a270a6c6 100644
+index ab6e814e5..98a59a41a 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -114,6 +114,12 @@ const DRIVERS = [

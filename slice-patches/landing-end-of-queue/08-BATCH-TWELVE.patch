@@ -1,4 +1,4 @@
-From 0739051acbad59f029d33faed9b3701867e02cb9 Mon Sep 17 00:00:00 2001
+From a0c73ddc299710f2c464b068ef50e5eb95aa44ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch twelve
@@ -70,7 +70,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/questionArrowsInSection.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 0918db96ad83aa3b70f505dd748d073a3b2ec79a..f498a386e03196bf4a468674492282cbdeff23fe 100644
+index 0918db96a..f498a386e 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -1022,6 +1022,36 @@ jobs:
@@ -112,7 +112,7 @@ index 0918db96ad83aa3b70f505dd748d073a3b2ec79a..f498a386e03196bf4a468674492282cb
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/combine-same-number.md b/docs/plans/switch-ledger/notes/combine-same-number.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..358ea4a0bdb4a4ded7c44205bf144518a0e0e3cb
+index 000000000..358ea4a0b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/combine-same-number.md
 @@ -0,0 +1,11 @@
@@ -129,7 +129,7 @@ index 0000000000000000000000000000000000000000..358ea4a0bdb4a4ded7c44205bf144518
 +Held by tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs.
 diff --git a/docs/plans/switch-ledger/notes/failure-notices-titled-once.md b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..6d545c5b918df5df2d0de0cdd0fe2c9b817d6747
+index 000000000..6d545c5b9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/failure-notices-titled-once.md
 @@ -0,0 +1,11 @@
@@ -146,7 +146,7 @@ index 0000000000000000000000000000000000000000..6d545c5b918df5df2d0de0cdd0fe2c9b
 +Held by tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs.
 diff --git a/docs/plans/switch-ledger/notes/grades-table-fits.md b/docs/plans/switch-ledger/notes/grades-table-fits.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..b6a9fe51db8c4d10982324225827a1cd2bda0f81
+index 000000000..b6a9fe51d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/grades-table-fits.md
 @@ -0,0 +1,11 @@
@@ -163,7 +163,7 @@ index 0000000000000000000000000000000000000000..b6a9fe51db8c4d10982324225827a1cd
 +Held by tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs.
 diff --git a/docs/plans/switch-ledger/notes/pacing-preview-in-words.md b/docs/plans/switch-ledger/notes/pacing-preview-in-words.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..28e44ec7c51af2deb231172561c881e96b53aa16
+index 000000000..28e44ec7c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pacing-preview-in-words.md
 @@ -0,0 +1,11 @@
@@ -180,7 +180,7 @@ index 0000000000000000000000000000000000000000..28e44ec7c51af2deb231172561c881e9
 +Held by tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs.
 diff --git a/docs/plans/switch-ledger/notes/question-arrows-in-section.md b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..4477945f81179d3f85bd36fe0d4830d2c179408d
+index 000000000..4477945f8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-arrows-in-section.md
 @@ -0,0 +1,11 @@
@@ -197,7 +197,7 @@ index 0000000000000000000000000000000000000000..4477945f81179d3f85bd36fe0d4830d2
 +Held by tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs and tests/platform/questionArrowsInSection.test.mjs.
 diff --git a/docs/plans/switch-ledger/notes/repair-answer-beside-button.md b/docs/plans/switch-ledger/notes/repair-answer-beside-button.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..b1e2bcfffeccbf6cd506b85961d585013e74ffa4
+index 000000000..b1e2bcfff
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/repair-answer-beside-button.md
 @@ -0,0 +1,11 @@
@@ -213,7 +213,7 @@ index 0000000000000000000000000000000000000000..b1e2bcfffeccbf6cd506b85961d58501
 +
 +Held by tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 75f319df8edd2806ea83e2984c8a3bea78a46f35..928b93bb37af2385e815eb56a3ea1685142484d4 100644
+index 75f319df8..928b93bb3 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -1,5 +1,6 @@
@@ -236,7 +236,7 @@ index 75f319df8edd2806ea83e2984c8a3bea78a46f35..928b93bb37af2385e815eb56a3ea1685
 +{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
-index 148a55f451410f69b7cd4a920ff9c175d270f68f..637fd20e4fc64d524913aa83776eb23413b0a7b1 100644
+index 148a55f45..637fd20e4 100644
 --- a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
 @@ -1,4 +1,5 @@
@@ -248,7 +248,7 @@ index 148a55f451410f69b7cd4a920ff9c175d270f68f..637fd20e4fc64d524913aa83776eb234
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5cdfd46ee276f00b8eadfbf28ca6831172e1e7f1
+index 000000000..5cdfd46ee
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 @@ -0,0 +1,4 @@
@@ -258,7 +258,7 @@ index 0000000000000000000000000000000000000000..5cdfd46ee276f00b8eadfbf28ca68311
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe372c6bcc871c06a070bc9be6e5f70a40f3137b
+index 000000000..fe372c6bc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
 @@ -0,0 +1,7 @@
@@ -271,7 +271,7 @@ index 0000000000000000000000000000000000000000..fe372c6bcc871c06a070bc9be6e5f70a
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1debf8cdbe1381d18ee47068068ec6402ffb470f
+index 000000000..1debf8cdb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
 @@ -0,0 +1,12 @@
@@ -289,7 +289,7 @@ index 0000000000000000000000000000000000000000..1debf8cdbe1381d18ee47068068ec640
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..4f02c642c003be494664e24d1be5cb586d7df2a4
+index 000000000..4f02c642c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
 @@ -0,0 +1,3 @@
@@ -298,7 +298,7 @@ index 0000000000000000000000000000000000000000..4f02c642c003be494664e24d1be5cb58
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6cb384547d9434d9ee730d241617c01cd4de5279
+index 000000000..6cb384547
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/FamiliesFailureNotices.jsx.json
 @@ -0,0 +1,4 @@
@@ -308,7 +308,7 @@ index 0000000000000000000000000000000000000000..6cb384547d9434d9ee730d241617c01c
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..40ec0dad0cbcbdb0ccd34d0ddb1f51de873a9238
+index 000000000..40ec0dad0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/pageSaysTheTitle.js.json
 @@ -0,0 +1,3 @@
@@ -317,7 +317,7 @@ index 0000000000000000000000000000000000000000..40ec0dad0cbcbdb0ccd34d0ddb1f51de
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1f65c3c5b423696e406cd6924ebeaa1d952cfd9d
+index 000000000..1f65c3c5b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignments/questionCopyPlacement.js.json
 @@ -0,0 +1,4 @@
@@ -326,7 +326,7 @@ index 0000000000000000000000000000000000000000..1f65c3c5b423696e406cd6924ebeaa1d
 +{"key":"645cea294afa8424","at":"+62,11","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
 +]
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 7e58a574511c75f124a1422c0265cfd3b931ccdf..e0050f440391b860288faabaf0e153aadf88a281 100644
+index 7e58a5745..e0050f440 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -29,7 +29,7 @@ import {
@@ -372,7 +372,7 @@ index 7e58a574511c75f124a1422c0265cfd3b931ccdf..e0050f440391b860288faabaf0e153aa
                        <button
                          type="button"
 diff --git a/src/components/admin/CombineAccountsDialog.jsx b/src/components/admin/CombineAccountsDialog.jsx
-index e2e77c260c69c886bba8ca4fbff6ec1137d6bdae..d47fb9ceb98f3c4bfa5e6a867cfc9e4c95b4602c 100644
+index e2e77c260..d47fb9ceb 100644
 --- a/src/components/admin/CombineAccountsDialog.jsx
 +++ b/src/components/admin/CombineAccountsDialog.jsx
 @@ -159,7 +159,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
@@ -385,7 +385,7 @@ index e2e77c260c69c886bba8ca4fbff6ec1137d6bdae..d47fb9ceb98f3c4bfa5e6a867cfc9e4c
              </p>
              {plan.nameCarried && (
 diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
-index d7543b5e4bdeec278a70a8601ebc4d8ea8f3833d..ec574f3ab5cb271a760ac3f5cb2378876aaf2add 100644
+index d7543b5e4..ec574f3ab 100644
 --- a/src/components/teacher/PacingControls.jsx
 +++ b/src/components/teacher/PacingControls.jsx
 @@ -367,7 +367,7 @@ export default function PacingControls({
@@ -407,7 +407,7 @@ index d7543b5e4bdeec278a70a8601ebc4d8ea8f3833d..ec574f3ab5cb271a760ac3f5cb237887
                      ))}
                      {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}
 diff --git a/src/components/teacher/TeacherQuestionReviewPanel.jsx b/src/components/teacher/TeacherQuestionReviewPanel.jsx
-index b0ec4df43b71c7ee32b364ca080c0fc2527735c6..757488d810b0501fb0e2b473e7cd84940e8c8b11 100644
+index b0ec4df43..757488d81 100644
 --- a/src/components/teacher/TeacherQuestionReviewPanel.jsx
 +++ b/src/components/teacher/TeacherQuestionReviewPanel.jsx
 @@ -152,7 +152,9 @@ export default function TeacherQuestionReviewPanel({
@@ -457,7 +457,7 @@ index b0ec4df43b71c7ee32b364ca080c0fc2527735c6..757488d810b0501fb0e2b473e7cd8494
        )}
        <button type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
 diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
-index 81fc64e4e31b97e3e8a4f5c6ecfcb09b956f0ff1..cc8659ceec23243cffa4bcc9d9ffaaa02743a169 100644
+index 81fc64e4e..cc8659cee 100644
 --- a/src/components/teacher/TeamsFailureNotices.jsx
 +++ b/src/components/teacher/TeamsFailureNotices.jsx
 @@ -17,7 +17,7 @@
@@ -543,7 +543,7 @@ index 81fc64e4e31b97e3e8a4f5c6ecfcb09b956f0ff1..cc8659ceec23243cffa4bcc9d9ffaaa0
          <div className="mm-notices__buttons">
            <button ref={askCancelRef} type="button" className="mm-notices__button" onClick={() => setAsking(null)} disabled={busy}>Cancel</button>
 diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
-index 355209bae2b91dc4d6b30e52547758106913f937..d16694a2086232f3afbf8624b769860574c97cab 100644
+index 355209bae..d16694a20 100644
 --- a/src/components/teacher/caseReview/caseReview.css
 +++ b/src/components/teacher/caseReview/caseReview.css
 @@ -59,6 +59,8 @@
@@ -556,7 +556,7 @@ index 355209bae2b91dc4d6b30e52547758106913f937..d16694a2086232f3afbf8624b7698605
  .cr-table tr[data-clickable='true'] { cursor: pointer; }
  .cr-table tr[data-clickable='true']:hover td { background: var(--mm-surface-muted); }
 diff --git a/src/components/teacher/next/FamiliesFailureNotices.jsx b/src/components/teacher/next/FamiliesFailureNotices.jsx
-index 36a2836eccac44b9bba8c7ef6d9790cb1a25d1d7..1d1576142457c046860bb3ee66b4e198c9df8d22 100644
+index 36a2836ec..1d1576142 100644
 --- a/src/components/teacher/next/FamiliesFailureNotices.jsx
 +++ b/src/components/teacher/next/FamiliesFailureNotices.jsx
 @@ -10,6 +10,7 @@
@@ -578,7 +578,7 @@ index 36a2836eccac44b9bba8c7ef6d9790cb1a25d1d7..1d1576142457c046860bb3ee66b4e198
  }
 diff --git a/src/components/teacher/pageSaysTheTitle.js b/src/components/teacher/pageSaysTheTitle.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..710966d2462987a25652234b62f239ee92e5894d
+index 000000000..710966d24
 --- /dev/null
 +++ b/src/components/teacher/pageSaysTheTitle.js
 @@ -0,0 +1,8 @@
@@ -591,7 +591,7 @@ index 0000000000000000000000000000000000000000..710966d2462987a25652234b62f239ee
 + */
 +export const PageSaysTheTitle = createContext(false);
 diff --git a/src/platform/assignments/questionCopyPlacement.js b/src/platform/assignments/questionCopyPlacement.js
-index c088cbb10a8975b5a5e0dfbe5435441a64e9f371..835175505b2e6e601eca5e662aa90cab42629b33 100644
+index c088cbb10..835175505 100644
 --- a/src/platform/assignments/questionCopyPlacement.js
 +++ b/src/platform/assignments/questionCopyPlacement.js
 @@ -22,7 +22,7 @@
@@ -620,7 +620,7 @@ index c088cbb10a8975b5a5e0dfbe5435441a64e9f371..835175505b2e6e601eca5e662aa90cab
 +);
 diff --git a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7ec6fd66de614e09951ad0c0f583ad95e4da247c
+index 000000000..7ec6fd66d
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
 @@ -0,0 +1,72 @@
@@ -698,7 +698,7 @@ index 0000000000000000000000000000000000000000..7ec6fd66de614e09951ad0c0f583ad95
 +console.log('\nA number that stays is not said to change.');
 diff --git a/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5469bd42f92a2eb4fec17eaf52eca70a08c7a720
+index 000000000..5469bd42f
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
 @@ -0,0 +1,72 @@
@@ -776,7 +776,7 @@ index 0000000000000000000000000000000000000000..5469bd42f92a2eb4fec17eaf52eca70a
 +console.log('\nOne title.');
 diff --git a/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e9fc78755d96e6ae8b8e7dd1732d8acb1ad2083a
+index 000000000..e9fc78755
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
 @@ -0,0 +1,58 @@
@@ -840,7 +840,7 @@ index 0000000000000000000000000000000000000000..e9fc78755d96e6ae8b8e7dd1732d8acb
 +console.log('\nThe table fits.');
 diff --git a/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..23dda1e6c840510f925b0b480a7d60639db1cf21
+index 000000000..23dda1e6c
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
 @@ -0,0 +1,59 @@
@@ -905,7 +905,7 @@ index 0000000000000000000000000000000000000000..23dda1e6c840510f925b0b480a7d6063
 +console.log('\nThe preview has no program words.');
 diff --git a/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..59f1b98c10e4cab933a5f013218bb0cab5664267
+index 000000000..59f1b98c1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
 @@ -0,0 +1,79 @@
@@ -990,7 +990,7 @@ index 0000000000000000000000000000000000000000..59f1b98c10e4cab933a5f013218bb0ca
 +console.log('\nThe arrows stay inside their section.');
 diff --git a/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..83c2bc812805364c30524d30d852ab3b77c0a1ce
+index 000000000..83c2bc812
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
 @@ -0,0 +1,74 @@
@@ -1069,7 +1069,7 @@ index 0000000000000000000000000000000000000000..83c2bc812805364c30524d30d852ab3b
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe answer is by its button.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 24a60ac8f42811fed4d0bbceb2e2e163ed283203..a43f34aedd56739d7a0041389dac03ac2f7ff26c 100644
+index 85a9ab054..e07d75e82 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -164,6 +164,18 @@ const DRIVERS = [
@@ -1093,7 +1093,7 @@ index 24a60ac8f42811fed4d0bbceb2e2e163ed283203..a43f34aedd56739d7a0041389dac03ac
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 diff --git a/tests/platform/questionArrowsInSection.test.mjs b/tests/platform/questionArrowsInSection.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..44086a3ed9f20f715fdabea5897eeff50da51783
+index 000000000..44086a3ed
 --- /dev/null
 +++ b/tests/platform/questionArrowsInSection.test.mjs
 @@ -0,0 +1,31 @@

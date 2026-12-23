@@ -1,4 +1,4 @@
-From 0ff6b53eae436dcd5a0a4f03c711aee51eafad0f Mon Sep 17 00:00:00 2001
+From a73b2b99ea867a89453c375f6944893a7838a426 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:07 +0000
 Subject: [PATCH] A space in the notice about a student on no roster
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 
 diff --git a/docs/plans/switch-ledger/notes/no-roster-notice-space.md b/docs/plans/switch-ledger/notes/no-roster-notice-space.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a7c0ec00501c33f25d3bb787d7842e6a3f2afa98
+index 000000000..a7c0ec005
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/no-roster-notice-space.md
 @@ -0,0 +1,9 @@
@@ -31,7 +31,7 @@ index 0000000000000000000000000000000000000000..a7c0ec00501c33f25d3bb787d7842e6a
 +
 +Held by `tests/browser/teacherWorkflow/colleagueClassJourneys.mjs`, C6.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
-index 062c3d20031a0eb0ece53690ec4036993cf8bfac..4f7b4123e0b8d1e68d55369ce7bae159fd3ec446 100644
+index 062c3d200..4f7b4123e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
 @@ -3,5 +3,6 @@
@@ -42,7 +42,7 @@ index 062c3d20031a0eb0ece53690ec4036993cf8bfac..4f7b4123e0b8d1e68d55369ce7bae159
  {"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."}
  ]
 diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
-index 92ddd7254d6c82f2850e19445d925ecb1f8876f8..c70db2988ec2849e494af5ca9509d0b6e886cd8b 100644
+index 92ddd7254..c70db2988 100644
 --- a/src/components/teacher/ClassContextBar.jsx
 +++ b/src/components/teacher/ClassContextBar.jsx
 @@ -230,7 +230,7 @@ export default function ClassContextBar({
@@ -55,7 +55,7 @@ index 92ddd7254d6c82f2850e19445d925ecb1f8876f8..c70db2988ec2849e494af5ca9509d0b6
          </div>
        )}
 diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
-index 2a3efe1bc0045f0eec9a7c8a1cc67d09dd1c1257..030788ad2b2ff54def6e326ca8c0681d9e514276 100644
+index 2a3efe1bc..030788ad2 100644
 --- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 @@ -203,7 +203,8 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {

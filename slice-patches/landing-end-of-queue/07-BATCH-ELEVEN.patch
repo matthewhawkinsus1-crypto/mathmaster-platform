@@ -1,4 +1,4 @@
-From 82e62d0b51a0a44d617f1e2eb4599f7bf33a6cac Mon Sep 17 00:00:00 2001
+From f87039ec0c99d1867964e811faaf8de9e2526969 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 20:10:13 +0000
 Subject: [PATCH] Polish batch eleven
@@ -57,7 +57,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 7e35ccc358c4e4cd2bad06f7e4f6aab54968d81b..0918db96ad83aa3b70f505dd748d073a3b2ec79a 100644
+index 7e35ccc35..0918db96a 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -992,6 +992,36 @@ jobs:
@@ -99,7 +99,7 @@ index 7e35ccc358c4e4cd2bad06f7e4f6aab54968d81b..0918db96ad83aa3b70f505dd748d073a
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/award-button-says-award.md b/docs/plans/switch-ledger/notes/award-button-says-award.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..666fc2e38b4704df3b7b7fe899b39fc788927692
+index 000000000..666fc2e38
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/award-button-says-award.md
 @@ -0,0 +1,11 @@
@@ -116,7 +116,7 @@ index 0000000000000000000000000000000000000000..666fc2e38b4704df3b7b7fe899b39fc7
 +Held by `tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a89a213b398b0b0e132b96eb916974b6b37ad560
+index 000000000..a89a213b3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-times-follow-the-day.md
 @@ -0,0 +1,11 @@
@@ -133,7 +133,7 @@ index 0000000000000000000000000000000000000000..a89a213b398b0b0e132b96eb916974b6
 +Held by `tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/conversation-names-the-student.md b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d93bf1b0cc5a1a4382ffdf97ff1627e3a54ccc7
+index 000000000..2d93bf1b0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/conversation-names-the-student.md
 @@ -0,0 +1,11 @@
@@ -150,7 +150,7 @@ index 0000000000000000000000000000000000000000..2d93bf1b0cc5a1a4382ffdf97ff1627e
 +Held by `tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/preview-section-named.md b/docs/plans/switch-ledger/notes/preview-section-named.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..8eda711d9f348ac8179f638c22b8d5a7a084c744
+index 000000000..8eda711d9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/preview-section-named.md
 @@ -0,0 +1,11 @@
@@ -167,7 +167,7 @@ index 0000000000000000000000000000000000000000..8eda711d9f348ac8179f638c22b8d5a7
 +Held by `tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/sessions-per-week-named.md b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..da76252475e84e702905a1aca7357c6c486cefb2
+index 000000000..da7625247
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/sessions-per-week-named.md
 @@ -0,0 +1,11 @@
@@ -184,7 +184,7 @@ index 0000000000000000000000000000000000000000..da76252475e84e702905a1aca7357c6c
 +Held by `tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/status-under-its-heading.md b/docs/plans/switch-ledger/notes/status-under-its-heading.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..36fc1a43843e75b23f35af6d04501b1394715470
+index 000000000..36fc1a438
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/status-under-its-heading.md
 @@ -0,0 +1,11 @@
@@ -200,7 +200,7 @@ index 0000000000000000000000000000000000000000..36fc1a43843e75b23f35af6d04501b13
 +
 +Held by `tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
-index 539d4456889850f67d6c13cc7c22cd86b1c320d3..f312e46c651df641b7f5f6421d3742ef8b653392 100644
+index 539d44568..f312e46c6 100644
 --- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 @@ -11,6 +11,7 @@
@@ -213,7 +213,7 @@ index 539d4456889850f67d6c13cc7c22cd86b1c320d3..f312e46c651df641b7f5f6421d3742ef
  {"key":"b77184d094f39fbd","at":"+630","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d82d0e8da9c2aa442fe7636aa1c8c1359c72299b
+index 000000000..d82d0e8da
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassPointsAwardDialog.jsx.json
 @@ -0,0 +1,6 @@
@@ -224,7 +224,7 @@ index 0000000000000000000000000000000000000000..d82d0e8da9c2aa442fe7636aa1c8c135
 +{"key":"ffeb2c05d4541d23","at":"+87","box":"a","what":"The award button says Retry only after a send that failed, for the owner's yes (notes/award-button-says-award.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
-index 4308feaae8fdc3a57bb21e9a25e95bb39db5c5bc..d5737c939f5fe96d09c2bf25abeb2b06213035ba 100644
+index 4308feaae..d5737c939 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 @@ -1,5 +1,6 @@
@@ -236,7 +236,7 @@ index 4308feaae8fdc3a57bb21e9a25e95bb39db5c5bc..d5737c939f5fe96d09c2bf25abeb2b06
 +{"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 9b740629f42d379507b4fd5b258e3a9b1095d247..cebe37330e7d21d53446af41a104b67a8be0c2bf 100644
+index 9b740629f..cebe37330 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -6,6 +6,7 @@
@@ -249,7 +249,7 @@ index 9b740629f42d379507b4fd5b258e3a9b1095d247..cebe37330e7d21d53446af41a104b67a
  {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..669b5314870ff86f27d9d1783ad562c385c5e19e
+index 000000000..669b53148
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 @@ -0,0 +1,6 @@
@@ -261,7 +261,7 @@ index 0000000000000000000000000000000000000000..669b5314870ff86f27d9d1783ad562c3
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5a4493594834736eb14b409031ef3577325f3249
+index 000000000..5a4493594
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/WorthAConversation.jsx.json
 @@ -0,0 +1,4 @@
@@ -270,7 +270,7 @@ index 0000000000000000000000000000000000000000..5a4493594834736eb14b409031ef3577
 +{"key":"1f982cbadcc8608a","at":"+3","box":"a","what":"The sentence reads the first name first, for the owner's yes (notes/conversation-names-the-student.md)"}
 +]
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
-index 1ca716bcd15eb581e2beda2b3e71e343ec093489..60feb40186617009ce1a0ed6a4e1b5d57f31836f 100644
+index 1ca716bcd..60feb4018 100644
 --- a/src/ClassroomManagerV2.jsx
 +++ b/src/ClassroomManagerV2.jsx
 @@ -636,7 +636,7 @@ export default function ClassroomManagerV2({
@@ -283,7 +283,7 @@ index 1ca716bcd15eb581e2beda2b3e71e343ec093489..60feb40186617009ce1a0ed6a4e1b5d5
              <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
                {connection.connected ? 'Connected' : 'Not connected'}
 diff --git a/src/components/teacher/ClassPointsAwardDialog.jsx b/src/components/teacher/ClassPointsAwardDialog.jsx
-index 971f29c89fe154136005a6af65b44127d5d40fb5..77d546c609211f3f15f7da4312d100ac00961432 100644
+index 971f29c89..77d546c60 100644
 --- a/src/components/teacher/ClassPointsAwardDialog.jsx
 +++ b/src/components/teacher/ClassPointsAwardDialog.jsx
 @@ -48,6 +48,8 @@ export default function ClassPointsAwardDialog({ student, classId, teacherEmail,
@@ -321,7 +321,7 @@ index 971f29c89fe154136005a6af65b44127d5d40fb5..77d546c609211f3f15f7da4312d100ac
              </div>
              <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>Signed in as {teacherEmail || 'your teacher account'}</div>
 diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
-index 8a7f0297dac695e817f22c815ffb1663040376fe..64ba5d37c3bc9bb06f80a6b8c4caf59377ab6087 100644
+index 8a7f0297d..64ba5d37c 100644
 --- a/src/components/teacher/ClassScheduleSettings.jsx
 +++ b/src/components/teacher/ClassScheduleSettings.jsx
 @@ -97,7 +97,14 @@ export default function ClassScheduleSettings({
@@ -341,7 +341,7 @@ index 8a7f0297dac695e817f22c815ffb1663040376fe..64ba5d37c3bc9bb06f80a6b8c4caf593
    const updateDayPeriod = (period, field, value) => {
      push({
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index ce37fbad92fd52fa515e04e4299e52667dc70e56..ef7cfcd98d55fd946404c8754ff90b8ca0463457 100644
+index ce37fbad9..ef7cfcd98 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -2037,8 +2037,8 @@ export const LessonPreflightModal = ({
@@ -356,7 +356,7 @@ index ce37fbad92fd52fa515e04e4299e52667dc70e56..ef7cfcd98d55fd946404c8754ff90b8c
        </select>
        {currentPolicy && (
 diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
-index 3ace89d854747baa4553480a8029dcf0e014052e..c5dcd03ff77b57a264a9a518079d43d7c8e7ea48 100644
+index 3ace89d85..c5dcd03ff 100644
 --- a/src/components/teacher/WeeklyPathControls.jsx
 +++ b/src/components/teacher/WeeklyPathControls.jsx
 @@ -51,13 +51,15 @@ const CCMR_LABEL = {
@@ -387,7 +387,7 @@ index 3ace89d854747baa4553480a8029dcf0e014052e..c5dcd03ff77b57a264a9a518079d43d7
              hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
            >
 diff --git a/src/components/teacher/WorthAConversation.jsx b/src/components/teacher/WorthAConversation.jsx
-index e8f36aded58b5bf05cf2abdcbc420085158ff2a0..5a6ed8e6a7c2e52280f163f127e6300e943be2c4 100644
+index e8f36aded..5a6ed8e6a 100644
 --- a/src/components/teacher/WorthAConversation.jsx
 +++ b/src/components/teacher/WorthAConversation.jsx
 @@ -1,5 +1,6 @@
@@ -408,7 +408,7 @@ index e8f36aded58b5bf05cf2abdcbc420085158ff2a0..5a6ed8e6a7c2e52280f163f127e6300e
        <SignalFacts signal={signal} />
 diff --git a/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..783d8468a9c8cf5be948e30c535554987c05cf3e
+index 000000000..783d8468a
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
 @@ -0,0 +1,68 @@
@@ -482,7 +482,7 @@ index 0000000000000000000000000000000000000000..783d8468a9c8cf5be948e30c53555498
 +console.log('\nThe award button says what it does.');
 diff --git a/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7bb394cfab64832ff09b5cf1601c2d4784db985b
+index 000000000..7bb394cfa
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
 @@ -0,0 +1,65 @@
@@ -553,7 +553,7 @@ index 0000000000000000000000000000000000000000..7bb394cfab64832ff09b5cf1601c2d47
 +console.log('\nThe times follow the day.');
 diff --git a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..31901716f91ec8486880738ef69459f778f3d83e
+index 000000000..31901716f
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
 @@ -0,0 +1,53 @@
@@ -612,7 +612,7 @@ index 0000000000000000000000000000000000000000..31901716f91ec8486880738ef69459f7
 +console.log('\nIt names the student as a person would.');
 diff --git a/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d3a6c60d30632559b8dc82977707c6c4d63145f
+index 000000000..2d3a6c60d
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
 @@ -0,0 +1,67 @@
@@ -685,7 +685,7 @@ index 0000000000000000000000000000000000000000..2d3a6c60d30632559b8dc82977707c6c
 +console.log('\nThe section menu has a name.');
 diff --git a/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..645b32c778afb348556b94abbafcc7f690b3e7b6
+index 000000000..645b32c77
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
 @@ -0,0 +1,66 @@
@@ -757,7 +757,7 @@ index 0000000000000000000000000000000000000000..645b32c778afb348556b94abbafcc7f6
 +console.log('\nEach button says its own number.');
 diff --git a/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..36aac212325ca05070c8da7da12b8d30698dadf4
+index 000000000..36aac2123
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
 @@ -0,0 +1,56 @@
@@ -818,7 +818,7 @@ index 0000000000000000000000000000000000000000..36aac212325ca05070c8da7da12b8d30
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe status stands under its heading.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 9a1265083e01a959e7f289da3964c3930e5fe34b..24a60ac8f42811fed4d0bbceb2e2e163ed283203 100644
+index 91db0d790..85a9ab054 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -152,6 +152,18 @@ const DRIVERS = [

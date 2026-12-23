@@ -1,4 +1,4 @@
-From c04fbdc2cc06e44f3e5b9df7c982ab40e221979b Mon Sep 17 00:00:00 2001
+From ff52ba6fb1deca50c59bddf7c491b5402be8945c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch ten
@@ -59,7 +59,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 07de42d12a0abf3d34eb763ef1e3d4cf05b73886..7e35ccc358c4e4cd2bad06f7e4f6aab54968d81b 100644
+index 07de42d12..7e35ccc35 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -962,6 +962,36 @@ jobs:
@@ -101,7 +101,7 @@ index 07de42d12a0abf3d34eb763ef1e3d4cf05b73886..7e35ccc358c4e4cd2bad06f7e4f6aab5
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/attendance-by-last-name.md b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..d17b15e9020488c444535f5fe88f1e0e4bfa62ec
+index 000000000..d17b15e90
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-by-last-name.md
 @@ -0,0 +1,11 @@
@@ -118,7 +118,7 @@ index 0000000000000000000000000000000000000000..d17b15e9020488c444535f5fe88f1e0e
 +Held by `tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/attendance-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d189507991acfdc709395fe245425fcf2e9d588
+index 000000000..2d1895079
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
 @@ -0,0 +1,13 @@
@@ -137,7 +137,7 @@ index 0000000000000000000000000000000000000000..2d189507991acfdc709395fe245425fc
 +Held by `tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/class-membership-is-text.md b/docs/plans/switch-ledger/notes/class-membership-is-text.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..dad74f82e4559c422013e02f988addc27093ab0b
+index 000000000..dad74f82e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/class-membership-is-text.md
 @@ -0,0 +1,11 @@
@@ -154,7 +154,7 @@ index 0000000000000000000000000000000000000000..dad74f82e4559c422013e02f988addc2
 +Held by `tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/classes-said-once.md b/docs/plans/switch-ledger/notes/classes-said-once.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..de606259600e8ec58db72ebdd48c43fd93e09f32
+index 000000000..de6062596
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/classes-said-once.md
 @@ -0,0 +1,11 @@
@@ -171,7 +171,7 @@ index 0000000000000000000000000000000000000000..de606259600e8ec58db72ebdd48c43fd
 +Held by `tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/find-key-for-this-computer.md b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..1f71a9026083227620ab98eae6356e2d817e9190
+index 000000000..1f71a9026
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/find-key-for-this-computer.md
 @@ -0,0 +1,11 @@
@@ -188,7 +188,7 @@ index 0000000000000000000000000000000000000000..1f71a9026083227620ab98eae6356e2d
 +Held by `tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/period-once-in-choices.md b/docs/plans/switch-ledger/notes/period-once-in-choices.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..356e29c70564b55cf4e253b1fe99808d29839888
+index 000000000..356e29c70
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/period-once-in-choices.md
 @@ -0,0 +1,11 @@
@@ -204,7 +204,7 @@ index 0000000000000000000000000000000000000000..356e29c70564b55cf4e253b1fe99808d
 +
 +Held by `tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
-index cae9b7818544024f1e77e8cd974255ef3255f60b..089bb113240c857d01b1a822c41caa316c9b5d8e 100644
+index cae9b7818..089bb1132 100644
 --- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 @@ -1,3 +1,5 @@
@@ -216,7 +216,7 @@ index cae9b7818544024f1e77e8cd974255ef3255f60b..089bb113240c857d01b1a822c41caa31
  ]
 diff --git a/docs/plans/switch-ledger/src/app/screenScopes.js.json b/docs/plans/switch-ledger/src/app/screenScopes.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d698380c62e3b
+index 000000000..2b4749f95
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/screenScopes.js.json
 @@ -0,0 +1,3 @@
@@ -224,7 +224,7 @@ index 0000000000000000000000000000000000000000..2b4749f959d6e777f3f28f8d269d6983
 +{"key":"f1a6ed8db1c9196f","at":"+33,2","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 766f30815ff6ada2a7b8578e453ae88de6f0f557..4727ca41886ad7431df30123b763748edfb8252c 100644
+index 766f30815..4727ca418 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -41,6 +41,7 @@
@@ -236,7 +236,7 @@ index 766f30815ff6ada2a7b8578e453ae88de6f0f557..4727ca41886ad7431df30123b763748e
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 317aed4c5ec8d0a166039f86b7682d7e079df284..770f8d21e48382138b699896f47e1bb83025cf80 100644
+index 317aed4c5..770f8d21e 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 @@ -12,6 +12,7 @@
@@ -248,7 +248,7 @@ index 317aed4c5ec8d0a166039f86b7682d7e079df284..770f8d21e48382138b699896f47e1bb8
  {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
  {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
-index 5d27ff803a2913e55a1bca17e36f24e8824301e9..52905ea2da529d4230ce3ac342e1bea876886401 100644
+index 5d27ff803..52905ea2d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
 @@ -1,7 +1,11 @@
@@ -265,7 +265,7 @@ index 5d27ff803a2913e55a1bca17e36f24e8824301e9..52905ea2da529d4230ce3ac342e1bea8
 +{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 88846564ea181469cbef82a5d4fccf0e08ade9f3..9b740629f42d379507b4fd5b258e3a9b1095d247 100644
+index 88846564e..9b740629f 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -30,6 +30,7 @@
@@ -277,7 +277,7 @@ index 88846564ea181469cbef82a5d4fccf0e08ade9f3..9b740629f42d379507b4fd5b258e3a9b
  {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
-index 7c66a466a9df0d65e3ddbf3c97e2831b7aa265aa..5138c15ae24ba4e7714a94958fac142576b37967 100644
+index 7c66a466a..5138c15ae 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
 @@ -1,5 +1,9 @@
@@ -292,7 +292,7 @@ index 7c66a466a9df0d65e3ddbf3c97e2831b7aa265aa..5138c15ae24ba4e7714a94958fac1425
 +{"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-index ac7bf6346d40700edb953a568f0dc8d80833004d..815e8f787ba3f69641b3afb2483fee3a4b0a909c 100644
+index ac7bf6346..815e8f787 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 @@ -1,4 +1,5 @@
@@ -302,7 +302,7 @@ index ac7bf6346d40700edb953a568f0dc8d80833004d..815e8f787ba3f69641b3afb2483fee3a
  {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
-index 7193eafe660071418de743f128e907e57997ee35..daaf1c504011394db43f955ffee9294fa466cb15 100644
+index 7193eafe6..daaf1c504 100644
 --- a/src/ClassesWorkspace.jsx
 +++ b/src/ClassesWorkspace.jsx
 @@ -71,7 +71,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
@@ -324,7 +324,7 @@ index 7193eafe660071418de743f128e907e57997ee35..daaf1c504011394db43f955ffee9294f
          <div className="tw-row">
            {onOpenLive && <button type="button" className="tw-btn" onClick={() => onOpenLive(classContext)}>Live view</button>}
 diff --git a/src/app/screenScopes.js b/src/app/screenScopes.js
-index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a505498d99 100644
+index b1a21e40d..0dedcf90b 100644
 --- a/src/app/screenScopes.js
 +++ b/src/app/screenScopes.js
 @@ -30,7 +30,8 @@ export const RECOVERY_ANNOUNCEMENT_MODES = new Set(['assignments', 'assignmentsC
@@ -338,7 +338,7 @@ index b1a21e40df5e9a895899b0a79219901b00c366b7..0dedcf90b23b39f336ac6379e9c4a7a5
    grades: { scopeLabel: 'Showing grades' },
    weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index b9610d9185193d8f3dd4e4f2a5022fa52523fb00..39bf1381808685dc557f729bde2f389b5bce96fa 100644
+index b9610d918..39bf13818 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -1068,7 +1068,7 @@ export default function TeacherWorkspace({
@@ -351,7 +351,7 @@ index b9610d9185193d8f3dd4e4f2a5022fa52523fb00..39bf1381808685dc557f729bde2f389b
              {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
              {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index dcb520051b4f2fe73a7f4c86f81263047f9524be..c0a5df8204b3224c8cb850e1d3cc8fac5b2d6674 100644
+index dcb520051..c0a5df820 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
 @@ -350,7 +350,7 @@ export function renderAssignmentsTab(scope) {
@@ -364,7 +364,7 @@ index dcb520051b4f2fe73a7f4c86f81263047f9524be..c0a5df8204b3224c8cb850e1d3cc8fac
                              );
                            })}
 diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
-index 0b7ce17f3f092016774821ba2cb027270ac1067c..5da47debcd84b1fffecf975d6dd82a9c0b358477 100644
+index 0b7ce17f3..5da47debc 100644
 --- a/src/components/teacher/AttendanceHistoryPanel.jsx
 +++ b/src/components/teacher/AttendanceHistoryPanel.jsx
 @@ -1,5 +1,5 @@
@@ -408,7 +408,7 @@ index 0b7ce17f3f092016774821ba2cb027270ac1067c..5da47debcd84b1fffecf975d6dd82a9c
                        {option.label}
                      </button>
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index fe96d01974837aaa3b090cb9e88350b31877a5bb..ce37fbad92fd52fa515e04e4299e52667dc70e56 100644
+index fe96d0197..ce37fbad9 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -1612,7 +1612,7 @@ export const LessonPreflightModal = ({
@@ -421,7 +421,7 @@ index fe96d01974837aaa3b090cb9e88350b31877a5bb..ce37fbad92fd52fa515e04e4299e5266
              );
            })}
 diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
-index ac23c9aa7468dc9dcd8cb6f2955d3fe5813430ff..77ef712dcc51ab043bfcfac2a28a0a24e7a39894 100644
+index ac23c9aa7..77ef712dc 100644
 --- a/src/components/teacher/LiveAttendancePanel.jsx
 +++ b/src/components/teacher/LiveAttendancePanel.jsx
 @@ -4,7 +4,7 @@
@@ -464,7 +464,7 @@ index ac23c9aa7468dc9dcd8cb6f2955d3fe5813430ff..77ef712dcc51ab043bfcfac2a28a0a24
                      style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
                    >
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index be86921a972b7a76e91921208f95474c4bf7460e..c854cefe3a3fbbcd728d9d257b89d1c0f9bef2bd 100644
+index be86921a9..c854cefe3 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -302,7 +302,7 @@ export default function StudentsRoster({
@@ -478,7 +478,7 @@ index be86921a972b7a76e91921208f95474c4bf7460e..c854cefe3a3fbbcd728d9d257b89d1c0
            </div>
 diff --git a/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..01c8172f9e8def3dde463cc4df0445d7625d9c8c
+index 000000000..01c8172f9
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
 @@ -0,0 +1,67 @@
@@ -551,7 +551,7 @@ index 0000000000000000000000000000000000000000..01c8172f9e8def3dde463cc4df0445d7
 +console.log('\nAttendance goes by last name.');
 diff --git a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d4396018dae5dad036219a6ad7b8d1ab363a8f03
+index 000000000..d4396018d
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
 @@ -0,0 +1,89 @@
@@ -646,7 +646,7 @@ index 0000000000000000000000000000000000000000..d4396018dae5dad036219a6ad7b8d1ab
 +console.log('\nThe keyboard keeps its place.');
 diff --git a/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a57405d57592ed3e9504c33a246dea2a602eeadc
+index 000000000..a57405d57
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
 @@ -0,0 +1,58 @@
@@ -710,7 +710,7 @@ index 0000000000000000000000000000000000000000..a57405d57592ed3e9504c33a246dea2a
 +console.log('\nA line that does nothing is a line.');
 diff --git a/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..991e3c759d92a3e6622f1912211b71bb05d9642f
+index 000000000..991e3c759
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
 @@ -0,0 +1,72 @@
@@ -788,7 +788,7 @@ index 0000000000000000000000000000000000000000..991e3c759d92a3e6622f1912211b71bb
 +console.log('\nA period is said once.');
 diff --git a/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d86f8cfff8d47c5499e01e4dc2ee35fb1714bb59
+index 000000000..d86f8cfff
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
 @@ -0,0 +1,53 @@
@@ -847,7 +847,7 @@ index 0000000000000000000000000000000000000000..d86f8cfff8d47c5499e01e4dc2ee35fb
 +console.log('\nFind names the keys this computer has.');
 diff --git a/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..381e0c0bb8f2495e546d472e614a9ffaebbf607c
+index 000000000..381e0c0bb
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
 @@ -0,0 +1,76 @@
@@ -928,7 +928,7 @@ index 0000000000000000000000000000000000000000..381e0c0bb8f2495e546d472e614a9ffa
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nA period is said once in the choices.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 532c63c26c4f6e0f190d7e64df03fdbf4fa2dffd..9a1265083e01a959e7f289da3964c3930e5fe34b 100644
+index bcc86cc8d..91db0d790 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -140,6 +140,18 @@ const DRIVERS = [

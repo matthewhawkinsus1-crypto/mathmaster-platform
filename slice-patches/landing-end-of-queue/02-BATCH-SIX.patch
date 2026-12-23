@@ -1,4 +1,4 @@
-From 60207b50717d0bf72c6eb88e4ec3ec140d4e3c90 Mon Sep 17 00:00:00 2001
+From 3e665fbe56742602828dc4398440634c32454ae6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH] Polish batch six
@@ -49,7 +49,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index fc0d7174cf327f8a09d1c609a194288131bd9ec5..41f89a577f3d5769a131cc5de7f8b0bcda9a9415 100644
+index fc0d7174c..41f89a577 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -877,6 +877,26 @@ jobs:
@@ -81,7 +81,7 @@ index fc0d7174cf327f8a09d1c609a194288131bd9ec5..41f89a577f3d5769a131cc5de7f8b0bc
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/accounts-tab-named.md b/docs/plans/switch-ledger/notes/accounts-tab-named.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..08073e0826c74c1a02f0255fdfb0817b5f357fbb
+index 000000000..08073e082
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accounts-tab-named.md
 @@ -0,0 +1,11 @@
@@ -98,7 +98,7 @@ index 0000000000000000000000000000000000000000..08073e0826c74c1a02f0255fdfb0817b
 +Held by `tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/demo-path-named.md b/docs/plans/switch-ledger/notes/demo-path-named.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..f8c4dd9412ab73ae85bb5d33d72f7cd2fbab010f
+index 000000000..f8c4dd941
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/demo-path-named.md
 @@ -0,0 +1,11 @@
@@ -115,7 +115,7 @@ index 0000000000000000000000000000000000000000..f8c4dd9412ab73ae85bb5d33d72f7cd2
 +Held by `tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/no-database-text.md b/docs/plans/switch-ledger/notes/no-database-text.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..683a56e3c96c3ad0143a660aa1a0fb2afa5f335b
+index 000000000..683a56e3c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/no-database-text.md
 @@ -0,0 +1,11 @@
@@ -132,7 +132,7 @@ index 0000000000000000000000000000000000000000..683a56e3c96c3ad0143a660aa1a0fb2a
 +Held by `tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/upgrade-names-the-question.md b/docs/plans/switch-ledger/notes/upgrade-names-the-question.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..87b9fc24c6cf3a9bfc7c6d4c8daf3941d8dee83a
+index 000000000..87b9fc24c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/upgrade-names-the-question.md
 @@ -0,0 +1,11 @@
@@ -148,7 +148,7 @@ index 0000000000000000000000000000000000000000..87b9fc24c6cf3a9bfc7c6d4c8daf3941
 +
 +Held by `tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index 97bba49bc6c2104267797a1d4e67cdeec8dc4d2f..037f01bc61f9b73df02f79435373d049ae45b3e9 100644
+index 97bba49bc..037f01bc6 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 @@ -1,7 +1,9 @@
@@ -163,7 +163,7 @@ index 97bba49bc6c2104267797a1d4e67cdeec8dc4d2f..037f01bc61f9b73df02f79435373d049
  ]
 diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..342dd3530d0019507a8bc236422dac692189f16d
+index 000000000..342dd3530
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 @@ -0,0 +1,5 @@
@@ -173,7 +173,7 @@ index 0000000000000000000000000000000000000000..342dd3530d0019507a8bc236422dac69
 +{"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-index fb570fc1f932f8da55bd3e1d96aa018981c87702..c18c8c5cebebefc09b471dda1fb123b5ed946c59 100644
+index fb570fc1f..c18c8c5ce 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 @@ -4,6 +4,9 @@
@@ -188,7 +188,7 @@ index fb570fc1f932f8da55bd3e1d96aa018981c87702..c18c8c5cebebefc09b471dda1fb123b5
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..846c7c57440923d0e594f9405dd1ae8d3183d66d
+index 000000000..846c7c574
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 @@ -0,0 +1,3 @@
@@ -196,7 +196,7 @@ index 0000000000000000000000000000000000000000..846c7c57440923d0e594f9405dd1ae8d
 +{"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-index aaa51dc2a18a010979ae3510a142b51edce7682f..b7e1251efd8379904eb81d7ecb196c79b9286d66 100644
+index aaa51dc2a..b7e1251ef 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 @@ -1,3 +1,11 @@
@@ -214,7 +214,7 @@ index aaa51dc2a18a010979ae3510a142b51edce7682f..b7e1251efd8379904eb81d7ecb196c79
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json b/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e1711ec9cc6d7ddb69e869dd78e3a67c69bad69
+index 000000000..1e1711ec9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/UpgradeQuestionWords.jsx.json
 @@ -0,0 +1,3 @@
@@ -222,7 +222,7 @@ index 0000000000000000000000000000000000000000..1e1711ec9cc6d7ddb69e869dd78e3a67
 +{"key":"727f41e5fd94fdde","at":"+1,17 (added)","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
 +]
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index 70fcb099e261124cdde666119288f529d84f22e0..af8b2da0c2fce3af046237f1c4cd802fb38966ae 100644
+index 70fcb099e..af8b2da0c 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
 @@ -389,7 +389,7 @@ export default function ClassesAdmin() {
@@ -244,7 +244,7 @@ index 70fcb099e261124cdde666119288f529d84f22e0..af8b2da0c2fce3af046237f1c4cd802f
        </section>
      </div>
 diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
-index bec00508b7e736a1b34f2475e6b1749b2f1c6203..2fbc7f2fbb6c97b7eb6bfdef0f9583a1f0516c40 100644
+index bec00508b..2fbc7f2fb 100644
 --- a/src/components/demo/DemoExperience.jsx
 +++ b/src/components/demo/DemoExperience.jsx
 @@ -132,7 +132,7 @@ function DemoMathPathSession({ student, onBack, onUpdate }) {
@@ -271,7 +271,7 @@ index bec00508b7e736a1b34f2475e6b1749b2f1c6203..2fbc7f2fbb6c97b7eb6bfdef0f9583a1
          key={current.questionInstanceId}
          // The teacher's page has its main; the student's session inside it is not a second (TT27).
 diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
-index 777e8e01192b2aca7a8b54fe6c03a929df7ec849..2738e1b3e1e86af1ff1ee296d12e791be0ba06a4 100644
+index 777e8e011..2738e1b3e 100644
 --- a/src/components/student/MyMathPathApp.jsx
 +++ b/src/components/student/MyMathPathApp.jsx
 @@ -9,6 +9,7 @@ import MyMathPathProgress from './MyMathPathProgress.jsx';
@@ -302,7 +302,7 @@ index 777e8e01192b2aca7a8b54fe6c03a929df7ec849..2738e1b3e1e86af1ff1ee296d12e791b
        setSkillProgressByTEKS(passProgressResult.value?.byTeksCode || {});
      } else {
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a9245ce10e32a0423e609f84244c745b..21017cab9dd3e9025e6d431899276f37d5a12fe1 100644
+index b6b59bb1a..21017cab9 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
 @@ -85,6 +85,8 @@ const DECISION_TONE = {
@@ -315,7 +315,7 @@ index b6b59bb1a9245ce10e32a0423e609f84244c745b..21017cab9dd3e9025e6d431899276f37
      questionInstance?.teksCode
      || questionInstance?.alignmentKey
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index 633b5573a9fa38fe4e7ddaf6ac3b1adebc4868da..1c0ad83e356dfd388e35554c323b871c88b1cbfb 100644
+index 633b5573a..1c0ad83e3 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
 @@ -1,4 +1,4 @@
@@ -392,7 +392,7 @@ index 633b5573a9fa38fe4e7ddaf6ac3b1adebc4868da..1c0ad83e356dfd388e35554c323b871c
  
 diff --git a/src/components/teacher/UpgradeQuestionWords.jsx b/src/components/teacher/UpgradeQuestionWords.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..3e257a3c58eca7c90617c6734dc1e207d58c716d
+index 000000000..3e257a3c5
 --- /dev/null
 +++ b/src/components/teacher/UpgradeQuestionWords.jsx
 @@ -0,0 +1,17 @@
@@ -415,7 +415,7 @@ index 0000000000000000000000000000000000000000..3e257a3c58eca7c90617c6734dc1e207
 +}
 diff --git a/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7bcdd98f35f5a3a3201d6d19214fac977ac9b9a9
+index 000000000..7bcdd98f3
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
 @@ -0,0 +1,50 @@
@@ -471,7 +471,7 @@ index 0000000000000000000000000000000000000000..7bcdd98f35f5a3a3201d6d19214fac97
 +console.log('\nEvery tab the page names is there.');
 diff --git a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2903aaa08cdf16686c0ee6388e4d2c6d46525164
+index 000000000..2903aaa08
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 @@ -0,0 +1,71 @@
@@ -548,7 +548,7 @@ index 0000000000000000000000000000000000000000..2903aaa08cdf16686c0ee6388e4d2c6d
 +console.log('\nThe demo session is named for its skill.');
 diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d6c92af304ae99c262fb024540f40ade6ff75739
+index 000000000..d6c92af30
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 @@ -0,0 +1,71 @@
@@ -625,7 +625,7 @@ index 0000000000000000000000000000000000000000..d6c92af304ae99c262fb024540f40ade
 +console.log('\nA refusal is said in words.');
 diff --git a/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..62162b6781beee009bfef93dbd682f6af22841ed
+index 000000000..62162b678
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
 @@ -0,0 +1,106 @@
@@ -736,7 +736,7 @@ index 0000000000000000000000000000000000000000..62162b6781beee009bfef93dbd682f6a
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe upgrade dialog shows questions a teacher can read.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index a369b659f8a67ae4f7597e238a885d3b4f389ed1..ab6e814e5aa7a7d3c858338aec9e5588ce2f2457 100644
+index a369b659f..ab6e814e5 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -106,6 +106,14 @@ const DRIVERS = [
@@ -755,7 +755,7 @@ index a369b659f8a67ae4f7597e238a885d3b4f389ed1..ab6e814e5aa7a7d3c858338aec9e5588
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 diff --git a/tests/platform/phase8DemoAdminPractice.test.mjs b/tests/platform/phase8DemoAdminPractice.test.mjs
-index 4164dff20f39a99b92f33af184350bdda78bc1f4..e958fc9bd5d481862e992be39d0e491b4822ae31 100644
+index 4164dff20..e958fc9bd 100644
 --- a/tests/platform/phase8DemoAdminPractice.test.mjs
 +++ b/tests/platform/phase8DemoAdminPractice.test.mjs
 @@ -45,7 +45,9 @@ test('blank demo student has a fresh experience and at least one current live as

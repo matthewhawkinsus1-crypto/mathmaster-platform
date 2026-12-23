@@ -1,4 +1,4 @@
-From 1ad693427669db56af73460a6b3803dd8b4b90c5 Mon Sep 17 00:00:00 2001
+From 1b098ea8620e5a910be83edd1c965db0ba72a934 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:43:45 +0000
 Subject: [PATCH] Polish batch five
@@ -71,7 +71,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..fc0d7174cf327f8a09d1c609a194288131bd9ec5 100644
+index 4bf0910fa..fc0d7174c 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -847,6 +847,36 @@ jobs:
@@ -113,7 +113,7 @@ index 4bf0910fa6b8d667610a707984e3ad50cd44bb1e..fc0d7174cf327f8a09d1c609a1942881
        # says what it can still earn and until when ("Reopened: earn up to 50
 diff --git a/docs/plans/switch-ledger/notes/home-before-first-class.md b/docs/plans/switch-ledger/notes/home-before-first-class.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..432cfde25ec7d910c1965dab5c14a83d03950bfb
+index 000000000..432cfde25
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/home-before-first-class.md
 @@ -0,0 +1,13 @@
@@ -132,7 +132,7 @@ index 0000000000000000000000000000000000000000..432cfde25ec7d910c1965dab5c14a83d
 +Held by `tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/matrix-too-few.md b/docs/plans/switch-ledger/notes/matrix-too-few.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..163016faf29bacfe6ca6830c39e9b4683cbbe825
+index 000000000..163016faf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/matrix-too-few.md
 @@ -0,0 +1,11 @@
@@ -149,7 +149,7 @@ index 0000000000000000000000000000000000000000..163016faf29bacfe6ca6830c39e9b468
 +Held by `tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/notices-above-the-buttons.md b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..c7325f51498e7942ae9d4f256058002907f69a27
+index 000000000..c7325f514
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/notices-above-the-buttons.md
 @@ -0,0 +1,13 @@
@@ -168,7 +168,7 @@ index 0000000000000000000000000000000000000000..c7325f51498e7942ae9d4f2560580029
 +Held by `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/published-comes-first.md b/docs/plans/switch-ledger/notes/published-comes-first.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2169128c898f8d1762f79cef5819d25eff384386
+index 000000000..2169128c8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/published-comes-first.md
 @@ -0,0 +1,11 @@
@@ -185,7 +185,7 @@ index 0000000000000000000000000000000000000000..2169128c898f8d1762f79cef5819d25e
 +Held by `tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/tools-list-stays-put.md b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b6b7d50684d432801a72be5613831145fcff4a8
+index 000000000..5b6b7d506
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/tools-list-stays-put.md
 @@ -0,0 +1,11 @@
@@ -202,7 +202,7 @@ index 0000000000000000000000000000000000000000..5b6b7d50684d432801a72be561383114
 +Held by `tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/upgrade-says-it-once.md b/docs/plans/switch-ledger/notes/upgrade-says-it-once.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..5a826d47be41546adf0a4696f3f9b655580366f1
+index 000000000..5a826d47b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/upgrade-says-it-once.md
 @@ -0,0 +1,11 @@
@@ -218,7 +218,7 @@ index 0000000000000000000000000000000000000000..5a826d47be41546adf0a4696f3f9b655
 +
 +Held by `tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 8504ebaec86461beca34abbc5c8dc0576ae07cf6..75f319df8edd2806ea83e2984c8a3bea78a46f35 100644
+index 8504ebaec..75f319df8 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -1,11 +1,13 @@
@@ -236,7 +236,7 @@ index 8504ebaec86461beca34abbc5c8dc0576ae07cf6..75f319df8edd2806ea83e2984c8a3bea
  {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index c4056281d8cd87f47bae8e0d2586b88a3a55320a..780d359a8079c80f8df285023b67c3c9cdf04360 100644
+index c4056281d..780d359a8 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 @@ -1,11 +1,16 @@
@@ -257,7 +257,7 @@ index c4056281d8cd87f47bae8e0d2586b88a3a55320a..780d359a8079c80f8df285023b67c3c9
  {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0b772f325f6065a202bf10523d09a829f9395d31..1fb9539d596f50651c4a0c75ea150dfa810efd75 100644
+index 0b772f325..1fb9539d5 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,4 +1,5 @@
@@ -268,7 +268,7 @@ index 0b772f325f6065a202bf10523d09a829f9395d31..1fb9539d596f50651c4a0c75ea150dfa
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..bf753406ac8b5c5e53bf8b4367797a646b1c7180
+index 000000000..bf753406a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/AnsweredNotices.jsx.json
 @@ -0,0 +1,3 @@
@@ -276,7 +276,7 @@ index 0000000000000000000000000000000000000000..bf753406ac8b5c5e53bf8b4367797a64
 +{"key":"7ecf3ad58da751ff","at":"+1,28 (added)","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 238e5a8c38fa298b194f2e292d68abb008ab7a27..766f30815ff6ada2a7b8578e453ae88de6f0f557 100644
+index 238e5a8c3..766f30815 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -3,10 +3,14 @@
@@ -326,7 +326,7 @@ index 238e5a8c38fa298b194f2e292d68abb008ab7a27..766f30815ff6ada2a7b8578e453ae88d
  {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 340b3bf381452eefff5e134f794cf033e49d53f2..cb005e211e264d0f8dc546ef83fc4ccaff489478 100644
+index 340b3bf38..cb005e211 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 @@ -3,24 +3,41 @@
@@ -373,7 +373,7 @@ index 340b3bf381452eefff5e134f794cf033e49d53f2..cb005e211e264d0f8dc546ef83fc4cca
  {"key":"f9a84397aae487ae","at":"+951","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..aaa51dc2a18a010979ae3510a142b51edce7682f
+index 000000000..aaa51dc2a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 @@ -0,0 +1,3 @@
@@ -381,7 +381,7 @@ index 0000000000000000000000000000000000000000..aaa51dc2a18a010979ae3510a142b51e
 +{"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 995907d7e545500799b4138d87bc913fde4a34e9..88846564ea181469cbef82a5d4fccf0e08ade9f3 100644
+index 995907d7e..88846564e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -8,6 +8,7 @@
@@ -410,7 +410,7 @@ index 995907d7e545500799b4138d87bc913fde4a34e9..88846564ea181469cbef82a5d4fccf0e
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c6422f141d8bf9fad27a07ce9e6c33433df8482d
+index 000000000..c6422f141
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
 @@ -0,0 +1,3 @@
@@ -419,7 +419,7 @@ index 0000000000000000000000000000000000000000..c6422f141d8bf9fad27a07ce9e6c3343
 +]
 diff --git a/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b08c17527badecc88cd2161eb7c480499e159a0
+index 000000000..7b08c1752
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/ui/noticesAboveFooter.js.json
 @@ -0,0 +1,3 @@
@@ -427,7 +427,7 @@ index 0000000000000000000000000000000000000000..7b08c17527badecc88cd2161eb7c4804
 +{"key":"ca351d47056395e9","at":"+1,35 (added)","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"}
 +]
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index dded621bcf4c88dcf1cdd39a2d8e1ae5f8e06d65..7e58a574511c75f124a1422c0265cfd3b931ccdf 100644
+index dded621bc..7e58a5745 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -3,6 +3,7 @@ import QuestionStandardsEditor from './QuestionStandardsEditor';
@@ -448,7 +448,7 @@ index dded621bcf4c88dcf1cdd39a2d8e1ae5f8e06d65..7e58a574511c75f124a1422c0265cfd3
      </div>
    );
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 2321929bf798d6372a7345f156e42c94b7cbcc96..17be85ce46f9cc86e51619436ee51c2b4028a9fd 100644
+index 2321929bf..17be85ce4 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -48,8 +48,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
@@ -491,7 +491,7 @@ index 2321929bf798d6372a7345f156e42c94b7cbcc96..17be85ce46f9cc86e51619436ee51c2b
  
        {teachingNow && attentionQueue}
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index f7fcefb5983e71b4ea2603c43e2876cf12cdadc5..3766b8bd46cd67d129d27d3d637296b702ad8543 100644
+index f7fcefb59..3766b8bd4 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -427,7 +427,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
@@ -508,7 +508,7 @@ index f7fcefb5983e71b4ea2603c43e2876cf12cdadc5..3766b8bd46cd67d129d27d3d637296b7
                              <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
 diff --git a/src/app/teacher/AnsweredNotices.jsx b/src/app/teacher/AnsweredNotices.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6180775e4857b87a57c7dab82f71744a949bb0cf
+index 000000000..6180775e4
 --- /dev/null
 +++ b/src/app/teacher/AnsweredNotices.jsx
 @@ -0,0 +1,28 @@
@@ -541,7 +541,7 @@ index 0000000000000000000000000000000000000000..6180775e4857b87a57c7dab82f71744a
 +  return null;
 +}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 822b2440ce10c1962a30ace9921a1273f6f136db..b9610d9185193d8f3dd4e4f2a5022fa52523fb00 100644
+index 822b2440c..b9610d918 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -39,6 +39,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
@@ -609,7 +609,7 @@ index 822b2440ce10c1962a30ace9921a1273f6f136db..b9610d9185193d8f3dd4e4f2a5022fa5
          />
        )}
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 76468e98f928db13226ead0097b388560036d6a8..c910f7fd2c1590deca1d2dfc6e0ea09344574237 100644
+index 76468e98f..c910f7fd2 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -55,6 +55,7 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
@@ -716,7 +716,7 @@ index 76468e98f928db13226ead0097b388560036d6a8..c910f7fd2c1590deca1d2dfc6e0ea093
          toastError('Could not prepare the added class', error.message);
        }
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index e38a1767bcf7f839f95fa4d8af8a101d3a66de56..633b5573a9fa38fe4e7ddaf6ac3b1adebc4868da 100644
+index e38a1767b..633b5573a 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
 @@ -100,7 +100,7 @@ export default function AssignmentContentUpgradeModal({
@@ -729,7 +729,7 @@ index e38a1767bcf7f839f95fa4d8af8a101d3a66de56..633b5573a9fa38fe4e7ddaf6ac3b1ade
  
        try {
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 96a0e7b87d596c5545fab3d92e9575f0ffa39b2e..fe96d01974837aaa3b090cb9e88350b31877a5bb 100644
+index 96a0e7b87..fe96d0197 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -68,6 +68,7 @@ import {
@@ -756,7 +756,7 @@ index 96a0e7b87d596c5545fab3d92e9575f0ffa39b2e..fe96d01974837aaa3b090cb9e88350b3
            {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
              {readiness.total === 0
 diff --git a/src/dev/MathToolsLab.css b/src/dev/MathToolsLab.css
-index 5cf9481afe638e879a32d53fbfb6772160bd2a42..175a7eea9abbc7d8fd408d722073f79070d478ad 100644
+index 5cf9481af..175a7eea9 100644
 --- a/src/dev/MathToolsLab.css
 +++ b/src/dev/MathToolsLab.css
 @@ -14,3 +14,13 @@
@@ -775,7 +775,7 @@ index 5cf9481afe638e879a32d53fbfb6772160bd2a42..175a7eea9abbc7d8fd408d722073f790
 +}
 diff --git a/src/ui/noticesAboveFooter.js b/src/ui/noticesAboveFooter.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..d5ff9784ed9039094ee242ee312acd9b9c2ed792
+index 000000000..d5ff9784e
 --- /dev/null
 +++ b/src/ui/noticesAboveFooter.js
 @@ -0,0 +1,35 @@
@@ -816,7 +816,7 @@ index 0000000000000000000000000000000000000000..d5ff9784ed9039094ee242ee312acd9b
 +};
 diff --git a/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..63f498bb3d6cc854f1e526c99aecfa6403d508e4
+index 000000000..63f498bb3
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
 @@ -0,0 +1,87 @@
@@ -908,7 +908,7 @@ index 0000000000000000000000000000000000000000..63f498bb3d6cc854f1e526c99aecfa64
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nThe upgrade says it saved once, and Done is in the clear.');
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 471782aaeab2f654376b45f44d6056db643dfea9..58c4bd5dac7b9492c1dd7a1f4f9a0b47bd05529e 100644
+index 471782aae..58c4bd5da 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -342,6 +342,14 @@ const MIGRATION_COUNTERS = [
@@ -928,7 +928,7 @@ index 471782aaeab2f654376b45f44d6056db643dfea9..58c4bd5dac7b9492c1dd7a1f4f9a0b47
    // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly
 diff --git a/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3ca5491c7b57b5e2e2a7316fe21436973ab79289
+index 000000000..3ca5491c7
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
 @@ -0,0 +1,73 @@
@@ -1007,7 +1007,7 @@ index 0000000000000000000000000000000000000000..3ca5491c7b57b5e2e2a7316fe2143697
 +console.log('\nHome asks a new teacher for nothing they cannot do.');
 diff --git a/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7c00c17d4fe752ec3fe8a4be1531e73441f5f3a7
+index 000000000..7c00c17d4
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
 @@ -0,0 +1,80 @@
@@ -1093,7 +1093,7 @@ index 0000000000000000000000000000000000000000..7c00c17d4fe752ec3fe8a4be1531e734
 +console.log('\nEvery tool in the list can be pressed.');
 diff --git a/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..56029f1f1f63f44fc71a82e4e37c554ef697bb42
+index 000000000..56029f1f1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
 @@ -0,0 +1,78 @@
@@ -1177,7 +1177,7 @@ index 0000000000000000000000000000000000000000..56029f1f1f63f44fc71a82e4e37c554e
 +console.log('\nToo few questions reads as too few questions.');
 diff --git a/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b04885ab1a2617a916a0038952ff9e05d733a084
+index 000000000..b04885ab1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
 @@ -0,0 +1,127 @@
@@ -1310,7 +1310,7 @@ index 0000000000000000000000000000000000000000..b04885ab1a2617a916a0038952ff9e05
 +console.log('\nEvery notice is clear of the dialog\'s buttons.');
 diff --git a/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..10d9cacbe12b43838975302b877b016aea1aeb50
+index 000000000..8f9a1ec85
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
 @@ -0,0 +1,77 @@
@@ -1384,7 +1384,7 @@ index 0000000000000000000000000000000000000000..10d9cacbe12b43838975302b877b016a
 +await page.locator('.mm-toast', { hasText: 'Published “' }).waitFor({ timeout: 60000 });
 +await page.waitForTimeout(500);
 +const after = await titles(page);
-+check(after.length === 2 && /^Published “/.test(after[0]) && /Classroom needs a mapping/.test(after[1]), 'then "Published", with what Google Classroom said under it', after.join(' | '));
++check(after.length === 2 && /^Published “/.test(after[0]) && /^Assigned in MathMaster/.test(after[1]), 'then "Published", with what Google Classroom said under it', after.join(' | '));
 +check((await page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length)) === before + 1, 'one assignment is stored');
 +await shot(page, 'published');
 +await context.close();
@@ -1392,7 +1392,7 @@ index 0000000000000000000000000000000000000000..10d9cacbe12b43838975302b877b016a
 +if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
 +console.log('\nPublished comes first, and no answered step is left up.');
 diff --git a/tests/platform/assignmentContentVersionUi.test.mjs b/tests/platform/assignmentContentVersionUi.test.mjs
-index 13ceb7e5b611209b3efec92610cd0658dc929a52..e657fa0b0e72d3584b1e885e089964884297500c 100644
+index 13ceb7e5b..e657fa0b0 100644
 --- a/tests/platform/assignmentContentVersionUi.test.mjs
 +++ b/tests/platform/assignmentContentVersionUi.test.mjs
 @@ -63,10 +63,16 @@ test('upgrade modal keeps success visible and shows actionable function errors a
@@ -1415,7 +1415,7 @@ index 13ceb7e5b611209b3efec92610cd0658dc929a52..e657fa0b0e72d3584b1e885e08996488
 +  assert.match(modal, /setSuccess\([\s\S]*?try \{\s*await onUpgraded\?\.\(result\);\s*\} catch \(refreshError\) \{[\s\S]*?message: 'The Content V2 save succeeded, but/);
  });
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 24661b14c95384920a09779f93d750c0c37df6e8..a369b659f8a67ae4f7597e238a885d3b4f389ed1 100644
+index 24661b14c..a369b659f 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -94,6 +94,18 @@ const DRIVERS = [

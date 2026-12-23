@@ -1,6 +1,6 @@
 # The landing files, cut at the end of the queue
 
-Batches five to twelve, then rows 525, 550 and 553 (fixes 1 to 41, 74, 75 and 76). **The owner has not said yes to these.** Nothing here lands before that.
+Batches five to twelve, then rows 525, 550 and 553 (fixes 1 to 41 without 12, then 74, 75 and 76). **Second cut:** the first one, ending at `7db5d14b0eff`, is void. **The owner has not said yes to these.** Nothing here lands before that.
 
 **Base:** tree `312020a396937cf6b595bf54a5d6b4323d8a962c`: main once #964, #925, #926, #958, #954, #934, #960, #962 and row 405 are on it, in the integrator's order. Rebuilt here from the lanes' own recipes, with the same tree at each step. If anything else lands first, the trees below change and the set may need another cut. On today's main, `5083a3cd6aac`, use `../landing-five-to-twelve/` instead.
 
@@ -8,17 +8,29 @@ Batches five to twelve, then rows 525, 550 and 553 (fixes 1 to 41, 74, 75 and 76
 
 | Order | File | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| 1 | `01-BATCH-FIVE.patch` | `8014709e358673dc37a8532bb647102366c648dd004beedcfa0fb62fc1940844` | `f26003968084094db9e339a9658db01ae645c66f` |
-| 2 | `02-BATCH-SIX.patch` | `a1485b01628164c7be35e3ff9dedf188aaa5bee99d40c4d3270facc0c96679a1` | `ca815b861deaa4b5fecd1b3b745cfc6db1a9904a` |
-| 3 | `03-BATCH-SEVEN.patch` | `bc7ac4cc11a2a8c0dfa81e0fffaba6007879565737473c81608e5c9a3b9eb671` | `0ffa259edde950f6c29f831d22a7bd179127464b` |
-| 4 | `04-BATCH-EIGHT.patch` | `c476a5e4ca2963d170bb0b5dd32dcb3edd1afe94a66403bb1555b7f3f2b0a67e` | `1a7785946fc4165dc8205b95e2cb0395b1fa913f` |
-| 5 | `05-BATCH-NINE.patch` | `5fe5ea0cf5be2265aeaf385cae8a366ad628e3873fb6a15b44c071e7808b2e5d` | `c060206a4d6d2455c5b5ce537522091be5988265` |
-| 6 | `06-BATCH-TEN.patch` | `bf4e9f4354eca3e3fbfe5acde12f7a97c146fa0256c7bf976499a5cce099d5f6` | `e3b92f4ba8913bb385f8438efaf3dc8329fb5948` |
-| 7 | `07-BATCH-ELEVEN.patch` | `d75ebc90a883bc126c41357e226c6562d1639e435b312975bc9c231a19d89072` | `f896e496aa5ca995a25e2947f9c79b4102e729ec` |
-| 8 | `08-BATCH-TWELVE.patch` | `69f60a820ef2b96d71eb3a0b14ed06e004c0fb5b0aee16bb35f812f70c6ce879` | `279f062456eb8f5611162fbbdbd140a905b99f2e` |
-| 9 | `09-SETUP-TITLE-ONCE.patch` | `4ed3ecf7022cf92c9347e7426a1197fb5e8167eddb3ced3e7b556a2aaf367119` | `7d81709493257cc16a51385d45a377c3fa07500f` |
-| 10 | `10-NO-CLASS-TO-CHOOSE.patch` | `74fd3c50f3355fa70eff48bddf67c93b0083156e70efafa4370ef1cb515a0a24` | `1f1e9e1e01b9680d8cc186c5c2f479d3aabad9c7` |
-| 11 | `11-NO-ROSTER-NOTICE-SPACE.patch` | `826b55d2fb0af0f768f7a1b57a32f0662191e0e77ca9ba2d3dd90b6b04371332` | `7db5d14b0eff299c11c93d8bf5d8b17a7815bb14` |
+| 1 | `01-BATCH-FIVE.patch` | `7d3b19399d313354f549b0a2e45d9b17e2eceb731eb05caa69f0be3f8af8fac8` | `e30c64be2d68d31115b5a61d7e6190b92b6a3ffc` |
+| 2 | `02-BATCH-SIX.patch` | `63781918c9b78d83ee81ece533cdf89d2bacb18e0d70559431251d2dd8aa4c0b` | `4c7f2099c5fddc57387a7fb0629bcfd560b4554f` |
+| 3 | `03-BATCH-SEVEN.patch` | `a72ef18e985dac6fcce94dff34fa87dfbbc6b06e992c3a99c1138477e5dd0c90` | `a83956eaa189b256dec806a19849fe7002965315` |
+| 4 | `04-BATCH-EIGHT.patch` | `ee9157deaf36543364478d16dda07b88cffd617e23f9dedee0e5706bd632f6ad` | `6ae1801ddd94c00f4a96e90c2c45923e587d83e0` |
+| 5 | `05-BATCH-NINE.patch` | `b7e30ab03fe25be4d52e7683c0c312b233fde6733f43edf1fef793fc4bfde7d1` | `996c9d0cdfdd0cb1b2be3c49aba3a2226d6d6884` |
+| 6 | `06-BATCH-TEN.patch` | `1ba09f4501b8b07d773138592fa2c4d62754e1a052effbd1170ace0d0be62fb2` | `437669036462905006e276e37a26ec0f776717ec` |
+| 7 | `07-BATCH-ELEVEN.patch` | `4ddd39c68df763f13589463f6dc6a4ed402b7e28a7ec26cb35a0b5c0143bb312` | `5048b6e0932c8fc89a9e99635ac42d5aed5a2567` |
+| 8 | `08-BATCH-TWELVE.patch` | `9579e94fc6b80d9cac57b2aaf40da9b5c912124fea50ae4ab07fed5b96261ce4` | `c0ca2a8650d554edf3774980e77aa585d33e6af5` |
+| 9 | `09-SETUP-TITLE-ONCE.patch` | `bfa60658cf4aef08aac2c1e87bc94fb88573a6865a344cdccdd1450694f6e1dd` | `06cd3dab149f7121953a98e2036984e8eea8e1e8` |
+| 10 | `10-NO-CLASS-TO-CHOOSE.patch` | `ab8265301de10fd77381e11a1820ec59471ec49312b9ad1bd4327d3fa54923c8` | `ee3e0f2b13168ece92715c40c08ee86823c25d6a` |
+| 11 | `11-NO-ROSTER-NOTICE-SPACE.patch` | `5cb077b903a55c5b1703ecc87ab1097cfdbc83d041bebd30f6d462b14f0db256` | `4733ba9462f7330b1260aa3b12b1ed747e137cbe` |
+
+## What the second cut changed
+
+Audit eight found that the queue had changed three of the same places, which my first cut had missed.
+
+| File | What |
+| --- | --- |
+| 3 | Fix 12 is withdrawn. The queue already says on an empty TEAMS tab "No classes to show. If you should have one, reload this page...", so mine said it twice. Its browser check stays, and looks for the queue's sentence, once |
+| 5 | Fix 20: the queue already took "Welcome back" away for a teacher. The heading now reads "Oakley Garza", not "Garza, Oakley". Its check and its note say so |
+| 1 | Fix 3: its check looks for the queue's new title, "Assigned in MathMaster" |
+
+To look for more, all 43 of the set's own browser checks were run against the queue's code alone. Every one fails there but the TEAMS one, so no other fix is already made.
 
 ## What was joined by hand, against the fourth cut
 
@@ -34,6 +46,10 @@ Every program line that is not in this table is the same as in the fourth cut or
 
 The rest is switch-ledger records, the workflow file and its test: both sides kept.
 
+## If the lead takes the Honors checks repair into #954
+
+`../for-954/HONORS-CHECKS-ON-A-PHONE.patch` is two test files. Put on the queue's end tree it gives `70fba0babe18086961f92151c84ba7f0f1833600`, and these eleven files over it end at `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
+
 ## Checks
 
 | Check | Result |
@@ -43,8 +59,9 @@ The rest is switch-ledger records, the workflow file and its test: both sides ke
 | Lint | Clean |
 | Platform tests that name a file both sides change | 2,597 of 2,597 |
 | All eleven files applied again from the start | Same end tree |
+| The checks the second cut changed, in GitHub's fonts | Pass |
 | Changes to functions, rules or indexes | None |
-| Full platform run, tool tests, plain checks, browser checks and the five walks, on the end tree | Running |
+| Full platform run, tool tests, plain checks, browser checks and the five walks, on tree `22ebf5423143`, which differs from the end tree in one line of one browser check | Running |
 
 ## First load, against that base
 

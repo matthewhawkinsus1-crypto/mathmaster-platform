@@ -1,4 +1,4 @@
-From 4e3bd4fcabb179737556e376a608f640404cb721 Mon Sep 17 00:00:00 2001
+From 2451984a642a5562c8f18d597c1d3fd31ede9463 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:01 +0000
 Subject: [PATCH] Edit Setup says the title once
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  create mode 100644 tests/platform/setupTitleOnce.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index f498a386e03196bf4a468674492282cbdeff23fe..660c428bb80036e0e332a38c7aee591ce788a04a 100644
+index f498a386e..660c428bb 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -1473,6 +1473,11 @@ jobs:
@@ -40,7 +40,7 @@ index f498a386e03196bf4a468674492282cbdeff23fe..660c428bb80036e0e332a38c7aee591c
        # on a 344 or 320 px phone. It ran by hand only (student-keyboard-ci).
 diff --git a/docs/plans/switch-ledger/notes/setup-title-once.md b/docs/plans/switch-ledger/notes/setup-title-once.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..452929a7b97f14aa27afa071d35fce1741a85690
+index 000000000..452929a7b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/setup-title-once.md
 @@ -0,0 +1,11 @@
@@ -56,7 +56,7 @@ index 0000000000000000000000000000000000000000..452929a7b97f14aa27afa071d35fce17
 +
 +Held by `tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs` and `tests/platform/setupTitleOnce.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 4727ca41886ad7431df30123b763748edfb8252c..3e67d9670db2da7ed6cc516306a7bc2be6373a9d 100644
+index 4727ca418..3e67d9670 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -51,6 +51,7 @@
@@ -68,7 +68,7 @@ index 4727ca41886ad7431df30123b763748edfb8252c..3e67d9670db2da7ed6cc516306a7bc2b
  {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 39bf1381808685dc557f729bde2f389b5bce96fa..f7b60a9ed0dd26c1918027938cd754995daed137 100644
+index 39bf13818..f7b60a9ed 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -501,7 +501,7 @@ export default function TeacherWorkspace({
@@ -82,7 +82,7 @@ index 39bf1381808685dc557f729bde2f389b5bce96fa..f7b60a9ed0dd26c1918027938cd75499
            mode: 'update',
 diff --git a/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs b/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..19201bf2d198eb0636dd24f112cd05b525f81fdc
+index 000000000..19201bf2d
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
 @@ -0,0 +1,134 @@
@@ -221,7 +221,7 @@ index 0000000000000000000000000000000000000000..19201bf2d198eb0636dd24f112cd05b5
 +}
 +console.log('Review / Edit Setup says the title once.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index a43f34aedd56739d7a0041389dac03ac2f7ff26c..8dfd8384e1a0ded32b5a1f02d3051890cd37f5d0 100644
+index e07d75e82..2d8f86cdf 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -82,6 +82,7 @@ const DRIVERS = [
@@ -234,7 +234,7 @@ index a43f34aedd56739d7a0041389dac03ac2f7ff26c..8dfd8384e1a0ded32b5a1f02d3051890
    ]],
 diff --git a/tests/platform/setupTitleOnce.test.mjs b/tests/platform/setupTitleOnce.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8aaed0c038b911ee7595b756ea004bc9db97d7fd
+index 000000000..8aaed0c03
 --- /dev/null
 +++ b/tests/platform/setupTitleOnce.test.mjs
 @@ -0,0 +1,19 @@
