@@ -2,6 +2,65 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Coordinator reports, held and switched off: EV-1, EV-1C and CR-1
+
+**Covers:** `claude/lane-coordinator-reports-design` @ `299157891`, on main `e9327740c`. Every sha256 and tree I rebuilt is the lane's, but for `EV-1C` with `EV-1-VITE`, whose joint tree the lane does not give (mine: `17636fdafb9d`).
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `EV-1`, with `EV-1-VITE` | `751998dcba84`, `ee78871d5525` | `635fbb9234be`, `33f66fa33f31` | **TAKE WITH ONE CHANGE**, off |
+| `EV-1C`, on `EV-1` | `1d096b288aa3` | `6387c26e2db5` | **TAKE** once the owner says yes, off; not to go on before the question below is answered |
+| `CR-1`, with `CR-1-VITE` | `3d722455ade5`, `b7112933531d` | `1df814cd5449`, `f1395a20bc0c` | **TAKE WITH ONE CHANGE**, off |
+
+### Off means off
+I built main, `EV-1`, `CR-1`, and the two together, each with its `-VITE` part. **All three are main's build byte for byte: 784 files, the same names and contents**, so the first load is 0. No server function, rule, index or stored record changes. I did not build `EV-1C`; the lane did.
+
+### EV-1, switched on: more than one contradiction
+I gave two made-up Algebra II students five finished lessons, one all right and one all wrong, and opened Students and each student (today's view).
+
+| The student who missed everything | Off | On |
+|---|---|---|
+| Level | Establishing Baseline | Below Level |
+| "Math Path" column, and "Adaptive path" on Overview | Establishing baseline | **Scaffold / repair** |
+| My Math Path tab: "Current adaptive posture" | Establishing baseline | **Scaffold / repair** |
+| This week's plan | Difficulty 3 | Difficulty 3 |
+
+**My Math Path is not doing what the screen says.** By the owner's EV3 it still does not count lessons, so it is still establishing a baseline and offers Difficulty 3. The patch's own comment says that tab "stays as planned", and its note says the same, but its first line does not. A teacher would believe the student is already getting support.
+
+**The change, `src/components/teacher/StudentsRoster.jsx`, `pathLabel`:** always `profile: learningProfiles[student.id]`. The words about My Math Path then say what it does. Add a test that the path words are the same with the switch on and off. Tried: all 133 lesson tests I ran still pass, so nothing holds this today. I did not open it on screen.
+
+**So the lane's warning is not the only contradiction.** Two more stay after the change, and should be settled before the switch goes on:
+- **"Below Level" above a week planned at Difficulty 3**, on one page. It is what EV3 asks for, but nothing on the page says why.
+- **The lane's own:** "On Level" on Students and "Establishing Baseline" in the student panel, until EV-2.
+
+### EV-1C
+It does what it says: only the "Course mastery" column changes. **The lane is right to want a dash until a student has a level.** With only two answers, both right, the column says 100% while the level says "Establishing Baseline".
+
+### CR-1, switched on: "All campuses" can be one campus
+- **The fault:** choose North, and the row and the column headed "All campuses" show North's own figures.
+
+| Active last week | All campuses | North |
+|---|---|---|
+| Nothing chosen | 79% | 82% |
+| North chosen | **82%** | 82% |
+
+- **The change, `src/components/demo/SampleDistrictView.jsx`:** when a campus is chosen, leave out the "All campuses" row in the first table and that column in the second. In `DoingTheWork` and `Standards`, take `one` (true when a campus is chosen) and draw them only when it is false. Add a test. Tried: 22 tests pass, and on screen only North's own figures are left.
+- **No student's name can show.** The answer holds no student, class or teacher. The made-up students have only numbers.
+- **Every figure has a source.** I worked out the standards figures again from the made-up records: all match. All 46 standards it names are real ones of their course.
+- **The printing rule holds.** In 3,000 made-up districts, 27,000 figures, none was printed for fewer than 10 students or fewer than 2 teachers.
+
+### Who sees whom
+With the switches on, a teacher's screens use the same list of students as today; nobody is added. The District tab reads no student record.
+
+### What I ran
+- 37 tests of `EV-1` and `CR-1` together, and 426 lesson and exam-readiness tests with `EV-1C`, all pass. The ledger passes on every patch.
+- **My ten breaks each turn a test red.** Five in `CR-1`: one teacher's campus shown; a small group shown; a hidden campus counted in the total; a share of none or all shown; the switch on. Five in `EV-1`: the week planned from the counted levels; the switch on; the second level chip back; the ACT card back; a stale course kept.
+- **Not run:** the full suite, the rules and emulator suites, the new teacher view, the dark theme, a phone. I used the ordinary made-up school with lessons of my own, not the lane's demo school.
+
+**For the owner, before a switch goes on:**
+1. "A student can read *Below Level* above a week planned at the middle difficulty, because My Math Path does not count lessons. What should the page say there?"
+2. "On CCMR Readiness, should *Course mastery* stay a dash until a student has a level?"
+
 ## Two re-cuts with my changes in: both CONFIRMED
 
 | Patch | Branch and base | sha256 | Tree (mine and the lane's) | Verdict |
