@@ -111,6 +111,32 @@ From `claude/lane-polish-fixes` (`1c4b0fd3c`), eight files on main `e9327740c` w
 - My own full run on the last tree, in 12 parts: 22,254 tests, 22,252 pass, 0 fail, 2 skipped.
 - **The set is still not ready to land.** The lane says "The keyboard link is not printed" in file 04, one of audit nine's, fails the large-text browser walk that CI runs. My run has only the platform tests, so it could not show this. The set will be cut again.
 
+### New courses: Home's first load (`COURSES-FIRST-LOAD`, `NEW_COURSES`, off)
+
+`1d1901d2a59b` (tree `2c17d6a0d669`), on `PRECALCULUS-E3-ENDINGS`. sha256, base and tree match. **TAKE.** Two things are owed before the switch goes on, neither before this lands.
+
+With the courses on, Home no longer carries the sentences of the 106 Geometry and Precalculus standards. A student's browser fetches them when one is first read.
+
+| Home, gzip (limit 693.0 KB) | Off | On, before | On, now |
+| --- | --- | --- | --- |
+| This patch's own base | 692.6 | 697.8 | 694.8, **over** |
+| Joined with main `c9734b4b6bbe` | 688.3 | not measured | **690.4** |
+
+- **Land it on a main that has #937** (`9354c60a3`), as today's has. #937 made Home smaller. Without it, this patch's own CI step fails.
+- The off build is the same as its base, all 784 files. Ledger 0, lint 0. No baseline is raised.
+- `newCourseStandards`, `exactAnswers` and `planeFigures` pass on this exact head, as the lane asked.
+- The real app, courses on: an Algebra student's Home and My Math Path never ask for the sentences, at 1366 and 390 wide. A teacher's Home brings them.
+- The sentences arriving while a student is on My Math Path: 177 of 177 elements stay, and the focus stays.
+- The Pre-Flight worker is built with the full standards, so it needs no fetch.
+- CI: 24 of main's last 300 changes touch the job's files, as the lane says. Another 48 change CI itself, which runs every job.
+- Ten faults of mine, nine red.
+- Full suite, the lane's, on this tree: 22,289 tests, 22,287 pass, 0 fail, 2 skipped. My own is running; its numbers go here.
+
+**Owed before `NEW_COURSES` goes on:**
+
+1. **A skill's title can stay blank.** `getSkillGraph` (`functions/shared/pathSkillGraph.mjs:76`) copies the sentence into a list kept for the life of the page. Built before the sentences arrive, its titles are empty and stay empty after. I reproduced it in Node with the browser's version of the standards. Only teacher screens print that title (the Path simulator, Curriculum Pacing), and they wait for the sentences, so it needs a student's page to build the list first and a teacher to sign in without a reload. Reading the title when it is asked for would end it.
+2. **A test that App is never remounted.** Giving App a new key when the sentences arrive replaces 174 of 177 elements and loses the focus, and every check stays green: the lane's browser check opens a question page of its own, not App. The code is right today.
+
 ### Geometry on paper, and the proof fixes (switch off)
 
 From `claude/lane-new-courses-geometry-precalc-calculus`. Both sha256 and trees match, on GEOMETRY-A6 (tree `328b87835be3`). The marking under `functions/shared` is audit ten's.
