@@ -34,6 +34,8 @@ The same eight files, no byte changed, go on this main in order with no clash. L
 | `07-BATCH-ELEVEN.patch` | `7778f791c6f393994f2230cb68c4269fc62c94b5` |
 | `08-BATCH-TWELVE.patch` | `a54c599f8698106347b29db34756bdb64fbf76c6` |
 
+**Audit eight: TAKE for all eight on this main, with the owner's yes.** It ran the set's 41 browser checks and `setupGuardJourneys` again in GitHub's fonts: all exit 0. Still open: this lane's five walks in those fonts.
+
 `PROJECTOR-EQUATION` (row 3) is in none of these files. The Live Challenge lane's fix for row 3 is the one that lands, by the integrator's ruling.
 
 ## First load

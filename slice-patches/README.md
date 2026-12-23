@@ -14,6 +14,8 @@
 
 **The walks and browser checks are being run again.** This lane drew them in Inter, which is narrower than the font GitHub's checks draw. So every result below about what fits, wraps or is cut is not proved yet. They run now in GitHub's fonts, on main `6cfea1a5890e` with batches five to seventeen (tree `f7b45131beae2ff36befa0ce3b7fd701992bfd1a`, ledger exit 0). The platform tests are not affected.
 
+**The audits' own runs in GitHub's fonts:** batches five to twelve, 41 checks, all exit 0 (audit eight); batch seventeen, 4 checks, all exit 0 (audit eleven).
+
 **On that same tree:** the tool tests (`tests/tools`), 2,031 run, 2,031 pass; the 16 plain checks of `full-platform-suite.yml`, all exit 0; both builds, the first-load check and lint, exit 0. The emulator suites were not run. The platform tests are running there too.
 
 In Inter, for the record. Shared walks on batches five to sixteen: accessibility sweep, accessibility certification and large text for teachers exit 0. With batch seventeen, on the newer tree: large text for students and forced colours exit 0.
