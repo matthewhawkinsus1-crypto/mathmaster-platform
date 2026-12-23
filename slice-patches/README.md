@@ -4,7 +4,9 @@
 
 **The whole set by number, for the owner:** [FOR-THE-OWNER.md](FOR-THE-OWNER.md).
 
-**`PROJECTOR-EQUATION` (row 3) is withdrawn.** The integrator ruled that the Live Challenge lane's LC-DEMO-02 stands. It was in no landing file. `PROJECTOR-TITLE-WHOLE` and that lane's LC-DEMO-10 change neighbouring lines of the projector: whichever lands second is joined by hand.
+**`PROJECTOR-EQUATION` (row 3) is withdrawn.** The integrator ruled that the Live Challenge lane's LC-DEMO-02 stands. It was in no landing file. LC-DEMO-02 now also fits long equations to the width and carries this patch's browser check.
+
+**`PROJECTOR-TITLE-WHOLE` meets the top twenty lane's `projector-whole-letters`** (`985dda6bace6`, rows 34 and 35) on one line, the projector's title. Both give its letters room for their tails. Whichever lands second: keep this lane's title line, and all the other changes of both. The join has not been cut or tested. (LC-DEMO-10 is dropped by its lane.)
 
 ## The full run
 
