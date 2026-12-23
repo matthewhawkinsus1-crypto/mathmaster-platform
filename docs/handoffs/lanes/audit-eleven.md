@@ -28,7 +28,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | SV-M make room (places lane) | `516ae8eff65e` | main `5f52032a5` | `3b2d46875e46` (matches) | **TAKE**, final |
 | Plane Space 2, Build it (screen half) | `48956ac12a216f3c5b964f997b8c95c104c1ead996e611ec5cb71bf2e99e69ee` | Plane Space 1 (`e8efa1fd451f`), main `32a5b9bb4` | `11d8a5fbacbd` (matches) | **TAKE WITH CHANGES**, switch off: lands as it is; three changes and one ruling before the switch may go on (eighth round). Full suite queued here |
 | Plane Space 3, Turn the planes: the screen half (Plane Space lane) | `2b40f53132135d3d0b4e3373d3ba072a8808883b58928ea277f8f5e94eb18048` | Plane Space 2 on main `32a5b9bb4` | `28279800e92f` (matches) | **TAKE WITH CHANGES**, switch off (three, twelfth round). Switch off: 0 bytes, the build is main's. No full suite of mine; the lane's: 22,115 pass, 0 fail |
-| Plane Space 4, Fit, second cut: focus, withheld words, sound, fit (Plane Space lane) | `1a335c55f882267a0fb6f4098ecda0dc733fcb469915eea42b4872cd64f2a8c7` (first read `e6d92a531952`) | Plane Space 3 | `8c4224aa3c08` (matches) | **TAKE** when a full suite ends (the lane's is running; none of mine yet); both changes are made (fifteenth round). Switch off. It closes the focus changes on patches 2 and 3 and the checks owed on 3, so 2, 3 and 4 land together. Switch off: 0 bytes, the build is main's |
+| Plane Space 4, Fit, final cut: focus, withheld words, sound, fit (Plane Space lane) | `f2e2618de3be84afdf05375f06a0306e9014172452071f2cc51abb354b9a90f8` (earlier cuts `e6d92a531952`, `1a335c55f882`) | Plane Space 3 | `b67f8c7e1896` (matches) | **TAKE** when a full suite ends (queued here on this tree; the lane's is running); both changes are made (fifteenth round). Switch off. Patches 2, 3 and 4 land together: 4 mends the focus losses of 2 and 3. Switch off: 0 bytes, the build is main's |
 | TEST-WARNING-AFTER-ADDED-TIME (built-in AI lane) | `cecb1888ade371176dc15bcd1606d3d80490d22870c379d00fa0e5ffa7f8281b` | main `5f52032a5` | `977751518f45` (matches) | **TAKE** when a full suite ends (queued here; the lane's is queued too). No switch: a fix. +3 gzip bytes on a student's first load |
 | QUESTION-OPENS-IN-PLACE, second cut (polish fixes lane) | `72cb22cef75ca938dce36aa29e21dcdff8d030626c2d96dfb78a6ab20f8922f2` (first cut `b9f67071af79`) | main `5f52032a5` | `39760e9cbefc` (matches) | **TAKE** when the full suite queued here ends; the check owed is made (thirteenth round). No switch: a student sees a question open in place on a slow computer. +67 gzip bytes on a student's first load, for the owner |
 | LC-SHARED-DEVICE (Live Challenge lane) | `324706421b5dc9ee6f7b794a048996a6d8deef224e9dc6837ff6fecd4155b35a` | main `06dfdc163` | `ae2f4d02481d` (matches) | **TAKE** when a full suite ends (queued here; the lane's is running). No switch: a fix. **The fault is reproduced on main here** (fourteenth round). First load, gzip bytes: sign-in +147, student +121, teacher +85, for the owner |
@@ -1021,6 +1021,15 @@ overflows nothing at the sizes the lane measured by hand, and the lane records t
 
 The opening line was changed ahead of the integrator's answer; if the answer is that the premise may stay, that one line
 goes back and needs no new audit beyond its own check.
+
+### The final cut, `f2e2618de3be`, after the integrator's ruling
+
+The ruling, as the lane relays it: Turn's opening sentence may stay in a secure Test and a DOL, being the task's premise;
+what stays held back is anything that changes with what the student has done. Lane branch at `c170a1421`. Tree
+`b67f8c7e1896` matches. **Against the first cut I read (`e6d92a531952`) the tool's files are identical;** only
+`planeSpaceScreen.mjs` differs, +38 lines. So the build, the read and my drive of that cut stand. Ledger 0, lint 0; the three
+browser checks exit 0; my two green faults are red (the count said after a move, the count shown before one, each "dol: no
+count of letters alone"). **6 planted faults, 5 red**, the sixth as said above. The cut `1a335c55f882` is superseded.
 
 ## Polish notes
 
