@@ -222,6 +222,8 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 | ROW-109-LIVE-NOT-CORRECT | `ab6d088c9d0a66ed696b7519059fb6b9ee1c960b8c1522d5b00e3cfe11a5a77a` | `e626265c4c57` | an import beside its own in `LiveChallengeStudent.jsx`, and that file's ledger record |
 
 - Both: ledger exit 0, `switchLedger.test.mjs` 14 of 14.
+- **#936's own four platform test files** (`liveChallengeSharedDevice` among them), unedited, with each re-cut alone: 47 of 47, as on main.
+- **My edits to #936's browser check**, `tests/browser/liveChallengeChoiceKeyboard.mjs`, lines on this main: ROW-180 adds a contrast measure (after line 85) and one check that a waiting button can be read (after 112); ROW-109 adds an import (after 26) and one scene for a wrong answer (after 169). **Neither removes or changes a line of main's.** Its browser run is among the 82.
 - **All 26 stacked:** tree `a2e28c1c0acf`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
 - **`ALL-26-STACKED.patch` is cut again:** sha256 `a44690d43dc57ec3e97ba28d6a5ff6fade5d4aee17b94fe2c0cdfb59a6368434`, exactly that tree. **Unaudited join** until the audit reads it; its confirmation below is for the earlier file, `e388b4fbfbe0`.
 - **CI's browser jobs:** the run on `0d0883f236ff` in CI's fonts was stopped at 12 of 82, all 12 pass. By the lanes lead's rule for lists under a quarter done it starts again here.
