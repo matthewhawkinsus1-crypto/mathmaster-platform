@@ -24,6 +24,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 *Question for the owner:* on a short laptop screen, may the bottom bar be kept from covering "That was your last try"? No words or colours change. I would say yes.
 
+### SECOND NOTICE, 2026-12-23, 14:55 UTC: my runs on the teacher-workflow harness also lacked the math fonts
+
+My trees shared one `node_modules` through a link, and that harness refuses files outside its own folder (403). So the math fonts never loaded there, and formulas were drawn in a stand-in serif. Every run I made on that harness's dev server today is affected where a formula's size matters, the ones "in CI's fonts" included. Runs on the plain dev server and on built pages had the math fonts.
+
+I found it because `innerScreenBackJourneys.mjs` counts that 403 as an error. The trees now hold the files themselves, and the fonts load. **These are being run again:** the last-try line, the bar, the strip, the sheets' room, the My Math Path landmarks, five longer journeys, and my own measurements. Until they are in, the hold below stands for them.
+
+**Corrected already, for the strip's fourth cut:** with the real math fonts, at 390 by 664 seven formulas are cut at 150% text and nine at 200%; at 360 by 640 three at 125%, eight at 150% and thirteen at 200%. My entry's counts are too low, and "(a + b)²" does not lose only its square: it breaks off at "(a +". The change I ask for is the same, and it still fits all 16, at both widths, up to 200%.
+
 ### NOTICE, 2026-12-23, 14:20 UTC: my browser results until now were drawn in the wrong font
 
 These containers draw the app's text in Inter. CI draws it in DejaVu Sans, which is wider: one sentence measures 228 pixels here in Inter and 246 in CI's font. A word that wraps, clips or is covered on CI could fit in my runs. I had not set CI's fonts.
