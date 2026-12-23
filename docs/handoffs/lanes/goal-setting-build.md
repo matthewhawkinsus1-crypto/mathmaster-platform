@@ -40,6 +40,11 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-23 23:18 UTC: part one of the browser list is done (31 of 32 pass, the other is the known local red); part two is running on the newest main
+
+- **Part one, main `7ce89961f5ce`, tree `8f350d0fc191`:** ended 21:56 UTC. 31 pass; `teams-family-emails` red by its known row only (last section).
+- **Part two, main `5083a3cd6aac` (still the newest), tree `dedb059ef303`:** started 21:56 UTC, no red. Passed so far (14): `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-large-text/1`, `browser-accessibility-keyboard-and-names`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-accessibility-math-tools-lab`. The 61 commands follow on the same tree.
+
 ## 2026-12-23 21:18 UTC: the browser list so far on `7ce89961f5ce`; one red, and it is the known local one
 
 The six joined, tree `8f350d0fc191`, in CI's fonts, rig `5b720c821`. Main is still `5083a3cd6aac`, no move since the last section.
