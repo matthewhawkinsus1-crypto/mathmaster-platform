@@ -30,9 +30,22 @@ Exit codes. Main alone: CI's run above, where every one of these passed.
 
 **The three reds that were this tool's own.** The letter on a bag was white on blue, and in the dark theme dark letters sat on bright bags and blocks. They read on their shapes, but the check also measures them against the page behind the drawing: 1.00 and 1.05 to 1. And in the dark theme the tool's own colours outranked its forced-colours ones, so with a contrast theme on a dark device the drawing kept its own paint. No CI check was touched. The tool changed: dark letters on a pale bag, light letters on deep bags and blocks in the dark theme, and the forced colours named for the dark theme too. The tool's own browser check now holds all of it, and fails with the old colours. **Patch 3 is re-cut with this**; hashes in the held folder's README.
 
-### Next group so far
+### After the first group, on the old main
 
-Work View stage 4, switch off: exit 0 on all eight devices, and the terminal-state regression 0. Work View matrix, switch off: exit 0 on all eight steps. Switch on: running.
+| Check | Switch off | Switch on |
+| --- | --- | --- |
+| work-view-stage-4-certification, all eight devices | 0 | 0 |
+| work-view-browser-matrix, work-view-matrix (eight steps) | 0 | 0 |
+| work-view-opener-cover (`workViewOpenerCover.mjs`) | 0 | **1**: "no opener to read on balanceScale" |
+| student-runtime (15 steps) | 0 | 0, but **1** for two: `toolFocusAndUndo.mjs` and `composedOutcomePolicy.mjs` |
+| student-runtime-2 (8 steps) | 0 | not run |
+
+- **The opener red was this tool's own:** patch 3 had exempted it from Work View. The lead's ruling (10:20 UTC): go with a real Work View, cut on the new main; come back if it grows past a patch of its own size or is bad for a student on a small screen. It did not grow: one line in the inventory, one attribute, one layout rule for a phone on its side. CI's Work View certification of this tool then passed on all eight devices.
+- **The two student-runtime reds name other tools** (Polynomial Workshop, Open Sort Board, a table model), and three builds ran at the same time. Load is a guess, not shown. Both are run again alone on the new main.
+
+### Main moved (the lead, 10:19 UTC): everything is run again on `c9734b4b6bbe`
+
+The results above are evidence for `2e9ff54b9927` only. READY needs, on the new main: the apply, `tests/platform`, `tests/tools`, CI's plain checks, and CI's browser jobs wherever a file this set or the merges touched is opened. Files of this set that moved: `vite.config.js`, `functions/shared/submissionIngestion.mjs`, its ledger record, and the switch table. Workflow file that moved: `student-teacher-journeys.yml`. Main alone may be cited from CI's run on that commit once the lead reports it green.
 
 ## Where it stands (23 December 2026)
 

@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/balanceScale.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/balanceScale.mjs.json
 new file mode 100644
-index 0000000..e26620a
+index 000000000..e26620a86
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/balanceScale.mjs.json
 @@ -0,0 +1,3 @@
@@ -9,7 +9,7 @@ index 0000000..e26620a
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
 new file mode 100644
-index 0000000..9dfc180
+index 000000000..9dfc1807c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
 @@ -0,0 +1,4 @@
@@ -19,7 +19,7 @@ index 0000000..9dfc180
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
 new file mode 100644
-index 0000000..ddf567e
+index 000000000..ddf567ee7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
 @@ -0,0 +1,4 @@
@@ -29,7 +29,7 @@ index 0000000..ddf567e
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/balanceScale.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/balanceScale.mjs.json
 new file mode 100644
-index 0000000..169ba35
+index 000000000..169ba35c4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/balanceScale.mjs.json
 @@ -0,0 +1,3 @@
@@ -37,19 +37,22 @@ index 0000000..169ba35
 +{"key":"8f2259cd16ae21d1","at":"+1,83 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index 6ce2f2a..fe240d3 100644
+index 8b51e0e66..16bf918e2 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-@@ -1,3 +1,5 @@
- [
--{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
-+{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+@@ -4,7 +4,9 @@
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"660da6266e190970","at":"+91","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
-+{"key":"b40392a1f874be3e","at":"+685,4","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
- ]
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"b40392a1f874be3e","at":"+685,4","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
+ {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 diff --git a/functions/shared/serverGrading/declarations/balanceScale.mjs b/functions/shared/serverGrading/declarations/balanceScale.mjs
 new file mode 100644
-index 0000000..2c929f2
+index 000000000..2c929f262
 --- /dev/null
 +++ b/functions/shared/serverGrading/declarations/balanceScale.mjs
 @@ -0,0 +1,36 @@
@@ -90,7 +93,7 @@ index 0000000..2c929f2
 +  return built;
 +};
 diff --git a/functions/shared/serverGrading/gradingManifest.mjs b/functions/shared/serverGrading/gradingManifest.mjs
-index c532198..87f7408 100644
+index c532198ac..87f7408d5 100644
 --- a/functions/shared/serverGrading/gradingManifest.mjs
 +++ b/functions/shared/serverGrading/gradingManifest.mjs
 @@ -64,6 +64,8 @@ import graphWorkspace from './declarations/graphWorkspace.mjs';
@@ -112,7 +115,7 @@ index c532198..87f7408 100644
  
  export const REGISTRY_TOOL_IDS = Object.freeze(Object.keys(TOOL_GRADING_DECLARATIONS));
 diff --git a/functions/shared/serverGrading/toolGraders.mjs b/functions/shared/serverGrading/toolGraders.mjs
-index 3c83b1a..5c37ad3 100644
+index 3c83b1a5d..5c37ad3a7 100644
 --- a/functions/shared/serverGrading/toolGraders.mjs
 +++ b/functions/shared/serverGrading/toolGraders.mjs
 @@ -47,6 +47,8 @@ import graphWorkspace from './tools/graphWorkspace.mjs';
@@ -135,7 +138,7 @@ index 3c83b1a..5c37ad3 100644
  /** Every structured-response grader, keyed by grading surface id. */
 diff --git a/functions/shared/serverGrading/tools/balanceScale.mjs b/functions/shared/serverGrading/tools/balanceScale.mjs
 new file mode 100644
-index 0000000..0e1278b
+index 000000000..0e1278b5f
 --- /dev/null
 +++ b/functions/shared/serverGrading/tools/balanceScale.mjs
 @@ -0,0 +1,83 @@
@@ -223,10 +226,10 @@ index 0000000..0e1278b
 +  return bound;
 +};
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index 14bcbb8..a33b820 100644
+index 82166d9e6..2b93c3cab 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
-@@ -88,6 +88,7 @@ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+@@ -89,6 +89,7 @@ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
  
  import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
  import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
@@ -234,7 +237,7 @@ index 14bcbb8..a33b820 100644
  
  export {
    FORBIDDEN_ENVELOPE_FIELDS,
-@@ -681,6 +682,10 @@ export const buildIngestedAttempt = ({
+@@ -705,6 +706,10 @@ export const buildIngestedAttempt = ({
    if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
      return { blocked: true, reason: 'calculator-techniques-off' };
    }
@@ -247,7 +250,7 @@ index 14bcbb8..a33b820 100644
     * surface the server does not mark — a balance literal whose workspace
 diff --git a/tests/integration/balanceScaleServerGrading.test.mjs b/tests/integration/balanceScaleServerGrading.test.mjs
 new file mode 100644
-index 0000000..1f0ae78
+index 000000000..1f0ae78f2
 --- /dev/null
 +++ b/tests/integration/balanceScaleServerGrading.test.mjs
 @@ -0,0 +1,98 @@
@@ -351,7 +354,7 @@ index 0000000..1f0ae78
 +});
 diff --git a/tests/integration/balanceScaleServerHeldWhileOff.test.mjs b/tests/integration/balanceScaleServerHeldWhileOff.test.mjs
 new file mode 100644
-index 0000000..7da4a2d
+index 000000000..7da4a2d51
 --- /dev/null
 +++ b/tests/integration/balanceScaleServerHeldWhileOff.test.mjs
 @@ -0,0 +1,42 @@
@@ -399,7 +402,7 @@ index 0000000..7da4a2d
 +});
 diff --git a/tests/integration/support/balanceScaleFixture.mjs b/tests/integration/support/balanceScaleFixture.mjs
 new file mode 100644
-index 0000000..03ed92b
+index 000000000..03ed92b4c
 --- /dev/null
 +++ b/tests/integration/support/balanceScaleFixture.mjs
 @@ -0,0 +1,28 @@
@@ -433,7 +436,7 @@ index 0000000..03ed92b
 +});
 diff --git a/tests/tools/balanceScaleSharedGrading.test.mjs b/tests/tools/balanceScaleSharedGrading.test.mjs
 new file mode 100644
-index 0000000..0e16f44
+index 000000000..0e16f4411
 --- /dev/null
 +++ b/tests/tools/balanceScaleSharedGrading.test.mjs
 @@ -0,0 +1,104 @@

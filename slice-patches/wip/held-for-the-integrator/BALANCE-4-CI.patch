@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 4ec78c6..1d1c80a 100644
+index 4ec78c60b..1d1c80aca 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -669,6 +669,11 @@ jobs:
@@ -15,7 +15,7 @@ index 4ec78c6..1d1c80a 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 342c807..55b6a82 100644
+index 342c8073a..55b6a8266 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -315,6 +315,8 @@ export const CI_AREAS = {

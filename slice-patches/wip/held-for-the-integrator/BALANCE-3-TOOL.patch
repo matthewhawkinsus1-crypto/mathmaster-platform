@@ -89,12 +89,12 @@ index 000000000..b755d1f34
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
-index 000000000..22f1cf569
+index 000000000..dc1111dfa
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5085fcb8a69b0f28","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"64152d4b52eb7fe1","at":"+1,293 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
@@ -107,12 +107,12 @@ index 000000000..3b1306616
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
-index 000000000..83a45603d
+index 000000000..facb02c2d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8e1f167695912c95","at":"+1,140 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"adab5611333bc775","at":"+1,144 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json
 new file mode 100644
@@ -203,13 +203,13 @@ index 000000000..47c425aa5
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/workViewInventory.js.json b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
 new file mode 100644
-index 000000000..3c2e0cce7
+index 000000000..67857a5c2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"87d54dc7d147503c","at":"+38,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
-+{"key":"95555dbecda20599","at":"+9,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"95555dbecda20599","at":"+9,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."},
++{"key":"aeeccdf8c2151fae","at":"+38,2","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). A line that registers or reads the balanceScale tool only when the switch is on, or its import; the build folds it away. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
 index fd2feaa6d..fb3a9d027 100644
@@ -540,7 +540,7 @@ index 000000000..f4b302695
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..506c8c9de
+index 000000000..5df3ef89e
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
 @@ -0,0 +1,293 @@
@@ -768,12 +768,12 @@ index 000000000..506c8c9de
 +  return (
 +    <ToolShell title="The Balance" subtitle="An equation on a scale. Keep it level, and get x alone." badge="Solve it" widthProfile="wide">
 +      <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
-+      <div className="mm-balance-scale" data-balance-equation={equationText(pans)} data-balance-moves={moves.length} data-balance-breaks={breaks.length} data-balance-pending={pending?.side}>
++      <div className="mm-balance-scale" data-math-state={JSON.stringify([moves, half])} data-balance-equation={equationText(pans)} data-balance-moves={moves.length} data-balance-breaks={breaks.length} data-balance-pending={pending?.side}>
 +        <BalanceScalePicture pans={drawn} pending={pending} broken={broken} canPress={!locked} onPress={put} label={picture} />
 +        <div className="bs-controls">
 +          <div className="bs-head">
 +            <p className="bs-equation" data-balance-shown="">{equationText(pans)}</p>
-+            <button type="button" className="bs-sound" data-balance-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
++            <button type="button" className="bs-sound" data-balance-sound="" onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
 +          </div>
 +          <fieldset disabled={locked}>
 +            <legend>Your move</legend>
@@ -919,10 +919,10 @@ index 000000000..6b611c382
 +}
 diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
 new file mode 100644
-index 000000000..64f88b153
+index 000000000..5e480292b
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScale.css
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,144 @@
 +/*
 + * THE BALANCE THAT BREAKS. A bag is always x and a block is always ones, and
 + * each carries its worth in writing; a balloon is always negative. Colour is
@@ -983,6 +983,10 @@ index 000000000..64f88b153
 +}
 +@media (max-width: 760px) {
 +  .mm-balance-scale { grid-template-columns: 1fr; }
++}
++/* A phone on its side: too short to stack the picture over its buttons. */
++@media (orientation: landscape) and (max-height: 500px) {
++  .mm-balance-scale { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; }
 +}
 +
 +.mm-balance-scale p { margin: 0 0 8px; }
@@ -1358,7 +1362,7 @@ index 0b2ee119e..a1cba86e0 100644
      activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
      confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
 diff --git a/src/tools/workViewInventory.js b/src/tools/workViewInventory.js
-index f1a7e57cf..58c6e1639 100644
+index f1a7e57cf..c6873d6d3 100644
 --- a/src/tools/workViewInventory.js
 +++ b/src/tools/workViewInventory.js
 @@ -6,6 +6,8 @@
@@ -1375,7 +1379,7 @@ index f1a7e57cf..58c6e1639 100644
    radicalWorkshop: { status: 'migrated', stage: '3D', capabilities: ['undo', 'numericControls', 'equationInput', 'instruction', 'task', 'help'] },
    responseFormats: { status: 'migrated', stage: '3D', capabilities: ['undo', 'pointEditing', 'instruction', 'task', 'help'] },
 +  // The Balance: only while its switch is on.
-+  ...((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS) ? { balanceScale: { status: 'exempt', stage: 'balanceScale', capabilities: [], reason: 'It already shows its picture beside its controls, sized to fit 1366 by 768; a second, enlarged copy has not been certified on the device matrix.' } } : null),
++  ...((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS) ? { balanceScale: { status: 'migrated', stage: '3D', capabilities: ['undo', 'instruction', 'task', 'help'] } } : null),
    solutionReview2: { status: 'exempt', stage: '3D', capabilities: [], reason: 'Read-only post-submission review; it has no editable mathematical workspace to enlarge or undo.' },
  });
  
@@ -2166,10 +2170,10 @@ index 000000000..c3f5a6fb6
 +});
 diff --git a/tests/platform/balanceScaleRegistration.test.mjs b/tests/platform/balanceScaleRegistration.test.mjs
 new file mode 100644
-index 000000000..516bf0e1f
+index 000000000..4643b0cae
 --- /dev/null
 +++ b/tests/platform/balanceScaleRegistration.test.mjs
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,141 @@
 +/*
 + * THE BALANCE, REGISTERED, AND THE TEACHER'S SIDE: WITH THE SWITCH ON.
 + *
@@ -2300,6 +2304,16 @@ index 000000000..516bf0e1f
 +    { label: 'Ended on', value: 'x = 4' },
 +    { label: 'Scale broke (1 of 1)', value: 'After 1 move: the left pan got "add 3" and the right pan got "subtract 3".' },
 +  ]);
++});
++
++test('it opens in Work View as the other tools do, and claims only what it has there', async () => {
++  const { WORK_VIEW_INVENTORY } = await import('../../src/tools/workViewInventory.js');
++  // No number box: the amount is a stepper. CI's Work View checks press the tool itself on every device.
++  assert.deepEqual(WORK_VIEW_INVENTORY.balanceScale, { status: 'migrated', stage: '3D', capabilities: ['undo', 'instruction', 'task', 'help'] });
++  const component = read('src/tools/balanceScale/BalanceScale.jsx');
++  // Sound says its state in its words, so it is not also a pressed choice, which reads as part of the maths.
++  assert.doesNotMatch(component.match(/<button[^>]*data-balance-sound=""[^]*?<\/button>/)[0], /aria-pressed/);
++  assert.match(component, /data-math-state=\{JSON\.stringify\(\[moves, half\]\)\}/);
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
 new file mode 100644

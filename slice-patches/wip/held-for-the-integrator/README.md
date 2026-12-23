@@ -4,19 +4,19 @@
 
 **The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `864c9a38…04d0`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
-**State: ready for audit.** The integrator's go-ahead by file came on 23 December 2026 (State, 01:10 UTC). The full suites ran on the cut before, main `44403d0d1fe9`; the counts are at the end. On this base, with the new patch 3: the tool's tests with the ledger and theme tests, 156 pass; the emulator tests, 6 pass; the tool's own browser check, 10 of 10; the ledger, exit 0; the off build the same as main's, 784 files; first load off, 0 bytes. The full suites have not run on this base.
+**State: not ready. Cut on the new main; checks still running.** Base: main `c9734b4b6bbe8f636b7e0d7e190248f4752cd60f` (23 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
 
-**Patch 3 changed on 23 December.** CI's own checks found three faults in the tool's colours, with the switch on: the letters on the weights in the light and the dark theme, and the drawing under forced colours on a dark device. CI's checks were not edited. All three now exit 0. The checks, by name and exit code: `docs/handoffs/lanes/build-balance.md`. The rest of CI's browser checks are still being run.
+Run on this cut: the ledger, exit 0 for each patch and for the four together; `tests/tools`, 2,051 tests, 2,050 pass, 0 fail, 1 skipped; CI's plain checks and lint, exit 0; off, all 784 built files the same as main's by content and 0 bytes on the first load; on, +13 bytes at sign-in, +247 for the student, +259 for the teacher. Still to come: the full platform suite, the emulator tests and CI's browser checks. By name, in `docs/handoffs/lanes/build-balance.md`.
 
-Base: main `2e9ff54b9927ae09a6f1065fd8adde3a4ac47be6`. Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked).
+**Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device) and for having no Work View. No CI check was edited: the tool was changed.
 
-| # | File | sha256 | Tree after | Against the cut audit one has |
+| # | File | sha256 | Tree after | Against the cut on `2e9ff54b9927` |
 | --- | --- | --- | --- | --- |
-| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `e53fc8c695bf82080eb7e9413822a6926896653f71870bd0876cd739be00f72f` | `c390b2d5668ae8c2d2139fd42b4f61bdb78b91a5` | same bytes |
-| 2 | `BALANCE-2-GRADING.patch` | `774b7013cfece8f88aa88c5e4a2f9b57be2e45ccda75dc841290a874cbf59367` | `dfde8a3c517fc32a86cd3105b0eadc112f3bb2fe` | code unchanged, records only |
-| 3 | `BALANCE-3-TOOL.patch` | `ed09c77fdcd1d757a11297b84edfe191aa9fa16123f7d0ec03eb2f838124bf90` | `f920a64464b7a1de141f389f1c2e054de001efca` | the tool's colours (`balanceScale.css`), its browser check and that file's ledger record; nothing else |
-| 4 | `BALANCE-4-CI.patch` | `78f2e6ccafeef94711ff9f256a3ee1374a4082a408befeec3976525e1fe6b4c0` | `c105da3558e962f4147a64b1039c41a711caaf69` | the same 7 added lines; only the lines around them moved |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `fba636d93ac5bb785b2035258cbfbef7068aa32c` | same bytes |
+| 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `9e39028b2d13a18958fba16c9556cdc4b060bcc3b87a8682e840b3309b2821a4` | `99cafdcfebbfd49300a13afc507dfca4f1638613` | the same added lines; main's two new switches now sit beside them in `vite.config.js` and the switch table |
+| 2 | `BALANCE-2-GRADING.patch` | `96956895b54e784b0fb8f5a581af941d64a8bf70c38f029ce8679666db7e4478` | `49f9383bcee8e3b712fcdd355a48ae8d19d6674e` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
+| 3 | `BALANCE-3-TOOL.patch` | `70bec3e12565e3f414c6d1e91b11c30719df753c8e888f5e0c01eb6225fb2f4a` | `75af13579782d9a4917a592141485e0e3bb37606` | **changed**: the tool's colours, its Work View, the Sound button, the tool's browser check and one more test |
+| 4 | `BALANCE-4-CI.patch` | `577123ae5cfe47393e5a1c7bff9e4a31cb14fc7c586f32f0d32f2c8b26bc0231` | `31c2c38da06f26ef94bc49851e699148adbc7d16` | the same added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | waits for EXIT-TICKET-TIMING-ENDS on this main | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -24,7 +24,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (tree `441cdf70a2ebc88ebbf0802ad4da5a416731ff85`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut for main `2e9ff54b9927`; on this main that patch needs one ledger record joined by its own lane), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
