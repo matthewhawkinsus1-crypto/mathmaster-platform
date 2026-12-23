@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-23, 19:42 UTC: all 38 emulator suites have run on `716113f5d045`: 37 pass, one red, already mended
+
+- **Tree `739ebffd7f64` on main `716113f5d045`,** every suite of `full-platform-suite.yml`, no network: 37 exit 0. The rules suite is 481 of 481, callable boundaries 113 of 113.
+- **`test:challenge-finish`: exit 1, 709 of 710; main alone exit 0, 710 of 710.** It is the one line patch J left behind, mended in the new cut (entry of 19:21). That tree still had the old J. With the new J only the test file concerned has been run, 8 of 8; the whole suite runs again on `7ce89961f5ce`.
+- Main alone was run here only for the red suite. The other 37 have no main-alone run beside them.
+- **Started at 19:41 on `7ce89961f5ce`, tree `63680c4ee0fb`:** first-load bytes, tools tests, plain checks, the full platform suite; then the 80 browser jobs; then the 38 suites again.
+
 ## 2026-12-23, 19:23 UTC: the build comparison for `7ce89961f5ce`; this lane's plan already fits
 
 - **Ruling, lanes lead, 19:24 UTC, in full:** "THE BUILD COMPARISON for main's tenth move is in, from the runner lane: 716113f5d045 against 7ce89961f5ce, name and time held still. 34 built files differ by hash, but only THREE in what they do: assets/StepByStepAlgebraCore, assets/MultiRelationAlgebraCore and assets/QuestionEngine (the linear-intercepts screen, one small change). The other 31 (App, LessonPreflightModal, teacherKit, LiveChallengeStudent and the like) differ only in the short names the build gives to imports; with those taken out nothing is left. So do not be alarmed by 34. FIRST LOAD of main itself, by content: sign-in 0, student home +8, teacher home +8 bytes against 716113f5d045 (the short names). State your own first-load bytes against the main you built on, always naming it. No further comparison is needed from anyone. RULING for after your list ends (stop nothing now): run again once on 7ce89961f5ce, or whatever main is newest then, (a) every browser job that opens the step solver, multi-relation algebra or linear intercepts, or reaches them through equationWorkspacePlanner or stepAlgebraDriver: the same search as my 18:31 rule, with linear intercepts added and Pre-Flight, the systems workspace and the Representation Bridge taken out unless they open one of the three; (b) every job that marks a step through a test server or the real functions, since the server's step marking changed; (c) your top tree's platform and emulator suites once. A job that only opens other question screens stands; that narrower reading is my judgement and is labelled so on the board. Still owed now: your answer to point 2 of the 19:20 notice if a patch of yours does not apply on 7ce89961f5ce or shares one of #951's files."
