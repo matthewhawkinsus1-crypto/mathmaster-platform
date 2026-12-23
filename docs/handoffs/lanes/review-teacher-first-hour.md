@@ -674,6 +674,12 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **The list on `dc8f618d28a3`, all ten together, CI's fonts, so far (16:41 UTC):** PASS `browser-accessibility-keyboard-and-names` (the calculator check with it), both Test Cycle jobs, `pass3-student-screens-2`. `tests/tools` and the plain checks 0; unit shard 1 of 4: 0.
 
+**And to `6cfea1a5890e` (#952), 17:09 UTC.** The ten apply unchanged, tree `bb85b0b9e213`; `ledger:switches` 0 on that main and on the stack. One file in common, `tests/platform/singleClassGuard.test.mjs`, which `live-room-off-the-students-download` edits too: it merges cleanly and passes, with the other two tests that moved. No browser job moves.
+
+**On `dc8f618d28a3` (tree `bdeaa83c73d3`), finished: all six jobs PASS**, `teacher` with its eight commands among them. On `c31cb695c453`: `teacher-case-review` PASS, the rest running. The list is the whole one the shared runner gives with no filter, 79 jobs on that main.
+
+**Not run by this lane, of CI's node side:** the emulator suites of `full-platform-suite.yml` other than `test:rules`, `test:secure-exam-auto-finalize` and `test:callable-boundaries:emulator`. None of the ten touches `functions/`, the rules or a script. They come after the browser list.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
