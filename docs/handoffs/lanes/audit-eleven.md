@@ -10,6 +10,10 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| STUDENT-ACCESS-READS-LEFT, row 157 (polish fixes lane, batch fourteen) | `8b946fdb03786b5726aabd1b7b0b372a36a3d62a17edef1e177472befac9b13c` | main `480698680928`, alone | `966241fd7545` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
+| REFERENCE-CLOSE-FITS, row 482 (polish fixes lane, batch fourteen) | `f0fcf407095cda628c0af3a0dd97de9a0af4cb4d022912c4cb4d58e9abfad218` | main `480698680928`, alone | `3c1b267bcbc8` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
+| ONE-UNIQUE-STUDENT, row 442 (polish fixes lane, batch fourteen) | `01c4016ec2dff37007392dedd8929f83ea7514698021057d92733ad8700b6b8f` | main `480698680928`, alone | `546e84ee8cce` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
+| INSPECTOR-SAYS-WHO-GRADED, row 462 (polish fixes lane, batch fourteen) | `17054a2bdcc610b0208831a3f90fe5255eb6d729db2c9c1e5c77ef2f1f5cd33a` | main `480698680928`, alone | `c07b07ccb3df` (matches) | **TAKE when a full suite on its tree is clean**; the lane has not run one and nor have I. No switch, so it waits for the owner's yes. First load: 0 bytes of content (twenty-sixth round) |
 | Plane Space 7, the lesson: the screen side (Plane Space lane) | `47aaae9acdefa4a4b1a4dd092eba62332d1e3b3a21098bb79c4323264fcd6cde` | Plane Space 6 (`c57f11428ea8`), then the content lane's SYSTEMS-3X3-LESSON (`968f4b89dca5`, applied here, not audited by me) | `952a52b0dfd0` (matches) | Screen side: **TAKE**, switch off. Switch off: 0 bytes, the build is main's. Full suite on this exact tree is the lane's own run as the lane reports it: 22,151 tests, 22,149 pass, 0 fail, 2 skipped; I ran none. It stands on a content patch that is still with its own auditors: if that is cut again, so is this (twenty-fifth round) |
 | SUBMIT-STAYS-READY, polish walk row 499: the screen side (polish fixes lane) | `b04d7e50c85a3b981a314350eeda4f6747c52253f2a486afd7ec322ce874ea8b` | `5e709c6d28ac` | `f7d08c201d6d` (matches) | Screen side: **TAKE when a full suite on this tree is clean**; the lane has not run one yet and nor have I. No switch: it changes today's view for every student, so it waits for the owner's yes. First load: 0 bytes of content (as built: student Home +12, teacher Home +7, sign-in -7, all from hash names). The engine side is audit ten's (twenty-fourth round) |
 | ROW-405, an exit ticket with its timing off stays open: the screen side (screens lane) | `c26a28e85a7391bc7a9d966d788bb83dee31fdfcd59bc6db77a8101795fe4b0f` | main `c9734b4b6bbe` | `7c23ac12197a` (matches) | Screen side: **TAKE**. No switch: it changes what every school gets once the functions are deployed, so it waits for the owner's yes. First load, exact gzip bytes: student Home +16 (702,519 to 702,535; +11 with hash names normalised), teacher Home +19, sign-in -2. Full suite is the lane's own run as the lane reports it: 22,221 tests, 22,219 pass, 0 fail, 2 skipped; I ran none. The server side is audit four's (twenty-third round) |
@@ -1542,6 +1546,56 @@ workflow runs it. The node tests hold the lesson's blocks; nothing automatic hol
 **Not checked:** the content lane's lesson patch itself; whether the two questions are the right ones to carry the
 tool, and their words (the owner's and the content lane's); the two written reflections beyond the lane's check; the
 lesson in the signed-in app; a real Chromebook; a screen reader. I ran no full suite on this tree.
+
+## Twenty-sixth round, 23 December: the polish lane's batch fourteen, four one-row patches
+
+Each applied alone on main `480698680928`; each tree is as the lane says. None has a switch. Each carries one product
+change, a browser check, a CI step that runs it and the line in `pass3BrowserDriversInCi.test.mjs` that holds the step.
+
+| Patch | What changes | Ledger | Lint | CI-wiring test | Its browser check, patched | The same with the base's file |
+| --- | --- | --- | --- | --- | --- | --- |
+| STUDENT-ACCESS-READS-LEFT | `SignInAccess.jsx` (+8 -8) | 0 | 0 | 34 of 34 | exit 0, 14 checks | exit 1, 10 fail |
+| REFERENCE-CLOSE-FITS | one style line in each of two sheets | 0 | 0 | 34 of 34 | exit 0, 12 checks | exit 1, 4 fail |
+| ONE-UNIQUE-STUDENT | one word on one line of `DistrictAnalyticsView.jsx` | 0 | 0 | 34 of 34 | exit 0, 4 checks | exit 1, 2 fail |
+| INSPECTOR-SAYS-WHO-GRADED | `StudentResponseInspector.jsx` (+3 -2) | 0 | 0 | 34 of 34 | exit 0, 12 checks | exit 1, 6 fail |
+
+The browser checks were run on one tree holding all four product changes; each base file was put back alone for the red
+run.
+
+**As read.**
+
+- Student Access: the page's words start at the left; "none yet" is drawn as plain words and a real code stays large; a
+  class named with its period does not say the period twice; a student's row names a teacher only when it is another
+  teacher (always in the admin's list). No stored value is read differently.
+- Reference sheet: the Close button may no longer shrink beside a long title.
+- Analytics: "1 unique student", "2 unique students".
+- Inspector: "Teacher-assigned result" and the Audit History section are drawn only when a teacher has changed the
+  grade. With no change, the section and its "Unavailable" are gone. No grade, score or record is touched: these are
+  two conditions on what is drawn.
+
+**The SAT sheet, which the lane asked me to look at** (it has no check of its own): opened by keyboard in the Digital
+SAT practice test, at 1366x768, at 1366x768 with text at 200%, and at 390. "Close" is inside its button, the button is
+79 by 44 and on screen, the title is whole, Enter on Close closes the sheet and focus goes back to the sheet's own
+button. **The same on the base**: that sheet's title is short and never squeezed the button, so the line there changes
+nothing I can measure. Harmless.
+
+**Exact first-load bytes (gzip), base to all four together:** sign-in 136,839 to 136,838; student Home 702,508 to
+702,527; teacher Home 816,672 to 816,691. With hash names normalised all three are unchanged. **0 bytes of content**;
+as built +19 on a student's and a teacher's first load from file names.
+
+**Faults planted: 5, all red.** Another teacher's student no longer says whose (2 checks); a real code drawn small (2);
+"student" for any number (2); the history never shown after a teacher's change (4); the teacher's result never shown
+(2). The reference sheet's fault is the base's file itself.
+
+**For landing.** All four add to the same place in `student-teacher-journeys.yml` and in
+`pass3BrowserDriversInCi.test.mjs`, so they do not apply one after another as cut: they need joining. The lane says
+ONE-UNIQUE-STUDENT also meets landing group 1 on its long line, and REFERENCE-CLOSE-FITS meets another lane's phone
+patch on the same button. I checked none of those joins.
+
+**Verdict, each of the four: TAKE when a full suite on its tree is clean.** Each waits for the owner's yes.
+
+**Not checked:** a full suite on any of the four; the lane's shared walks; the four joined; dark theme and high
+contrast; the admin's Student Access list on a screen (read only); a screen reader.
 
 ## Polish notes
 
