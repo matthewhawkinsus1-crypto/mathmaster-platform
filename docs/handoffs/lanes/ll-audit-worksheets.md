@@ -4,7 +4,59 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## Newest: three faults seen on paper, and the three re-cuts, 23 December (read this first)
+## Newest: the cuts at `89b08830b`, on `main` `5e709c6d28ac`, 23 December (read this first)
+
+**4E.R2 is TAKE WITH CHANGES, in its test only. Every other patch in the table is TAKE.** None is READY: the full platform suite on this stack is still running here, and CI's browser checks and the emulator suites were not run by me. All of it waits for the owner's yes, and P for the integrator's.
+
+| Patch | Verdict | sha256 begins |
+| --- | --- | --- |
+| 1, 2.R2, 2B, 3, 4.R2, 6, 4T | **TAKE**, files unchanged | as in the lane's README |
+| 4E-INK-IN-EVERY-THEME.R2 | **TAKE WITH CHANGES**, a test only: hold the page's own ink | `99a4e068` |
+| 4D-INTERVAL-ENDS.R3 | **TAKE**, behind the interval patch | `1df83642` |
+| P-PRINT-CODE-APART.R3, PT | **TAKE**, with the integrator's yes | `9c72008b`, `a8cc5361` |
+| 5.R5, 5B.R6, 7.R5 | **TAKE** | `bb45676d`, `24693a19`, `5647348c` |
+| 7G-GRAPH-WITH-PARTS.R2 (new) | **TAKE** | `4e46a72a` |
+| 8.R6, 9.R6, 10.R6 | **TAKE** | `4ff8620d`, `c2c3cef2`, `d653de7a` |
+| 11-THE-PAGE.R6, 12.R6 | **TAKE** | `7b1a6986`, `024c5c5b` |
+| 14-NO-EMPTY-BOX.R3, 15-GRAPHED-SYSTEM.R3 (new) | **TAKE**, the owner's to decide | `4a287cad`, `a4ac3b3b` |
+| 13-WRITING-LINES.ON-15.R5 | **TAKE**, the owner's to decide | `6f616e95` |
+| 4B and 4C | none: they have no cut for this `main` | |
+
+- **Trees.** All rebuilt on `c9734b4b6bbe`: every tree and sha256 is the README's. On `5e709c6d28ac` every file applies strictly; the last tree, after 13, is `d63709dd376c`.
+- **What 4E.R2's test misses.** The title now says `inherit`, so everything rests on the page's own ink, and the test asks only that it be some six-digit colour. A page ink of near white (`#e8eaed`) leaves it green, and six other worksheet tests, and the theme-colour check. **Change asked: name the ink, `#202124`, or hold its contrast on white.** Red as they should be: the title with no colour, a named white or a theme token; the page with no ink, `inherit` or a token. A title fixed at `#ffffff` leaves the test green, and the theme-colour check goes red.
+- **I had never run CI's theme-colour check, on any tree, before this round.** It was red on every tree from the first 4E on, under TAKEs of mine. It is exit 0 on every tree of these cuts, 4E to 13.
+
+### On paper
+
+All 171 sheets laid out in a browser, and pages of seven lessons' PDFs looked at: DOL1 graph review, DOL5 STAAR practice, DOL3 Review, T2 L5, T1 L3, both L1 Day 2 and T2 L3 of Algebra 2 Honors, on this stack or the one before its colours changed.
+
+| After | Pages: student, teacher, key | Box at or over the foot's line | Questions that go on without their graph: student, teacher, key |
+| --- | --- | --- | --- |
+| 12 of the morning's cut | 1162, 1597, 936 | 249 | 58, 107, 4 |
+| 7G | 1142, 1543, 826 | 0 | 4, 15, 2 |
+| 10 | 1165, 1703, 935 | 0 | 24, 70, 2 |
+| 11 | 1151, 1576, 952 | **0** | 20, 41, 2 |
+| 15 | 1153, 1449, 954 | **0** | 22, 46, 4 |
+
+- **What is left, 22 student questions on 11 sheets.** Those I looked at are planes to draw on, cards to sort, or four graphs in two rows. Printing these twice would be wrong or fill every page. I count six more questions than the lane's README names.
+- **No empty box under a printed answer:** 0, from 1,555.
+- **The graphs lesson:** 31 student pages, from 40; each graph stands beside its parts.
+- **Nothing lost** where a question goes over pages: 24 exports, 804 questions, 64 parted. Each word is there and no picture is missing.
+- **15:** the two lines, both shaded sides and the marked point agree with the inequalities the question states, worked by hand. Not compared with the student's screen.
+- **Key words:** "figures" and "cards" agree with what the sheet calls them, 20 of 20.
+- **Light and dark are the same:** 186,104 pieces of text on 3,556 pages, not one colour, background or line differs. The reading does see a fault: before 4E, the dark title is near white.
+- **The colour change moved no page.** Now darker: axis names and notes under a graph (contrast 10.5 to 16.1), captions and titles of matrices (6 to 16.1). The heads of tables to fill in lost their pale grey and are told by their bold type alone. None is harder to read. The faintest text is the foot, 3.7, as on `main`.
+
+### Tests and checks
+
+- **Planted faults, 17 on 7G, 10 with its merge, 11, 14 and 15: all red.** Planted on the cut just before; its code differs from this one by colours, one line's layout and the interval fix.
+- **Worksheet tests** on the tree after 13: 291 of 291, `switchLedger.test.mjs` among them.
+- **`tests/tools`:** 2.R2, 3, 4D.R3 and 13.R5 on this `main`, 2,031 of 2,031 each. **CI's plain checks** on the same four: exit 0, but `ledger:switches`.
+- **`ledger:switches` on the whole stack against `main`: exit 1** from patch 2 on, because later patches change lines that earlier ones recorded. Each patch against the one before it: exit 0.
+- **Landing one at a time passes.** All 24, the interval patch among them, applied and merged one by one on a scratch branch: exit 0 before and after every merge. **Do not move the records to `on-main/` in between:** patch 2's file then no longer applies.
+- **First load:** 0 bytes on sign-in, student Home and teacher Home, no file changed. Build, budget and lint exit 0.
+
+## Earlier the same day: three faults seen on paper, and the three re-cuts
 
 **Verdicts now:** 2.R2, 4.R2 and 5B.R5 are **TAKE** for their test edits. 11 and 8 become **TAKE WITH CHANGES**. Every other verdict stands. 1 to 4E are still not ready: the lane reports one browser check red (`studentShellLargeText`) and is tracing it.
 
@@ -250,6 +302,8 @@ The check passes at every step. As built, `main` is 934 bytes under the failing 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, student sheet, T1 L3 classwork 12 and DOL3 Review 2, with the stack | "Build the graph of the relationship" on a page with no plane; the plane is on the page before and nothing says so | no | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `continuedCard` | built-in lesson, "Sample Student" |
+| The same, Algebra 2 Honors T2 L3, classwork 1 and 3, live on `main` | Paper says "click or tap it, or Tab to it and press Enter" | yes | student, teacher | lesson wording | built-in lesson, "Sample Student" |
 | Teacher > Assignments > Library copies > ⋯ > Print / Answer Key, any export, with patch 11 (page 2 of DOL5 STAAR practice) | The bottom edge of the question's box is drawn across the line above the page foot | yes | student, teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `CONTENT_BOTTOM` and `FOOT_MARGIN`, lines 17 and 19 | built-in lesson, "Sample Student" |
 | The same, District DOL1 review, classwork 7, student sheet, with patch 8 | The last three parts, "axis of symmetry" among them, stand on a page of their own with no graph, and the rest of the page is empty | yes | student, teacher | `src/platform/resources/worksheetPageFlow.js`, `carryOver` | built-in lesson, "Sample Student" |
 | The same, teacher copy, live on `main` | An empty box to work in under an answer already printed | yes | teacher | `src/platform/resources/assignmentWorksheetPdf.js`, `questionNode` | built-in lesson, "Sample Student" |
