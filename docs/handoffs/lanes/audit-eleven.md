@@ -15,6 +15,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 | LC-DEMO-06, recut with the browser check, row 83 (Live Challenge lane) | `e9ed8dd079bb18d6cb34b5527817ae65155c31709dfc94b5fea1c95e466854ba` | main `0d0883f236ff` | `f55fc671bdae` (matches) | **TAKE when a full suite is clean** (forty-eighth round, "The joined cut"). The product change is byte for byte the one I took; one commit adds the polish lane's browser check (its three files unchanged), a CI step and its row in the CI list test. 25 of 25 in both fonts; planted fault red in the browser check (5 fail) and the fast test. If the integrator takes this, COUNTDOWN-IN-ITS-BOX is not also needed |
 | LC-DEMO-02, recut: a long equation is drawn smaller, not cut off (Live Challenge lane) | `b4c7fc626d5b9e6aa983992aabd35e2c2354751dedb90ef9a1356daaa7b36c29` | main `0d0883f236ff` | `0c974ca610df` (matches) | **TAKE when a full suite is clean** (forty-eighth round). Replaces my TAKE on the first cut `29108cb4897a`, which had a real fault I missed: under the new check 7 of 99 equations ran past the box at 1024 wide and 35 of 50 at 390. The recut: 299 of 299 whole in both fonts; two planted faults red. First load, exact gzip bytes with hash names normalised: student Home +17, teacher Home +17, sign-in 0 (as built: -22, -40, -4) |
 | LC-DEMO-10 and LC-DEMO-11 (Live Challenge lane) | | | | **Withdrawn by the lane**: another lane's patches mend the same faults. My TAKE on them no longer applies to anything |
+| LC-LANDING-3-TABLE-UPKEEP (Live Challenge lane) | `7630ed2a8db4…` (forty-first round) | main `c31cb695c453` | `b337f9f0cd08` | **TAKE.** The count I waited for, the lane's full run on this tree: 22,513 tests, 22,511 pass, 0 fail, 2 skipped. To be cut again on the later main |
 | LC landing file 2, third cut (Live Challenge lane) | `9d0bbd091a28…` (fortieth round) | main `c31cb695c453` | `fa9712d07063` | **TAKE.** The count I waited for, the lane's run on this tree: 22,512 tests, 22,510 pass, 0 fail, 2 skipped. The lane says it will be cut again after #959 |
 | PHONE-ROUND-LATE-FIRST-FRAME, the phone-round check waits for its first reading (screens lane) | `86a203fc28041c5093580b934de89a1a705717231737457f14f57cb92113b2d4` | main `6cfea1a5890e` | `09f606ccc353` (matches) | **TAKE** (forty-seventh round). Two test files only. Not loosened: an empty record is still a failure, under its true name, and a move of more than a pixel still fails. Three planted faults red. The browser check itself: exit 0, no findings. No full suite by anyone |
 | STANDARDS-TEXT-AFTER-FIRST-PAINT, second cut (screens lane) | `8dbf62a00b6de8ac4b67e44b963d2595db6e4b5e75414a34a4494599843e9a51` | main `6cfea1a5890e` | `9d302dac05a4` (matches) | **TAKE when the lane's full suite is clean, and with the owner's yes by number.** The owed test is in: my fault that stayed green is now red, 2 fail. Only the one test file differs from the first cut, so the bytes are the same: student Home -7,214, teacher Home -7,100, sign-in -7. Replaces the row below |
@@ -2756,6 +2757,19 @@ Applied by me in order with `git apply --index`:
 | 3 files marked "as read" (51, 71, 92) | each is byte for byte a file I hold from my own audits |
 | 24 files marked "records cut again" | **every added and removed line outside `docs/plans/switch-ledger/src/` is the same as in the file I hold with the "as read" checksum** (my own comparison, not the lane's script). The older files are in mail format; its separator lines are not counted |
 | Records the set adds under `docs/plans/switch-ledger/src/` | 278, every one box b (behind the switch) |
+
+### Cut again on main `5083a3cd6aac` (lane branch at `7113af0b3`)
+
+Main moved and one patch no longer applied, so the lane cut the set again. Applied by me in order on
+`5083a3cd6aac`: 27 of 27 checksums and trees match the new README; group ends `61e72dbe10b8`, `197b83575ebd`,
+`d8f121d6ca68`, `1182eb38a0d0`, `7d4ad9702937`, `46994feca653`; ledger exit 0 for each group against the one
+before. Thirteen files differ from the cut above (22, 31, 52, 61 to 66, 81 to 84) and fourteen are the same bytes,
+as the lane says. In all thirteen, every added and removed line outside `docs/plans/switch-ledger/src/` is the
+same as in the cut above. The records added are again 278, all box b. The README's main id is corrected.
+
+The lane reports, on the cut above: CI's student-view browser checks passed after each of the six groups, the
+secure Test check 193 ok each time, so a phone has its way to Tests after groups 2 to 4. Its word; I ran none.
+The full suite on the new end tree `46994feca653` is running.
 
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
