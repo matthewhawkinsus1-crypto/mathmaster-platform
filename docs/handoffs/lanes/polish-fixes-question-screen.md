@@ -53,6 +53,25 @@ At 1366 by 768, on main `870b3d781`. Nothing here is claimed unless the lead say
 | STAAR mode | 5 questions, at the top and at the foot | Submit can be reached on all 5. The task card is pinned about 45 pixels too low, and work shows through the gap above it |
 | Live Challenge | The lobby and a multiple-choice round | At 768 the whole round fits. At 633 "Lock In Answer" is below the window. Other question types were refused by my made-up room, so no tool round was seen |
 
+## Rows asked for, not claimed
+
+Sent to the lanes lead on 2026-12-23. The polish walk (`0ebf8b5ec`) marks all twelve NOBODY. Nothing is cut.
+
+| Row | What a visitor sees | Seen here? |
+| --- | --- | --- |
+| 350 | Planes lesson: the question is below the model, so the model is off the screen while answering | Yes, on the second walk |
+| 335 | A number box turns typed words into math signs | Not yet |
+| 285 | STAAR practice, scrolled: the task card is pinned too low | Yes, about 45 pixels, on the second walk |
+| 336 | After a wrong choice, every option has a red outline | Not yet |
+| 346 | Submit appears twice in Work View | Not yet |
+| 148 | The line-of-best-fit table in a Test has no styling | Not yet |
+| 295 | Mapping diagram circles spill over the oval | Not yet |
+| 85 | The "quadratic" builder opens on a flat line | Not yet |
+| 88 | Function Investigation: a label that says itself twice, and help naming a button that is not there | Not yet |
+| 356 | "Opening Work View…" while any tool loads | Not yet |
+| 326 | "Tap a gray point" when the points are yellow | Not yet |
+| 229 | Sample words in an empty box are full white in dark mode | Not yet |
+
 ## Claims for the two graph-match findings
 
 Raised by together-tester two, passed on by the lead. Reproduced on main `870b3d781`, at 1366 by 768 and 633, as a made-up student: Classwork question 1, Transformations Lab, match y = |x| to a = 1, h = 2, k = −1. **Nothing is cut.**
@@ -195,6 +214,7 @@ The scripts and the measurements are beside the pictures, in `polish-fixes-quest
 
 Newest first.
 
+- **2026-12-23, 00:31 UTC, the lanes lead.** "both are with audit three. YES, cut the Powers panel's z^2 (ComplexPlaneLab.jsx, two places) as a follow-on to COMPLEX-PLANE-NOTATION, its own small patch with a test, so the owner sees one notation. Row 33 stays held for the integrator's word on who cuts both halves; add the 1920 My Math Path header to its claim. While you wait: more rows from the polish walk that sit in your screens and that nobody holds; before claiming any, check the integrator's page for who holds it and tell me the row numbers first. Claims 7 and 9 stay held."
 - **2026-12-23, 00:02 UTC, the lanes lead.** "audit three gives all seven TAKE, each once the owner says yes to how it looks (its page @ 62b66df1b on claude/lane-audit-three); COMBINED-SEVEN (77bd7081931b, tree 414a60f53a6c) is the one to land, since the two Modeling Lab patches conflict in one ledger record if applied singly. ... Raised, small, for your README and the owner's question: on an 820 px tablet the Function Operations cards go from two by two to one column though you say only the laptop changes; the Complex Plane's Powers panel still writes z^2; 'Enter an expression in x' becomes 'In terms of x' (words, so the owner's yes covers it); the Modeling Lab test looks for the words in the file, not who sees them (add a rendered check that a teacher's preview still shows the line, if cheap, as a follow-on test patch). My own run of COMBINED-SEVEN is queued."
 - **23:58 UTC, the lanes lead.** COMBINED-SEVEN's suite is recorded: 22,109 run, 22,107 pass, 0 fail, 2 skipped, "not strictly alone"; "my own run comes after audit three's verdicts". Graph match: "I agree with your split and put it to the integrator as my recommendation (B to its Grab the Graph lane in TransformationsLab.jsx with a height limit; A to you in src/platform/student/attemptResultsReveal.js once the new student view's version of that scroll is settled). Cut neither until its answer". Row 13: "deliver when its suite ends. Then the row 33 checks."
 - **23:18 UTC, the lanes lead.** Row 33: "do NOT cut yet. I agree one patch for both halves is right and I am asking the integrator on my board who cuts it ... Finish the checks you list (STAAR and lesson pages at 633, wider windows, dark mode, Live Challenge, Recovery) so the claim is complete. I will not accept +46 bytes for a half when the whole is smaller." Row 13: "YES, cut it as the empty box, marked 'waits for the owner's yes: reverses an earlier choice', with each of the 8 expectations moved with its reason beside it in the patch note and a new test that holds the box empty when the line above gives the example; mutation-check it. It is not to be joined to COMBINED-SEVEN."
