@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 6773ee8e4b738aa745b3dedb02088dd1c19a6d65..f3115ae2ec48de4aadba23819c883031ab1d0f4e 100644
+index 7a6d8341e2ef519259b09a8b3908b7d26fdefbc4..c99858f07949edcef34ff6fa698930c7e0156d40 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -49,3 +49,7 @@ No server function is touched. Nothing loads these files until someone asks for
+@@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for
  - Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
  - The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
  - A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.

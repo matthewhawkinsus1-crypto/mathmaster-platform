@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index ae13c551007590d375ae2c4fb0a9383393c44993..fabc43c13e0dfc8a6e0819a2dac84c04695f514b 100644
+index 2ad777ac200831e67971518102bf3ad995f734d3..b5cdf92522bd430c01f55b92a1db42eb6fec7afe 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -73,3 +73,8 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -71,3 +71,8 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  - `assignmentWorksheetWorkspaces.js` and `assignmentWorksheetPdfModel.js`: a relationship model and the board of a line in every form print a plane only where a step asks for a graph. Every relationship model printed one, and it was numbered −10 to 10 where its author wrote no window.
  - `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js`: draw the tables, the mapping (its values no longer over one another, least to greatest as on screen) and the matrices.
  - Held by `tests/platform/worksheetPrintsSteps.test.mjs`.
@@ -38,7 +38,7 @@ index e24e931d1ed283a8e3a45c2b48efca963b585a41..06973d62c90cbaf3bbd3d06d30b323ee
 +{"key":"f967488086acff54","at":"+19","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index c9bde6efd8d4a78f7093bc62f1db9853f137355f..07f63d130bae0d67d7e96d82f5fe70c26c356e8a 100644
+index de0599435308b700b1557fa96ea89337d7cb4019..c155e421e954c91d99e6134ea1555218aca062ad 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -2,6 +2,7 @@
@@ -49,7 +49,7 @@ index c9bde6efd8d4a78f7093bc62f1db9853f137355f..07f63d130bae0d67d7e96d82f5fe70c2
  {"key":"0da64941fc16de07","at":"+179","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
  {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"1d4258ec21df79e1","at":"+340,8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
-@@ -42,6 +43,8 @@
+@@ -41,6 +42,8 @@
  {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
@@ -193,10 +193,10 @@ index 7a4788682e383cd3c8ed2fdb1f474551f1dd0fe2..bf063e60d9e80614c5772cb4ac0bacf5
  });
  
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 8a1f3a85b50b79537ecb795b3ec2d2eecdbd139d..1784cf657b108403ef966c79ddd564cb8aace25c 100644
+index 05a8f4f463427b2f5cf6708d4168f1a679130340..e8b00d98fb23148776f212868699ea38f568cda5 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
-@@ -6,6 +6,7 @@ import { braceScriptGroups, intervalEndsToMathMarkup, latexEllipsis, latexFuncti
+@@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
  import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
  import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
  import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';

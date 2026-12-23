@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index fabc43c13e0dfc8a6e0819a2dac84c04695f514b..ba341043f79bf65931eb714bb6c6f25d9129b00f 100644
+index b5cdf92522bd430c01f55b92a1db42eb6fec7afe..d06c298a723f81a02ce1c28ab2b9f1a23e1ee721 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -78,3 +78,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -76,3 +76,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  - `answerLineWords.js` (new): sets an answer line for the page. A power is typeset, a minus is a minus, a label that ends in "?", ":", "=" or "…" takes no second colon, a table or matrix of a question that works in decimals is in decimals (62.5, not 125/2), and an answer asked to the nearest thousandth has that many places. The lines themselves, which the graders are tested on, are not touched. Held by `tests/platform/answerLineWords.test.mjs`.
  - `assignmentWorksheetPdfModel.js`: an inequality to solve was printed twice under "Given", once as an equation; it is printed once, as an inequality. Held by `worksheetPrintsNoAnswer.test.mjs`.
  - `assignmentAnswerKeyLines.js`: a sort's answers name the figures as the sheet and the screen do, "figures 1, 4", not "cards 1, 4". A sentence's full stop gives way to the colon after it: "The slope of the graph is 9: False". `assignmentWorksheetPdf.js`: "≥" where an author typed ">=".
@@ -18,7 +18,7 @@ index a9e00fe008aba0e8254f9ada31441432449c5806..c5964c8c2f45c146103ea982d8872d12
  {"key":"3b290261429c4c94","at":"+1,159 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 07f63d130bae0d67d7e96d82f5fe70c26c356e8a..f9f75ee3411ffd7ba834a5fbb764711e660e5af0 100644
+index c155e421e954c91d99e6134ea1555218aca062ad..3c81813c79a02019b2f216898a2a55fccc244258 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -1,13 +1,18 @@
@@ -48,12 +48,11 @@ index 07f63d130bae0d67d7e96d82f5fe70c26c356e8a..f9f75ee3411ffd7ba834a5fbb764711e
  {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"4ec93426524cfcbf","at":"+204","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"658c6c2e4961bf2b","at":"+373","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
-@@ -38,21 +44,26 @@
+@@ -38,20 +44,25 @@
  {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"9e4fd0c36bb1adaf","at":"+65,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
- {"key":"aa7df624687b8090","at":"+5","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
  {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
@@ -73,8 +72,8 @@ index 07f63d130bae0d67d7e96d82f5fe70c26c356e8a..f9f75ee3411ffd7ba834a5fbb764711e
  {"key":"f717414db08dd669","at":"+261","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 +{"key":"f7a5328073e10236","at":"+81","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
  {"key":"f9288429903e635a","at":"+85","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
- {"key":"fbd3b60b2387c22c","at":"+72","box":"d","what":"Worksheet lane, patch 4D: an interval such as [0, ∞) prints with both its ends, by the mend the screen uses. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsIntervals.test.mjs."},
  {"key":"fcc97debc628a57e","at":"+79","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
 index 11e4061e5f122a6993e102e105a32d772429e7e5..36bf021bc1448cf1710aaa6a7509db4971382ed2 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
@@ -196,10 +195,10 @@ index 9c747c00aa5857782f2a7fad494050dbf80561fc..9d149f10f8e9c8d6961ca6b1f82ce57f
    if (model.mode === 'multiselect') return [{ label: words(`Select ${countWord(model.selectCount)} answers.`), choices: lettered(inOrder(model.options, order.options).map(({ label }) => label), words), several: true }];
    if (model.mode === 'matchTable') return [{ grid: { header: words(model.rowHeader), columns: model.columns.map(({ label }) => words(label)), rows: model.rows.map(({ label }) => words(label)) } }];
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 1784cf657b108403ef966c79ddd564cb8aace25c..d560dbc8d514b830126acdc5c8da21d161346f7e 100644
+index e8b00d98fb23148776f212868699ea38f568cda5..f46d0bfc186a56508c0c34c5fc5d1053999895c3 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
-@@ -6,6 +6,7 @@ import { braceScriptGroups, intervalEndsToMathMarkup, latexEllipsis, latexFuncti
+@@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
  import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
  import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
  import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';

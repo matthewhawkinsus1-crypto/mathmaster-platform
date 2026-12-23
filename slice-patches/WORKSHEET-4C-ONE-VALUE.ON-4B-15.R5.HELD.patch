@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 9d595dec9f906e9e324dff52c2acb19b776cfa9e..ee5ee8b660cd91bf2576ffa073253d75701dc8ee 100644
+index f012006f11fab468d75f98239e05aa9ef3aec247..ad3f9dff747c0cf1f291e4b8dae2005b109d43bb 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -76,3 +76,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+@@ -137,3 +137,5 @@ Every hunk is **(a)**, a visible change for the owner's yes. The patch is held u
+ `src/app/student/assignmentWorkspaceView.jsx` gives the question screen the assignment's date. It is its own patch because the file is the integrator's. **Without it nothing changes on any screen.**
  
  **Patch 4B, the screen's order for new assignments** (on top of patches 12, EVEN-CHOICE-SHUFFLE-1 and -2A). Every hunk is box (d) and **waits for the owner's yes**. The sheet hands the assignment's date and the question's key to the screen's own function, for every kind of question that has choices in an order: parts, graph choices, graphs to choose from, steps, relations and a line in every form. An assignment made before the date prints as it does today. Held by `tests/platform/worksheetPrintsWhole.test.mjs`.
 +

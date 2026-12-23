@@ -2,9 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-23 (UTC): `main` is `5e709c6d28ac`; the order is settled
+
+- 1 to 4E, then P to 15, then 13, 4D, or 4B with 4C, each on top. 1 to 4E are the same files. The four files that moved on `main` are none of ours.
+- **Two landing routes.** One pull request for each patch, in order, needs nothing more. Several as one need the records-only join of `slice-patches/README.md`, laid last.
+- **No colour is added,** so no baseline patch is cut.
+- **Open:** the keys grew from 937 to 955 pages, and the long Honors packet is 50 student pages against `main`'s 33. Not ready until that is worked out.
+
 ## 2026-12-23 (UTC): 4E turned a check of CI's red, and is mended
 
-- `audit:theme-colors`, which nobody had run, refuses a new fixed colour. 4E, 5, 7, 7G, 10 and 13 each had one. The sheet now inherits the page's own ink and says each line's colour once; the audit is not touched. Everything from 4E on is cut again, on 4D. Files and trees: `slice-patches/README.md`.
+- `audit:theme-colors`, which nobody had run, refuses a new fixed colour. 4E, 5, 7, 7G, 10 and 13 each had one. The sheet now inherits the page's own ink and says each line's colour once; the audit is not touched. Everything from 4E on was cut again. Files and trees: `slice-patches/README.md`.
 - From now on every cut here runs that audit and `switchLedger.test.mjs`.
 
 ## 2026-12-23 (UTC): the stack stands on the new `main`, each fault mended in the patch that brought it
