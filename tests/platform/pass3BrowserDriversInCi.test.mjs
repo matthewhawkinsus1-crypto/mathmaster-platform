@@ -84,6 +84,8 @@ const DRIVERS = [
     'teacherWorkflow/matrixLabPhoneJourneys',
   ]],
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+  // A question opens on its work on a slow computer too: the page aims until the tool has arrived.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/questionOpensInPlace']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
