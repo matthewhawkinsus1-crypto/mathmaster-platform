@@ -20,11 +20,23 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **B, no level where levels were not loaded:** the badge is already in EV-1, so it looks like one branch behind the same switch. Every place that draws the badge needs checking first.
 - **EV-2** covers Analytics, Weekly Path, the Gradebook badge and the student panel. **It does not cover the "Working below the course expectation" flags:** they are built in `src/app/teacher/useTeacherAnalytics.js:121`, which I have asked to add to its list.
 
+### The lanes lead on the new `main`, 10:19 and 10:31 UTC
+
+> MAIN MOVED to c9734b4b6bbe at 10:08 [...]. apply your five on c9734b4b6bbe alone and together; report which apply unchanged (new trees) and which need a re-cut; list touched files that moved and the CI jobs whose files moved. [...] READY needs, on the new main: tests/platform, tests/tools and CI's plain checks [...], rules and emulator suites, and CI's browser jobs.
+
+> stop the runs on the older mains. Also the 640-pixel table on a 390 phone: say how the third cut fits it (scrolls inside its card, stacks, or shrinks) and that no card is pushed off at 360 wide and at 200% text, with a browser test red on the second cut. The two sentences go to the owner as you wrote them, yours recommended.
+
+- **Unchanged:** `EV-1C`, `CR-1`, `CR-1-VITE`. **Cut again:** `EV-1` and `EV-1-VITE`, each only because `main` added lines beside mine. Hashes and trees are in [the patch notes](../../../slice-patches/README.md).
+- **Files I touch that moved:** `vite.config.js` and the register of switches. `TeacherWorkspace.jsx` moved too, but these five do not touch it; EV-2 will.
+- **CI file that moved:** `student-teacher-journeys.yml`, one new step for `main`'s moving examples.
+- **The table scrolls inside its card,** at its full 640 pixels. Nothing is pushed off at 390 or 360 wide, or at 200% text. The new `tests/browser/lessonWorkProfile.mjs` holds it: exit 0 now, exit 1 on the second cut. It needs a CI line, which is the integrator's.
+- **Running on `c9734b4b6bbe`:** everything the lead lists, suites first. The runs on older mains are stopped.
+
 ### The lanes lead's ruling on the wording, 09:57 UTC
 
 > Ruling: yes, EV-1's next cut fixes the wording behind its switch, held; with the switch off the line reads exactly as on main (prove it by picture and by test). Conditions: the new sentence never shows a count above what is needed as "X of Y" (test it at 0, below, at, and above the need, and with 0 standards); the badge's hover text says the same thing in the same words; the words are the owner's to approve, so give two candidates, yours first [...], and say what a teacher should do next if anything; the contrast of the new line is measured at 4.5 or better on a phone, light and dark, which may also settle your red; re-cut goes to audit three for the difference, since it confirmed EV-1. WeeklyPathExplainer.jsx:136 goes with EV-2, same sentence shape. Good correction on the 39 jobs. I carry the owner's question.
 
-**Done: EV-1's third cut,** sha256 `fefc762d6abd`, tree `21349ab4a8fc`. What changed and what ran is in [the patch notes](../../../slice-patches/README.md).
+**Done: EV-1's third cut,** sha256 `fefc762d6abd`, tree `21349ab4a8fc`, since moved to the newer `main` (above). What changed and what ran is in [the patch notes](../../../slice-patches/README.md).
 
 **The red browser check was EV-1's fault, and it was not colour.** With lessons counted, the Depth of Knowledge table appears on the learning profile. It is 640 pixels wide, and it pushed every card off the side of a phone. `main` alone and the patches switched off pass; the second cut switched on fails; the third cut switched on passes. The table and the page's layout are `main`'s, so today a student whose work already counts would see the same on a phone (read in the code, not seen).
 

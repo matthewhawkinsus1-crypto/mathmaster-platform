@@ -19,7 +19,7 @@ index 000000000..2772174b4
 +  assert.match(config, /^\s*'globalThis\.__LESSON_WORK_ON_TEACHER_SCREENS__': JSON\.stringify\(LESSON_WORK_ON_TEACHER_SCREENS\),$/m);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 06c878d4c..da83b88d1 100644
+index d8a474b91..8f2ac4400 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
@@ -28,9 +28,9 @@ index 06c878d4c..da83b88d1 100644
  import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 +import { LESSON_WORK_ON_TEACHER_SCREENS } from './src/platform/mastery/lessonWorkSwitch.js'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
- 
- /*
-@@ -56,6 +57,8 @@ export default defineConfig(() => {
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -58,6 +59,8 @@ export default defineConfig(() => {
        'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
        // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
        'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),

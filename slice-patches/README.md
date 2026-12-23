@@ -2,19 +2,21 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** The owner accepted EV1 to EV4 and CR1 on 23 December 2026. That is a yes to build, not to merge or to turn anything on.
 
-Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`). Apply with `git apply --index`.
+**For `main` at `c9734b4b6bbe`** (tree `6df8b59b64b9f5ca36e2bfe4a34b0e4eccc0fd7f`). Apply with `git apply --index`.
 
-| Patch | sha256 | Tree after it |
-| --- | --- | --- |
-| `EV-1` | `fefc762d6abd4ffa052c06fb70a32c24a6efa6eead647bc2ac6e38411685de4d` | `21349ab4a8fcc152015f04e74c56fb50ea20680f` |
-| `EV-1-VITE`, on `EV-1` | `ee78871d5525c642c206fdb4b2b024ea580dea1942ef78f5c2ea7cc59bc0be8f` | `71f932e37e94835f71321408fdf2b131d7b07cd8` |
-| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `5ac607b31d3b88881e327f25ed45d3530f1691f9` |
-| `CR-1` | `3456ece18e76be3e8ab9529d248b574108a4700d2396fd3e10f27d84d874a9ca` | `368844ae6fe873d6db0a65138d2f33311f76d352` |
-| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `5db877c25e995ea7de4247ad080fb700d639a2da` |
+| Patch | sha256 | Tree after it | On this `main` |
+| --- | --- | --- | --- |
+| `EV-1` | `8bbb304d9b646af8b12e98b69aa9b205557c8cdea98327f4b0d767f4db6611f5` | `43674e8099e792b03f572b374d0c562ebb56081d` | Cut again: the register of switches gained two rows beside mine. All kept |
+| `EV-1-VITE`, on `EV-1` | `f2ef78c5a7f4ae5b6029aa4473da46e857fd527cdab2b75c9d1a8f1a520b1be1` | `5b9d53f87e9bde064ea42e101beb35b56d2c617b` | Cut again: `vite.config.js` gained two switches beside mine. All kept |
+| `EV-1C`, on `EV-1` | `1d096b288aa3d69cf01f0f42e3bac1aa08f006e8488d7905b91064ebc7100ba2` | `268669891dfd838bfd70b9cc25ecd2539446613a` | Unchanged |
+| `CR-1` | `3456ece18e76be3e8ab9529d248b574108a4700d2396fd3e10f27d84d874a9ca` | `50dde538cbd20a25d0d3d53fe0cb0166d6ba156d` | Unchanged |
+| `CR-1-VITE`, on `CR-1` | `b7112933531d0b91b7c63671dcfc19f20b234ce16ff936ad89d180e5b5b7b9a9` | `748e293fd78aa6b950a86ca07fae9daccfc5bd01` | Unchanged |
 
-`EV-1C` goes before or after `EV-1-VITE`: the tree is the same. All five together: `e7ed3c1c8b14ba6e7921a35815ba0c1b0223695a`. On the newer `main` `2e9ff54b9927` they apply in the same order: `01ed715d54c4a2fd1d6efeded07ab6fa4130026d`.
+All five together: `eaaedb573184f11f7494065aa4e7d2881bdbe37e`, in the order above or with the `CR-1` pair first.
 
-**Third cut of `EV-1` only, 23 December, on the lanes lead's ruling of 09:57 UTC. Audit three has not read it yet.** The other four files are the same bytes as before.
+**Fourth cut of `EV-1`, 23 December:** the third cut below, moved to this `main`, with one browser check added: `tests/browser/lessonWorkProfile.mjs`. A server of its own has the switch on. It opens the learning profile at 390 and 360 wide, at 360 with 200% text, and at 1366 by 768 at both text sizes: no card or line passes the edge; the Depth of Knowledge table keeps its 640 pixels and **scrolls inside its card**, by the arrow keys too; the new sentence is there. Exit 0 on this cut, exit 1 on the second cut and with each half of the layout fix taken out. **No CI job runs it yet:** that needs a line in `.github/`, the integrator's.
+
+**Third cut of `EV-1` only, 23 December, on the lanes lead's ruling of 09:57 UTC. Audit three has not read it yet.**
 
 | What changed, all behind `EV-1`'s switch | Why | Test |
 | --- | --- | --- |
@@ -24,10 +26,10 @@ Cut on `main` at `e9327740ce0d` (tree `d66b9a01062ed00867df051856a0d0fbb607e434`
 Two existing screens' files are touched for it: `StudentPerformanceBadge.jsx` (already in `EV-1`) and `StudentLearningProfileView.jsx` (new in this cut). A profile that brings no sentence (the student panel, until `EV-2`) reads "Not enough is counted yet."
 
 - **21 changes taken out one at a time: each turned a test red.** Lint and the switch ledger, exit 0.
-- **Switched off, the build is `main`'s byte for byte**, 784 files, on `2e9ff54b9927`. Pictures of the page switched off and of `main` alone are the same file, on a phone and at 1366 by 768, light and dark.
-- **First load, switched on:** sign-in 0, Student Home +6 bytes, Teacher Home 31 fewer. The budget check passes. A first try added 241 bytes to Teacher Home and is not in this cut.
+- **Switched off, the build is `main`'s byte for byte**, 784 files, on `c9734b4b6bbe`. Pictures of the page switched off and of `main` alone (taken on `2e9ff54b9927`) are the same file, on a phone and at 1366 by 768, light and dark.
+- **First load, switched on:** sign-in 0, Student Home +15 bytes, Teacher Home 22 fewer, on `c9734b4b6bbe` (+6 and 31 fewer on `2e9ff54b9927`: the same content, in a longer list of file names). A first try added 241 bytes to Teacher Home and is not in this cut.
 - **On screen, switched on,** Chromium, the test school, Students, Open, Learning Profile, at 390 by 844 and 1366 by 768: the new line reads 5.74 to 1 in light and 9.37 in dark, and stays inside its card. Pictures: [phone, before and after](pictures/ev-1-no-level-phone.jpg), [at 1366 by 768](pictures/ev-1-no-level-chromebook.jpg).
-- **Not run yet on this cut:** the full, rules and emulator suites and the rest of CI's browser checks. They are running.
+- **Not run yet on this cut:** the full suite, `tests/tools`, CI's plain checks, the rules and emulator suites, and CI's browser checks. They are running on `c9734b4b6bbe`.
 
 **Second cut, 23 December, after audit three (page at `claude/lane-audit-three`).** `EV-1` and `CR-1` changed; `EV-1C` and both `-VITE` files are the same bytes as before.
 
@@ -95,9 +97,9 @@ Switch `SAMPLE_DISTRICT_VIEW`, off. Slice 1 only. A fifth tab, District, in Demo
 | Full platform suite | Exit 0: 22,199 tests, 22,197 passed, 0 failed, 2 skipped |
 | Security rules tests, `test:rules` | Exit 0: 453 passed, 0 failed, 0 skipped |
 | The 41 other emulator suites (every `test:` command that starts the emulators) | Each exit 0: 1,307 passed, 0 failed, 0 skipped |
-| CI's browser checks | Stopped after 4 of 40 jobs to start again on the third cut: 3 passed, 1 red, explained above |
+| CI's browser checks | Stopped after 4 of 40 jobs to start again on a newer cut: 3 passed, 1 red, explained above |
 
-The two skipped are the same two grade tests as below. On the third cut every suite runs on `2e9ff54b9927`.
+The two skipped are the same two grade tests as below. On the fourth cut every suite runs on `c9734b4b6bbe`.
 
 **Edited checks: none.** No existing test's expected value changes. `EV-1` adds React's `use()` to the stand-in at `tests/platform/helpers/rerenderingHookShim.mjs:90`, and `CR-1-VITE` adds an off-by-default setting at `tests/browser/teacherWorkflow/vite.config.mjs:59`. With `main`'s own copy of both on the patched code, the 14 test files that load the stand-in gave exit 1: 142 of 147 passed, and the 5 red are new tests of `EV-1`'s own that need `use()`.
 
@@ -136,7 +138,7 @@ The first full run found two failures, 22,191 of 22,195 passing:
 | | Sign-in | Student Home | Teacher Home |
 | --- | --- | --- | --- |
 | Both switches off (as shipped) | 0 | 0 | 0 |
-| EV-1 on, third cut | 0 | +6 bytes | -31 bytes |
+| EV-1 on, fourth cut | 0 | +15 bytes | -22 bytes |
 | CR-1 on | 0 | 0 | 0 |
 
 Compressed bytes. Each switched-off build was compared with `main`'s: 784 files, **the same byte for byte, names and all**, for each switch. The first-load budget check exits 0.

@@ -1,18 +1,18 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 3dd4620db..a65716589 100644
+index fe7fdb22c..0ad3ffdb0 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+@@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 +| `LESSON_WORK_ON_TEACHER_SCREENS` | `src/platform/mastery/lessonWorkSwitch.js` (the build defines `globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__` from it, `vite.config.js`; design `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`, the owner's EV1 to EV4) | off | Students and Demand & Complexity count finished lessons, as TEKS & Mastery already does; the SAT, ACT and TSIA2 cards on Analytics stay blank; no "Masters" beside a level. My Math Path, the skill wheel, grades and stored records do not change; browser only, no server function | `lessonWorkScreens.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`; off, the build is byte for byte `main`'s |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 new file mode 100644
-index 000000000..ead379997
+index 000000000..feb2f9fad
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 @@ -0,0 +1,28 @@
@@ -43,7 +43,7 @@ index 000000000..ead379997
 +
 +**A second question for the owner:** a student can read "Below Level" above a week planned at the middle difficulty, because My Math Path does not count lessons. What should the page say there?
 +
-+Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`.
++Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`. In a browser, `tests/browser/lessonWorkProfile.mjs` holds the learning profile at 390 and 360 wide, at 200% text and on a Chromebook, with the switch on in a server of its own. No CI job runs it yet: that is a line in `.github/`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 new file mode 100644
 index 000000000..60772c102
@@ -465,6 +465,144 @@ index 000000000..d96f3a76d
 +  ].filter(Boolean).join(' ');
 +  return `${counted}. A level needs ${missing}.`;
 +};
+diff --git a/tests/browser/lessonWorkProfile.mjs b/tests/browser/lessonWorkProfile.mjs
+new file mode 100644
+index 000000000..30dfe271e
+--- /dev/null
++++ b/tests/browser/lessonWorkProfile.mjs
+@@ -0,0 +1,107 @@
++// A STUDENT'S LEARNING PROFILE WITH LESSONS COUNTED: IT FITS THE SCREEN, AND SAYS WHAT A LEVEL NEEDS.
++//
++//   TEACHER_HARNESS_PORT=5186 npx vite --config tests/browser/lessonWorkProfile.vite.config.mjs &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5186 node tests/browser/lessonWorkProfile.mjs
++//
++// The switch is on in that server and nowhere else. The teacher opens Students, a student with 19 answers on 2
++// standards, Learning Profile, at each size below:
++//
++//   no card, and no line of words in one, passes the right edge of the page's own column or of the screen;
++//   the Depth of Knowledge table (640 px at least, App.css) scrolls inside its card, by keyboard too, to its last column;
++//   the reason there is no level is said without a count like "19 of 12".
++//
++// Red before the third cut of EV-1: the table made every card 640 px wide on a 390 px phone.
++// Exits non-zero on any failure. Pictures: tests/browser/artifacts/lessonWorkProfile.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { openStudentDetailView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
++
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/lessonWorkProfile');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const PHONE = { isMobile: true, hasTouch: true };
++const SIZES = [
++  { name: 'phone 390', viewport: { width: 390, height: 844 }, ...PHONE },
++  { name: 'phone 360', viewport: { width: 360, height: 740 }, ...PHONE },
++  { name: 'phone 360, 200% text', viewport: { width: 360, height: 740 }, ...PHONE, textScale: 2 },
++  { name: 'Chromebook', viewport: { width: 1366, height: 768 } },
++  { name: 'Chromebook, 200% text', viewport: { width: 1366, height: 768 }, textScale: 2 },
++];
++
++// RUNS IN THE PAGE. The panel is the section the view draws; its column is the tab panel around it.
++const measure = () => {
++  const panel = [...document.querySelectorAll('[role="tabpanel"] section')].find((section) => section.textContent.includes('Still establishing a baseline'));
++  if (!panel) return null;
++  const column = panel.parentElement.getBoundingClientRect();
++  const edge = Math.min(column.right, document.documentElement.clientWidth) + 1;
++  const past = [];
++  for (const card of panel.children) if (card.getBoundingClientRect().right > edge) past.push(`card "${card.textContent.slice(0, 24)}" ends at ${Math.round(card.getBoundingClientRect().right)}`);
++  const words = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
++  while (words.nextNode()) {
++    const element = words.currentNode.parentElement;
++    if (!words.currentNode.data.trim() || element.closest('table')) continue;
++    const range = document.createRange();
++    range.selectNodeContents(words.currentNode);
++    const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
++    if (right > edge) past.push(`"${words.currentNode.data.trim().slice(0, 24)}" ends at ${Math.round(right)}`);
++  }
++  const table = panel.querySelector('table');
++  const box = table.parentElement;
++  return {
++    past,
++    edge: Math.round(edge - 1),
++    rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
++    pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
++    words: panel.textContent,
++    table: { wide: Math.round(table.getBoundingClientRect().width), box: box.clientWidth, scrolls: ['auto', 'scroll'].includes(getComputedStyle(box).overflowX), end: box.scrollWidth - box.clientWidth },
++  };
++};
++
++for (const { name, textScale = 1, ...options } of SIZES) {
++  const context = await browser.newContext(options);
++  const page = await context.newPage();
++  const cdp = await context.newCDPSession(page);
++  // The browser's own text-size setting. A page load can drop it, so it is set again before measuring.
++  const textSize = () => cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: Math.round(13 * textScale) } });
++  await textSize();
++  await openTeacherApp(page, { app: ORIGIN });
++  await openStudentDetailView('Learning Profile')(page);
++  await textSize();
++  await page.waitForTimeout(500);
++  const seen = await page.evaluate(measure);
++  check(Boolean(seen), `${name}: the learning profile of a student with no level yet is open`);
++  if (!seen) { await context.close(); continue; }
++  // At least: on a wide screen the app's own size is 18, not 16.
++  check(seen.rootFont >= 16 * textScale, `${name}: the text size is ${textScale * 100}%`, `${seen.rootFont} px`);
++  check(seen.past.length === 0, `${name}: no card and no words pass the edge at ${seen.edge}`, seen.past.slice(0, 3).join('; '));
++  check(!seen.pageScrolls, `${name}: the page does not scroll sideways`);
++  check(/Still establishing a baseline19 answers counted, on 2 standards\. A level needs answers on 3\./.test(seen.words) && !/\d+ of \d+/.test(seen.words), `${name}: what is counted, then what a level needs`);
++  if (seen.table.wide > seen.table.box) {
++    check(seen.table.scrolls, `${name}: the Depth of Knowledge table scrolls in its own box`, `${seen.table.wide} px in ${seen.table.box}`);
++    const box = page.getByRole('region', { name: 'Depth of knowledge' });
++    if (await box.count()) {
++      await box.focus();
++      for (let press = 0; press < 40; press += 1) await page.keyboard.press('ArrowRight');
++      await page.waitForTimeout(400);
++      check(await box.evaluate((element) => element.scrollLeft >= element.scrollWidth - element.clientWidth - 1), `${name}: the arrow keys reach its last column`);
++      await box.evaluate((element) => { element.scrollLeft = 0; });
++    } else check(false, `${name}: the box can be reached by keyboard`);
++  }
++  await page.locator('p').filter({ hasText: 'Until that is met' }).first().evaluate((line) => line.scrollIntoView({ block: 'center' }));
++  await page.screenshot({ path: path.join(ARTIFACTS, `${name.replace(/[^\w]+/g, '-')}.png`) });
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} failure(s)` : '\nEvery check passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/lessonWorkProfile.vite.config.mjs b/tests/browser/lessonWorkProfile.vite.config.mjs
+new file mode 100644
+index 000000000..ccb329047
+--- /dev/null
++++ b/tests/browser/lessonWorkProfile.vite.config.mjs
+@@ -0,0 +1,19 @@
++/*
++ * The made-up school's own Vite config with ONE change: LESSON_WORK_ON_TEACHER_SCREENS on
++ * (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ = true), as a build would be after the owner flips
++ * src/platform/mastery/lessonWorkSwitch.js. Used only by tests/browser/lessonWorkProfile.mjs; the shipped constant is
++ * not touched.
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import teacherHarness from './teacherWorkflow/vite.config.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig({
++  ...teacherHarness,
++  // Its own dependency cache: the switch changes what the app's modules contain.
++  cacheDir: path.join(root, 'node_modules/.vite-lesson-work-on'),
++  define: { ...teacherHarness.define, 'globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__': 'true' },
++});
 diff --git a/tests/platform/helpers/lessonWorkClass.mjs b/tests/platform/helpers/lessonWorkClass.mjs
 new file mode 100644
 index 000000000..6b96caea5
