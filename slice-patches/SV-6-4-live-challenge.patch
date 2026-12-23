@@ -20,7 +20,7 @@ index b4d93c90f..18c3a5482 100644
  
  // The Up place says where today's own button says it goes: "Back to my corrections" is "My corrections". No words: the place's name.
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
-index 6161453bd..f7cf727aa 100644
+index 7d7773cb2..9f49aeab8 100644
 --- a/tests/browser/newStudentViewPlaces.mjs
 +++ b/tests/browser/newStudentViewPlaces.mjs
 @@ -28,7 +28,8 @@
@@ -33,7 +33,7 @@ index 6161453bd..f7cf727aa 100644
  import { auditAccessibility } from './accessibilityAudit.mjs';
  import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
  import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
-@@ -510,6 +511,116 @@ const tryToLeave = async (kind, size) => {
+@@ -525,6 +526,116 @@ const tryToLeave = async (kind, size) => {
    check(`${name}: a typed address is asked about first, as today`, now.asks.includes('beforeunload') && JSON.stringify(now.asks) === JSON.stringify(before.asks), JSON.stringify([now.asks, before.asks]));
  };
  
@@ -150,7 +150,7 @@ index 6161453bd..f7cf727aa 100644
  // `--part=looks,reads,…` runs some of them.
  const runs = Object.entries({
    ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
-@@ -523,6 +634,7 @@ const runs = Object.entries({
+@@ -538,6 +649,7 @@ const runs = Object.entries({
    path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
    'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
    'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },

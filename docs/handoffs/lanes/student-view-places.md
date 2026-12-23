@@ -135,8 +135,16 @@ the question lane's `05-H`. The first load and the timings below were measured o
 (`516ae8eff65e5ba508582b9507432879a5862bef4b1d33d9e22675afc0cd557d`), first in the row, moves main's new line in
 `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and its import in `vite.config.js` a few lines up. Nothing else, and the build is
 `main`'s byte for byte. After it **all 31 patches apply with the checksums the audits read**, with the screens lane's newest `SV-4-3` (`ccafdc25`) in row 28's place.
-Tree `3b2d46875e46` after it, `c737dd82c185` at the end. Lint 0, ledger 0, switch off exact against `main` + TV-1. The full suite and the browser driver are running.
-`SV-2e` and `05-G` wait for `A11Y-M`.
+Tree `3b2d46875e46` after it, `c737dd82c185` at the end. Lint 0, ledger 0, switch off exact against `main` + TV-1, 474 of 474 browser checks here and by audit eleven.
+It applies clean on `main` `06dfdc163` too.
+
+**Audit eleven on that set, 23 December: `SV-M` TAKE; `SV-6-1` to `SV-6-5` TAKE WITH CHANGES, one check, made.** With the two rules that keep the top bar in its
+own column taken out, a full-screen question was squeezed into a third of the window and no check saw it. The driver now measures the bar, the question and
+every control in it, in full screen and at 200%; red with either rule out, for a Recovery, a practice and a Path question. No app line changed. New cuts:
+`SV-6-1-places` `defc8865f570b272ef05431189f661ac1a448164dc8288ac0e36b914a2a887da` and `SV-6-4-live-challenge` `92277c8d04e19a569648885354ddab951a1fc440906095d6c67a57c0466b3aa5`
+(only its place in the driver moved). End tree `eb88ec60c848`. The table above lists the cuts in the published copy, made before this.
+
+The frame lane's `SV-2g` (a refused full screen keeps its button) applies after `T-3` with slice 6 on top. It waits for its audit. `SV-2e` and `05-G` wait for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.
