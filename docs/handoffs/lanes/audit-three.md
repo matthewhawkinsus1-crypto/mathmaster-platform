@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The keyboard link and landing 01 with 02, in CI's fonts: both pass (23 December 2026, 16:13 UTC)
+
+### The keyboard link is not printed: TAKE once the owner says yes
+
+**Covers:** `no-skip-link-on-paper`, `4c8cc7176ca5`, tree `342cf0de4f8f` on main `c9734b4b6bbe`; it applies on `dc8f618d28a3`, tree `db279fc89067`. The TAKE had to wait because its eight jobs were drawn in the wrong font. Run again, whole, on the shared runner in CI's fonts: **8 of 8 pass.**
+
+| Job | Seconds |
+| --- | --- |
+| `browser-accessibility-contrast-and-targets` | 1,306 |
+| `browser-large-text` 1, 2, 3 | 373, 277, 721 |
+| `browser-teacher-large-text` 1, 2, 3 | 992, 1,339, 1,033 |
+| `browser-focus-not-obscured` | passes; its command 952 |
+
+The owner's question: "When a page is printed from the browser, may the words *Skip to main content* no longer be printed on it?" The full platform suite is the lane's.
+
+### Landing files 01 and 02: private-controls passes, without the double-click cure
+
+**Covers:** landing 01 (`af16b8459680`) and 02 (`c3549cfc34b2`) on main `0d0883f236ff`, tree `2669b6ee6d1d`. The runner names the tree `64000a8fd97b`: one unused settings file of my own lay in the folder, and it changes nothing the job loads. They apply on `dc8f618d28a3`, tree `2cadf89165c7`.
+
+CI's `student-teacher-journeys/private-controls`, whole, four sizes, CI's fonts: **exit 0,** 589 seconds. File 02 is not blocked by anything I know of. The same job with the five message and double-click patches is running.
+
 ## The answer box, in CI's fonts: CONFIRMED again (23 December 2026, 16:01 UTC)
 
 **Covers:** `ANSWER-BOX-EMPTY-UNDER-EXAMPLE`, `fab13362e842`, tree `83cd21005f23` on main `0d0883f236ff`; it applies on `dc8f618d28a3`, tree `004eb2de02d8`. My CONFIRMED had to wait because its browser jobs were drawn in the wrong font.
