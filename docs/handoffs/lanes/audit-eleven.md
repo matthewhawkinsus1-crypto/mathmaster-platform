@@ -3136,6 +3136,42 @@ the lane's full run is on.
 files that both sides had changed without stopping, and I ran no test on it. The lane's full run is on
 `a4829086506c`.
 
+## Fifty-first round, 23 December: Plane Space in a straight line on #954 joined with main
+
+At the integrator's request, records only. The base is the join confirmed just above, tree `29a1c4f6fc05`. Lane
+branch `claude/lane-build-plane-space` at `dea71816a`.
+
+**What is new.** Only patch 1: sha256 `cbe333241a8a8a6b42067ff93199746cfb1d4d9f389ef01597cd3e26b4f1d516`, in place
+of `e184ca11b56d`. Patches 2 to 8 and the content lesson patch `968f4b89dca5` are byte for byte files I hold from
+my earlier rounds.
+
+**Patch 1 against the one I audited.** Outside `docs/plans/switch-ledger/` every added and removed line is the
+same (1,580 lines compared). It now also writes two record files that main writes too: `MathToolsLab.jsx.json`
+(4 entries on the base, 6 after) and `submissionIngestion.mjs.json` (15, then 17). No base entry is lost and none
+is doubled in either.
+
+**Applied by me in a line on `29a1c4f6fc05`**, no merge step: `git am` 1 to 6, the lesson patch, 7, 8.
+
+| After | Tree | Ledger for the step |
+| --- | --- | --- |
+| 1 | `07b8baead841` | 0 |
+| 2 | `a52373cc8e32` | 0 |
+| 3 | `0b3e30ac515a` | 0 |
+| 4 | `f8de2d928ac4` | 0 |
+| 5 | `91c7e49db260` | 0 |
+| 6 | `17b763f3f7f9` | 0 |
+| 7 (after the lesson patch) | `a8a1423eb3c7` | 0 |
+| 8 | `5d9404240ce7` | 0 |
+
+Every tree is the one the lane states. Ledger for the whole branch against the base: exit 0. The ledger's own
+tests: 14 of 14. No workflow file is touched.
+
+**Records only, confirmed.** My verdicts on patches 1 to 8 stand as they were.
+
+**Not checked:** a build with the switch off, the first load, a suite or a browser check on any of these trees
+(the lane says none has run on them either: its counts for 4, 5, 6 and 7 are from #954's own head, before the
+join); and the join's own untested merge of 20 product files is underneath all of it.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
