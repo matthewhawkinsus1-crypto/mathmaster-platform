@@ -2,7 +2,7 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## A question takes no early press, smaller form, and the Test questions (23 December 2026, 12:25 UTC)
+## A question takes no early press, smaller form, and the Test questions (23 December 2026, 12:12 UTC)
 
 **Covers:** `claude/lane-review-accessibility` at `73810074d`, on main `5e709c6d28ac`. Both trees are the lane's. The first form (`0361ca9c7f71`) is withdrawn, and my verdict and my private-controls run on it do not carry over.
 
