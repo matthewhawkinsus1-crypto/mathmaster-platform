@@ -145,7 +145,7 @@ I made both merges again from the pull requests themselves. Git stops exactly wh
 | Join | Tree | Verdict |
 | --- | --- | --- |
 | #901 (`b73bf72a2`) with #923 (`bac61c04a`) | `a2bb28ff85d4` | **TAKE** |
-| #926 (`f22aa60c6`) after #901 | `30df46165577` | **Not given yet**: one fault below, and its full suite is still running |
+| #926 (`f22aa60c6`) after #901, with the lane's `new-home-roster-fix.diff` (`360481a815bb`) | `1f359cc5e13c` | **TAKE**, with that fix in the same merge |
 
 ### #901 with #923
 
@@ -153,16 +153,23 @@ I made both merges again from the pull requests themselves. Git stops exactly wh
 - Build and lint exit 0. The ledger exits 0 when each pull request is measured as it lands, in either order. It exits 1 if both are measured together against main, so land them one after the other.
 - Browser journeys, all pass: `colleagueClassJourneys` (C1 to C12), `classworkNotes`, `planeReplay`, `planeReplayMoving`, `stepAlgebraReplay`, `stepAlgebraReplayMoving`, `radicalReplay`.
 
-### #926 after #901: one fault, owed before it lands
+### #926 after #901
 
-**The new view's Home no longer says that a student is on no class roster.** It happens when a student has no class of their own and their period is used by this teacher's class and a colleague's. No roster shows that student, and #926's own comment calls this row "the only word of them".
+**Do not take this join without the fix.** Without it (tree `30df46165577`), the new view's Home stops saying that a student is on no class roster, when the student has no class of their own and their period is used by this teacher's class and a colleague's. No roster shows that student.
 
-- **Seen on the real page:** the classic view still says "1 student is not on any class roster". The new Home says nothing. #926 without #901 does say it when two classes share a period.
-- **Cause:** #901 makes `classes` mean the teacher's own classes. `NewTeacherHome.jsx:93` passes that list to `buildNeedsYou`, and `unplaceableStudents` (`homeModel.js:219`) then sees only one class in the period. The classic `ClassContextBar.jsx` was moved to `allClasses`; the new Home was not.
-- **Fix:** give that one row `allClasses`, as its own input, with a test that has a colleague's class in the same period. Do not give `allClasses` to the whole function: a colleague's family follow-ups would then come back on Home.
+- **Cause:** #901 makes `classes` mean the teacher's own classes, and the new Home still looked for the shared period in that list.
+- **Fix, from the teacher view lane:** Home gets every class as its own input, for that one row only. It cannot go into #926 earlier, because `allClasses` arrives with #901.
+- **Seen on the real page:** without the fix the classic view says it and the new Home does not. With it, both do. With no shared period, neither does.
+- **The new tests work:** I broke the fix in three ways. The unit test catches the row reading only the teacher's classes, and follow-ups reading every class. Only the browser journey (C11) catches Home not passing the list on.
 - **Looked for the same fault elsewhere** in the new view and found none. Follow-ups for a colleague's class do leave Home, but by the classic Action Center's own rule.
 
-**Passed so far:** build, lint and ledger exit 0, and these browser journeys: `colleagueClassJourneys` (C1 to C12), `newTeacherViewParityJourneys` (96), `newTeacherViewWidths` (13 widths, 8 places), `plainDistrictWalk` (72 screens), `districtIdJourneys`. None of them has a student in this position, so none saw the fault.
+**Ran on the fixed tree, all pass**
+
+- Full platform suite: 22,175 tests, 0 failed, 2 skipped. The lane reports the same totals from its own run.
+- Build and lint exit 0. The ledger exits 0 against main with #901 in it, which is what #926 will land on.
+- Browser journeys: `colleagueClassJourneys` (C1 to C12), `newTeacherViewParityJourneys` (96), `newTeacherViewWidths` (13 widths, 8 places), `plainDistrictWalk` (72 screens), `districtIdJourneys`.
+
+**Not done, for either join:** first-load sizes (the lane and audit nine report them), a real Chromebook, a live account, or all three pull requests together on one tree.
 
 ## Content fixes, second reader (23 December)
 
