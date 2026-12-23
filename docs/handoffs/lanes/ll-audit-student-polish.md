@@ -4,6 +4,30 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Three small readings, 2026-12-23: an edited line in a secure Test patch, row 167's cuts for each landing order, and a correction
+
+**1. TEST-ONE-TOOL-FOR-LARGE-TEXT ("form 2") `ba0cc3d8…ec1e`: its edited check is as strict as main's.** I read that line and what it holds, by the lead's request. I did not audit the whole patch again; its first audit is archived.
+
+- **Where:** `tests/platform/examToolLayout.test.mjs:96` on main. It is the only line of an existing test the patch changes.
+- **Main expects,** of the reference sheet and of the calculator, `examToolYieldsTo(TOOL, event?.detail?.tool, window.innerWidth)`. **The patch expects** the same call with `readTextScale()` as a fourth argument. The rest of the line is unchanged, word for word.
+- **Main's own copy on the patched code** fails at line 96 and nowhere else.
+- **Broken by itself, on each of the two tools, 12 faults, 12 red:** the fourth argument dropped; 1 in its place; 1.5 in its place; the tool compared with itself; another tool's name in place of its own; and closing without asking whether it is open. The patch also checks the rule itself at 100%, 150% and 80% text, and that the text size is read by its right name.
+- **One gap, on main too:** a third file makes the same call, `AssignmentReferenceSheet.jsx`, the sheet of an ordinary assignment. The line checks only the two in a secure Test. With the fourth argument dropped there, all 27 tests in the three files that name it still pass. A line for that file would hold it. I do not hold the patch for this.
+
+**2. Row 167's cuts for each landing order: confirmed as differences.** Each has the same product code, note and tests as the cut I read. Only the ledger record `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, its counts, and one line position in the third differ. My verdicts carry over, with the same conditions.
+
+| Cut | sha256 | Goes on | Tree on main `2e9ff54b9` | Ledger |
+| --- | --- | --- | --- | --- |
+| C after A | `30ae07fbbfe6c30751e010c5940198ccafb5164185bc0e90527c0567aeab6be3` | A, with B before it, after it or not there | with A and B, both orders: `18d7faffef70` | 0 |
+| B2 after A | `da4c9a8a3824103a03bb5393d7438343a8da32453e878763812aac9b2bef7b57` | A | `b6091425f9c2` | 0 |
+| C after A and B2 | `eb01091afe93defb1bb4163e3097a4d7a5f1713df721684bae02b8292a35fb6e` | A, then B2 | `f09c2999514b` | 0 |
+
+I did not rebuild the trees on the landing set (`129eb9981db4`, `3eda387a6c41`, `3ce997cba2c4`): I do not have its eight files here.
+
+**3. A correction to my look-back, below.** It says 14 patches change a line that main holds. **It is 12.** For ASSIGNMENT-SHEET-ON-A-PHONE and ASSIGNMENT-SHEET-BESIDE-WORK-VIEW the changed line was added by the sheet patch before them, and is not on main. The squeeze lane pointed this out, and it is right: the three sheet patches change nothing main expects. The faults and the answer for those two lines stand.
+
+**Suite for ASSIGNMENT-SHEET-BESIDE-WORK-VIEW `865cb9ee…6122`,** as the lane reports: 22,162 run, 22,160 passed, 0 failed, 2 skipped. CI's checks are still owed: 3 of the nearest 8 jobs are done and pass.
+
 ### Row 167 C, VERDICT-IN-SIGHT-ON-A-LAPTOP, read 2026-12-23: read right, checks owed. TAKE, only if the owner chooses it, once the lane's full suite is in
 
 - sha256 read: `8f40878bf481fda086cda001ce33f994fa3007a6fba86db30fca1d9da0239c38`. Tree on main `2e9ff54b9`: `60b7128c0ab2855eb0ad99b3e0840d3f4001e0ee`, as stated. Ledger 0, lint 0, 0 first-load bytes by content on all three. `attemptResultsReveal.js` is untouched. No words, marks or server functions change.
@@ -47,7 +71,7 @@ Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a 
 
 **Result: no edited check is weaker than main's.** The only weaker one was GRADES-CAUGHT-UP's second cut, already replaced by the third. No patch touches `.github/` or a baseline.
 
-- **14 patches change a line in an existing check.** They are in the table. Line numbers are main's.
+- **14 patches change a line in an existing check,** 12 of them a line that is on main and 2 a line an earlier sheet patch added (corrected above). They are in the table. Line numbers are main's, but for those two.
 - **15 only add to existing checks, or pass a new setting to a helper:** ROW-168, ROW-246, INTERVAL-KEEPS-BOTH-ENDS, ROW-368, ROW-180, TIED-MEDAL, FOCUS-ON-ONE-BOX, ROW-210, ROW-266, ASSIGNMENT-SHEET-BESIDE-QUESTION, PHONE-TASK-FRACTION, WORDS-START-AT-THE-LEFT, F57-TAB-WHILE-LOADING, BLANK-POWER-RAISED, VERDICT-READABLE-IN-DARK. Nothing main expected is gone from them.
 
 | Patch | Check and line on main | Main expects | The patch expects | Broken by itself | As strict as main's? |
@@ -60,7 +84,7 @@ Asked for by the lead after GRADES-CAUGHT-UP. I took the 29 patches that hold a 
 | ROW-235 | `pathSessionEnd.mjs:173` | any error in the console fails | the same, but one named error is let through in the one scene that causes it | 3, 3 red: another error in that scene, that error in any other scene, the old words | yes |
 | ROW-212 | 14 lines in 8 platform tests, 8 in 4 browser checks, 1 in `testCycleLifecycleQa.mjs:547` | the British spelling | the American, word for word | old spelling put back: all 12 files I ran went red. Lines a red file could hide, I broke alone: red | yes |
 | SHARES-ADD-TO-100 | `studentGradeCenterActions.test.mjs:282` | the share printed as worked out | the share printed by the new rule, and the rule tried on every split of 0 to 12 | 2, 2 red | yes, stricter |
-| ASSIGNMENT-SHEET-ON-A-PHONE | `referenceSheetShell.test.mjs:230` | the room taken at the right, exactly | the same sum at either side | 3, 3 red | yes |
+| ASSIGNMENT-SHEET-ON-A-PHONE | `referenceSheetShell.test.mjs`, one line of the patch before it, not on main | the room taken at the right, exactly | the same sum at either side | 3, 3 red | yes |
 | ASSIGNMENT-SHEET-BESIDE-WORK-VIEW | `referenceSheetShell.test.mjs`, one line of the patch before it | half the width, sideways | half, or the new width in Work View | 1, red | yes |
 | STUDENT-PAGES-FILL-THE-WINDOW, `b259d26e…a365` | `toolShellWideProfile.test.mjs:28`, `:30`, `:33` | a 1560px page for a wide tool | no page limit; the tool's own 1480px as before | 4, 4 red | yes, for the new design |
 | GRADES-BOXES-APART | `studentGradeCenterActions.test.mjs:265` and the sample page `studentGradesRaiseMain.jsx:39` | the panel's place, with a stand-in panel | its place and its gap, with the real panel | 5, 5 red | yes, stricter |
