@@ -52,7 +52,7 @@ Each changes the usual view, so each also needs the owner's yes.
 - **If #928 is in first,** use the lane's `row-20-with-928` diff `54e2b48539a9` for patch 20.
 - **Passed earlier:** ledger, lint, build, first load unchanged, browser journeys and screen pictures, on main and on top of #926 with #928. My earlier related tests did not include this check, because the base I used was older.
 
-## The landing order on main `2e9ff54b9`: #901, #925, #926, #928. Trees made; no verdict until the runs below finish
+## The landing order on main `2e9ff54b9`: #901, #925, #926 TAKE, once CI's full run passes on each. #928 waits for three records
 
 I built the whole stack myself, main into each pull request and then landed, in the integrator's order. #929, now on main, brings five files and merges cleanly everywhere.
 
@@ -68,9 +68,13 @@ I built the whole stack myself, main into each pull request and then landed, in 
 - **Owed for #928:** three records of `TeacherWorkspace.jsx` (`9cf7da314c8b5eaa`, `9e1e845011957f5b`, `ea2561535899f8f1`) describe lines as they were before #926 landed. They need new keys and the same box, (a). I wrote them locally to go on testing; the lane should write its own.
 - **Ran on the third and fourth trees:** lint, build exit 0; the changed platform tests, 290 and 301 pass, 0 fail.
 - **Ran on #925 after #901, on the main before:** 5,973 related tests pass, 0 fail, and ten browser journeys pass.
-- **Still running:** browser journeys on the fourth tree, full suites on the third and fourth.
+- **The lane made the first three on its own:** the same trees, `b41ea6b087eb`, `3966c590e1eb` and `c1f607676c97`.
+- **Browser journeys, on the main before** (#929 changes one server file and nothing on a screen): on #925 after #901, twelve journeys and the accessibility check of seven teacher screens pass; on #926 alone, seven pass, among them the new view against the usual one and the district with every option off.
+- **Why CI's run is a condition:** my own full suites on the third and fourth trees are still running. And `secureExamNavigation` on #925 stops here on two checks, on plain main too, because this browser cannot be resized in full screen. CI can.
+- **#926 goes in only with the roster fix** (`after-901/new-home-roster-fix.diff`), and its new-view changes need the owner's yes, as before.
+- **Still running for #928:** browser journeys and the full suite on the fourth tree.
 
-## Five polish patches read as unaudited: TAKE all five
+## Six polish patches read as unaudited: TAKE all six
 
 The integrator has no page by audit one either, so I read these from the start. The owner has said yes to groups 1, 2 and 4, which hold them.
 
@@ -81,7 +85,9 @@ The integrator has no page by audit one either, so I read these from the start. 
 | `STUDENTS-LIST-READS-CLEAR` | `88a3fce2bf8c` | `d708fe3a0d3f` | `e92b122ebe9a` | **TAKE** |
 | `SECURE-EXAMS-BUTTONS` | `7dee2ee6295e` | `743e00d6980f` | `6ccf820df227` | **TAKE**, but it must be cut again after finding 57 |
 | `RESPONSE-HISTORY-TIMES` | `991bfbd534cf` | `60377409757b` | `11dc6483ab86` | **TAKE** |
+| `ACTION-CENTER-TABLE` | `5cc2b7d3df14` | `d056954032c8` | `1322d92ca91f` | **TAKE** |
 
+- **`ACTION-CENTER-TABLE`** came last and I ran it alone: ledger and lint exit 0, 217 related tests pass, three faults of mine all caught. It changes spacing, borders and list styles only. I had already looked at it on screen in the landing set. The counts below are for the other five.
 - **Every hunk read.** No call to the server, no write, no export, no score and no student screen changes. Each button does what it did.
 - **Ran:** each patch's ledger on today's main, exit 0. All five together: ledger, lint, build exit 0; their tests and every test that names these screens, 337 pass, 0 fail.
 - **Looked at** Students, TEKS & Mastery and Secure Exams at laptop size, light and dark, and at phone size: no sideways scroll, no errors, no bare browser button left. In the monitor, Submit stands apart in red.
@@ -99,7 +105,7 @@ The integrator has no page by audit one either, so I read these from the start. 
 - **The line joined by hand is right** (`TeacherActionCenter.jsx`). It has the new spacing, the lesson's name and the new empty words. On screen at 1366 light and 390 dark: three rows, each with its lesson, no sideways scroll, no errors.
 - **Rows 12 and 340** differ from the audited cuts `1aeaba4d5d9b` and `3876bcf5b039` only in one ledger file each.
 - **File 05:** the workflow and `pass3BrowserDriversInCi.test.mjs` hold both sides.
-- **Whose verdicts:** 31 of the 36 trace to the pages of audits two, three and eight, counting the two re-cuts. The other five (`3b7352689032`, `2224b5674932`, `88a3fce2bf8c`, `7dee2ee6295e`, `991bfbd534cf`) rest on the lane's record that audit one took them; I found no page by audit one. The first four are unchanged since that commit. The fifth gained two test lines after it, which audit one had asked for.
+- **Whose verdicts:** 30 of the 36 trace to the pages of audits two, three and eight, counting the two re-cuts. The other six (`3b7352689032`, `2224b5674932`, `88a3fce2bf8c`, `7dee2ee6295e`, `991bfbd534cf`, `5cc2b7d3df14`; I first missed the last, which audit three used only as a base) rest on the lane's record that audit one took them; I found no page by audit one. Of the first five, four are unchanged since that commit; `991bfbd534cf` gained two test lines after it, which audit one had asked for.
 - **Ran on the last tree:** ledger, lint exit 0; the 49 changed platform test files with the teacher guide, functions and manifest tests, 379 pass, 0 fail; `actionCenterReopenJourneys` and `gradebookTableJourneys` pass.
 - **Not checked by me:** the full suite (the lane's is running), the first-load figures, #937 itself, and the contents of file 08, which are audit eight's.
 
@@ -114,7 +120,7 @@ The integrator has no page by audit one either, so I read these from the start. 
 | #901, the six polish patches | nothing |
 | Findings 56 and 58, the commercial guides | nothing, and no ledger record either |
 
-**Settled since:** #901, #925, #926 and #928 land before this set, and finding 57 before file 04, which the lane then cuts again. The five patches without a page now have my verdict, above.
+**Settled since:** #901, #925, #926 and #928 land before this set, and finding 57 before file 04, which the lane then cuts again. The six patches without a page now have my verdict, above.
 
 ## Three teacher faults from the first-hour review (grades 6 to 8 tools lane): TAKE all three
 
@@ -154,7 +160,7 @@ A change to one browser check, no product code. #928 keeps the last screen on th
 - **Ran:** sha256, tree, lint exit 0. The full suite was not run again: no platform test reads this file.
 - **#928 with its fix alone:** the lane reports its full suite, 22,107 pass, 0 fail, 2 skipped.
 
-## #901, #925 and #926 on main `e9327740c`: the trees are right, checks still running
+## #901, #925 and #926 on main `e9327740c`: replaced by the landing order above
 
 I made every merge again from the real heads (#901 `42522b455`, #925 `9daec8848`, #926 `f22aa60c6`).
 
@@ -168,13 +174,13 @@ I made every merge again from the real heads (#901 `42522b455`, #925 `9daec8848`
 
 - **`src/App.jsx`** is the only product file changed by main and by #901 or #925. I read all three sets of changes; none touches another's lines.
 - The last two trees differ only in the order of two steps in `student-teacher-journeys.yml`.
-- **No verdict yet.** Still running: related tests, browser journeys, `secureExamNavigation` on #925 and on plain main, and the full suite on #926 and on #925 after #901.
+- **Related tests, 0 fail on each:** #901 4,104, #925 5,446, #926 2,396, #925 after #901 5,973.
 
-## Commercial guides (COMMERCIAL-GUIDES), second cut: TAKE, once a full suite has passed on it
+## Commercial guides (COMMERCIAL-GUIDES), second cut: TAKE
 
 | Cut | sha256 | On main | Tree | Verdict |
 | --- | --- | --- | --- | --- |
-| Second | `5f588e4008d5` | `e9327740c` | `53448357e2c6` | **TAKE**, once a full suite has passed on it. Mine is queued |
+| Second | `5f588e4008d5` | `e9327740c` | `53448357e2c6` | **TAKE**. My full suite: 22,171 pass, 0 fail, 2 skipped |
 | First | `41e15537b87a` | `e9327740c` | `c6065c28adcc` | Take with changes; replaced |
 
 A rubric map, a leader guide, a family page in English and Spanish, five pictures and one test. No product code. All four pages are marked as drafts, not published. I read every sentence of the first cut against the code, and every changed line of the second.
