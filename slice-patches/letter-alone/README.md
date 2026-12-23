@@ -1,5 +1,10 @@
 # LETTER-ALONE-FINISHES (fix B)
 
+> **On main `7ce89961f5ce` (#951, step credit is for progress; 23 December, 19:25 UTC): the words patch is cut again.** `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE` is now sha256 `997881f8c412867524fb6c5b35095fb66d7a0238575fadd8ba825cad604f4f37` (it replaces `8ca1e400c053`). Main created the ledger record this patch also created; its rows and ours are joined. No other line of ours changed. `LETTER-ALONE-FINISHES` is the same file, `cebaa97c8c26`. Trees: on main `8ad221f1845a`, on the thirteen `248e14227899`; ledger exit 0. The table below is for the older main.
+>
+> **Does #951 meet the rule here?** It pays a step for progress; we decide when a board is finished. They meet at the last Simplify our rule asks for, and **that step earns credit**: `3w − 2w` to `w`, `(−3w + 5w)/2` to `w`, `(1)(w)` to `w`, and in a formula `(1)(h)` to `h`. Read from main's own `stepProgress` with our `isSolvedEquation` (`step-credit-probe.mjs`, run from a checkout with both). Tests, main's six changed files with ours: 204 pass, 0 fail.
+
+
 **It changes marks, and it is wider than the owner's words.** His Q254, 23 December 2026, "Accept 253 and 254" (`docs/commercial/owner-decisions.md` at `7f2d1ef69`), says an equation is not solved until like terms are combined. This rule asks for the letter alone as written. So 1w = 5, w/1 = 5, w + 0 = 5 and −(−w) = 5 no longer finish an equation either, and his words do not cover those. The lanes lead has put them to him.
 
 **Two things his question should also say (audit two, 23 December):**

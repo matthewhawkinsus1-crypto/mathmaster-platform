@@ -1,4 +1,4 @@
-From 574ae6878c8c50531289f4d3a6d96aec58e81c79 Mon Sep 17 00:00:00 2001
+From b370248dada7f674c5e68beff136c265601cafe9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 02:09:13 +0000
 Subject: [PATCH] Step Algebra's words over a finished board: what the other
@@ -7,14 +7,13 @@ Subject: [PATCH] Step Algebra's words over a finished board: what the other
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
  .../switch-ledger/notes/solved-board-words.md |   7 +
- .../src/StepByStepAlgebraCore.jsx.json        |   5 +
+ .../src/StepByStepAlgebraCore.jsx.json        |   3 +
  .../platform/algebra/solvedBoardWords.js.json |   3 +
  src/StepByStepAlgebraCore.jsx                 |   5 +-
  src/platform/algebra/solvedBoardWords.js      |  36 +++
  tests/platform/solvedBoardWords.test.mjs      | 218 ++++++++++++++++++
- 6 files changed, 272 insertions(+), 2 deletions(-)
+ 6 files changed, 270 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
- create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
  create mode 100644 src/platform/algebra/solvedBoardWords.js
  create mode 100644 tests/platform/solvedBoardWords.test.mjs
@@ -33,16 +32,20 @@ index 0000000000000000000000000000000000000000..25bf06487c1104e9582b7b4502cbbb5d
 +
 +`src/StepByStepAlgebraCore.jsx` changes in three places: one import, and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..97b2a69160042924729dbc0b3adc759e78543bfc
---- /dev/null
+index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..e42199c37bd4c245607c6eefac4a487e4ab1ccd6 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,7 +1,10 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
 +{"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
-+{"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
-+]
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
 diff --git a/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json b/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f657adb0a9
@@ -53,7 +56,7 @@ index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f6
 +{"key":"216124ef9eb4efa3","at":"+1,36 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 0284d59d71375305fb04b293408578cf081200d5..d0ecf779cd252941dc5a12670ced563a49dca8e8 100644
+index 127205622d30a6ab412ca3eecd1771bde95d28f1..67f9dc12cc36d4e307f9e556134d5d22fe328af9 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -42,6 +42,7 @@ import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platfor
@@ -64,7 +67,7 @@ index 0284d59d71375305fb04b293408578cf081200d5..d0ecf779cd252941dc5a12670ced563a
  import {
    chooseSimplifyPart,
    openSimplify,
-@@ -1250,7 +1251,7 @@ export default function StepByStepAlgebra({
+@@ -1255,7 +1256,7 @@ export default function StepByStepAlgebra({
          setMessage({
            tone: 'neutral',
            text: nextSolved
@@ -73,7 +76,7 @@ index 0284d59d71375305fb04b293408578cf081200d5..d0ecf779cd252941dc5a12670ced563a
              : nextFinalFormIssue
                ? finalFormIssueMessage(nextFinalFormIssue)
                : 'Move applied. Continue from the equation shown.',
-@@ -1260,7 +1261,7 @@ export default function StepByStepAlgebra({
+@@ -1265,7 +1266,7 @@ export default function StepByStepAlgebra({
        setMessage({
          tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
          text: nextSolved
