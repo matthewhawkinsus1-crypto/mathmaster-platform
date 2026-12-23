@@ -27,8 +27,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 7 `07c0d108f9d5…`, on #932, tree `3142aea81a79` | **TAKE, FINAL.** The lane's full run is clean: 22,161 tests, 0 fail, and 699 emulator tests. The lane reports the owner's yes |
 | Tool-sample 4, fourth cut `eddb344e3fb7…`, on 1 and 3 on #932, tree `01221f4bb819` | **TAKE**, once a full run is clean. Replaces `48b6d2a6d1f6…` where patch 5 lands first |
 | Tool-sample 6, IMPORT-REFUSES-ANOTHER-CURVE, third cut `595d09836d78…` | **TAKE**, once a full run is clean. Only the one test line changed; 7 of 7 pass |
-| Tool-sample 9, fourth cut `0cabcab01abc…`, on #932 | **TAKE WITH CHANGES**: the inverse equations are right again. It lets 2f(2) through for f(2)² once more, and still loses f(½) = …. Replaces `a3bcf17f8c62…` |
-| Tool-sample 4b, third cut `354e0e14e8a9…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Not audited. Replaces `c2d530cdaaaa…` |
+| Tool-sample 9, fifth cut `1a978ffef477…`, on #932 | **TAKE WITH CHANGES**: the inverse equations are right again. It lets 2f(2) through for f(2)² once more, and still loses f(½) = …. Replaces `0cabcab01abc…` and `a3bcf17f8c62…` |
+| Tool-sample 4b, fourth cut `19589dc367de…`, on 9, 1 and 3 | **WAITS** for the next cut of 9, which it stands on. Not audited. Replaces `354e0e14e8a9…` and `c2d530cdaaaa…` |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
 | GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE**: what it owed is in PRECALCULUS-E2-AUDIT-FIXES. A7 may land first; its switch stays off until E2 is in |
@@ -1132,7 +1132,9 @@ The rule is the right one, and the server and both boards use the same code. Its
 - **Tests:** 6 of my 10 faults stay green, the three allowances among them. The lane has the list.
 - Ledger 0 on its base, lint 0, 120 of 120 tests of these steps pass. **Not run:** the full suite, the emulator, a browser.
 
-## Tool-sample 9, fourth cut (`0cabcab01abc…`, on #932, tree `2a2da3d52087`): TAKE WITH CHANGES
+## Tool-sample 9, fourth cut (`0cabcab01abc…`) and fifth cut (`1a978ffef477…`, on #932, tree `c33feb20c84b`): TAKE WITH CHANGES
+
+The fifth cut came while I wrote up the fourth. It changes one line, for piecewise rules typed without spaces after the line break. That is right, and the rest below was run again on it with the same results.
 
 - **The fault of the third cut is gone.** My 2,038 pairs of equations with a function on the left: 0 right answers lost, 0 wrong ones gained. The 1,350 pairs of function values beside other factors: the same.
 - **A wrong answer the third cut refused is right again:** the key f(2)², typed 2f(2). So are f(2)³ typed 4f(2), and the same with g. #932 alone takes them too, so nothing is worse than without 9. The note in the code says that this cannot happen.
