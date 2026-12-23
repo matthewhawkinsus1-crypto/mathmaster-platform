@@ -1,0 +1,561 @@
+diff --git a/docs/plans/switch-ledger/notes/data-model-is-named.md b/docs/plans/switch-ledger/notes/data-model-is-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..979fabcef9e7788e0b555d59631f460faa43a99e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/data-model-is-named.md
+@@ -0,0 +1,3 @@
++# DATA-MODEL-IS-NAMED: why the boxes
++
++Box d (always on, a real change): by owner decision Q238, Pre-Flight asks the author of a data question to name the model that is right (`expectedModel`) before it is published. It stops a new assignment, and in the Question Editor a question being added or (without student work) changed; any other saved question gets a warning, so a repair to one question is never refused for another. Only authors meet it. Grading is not touched, so assignments already with students are marked as before. It needs DATA-MODEL-KEEPS-ITS-FAMILY first: without that patch the import drops the name the author writes. No committed lesson is stopped. Proof: `tests/platform/dataModelIsNamed.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a4412387b2c6883bedf5583cd3196263ba446c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c901b90bf2d95cea4377b6fc45507e106a71d40
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"14ced1ddb4f3380b","at":"+25","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 1aba51bcbf37c1bb6ddadf7182a7a2676a63bda4..422f9684658b53e0386f9221a4d6f7b437bbcff9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -2,14 +2,19 @@
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"3687badf9dfbbd0a","at":"+223","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"3b0819e51ea9afa5","at":"+285","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
++{"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
++{"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"f9a84397aae487ae","at":"+951","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..81a9214bed5510a64ef459520568213ce738545e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index b99c9232bb24d0a2f3f4b32b078a72ab49f5a698..147f22fe0e9f75bea07805641603c2a11a24f939 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5919d50d249c43e9739a632baa95b22d22ae259
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"0e74ecb0fae30bc0","at":"+105,3","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"16a80a7ee92aa923","at":"+18","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"d853a5e877380e30","at":"+305,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..57da85c8ac1c98c4dffcc103b2900aa7242de4a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/dataModelNamePreflight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bd483dce6d1b48e7","at":"+1,61 (added)","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraft.js.json b/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraft.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..086d509f67ad6f6681107b18e09394a6dfd4164b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraft.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"5fca92a7b4acf431","at":"+88","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"5fca92a7b4acf431#2","at":"+148","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"967ea21e644d90ef","at":"+244","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++]
+diff --git a/scripts/check-teacher-import.mjs b/scripts/check-teacher-import.mjs
+index c37abf8c4873b3a848ca14eeb52d86debdbbc140..7613d00ed006ec7c0a3e1676aecfeedaaf7d16b2 100644
+--- a/scripts/check-teacher-import.mjs
++++ b/scripts/check-teacher-import.mjs
+@@ -34,7 +34,7 @@ import { validateQuestionsSemantics } from '../src/platform/contract/semanticVal
+ 
+ export const compileTeacherImport = (text) => {
+   const parsed = parseAssignmentBlueprintText(text);
+-  const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}));
++  const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}), { modelNamesRequired: true });
+   const questions = model.isValid ? validateAssignmentQuestions(flattenV5Sections(model.assignmentV5), {}) : [];
+   const semantic = questions.length ? validateQuestionsSemantics(questions) : { errors: [], warnings: [] };
+   return { parsed, model, questions, semantic };
+diff --git a/scripts/validate-authoring-v5.mjs b/scripts/validate-authoring-v5.mjs
+index f78751526310df65832df40641a56ac6eb706a63..5de73466c129196ca90441eef976073384a6b1db 100644
+--- a/scripts/validate-authoring-v5.mjs
++++ b/scripts/validate-authoring-v5.mjs
+@@ -31,7 +31,7 @@ const authorFileReport = (text) => {
+     const parsed = parseAssignmentBlueprintText(text);
+     validateAssignmentQuestions(parsed.questions);
+     const semantic = validateQuestionsSemantics(parsed.questions);
+-    const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5);
++    const preflight = buildAssignmentV5PreflightModel(parsed.assignmentV5, { modelNamesRequired: true });
+     errors = [...new Set([...semantic.errors, ...preflight.errors])];
+     const advice = AUTHOR_FILE_ADVICE.flatMap((id) => preflight[id]?.warnings || []);
+     warnings = [...new Set([...parsed.warnings, ...semantic.warnings, ...preflight.warnings, ...advice])];
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 13d3ac2e5e0f6266d58ee7a7734d4803bbbcbe35..168f92403fe882f318f0655b3d3273c7f581d48f 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -399,7 +399,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       titleOverride: title.trim() || assignment.title,
+       questions: candidateQuestions,
+     });
+-    const model = buildAssignmentV5PreflightModel(candidateV5);
++    // A live repair keeps the question as it was, so it cannot add a model's name.
++    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired: liveRepair ? [] : [nextQuestion.questionId] });
+     if (!model.isValid) {
+       throw new Error(`MathMaster rejected the AI replacement:\n${model.errors.join('\n')}`);
+     }
+diff --git a/src/app/teacher/teacherAuthoringKit.js b/src/app/teacher/teacherAuthoringKit.js
+index a80122910ec06c1edeaddd2a1e00e22576b8850a..2fa5abe77a53d4bd1d960a562483dc61e3b5fff5 100644
+--- a/src/app/teacher/teacherAuthoringKit.js
++++ b/src/app/teacher/teacherAuthoringKit.js
+@@ -22,6 +22,7 @@ export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirest
+ export { markIncompleteAssignmentDraftPublished } from '../../platform/preflight/incompleteAssignmentDraftStore.js';
+ export { validateQuestionsSemantics } from '../../platform/contract/semanticValidation.js';
+ export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
++export { questionsThatMustNameTheirModel } from '../../platform/preflight/dataModelNamePreflight.js';
+ export { ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
+ export { canSalvageV5IntakeResult } from '../../platform/preflight/assignmentAuthoringState.js';
+ export { questionFingerprint, repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections } from '../../platform/assignment/liveQuestionCorrection.js';
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 15171d3a251ccac4134db193603953ccefd01acd..7c85fa60da1b9c34f7d4e52b87a6a8610a25a54a 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -222,7 +222,7 @@ export function createAssignmentActions(scope) {
+ 
+       // Publication validity and previewability are different boundaries.
+       // A parseable V5 with question-level blockers still opens Preflight.
+-      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5);
++      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5, { modelNamesRequired: true });
+       const salvageResult = {
+         ...result,
+         ok: false,
+@@ -284,7 +284,7 @@ export function createAssignmentActions(scope) {
+       // persistence-safe object. This is a final race/defense check, not a
+       // separate validation system.
+       await ensurePreflightAnswerForms(reviewedCandidate);
+-      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate);
++      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate, { modelNamesRequired: assignmentPreflight?.authoredNow === true });
+       if (!finalPreflight.isValid) {
+         throw new Error(`This assignment is no longer ready to create:\n${finalPreflight.errors.join('\n')}`);
+       }
+@@ -967,7 +967,7 @@ export function createAssignmentActions(scope) {
+   const saveQuestionEditor = async ({ title, questions, liveRepairs = [], appendedSections = [] }) => {
+     if (!questionEditorAssignment?.id) return;
+     const {
+-      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint,
++      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint, questionsThatMustNameTheirModel,
+       repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
+     } = await authoringKit();
+     const normalizedQuestions = normalizeAssignmentQuestions(questions);
+@@ -982,10 +982,15 @@ export function createAssignmentActions(scope) {
+       titleOverride: title,
+       questions: normalizedQuestions,
+     });
++    const live = !isLibraryAssignment(questionEditorAssignment)
++      || allStudents.some((student) => student.gradesByAssignment?.[questionEditorAssignment.id] !== undefined);
++    const modelNamesRequired = questionsThatMustNameTheirModel(
++      normalizeAssignmentQuestions(getStoredAssignmentQuestions(questionEditorAssignment)), normalizedQuestions, { live },
++    );
+     // A box that asks for a form has its keys read against that form before
+     // anything is saved; the rule loads here when the editor ran without it.
+     await ensurePreflightAnswerForms(candidateV5);
+-    const model = buildAssignmentV5PreflightModel(candidateV5);
++    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired });
+     if (!model.isValid) {
+       throw new Error(`These question edits cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
+     }
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index c21103e66edd5bb72ca1a7bb2f9b3ecdee290734..12a2a188c42296ec1ad8099a43c491a780710a80 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -95,7 +95,7 @@ export default function IncompleteAssignmentRepairCenter({
+   // an overridden finding is not blocking publication while the assignment
+   // stays Incomplete forever.
+   const preflightModel = useMemo(
+-    () => buildAssignmentV5PreflightModel(assignmentV5, { teacherReviewContext }),
++    () => buildAssignmentV5PreflightModel(assignmentV5, { teacherReviewContext, modelNamesRequired: true }),
+     [assignmentV5, teacherReviewContext],
+   );
+   const repairCenterModel = useMemo(
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c801bf6c1231dd23ae516c5b6f8e507d59991d08..0c1315c565ac7f2cd27bccfcc48a2980c0ecd99c 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -799,7 +799,7 @@ export const LessonPreflightModal = ({
+       repairTargetIndex,
+       replacement,
+     );
+-    const candidateModel = buildAssignmentV5PreflightModel(candidate);
++    const candidateModel = buildAssignmentV5PreflightModel(candidate, { modelNamesRequired: newAssignmentRules });
+     const afterGroups = groupQuestionPreflightIssues(candidateModel.errors, candidateModel.questions);
+     const afterTarget = afterGroups.find((entry) => entry.questionIndex === repairTargetIndex);
+     if (afterTarget?.errors?.length) {
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index 66d2342a6b1e2e1aff95ff23372035706f56321c..8f1c1ef06a0b1c3f66f845f4d9f4c6cd8ac152ee 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -15,6 +15,7 @@ import { auditAssignmentSupportDifferentiation } from './supportDifferentiationP
+ import { auditAssignmentQuestionGeneration } from './questionGenerationPreflight.js';
+ import { auditAssignmentQuestionValues } from './questionValuePreflight.js';
+ import { auditAssignmentProcessMode } from './processModePreflight.js';
++import { auditAssignmentDataModelNames } from './dataModelNamePreflight.js';
+ import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight.js';
+ import { auditQuestionFigures } from '../figures/questionFigure.js';
+ import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
+@@ -101,7 +102,9 @@ const withRuntimeSectionMetadata = (section, index, assignment = null) => ({
+ // an existing one (a setup edit, or a stored Library assignment re-assigned):
+ // newAssignmentRulesApply, as LessonPreflightModal asks it. Only then are SP-5's
+ // two authoring warnings looked for; every other caller gets none.
+-export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false } = {}) => {
++// modelNamesRequired: true, or the ids of the questions, where a data question
++// with no `expectedModel` stops publishing; elsewhere it is a warning.
++export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false, modelNamesRequired = isNewAssignment === true } = {}) => {
+   const normalizedSource = normalizeAssignmentV5({
+     ...input,
+     assignment: {
+@@ -195,6 +198,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   const processMode = auditAssignmentProcessMode({ ...runtimeSource, sections }, questions);
+   // Graph-reading items a screen reader cannot answer from (warning only).
+   const graphAccessibility = auditAssignmentGraphAccessibility(questions, deliveredOnly);
++  const dataModelNames = auditAssignmentDataModelNames(questions, { ...deliveredOnly, required: modelNamesRequired });
+   // A drawn figure (a triangle, angles on a line) it cannot draw, or with no
+   // screen-reader description: BLOCKING, unlike a graph's warning, because a
+   // figure is new and has no generated description to fall back on
+@@ -298,6 +302,8 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+     { source: 'questionValue', severity: 'blocking', messages: questionValues.errors },
+     { source: 'processMode', severity: 'blocking', messages: processMode.errors },
+     { source: 'questionFigure', severity: 'blocking', messages: questionFigures.errors },
++    { source: 'dataModelName', severity: 'blocking', messages: dataModelNames.errors },
++    { source: 'dataModelName', severity: 'warning', messages: dataModelNames.warnings },
+     { source: 'persistence', severity: 'warning', messages: persistenceWarnings },
+     { source: 'structural', severity: 'warning', messages: asMessages(structural.warnings) },
+     { source: 'semantic', severity: 'warning', messages: asMessages(semantic.warnings) },
+diff --git a/src/platform/preflight/dataModelNamePreflight.js b/src/platform/preflight/dataModelNamePreflight.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d1e566458ba4f5885dff1dcdfea2f52be8a1002
+--- /dev/null
++++ b/src/platform/preflight/dataModelNamePreflight.js
+@@ -0,0 +1,61 @@
++/*
++ * PRE-FLIGHT: A DATA QUESTION THAT ASKS FOR A MODEL SAYS WHICH ONE IS RIGHT
++ * (DATA-MODEL-IS-NAMED, owner decision Q238).
++ *
++ * "Which model fits best?", and a prediction made from that model, are marked
++ * by `expectedModel`. With none written, the closest fit was right, and that is
++ * nearly always a quadratic: a curve fits at least as closely as a line, so a
++ * student who chose the line of best fit was marked wrong. The author is asked
++ * to name it before the assignment is published.
++ *
++ * Only Pre-Flight asks. It stops a new assignment, and a question being added
++ * or changed. Anything else already saved gets a warning: its name may not be
++ * addable (an assignment with student work takes only repairs to its answer
++ * boxes), and a repair to one question must not be refused for another. Marking
++ * is unchanged, so nothing already with students is marked again.
++ *
++ * A mode that fits one family (`linearFitPrediction`) has already named it, and
++ * a line fit, a correlation or an association is not marked by a family.
++ */
++import {
++  FORCED_FIT_MODELS,
++  dataModelingRequiredParts,
++  resolveDataModelingMode,
++} from '../../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++
++const FAMILIES = ['linear', 'quadratic', 'exponential', 'squareRoot'];
++const asArray = (value) => (Array.isArray(value) ? value : []);
++const isDataModeling = (question) => question?.type === 'dataModelingLab' || question?.toolId === 'dataModelingLab';
++
++/** Is this question marked by a model family that nobody named? */
++export const dataModelIsUnnamed = (question) => {
++  if (!isDataModeling(question)) return false;
++  const mode = resolveDataModelingMode(question);
++  if (mode === 'lineFit' || FORCED_FIT_MODELS[mode] || FAMILIES.includes(question.expectedModel)) return false;
++  return dataModelingRequiredParts(mode, question).some((part) => part === 'modelChoice' || part === 'prediction');
++};
++
++/**
++ * The questions an edit has to name a model for: the ones it adds, and the ones
++ * it changes unless the assignment is live. Both lists as they are stored.
++ */
++export const questionsThatMustNameTheirModel = (saved = [], edited = [], { live = false } = {}) => {
++  const before = new Map(asArray(saved).map((question) => [question?.questionId, JSON.stringify(question)]));
++  return asArray(edited)
++    .filter((question) => !before.has(question?.questionId) || (!live && before.get(question.questionId) !== JSON.stringify(question)))
++    .map((question) => question?.questionId);
++};
++
++/** `required`: true for every question, or the ids of those that must have a name. */
++export const auditAssignmentDataModelNames = (questions = [], { deliveredOnly = true, required = false } = {}) => {
++  const result = { errors: [], warnings: [] };
++  asArray(questions).forEach((question, index) => {
++    if (deliveredOnly && question?.teacherExcluded === true) return;
++    if (!dataModelIsUnnamed(question)) return;
++    const stops = required === true || asArray(required).includes(question.questionId);
++    result[stops ? 'errors' : 'warnings'].push(`Question ${index + 1} asks students to use a model for the data, but does not say which model is right. Add \`expectedModel\`: "linear", "quadratic", "exponential" or "squareRoot". Without it, the closest fit is marked right, and that is almost always a quadratic.`);
++  });
++  return result;
++};
++
++export default auditAssignmentDataModelNames;
+diff --git a/src/platform/preflight/incompleteAssignmentDraft.js b/src/platform/preflight/incompleteAssignmentDraft.js
+index b07556714ae52003d628b702f568cced221aab26..80d8a340bf570ad5b4bca7ffc748af1a07f46e8f 100644
+--- a/src/platform/preflight/incompleteAssignmentDraft.js
++++ b/src/platform/preflight/incompleteAssignmentDraft.js
+@@ -85,7 +85,7 @@ export const buildIncompleteAssignmentDraftRecord = ({
+   }
+ 
+   const canonical = withStableQuestionIds(intakeResult.parsed.assignmentV5);
+-  const model = buildAssignmentV5PreflightModel(canonical);
++  const model = buildAssignmentV5PreflightModel(canonical, { modelNamesRequired: true });
+   const errors = uniqueStrings(model.errors?.length ? model.errors : intakeResult.errors);
+   const warnings = uniqueStrings([...(model.warnings || []), ...(intakeResult.warnings || [])]);
+   const diagnostics = sanitizeDiagnostics(model.diagnostics);
+@@ -145,7 +145,7 @@ export const markIncompleteDraftForReview = (
+   { nowIso = new Date().toISOString() } = {},
+ ) => {
+   const canonical = withStableQuestionIds(repairedAssignmentV5, 'Repaired assignment');
+-  const model = buildAssignmentV5PreflightModel(canonical);
++  const model = buildAssignmentV5PreflightModel(canonical, { modelNamesRequired: true });
+   const errors = uniqueStrings(model.errors || []);
+   const warnings = uniqueStrings(model.warnings || []);
+   const diagnostics = sanitizeDiagnostics(model.diagnostics);
+@@ -241,7 +241,7 @@ export const finalizeIncompleteAssignmentReview = (
+ ) => {
+   const canonical = restoreIncompleteAssignmentV5(record);
+   const teacherReviewContext = record?.teacherReviewContext || emptyTeacherReviewContext();
+-  const model = buildAssignmentV5PreflightModel(canonical, { teacherReviewContext });
++  const model = buildAssignmentV5PreflightModel(canonical, { teacherReviewContext, modelNamesRequired: true });
+   const diagnostics = sanitizeDiagnostics(model.diagnostics);
+   const errors = uniqueStrings(model.errors || []);
+   const warnings = uniqueStrings(model.warnings || []);
+diff --git a/tests/platform/answerFormKeyWrites.test.mjs b/tests/platform/answerFormKeyWrites.test.mjs
+index 6a418b492d44718e23f002c7222f0e12eebf9fb3..ea6a1ac98dca8150e86562595c8136df71135f6d 100644
+--- a/tests/platform/answerFormKeyWrites.test.mjs
++++ b/tests/platform/answerFormKeyWrites.test.mjs
+@@ -166,8 +166,8 @@ test('ensurePreflightAnswerForms and answerFormKeyErrors: what the repair paths
+ test('Create, the setup update and the two repair paths load the rule before they judge or send teacher keys', () => {
+   const read = (file) => readFileSync(path.join(repo, file), 'utf8');
+   const actions = read('src/app/teacher/workspaceAssignmentActions.js');
+-  assert.match(actions, /await ensurePreflightAnswerForms\(candidateV5\);\n\s+const model = buildAssignmentV5PreflightModel\(candidateV5\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`These question edits/);
+-  assert.match(actions, /await ensurePreflightAnswerForms\(reviewedCandidate\);\n\s+const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate\);/);
++  assert.match(actions, /await ensurePreflightAnswerForms\(candidateV5\);\n\s+const model = buildAssignmentV5PreflightModel\(candidateV5, \{ modelNamesRequired \}\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`These question edits/);
++  assert.match(actions, /await ensurePreflightAnswerForms\(reviewedCandidate\);\n\s+const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate, \{ modelNamesRequired: assignmentPreflight\?\.authoredNow === true \}\);/);
+   assert.match(actions, /await ensurePreflightAnswerForms\(assignmentV5\);\n\s+const model = buildAssignmentV5PreflightModel\(assignmentV5\);\n\s+if \(!model\.isValid\) \{\n\s+throw new Error\(`This setup cannot be saved/);
+   const review = read('src/components/teacher/TeacherQuestionReviewPanel.jsx');
+   assert.match(review, /await loadRepairAnswerForms\(\{ assignmentV5, parsed \}\);\n\s+const staged = stageBatchQuestionRepairImport\(/);
+diff --git a/tests/platform/assignmentOverrideReadiness.test.mjs b/tests/platform/assignmentOverrideReadiness.test.mjs
+index 8e33077a5634651ba8a21f4c14ac999776e8c6e7..bcb4563fed6eddc7b9a6665add4d3d6b47c8d4b7 100644
+--- a/tests/platform/assignmentOverrideReadiness.test.mjs
++++ b/tests/platform/assignmentOverrideReadiness.test.mjs
+@@ -84,7 +84,7 @@ test('the Repair Center computes readiness with the review context', () => {
+   assert.notEqual(start, -1, 'preflightModel memo not found');
+   const memo = source.slice(start, source.indexOf('const repairCenterModel', start));
+ 
+-  assert.match(memo, /buildAssignmentV5PreflightModel\(\s*assignmentV5,\s*\{\s*teacherReviewContext\s*\}/);
++  assert.match(memo, /buildAssignmentV5PreflightModel\(\s*assignmentV5,\s*\{\s*teacherReviewContext, modelNamesRequired: true\s*\}/);
+   assert.match(memo, /\[assignmentV5, teacherReviewContext\]/, 'readiness must recompute when an override is added');
+ });
+ 
+diff --git a/tests/platform/assignmentReviewTargetedRepair.test.mjs b/tests/platform/assignmentReviewTargetedRepair.test.mjs
+index 6143fb8963630cfba2d34c71f1fdf4d1e1d21d6b..bc65b9ae6c600f6285a468bcb7f9bd4fc57d1458 100644
+--- a/tests/platform/assignmentReviewTargetedRepair.test.mjs
++++ b/tests/platform/assignmentReviewTargetedRepair.test.mjs
+@@ -28,7 +28,7 @@ test('repair request automatically includes MathMaster blockers plus optional te
+ test('pasted replacement is checked before becoming the working assignment', () => {
+   assert.match(modal, /parseQuestionRepairResponse\(raw\)/);
+   assert.match(modal, /replaceQuestionAtFlatIndex/);
+-  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate\)/);
++  assert.match(modal, /buildAssignmentV5PreflightModel\(candidate, \{ modelNamesRequired: newAssignmentRules \}\)/);
+   assert.match(modal, /The replacement still has blockers/);
+   assert.match(modal, /newlyIntroducedPreflightErrors/);
+   assert.match(modal, /The replacement introduced a new assignment blocker/);
+diff --git a/tests/platform/assignmentV5AuthoringBoundary.test.mjs b/tests/platform/assignmentV5AuthoringBoundary.test.mjs
+index 6bbfbc0a8435e60a05269125b79c7215489ca0e7..781a331dfe3e67f4a98bd37f7bdc89b7f10e9639 100644
+--- a/tests/platform/assignmentV5AuthoringBoundary.test.mjs
++++ b/tests/platform/assignmentV5AuthoringBoundary.test.mjs
+@@ -14,7 +14,7 @@ const currentContentExport = fs.readFileSync('src/platform/assignments/currentCo
+ test('new authoring enters through Assignment V5 and reviewed Preflight', () => {
+   assert.match(intake, /Paste AI Assignment/);
+   assert.match(app, /const reviewedCandidate = reviewedAssignmentV5/);
+-  assert.match(app, /const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate\)/);
++  assert.match(app, /const finalPreflight = buildAssignmentV5PreflightModel\(reviewedCandidate, \{ modelNamesRequired: assignmentPreflight\?\.authoredNow === true \}\)/);
+   assert.match(app, /if \(!finalPreflight\.isValid\)/);
+   assert.match(app, /const reviewedV5 = finalPreflight\.assignmentV5/);
+   assert.match(app, /flattenV5Sections\(reviewedV5\)/);
+diff --git a/tests/platform/dataModelIsNamed.test.mjs b/tests/platform/dataModelIsNamed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9625cb7f43ac0bdf88d011f36e07aea569346e73
+--- /dev/null
++++ b/tests/platform/dataModelIsNamed.test.mjs
+@@ -0,0 +1,119 @@
++/*
++ * DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight will not publish a data
++ * question marked by a model family that its author never named. Only the
++ * author is asked: a question already with students is marked as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import dataModelingGrader from '../../functions/shared/serverGrading/tools/dataModelingLab.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { DATA_MODELING_MODES } from '../../functions/shared/toolMath/dataModeling/dataModelingPlan.mjs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { prepareStoredAssignmentForReuse } from '../../src/platform/assignments/libraryAssignmentReuse.js';
++import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { auditAssignmentDataModelNames, dataModelIsUnnamed, questionsThatMustNameTheirModel } from '../../src/platform/preflight/dataModelNamePreflight.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++
++const POINTS = [[1, 2.1], [2, 3.9], [3, 6.2], [4, 8.3], [5, 9.8], [6, 12.4]];
++const lesson = (fields = {}, studentActions = ['analyzeData']) => ({
++  schemaVersion: 5,
++  assignment: { title: 'P', courseId: 'algebra2' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Which model?', primaryStandard: 'A2.8A', studentActions, data: { points: POINTS }, ...fields }] }],
++});
++const preflight = (...args) => buildAssignmentV5PreflightModel(parseAssignmentBlueprintText(JSON.stringify(lesson(...args))).assignmentV5 || lesson(...args), { isNewAssignment: true });
++const asks = (model) => model.errors.filter((message) => /expectedModel/.test(message));
++
++test('Pre-Flight blocks publishing until the model is named, says so in plain words, and is then satisfied', () => {
++  for (const [fields, actions] of [[{}, ['analyzeData']], [{ mode: 'modelCompare' }, ['analyzeData']], [{ predictionX: 8 }, ['predictFromModel']]]) {
++    const asked = preflight(fields, actions);
++    assert.equal(asked.isValid, false);
++    assert.deepEqual(asks(asked), ['Question 1 asks students to use a model for the data, but does not say which model is right. Add `expectedModel`: "linear", "quadratic", "exponential" or "squareRoot". Without it, the closest fit is marked right, and that is almost always a quadratic.']);
++    // The teacher is taken to the question itself.
++    assert.equal(asked.diagnostics.find((entry) => /expectedModel/.test(entry.message)).questionIndex, 0);
++    assert.deepEqual(asks(preflight({ ...fields, expectedModel: 'linear' }, actions)), [], 'named, and kept by the import');
++  }
++});
++
++test('exactly the modes marked by an unnamed family are asked', () => {
++  const asked = DATA_MODELING_MODES.filter((mode) => dataModelIsUnnamed({ type: 'dataModelingLab', mode, points: POINTS, predictionX: 8 }));
++  assert.deepEqual(asked, ['full', 'prediction', 'modelCompare']);
++  // Checked against the grader: only there does the named family change a mark.
++  const work = { slope: 2, intercept: 0, a: 1, b: 1, c: 1, base: 2, h: 0, k: 0, r: 0.9, direction: 'positive', strength: 'strong', causation: 'association', modelChoice: 'linear', predictionX: 12, predictionY: 24.4, predictionType: 'extrapolation' };
++  const marks = (mode, expectedModel) => JSON.stringify(gradeWorkWithGrader({ grader: dataModelingGrader, question: { type: 'dataModelingLab', mode, points: POINTS, predictionX: 8, predictionTolerance: 0.3, expectedModel }, work }).parts);
++  DATA_MODELING_MODES.forEach((mode) => assert.equal(marks(mode, 'linear') !== marks(mode, 'quadratic'), asked.includes(mode), mode));
++});
++
++test('a named, excluded or other question is not asked about, and a name the lab does not know is no name', () => {
++  const question = { type: 'dataModelingLab', points: POINTS };
++  assert.equal(dataModelIsUnnamed({ toolId: 'dataModelingLab', points: POINTS }), true, 'a workspace that holds the lab');
++  assert.equal(dataModelIsUnnamed({ ...question, expectedModel: 'cubic' }), true);
++  for (const expectedModel of ['linear', 'quadratic', 'exponential', 'squareRoot']) assert.equal(dataModelIsUnnamed({ ...question, expectedModel }), false);
++  assert.equal(dataModelIsUnnamed({ type: 'multiAnswer' }), false);
++  const unasked = auditAssignmentDataModelNames([question]);
++  assert.deepEqual([unasked.errors.length, unasked.warnings.length], [0, 1], 'a warning, unless a name is required');
++  assert.deepEqual(auditAssignmentDataModelNames([{ ...question, teacherExcluded: true }], { required: true }).errors, []);
++  assert.equal(auditAssignmentDataModelNames([{ ...question, teacherExcluded: true }], { deliveredOnly: false, required: true }).errors.length, 1);
++});
++
++test('a question already with students, with no model named, is marked as before', () => {
++  const grade = (modelChoice) => gradeWorkWithGrader({ grader: dataModelingGrader, question: { type: 'dataModelingLab', mode: 'modelCompare', points: POINTS }, work: { modelChoice } });
++  assert.deepEqual([grade('quadratic').isCorrect, grade('linear').isCorrect], [true, false]);
++});
++
++test('no committed lesson is stopped', () => {
++  let questions = 0;
++  for (const file of execSync('git ls-files "teacher-import-jsons/*.json" "docs/assignments/*.json"', { cwd: new URL('../..', import.meta.url) }).toString().trim().split('\n')) {
++    const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++    if (!Array.isArray(JSON.parse(source).sections)) continue;
++    const compiled = parseAssignmentBlueprintText(source).questions;
++    questions += compiled.length;
++    assert.deepEqual(auditAssignmentDataModelNames(compiled), { errors: [], warnings: [] }, file);
++  }
++  assert.ok(questions > 500, `${questions} questions`);
++});
++
++/** A saved assignment: question 1 is any question, question 2 names no model. */
++const saved = () => {
++  const source = lesson({ mode: 'modelCompare' });
++  source.sections[0].questions.unshift({ prompt: 'What is 2 + 2?', primaryStandard: 'A2.8A', studentActions: ['enterAnswer'], answerFields: [{ id: 'a', label: 'Sum', answer: '4' }] });
++  const { questions, assignmentV5 } = parseAssignmentBlueprintText(JSON.stringify(source));
++  return { ...assignmentV5, id: 'a1', title: 'P', questions: questions.map((question, index) => ({ ...question, questionId: `q${index + 1}` })) };
++};
++const asks2 = (model) => [asks(model).length, model.warnings.filter((message) => /expectedModel/.test(message)).length];
++
++test('an assignment already saved is warned, not stopped: a repair to one question is not refused for another', () => {
++  const assignment = saved();
++  const edited = assignment.questions.map((question, index) => (index === 0 ? { ...question, prompt: 'What is 2 + 3?' } : question));
++  const judge = (questions, live) => buildAssignmentV5PreflightModel(storedAssignmentToV5(assignment, { questions }), {
++    modelNamesRequired: questionsThatMustNameTheirModel(assignment.questions, questions, { live }),
++  });
++  for (const live of [true, false]) {
++    const model = judge(edited, live);
++    assert.deepEqual([model.isValid, ...asks2(model)], [true, 0, 1], model.errors.join('; '));
++  }
++  // The question being changed has to name it; with student work it cannot, so there it is warned.
++  const changed = assignment.questions.map((question, index) => (index === 1 ? { ...question, prompt: 'Which model is best?' } : question));
++  assert.deepEqual(asks2(judge(changed, false)), [1, 0]);
++  assert.deepEqual(asks2(judge(changed, true)), [0, 1]);
++  // One being added has to, live or not.
++  const added = [...assignment.questions, { ...assignment.questions[1], questionId: 'q3' }];
++  assert.deepEqual(asks2(judge(added, true)), [1, 1]);
++  // Used again, or its dates changed: warned. New: stopped.
++  assert.ok(prepareStoredAssignmentForReuse(assignment).warnings.some((message) => /expectedModel/.test(message)));
++  assert.deepEqual(asks2(buildAssignmentV5PreflightModel(storedAssignmentToV5(assignment))), [0, 1]);
++  assert.deepEqual(asks2(buildAssignmentV5PreflightModel(storedAssignmentToV5(assignment), { isNewAssignment: true })), [1, 0]);
++});
++
++test('every way a new assignment is made asks for the name, and the editor asks it of what it changes', () => {
++  const read = (file) => readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8');
++  const actions = read('app/teacher/workspaceAssignmentActions.js');
++  assert.match(actions, /PreflightModel\(result\.parsed\.assignmentV5, \{ modelNamesRequired: true \}\)/, 'intake');
++  assert.match(actions, /PreflightModel\(reviewedCandidate, \{ modelNamesRequired: assignmentPreflight\?\.authoredNow === true \}\)/, 'create');
++  assert.match(actions, /const modelNamesRequired = questionsThatMustNameTheirModel\(\n\s+normalizeAssignmentQuestions\(getStoredAssignmentQuestions\(questionEditorAssignment\)\), normalizedQuestions, \{ live \},/, 'the editor\'s Save');
++  assert.match(read('AssignmentQuestionEditorBase.jsx'), /modelNamesRequired: liveRepair \? \[\] : \[nextQuestion\.questionId\]/, 'a replacement');
++  assert.match(read('components/teacher/LessonPreflightModal.jsx'), /isNewAssignment: newAssignmentRules \}/, 'Review');
++  const draft = read('platform/preflight/incompleteAssignmentDraft.js');
++  assert.equal(draft.match(/buildAssignmentV5PreflightModel\(canonical/g).length, draft.match(/modelNamesRequired: true/g).length, 'an Incomplete draft');
++});
+diff --git a/tests/platform/honorsExtensionUiWiring.test.mjs b/tests/platform/honorsExtensionUiWiring.test.mjs
+index f258875af6b5ea701233e560bbf0d9bd517a5c56..3d96656480edb285bc95a9bfcbe7c2e40808f542 100644
+--- a/tests/platform/honorsExtensionUiWiring.test.mjs
++++ b/tests/platform/honorsExtensionUiWiring.test.mjs
+@@ -55,7 +55,7 @@ test('the editor save evaluates the final candidate, including a swap\'s appende
+   const save = region(app, 'const saveQuestionEditor = async', 'const persistence = canonicalV5PersistencePatch', 'saveQuestionEditor');
+   assert.match(save, /appendedSections/);
+   assert.match(save, /withAppendedQuestionSections\(questionEditorAssignment,\s*appendedSections\)/);
+-  assert.match(save, /buildAssignmentV5PreflightModel\(candidateV5\)/);
++  assert.match(save, /buildAssignmentV5PreflightModel\(candidateV5, \{ modelNamesRequired \}\)/);
+   assert.match(save, /if \(!model\.isValid\)/, 'an invalid active question still blocks the save');
+   assert.ok(takesFromAuthoringKit(region(teacherWorkspaceSource(), 'const saveQuestionEditor = async', 'const handleDuplicateAssignment', 'saveQuestionEditor'), 'withAppendedQuestionSections', 'src/platform/rigor/honorsExtensionSwap.js'));
+ });

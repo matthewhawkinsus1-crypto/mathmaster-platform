@@ -2,6 +2,12 @@
 
 Branch `claude/lane-tool-sample-never-graded`, from main `d542afea7`, main merged in at `3c11bfcef`. Nothing here is deployed. No stored data was read or changed.
 
+## After #944 (main 0d0883f236ff, 23 December)
+
+The owner said yes to 1, 2, 6, 10, 11's marking and 12 (Q286) and to 15 (Q284). Checked on main 0d0883f236ff, in order, one commit each: 9, 1, 3, 4b, 2, 6, 10, 11, 12, then **13b**, 14, 15 all apply, and the switch ledger exits 0 after each. Lint exits 0 with 9 to 12 on. The full test run was not repeated on this main.
+
+**Use `13b-data-model-is-named-after-944.patch` (sha f561f90a612f) in place of 13.** 13 no longer applies: #944 wrote records in the same two ledger files. Outside those records, 13b changes exactly the same lines as 13. Trees: 28b5230b2ec8 after 13b, 2db787e29a82 after 14, 0ef74fe77a54 after 15.
+
 ## The fault
 
 Many tools carry a built-in example, so a demonstration can open with nothing written for it. When a question's numbers were missing, or sat under a name the platform does not read (`coeffs` for `coefficients`), the tool opened on that example. The shared grader, the same code on the device and the server, marked the student against it. Nobody was told.
