@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-23, 18:30 UTC: five more finished jobs run again, 26 in all; 7 stand
+
+- **Ruling, lanes lead, 18:29 UTC, in full:** "One more job under point 2, found by the student screens lane: pass3-secure-screens. Its driver secureExamNavigation.mjs makes moves in Step Algebra inside a secure Test. Several lanes left a finished pass3-secure-screens standing on an older main: it runs again once on 716113f5d045, at the end of your queue. General lesson: do not decide by the job's name or by one word in the driver; search the driver and the pages it opens, ignoring case, for step algebra, radical, systems workspace, Representation Bridge, worked example and Pre-Flight. No reply needed."
+- **This lane had left it standing.** The drivers of all 12 standing jobs were searched as the ruling says. Five go again:
+
+| Job | Why |
+| --- | --- |
+| `pass3-secure-screens` | named in the ruling |
+| `browser-readability` | `darkModeCertification.mjs` opens Step Algebra and the systems workspace |
+| `honors-ccmr` | both drivers run the lesson Pre-Flight |
+| `pass3-student-journeys` | `practicePassSwitchJourneys.mjs` and `setupGuardJourneys.mjs` run Pre-Flight; `resizeLoopJourneys.mjs` opens the systems workspace |
+| `pass3-test-cycle-lifecycle` | could not be placed: its driver names `secureExamNavigation.mjs` |
+
+- **The 7 that stand:** `app-urls`, `district-id`, `private-controls`, `student-grade-journeys`, `teacher`, `teacher-case-review`, `teams-family-emails`. In five no driver names any of those tools. `teacher` only reads a list of worked examples by skill. `teacher-case-review` shows a finished step-algebra answer to the teacher and marks nothing. The search covered the drivers themselves; the demo school's shared pages can open every tool, so they tell nothing about one job.
+
 ## 2026-12-23, 18:28 UTC: four more finished jobs run again, 21 in all
 
 - **Ruling, lanes lead, 18:27 UTC, in full:** "An addition to point 2 of my 18:25 ruling, found by two lanes reading their drivers. These FINISHED jobs open the step solver, the systems workspace, the Representation Bridge or Pre-Flight, so they fall under point 2 and run again once on 716113f5d045: - the accessibility jobs: ratchet, contrast-and-targets, contrast-dark, keyboard-and-names, large-text/1 to /3, teacher-large-text/1 and /2, forced colours (drivers accessibilityCertification.mjs, hostAccessibility.mjs, studentShellLargeText.mjs, the large-text and tool-keyboard drivers, accessibilityTeacherScreens.mjs, accessibilityTeacherLandmarks.mjs); - the Lab's jobs; Work View stage 4 and the Work View matrix; workViewOpenerCover.mjs; student-runtime (toolFocusAndUndo.mjs); student-teaching. If you kept a finished result for any of these on an older main, check the driver and run it again. A job you cannot place: run it again, do not guess. Earlier results stay in your file as evidence for their own mains. No reply needed."
