@@ -148,15 +148,16 @@ index 000000000..fece47bf6
 +{"key":"6982737fad25b55f","at":"+1,37 (added)","box":"b","what":"Slice 1c, a new later file: who is signed in and the way to log out, for what is drawn in the frame's place. Off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
-new file mode 100644
-index 000000000..e8ebe6a1e
---- /dev/null
+index 8bf6d9ef6..e6ad882f8 100644
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"0da5c120c30aae2d","at":"+31","box":"b","what":"Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"},
-+{"key":"13e8700b0a9526ea","at":"+396,10","box":"b","what":"Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
-+]
++{"key":"13e8700b0a9526ea","at":"+396,10","box":"b","what":"Slice 1c: the folded return's `frame` gains the skip link, the account, what the live chip reads, and functions the first load already has (one import read only there). NEW_STUDENT_VIEW is false: the build drops all of it, so the whole build is byte for byte main's (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"},
+ {"key":"1e197c87529d2fd3","at":"+170,4","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"39952f26cee21d35","at":"+202","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"41d3497ba6fdca6f","at":"+179,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
 index 000000000..e6811c40d
@@ -833,7 +834,7 @@ index 000000000..bf819ae39
 +  }, [name, offered, message]);
 +};
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
-index b110c4de2..2360e51a1 100644
+index 9ab64caea..1df1c546b 100644
 --- a/src/app/student/studentShellViews.jsx
 +++ b/src/app/student/studentShellViews.jsx
 @@ -28,6 +28,7 @@ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.j
@@ -844,7 +845,7 @@ index b110c4de2..2360e51a1 100644
  
  export function createStudentShellViews(
    user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-@@ -392,6 +393,16 @@ export function createStudentShellViews(
+@@ -403,6 +404,16 @@ export function createStudentShellViews(
            support: getStudentSupportPresentation(user?.profile),
            saveStatus: studentSaveStatusNow(),
            lateOrMissing: studentLateOrMissingNow(),

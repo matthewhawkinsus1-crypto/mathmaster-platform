@@ -63,17 +63,19 @@ index 000000000..5d4fd39ba
 +{"key":"f886b856ee80e887","at":"+820,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
-new file mode 100644
-index 000000000..1061119fc
---- /dev/null
+index d5c1b280a..3500ae593 100644
+--- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,5 +1,9 @@
+ [
+ {"key":"1c9a15c417cbaac4","at":"+610","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
 +{"key":"3bd2eb22b395d3b7","at":"+366","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"3fe2f79e89fb182f","at":"+611","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"7d1f9bbb26ef30cf","at":"+566","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-+{"key":"871404c61930282f","at":"+505","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
-+]
++{"key":"871404c61930282f","at":"+505","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"946b4887512bca22","at":"+138","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCorrections.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCorrections.jsx.json
 new file mode 100644
 index 000000000..b6ac70eed
@@ -85,14 +87,17 @@ index 000000000..b6ac70eed
 +{"key":"afb7eb52dc1020f3","at":"+287","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-new file mode 100644
-index 000000000..0e858e923
---- /dev/null
+index 2e01127fe..abc82633c 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"74c33c17cf8dbf1d","at":"+118","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
-+]
+@@ -5,6 +5,7 @@
+ {"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"74c33c17cf8dbf1d","at":"+118","box":"b","what":"Slice 6: a student's own grade, masked while they hide grades (the owner's answer 181). The fold's off side is today's text (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
 index 702d50906..cc78e23e3 100644
 --- a/src/app/lazyScreens.js
@@ -262,7 +267,7 @@ index 4d4002b12..908fb5c93 100644
          label={entry.label}
          subtitle="Fresh questions on the same skills. Save each answer, then submit when you are done."
 diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
-index d63d10eaa..8f0f1bd46 100644
+index 0b92a4410..610b42805 100644
 --- a/src/components/student/TestCycleCard.jsx
 +++ b/src/components/student/TestCycleCard.jsx
 @@ -363,7 +363,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
@@ -274,7 +279,7 @@ index d63d10eaa..8f0f1bd46 100644
            )}
          </div>
        </section>
-@@ -502,7 +502,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+@@ -511,7 +511,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
        </div>
        {/* The screen's top heading (NAV-15): the test's name. */}
        <h1 ref={headingRef} tabIndex={-1} style={{ margin: 0, letterSpacing: '-0.24px', lineHeight: '118%', fontSize: 'clamp(calc(18 * var(--mm-px)), calc(4vw * var(--mm-text-scale, 1)), calc(23 * var(--mm-px)))', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{card.title}</h1>
@@ -283,7 +288,7 @@ index d63d10eaa..8f0f1bd46 100644
  
        {availability?.reason === 'scheduled' && availability.opensAt && (
          <p role="status" style={{ margin: 0, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontWeight: 800 }}>
-@@ -563,7 +563,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+@@ -572,7 +572,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
            {card.grade.rows.map((row) => (
              <div key={row.key} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                <dt style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{row.label}</dt>
@@ -292,7 +297,7 @@ index d63d10eaa..8f0f1bd46 100644
              </div>
            ))}
          </dl>
-@@ -608,7 +608,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+@@ -617,7 +617,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
            </button>
          )}
          {onExit && (
@@ -324,7 +329,7 @@ index 4576ddedc..c9407ea06 100644
          </button>
          {reviewTest}
 diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
-index 586e66392..4c6e14ebd 100644
+index 5d59fceb1..db73a2537 100644
 --- a/src/components/student/WeeklyPathGoalPanel.jsx
 +++ b/src/components/student/WeeklyPathGoalPanel.jsx
 @@ -115,7 +115,7 @@ export function WeeklyGradeCard({ summary, compact = false }) {

@@ -4248,16 +4248,16 @@ index aff01083f..abf94e6b2 100644
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 8ab21295a..a91017f28 100644
+index c44faf68a..6b2c2df15 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,4 +1,6 @@
  [
 +{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
 +{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
- {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
- {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
 index 000000000..b6652786b
@@ -4390,7 +4390,7 @@ index a56b947ca..7de87554c 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index f2aced2c5..f92070cb4 100644
+index 1d97e7501..376bba42f 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -53,6 +53,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -4402,7 +4402,7 @@ index f2aced2c5..f92070cb4 100644
  
  // No Recovery is open on this assignment: no closed section's tab leads anywhere.
  const NO_SECTION_DOORS = Object.freeze([]);
-@@ -1448,7 +1450,23 @@ export function createAssignmentWorkspaceView(
+@@ -1447,7 +1449,23 @@ export function createAssignmentWorkspaceView(
                && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
              {/* "Ask my teacher" answers, on any question of this assignment —
                  one closed since it was asked keeps its answer here. */}
@@ -5953,7 +5953,7 @@ index 163d4ed2a..576b642b7 100644
  // `&inspector=1`: today's lesson answered and graded, for the Response
  // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index 934e1423d..b8d680773 100644
+index ecf8feab9..9f2664007 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
 @@ -245,7 +245,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
@@ -6178,10 +6178,10 @@ index 000000000..7d284c996
 +  return JSON.parse(JSON.stringify(compiled));
 +};
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 4ac9bbb61..ea2426edd 100644
+index e71a2da6a..df3301edf 100644
 --- a/tests/platform/forcedColorsStylesheet.test.mjs
 +++ b/tests/platform/forcedColorsStylesheet.test.mjs
-@@ -510,6 +510,7 @@ const NOT_A_DRAWING = [
+@@ -511,6 +511,7 @@ const NOT_A_DRAWING = [
    ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
    ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
    ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],
