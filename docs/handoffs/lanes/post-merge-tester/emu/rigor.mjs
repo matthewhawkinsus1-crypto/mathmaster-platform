@@ -17,7 +17,7 @@ const store = getFirestore();
 // Assignment answers: they carry no authorizedTeacherEmails list, the case #906 opens to the current teacher.
 for (const id of ['920001', '920002']) {
   for (let i = 0; i < 4; i += 1) {
-    await store.doc(`grades/${id}/evidenceEvents/walk-${i}`).set({ eventKey: `walk-${i}`, studentId: id, assignmentId: 'walk-a', occurredAt: Timestamp.fromMillis(Date.now() - i * 60000), questionSnapshot: { adapted: i === 0, assignedDifficultyBand: 3, difficultyBand: i === 0 ? 4 : 3 } });
+    await store.doc(`grades/${id}/evidenceEvents/walk-${i}`).set({ eventKey: `walk-${i}`, studentId: id, assignmentId: 'walk-a', source: { assignmentId: 'walk-a' }, occurredAt: Timestamp.fromMillis(Date.now() - i * 60000), questionSnapshot: { adapted: i === 0, assignedDifficultyBand: 3, difficultyBand: i === 0 ? 4 : 3 } });
   }
 }
 const results = [];

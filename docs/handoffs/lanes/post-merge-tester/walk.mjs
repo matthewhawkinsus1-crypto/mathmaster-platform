@@ -89,7 +89,8 @@ const step = async (id, name, page, run) => {
   // A server function the stand-ins do not have is the harness's gap, not the product's: noted, not a fault.
   const gaps = all.filter((e) => e.startsWith('[teacher harness] callable'));
   if (gaps.length) entry.notes.push(`not covered by the stand-ins: ${[...new Set(gaps.map((e) => e.match(/"(\w+)"/)?.[1]))].join(', ')}`);
-  const errors = all.filter((e) => !gaps.includes(e));
+  // T205 makes a read fail on purpose, and the app logs it.
+  const errors = all.filter((e) => !gaps.includes(e) && !/harness: read failed/.test(e));
   if (errors.length) { entry.consoleErrors = [...new Set(errors)].slice(0, 6); if (entry.result === 'PASS') entry.result = 'FAULT'; }
   await page.screenshot({ path: path.join(shots, `${id}.png`) }).catch(() => {});
   results.push(entry);
