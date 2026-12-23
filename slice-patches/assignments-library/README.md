@@ -30,9 +30,9 @@
 | `REVIEW-TITLE-ONCE` | `44403d0d1` | `e367349e20952124c22d615f3d8975bc3607ee851edcd537081f424231e3b30c` | `7826125dcd3dbe6e7f43eda6d2787d75c8ddad8c` |
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
 | `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `df9d2be50a15153d4d586cb661f00921c594520721484cd0f38aa492ddcc485e` | `f1f2ff40b05de95084b513f5717a4b31f159b3f8` |
-| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `d229c23666ee4e898da55086bf67badd5998bdebbed445c1fc18a1d2b29b9930` | `8b1ffd01e6d59e627ce3f5359e8185c77fdef4ea` |
-| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `36bd9a5f39f81545d839c544697890ebeec3adf18c21320306a7bc6330cf4d4b` | `b42393f8f282f17216bbdc6541301f5e7d261846` |
-| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `6130de03d31dff173b3bed79d1bd60032e284dd647d4a4141687d54faa022e76` | `39c3a5103f5b0ef10911e5654ef52ea2c845da18` |
+| `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `eea3453187879b2574559b0fa90105b405294c8f94f1a1fed1dbaea43a4a6b51` | `42fe62f5031fae904ee457c325b8656b0077ba1d` |
+| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `61d042a417770c496c38ade32ddb22020269a06afede62e18db8114be0df92c2` | `9a5aedfd77d01006c8e45785b818570faa7f7404` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
 
@@ -40,7 +40,7 @@
 
 **On main `06dfdc163` (tree `27839cff8fbb`):** the seven patches cut on `870b3d781` apply cleanly, one at a time. `REVIEW-TITLE-ONCE` still needs #901 first.
 
-**Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE`, `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` and `EXIT-TICKET-BACK-UNTIMED`; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` differs in two places: its note puts the class copy first, as the lead asked, and one comment in `src/AssignmentQuestionEditorBase.jsx` is one line shorter (see its own part). The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
+**Re-cut on main `44403d0d1` (tree `217716fa846d`), 23 December, by the lead's order:** the five rows above that say so. Old patch against new, line for line: every added and removed line in products, tests and notes is the same in `REVIEW-ASKS-FIRST`, `REVIEW-TITLE-ONCE` and `EXIT-TICKET-BACK-UNTIMED`; only their ledger records were made again. `PASTED-QUESTION-KEEPS-ITS-SECTION` and `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` changed for audit one's points as well; each part below says how. The other seven patches apply cleanly on this main as they were. `REVIEW-TITLE-ONCE` is on main now, not on #901's branch: when #901 lands its ledger record will meet this one.
 
 **What the runs below were on:** the on-screen checks were done on the cuts on `06dfdc163`.
 
@@ -57,21 +57,21 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 
 - **Tries:** this question has four choices, so it had one try either way. By the platform's own rules a question that is typed or built gets three tries in Practice and one in a Quiz; that was read from the rules, not seen on a screen.
 - **How the student got the quiz:** the saved Library quiz's questions were given to the class by script, not through Assign to class.
-- **The first cut (`98383e847c38`) turned one test red**, found by the full run and not by the tests I had picked: `assignmentAiStudentDataBoundary.test.mjs` reads the first 900 characters of the function that takes a replacement, and a comment of mine pushed the last line past them. The live protection was never touched. The comment is shorter; the test is as it was.
+- **Changed since the first cut (`98383e847c38`), for audit one:** that cut turned two existing tests red (`assignmentAiStudentDataBoundary.test.mjs`, `questionValueAllocation.test.mjs`), which I had missed. My lines moved; both tests pass as they were, and the first still goes red when the live protection is taken out. And a reply that says `isDOL` was taken, so the timer would have timed that question beside the real exit ticket: the mark now stays as the question had it. The note puts the class copy first, as the lead asked.
 - **A lesson already given to a class: yes, by one road.** A question students already have is safe: a live repair may not change its role (checked by running that rule, not on a screen). But a question **copied in the same sitting** and then repaired was not. On main it was saved in Practice, **in front of the quiz question the class already had**, so that question moved from place 2 to place 3. Students' work is kept by place, so it would then sit beside the wrong question. No student had answered in this trial. With the patch the copy stays last.
 - **"Unless the teacher changes it on purpose":** no control in the editor changes a question's section, so nothing had to be left open for it.
 - **Tools as a "version":** not touched, and still so.
 - **Also changed:** why a reply was not taken, for any reason, now shows under the Paste button and is brought into view. It was at the foot of the question list, under the fold at 1366 by 768. And a safe live repair whose only fault was a left-out role is now taken.
 - **The Repair Center's own import** had a smaller version of this: see `REPAIR-IMPORT-KEEPS-SECTION`.
 - **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
-- **Tests:** `questionReplacementPlacement.test.mjs`, 5, running the editor's real Repair, Paste and Save; eight planted faults, each red. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
+- **Tests:** `questionReplacementPlacement.test.mjs`, 6, running the editor's real Repair, Paste and Save; nine planted faults, each red. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
 
 ## `REPAIR-IMPORT-KEEPS-SECTION`
 
 - **On main:** a reply brought into the Repair Center that marks a Quiz question "practice" is taken. The question stays in the Quiz and follows Practice's rules.
-- **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before.
+- **With the patch:** refused before anything is staged: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. A reply that keeps the section, or leaves it out, is staged exactly as before. A reply cannot set or remove `isDOL`.
 - **It serves three screens**, because they share the import: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an unfinished upload.
-- **Tests:** `repairImportKeepsSection.test.mjs`, 3; four planted faults, each red. 39 tests in the files that name this code pass.
+- **Tests:** `repairImportKeepsSection.test.mjs`, 4; six planted faults, each red.
 - **The on-screen check is still to come.**
 
 ## `EXIT-TICKET-BACK-UNTIMED`
@@ -90,12 +90,12 @@ The real `previewAssignmentContentUpgrade` and `commitAssignmentContentUpgrade`,
 | Both exit tickets, "Retire flawed question only" | Timing stays on, no exit ticket left; the timer's code picks **question 18, Classwork**. Nothing is said | Timing off; "Exit ticket timing is off", the question editor's words |
 | Both, "Retire + add corrected replacement" | Timing stays on, for the two replacements | The same, and nothing is said |
 
-- **Server function that needs the deploy, by name:** `commitAssignmentContentUpgrade`, and no other. Site and server may go out in either order.
-- **Files:** `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`, `src/components/teacher/AssignmentContentUpgradeModal.jsx`, a test, the ledger.
-- **One difference from the order:** the whole `dol` record is written with the two values changed, not two dotted fields, inside the same transaction that read it. What is stored is the same.
+- **Server functions the release names, five:** `commitAssignmentContentUpgrade`, `commitTeacherQuestionRepair`, `createAssignmentContentVersion`, `previewAssignmentContentUpgrade`, `previewTeacherQuestionRepair`. Checked with the repository's own graph (`scripts/lib/functionsImportGraph.mjs`), from git alone. Only the first behaves differently; the others load a file that changed. This page said one before; that was wrong. Site and server may go out in either order.
+- **Files:** `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`, `src/components/teacher/AssignmentContentUpgradeModal.jsx`, a test, a test helper, the ledger.
+- **It writes the two fields alone** (`dol.enabled` false, `dol.questionIndex` null), as the editor's save does (audit one; the first cut wrote the whole record). The tests' stand-in database kept a dotted name as a field of that name; it now reads it as Firestore does.
 - **A pop-up covers the end of the notice** and the lower Done button at 1366 by 768. It was still there six seconds after the save. The pop-up is main's own and says "Upgraded to Content V2"; the Done button at the top is free.
 - **Not done:** no student's screen was opened for this one; which question is timed was read by the student timer's own code from what was stored. No student had saved work.
-- **Tests:** `exitTicketTimingAfterContentUpgrade.test.mjs`, 7, running both real functions; eleven planted faults, each red. 185 tests in the files that name this code pass.
+- **Tests:** `exitTicketTimingAfterContentUpgrade.test.mjs`, 7, running both real functions; every planted fault red (eleven on the first cut, three more on this one). 185 tests in the files that name this code pass.
 
 ## `EXIT-TICKET-TIMING-ENDS`
 
@@ -142,7 +142,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of the six (`77d5f172cf90`), 22 December 23:40 to 00:30 UTC | 22,125 run: **22,123 pass, 0 fail, 2 skipped** (exit 0). The two skipped are main's own (`real callable…`, marked SKIP) |
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
-| Full platform run on main `44403d0d1` with all thirteen, final cuts (tree `bf6686d7c74a`) | Going; counts to come. It takes the place of a run on twelve (tree `1b9776642b94`), stopped at 3,126 tests with the one red told below |
+| Full platform run on main `44403d0d1` with all thirteen, final cuts (tree `571396a5fe9c`) | **Going. Nothing here is delivered until it ends** |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |

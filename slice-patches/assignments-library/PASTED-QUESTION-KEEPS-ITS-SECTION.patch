@@ -1,26 +1,26 @@
-From 4ae0fe8a3459444fd9d0885c3cd854e813a33ad7 Mon Sep 17 00:00:00 2001
+From f63bd9cb7ca9d3dc40c6c36a9804ef76e76531bd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:49:34 +0000
+Date: Wed, 23 Dec 2026 03:53:46 +0000
 Subject: [PATCH 1/2] A pasted AI replacement keeps the question in its section
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../pasted-question-keeps-its-section.md      |  17 +++
- src/AssignmentQuestionEditorBase.jsx          |  22 +++-
- .../questionReplacementPlacement.js           |  40 ++++++
- .../questionReplacementPlacement.test.mjs     | 124 ++++++++++++++++++
+ .../pasted-question-keeps-its-section.md      |  19 +++
+ src/AssignmentQuestionEditorBase.jsx          |  24 +++-
+ .../questionReplacementPlacement.js           |  42 ++++++
+ .../questionReplacementPlacement.test.mjs     | 136 ++++++++++++++++++
  tests/platform/reducedMotionSites.test.mjs    |   5 +-
- 5 files changed, 202 insertions(+), 6 deletions(-)
+ 5 files changed, 219 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
  create mode 100644 src/platform/assignments/questionReplacementPlacement.js
  create mode 100644 tests/platform/questionReplacementPlacement.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 new file mode 100644
-index 000000000..9a3d35a91
+index 000000000..0fdf1533d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,19 @@
 +# A pasted AI replacement keeps the question in its section (lane: polish fixes, assignments and Library)
 +
 +Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
@@ -31,15 +31,17 @@ index 000000000..9a3d35a91
 +
 +**What changes:** the replacement always takes its place from the question it replaces. A reply that names another role, or another section of the lesson, is refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."
 +
++A reply cannot mark a question as an exit ticket either: the timer times every question so marked, so a Classwork question would have been timed beside the real exit ticket. The mark stays as the question had it.
++
 +A replacement that is not taken, for this or any other reason, now says why under the Paste button, and is brought into view. It was at the foot of the list of questions, out of sight on a school laptop. In a class copy, a copied question stays last. A safe live repair whose only fault was a left-out role is now taken.
 +
 +**What does not change:** what the lesson review does with a paste (it kept the section already), which tools a quiz may use, grading, and the Repair Center's import of a reply.
 +
-+**No screen moves a question to another section on purpose.** To do that a teacher makes a new question there.
++**For the owner to know:** no control lets a teacher move a question between sections. On main this paste was the only way, by accident, and it is closed now.
 +
 +Held by `tests/platform/questionReplacementPlacement.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..932fbbdda 100644
+index 13d3ac2e5..b21a57021 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -29,6 +29,7 @@ import {
@@ -72,18 +74,22 @@ index 13d3ac2e5..932fbbdda 100644
    };
  
    const copyRepairRequest = async () => {
-@@ -377,9 +386,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -377,12 +386,12 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
    const acceptRepairReplacement = async (replacement) => {
      const existing = questions[repairIndex];
      // A repair changes content, never the grade value (questionValue.mjs), and
 -    // never which question this one replaces: the link is the existing one.
+-    const nextQuestion = {
 +    // never its section or the question it replaces: both stay the existing one's.
-     const nextQuestion = {
--      ...keepSupersessionLink(existing, carryQuestionValue(existing, replacement)),
-+      ...keepSupersessionLink(existing, carryQuestionValue(existing, keepQuestionPlacement(existing, replacement, questions))),
++    const nextQuestion = keepQuestionPlacement(existing, {
+       ...keepSupersessionLink(existing, carryQuestionValue(existing, replacement)),
        questionId: existing.questionId || replacement.questionId || newQuestionId(),
        teacherExcluded: existing.teacherExcluded === true,
-     };
+-    };
++    }, questions);
+     const historicalQuestion = originalQuestionById.get(existing.questionId);
+     let liveRepair = null;
+     if (hasLiveProtection && historicalQuestion) {
 @@ -431,6 +440,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      if (repairIndex == null) return;
      setRepairBusy(true);
@@ -131,10 +137,10 @@ index 13d3ac2e5..932fbbdda 100644
                    )}
 diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
 new file mode 100644
-index 000000000..26c4caff0
+index 000000000..0a8e0a948
 --- /dev/null
 +++ b/src/platform/assignments/questionReplacementPlacement.js
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,42 @@
 +/*
 + * A REPAIRED QUESTION STAYS IN ITS SECTION.
 + *
@@ -149,7 +155,9 @@ index 000000000..26c4caff0
 + * A reply that names another section of this lesson, or another role, is
 + * refused: a repair changes what a question asks, never where it counts.
 + */
-+const PLACEMENT_FIELDS = ['activityRole', 'sectionId', 'sectionTitle'];
++// `isDOL` too: the timer times a question so marked as an exit ticket in any section
++// (assignmentLifecycle.js resolveDOLQuestionIndices).
++const PLACEMENT_FIELDS = ['activityRole', 'sectionId', 'sectionTitle', 'isDOL'];
 +const clean = (value) => String(value ?? '').trim();
 +const roleOf = (question) => clean(question?.activityRole).toLowerCase();
 +
@@ -177,10 +185,10 @@ index 000000000..26c4caff0
 +export default keepQuestionPlacement;
 diff --git a/tests/platform/questionReplacementPlacement.test.mjs b/tests/platform/questionReplacementPlacement.test.mjs
 new file mode 100644
-index 000000000..e4e722a1f
+index 000000000..479b5868b
 --- /dev/null
 +++ b/tests/platform/questionReplacementPlacement.test.mjs
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,136 @@
 +/*
 + * A PASTED REPLACEMENT KEEPS THE QUESTION IN ITS SECTION.
 + *
@@ -192,6 +200,7 @@ index 000000000..e4e722a1f
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
 +
++import { resolveDOLQuestionIndices } from '../../src/assignmentLifecycle.js';
 +import { getEffectiveActivityPolicy } from '../../functions/shared/activityPolicies.mjs';
 +import { getStoredAssignmentQuestions, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
 +import { withAppendedQuestionSections } from '../../src/platform/rigor/honorsExtensionSwap.js';
@@ -305,6 +314,17 @@ index 000000000..e4e722a1f
 +  assert.equal(stored[2].activityRole, 'quiz');
 +  assert.equal(stored[2].prompt, PASTED.prompt);
 +});
++
++test('a reply cannot mark a question as an exit ticket, nor take the mark away', async () => {
++  // The timer times every question so marked, whatever its section.
++  const marked = await pasteAndSave({ ...PASTED, isDOL: true });
++  assert.equal(marked.refused, '');
++  assert.equal('isDOL' in marked.sections[0].questions[0], false);
++  assert.deepEqual(resolveDOLQuestionIndices({ ...LESSON, sections: marked.sections }), [2], 'only the real exit ticket is timed');
++  const lesson = { ...LESSON, sections: [{ ...LESSON.sections[0], questions: [{ ...LESSON.sections[0].questions[0], isDOL: true }] }, LESSON.sections[1]] };
++  const { sections } = await pasteAndSave(PASTED, { lesson });
++  assert.equal(sections[0].questions[0].isDOL, true);
++});
 diff --git a/tests/platform/reducedMotionSites.test.mjs b/tests/platform/reducedMotionSites.test.mjs
 index 398d4ab03..6f8ea37f9 100644
 --- a/tests/platform/reducedMotionSites.test.mjs
@@ -326,9 +346,9 @@ index 398d4ab03..6f8ea37f9 100644
 2.43.0
 
 
-From 77048aeb39fa9023636284e505aa2ba708f35b10 Mon Sep 17 00:00:00 2001
+From 8a08dfcefef844b033404b501eafa62f5cc254fb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:49:36 +0000
+Date: Wed, 23 Dec 2026 03:53:47 +0000
 Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
  in its section
 
@@ -342,7 +362,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 new file mode 100644
-index 000000000..4de8996a3
+index 000000000..3eca167fa
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -0,0 +1,13 @@
@@ -351,9 +371,9 @@ index 000000000..4de8996a3
 +{"key":"2dfa630f5caa4eae","at":"+458","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"6a7aec177028eefc","at":"+900","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"87bf3e435cfb1bbc","at":"+456","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"ae829745404e95f4","at":"+394","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c29bdb6aaf770b05","at":"+389,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"c338c8254500a58c","at":"+477","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"c70e53d27931cf6a","at":"+391","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
-+{"key":"c791220cdfd7f4be","at":"+389","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac#2","at":"+443","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac#3","at":"+469","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
@@ -361,12 +381,12 @@ index 000000000..4de8996a3
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 new file mode 100644
-index 000000000..55dd8a89f
+index 000000000..ed9af0a5e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f041bd47d305e7cf","at":"+1,40 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
++{"key":"eff29e004767d38f","at":"+1,42 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
 +]
 -- 
 2.43.0

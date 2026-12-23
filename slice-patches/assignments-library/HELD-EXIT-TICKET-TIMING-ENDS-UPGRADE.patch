@@ -1,6 +1,6 @@
-From f6d43bdba26ef833cbb44e00d48354c9a7b5c6e3 Mon Sep 17 00:00:00 2001
+From 5dd4e1d63f9e1fdc0af693c91790c3d3cd644535 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:46:38 +0000
+Date: Wed, 23 Dec 2026 03:53:48 +0000
 Subject: [PATCH 1/2] HELD: a content upgrade that takes out the last exit
  ticket turns its timing off
 
@@ -11,13 +11,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  functions/lib/assignmentContentVersion.js     |  24 ++-
  .../teacher/AssignmentContentUpgradeModal.jsx |   9 ++
  ...itTicketTimingAfterContentUpgrade.test.mjs | 153 ++++++++++++++++++
- 5 files changed, 202 insertions(+), 1 deletion(-)
+ .../helpers/wrappedFunctionsHarness.mjs       |  10 +-
+ 6 files changed, 211 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
  create mode 100644 tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
 new file mode 100644
-index 000000000..f3afbe204
+index 000000000..3767a9b6a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
 @@ -0,0 +1,13 @@
@@ -31,11 +32,11 @@ index 000000000..f3afbe204
 +
 +**What does not:** an upgrade that puts in a corrected exit ticket, or leaves one; a lesson that never had one, which may time one question on purpose; timing that was already off; student work, grades and Classroom links.
 +
-+**Server function that needs the deploy:** `commitAssignmentContentUpgrade`, alone. Site and server may go out in either order: an old site ignores the new part of the answer, and an old server never sends it.
++**Server functions the release names:** `commitAssignmentContentUpgrade`, `commitTeacherQuestionRepair`, `createAssignmentContentVersion`, `previewAssignmentContentUpgrade`, `previewTeacherQuestionRepair`. Only the first behaves differently; the others load a file that changed. Site and server may go out in either order: an old site ignores the new part of the answer, and an old server never sends it.
 +
-+Held by `tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs`.
++Held by `tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs`. The tests' stand-in database (`tests/platform/helpers/wrappedFunctionsHarness.mjs`) now reads a dotted name in an update as a field inside a map, as Firestore does; it kept it as a field of that name.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index d0044ea9d..9cbde9972 100644
+index d0044ea9d..3072a19f5 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
 @@ -870,6 +870,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
@@ -51,7 +52,7 @@ index d0044ea9d..9cbde9972 100644
            upgradedBy: request.auth.uid,
          },
          ...(recoveryUpdate ? { recoveryContent: recoveryUpdate.content } : {}),
-+        ...(exitTicketTimingEnds ? { dol: { ...liveAssignment.dol, enabled: false, questionIndex: null } } : {}),
++        ...(exitTicketTimingEnds ? { "dol.enabled": false, "dol.questionIndex": null } : {}),
          updatedAt: FieldValue.serverTimestamp(),
        });
  
@@ -305,13 +306,34 @@ index 000000000..57acc2bf8
 +  assert.ok(told.endsWith(NOTICE), told);
 +  assert.doesNotMatch(await statusAfter({ contentVersion: 2 }), /timing/i);
 +});
+diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+index c32dc7537..ad91fc2ce 100644
+--- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
++++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+@@ -392,7 +392,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
+   };
+   const updateWith = (docPath, args) => {
+     if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
+-    if (args.length === 1) { write(docPath, args[0], { merge: true }); return; }
++    if (args.length === 1) {
++      // A dotted key names a field inside a map, as Firestore's update() reads it; it was kept as a field of that name.
++      const dotted = Object.keys(args[0]).filter((key) => key.includes('.'));
++      const plain = Object.fromEntries(Object.entries(args[0]).filter(([key]) => !dotted.includes(key)));
++      let data = { ...store.get(docPath), ...copyOf(plain) };
++      for (const key of dotted) data = setAt(data, segmentsOf(key), args[0][key]);
++      store.set(docPath, data);
++      return;
++    }
+     let data = store.get(docPath);
+     for (let index = 0; index < args.length; index += 2) data = setAt(data, segmentsOf(args[index]), args[index + 1]);
+     store.set(docPath, data);
 -- 
 2.43.0
 
 
-From afa689b607781e664c891f05ed31975de8a44229 Mon Sep 17 00:00:00 2001
+From ffaf4896603b289f2a510be03fcddfaba28f385a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 03:46:39 +0000
+Date: Wed, 23 Dec 2026 03:53:49 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: a content upgrade that takes out the
  last exit ticket turns its timing off
 
@@ -325,7 +347,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 1b04abe74..d071eb358 100644
+index 1b04abe74..2b08b53b4 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 @@ -1,11 +1,14 @@
@@ -339,7 +361,7 @@ index 1b04abe74..d071eb358 100644
  {"key":"8d0fef12dac029b8","at":"+264,0","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -let aiPolicyModule = null;"},
  {"key":"a78237b745d05a80","at":"+10,2","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): -const { assertAiAllowed, reserveAiSpend, settleAiSpend } = require(\"./lib/aiSpend\");"},
  {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
-+{"key":"d2314ed69b61edb9","at":"+920","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"db7b024cb2445535","at":"+920","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
 +{"key":"ec546263612727c2","at":"+989","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
  ]

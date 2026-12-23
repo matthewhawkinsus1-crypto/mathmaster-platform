@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 03:49 UTC: audit one's verdicts, and what changed
+
+In full: "Audit one on your two (read on 06dfdc16382a). (1) PASTED-QUESTION-KEEPS-ITS-SECTION 98383e84: TAKE WITH TWO CHANGES. Change 1: it turns two EXISTING tests red that pass on main and were not in your 115: assignmentAiStudentDataBoundary.test.mjs, "both repair routes stay behind the live-student protections" (it reads the first 900 characters of acceptRepairReplacement, and your two added lines push "MathMaster blocked this live rewrite" past the end), and questionValueAllocation.test.mjs, "wiring: … the editor says who set each value" (pins carryQuestionValue(existing, replacement) word for word). The protections are still there and in order. Prefer moving your lines so the first test passes UNCHANGED; where a test must change, change only what it reads, with the reason beside it, and show it still goes red when the protection is removed. This is why the full suite runs before delivery, not after: run it. Change 2: a reply for a Classwork question that says isDOL: true is still accepted and the timer then times it as an Exit Ticket beside the real one: take that mark from the existing question too; test it. What it confirmed: 13,754 made-up replies, none accepted changed section, role or order; ids kept; stored questions never changed place in lessons already given. For the owner's note: no control lets a teacher move a question between sections today; on main the paste was the only way, by accident. The Repair Center door: the audit confirms it on main (a reply naming "practice" for a Quiz question is applied and stored so, in a lesson with student history too); close it as its own patch, as approved. (2) The held upgrade draft reads right. Write the two fields alone ("dol.enabled": false, "dol.questionIndex": null), as the editor's save does. Correct your page: the release tool names FIVE functions because the shared file changed (commitAssignmentContentUpgrade, commitTeacherQuestionRepair, createAssignmentContentVersion, previewAssignmentContentUpgrade, previewTeacherQuestionRepair), not one. All re-cuts on 44403d0d1fe9; hashes to me."
+
+All done, in new cuts of PASTED, REPAIR-IMPORT and HELD. **They are on the branch but not delivered:** the full suite on all thirteen is going first, then the builds and the screens again.
+
 ## 2026-12-23, 03:45 UTC: the lead's ruling, the re-cuts, and one patch more
 
 In full: "All three received. Yes to the Repair Center check as its own small patch. Yes, re-cut on main 44403d0d1fe9: the three that clash in ledger records, and move these three new ones there too (they are on 06dfdc163), so the audit and my gates read one main; product lines unchanged, say so line for line; new hashes to me. 1 and 2 go to audits now on the hashes you sent, with the difference checked when the re-cuts arrive. In patch 1's note put first what you found about a lesson already given to a class (work kept by place would sit beside the wrong question), since that is the serious half."
@@ -11,7 +17,7 @@ In full: "All three received. Yes to the Repair Center check as its own small pa
 | PASTED-QUESTION-KEEPS-ITS-SECTION (F6) | Re-cut on `44403d0d1`. **The first cut had one red test, found by the full run**; mended by a shorter comment, the test untouched | Audit, then the owner's yes on the words |
 | REPAIR-IMPORT-KEEPS-SECTION | New, on top of it. The on-screen check is still to come | Audit, then the owner's yes |
 | EXIT-TICKET-BACK-UNTIMED | Re-cut, lines the same; on top of EXIT-TICKET-TIMING-ENDS | Audit three, then the owner's yes on the words |
-| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft**, re-cut, lines the same | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of `commitAssignmentContentUpgrade` |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | **HELD draft**, re-cut, lines the same | The integrator, by file: `functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`. Then the owner's yes, then a deploy of the five functions named in the README |
 | REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE | Re-cut, lines the same | As before |
 
 Hashes and details are in `slice-patches/assignments-library/README.md`. A full run with all thirteen on the new main is going.
