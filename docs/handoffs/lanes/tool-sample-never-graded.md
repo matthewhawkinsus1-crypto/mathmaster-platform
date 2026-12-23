@@ -122,13 +122,17 @@ The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b1
 | Patch | Base | Resulting tree | sha256 | State |
 |---|---|---|---|---|
 | `1-solveliteral-keeps-its-key.patch` | `3c11bfcef` | `952a5f1d1ad5` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | gated: 22,117 tests, 0 fail, 2 skipped; emulator 701/701; audit ten: take |
-| `2-import-keeps-every-number.patch` | `3c11bfcef` | `4b4ef3b5c89a` | `f56dbc08b00d1ebdd69a3fca54c824cb647579f663ff7c236303775343a620b2` | gated: 22,133 tests, 0 fail, 2 skipped; emulator 699/699; not audited |
+| `2-import-keeps-every-number.patch` | `3c11bfcef` | `4b4ef3b5c89a` | `f56dbc08b00d1ebdd69a3fca54c824cb647579f663ff7c236303775343a620b2` | gated: 22,133 tests, 0 fail, 2 skipped; emulator 699/699; audit ten: take |
 
 Built, gates still to finish, not here yet: `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample; an equal formula is right in `solveLiteral`, however it is written; capitals count where a literal key uses a letter both ways (needs the one before it). The last two change marks and wait for the owner's yes (Q247, Q248).
 
 No lesson committed here uses `solveLiteral`. Its authoring card must stay off until the equal-formula patch is on main.
 
 Several of these write the same switch-ledger record file, so whichever lands second must have it regenerated.
+
+Patch 2 and the combined fix both add `tests/platform/fixtures/toolActionData.mjs`, the same file, so whichever lands second must leave it out.
+
+Raised by audit ten on patch 2, not fixed: a function written with only `base` and no family has no test. A fraction written as text is lost by the import, on main already: `{ family: 'linear', a: '1/2', k: 3 }` is drawn as y = x + 3.
 
 Raised by audit ten on the combined fix, not a fault today: leaving `targetN` (sequence explorer) or `parentPoint` (transformations lab) out of the list of number fields turns no test red. The code reads both.
 
