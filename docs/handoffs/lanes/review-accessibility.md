@@ -25,6 +25,9 @@ It adds F49 to F52 and **corrects F38**: the invisible letters are there for eve
 
 Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is likeliest to use, in the new student view. It adds F53 and explains F52.
 
+**The STAAR set on main `e9327740ce0d`** (23 December 2026, 04:51 UTC): the four files of the current delivery below still apply as they are, each ledger exit 0. Trees: `8bf42c8150cbe9d336d54a6a5cac88e52e754e8e`, `2f949482f47e5a53dc7d77334e87a47377b533ad`,
+`2edd539055a4a81d9963ed6a1fe7017a7bcdd70a`, `c4a143554432c39ba904a794f66bbfbbfde92046`. Their tests were not run again on this main.
+
 ## Current delivery (23 December 2026, 01:22 UTC)
 
 **Base: main `5f52032a5c5c39744a0ab0a6c81463e450dfc3f5`.** Nothing is applied to main. In this order, each on top of the one before:
@@ -171,6 +174,17 @@ this page; "P" numbers never change. Made-up data and local builds only.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| P46. New teacher view, Home, the class in session, "+ Points" beside a student | The window says "Award this student" and "Name unavailable · ID 910003", though the button pressed was "Give Class Points to Val Jensen" (F58). The teacher cannot check who gets the points. The classic Home says "Award Gray Ellis". | yes | teacher, visitor | src/components/teacher/next/NewTeacherHome.jsx:323 passes the student without `name`; StudentPageParts.jsx:44 is written the same way, not opened | made-up school of the test harness |
+| P47. TEKS & Mastery (new view: Grading, Mastery), view Item Analysis | A table of the program's own code words on every row: "freeResponse", "gradeLevel · B3", "guidedPractice". | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:513, 516, 517 | made-up school of the test harness |
+| P48. TEKS & Mastery, the top of the screen | The four export buttons and the six view buttons are the browser's bare grey bevelled buttons, beside styled rounded ones. "Full JSON" is offered to a teacher. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:346-349, 363 | made-up school of the test harness |
+| P49. Library, a lesson's title ("Open Quadratics — Lesson 1 in Assignments") | It opens the Assignments list, not the lesson. For Quadratics the lesson is not in sight: it is inside a closed group, "Library copies" (F56). | yes | teacher, visitor | src/AssignmentLibraryBase.jsx:399-400 (it is given the folder, not the lesson) | made-up school of the test harness |
+| P50. Sign-in on a short laptop screen (1366 by 633), any failed try | The message is above the top of the window. The person presses Sign in and sees nothing change (F4, again on the real build). Draft #928 has a fix for it. | yes | student, teacher, visitor | src/LoginScreen.jsx:487 | made-up school of the test harness |
+| P51. Gradebook, the score table at 1366 wide | Headings run into each other, "ClassworkPracticeDOL"; the badge "0/6 answered" breaks onto two lines in its pill. | yes | teacher, visitor | src/app/teacher/gradebookTabView.jsx:213 | made-up school of the test harness |
+| P52. TEKS & Mastery, under the course buttons | "56 TEKS expectations loaded · current STAAR readiness/supporting metadata available"; for other courses "tracked without inventing Algebra I STAAR readiness/supporting labels". Notes to a developer. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:357-358 | made-up school of the test harness |
+| P53. TEKS & Mastery, TEKS Pathway | "TEKS loaded", "planned registry", "Auto-differentiation may change generator band…". The program talks about itself. | yes | teacher, administrator, visitor | src/TexasStandardsDashboard.jsx:561, 598 | made-up school of the test harness |
+| P54. Step-by-step algebra, "Start over" | The browser's own plain question box, not the product's. | no | student | src/StepByStepAlgebraCore.jsx:1592 | made-up school of the test harness |
+| P55. Library, the folder list | A folder with no folders inside has a tiny "·" button beside it that does nothing, and that is its whole name to a screen reader. | no | teacher | src/AssignmentLibraryBase.jsx:84 | made-up school of the test harness |
+| P56. Student Access, class join codes | Four buttons all named "Create code"; heard or listed, they do not say which class. | no | teacher | src/SignInAccess.jsx:375 | made-up school of the test harness |
 | P45. STAAR view with a colour choice such as Yellow on Blue: Calculator, Graphing, type y = 2x + 1 | "Tap a gray point on line 1 to see its coordinates", and the points are yellow (F54). The instruction names something that is not there. | yes | student | src/platform/assessment/graphingCalculatorPoints.js:210 | test harness, STAAR practice lesson, made-up student |
 | P44. My Math Path, any question with choices, light theme | An empty circle beside each choice; its letter, A to D, is white on white and shows only once the choice is picked (F49). Looks as if something did not load. | yes | student, visitor | src/components/student/PathResponseFields.jsx:154 | two questions from the product's own seed bank, made-up students |
 | P43. "Support tools" on a lesson | A list of sentences ("Use Calculator when a question allows it"), nothing in it can be pressed. Looks like a menu, is a note. | no | student | src/components/student/StudentSupportTools.jsx:25 | teacher test harness, made-up class |
@@ -227,7 +241,7 @@ this page; "P" numbers never change. Made-up data and local builds only.
 - On the ten screens there is no BLOCKER. Every task tried could be finished with the keyboard alone: sign in, open a
   lesson, type a math answer, submit, sit a secure test, answer a Live Challenge round, answer a Path question, read
   a grade, review a lesson before assigning it.
-- **Sixteen SERIOUS findings, 35 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
+- **Seventeen SERIOUS findings, 38 MINOR**, all parts together. The automated rules find none of those on the ten screens: axe reports 0 failures on all the
   scenes re-run here. They appear only when a key is pressed, a colour is compared with what is behind it, or the
   page is zoomed.
 - **The conformance report draft overclaims at the level on six criteria** (2.4.3, 2.4.7, 3.2.2, 3.3.1, 1.4.4 and
@@ -815,6 +829,31 @@ them. Read aloud adds "Read" to the toolbar. "Support tools" opens by keyboard, 
 
 Both themes were read; only Default differs between them, and it is gray in both. The same word is in one of the calculator lessons' coaching lines, which I did not see on screen ("choose the gray point where they cross",
 `functions/shared/calculatorTechniques/solveByGraphingEachSide.mjs:44`).
+
+# Twelfth part: by keyboard and by name, the screens a visitor opens first (23 December 2026, 04:51 UTC)
+
+Main `e9327740ce0d4e8ab2805dd6f0a304740c2a7eb0`, Chromium, 1366 by 768. Every page was opened in the shared sealed rig of the lane `safari-firefox-walk`, proved first; nothing outside answered.
+The screens are the real app on the made-up school with stand-in Firebase modules; sign-in was also done on the real build against the emulators. No screen reader was run.
+
+**Read:** sign-in (student and teacher); teacher Home, Assignments, Gradebook, TEKS & Mastery (six views), Student Access, Path Simulator (three modes), and the same places in the new teacher view; a student's Home, four lessons and
+five Practice questions. On each: every control's name as the browser computes it; headings, tables and landmarks; text contrast and focus rings in light and dark; the Tab walk forward and, in light, back. Then **418 buttons were pressed with
+Enter, one at a time from a fresh page**, noting where focus went, where the next Tab went, what was announced, and whether a dialog held focus, closed with Escape and gave focus back.
+
+**What holds.** No control lacks a name. No keyboard trap. Headings do not skip a level. Every Tab stop is in view but for the pop-up of F52. The order follows the page. Text passes in both themes, except the small emoji beside the chosen place in the classic
+menu, which is a picture. Every focus ring is 3:1 or better but for F1 (the answer box) and F47 (Log Out). Every dialog met holds focus and gives it back; Class Points does not close with Escape, on purpose in the code, and has Cancel.
+
+| # | Severity | WCAG 2.1 | How it is known | Who is affected | Smallest fix |
+| --- | --- | --- | --- | --- | --- |
+| F55 | MINOR | 4.1.2, 4.1.3 | **SHOWN.** Which one is chosen is told by colour alone, and nothing is announced when it changes: the six views and five courses of TEKS & Mastery, and the eight filters of the Library (Today, Upcoming, …) | Blind teachers and coordinators | `aria-pressed` on each: `TexasStandardsDashboard.jsx:363` and `:74`, `AssignmentLibraryBase.jsx:296`; a polite "7 lessons" when a filter changes |
+| F56 | MINOR | 2.4.3 | **SHOWN.** Focus falls to `body` and the next Tab lands somewhere unrelated: Library, a lesson's title (next Tab: "Create and Assign" at the top of another page); TEKS Pathway, choosing a standard (next Tab: another standard, since the cards are drawn anew) | Keyboard teachers | Move focus to the lesson's own card; to the chosen standard's card |
+| F57 | MINOR, both student views | 2.4.3, 3.2.5 | **SHOWN** three times out of three. A student who starts to Tab while the question is still loading is on "Choose a question" or "Back to Home" when the answer box takes focus, about a second after the page appears; the next key goes into the answer. The code means to give way to a student's key, but counts only keys pressed after the question is drawn | Keyboard and screen-reader students | `QuestionEngine.jsx:1284`: do not take focus when it is already on a control |
+| F58 | SERIOUS | 3.3.4 in spirit | **SHOWN.** New teacher view, Home: P46. The points go to the right student; the window does not name them. Picture: `review-accessibility/f58-award-without-a-name.png` | Every teacher who gives points there | Pass the name with the student, as `LiveClassMonitor.jsx:1095` does |
+
+**Seen again, still on this main:** F4 and the lost focus on "Use email and password instead" (real build); F7 and F16 in the Gradebook; F23 in both teacher views; F40; F42. Draft #928 changes the sign-in and Gradebook files.
+
+**Checked and not a finding:** the Warm-Up bar is an alert whose clock changes each second, but the clock itself is marked silent. Whether every screen reader keeps quiet about it was not tested.
+
+**Not covered:** a real screen reader; what comes after a button's first press; more than the first 40 different buttons on the classic Home; the date box of the Path Simulator going backwards; Weekly Path, Class, Families and TEAMS; phones.
 
 # Comparison, all parts
 
