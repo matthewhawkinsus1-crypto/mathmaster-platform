@@ -180,11 +180,19 @@ Patches from `claude/lane-content-fixes` at `d98330be2`. I rebuilt the chain on 
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
 | 3-WORDING | `e6867112f622` | **TAKE** |
-| 4-EXPLANATIONS | `fe6c079eb7ba` | **TAKE** |
+| 4-EXPLANATIONS | `fe6c079eb7ba` | **DO NOT TAKE.** I had written TAKE; that was wrong, see below |
 | 2-EXAM | `55da3012f078` | **TAKE, only together with 3-TO-5-EXAM** |
 | 3-TO-5-EXAM, cut again | `d12a05502937` | **TAKE**, with 2-EXAM |
 
 The earlier 3-TO-5-EXAM, `cb8cab550dcc`, is void.
+
+**A wrong worked answer I passed.** In 4-EXPLANATIONS, practice question 8 of Absolute Value Transformations Bridge told every student "|−3| = 3 and |6| = 6. The maximum is 6.", though each student has their own numbers. It was wrong in 24 of my 30 draws. Audit two found it. I read one draw of each question, and a sum that is true by itself looks right in one draw. The fault is not on `main`.
+
+- **The replacement:** `PR-3-WORDING-AND-EXPLANATIONS` `be117d605e63` holds patches 3 and 4. Against the earlier cut it changes only those two lines and adds one test. **TAKE**, once the lane's full run on its eight pull-request files passes. I rebuilt all eight on `main` `06dfdc163` with pull request 931, and every tree matches the lane's list.
+- **A wider look:** I drew every generated question in the lessons and the question banks, 4,198 versions, and looked for solutions, hints and feedback with numbers that do not change. The old tree showed this fault and the new one does not. I found no other. This covers fixed numbers only, not every way an explanation can be wrong.
+- **What the new test cannot see:** it catches this fault when I put it back in the summary line. It reads solutions in the lesson files only, so not hints, feedback or the question banks. A line that mixes a drawn number with a wrong fixed one also gets past it, except in this one question.
+
+- **2-EXAM and 3-TO-5-EXAM:** as separate files they sit on top of 4-EXPLANATIONS, so take them as `PR-5-TEST-PREP` `1e36559679ed`. It makes the same changes line for line in every file but three ledger files, which have records for the new base.
 
 **Full suite.** I ran it on 3-TO-5-EXAM's own tree, `c10508885`: 22,378 tests, 22,376 pass, 0 fail, 2 skipped. The lane ran it on the tree with patches 6 to 13 as well and reports 22,460 tests, 22,458 pass, 0 fail, 2 skipped. I rebuilt that tree and it matches (`426fd3b94`), but I did not repeat that run.
 
