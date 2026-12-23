@@ -875,3 +875,19 @@ Nothing in this list is relied on as verified.
   - "Your public entity needs to make sure that any content or mobile apps a vendor or contractor provides or posts on its behalf complies with WCAG 2.1 Level AA."
 
 Pages 19 and 20 also use S40, S48, S49, S80, S81 and S82. For those pages the agreement files were read again in full, and every quote marked [SOURCE] was compared by a script with the text of the document opened.
+
+### S99. Center for Internet Security, CIS Controls Assessment Specification, version 8
+
+- Opened: 2026-12-23, the publisher's public GitHub repository, <https://github.com/CISecurity/controlsassessmentspecification>, commit 4df1f96 (3 April 2025). Its README says the repository is archived.
+- Used for: the 58 steps the text marks as Implementation Group 1, restated in our own words in the [self-assessment](../signing-pack/security-self-assessment.md).
+- Not opened: www.cisecurity.org (not allowed by this session's network), version 8.1, and the publisher's terms of use.
+
+### S100. Texas Education Code §11.175 (school cybersecurity)
+
+- Opened: 2026-12-23, <https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm>
+- Version: Official server of the Texas Legislature, as shown on the day read.
+- Words relied on:
+  - "as soon as practicable after the discovery of the attack or incident"
+  - "The district's cybersecurity coordinator shall provide notice to a parent of or person standing in parental relation to a student enrolled in the district"
+
+S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for the incident plan. Further words relied on: "not later than the 30th day after the date on which the person determines that the breach occurred if the breach involves at least 250 residents of this state".
