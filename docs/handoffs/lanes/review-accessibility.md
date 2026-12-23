@@ -1607,9 +1607,11 @@ They run on the fifteen after the present list, on the same main and tree (`c31c
 
 **Five more run again (18:23 UTC), on the lead's addition: a job that cannot be placed runs again.** `browser-teacher-large-text` 2 is named by the lead. `browser-teacher-large-text` 3, `browser-teacher-a11y-sweep` 1 and 3 and `browser-accessibility-new-teacher-view` do not walk Pre-Flight, but they open Math Tools, the student simulator or the demo lesson, or may, and which tool those show was not settled.
 
-**These stand on `c31cb695c453`:** `live-challenge-option-b/browser`, `pass3-test-cycle-lifecycle`, `accommodation-review`, and `teacher`, running there now, if it passes. That a job which only opens a question screen may stand is the lead's judgement, not something the build proves.
+**`teacher` runs again too:** its journeys draw the test school's own questions, and whether a step tool is among them was not settled. So it and `pass3-student-screens-2`, both running on `c31cb695c453`, were stopped at about 18:24 with no result, and start over on the new main.
 
-So 68 of the 72 run on `716113f5d045`, tree `cff6f5a84561`, as soon as the two running jobs end. The earlier passes stay on this page as evidence for their own mains.
+**These stand on `c31cb695c453`:** `live-challenge-option-b/browser`, `pass3-test-cycle-lifecycle` and `accommodation-review`. Their drivers and helpers were searched, ignoring case, for step algebra, step solver, radical, systems workspace, Representation Bridge, multi-relation, worked example and Pre-Flight: one hit, in a comment of a shared helper. That a job which only opens a question screen may stand is the lead's judgement, not something the build proves.
+
+**So 69 of the 72 run on `716113f5d045`, tree `cff6f5a84561`** (started 18:24 UTC). The earlier passes stay on this page as evidence for their own mains.
 
 # Comparison, all parts
 
