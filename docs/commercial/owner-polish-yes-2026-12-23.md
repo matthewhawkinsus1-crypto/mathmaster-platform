@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 13:41 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 31, 136 rows.** Groups 17 to 31 are new; 31 was added at 13:41. **Two rows are on hold, 159 and 346: a yes to their groups does not cover them yet.** Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 14:44 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 32, 127 rows.** Groups 17 to 32 are new; 32 was added at 14:44. **Ten rows were answered since by your numbered questions:** the eight wording rows in group 20 (Q291) and rows 493 and 507 in group 28 (Q302). They are not counted here. **Two rows are on hold, 159 and 346: a yes to their groups does not cover them yet.** Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -25,7 +25,7 @@
 | 17 | New: the teacher's page heading, and Home during class | 3 | nothing |
 | 18 | New: two teacher pages on a phone | 2 | nothing |
 | 19 | New: records and counts a teacher reads | 7 | nothing |
-| 20 | New: a Test's scratchpad, and the wording of practice questions | 9 | not looked up |
+| 20 | New: a Test's scratchpad (the wording rows are answered: yes, Q291) | 1 left of 9 | not looked up |
 | 21 | New: screens students use | 19 | nothing, or 1 byte |
 | 22 | New: small fixes for teachers and administrators | 12 | not looked up |
 | 23 | New: the class page, the student menu, the weekly count, Administration | 9 | row 436: 17 bytes; row 164: 322 fewer; the rest: nothing, or not looked up |
@@ -33,10 +33,11 @@
 | 25 | New: attendance, class names, small teacher fixes | 12 | not looked up |
 | 26 | New: a question that closes on a miss, the reference sheet beside Work View, bell times | 4 | nothing; the bell times: 80 bytes on the teacher's side |
 | 27 | New: five faults that two lanes had each mended | 5 | row 406: 14 bytes for students, 876 for teachers; the rest: nothing, or not looked up |
-| 28 | New: Weekly Path and one student's My Math Path, on the teacher's side | 3 | not looked up |
+| 28 | New: Weekly Path (rows 493 and 507 are answered: yes, Q302) | 1 left of 3 | not looked up |
 | 29 | New: question tools and the STAAR view | 9 | nothing |
 | 30 | New: My Math Path on a phone, failure notices, a screen reader | 4 | nothing for rows 416 and 479; the other two not looked up |
 | 31 | New: Edit Questions, Pacing, Failure notices, case review, Administration | 6 | nothing |
+| 32 | New: the search box in College & Career | 1 | nothing |
 
 For size: a teacher's first page is about 800,000 bytes, a student's about 690,000. The student's page has only about 1,000 bytes left before our own size check fails, so the four sign-in fixes use a sixth of that.
 
@@ -404,10 +405,18 @@ Audit nine wrote "take" for all six, and the lane's whole test suite ran clean o
 | 453 (part) | When two accounts are combined, the plan says the district ID "changes from 1234567 to 1234567". | "District ID: 1234567." The rest of row 453 is not fixed. | `690b15a16819` |
 | 431 | In Teacher review, the answer to "Stage Pasted Repair" appears about 450 pixels below the button. | It appears just under the button. | `cce791e14a73` |
 
+## Group 32 (new): the search box in College & Career
+
+Audit eleven wrote "take", and the one test line it asked for is in. The lane's whole test suite ran clean just before that line was added.
+
+| Row | Today | After | Check |
+|---|---|---|---|
+| 480 | My Math Path, College & Career: four of the five examples in the search box find nothing. | Each example finds something: "Try ASVAB MK or equations". On a phone the words fit the box; today they are cut off. | `920cfd33` |
+
 ## Left out
 
 - **Row 341** (Submit ends a student's test without asking): you said yes with Q280. It is in pull request #944.
-- **Next, when their checks are clean:** rows 439, 477, 498 and 499.
+- **Next, when their checks are clean:** rows 157, 415, 439, 442, 462, 477, 482, 498 and 516. Row 499 has two fixes, and the lead chooses one first.
 
 ## Notes
 
@@ -428,3 +437,5 @@ Audit nine wrote "take" for all six, and the lane's whole test suite ran clean o
 15. **Rows 475 and 476** were cut again on the newest `main`; the audit read the cuts just before. The clean full run was on row 475 with choice A; the run with choice B is still to come.
 16. **`main` moved at 10:08 UTC** (eight pull requests), and once more at 11:21 UTC (#940). The lanes are running their tests again on it. Nothing is released yet.
 17. **Group 28:** the browser checks that GitHub runs are still going. For a student who is in no class, the tab can still say "0 of 4"; the lane keeps that for a small later fix.
+18. **The font, since 14:12 UTC.** The lanes' test computers drew the letters in a narrower font than GitHub's checks do. So every result about what fits on a line or on the screen is being measured again, and some pictures are being retaken. What a screen says is not affected. For fixes whose whole point is that something fits, such as rows 249, 416 and 496, the audit's "take" waits for the new measurement. Your yes can come first.
+19. **Bytes:** your yes to Q304 accepted the first-load bytes of five fixes that are not on this page yet (rows 232, 233 with 236, 405, 459 and 516). Their words still need your yes.
