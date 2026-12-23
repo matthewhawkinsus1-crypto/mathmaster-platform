@@ -4,7 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### BAR-CLEAR-OF-THE-LAST-TRY-LINE `c926761feed10969a2d75f4478477bb1472cd89e31826a813befe680bf1bb303` (after B: `8c7cb3727c1b44544b0cc700d9c4e076b288628be0d6b3b4a07cf464718aefae`), 2026-12-23: TAKE WITH CHANGE, once the owner says yes
+### BAR-CLEAR-OF-THE-LAST-TRY-LINE, second cut `e8004ab9cb40c7c67995f328c12e935496488379d559ee67764600d0795fcbb5` (after B: `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686`), 2026-12-23: read right, checks owed. TAKE once the owner says yes and the lane's full suite on it is in
+
+- **Read as a difference:** the function is now `keepActionBarHeight` in all three files. With the name put back, the three are the same as the first cut, line for line; only its ledger records change besides.
+- **Trees on `0d0883f236ff`:** alone `61d4eb702c92`; the whole landing order, the 26, A, B, bar, L, `8d23f7e31d43`. Both as stated. Ledger 0, lint 0.
+- **The guard that was red is green** on the whole order, with six other test files, 43 of 43. Four faults planted again, four red.
+- Everything else found on the first cut holds, as the code is the same: see below. The question for the owner is there too.
+
+### BAR-CLEAR-OF-THE-LAST-TRY-LINE, first cut, dead: `c926761feed10969a2d75f4478477bb1472cd89e31826a813befe680bf1bb303` (after B: `8c7cb3727c1b44544b0cc700d9c4e076b288628be0d6b3b4a07cf464718aefae`), 2026-12-23: TAKE WITH CHANGE, once the owner says yes
 
 - **The change is a name.** Main's `listenerLifecycleGuard.test.mjs` goes red with it: the guard reads any function named `watch…` as a subscription that hands back its release. `watchActionBar` is asked on every commit, returns nothing and lets go by itself. The guard is right as it is; rename the function, for example `keepActionBarHeight`. Tried in the three files that name it: that guard and three other tests, its own among them, pass, 21 of 21. Nothing a student sees changes.
 - **What it cures, on main too:** on a short laptop screen, after the last miss on a table, the bottom bar sometimes covers "That was your last try". The bar grows a second row as the question closes, and the page is scrolled with the old height. Now the bar's height is read again before the page is scrolled.
