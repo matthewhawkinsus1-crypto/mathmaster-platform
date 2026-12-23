@@ -7,7 +7,7 @@ import { tree, work } from './where.mjs';
 const [filter = '.', out = `${work}/drivers/${process.env.ENGINE || 'chromium'}`] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
 // The commands, arguments and settings are CI's own (jobs.py). A driver CI runs in two ways is two rows.
 const jobs = JSON.parse(execFileSync('python3', [`${import.meta.dirname}/jobs.py`, tree], { encoding: 'utf8' })).map((j) => ({ ...j, name: [j.file, ...j.args].join(' ') })).filter((j) => new RegExp(filter).test(j.name));
-const kind = (j) => { const t = fs.readFileSync(`${tree}/${j.file}`, 'utf8'); return /5188/.test(t) ? 'school' : /5199/.test(t) && !/spawn\(/.test(t) ? 'plain' : 'own'; };
+const kind = (j) => { if (j.server !== 'own') return j.server; const t = fs.readFileSync(`${tree}/${j.file}`, 'utf8'); return /5188/.test(t) ? 'school' : /5199/.test(t) && !/spawn\(/.test(t) ? 'plain' : 'own'; };
 // A driver already passed in this folder is not run again.
 const done = new Set((fs.existsSync(`${out}/results.tsv`) ? fs.readFileSync(`${out}/results.tsv`, 'utf8').split('\n') : []).filter((l) => l.startsWith('pass')).map((l) => l.split('\t')[2]));
 const lanes = { school: [], plain: [], own: [] }; jobs.filter((j) => !done.has(j.name)).forEach((j) => lanes[kind(j)].push(j));
