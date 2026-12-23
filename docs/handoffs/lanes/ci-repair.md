@@ -381,6 +381,27 @@ CI instead of being skipped. Cost: about half a runner minute per run. With full
 this base that test passes here, 5 of 5, none skipped. A workflow change: it reaches main only
 as a pull request the integrator opens. Audit four: take. Not run on a real runner.
 
+## 8. Night job 1: "a screen needed the final standings repair" at random (23 December 2026)
+
+**Cause: the Firestore emulator.** A listener added to a device's open Listen stream, whose
+first answer has not come back when a commit lands, can be sent the document from before the
+commit and never the committed change. Isolated with no product code
+(`slice-patches/emulator-listen-race/`): 30 web SDK clients, finishing 0 to 60 ms after the
+close lost the final on at least one client in 19 of 60 trials (never sent, by the client's
+wire log); finishing once every listener had delivered lost none in 60. The server writes
+`finished` and the final standings in one transaction; the product is not at fault.
+
+**Fix:** `slice-patches/launch-finish-waits-for-standings.patch`, on main `e9327740c`, tests
+only. Both launch certifications finish only once every screen's standings listener has
+delivered; the "no repair after a normal finish" assertion is unchanged, and a screen that
+needed the repair now prints what it heard. Both certifications pass with it (4 of 4, 11 of 11).
+
+**Not shown:** a local red run of the real certification (21 runs passed). The link to the CI
+failures is the matching signature and a measured margin of about half a second.
+
+**For the owner to know, not changed:** if real Firestore has the same race, a student in that
+position waits about 7.5 seconds for their final place, by the repair the product already has.
+
 ## Where each patch stands (23 December 2026, 01:27 UTC): six taken, one held
 
 | Patch (`slice-patches/`) | sha256 | Audit |
@@ -392,6 +413,7 @@ as a pull request the integrator opens. Audit four: take. Not run on a real runn
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
 | `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | audit eleven: NOT YET (no fault found in the code; held because nobody has shown a student can reach the fault on a production build) |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | audit four: take; owner's yes given (Q255) |
+| `launch-finish-waits-for-standings.patch` | `6b50ea39…` | at audit four |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.

@@ -1,0 +1,353 @@
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index 2e7f8f05c..70504d16c 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -50,6 +50,7 @@ import { createRequire } from 'node:module';
+ import { writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+@@ -304,7 +305,7 @@ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
+   // or read them from the server (challengeFinalRepair.js) missed a delivery,
+   // which this certification reports rather than lets the repair hide.
+   const repaired = [...finished.values()].filter((view) => view.stats?.finalRepair?.asked > 0 || view.stats?.finalRepair?.read > 0);
+-  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
++  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)} heard ${JSON.stringify(view.stats.finalHeard || [])}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+   const lineReport = await waitUntil(`${label}: the report`, async () => (await db.collection('liveChallengeReports').doc(roomId).get()).data()?.lineGraph || null, 15_000);
+   assert.equal(lineReport.players.length, entry.students.length, `${label}: the report has every student`);
+   assert.equal(lineReport.itemsCompleted, totals.completed, `${label}: the report's lines right are the receipts'`);
+@@ -419,6 +420,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+       closeAfterLastAnswerMs: close.at - lastAnswerAt,
+       roundMs: millis(closed.roundClosedAt || closed.updatedAt) - startsAtMs,
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'sprint' });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
+     });
+@@ -510,6 +512,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+       reveals.push({ round: roundIndex + 1, ...facts, mistake: { students: facts.mistake.students, label: facts.mistake.label }, closeAfterLastAnswerMs: close.at - lastAnswerAt });
+     }
+     report.classic = { students: CLASSIC_CLASS, rounds: reveals };
++    await waitForStandingsHeard({ farm, roomId, label: 'classic' });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
+     });
+@@ -566,6 +569,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+       firstBatchBytesMax: Math.max(...[...views.values()].map((view) => lineRecord(view, roomId, 0).firstBatchBytes)),
+       lateBatchesDropped: [...views.values()].filter((view) => lineRecord(view, roomId, 0).finalRefusal).length,
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'rush' });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
+     });
+diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+index 2ccefc589..2226555ea 100644
+--- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
++++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+@@ -52,6 +52,7 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+@@ -130,7 +131,7 @@ const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, appli
+ const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
+   const repaired = [...views.values()]
+     .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
+-    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
++    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))} heard ${JSON.stringify(view.stats?.finalHeard || [])}`);
+   assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+ };
+ 
+@@ -526,6 +527,7 @@ for (const size of SIZES) {
+ 
+       await playRounds(entry, farm, roomId);
+       const privateAtLastClose = await privatePlayers(roomId);
++      await waitForStandingsHeard({ farm, roomId, label });
+       await teacherCall(entry, 'finishLiveChallenge', { roomId });
+       const views = await waitUntil(`${label}: not every screen reached the finished game`, async () => {
+         const all = await farm.views();
+@@ -655,6 +657,7 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
+       },
+     });
+     const privateAtLastClose = await privatePlayers(roomId);
++    await waitForStandingsHeard({ farm, roomId, label });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const views = await waitUntil(`${label}: finished on every screen`, async () => {
+       const all = await farm.views();
+@@ -704,6 +707,7 @@ test('a screen that never hears the final standings shows them from one server r
+     await playRounds(entry, farm, roomId);
+     const privateAtLastClose = await privatePlayers(roomId);
+     const finishSentAt = Date.now();
++    await waitForStandingsHeard({ farm, roomId, label });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const views = await waitUntil(`${label}: finished on every screen`, async () => {
+       const all = await farm.views();
+@@ -768,6 +772,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
+       graphBatchBytesTotal: payloads.reduce((total, bytes) => total + bytes, 0),
+       roundFetches: sum(views, (view) => view.stats.requests.getGraphFeatureRushRound),
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'rush' });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const finished = await waitUntil('rush finished on every screen, with its final standings', async () => {
+       const all = await farm.views();
+@@ -866,6 +871,8 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
+       // eslint-disable-next-line no-await-in-loop
+       const privateAtLastClose = await privatePlayers(roomId);
+       // eslint-disable-next-line no-await-in-loop
++      await waitForStandingsHeard({ farm, roomId, label });
++      // eslint-disable-next-line no-await-in-loop
+       await teacherCall(entry, 'finishLiveChallenge', { roomId });
+       // eslint-disable-next-line no-await-in-loop
+       const views = await waitUntil(`${label}: finished on every screen`, async () => {
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index a2a356b3c..7e2d8d5d3 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -171,6 +171,17 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   // from the server and handed one to the screen, and how many final
+   // snapshots a `loseFinalStandings` profile kept from the screen.
+   tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
++  // What this screen heard about the finish, in order, each with its clock
++  // time in ms: the standings listener attaching, each standings snapshot's
++  // kind, the room turning finished, and each step of the repair. A
++  // certification prints it for a screen that needed the repair, so the
++  // failure says whether the final was ever delivered (screensHeardStandings.mjs).
++  tally.finalHeard ||= [];
++  const FINAL_HEARD_KEEP = 16;
++  const noteFinalHeard = (what) => {
++    tally.finalHeard.push(`${Date.now()} ${what}`);
++    if (tally.finalHeard.length > FINAL_HEARD_KEEP) tally.finalHeard.shift();
++  };
+   const device = {
+     studentId,
+     profile,
+@@ -779,7 +790,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     ...service,
+     watchLiveChallengeStandings: (roomId, onValue, onError) => {
+       listenerFresh.standings = false;
++      noteFinalHeard('standings listener attached');
+       return service.watchLiveChallengeStandings(roomId, (snapshot) => {
++        noteFinalHeard(`standings ${snapshot?.kind || 'none'}`);
+         if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
+           tally.finalRepair.lostFinals += 1;
+           return;
+@@ -805,15 +818,18 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     finalRepair = createFinalStandingsRepair({
+       ensure: (payload) => {
+         tally.finalRepair.asked += 1;
++        noteFinalHeard('repair asked');
+         return request('ensureLiveChallengeFinalStandings', payload);
+       },
+       readFinal: (forRoom) => {
+         tally.finalRepair.read += 1;
++        noteFinalHeard('repair read');
+         return readFinalStandingsFromServer(device.firebase.db, forRoom);
+       },
+       onFinal: (forRoom, snapshot) => {
+         if (device.closed || forRoom !== device.roomId) return;
+         tally.finalRepair.applied += 1;
++        noteFinalHeard('repair applied');
+         device.projection = snapshot;
+         deriveStandings();
+         render();
+@@ -826,6 +842,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   const syncFinalRepair = () => {
+     const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
+       && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
++    if (device.room?.status === 'finished' && device.finishHeardFor !== device.roomId) {
++      device.finishHeardFor = device.roomId;
++      noteFinalHeard(`room finished (final ${missing ? 'missing' : 'not missing'})`);
++    }
+     finalRepair?.update({ roomId: device.roomId, missing });
+   };
+ 
+@@ -918,6 +938,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+         studentId,
+         roomId: device.roomId,
+         invite: device.invite ? { roomId: device.invite.roomId, playerKey: device.invite.playerKey } : null,
++        // The standings listener: null when none is attached, false until it has
++        // delivered since it was attached, then true (screensHeardStandings.mjs).
++        standingsHeard: standingsFor ? listenerFresh.standings : null,
+         // Whether this screen follows its invite pointer now (followInvites).
+         inviteListener: Boolean(device.stops.invite),
+         inviteHeard: device.inviteHeard ? { ...device.inviteHeard } : null,
+diff --git a/tests/integration/support/screensHeardStandings.mjs b/tests/integration/support/screensHeardStandings.mjs
+new file mode 100644
+index 000000000..31b9de06c
+--- /dev/null
++++ b/tests/integration/support/screensHeardStandings.mjs
+@@ -0,0 +1,43 @@
++/*
++ * FINISH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
++ *
++ * A student's screen opens its standings listener when a question-set round
++ * closes (liveChallengeSimStudent.mjs, as LiveChallengeStudent.jsx does). A
++ * certification that finishes the match a moment later raced the Firestore
++ * emulator: a listener added to a device's open Listen stream, whose first
++ * snapshot had not yet come back when the finish committed, was sometimes
++ * sent the standings from BEFORE the finish, after it, and then never the
++ * final ones. The screen waited, asked for the repair (challengeFinalRepair.js)
++ * and read its final from the server, and the certification's "a normal
++ * finish needs no repair" failed: once on #913 and once on #902 (22 December
++ * 2026), each on one of 30 screens, each passing when run again.
++ *
++ * Measured against the emulator alone (cloud-firestore-emulator v1.19.8, 30
++ * web SDK clients, 60 trials each way): finishing 0 to 60 ms after the close,
++ * 19 trials lost the final on at least one client, and the client's own wire
++ * log shows the final was never sent to it; a later write to the same
++ * document was. Finishing once every client's listener had delivered: none
++ * in 60. The server SDK, which opens a stream per listener, lost none.
++ *
++ * So the certifications wait here before they finish a match. It is a
++ * condition, not a pause: it returns as soon as every screen on the room that
++ * has a standings listener has heard from it, and it fails, naming the
++ * screens, if one never does. What the finish must then do is unchanged.
++ */
++
++/** The screens on `roomId` whose standings listener is attached and has delivered nothing since. */
++export const standingsNotYetHeard = (views, roomId) => [...(views?.values?.() || [])]
++  .filter((view) => view && view.roomId === roomId && view.online !== false && view.frozen !== true && view.standingsHeard === false)
++  .map((view) => view.studentId);
++
++export const waitForStandingsHeard = async ({ farm, roomId, label, timeoutMs = 15_000, pollMs = 50, now = Date.now, sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }) }) => {
++  const deadline = now() + timeoutMs;
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const waiting = standingsNotYetHeard(await farm.views(), roomId);
++    if (!waiting.length) return;
++    if (now() >= deadline) throw new Error(`${label}: before the finish, ${waiting.length} screens' standings listeners had delivered nothing in ${timeoutMs} ms: ${waiting.slice(0, 10).join(', ')}`);
++    // eslint-disable-next-line no-await-in-loop
++    await sleep(pollMs);
++  }
++};
+diff --git a/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
+new file mode 100644
+index 000000000..2eaafcf3d
+--- /dev/null
++++ b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
+@@ -0,0 +1,119 @@
++// THE LAUNCH CERTIFICATIONS FINISH A MATCH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
++//
++// "Graph the Line Sprint, 30 students" failed at random in CI (#913 and #902,
++// 22 December 2026): one screen of thirty needed the final standings repair
++// after a normal finish. The cause is the Firestore emulator, not the match:
++// a listener added to an open Listen stream whose first snapshot has not come
++// back when a commit lands can be sent the document from before the commit,
++// after it, and never the committed one (tests/integration/support/
++// screensHeardStandings.mjs has the measurement). The certifications now wait
++// for every screen's standings listener to have delivered before they finish.
++//
++// Here: the rule that says which screens are still waiting, the wait itself
++// with the clock held, and that every finish in both certifications follows
++// it and still asserts that no screen needed the repair.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { standingsNotYetHeard, waitForStandingsHeard } from '../integration/support/screensHeardStandings.mjs';
++
++const read = (file) => readFileSync(new URL(`../integration/${file}`, import.meta.url), 'utf8');
++const screens = (...list) => new Map(list.map((view) => [view.studentId, view]));
++const view = (studentId, fields = {}) => ({ studentId, roomId: 'room-1', online: true, frozen: false, standingsHeard: true, ...fields });
++
++test('a screen is still waiting when its standings listener is attached and has delivered nothing', () => {
++  const views = screens(
++    view('heard'),
++    view('attached-not-heard', { standingsHeard: false }),
++    view('no-listener', { standingsHeard: null }),
++    view('offline', { standingsHeard: false, online: false }),
++    view('frozen', { standingsHeard: false, frozen: true }),
++    view('another-room', { standingsHeard: false, roomId: 'room-2' }),
++    view('not-on-a-room', { standingsHeard: false, roomId: null }),
++  );
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1'), ['attached-not-heard']);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-2'), ['another-room']);
++  assert.deepEqual(standingsNotYetHeard(new Map(), 'room-1'), []);
++  assert.deepEqual(standingsNotYetHeard(null, 'room-1'), []);
++});
++
++// A farm whose screens hear their standings at given clock times; the clock moves only when the wait sleeps.
++const heldClock = (heardAt) => {
++  let nowMs = 0;
++  const slept = [];
++  let reads = 0;
++  return {
++    farm: { views: async () => { reads += 1; return screens(...Object.entries(heardAt).map(([id, at]) => view(id, { standingsHeard: nowMs >= at }))); } },
++    now: () => nowMs,
++    sleep: async (ms) => { slept.push(ms); nowMs += ms; },
++    slept,
++    reads: () => reads,
++  };
++};
++
++test('the wait returns the moment every screen has heard, and not before', async () => {
++  const clock = heldClock({ a: 0, b: 120, c: 260 });
++  await waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'sprint', pollMs: 50, now: clock.now, sleep: clock.sleep });
++  assert.equal(clock.now(), 300, 'the first poll at or after 260 ms');
++  assert.deepEqual(clock.slept, [50, 50, 50, 50, 50, 50]);
++});
++
++test('with every screen already heard it reads once and does not sleep', async () => {
++  const clock = heldClock({ a: 0, b: 0 });
++  await waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'sprint', now: clock.now, sleep: clock.sleep });
++  assert.equal(clock.reads(), 1);
++  assert.deepEqual(clock.slept, []);
++});
++
++test('a screen that never hears fails the scenario, by name, and is not waited for without end', async () => {
++  const clock = heldClock({ a: 0, 'never-1': Infinity, 'never-2': Infinity });
++  // A wait with no end would spin here for ever: the held clock gives it a bound to trip over.
++  const sleep = clock.sleep;
++  clock.sleep = async (ms) => { assert.ok(clock.now() < 5_000, 'the wait went on past its limit'); await sleep(ms); };
++  await assert.rejects(
++    waitForStandingsHeard({ farm: clock.farm, roomId: 'room-1', label: 'classic', timeoutMs: 1_000, pollMs: 100, now: clock.now, sleep: clock.sleep }),
++    (error) => {
++      assert.match(error.message, /^classic: before the finish, 2 screens' standings listeners had delivered nothing in 1000 ms: never-1, never-2$/);
++      return true;
++    },
++  );
++  assert.equal(clock.now(), 1_000);
++});
++
++test('the simulated screen reports its standings listener: none, attached and silent, or heard', () => {
++  const student = read('support/liveChallengeSimStudent.mjs');
++  assert.match(student, /standingsHeard: standingsFor \? listenerFresh\.standings : null,/);
++  // Attaching makes it silent again, and only a delivery the screen is given makes it heard.
++  const wrapper = student.slice(student.indexOf('watchLiveChallengeStandings: (roomId, onValue, onError) => {'), student.indexOf('watchLiveChallengePlayerSummary: (roomId, ownStudentId, onValue, onError) => {'));
++  assert.match(wrapper, /listenerFresh\.standings = false;[\s\S]*return service\.watchLiveChallengeStandings\(roomId, \(snapshot\) => \{[\s\S]*listenerFresh\.standings = true;\n\s*onValue\?\.\(snapshot\);/);
++  // A final kept from the screen on purpose (loseFinalStandings) is not a delivery.
++  assert.ok(wrapper.indexOf('tally.finalRepair.lostFinals += 1;') < wrapper.indexOf('listenerFresh.standings = true;'));
++});
++
++for (const [file, finishes] of [['lineGraphLaunch/lineGraphLaunchCertification.test.mjs', 3], ['liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs', 5]]) {
++  test(`${file}: every finish follows the wait, and no finish is without it`, () => {
++    const source = read(file);
++    assert.match(source, /^import \{ waitForStandingsHeard \} from '\.\.\/support\/screensHeardStandings\.mjs';$/m);
++    const lines = source.split('\n');
++    const finishLines = lines.map((line, index) => [line, index]).filter(([line]) => /await teacherCall\(entry, 'finishLiveChallenge', \{ roomId \}\);/.test(line));
++    assert.equal(finishLines.length, finishes, 'the finishes this test knows of');
++    for (const [, index] of finishLines) {
++      const before = lines.slice(Math.max(0, index - 2), index).filter((line) => !/eslint-disable-next-line/.test(line)).at(-1);
++      assert.match(before, /^\s*await waitForStandingsHeard\(\{ farm, roomId, label(?:: '\w+')? \}\);$/, `line ${index + 1}: the line before the finish`);
++    }
++    assert.equal((source.match(/waitForStandingsHeard\(/g) || []).length, finishes);
++    // What the finish must do is unchanged: no screen may need the repair.
++    assert.match(source, /a screen needed the final standings repair after a normal finish \(a lost delivery\)/);
++    // And a screen that did need it says what it heard.
++    assert.match(source, /heard \$\{JSON\.stringify\(view\.stats\??\.finalHeard \|\| \[\]\)\}/);
++  });
++}
++
++test('the simulated screen keeps what it heard about the finish, in order, and only the last sixteen', () => {
++  const student = read('support/liveChallengeSimStudent.mjs');
++  for (const note of ["noteFinalHeard('standings listener attached');", 'noteFinalHeard(`standings ${snapshot?.kind || \'none\'}`);', "noteFinalHeard('repair asked');", "noteFinalHeard('repair read');", "noteFinalHeard('repair applied');", "noteFinalHeard(`room finished (final ${missing ? 'missing' : 'not missing'})`);"]) {
++    assert.ok(student.includes(note), note);
++  }
++  assert.match(student, /const FINAL_HEARD_KEEP = 16;/);
++  assert.match(student, /if \(tally\.finalHeard\.length > FINAL_HEARD_KEEP\) tally\.finalHeard\.shift\(\);/);
++});
