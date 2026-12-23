@@ -26,6 +26,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 9, FUNCTION-NOTATION-IS-NOT-A-PRODUCT `fc03a2592fe8…`, on patch 5 | **DO NOT TAKE** this cut: it marks right answers wrong, and four existing tests fail |
 | Tool-sample 8, count of fraction-sum keys `14dcf0f94d66…` | What it counts is right. Whether it may be run is audit four's verdict |
 | GEOMETRY-A6-SHAPES-SWITCH `5fc176f828f8…`, on GEOMETRY-B2 | **TAKE** for the marking, both switches off |
+| GEOMETRY-A7-PRINT `99d77211a4a6…`, on GEOMETRY-A6 | **TAKE WITH CHANGES**: no student copy shows an answer, but some "put in order" keys leave lines without a number |
 | PLANE-SPACE-2 to 7, cut again (`48956ac12a21…`, `2b40f5313213…`, `f2e2618de3be…`, `6b5bef1e2bc8…`, `f2c966955c89…`, `0412110b0709…`) | **TAKE** for the marking, switch off, each once its full run is clean. **Patches 2 and 3 are final**: the lane reports 22,117 tests, 0 fail, 2 skipped on each (their runs, not mine). 4 to 7 were cut again for the screens; every line they change in server code and emulator tests is the same as in the cut I read. The owed change is made: the off build is main's, file for file. The screens are audit eight's |
 | ADDITIVE-INVERSE-QUESTION `fbce7ccd2416…`, on main `870b3d781` | **TAKE**, final: the lane reports a clean full run (22,112 tests, 0 fail) |
 | ANSWER-CHECK `97d5c7d44137…` and ANSWER-CHECK-2 `9134298edc59…` | **TAKE** both: nothing loads them. What was owed is in ANSWER-CHECK-3 |
@@ -917,3 +918,15 @@ Both patches together, tree `c2d7f0e20949`: 22,109 tests, 22,107 pass, 0 fail, 2
   2. **A hint that names a wrong answer another way passes:** "The answer is 5.", "x is 5", "x = 10/2 = 5", "x = 5 (check it)", "There is no solution."
 - **Smaller:** "Solve 2x + 3 = 7. No solution." is "checked". Those words are plain only inside "decide whether it has…". The answer `x = 2 (x = 2 is extraneous)` is "checked" too.
 - **Not run by me:** the full suite on this tree (the lane's: 22,202 tests, 0 fail), the build.
+
+## GEOMETRY-A7-PRINT (`99d77211a4a6…`, on GEOMETRY-A6, tree `06c806b6f93e`): TAKE WITH CHANGES
+
+Asked: does a student copy show an answer, and is every answer on a key right? I made 12,000 random questions of my own, 9,447 of them usable, and sent what each key prints to the server's grader (naming the moves apart, where the key prints the author's own moves).
+
+- **Student copies: none showed an answer.** Proofs to write and to put in order have empty cells, linked lines are empty where asked, and a figure to place shows only the one given.
+- **Keys the grader marks right:** all 2,028 proofs to write, all 996 to link, all 1,459 figures to place, all 1,985 rules.
+- **The fault: 426 of 1,110 "put in order" keys leave lines with no number**, and for 136 the order printed is marked wrong. It happens when a line has two ways with the same reason. The key takes one way, and drops the lines only the other uses, though the student must place every line. Four lines show it: AB = CD (given), CD = EF (given), EF = CD (symmetric), AB = EF (transitive, from the first and third, or the first and second). The key leaves EF = CD without a number. The question check accepts that question.
+- **Owed:** number every line, with the one to prove last; and a test with two ways for one reason.
+- **Smaller:** a dilation by 1/3 prints "a factor of 0.333333333", and its rule "(0.333333333x, 0.333333333y)". Both are marked right, but a teacher would write 1/3.
+- **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
+- **Not run by me:** the full suite, the PDF in a browser.
