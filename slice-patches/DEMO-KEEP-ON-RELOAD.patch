@@ -1,0 +1,99 @@
+diff --git a/tests/browser/teacherWorkflow/demoEveryScreen.mjs b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+index 920e1313bb07145426163c1c2640539108742149..fa2dc7426024c2231a4dc935162559c699ca3218 100644
+--- a/tests/browser/teacherWorkflow/demoEveryScreen.mjs
++++ b/tests/browser/teacherWorkflow/demoEveryScreen.mjs
+@@ -228,11 +228,29 @@ const walkClassic = async (part, parts) => {
+   await page.context().close();
+ };
+ 
++// Start fresh, do something, press reload: it is still done.
++const reloadKeepsTheWork = () => attempt('a reload keeps the work', async () => {
++  const { page } = await openSchool('new');
++  const seenBefore = () => page.evaluate(() => {
++    const path = 'studentSupportEvents/reload-check';
++    const kept = Boolean(globalThis.__mmHarnessStore.get(path));
++    globalThis.__mmHarnessStore.set(path, { note: 'done before the reload' });
++    return kept;
++  });
++  await seenBefore();
++  await page.waitForTimeout(1000);
++  await page.reload({ waitUntil: 'networkidle' });
++  await page.locator('nav').first().waitFor({ timeout: 40000 });
++  if (!await seenBefore()) empty.push('a reload keeps the work: what was done before it is gone');
++  await page.context().close();
++});
++
+ const only = process.argv[2];
+ const half = Math.ceil(TEACHER_PLACES.length / 2);
+ await Promise.all([
+   ...(only === 'classic' ? [] : [walkPlaces(TEACHER_PLACES.slice(0, half), { opening: true }), walkPlaces(TEACHER_PLACES.slice(half))]),
+   ...(only === 'new' ? [] : [walkClassic(0, 2), walkClassic(1, 2)]),
++  reloadKeepsTheWork(),
+ ]);
+ await browser.close();
+ 
+diff --git a/tests/browser/teacherWorkflow/demoWork/pageClock.js b/tests/browser/teacherWorkflow/demoWork/pageClock.js
+index ff3cb76aadcc5668597f669201230d612d3d2a1d..a556ae4ba663aff280430fa225b34c0a11bd6e2a 100644
+--- a/tests/browser/teacherWorkflow/demoWork/pageClock.js
++++ b/tests/browser/teacherWorkflow/demoWork/pageClock.js
+@@ -78,5 +78,13 @@ export function startPageClock({ start, zone, file }, makeClock) {
+   const clock = makeClock({ RealDate, RealFormat: Intl.DateTimeFormat, now: () => RealDate.now() + shift, zone });
+   window.Date = clock.SchoolDate;
+   Intl.DateTimeFormat = clock.SchoolFormat;
+-  window.__demoSchool = { file, begin, another };
++  // Start fresh is done once: its word leaves the address, so a reload, or the page opened from the tab's history, keeps
++  // what the visitor has done. Called when the new school is saved.
++  const started = () => {
++    const here = new URL(window.location.href);
++    if (!here.searchParams.has('reset')) return;
++    here.searchParams.delete('reset');
++    window.history.replaceState(window.history.state, '', here);
++  };
++  window.__demoSchool = { file, begin, another, started };
+ }
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index c559a45e2920f562e53ee69683952b7267dd25f2..645cb635d7ac631cf89d65c38c0266a044e257a1 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -313,6 +313,7 @@ const loadOrSeed = async () => {
+     Object.entries(school).forEach(([path, data]) => put(path, revive(data)));
+     unsaved.clear();
+     await sharedSchool.start(school);
++    window.__demoSchool.started();
+     return;
+   }
+   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
+diff --git a/tests/platform/demoSchoolClock.test.mjs b/tests/platform/demoSchoolClock.test.mjs
+index 58d0b655512db6c253d6710fd0264b2366b158a4..375dc271ac625cdffc7ea94024af1dd92233349c 100644
+--- a/tests/platform/demoSchoolClock.test.mjs
++++ b/tests/platform/demoSchoolClock.test.mjs
+@@ -49,13 +49,14 @@ test('the demo opens on the school morning: fresh, the next day, and never outsi
+   const kept = new Map();
+   const saved = { window: globalThis.window, localStorage: globalThis.localStorage, Date, Format: Intl.DateTimeFormat };
+   const HOUR = 3600000;
+-  /** The page's clock at a visitor's real moment: what it reads, and whether the school there is an old one. */
+-  const open = (search, real) => {
+-    const page = { location: { search }, addEventListener: () => {} };
++  /** The page's clock at a visitor's real moment: what it reads, and whether the school there is an old one. `then`: its address once the school has started. */
++  const open = (search, real, { then = false } = {}) => {
++    const page = { location: { search, href: `https://demo.example/page${search}` }, addEventListener: () => {}, history: { state: null, replaceState: (state, title, to) => { page.address = new URL(to).search; } } };
+     class Visitor extends saved.Date { static now() { return real; } }
+     Object.assign(globalThis, { window: page, Date: Visitor });
+     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) } });
+-    try { startPageClock({ start, zone: ZONE, file: '/school' }, clockIn); return { now: page.Date?.now(), another: page.__demoSchool?.another }; } finally {
++    try { startPageClock({ start, zone: ZONE, file: '/school' }, clockIn); if (then) page.__demoSchool.started();
++      return then ? page.address : { now: page.Date?.now(), another: page.__demoSchool?.another }; } finally {
+       Object.assign(globalThis, { window: saved.window, Date: saved.Date });
+       Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: saved.localStorage });
+       Intl.DateTimeFormat = saved.Format;
+@@ -66,6 +67,10 @@ test('the demo opens on the school morning: fresh, the next day, and never outsi
+   assert.deepEqual(open(PREVIEW, visit), { now: start, another: false }, 'the first visit');
+   assert.deepEqual(open(PREVIEW, visit + HOUR), { now: start + HOUR, another: false }, 'an hour on, the same school');
+   assert.deepEqual(open(`${PREVIEW}&reset=1`, visit + 2 * HOUR), { now: start, another: false }, 'Start fresh');
++  // The tab Start fresh opened, reloaded: the address no longer asks for a fresh school, and the day goes on.
++  const reloaded = open(`${PREVIEW}&reset=1&fullClass=1`, visit + 2 * HOUR, { then: true });
++  assert.equal(reloaded, `${PREVIEW}&fullClass=1`);
++  assert.deepEqual(open(reloaded, visit + 3 * HOUR), { now: start + HOUR, another: false }, 'a reload');
+   assert.deepEqual(open(PREVIEW, visit + 26 * HOUR), { now: start, another: true }, 'the next day');
+   assert.deepEqual(open('?demo=1', visit), { now: undefined, another: undefined }, 'the video school keeps real time');
+ });

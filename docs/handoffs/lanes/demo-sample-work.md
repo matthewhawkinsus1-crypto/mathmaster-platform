@@ -2,6 +2,45 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 23 December 2026, 08:05 UTC: the audit's last two lines, and a reload keeps the work. The final ten
+
+**Use this table.** The eight in the section below are unchanged; two follow them. **Take all ten together, in this order.**
+
+On the preview's present head, `e8dc866bb163cac4f30ba8b0657a284ffa73b1c5`, tree `bdb38e843e613825e4cb472fdce22689d27a1e7c`:
+
+| Patch (`slice-patches/`) | sha256 | Tree after |
+| --- | --- | --- |
+| `DEMO-TRUE-SCREENS-2` | `fad337501ef821d219dc48224fbcb8815bd495b17f84e00aaa89ee49beb97d77` | `e92e68132a7c30fa4250fe014f3d012e8678fb88` |
+| `DEMO-WORK` | `d3ad1cbdef0c474c03fbd868e1e2d23e81455ae9b51c74049d6cbda7659355f8` | `e96614d8dcd4880779c7cd039b2ee7617cf60e65` |
+| `DEMO-GOALS` | `da5f1bc7cb5797db7df928680f5806f4baa5d037267df5272b717a444e454b8a` | `9b270fee2f30b3fad3a7494475039201314ae7bf` |
+| `DEMO-CLASSROOM` | `052b5a1bee4bec22fc07659c72cd38b271c8d21d89ae2cc2d44dff3cbce8859a` | `45877a385d22b07a506d59886d57688f21109cc6` |
+| `DEMO-FULL-CLASS` | `d959bfb9f6b037341ffa0a6dcbf985722707b3d9d6e8a468f2f0a40f33dfba10` | `ed81769324e838b6773ec972669a5d01624482a0` |
+| `HELD-DEMO-WORDS` | `644e10e206ffdeec3ea7c41af0b4709aae42ec5faa8feafebfc1b30a67e75b74` | `b04bbb5aa623ed85c918a752a11eff06fde0c373` |
+| `HELD-DEMO-CI-LIST` | `c631f302f942f69bcfab2a742de4a5dd7e14f5f272fab7ebb2a3f5b9d72caad3` | `f96ea89e70727579f94846ab0b5d2d08e095d3b5` |
+| `HELD-DEMO-RESULTS` | `87cb3c6c06996618afc48bfeded30bc4b6b689c4d507095c78fe4f7a7ec51fb4` | `d749cf4fd17546ac3d0b02a231598797c7693ad6` |
+| `HELD-DEMO-LAST-TWO` | `b1c80469451d13c7cf997277d2fb7603de09f94181da950fecd8b8a9b51699c2` | `fe5bad927363f784bc448e7adbc8a6cefe3c8a35` |
+| `DEMO-KEEP-ON-RELOAD` | `3d585217b815671e3770ea3ef0477f2855303b5f71b2db8a2711ab59c3110813` | `d69e00384b0c3342a598742b9bc9b81ea01855ab` |
+
+On the audited base `19a69d6ac337`, the last two give `376f066c1a20447b3189d774747007d160005a21` and `fcb2b669ff6fb3eb956b480d25d2a9b43db63394`.
+
+- **`HELD-DEMO-LAST-TWO` is the audit's `CHANGE-3-LAST-TWO.patch`,** line for line, and ends at its tree `fe5bad927363`. The start page now says "who has not started", and a goal set as Devon is on the teacher's Goals page at once. It is held because of the start page.
+- **`DEMO-KEEP-ON-RELOAD`** (not held; four files under `tests/`). Start fresh now happens once, and then its word leaves the address. So a reload, or going back to that tab, keeps what the visitor has done.
+
+| Run | Result |
+| --- | --- |
+| `demoEveryScreen.mjs`, with a new step: start fresh, do something, reload | Green. **Red on the build before it:** "what was done before it is gone" |
+| `demoSchoolClock.test.mjs`, the same rule in Node | 3 of 3. Red with the rule taken out |
+| The preview's own driver | Passes |
+| The nine demo test files | All pass |
+| Full platform suite, on all ten | 22,503 tests: 22,501 pass, 0 fail, 2 skipped |
+
+### The lanes lead's questions, answered
+
+1. **TEAMS, "five of six tabs empty": cured by `DEMO-CLASSROOM`, for Algebra II, Period 3 only.** All six tabs were opened there. **Routes & make-ups** lists 24 lesson parts and **Files** lists 10 lessons. **TEAMS gradebook** lists what the sync would send. **Sync** says "Linked, nothing sent yet". **Differences** and **Outlook** say that TEAMS has not been read yet, and what to press: with nothing read back, that is all a real district would see. Periods 1 and 5 still say "Not linked".
+2. **Files, "Variables on Both Sides", all 30 with no grade: cured by `DEMO-WORK`,** not by `HELD-DEMO-RESULTS`. The class has now done it: 54 finalized grades, ready to export, and 3 held back.
+3. **The Schedule change is in `DEMO-FULL-CLASS`,** not in `DEMO-CLASSROOM`. They land together.
+4. **Under the held patch `CLASS-PAGE-COUNTS-ALL-SUPPORTS` the Class page's box should read 1** for Algebra II, Period 3, and 0 for the others: Oakley Garza alone has supports. That is worked out from the records; I have not run the two together.
+
 ## 23 December 2026, 07:10 UTC: the audit's two changes are in. The final eight
 
 **Use this table. The hashes of `DEMO-FULL-CLASS` and `HELD-DEMO-WORDS` in the sections below are out of date.**
@@ -390,6 +429,9 @@ The last two show nothing until product fixes land: the evidence lane's patches 
 
 ## Verdicts and rulings received
 
+- **23 December 2026, 07:43 UTC, the lanes lead, the audit's FINAL verdicts at `415b31c50`:** "TAKE: DEMO-TRUE-SCREENS-2, DEMO-WORK, DEMO-GOALS, DEMO-FULL-CLASS d959bfb9f6b0, HELD-DEMO-CI-LIST, HELD-DEMO-RESULTS; DEMO-CLASSROOM only together with DEMO-FULL-CLASS; HELD-DEMO-WORDS 644e10e206ff TAKE WITH CHANGE, one phrase: the start page says Home shows "who is stuck"; it should say "who has not started". Recommended, and I make it required because a visitor will do exactly this: a goal just set as Devon is missing from the teacher's Goals page if you go straight there". This replaces the 07:35 verdicts on the cut before it.
+- **23 December 2026, 07:35 UTC, the lanes lead:** "reloading the tab that "Start fresh" opened wipes everything done so far, because its address keeps the reset; a visitor who presses reload loses their work. Cure: the reset happens once and the address no longer carries it; a test that a reload keeps the work."
+- **23 December 2026, 07:13 UTC, the lanes lead:** "Message a family" is struck. The Class page's supports count: "agreed, leave the data; 0 is true". "The 10 minutes left in the big class when the demo opens is the owner's to accept, and I tell them."
 - **23 December 2026, 06:35 UTC, the audit** (`claude/lane-ll-audit-demo-school` at `f5d279ed0`), at `985a346c1`: **TAKE** for DEMO-TRUE-SCREENS-2, DEMO-WORK, DEMO-GOALS, HELD-DEMO-CI-LIST and HELD-DEMO-RESULTS. **TAKE WITH CHANGE** for DEMO-CLASSROOM ("Setup > Schedule still says Period 5 is Standard on the screen that explains Honors, and calls Period 3 Algebra I: four lines add the missing record; one test line stops a condition being typed in the plan's note") and for HELD-DEMO-WORDS, old cut ("the exit ticket opens at 11:10 while the Warm-Up is still open, not after it; "thirteen lessons" is now nineteen; one page still says Goals shows a made-up class"). The lanes lead: "Landing rule recorded: all seven together, never part. Then the full suite on the final seven on main 2e9ff54b9927." DEMO-FULL-CLASS is not judged yet.
 - **23 December 2026, 06:37 UTC, the teacher data screens lane:** "Message a family" works on the preview's own command; its row is struck.
 - **23 December 2026, 05:54 UTC, the lanes lead, on group 5:** "(1) Periods 1 and 3 keep different times, but the class a visitor finds AT WORK when the demo opens should be the full one, 30 students, not the 12: move the times so the 30-student class is the one in session at the demo's clock, as a small change on top of DEMO-CLASSROOM, unless that breaks something you can name. (2) The video school stays untouched until the owner says yes; I ask him about the one flag. (3) The two held patches and the fourth file under scripts/ (scripts/preview-new-student-view-drive.mjs) go on my board for the integrator together with the four […] (4) Two demo faults sent to you earlier belong in the next slice […] Say which slice takes each. (5) Open the supports count on the Class page and confirm it reads 1, as Readiness does. Then go on in your order."
