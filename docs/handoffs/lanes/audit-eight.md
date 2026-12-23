@@ -199,9 +199,36 @@ sha256 `4a36f4319b94`, on `bbd1feda0876` (the head of `COURSES-FIRST-LOAD`), tre
 - Fourteen faults of mine: 11 red. Two of the greens are item 4. The third put only a mark's number in the "not marked" label; the same fault with the angle written out is red.
 - Not run by me: the full suite on this tree (the lane's: 22,316 tests, 22,314 pass, 0 fail, 2 skipped), a real phone (touch was sent through the browser), a real screen reader, and other controls pressed while a slow verdict is on its way.
 
+### The landing files for polish batches five to twelve, fourth cut (no switch)
+
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`2af7145c8`), cut on main `5083a3cd6aac`, which has #901. **TAKE for all eight, in order, with the owner's yes, once the lane's full platform run and the five shared walks on this cut are clean.** Nothing else is owed. This is the cut to land; every earlier one is void.
+
+| File | sha256 | Tree after it |
+| --- | --- | --- |
+| `01-BATCH-FIVE` | `226392b17d0f` | `62cb2a9c60bb` |
+| `02-BATCH-SIX` | `5c71efa8bd62` | `acc196f826de` |
+| `03-BATCH-SEVEN` | `d9de767639b9` | `57c3f4cea91a` |
+| `04-BATCH-EIGHT` | `c22b167b0448` | `a180bb7c624d` |
+| `05-BATCH-NINE` | `88bba10bbde1` | `a27bccca5014` |
+| `06-BATCH-TEN` | `f088a1223396` | `8b9b3e59086f` |
+| `07-BATCH-ELEVEN` | `c087e482aa2f` | `0f3d70606498` |
+| `08-BATCH-TWELVE` | `b0a8ab5d3bda` | `99ec65708efb` |
+
+- **A fault I missed in the third cut, found by the lane.** File 07 named a workflow step "Sessions per week: each button says its own number". A colon and a space there is not valid YAML, so `student-teacher-journeys.yml` could not be read and none of its jobs would have run. I had approved it in the single patch, in the landing files and on two later mains. My runs could not show it: they start each browser check by hand, and no platform test reads the file as YAML. Main never had it.
+- **What I do about it from now on,** for every patch: read every workflow file with a YAML parser, compare the jobs and steps with main, and check that each script a new step runs is there. The other patch trees I still have pass the parse; only those with this patch fail it.
+- **Workflows in this cut:** every file parses after each of the eight. All 96 jobs of main are there, no step is lost, 41 are added, and every script they run exists.
+- **Against the third cut,** line by line: the step's name, three lines in `TeacherHome.jsx` and one longer browser check. Everything else but ledger records is the same.
+- **The join with #901** keeps both sides. A teacher who teaches none of the school's classes is still told who to ask. They no longer see an empty live room below it, which could only say "0 of 0 present students working". That is right, and it is part of what the owner is asked to approve.
+- Ledger 0 after each file and on the whole; lint 0.
+- **Browser checks, in GitHub's font:** 44 of 44 exit 0 on the first run: the set's 41, and `colleagueClassJourneys` (#901's), `setupGuardJourneys` and `practicePassSwitchJourneys`.
+- **Platform tests:** the 560 files that name a file changed by the set or by main since `6cfea1a5890e`, or that read the workflows: 5,689 tests, 5,689 pass.
+- **Not run by me:** the full platform suite on this cut, and the five walks. All five walks passed, the lane says, on the third cut's tree in GitHub's font.
+
 ### The landing files for polish batches five to twelve, third cut (no switch)
 
-`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`1e9160c00`), cut on main `0d0883f236ff`. **TAKE for all eight, in order, with the owner's yes.** Nothing is owed. This is the cut to land.
+**Withdrawn, on every main: file 07 makes a workflow file invalid (see the fourth cut, above).** What follows is the record of what I ran.
+
+`slice-patches/landing-five-to-twelve/` on `claude/lane-polish-fixes` (`1e9160c00`), cut on main `0d0883f236ff`. My verdict then was TAKE for all eight.
 
 | File | sha256 | Tree after it | Verdict |
 | --- | --- | --- | --- |
@@ -403,7 +430,7 @@ From `claude/lane-polish-fixes` (`0218925d5`), each alone on main `2e9ff54b9`. A
 
 | Patch | Verdict |
 |---|---|
-| `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **TAKE** |
+| `SESSIONS-PER-WEEK-NAMED` `17cf9bfd0aa0` | **Withdrawn** (23 December): it makes a workflow file invalid. Cut again as `d39c6ecd2c2c` |
 | `BELL-TIMES-FOLLOW-THE-DAY`, second cut `08e235ba3fb2` | **TAKE**. The first cut (`4d94343c80f1`) is void |
 | `AWARD-BUTTON-SAYS-AWARD` `a6dbbea1e9be` | **TAKE** |
 | `CONVERSATION-NAMES-THE-STUDENT` `d2e0e45f45be` | **TAKE** |
