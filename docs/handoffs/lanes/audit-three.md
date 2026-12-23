@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## Re-cuts for main `5083a3cd6aac`, and a student's profile (C) (23 December 2026, 20:06 UTC)
+
+**Covers:** main `5083a3cd6aac`. Every tree from scratch is the lane's; ledger 0 on each, and on the whole of the first two sets.
+
+| Patch | New sha256 (was) | Tree | Verdict |
+| --- | --- | --- | --- |
+| `ATTENDANCE-FIRST-MARK-WORDS` | `22f7be631cf3` (`bf6d36f7ae73`) | alone `2a60a6f3cf19` | **CONFIRMED,** the owner's yes still needed |
+| `ATTENDANCE-MARKS-SHARE-ONE-MESSAGE`, after it | `354c91e9128b` (`6fa67f91f007`) | the five `1a1624c64d73` | **CONFIRMED,** the owner's yes still needed |
+| solver slice 4 | `176029d02aab` (`a95cf48761d7`) | with the ALTERNATIVE `3da93c06d959` | **CONFIRMED,** held off |
+| `GRADES-DETAILS-WORDS` (N) | `83d96966317b` (`f301cd506083`) | `f00a5070b5a7` | **CONFIRMED,** the owner's yes still needed |
+| `GRADES-DETAILS-QUESTION-TEXT` | `4271f8502313` (`f5eba2b77e3d`) | `2546121447da` | **CONFIRMED,** the owner's yes still needed |
+| `STUDENT-PROFILE-WORDS` (C) | `572a842f9fc4` | `963ec7e72a2c` | **TAKE WITH ONE CHANGE,** then the owner's yes |
+
+- **The first five:** line by line, only the ledger records moved. Main's rows are kept beside the patch's. The trees of the first three equal my own joins; N's differs from mine only in a line number inside the record.
+- **Tests on this main,** with #901's own two and the ledger's: the five 1,052, the solver set 920, N 128, C 271; none failed or skipped.
+- **Slice 4 and #901:** they do not meet. #901 changes which classes can be picked and which stay on a shared lesson; the solver setting belongs to the lesson, like the calculator.
+- **`GRADES-DETAILS-WORDS-NO-BUILD-SETTING` `0d3945d75cd4`:** the same as N without its `vite.config.js` part and that part's test. It applies, tree `bd9b8aa7ff75`, ledger 0. It is another way to land N, not a second patch.
+
+**C, read for the first time.**
+
+- **The change.** Beside "Working difficulty", "how hard the questions are now, from 1 to 5" is not what the number is. It is the hardest band where the student got at least 70% of three or more questions right. A student given band 4 and managing band 2 reads "Band 2". **In `src/components/teacher/StudentLearningProfileView.jsx`, that hint, write** "the hardest questions they get right most of the time, 1 to 5", and the same in `tests/platform/studentProfileWords.test.mjs` and the note. Tried: its 7 tests pass.
+- **It clashes with EV-1** (held off) in the same lines of that file. Whichever lands second is cut again, and EV-1's own paragraph there still has the old words.
+- **Raise only:** the line now named "My Math Path" still shows the program's words, "Scaffold / repair" or "Establishing baseline". No test holds which value stands beside the new name: I put another there and all 7 passed.
+- I did not look at C on screen.
+
+**Still open for a re-cut:** landing 02 and the exit-ticket pair with its join.
+
 ## STAAR colours, the task band, a Test's checks; and main `5083a3cd6aac` (23 December 2026, 20:00 UTC)
 
 All read, broken and driven on main `7ce89961f5ce`, in CI's fonts, behind the block. Main moved to `5083a3cd6aac` (#901) as I finished: all four sets below apply there unchanged, alone, ledger 0.
