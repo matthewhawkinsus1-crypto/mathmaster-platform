@@ -21,7 +21,15 @@
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (16:32 on 23 December)
+## The newest main, `6cfea1a5890eb515ea1d28558202664943730452` (17:09 on 23 December)
+
+**Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** The three platform tests main changed (`singleClassGuard`, `studentWorkAnywhere`, `testCycleSecureWorkflowWiring`) and `switchLedger` pass on the whole order, 43 of 43. Trees: A `7b5ba45b6a1f`, B `01a19ba15db8`, the bar patch `f0e3e48120a9`, L `d9f3e839efde`; A, B, bar, L `cff378564f22`; **the whole ruled order `715d8ecfe52f`**; bell schedule `187bb634cb8d`, Action Center `b9a14e2f01ad`. No browser job of ours needs this main: none deletes a lesson.
+
+**The list of browser jobs is whole:** the 82 are what the rig names with no filter, 51 run here and 31 cited.
+
+**Not run by this lane:** CI's emulator suites in `full-platform-suite.yml` (about 40: rules, districts, deletion, Test Cycle, Live Challenge launch). A, B, the bar patch and L change no server function, rule or script. CI runs them when the landing is made.
+
+## The main before it, `c31cb695c453567423cecdfc0fd260ceb12fc8c8` (16:32 on 23 December)
 
 **Every patch here still applies as it is, same sha256, and none touches a file that main changed.** `npm run ledger:switches` exits 0 on each and on both whole stacks; `switchLedger.test.mjs` passes, 14 of 14.
 
@@ -250,7 +258,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `a9f7a54f7263` on `dc8f618d28a3`, rig `0464cf0ad`, CI's fonts; its message of 16:37): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
 
-**Run here so far, 4 of 51,** on `20d09d1732c8`: the keyboard and names job, which holds `closedVerdictChip.mjs`, `student-runtime`, `student-runtime-2` and `student-runtime-3`. All pass (16:47). `student-runtime-4` and `pass3-student-screens` were stopped part way, to split the list over the two trees, and start again.
+**Run here so far, 7 of 51,** on `20d09d1732c8`: the keyboard and names job, which holds `closedVerdictChip.mjs`, `student-runtime` 1 to 4, `pass3-student-screens` and `pass3-secure-screens`. All pass (17:05).
 
 The three questions, asked of each of the 28: does any step (1) close a question so a verdict is drawn, (2) reach a last try, (3) open a question on a phone or upright tablet and close it, or measure the laptop's bottom bar? Read from the drivers, not from a run. The student-polish audit read the drivers of the 17 cited rows too and moved none. Where I could not rule it out I wrote yes.
 
