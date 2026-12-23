@@ -15,3 +15,18 @@ In the order of `ROWS.txt`. Ten files are byte for byte the ones on `06dfdc16`. 
 4. Open it as a student (`as=student&studentView=new`). A teacher's preview never shows the button. Add `server=1`, or the made-up server stores no attempt and the "done with help" mark cannot be seen.
 
 Only the patches were tried on that branch; steps 2 to 4 were not run there.
+
+## The join with #918 (Honors builder off): whose line is whose
+
+Only cuts 4 and 5B meet #918. Main's own lines are all kept as they are: the diff from main to the last tree, in the two product files, is only additions, and they are these.
+
+| File, on the last tree | #918's lines (untouched) | Ours |
+| --- | --- | --- |
+| `src/services/assignmentAiService.js` | 17 to 22: its comment, `HONORS_AI_BUILDER_ON = false`, `HONORS_AI_BUILD_OFFERED` | 10 to 12, cut 4: `SOLVER_SUPPORT_OFFERED`; 13 to 15, cut 5B: `SOLVER_SUPPORT_STUDENT_OFFERED` |
+| `src/components/teacher/LessonPreflightModal.jsx` | 45, the import; 1630 to 1634, the words where the button was; 1636, the button's condition | 87, the import; 1896, `<SolverSupportSetting …/>`, both cut 4 |
+| ledger `assignmentAiService.js.json` | row `edafe713be71` | rows `f5d755640206` (cut 4), `7889bb76cefb` (cut 5B) |
+| ledger `LessonPreflightModal.jsx.json` | rows `24c86f7f7c82`, `96b784186f02`, `9bb387d10ba2` | rows `247c3f757d6e`, `e535214ebab2` (cut 4) |
+
+In the ledger records, two of #918's rows (`edafe713be71`, `9bb387d10ba2`) gain a comma at the end, because a row now follows them.
+
+**The Honors build button stays off in Pre-Flight.** On the last tree #918's own test passes 6 of 6 (`honorsAiBuilderOff.test.mjs`), and so do the three other tests main changed since `06dfdc16`: 7 of 7, 7 of 7, 12 of 12.
