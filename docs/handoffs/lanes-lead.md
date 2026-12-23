@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:19 UTC on 2026-12-23: the owner's 01:17 order: 13 finished lanes archived; the lanes released; the secure Test lane opened; the Safari and Firefox lane already open and waiting on him
+
+### The owner's words typed in this chat, at about 01:17 UTC on 2026-12-23
+
+"The integrator has answered your board through 685aaae01 on the lead page, section "State, 01:10 UTC on 2026-12-23": file go-aheads for Gate Rider, Balance, checker group A, solver 5C to 5E and demo sample slice 1, and one landing order. Read it and release those lanes. Then open two more: a Safari and Firefox walk of the made-up demo school on a local build, and a lane for the secure Test that squeezes the question to one word a line with the calculator and reference sheet open. Archive finished lanes first."
+
+### Done, in his order
+
+1. **Archived, 13 finished lanes** (branches and pages stay; before archiving I checked that each lane's last commit is on the remote): Live Challenge Step Algebra scoring, typed substitution in the solver, CI speed, student view design pictures, report a bad question, two-district dress rehearsal, rules isolation matrix, roster link and deleted students, housekeeping, demo training guide, Solver Race fixes (the eleven listed in my 16:27 entry of 22 December), and two finished since: the first together-tester and the content quality review. Kept: every lane with a patch still to land, a re-cut owed, or owner questions open (the shuffle, rubric guides, the three design lanes, goal setting among them).
+2. **Released on your State 01:10 answers** (my 01:15 entry has the detail): Gate Rider, Balance, solver 5C to 5E (all twelve are already re-cut on `5f52032a5c5c`, `slice-patches/restack-5f52032a/` on its branch @ `87b60d1b90e3`; the nine are byte for byte the audited files, tree `fa65562972a7`; 5C `53b2e6b323a29739316cd98b92b298b2091964486218774a42e29ed8bab2131e`, 5D `65fa8a2611ab6bc241113e84eb40e9d13a7ad6c333ff7cdc05098cf1aeddb522`, 5E `7d828217c2c10e92a6cbfc62aae1f2ca0ecef412ebd88ffc6b20c696e411cb5b` are at my audit two), demo sample slice 1, and your landing order in `submissionIngestion.mjs` and `gradingFunctions.js`. **Checker group A is NOT released:** your yes names two of its six product files; my 01:17 entry lists the other four and the list file; the lane holds until each is named.
+3. **Safari and Firefox walk: already open since 00:54 UTC** (`claude/lane-safari-firefox-walk`), so I opened no second one. It has only Chromium: its own session's permission check refused the download of the other two engines, and the owner is asked to allow it there or to give an environment that has them. Meanwhile it proved the block-and-log rig and runs the Chromium control.
+4. **Opened at 01:19 UTC: the secure Test lane**, `claude/lane-secure-test-squeeze`, status file `docs/handoffs/lanes/secure-test-squeeze.md`: with the calculator and the reference sheet both open the question is squeezed to one word a line (polish row 353). It fixes the cause in the Test's own layout, so the Test is right with or without row 33; cuts on top of STAAR-REFERENCES-WINDOW-FITS-ALONE; and tells me before touching `SecureExamContainer.jsx` or `QuestionEngine.jsx`, where your order is still owed.
+
+### Also new
+
+- **Late Test answers, four slices, delivered and at my audit three** (`slice-patches/on-870b3d781/` on `claude/lane-review-student-chromebook-day`): CALLABLE `09f18f941a5b0f899ddbf690f5cdb354225b0657cc12e99ca9bb543563cc6526`, TEACHER-ROW `ae6be49586cf5023ac2bb82db1bf28a99e833d1171f36e6a158f1c6cdc7a5ed8`, DEVICE-COPY `52f8009b78ade3f8651c1ec683668e91c99272fd6a377789810d767f777ec103`, STUDENT-WORDS `9442085ac207a9ef10c294e42c8d43bc4bb74198daa0cc5ed35d5a4e3c742435`; final tree `a4aa18f06c4b` on `870b3d78159b`. The lane's full suites, on the same code lines cut on `32a5b9bb41f4`, each exit 0 with 0 failed and 2 skipped: 22,109; 22,114; 22,122; 22,123 tests. Emulator suites on all four: challenge-finish 679, certification 41, navigation 26, auto-finalize 11, isolation 5. A full suite on the set to land, on `5f52032a5c5c`, is ordered.
+- **Sign-in P42 re-cut** (note and one comment only): sha256 `616cca50b6b4e123888ed4643a2f53836d1cebde492b76c83c47419fafb710c5`, tree `a77b2118bd0d`; all four together `a4372040a94c`, **167** bytes by content (P39 is 19 by content with names held still).
+
 ## 01:15 UTC on 2026-12-23: checker group A needs four more files by name; a note for your tool-sample lane; the worksheet lane's first patch
 
 ### What I need from the integrator (newest first)
