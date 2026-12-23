@@ -13,7 +13,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | DOL-QUIZ-SERVER-MARKED-ONLY, third cut `89825882fde4…` | **TAKE, FINAL.** My full run is clean. Do not land `dd587c6469b7…`: it fails three Pre-Flight test files. Owner's yes, teachers see it |
 | AUDIT-SERVER-MARKED-ONLY, recut `6220acbbe6da…`, on top of it | **TAKE, FINAL**, with that cut of DOL-QUIZ |
 | TEST-SERVER-MARKED-ONLY `22054d05dbfb…`, on DOL-QUIZ and AUDIT | **TAKE**, once a full run is clean |
-| SECURE-TEST-ON-HOLD `05e5d8b63fcb…`, on main `e9327740c` | **TAKE WITH CHANGES**: a teacher can still give the held questions by adding a student to a Test whose time has passed. Better than main as it stands |
+| SECURE-TEST-ON-HOLD, recut `a9219b66e6a8…`, on main `e9327740c` | **TAKE**, once a full run is clean. Replaces `05e5d8b63fcb…` |
 | SERVER-DECIDES-EVERY-MARK, second cut `c46d2edcebda…`, on CLIENT-VERDICT | **TAKE, FINAL.** The lane's full run on this tree is clean: 22,166 tests, 0 fail. Nothing owed |
 | GREYED-SUBMIT-IS-REACHABLE `6547ac985199…`, on BLANK-SUBMIT | **TAKE**; the lane's full run is clean |
 | TEST-REGRADE-BLANK-FIXTURE `9a6d1d3f32b6…` | **TAKE**, and land it with BLANK-SUBMIT: without it five emulator tests fail |
@@ -937,7 +937,15 @@ Asked: does a student copy show an answer, and is every answer on a key right? I
 - **Switches off:** 0 of 783 built files differ from GEOMETRY-A6. Ledger 0 from main and from A6, lint 0, its 9 tests pass.
 - **Not run by me:** the full suite, the PDF in a browser.
 
-## SECURE-TEST-ON-HOLD (`05e5d8b63fcb…`, on main `e9327740c`, tree `3bc7b42b99e0`): TAKE WITH CHANGES
+## SECURE-TEST-ON-HOLD, recut (`a9219b66e6a8…`, on main `e9327740c`, tree `9a252bbfb2a5`): TAKE, once a full run is clean
+
+- Only `updateTestCycleAudience` changed, with its tests. Ledger 0, lint 0.
+- On the emulator, both published files: adding a student, a class, both, or a new student beside one who already has the Test is refused while the class's Test time is closed, open or still to come. That is 24 of 24, the assignment is unchanged each time, and the student cannot open it.
+- The lane's test passes on the clean patch and goes red for 4 of 4 faults of mine in the new line.
+- **To decide, not owed:** a student who joins a class after its Test time has passed is counted as having missed the Test, and is given the Retest from the held questions (13 and 32 in the two files). Nobody gives it; opening the assignment does. The rule is main's, and the note's "a student who missed the Test still gets the Retest" should name this case.
+- What is said below about the first cut stands, except what was owed.
+
+## SECURE-TEST-ON-HOLD, first cut (`05e5d8b63fcb…`, on main `e9327740c`, tree `3bc7b42b99e0`): TAKE WITH CHANGES
 
 It refuses, and never opens anything. Every opening its note lists is refused on the emulator.
 
