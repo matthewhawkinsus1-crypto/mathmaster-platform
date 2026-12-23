@@ -5,7 +5,7 @@ Every patch here **waits for the owner's yes**.
 | Patch | State | Base | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
 | `WORKSHEET-1-NUMBER-LINE.patch` | **Delivered 2026-12-23 (UTC). Waits for the owner's yes.** | `870b3d78159b` | `1ac30618f296e25a8c0f7f2520fe41dc3e5a0f00` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
-| `WORKSHEET-2-ANSWER-KEY.patch` | **Not delivered yet: the full platform suite is running on it.** | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `3ec45359f522634145393d1f12661377d59741c6` | `fe6e3830ce8867e4b944eae84e97e91c7d221ec7695d1015756d26ad4659f25e` |
+| `WORKSHEET-2-ANSWER-KEY.patch` | **Not delivered yet: the full platform suite is running again, after one red (below).** | `main` `5f52032a5c5c` with patch 1 (tree `b473c6fd9c059978141b9a03f6efbe52475f8aac`) | `9c378c26e7161774a58e30f38c9cd52bbe83e1ce` | `13b236a05448a5a0c2f88164d3acca6c9ef013c687a5e605ba883fcdd597a937` |
 
 Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6fd9c059978141b9a03f6efbe52475f8aac`. Its full suite ran on the older base above.
 
@@ -66,6 +66,7 @@ Patch 1 applies unchanged to `main` at `5f52032a5c5c`: the tree there is `b473c6
   Both are the exact list of files, over all of `src`; a third starter turns either red. What it protects, that only a teacher's screen fetches the worker, is held for the new starter by "only a teacher screen can ask for the answers" in `answerKeyAnswersEveryQuestion.test.mjs`.
 
 - **Three existing test files call the sheet builder by its new name,** `teacherAssignmentWorksheetModel` (`currentContentExport`, `reducedWorkloadTeacherSurfaces`, `teacherAssignmentWorksheetExport`). Only the name changed; no assertion did.
+- **The first full run had one red, and it was this patch's.** 22,137 tests: 22,134 pass, 1 fail, 2 skipped. The red was "every lesson a browser driver, fixture or helper names is in DRIVER_LESSONS" (`ciPlan.test.mjs`), green on `main`. The new test helper built the lessons folder's path itself, where that rule cannot follow it. The rule is untouched: the helper now takes the folder from its caller, so a browser driver that used it would have to name the folder where the rule looks. Only two test files changed; the code under `src/` is the same, so the build and the first-load figures stand.
 - **Checked by marking:** questions in parts (965), card sorts (20), step-by-step algebra (119). **Not marked again by this test:** the other kinds, where the key prints what the platform's own review states.
 - **If patches 1 and 2 go into one pull request,** the switch ledger needs `--write-pending --prune` once, because patch 2 rewrites a line patch 1 adds. One after the other, both pass as they are.
 - **Not fixed here, and on `main` today:** two lessons cannot produce an Answer Key and four cannot produce a Teacher Copy, because one question is taller than a page. All 57 student sheets print.

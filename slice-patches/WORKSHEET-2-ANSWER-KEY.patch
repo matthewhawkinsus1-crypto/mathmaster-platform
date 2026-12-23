@@ -439,10 +439,10 @@ index b98880733..f52d78e57 100644
 +};
 diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
 new file mode 100644
-index 000000000..1a30ee20b
+index 000000000..2e346bfc7
 --- /dev/null
 +++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,182 @@
 +/*
 + * THE ANSWER KEY ANSWERS EVERY BUILT-IN QUESTION, RIGHTLY, AND ONLY FOR A TEACHER.
 + *
@@ -464,10 +464,11 @@ index 000000000..1a30ee20b
 +import { buildFigureMatchResponse } from '../../functions/shared/toolMath/workflow/figureMatch.mjs';
 +import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
 +import { requestAnswerKeyLines } from '../../src/platform/resources/answerKeyRequest.js';
-+import { everyBuiltInQuestion } from './helpers/builtInWorksheetQuestions.mjs';
++import { fileURLToPath } from 'node:url';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
-+const everyQuestion = everyBuiltInQuestion().map((entry) => ({ ...entry, lines: answerKeyLines(entry.question) }));
++const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).map((entry) => ({ ...entry, lines: answerKeyLines(entry.question) }));
 +const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 +const number = (text) => {
 +  const match = /^([−-]?[\d.]+)(?:\/([\d.]+))?$/.exec(String(text).trim());
@@ -656,27 +657,27 @@ index 0988ce8c4..172103a7d 100644
  });
 diff --git a/tests/platform/helpers/builtInWorksheetQuestions.mjs b/tests/platform/helpers/builtInWorksheetQuestions.mjs
 new file mode 100644
-index 000000000..82261ecf9
+index 000000000..db34461a0
 --- /dev/null
 +++ b/tests/platform/helpers/builtInWorksheetQuestions.mjs
 @@ -0,0 +1,22 @@
 +/*
-+ * EVERY QUESTION OF EVERY BUILT-IN LESSON, as the worksheet is made from it:
++ * EVERY QUESTION OF EVERY LESSON IN A FOLDER, as the worksheet is made from it:
 + * brought in by the platform's own importer and resolved by the worksheet's own
 + * builder, for two made-up viewers (a Question Family gives each its own
 + * numbers). `where` names a question in a failure.
 + */
 +import { readFileSync, readdirSync } from 'node:fs';
 +import path from 'node:path';
-+import { fileURLToPath } from 'node:url';
 +import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
 +import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 +
-+const LESSONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../teacher-import-jsons');
-+export const builtInLessonFiles = () => readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
++const lessonFiles = (folder) => readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
 +
-+export const everyBuiltInQuestion = () => builtInLessonFiles().flatMap((name) => {
-+  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, name), 'utf8'));
++// The caller names the folder, so a browser driver that read lessons this way
++// would name it too, where ciPlan.test.mjs looks (DRIVER_LESSONS).
++export const everyQuestionIn = (folder) => lessonFiles(folder).flatMap((name) => {
++  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(folder, name), 'utf8'));
 +  return ['made-up-viewer-one', 'made-up-viewer-two'].flatMap((id) => (
 +    teacherWorksheetEntries({ assignment: { id: path.basename(name, '.json'), ...assignmentV5 }, student: { id } })
 +      .printableEntries.map(({ question, sourceIndex }) => ({ question, where: `${name} question ${question.questionId || sourceIndex} for ${id}` }))
