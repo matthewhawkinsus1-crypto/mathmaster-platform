@@ -1,0 +1,138 @@
+From b97586a49503cc773270438b59d2330a9d788eec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:41:19 +0000
+Subject: [PATCH 1/2] Grade Export says a grade is missing when the others are
+ final
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/grade-export-needs-review-words.md  | 16 ++++++
+ .../gradeTransfer/gradeTransferHistory.js     |  2 +-
+ .../gradeExportNeedsReviewWords.test.mjs      | 52 +++++++++++++++++++
+ 3 files changed, 69 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-needs-review-words.md
+ create mode 100644 tests/platform/gradeExportNeedsReviewWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/grade-export-needs-review-words.md b/docs/plans/switch-ledger/notes/grade-export-needs-review-words.md
+new file mode 100644
+index 000000000..cf5e123a7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-needs-review-words.md
+@@ -0,0 +1,16 @@
++# Grade Export says a grade is missing when the others are final (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**What was wrong:** in TEAMS > Files (CSV), a lesson uploaded before, with two students who did nothing, read "112 finalized grades · exported 1 time · No finalized grade could be produced yet. Open the grades to check." The first and last contradict each other.
++
++| When | Before | After |
++| --- | --- | --- |
++| Needs review, with final grades | No finalized grade could be produced yet. Open the grades to check. | At least one final grade is missing. Open the grades to check. |
++| Needs review, with no final grade | No finalized grade could be produced yet. Open the grades to check. | The same |
++
++The students are already named under "Held back, excused or needing review". Only the sentence changes: which lessons need review, and what can be exported, stay as they are.
++
++**First load:** nothing added. Grade Export loads when opened.
++
++Held by `tests/platform/gradeExportNeedsReviewWords.test.mjs`.
+diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
+index f6307e881..2e7bd9963 100644
+--- a/src/platform/gradeTransfer/gradeTransferHistory.js
++++ b/src/platform/gradeTransfer/gradeTransferHistory.js
+@@ -246,7 +246,7 @@ export const exportStatusLabel = (summary) => {
+       };
+     }
+     case EXPORT_STATUS.WAITING_EXTENSION: return { label: 'Waiting on extensions', tone: 'neutral', detail: 'Students with an active extension are held back until their own deadline.' };
+-    case EXPORT_STATUS.NEEDS_REVIEW: return { label: 'Needs review', tone: 'danger', detail: 'No finalized grade could be produced yet. Open the grades to check.' };
++    case EXPORT_STATUS.NEEDS_REVIEW: return { label: 'Needs review', tone: 'danger', detail: summary.fullRowCount > 0 ? 'At least one final grade is missing. Open the grades to check.' : 'No finalized grade could be produced yet. Open the grades to check.' };
+     case EXPORT_STATUS.ID_PROBLEM: return { label: 'Student ID missing', tone: 'danger', detail: 'Add the district student ID for the students listed, then export.' };
+     case EXPORT_STATUS.NOTHING_TO_SEND: return { label: 'Nothing to send', tone: 'neutral', detail: 'Every student is excused for this section.' };
+     default: return { label: 'Not due yet', tone: 'neutral', detail: 'Grades finalize after the final (late) deadline.' };
+diff --git a/tests/platform/gradeExportNeedsReviewWords.test.mjs b/tests/platform/gradeExportNeedsReviewWords.test.mjs
+new file mode 100644
+index 000000000..83843ed56
+--- /dev/null
++++ b/tests/platform/gradeExportNeedsReviewWords.test.mjs
+@@ -0,0 +1,52 @@
++// GRADE EXPORT: "112 FINALIZED GRADES" IS NEVER FOLLOWED BY "NO FINALIZED GRADE".
++//
++// A lesson uploaded before, with no grade changed since and two students who did nothing, needs review. Its line gave
++// the count of final grades and then said none could be produced. The units here come from the real projection.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildTransferUnit, createExportSnapshot, transferSnapshotId } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
++import { EXPORT_STATUS, describeUnitExport, exportStatusLabel } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++
++const NONE = 'No finalized grade could be produced yet. Open the grades to check.';
++const SOME = 'At least one final grade is missing. Open the grades to check.';
++const student = (id, score) => ({ id, displayName: `Student ${id}`, gradesByAssignment: { a1: { score } } });
++const unitOf = (students, confirmed = []) => buildTransferUnit({
++  classRecord: { classId: 'c1', name: 'Algebra 1', period: 'P1' },
++  assignment: { id: 'a1', title: 'Factoring', lateDueAt: '2026-09-16T23:00:00Z' },
++  students,
++  now: Date.parse('2026-09-21T15:00:00Z'),
++  projectCanonicalGrade: ({ student: who }) => who.gradesByAssignment.a1.score,
++  confirmedSnapshots: confirmed,
++  latestExport: confirmed[0] || null,
++});
++const uploaded = (unit) => ({
++  ...createExportSnapshot({ unit, transferId: transferSnapshotId(unit), teacherUid: 't', teacherEmail: 't@school.org', packageId: 'p' }),
++  createdAt: '2026-09-20T15:00:00.000Z', uploadConfirmedAt: '2026-09-20T16:00:00.000Z',
++});
++const read = (unit, snapshots = []) => {
++  const summary = describeUnitExport({ unit, snapshots });
++  return { ...summary, detail: exportStatusLabel(summary).detail, label: exportStatusLabel(summary).label };
++};
++const graded = [student('1500123', 92), student('1500456', 80)];
++
++test('final grades beside a student with none: the line says one is missing, not that there are none', () => {
++  const snapshot = uploaded(unitOf(graded));
++  const lesson = read(unitOf([...graded, student('1500789', null)], [snapshot]), [snapshot]);
++  assert.equal(lesson.status, EXPORT_STATUS.NEEDS_REVIEW);
++  assert.equal(lesson.fullRowCount, 2);
++  assert.equal(lesson.detail, SOME);
++  assert.equal(lesson.label, 'Needs review');
++});
++
++test('a lesson in parts, where one part has no grade at all: the same line', () => {
++  const [ready, none] = [unitOf(graded), unitOf([student('1500123', null)])];
++  const lesson = read({ ...ready, state: none.state, sectionUnits: [ready, none] });
++  assert.equal(lesson.status, EXPORT_STATUS.NEEDS_REVIEW);
++  assert.equal(lesson.detail, SOME);
++});
++
++test('no final grade for anyone: the words are as before', () => {
++  const lesson = read(unitOf([student('1500123', null)]));
++  assert.equal(lesson.status, EXPORT_STATUS.NEEDS_REVIEW);
++  assert.equal(lesson.detail, NONE);
++});
+-- 
+2.43.0
+
+
+From 54b37cf7690bdac477f2a00a56644b1a45b492ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:41:20 +0000
+Subject: [PATCH 2/2] Ledger: Grade Export says a grade is missing when the
+ others are final
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/platform/gradeTransfer/gradeTransferHistory.js.json    | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+new file mode 100644
+index 000000000..970196cb1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d2e678cee6312a2e","at":"+249","box":"a","what":"Grade Export says a grade is missing when the others are final, for the owner's yes (notes/grade-export-needs-review-words.md)"}
++]
+-- 
+2.43.0
+

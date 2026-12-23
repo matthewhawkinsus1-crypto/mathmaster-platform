@@ -1,0 +1,109 @@
+From cce361450d19fcd891e4bfd35f7a894c5c9d511e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:51:17 +0000
+Subject: [PATCH 1/2] Grade Export: each Open grades button names its lesson to
+ a screen reader
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/grade-export-open-grades-names.md   | 15 ++++++++++++
+ .../teacher/GradeTransferCenter.jsx           |  2 +-
+ .../gradeExportOpenGradesNames.test.mjs       | 24 +++++++++++++++++++
+ 3 files changed, 40 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-open-grades-names.md
+ create mode 100644 tests/platform/gradeExportOpenGradesNames.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/grade-export-open-grades-names.md b/docs/plans/switch-ledger/notes/grade-export-open-grades-names.md
+new file mode 100644
+index 000000000..df79b9c99
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-open-grades-names.md
+@@ -0,0 +1,15 @@
++# Grade Export: each Open grades button names its lesson (lane: polish fixes, teacher data)
++
++Box **a**: nothing on the screen changes, but a screen reader says more. **It waits for the owner's yes**, by number, to merge.
++
++**What was wrong:** Grade Export, and TEAMS > Files (CSV), have an "Open grades" button for every lesson of every class. A screen reader's list of buttons read "Open grades" for each of them. Row P59 of the accessibility pass.
++
++| Today, to a screen reader | Proposed |
++| --- | --- |
++| Open grades | Open grades: Slope Foundations for Period 1 |
++
++**Not changed:** Export, Export again, Mark uploaded and Download last file have the same fault. The repository's browser checks find Export by its exact name, so they would have to change with it.
++
++**First load:** nothing added.
++
++Held by `tests/platform/gradeExportOpenGradesNames.test.mjs`.
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7e2734801..0a2b4a518 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -191,7 +191,7 @@ const ExportRow = memo(function ExportRow({
+           </button>
+         )}
+         {opensGrades && (
+-          <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenGrades(unit.classId, unit.assignmentId)}>Open grades</button>
++          <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" aria-label={`Open grades: ${unit.assignmentTitle} for ${unit.classLabel}`} onClick={() => onOpenGrades(unit.classId, unit.assignmentId)}>Open grades</button>
+         )}
+       </div>
+     </div>
+diff --git a/tests/platform/gradeExportOpenGradesNames.test.mjs b/tests/platform/gradeExportOpenGradesNames.test.mjs
+new file mode 100644
+index 000000000..18cd6365c
+--- /dev/null
++++ b/tests/platform/gradeExportOpenGradesNames.test.mjs
+@@ -0,0 +1,24 @@
++// GRADE EXPORT: A SCREEN READER'S LIST OF BUTTONS TELLS ONE "OPEN GRADES" FROM THE NEXT.
++//
++// Every lesson of every class has the button, and all of them were called "Open grades". The words drawn are the same.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const screen = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
++const button = region(screen, '{opensGrades && (', '</button>', 'the Open grades button');
++const label = button.match(/aria-label=\{(`[^`]*`)\}/)?.[1];
++const nameOf = (unit) => new Function('unit', `return ${label};`)(unit);
++
++test('the same lesson in two classes, and two lessons in one class, have three names', () => {
++  assert.ok(label, 'the button has a name of its own');
++  assert.equal(nameOf({ assignmentTitle: 'Slope', classLabel: 'Period 1' }), 'Open grades: Slope for Period 1');
++  assert.equal(nameOf({ assignmentTitle: 'Slope', classLabel: 'Period 3' }), 'Open grades: Slope for Period 3');
++  assert.equal(nameOf({ assignmentTitle: 'Factoring', classLabel: 'Period 1' }), 'Open grades: Factoring for Period 1');
++});
++
++test('the words drawn are unchanged, and the name begins with them, for a teacher who speaks to press', () => {
++  assert.match(button, />Open grades$/);
++  assert.match(nameOf({ assignmentTitle: 'Slope', classLabel: 'Period 1' }), /^Open grades/);
++});
+-- 
+2.43.0
+
+
+From a127861ea53c104f0fd43f9a947e1f4297412626 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:51:18 +0000
+Subject: [PATCH 2/2] Ledger: Grade Export: each Open grades button names its
+ lesson to a screen reader
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/GradeTransferCenter.jsx.json        | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+new file mode 100644
+index 000000000..779b7ef11
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"69e0d410ca39a6c7","at":"+194","box":"a","what":"Grade Export: each Open grades button names its lesson to a screen reader, for the owner's yes (notes/grade-export-open-grades-names.md)"}
++]
+-- 
+2.43.0
+

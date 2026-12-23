@@ -1,0 +1,139 @@
+From 63bfecbd9f179f2c0383e4101bfd6ee66b2012fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:50:06 +0000
+Subject: [PATCH 1/2] The Action Center says where to finish each thing
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/action-center-words.md              | 13 +++++++
+ .../teacher/TeacherActionCenter.jsx           |  6 ++--
+ tests/platform/actionCenterWords.test.mjs     | 34 +++++++++++++++++++
+ 3 files changed, 50 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-words.md
+ create mode 100644 tests/platform/actionCenterWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-words.md b/docs/plans/switch-ledger/notes/action-center-words.md
+new file mode 100644
+index 000000000..dd204b951
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-words.md
+@@ -0,0 +1,13 @@
++# The Action Center says where to finish each thing (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Action Center.
++
++| Today | Proposed |
++| --- | --- |
++| Each row links back to its authoritative workflow. | Each row has a button to the page where you finish it. |
++| Authoritative workflow (column heading) | Where to finish it |
++| open, completed (in the Status column) | Open, Completed |
++
++Nothing but the words on the screen changes. Held by `tests/platform/actionCenterWords.test.mjs`.
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index 42e59417c..5767e8c18 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -82,7 +82,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+   return <section aria-labelledby="teacher-action-heading" style={{ padding: 22, textAlign: 'left' }}>
+     <style>{PHONE_ROWS_CSS}</style>
+     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
+-    <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
++    <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row has a button to the page where you finish it.</p>
+     {/* The other rows are here at once; grade exports follow when every
+         student's records and the export history have loaded. Reopened, the
+         grade exports from last time show until then (gradeExportsStale). */}
+@@ -94,11 +94,11 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
+     </div>
+     {/* Not "none" while grade exports may still add rows to these filters. */}
+     {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>No open actions to show right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} className="ac-rows" style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table role="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
+-      <thead role="rowgroup"><tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} role="columnheader" style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
++      <thead role="rowgroup"><tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Where to finish it'].map((label) => <th key={label} role="columnheader" style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
+       <tbody role="rowgroup">{visible.map((item) => <tr key={item.id} role="row" style={{ borderTop: '1px solid var(--mm-border)' }}>
+         <td role="cell" style={cell}>{studentCell(item)}</td><td role="cell" data-label="Class / period" style={cell}>{item.classLabel || '—'}</td>
+         <td role="cell" style={cell}><strong>{item.title}</strong>{item.assignmentId && lessonTitles.get(String(item.assignmentId)) ? <div data-action-lesson>{lessonTitles.get(String(item.assignmentId))}</div> : null}<div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+-        <td role="cell" data-label="Date / due" style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td role="cell" data-label="Status" style={cell}>{item.status}</td>
++        <td role="cell" data-label="Date / due" style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td role="cell" data-label="Status" style={cell}>{item.status === 'completed' ? 'Completed' : 'Open'}</td>
+         <td role="cell" style={cell}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+       </tr>)}</tbody>
+     </table></div>}
+diff --git a/tests/platform/actionCenterWords.test.mjs b/tests/platform/actionCenterWords.test.mjs
+new file mode 100644
+index 000000000..8d3db2f20
+--- /dev/null
++++ b/tests/platform/actionCenterWords.test.mjs
+@@ -0,0 +1,34 @@
++// THE ACTION CENTER SAYS WHERE TO FINISH EACH THING.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/TeacherActionCenter.jsx",
++    "Each row links back to its authoritative workflow.",
++    "Each row has a button to the page where you finish it."
++  ],
++  [
++    "src/components/teacher/TeacherActionCenter.jsx",
++    "'Status', 'Authoritative workflow']",
++    "'Status', 'Where to finish it']"
++  ],
++  [
++    "src/components/teacher/TeacherActionCenter.jsx",
++    'data-label="Status" style={cell}>{item.status}</td>',
++    `data-label="Status" style={cell}>{item.status === 'completed' ? 'Completed' : 'Open'}</td>`
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+-- 
+2.43.0
+
+
+From bffe7224b576edf053665787b801db25e7d30e23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:50:08 +0000
+Subject: [PATCH 2/2] Ledger: The Action Center says where to finish each thing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/TeacherActionCenter.jsx.json      | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+index 4c6a7cbd8..ccabddcf4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -1,11 +1,14 @@
+ [
+ {"key":"1d74222e1b848717","at":"+55,2","box":"a","what":"Each row of the Action Center names its lesson, for the owner's yes (notes/action-center-names-the-lesson.md)"},
++{"key":"2c916cf5f134f839","at":"+85","box":"a","what":"The Action Center says where to finish each thing, for the owner's yes (notes/action-center-words.md)"},
+ {"key":"5568ceb93fe06173","at":"+27,15","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"},
+ {"key":"875b50646991ca12","at":"+96,7","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"},
+ {"key":"8ed918bf11debb10","at":"+83","box":"a","what":"Each Action Center row is a card on a phone, whole and with its buttons in reach, for the owner's yes (notes/action-center-phone-rows.md)"},
+ {"key":"a3264fba2df209aa","at":"+80,2","box":"a","what":"The Action Center's headings stand over their columns, and an empty one does not speak of filters nobody set, for the owner's yes (notes/action-center-table.md, notes/action-center-empty-words.md; the two patches' lines joined)"},
+ {"key":"a9acd9832239efe0","at":"+83,4","box":"a","what":"The Action Center's headings stand over their columns, and each row names its lesson, for the owner's yes (notes/action-center-table.md, notes/action-center-names-the-lesson.md; the two patches' lines joined)"},
+ {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"b31a6aa85927fa79","at":"+101","box":"a","what":"The Action Center says where to finish each thing, for the owner's yes (notes/action-center-words.md)"},
+ {"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+-{"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
++{"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"fa17e27df19e1acd","at":"+97","box":"a","what":"The Action Center says where to finish each thing, for the owner's yes (notes/action-center-words.md)"}
+ ]
+-- 
+2.43.0
+

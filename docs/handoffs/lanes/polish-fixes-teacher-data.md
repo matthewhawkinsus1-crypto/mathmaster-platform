@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-23, 07:15 UTC: five patches cut, NOT ready yet: the full suite is running
+
+**Do not take these before the next entry.** Still to come: the full suite (one tree with all five, `d516f726b143cc2a8beebbbee93d95b5e08319f5`), the screens at 1366 by 768, and first-load bytes. Both faults below were found in the code, not yet seen on screen by this lane. Each patch waits for the owner's yes.
+
+| Patch | Cut on | sha256 | Tree |
+| --- | --- | --- | --- |
+| `FAILURE-NOTICES-NOT-READ` | main `2e9ff54b9` | `092fae71317483a7cb2085f6218c85256eec75ba3d4cd4c615ff517f35d227e8` | `bd1e32064cb5a8f376d59cafba4d1edb698f7294` |
+| `GRADE-EXPORT-NEEDS-REVIEW-WORDS` | main `2e9ff54b9` | `04d7f9cd05b40ba23ef847bbdb024e4fd292bb06f57bd081b53c9a32064a3d1a` | `26928334a4114c21b92f7ada2eb7730003f36deb` |
+| `GRADE-EXPORT-OPEN-GRADES-NAMES` | main `2e9ff54b9` | `5b5abcc081f2a6bd6cc041f5025dc1e15189560b720145b881a7afc5c7e74958` | `3445570584ad546f5794b7e3cc112a05eaf7ca12` |
+| `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` | the landing order, tree `9408bf36a180` | `e4a1e109293b6d1798b02bac896cdaf33f00339e65d17bb84fb0a5ca9adbeaae` | `b522930b17bff73514a334d03728efefbf2e16e3` |
+| `ACTION-CENTER-WORDS-AFTER-GROUP-4` | the landing order, tree `9408bf36a180` | `7ce4c36f7a964dfe78ec74cd6ba9eb084715be054bf3ec481aaebfda2df22d08` | `57eb925cd66159d9d866c425607106a2fa40001a` |
+
+"The landing order" is main `2e9ff54b9`, the eight landing files of `claude/lane-polish-fixes`, then the row 167 lane's `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` (`c74ca738`, which replaced the `dd0e1cd4` the lanes lead named) and `BELL-SCHEDULE-PHONE` (`8c5e8caa`).
+
+- **Ran:** each patch's own test passes, every planted fault is red, ledger exit 0 for each. Lint exit 0 on the joined tree.
+- **Still checking, after group 4:** code and tests unchanged line for line; the ledger records are new.
+- **Those two Action Center patches together:** the second to land needs its ledger record cut again.
+- **`ACTION-CENTER-NAMES-THE-LESSON`** needs nothing: landing file 04 carries it.
+
 ## 2026-12-23, 06:45 UTC: the final cuts pass the full suite; the walk done again on the right build
 
 - **Full suite of the final cuts** (`ACTION-CENTER-TABLE`, patch O, `ACTION-CENTER-STILL-CHECKING` `4a9b612b`, `STUDENT-ASSIGNMENTS-OPENS`, patch P `d5bbdeb3`) on main `e9327740c`, tree `cf14585af174ebea48820a738f79385803ae1972`: 22,195 run, 22,193 pass, 0 fail, 2 skipped, in 24 parts, counts added up. Lint exit 0.
