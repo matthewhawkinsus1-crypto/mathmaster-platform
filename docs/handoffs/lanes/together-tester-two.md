@@ -2,6 +2,10 @@
 
 Branch `claude/lane-together-tester-two`. Base: `main` `3c11bfcefb1f` (tree `ea6e56bc51e6`). Newest first. No product patch is cut here. The assembled trees live in scratch and are not pushed. Drivers and pictures: `docs/handoffs/lanes/together-tester-two/`.
 
+## Plane Space and Shapes in Exit Tickets, Quizzes and Tests
+
+A separate order: [kept-out-of-tests.md](together-tester-two/kept-out-of-tests.md). One real hole, Shapes as a version of a quiz question, and one decision for the owner.
+
 ## Step 3: the walk, every switch on
 
 Demo school, 1366 by 768, no touch screen, the school's own clock (a December Wednesday morning). Teacher Elena Navarro in the new teacher view; students Kai Adler and Quinn Adler (Algebra II, Period 3) in the new student view. A scratch-only change lets the school open (F0). `new-tools-tour.json` is a lesson I wrote for the walk: two graph matches and five Shapes questions.
