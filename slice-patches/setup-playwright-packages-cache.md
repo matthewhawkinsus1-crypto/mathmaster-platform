@@ -44,7 +44,7 @@ No test is dropped, skipped or changed, and no check is loosened.
   commands can be run; anything else is removed and npm installs as today.
   `scripts/check-lockfile-install.mjs` ends the step on both paths and its result is the step's.
   On a miss the packages are saved after the step passed.
-- `tests/platform/ciDependencyCache.test.mjs`: 5 new tests (12 in the file). Two read the
+- `tests/platform/ciDependencyCache.test.mjs`: 5 new tests (11 in the file). Two read the
   action; three run the step's own script on real trees with a stand-in npm.
 - `docs/audits/2026-12-23-ci-queue.md`: the measurements.
 
@@ -72,7 +72,7 @@ branch reads main's.
 
 | Check | Result |
 | --- | --- |
-| `ciDependencyCache.test.mjs` | 12 of 12 |
+| `ciDependencyCache.test.mjs` | 11 of 11 |
 | The seven test files that read the setup action, and `ciPlan.test.mjs` | pass (71 tests), on main `dc8f618d2` with the patch |
 | Planted faults in the action | 22, each red. One was green on the first cut of the tests (dropping the removal of a rejected copy); the test now plants a stray file and requires it gone |
 | The step's script on real files: cache hit, miss, stale copy | as above; npm not called on a hit |

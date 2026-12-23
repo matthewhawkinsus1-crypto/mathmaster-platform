@@ -521,7 +521,7 @@ change without dropping a test. The page is `docs/audits/2026-12-23-ci-queue.md`
 | `every-question-holds-dev-server-socket.patch` | `bade7060…` | audit four: take |
 | `every-question-server-log-on-failure.patch` | `5d58dcd9…` | audit four: take; a workflow change, owner's yes needed |
 | `lifecycle-test-seeds-findable-questions.patch` | `0814c362…` | audit four: take |
-| `setup-playwright-packages-cache.patch` | `f1a34f8e…` | at audit four; changes the setup action, owner's yes needed |
+| `setup-playwright-packages-cache.patch` | `f1a34f8e…` | audit four: take; changes the setup action, owner's yes needed. After its first two runs on a runner, read one browser job's log for "restored from the cache" and put the real time on the page |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
 yes; the queue patch changes a workflow, and the counts patch needs a Functions deploy to count.
