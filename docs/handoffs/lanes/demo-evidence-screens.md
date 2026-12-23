@@ -21,7 +21,18 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | `CASE-REVIEW-NOT-OPEN-YET` | `cec7a2dcc665` |
 | `ACTION-CENTER-GRADE-EXPORT-NAME` | `5cede3a57c27` |
 
-**Queued there, no result yet:** the tool tests, CI's plain checks, `switchLedger.test.mjs`. The browser run on `c9734b4b6bbe` goes on, on the lanes lead's ruling, and its results are for that base.
+**What ran there, all twelve together:**
+
+| Check | Result |
+| --- | --- |
+| Tool tests | 2,031 run, 2,031 pass, exit 0 |
+| CI's plain checks, the same 21 commands as below | Exit 0 for each |
+| `tests/platform/switchLedger.test.mjs` | 14 run, 14 pass, exit 0 |
+| The 14 test files these patches add or edit, and `algebra2RichReviewTools.test.mjs`, which uses the file that moved | 70 run, 70 pass, exit 0 |
+| First load, by content | As on `c9734b4b6bbe`: 0 at sign-in, +3 bytes at each Home, `CCMR`'s |
+| Full platform suite; browser jobs | **Not run on this base.** Both are for `c9734b4b6bbe` |
+
+The browser run on `c9734b4b6bbe` goes on, on the lanes lead's ruling, and its results are for that base.
 
 ## 23 December 2026: the twelve on `main` `c9734b4b6bbe`
 
@@ -50,7 +61,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 | Tool tests, `node --test tests/tools/*.test.mjs` | 2,029 run, 2,029 pass, 0 fail, exit 0 |
 | CI's plain checks | Exit 0 for each: `release:path:verify`; `build-algebra-fidelity-v2-production-seeds --check`; `audit-algebra1-path-release-authority --strict`; `audit-challenge-dok-difficulty-v2 --strict`; `audit-challenge-quality-v2 --strict`; `audit-algebra-challenge-dok-difficulty`; `build-digital-sat-v2-1`, `build-act-v2-1` and `build-tsia2-v2-1`, each `--release --check`; `build-ccmr-v2-1-production-release --check`; `build-tsia2-production-seed --check`; `validate:authoring-v5`; `audit:assignment-authoring-boundary`; `audit:legacy-assignment-source`; `audit:theme-colors`; `audit:answer-acceptance`; `ledger:switches`; `lint`; `build`; `check-first-load-budget --report`; `build:firebase` |
 | Server functions | None touched: no file under `functions/` or `scripts/` is changed, and none loads a file that is. The server's mastery record is only shown by these screens |
-| Browser jobs | Teacher side running, no result yet |
+| Browser jobs, at 12:35 UTC | 22 of 69 done, 21 pass. One red, `teams-family-emails`: the known local row again, no check in it fails. The two tests skipped above ran in `accommodation-review` and pass. The others are running |
 | Emulator suites that read a file these patches change | One: `test:my-path-journey:emulator`, whose `teacherView.test.mjs` uses `serverMasteryRecord.js`. **12 run, 12 pass, exit 0**, on `main` alone and with the twelve, with the network sealed |
 | The other emulator suites of `full-platform-suite.yml` | **Not run:** none reads a file these patches change |
 
