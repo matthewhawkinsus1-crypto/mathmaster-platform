@@ -38,14 +38,14 @@ No choice box in the nine banks, the lessons, the generated families or the draf
 
 ## Every changed question, on a screen (23 December)
 
-> **NOT COUNTED for layout until it is run again.** The "draws and fits" column was measured in Inter. CI draws in DejaVu Sans, which is wider. It is being run again in CI's fonts. What was graded, and what opened or was refused, does not depend on the font and stands. Every picture taken so far is in Inter.
+> **Drawn in CI's fonts, 23 December, 14:30.** The first walk was drawn in Inter, which is narrower than CI's DejaVu Sans, so its layout did not count. All three routes were walked again in CI's fonts on the same tree: 60, 38 and 40 screens or answers, nothing cut off, nothing past the edge but the slanted watermark, and every mark the same as before. Two things on the My Math Path route were not measured again: the solutions after scrolling, and the picture-by-picture look.
 
 The real app was opened in the sealed rig with made-up students, at 1366 and 390 wide. It ran `main` `2e9ff54b9` with every patch here. Each changed question was met the way a student meets it, except where the table says otherwise.
 
 | Route | Questions | Screens or answers | Draws and fits | Right answer marked right, wrong one wrong |
 |---|---:|---:|---|---|
 | College & Career practice test | 5 ASVAB | 60 | all | all: right students 5 of 5, wrong students 0 of 5 |
-| My Math Path, ASVAB practice (set up by hand, see below) | 5 ASVAB | 38 | all; 10 of 10 solutions fit | all: 18 right, 20 wrong |
+| My Math Path, ASVAB practice (set up by hand, see below) | 5 ASVAB | 38 | all; 10 of 10 solutions fit (that count was drawn in Inter) | all: 18 right, 20 wrong |
 | Secure Test through a Test Cycle | 2 changed | 40 | all | sent to the lead by message |
 
 The five are `mk_8_8C_solve_across_a_bracket`, `mk_6_2D_least_of_four_negatives`, `mk_8_7A_second_drum_of_the_same_height`, `mk_8_8D_third_angle_from_an_exterior_one` and `mk_6_2E_fraction_written_as_a_quotient`. No picture is on the branch.
