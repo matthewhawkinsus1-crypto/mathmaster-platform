@@ -79,7 +79,7 @@ import { classworkExampleCoverage } from '../../platform/supports/workedExample/
 import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
 import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
 import {
-  PREFLIGHT_STEPS, blockersForStep, collectReviewBlockers,
+  PREFLIGHT_STEPS, blockersForStep, blockersFromThisReview, collectReviewBlockers,
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
@@ -689,11 +689,24 @@ export const LessonPreflightModal = ({
     const key = String(effectiveAssignmentV5.assignment?.assignmentKey ?? '').trim();
     return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
   }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
-  const readiness = useMemo(() => summarizePreflightReadiness({
-    blockers: collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey }),
-    validationErrors,
-    bundleIsValid: preflightModel.isValid,
-  }), [draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
+  // A review of an existing lesson as it opened, before its teacher touched it.
+  // It is held only by what they change (blockersFromThisReview); the save
+  // checks the questions again itself. Kept up to date until the first change,
+  // because the class list and the answer forms can arrive after the review.
+  const openedReview = useRef(null);
+  if (isUpdateMode && (!openedReview.current || (openedReview.current.draft === draft && openedReview.current.source === workingAssignmentV5))) {
+    openedReview.current = { draft, source: workingAssignmentV5, honorsReport, validationErrors };
+  }
+  const readiness = useMemo(() => {
+    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey });
+    if (!isUpdateMode) return summarizePreflightReadiness({ blockers, validationErrors, bundleIsValid: preflightModel.isValid });
+    const opened = openedReview.current;
+    const newErrors = newlyIntroducedPreflightErrors(opened.validationErrors, validationErrors);
+    return summarizePreflightReadiness({
+      blockers: blockersFromThisReview({ blockers, opened, now: { draft, honorsReport: readinessHonorsReport } }),
+      validationErrors: newErrors,
+    });
+  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
 
   // The student preview shows either version, from the same object Create
   // publishes for it: the reviewed assignment, or the final Honors one.

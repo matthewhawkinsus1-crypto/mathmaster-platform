@@ -17,6 +17,9 @@
 //       whose students this teacher cannot read: still refused.
 //   G3  The same lesson with only a new title: saved.
 //   G4  MathMaster cannot read who has work: the change is refused, and says so.
+//   G5  A lesson in an Honors class, without Honors depth and with student work:
+//       a new due date is saved. The panel still says what depth it lacks.
+//   G6  The same lesson, given a late date before its due date: Save is held.
 //
 // Also: the reason fits the window, and no page error. Exit code 1 on any
 // finding. Screenshots in tests/browser/artifacts/setupGuard/ (git-ignored).
@@ -190,6 +193,45 @@ const run = async (page, device, expect) => {
   await page.evaluate(() => { window.__mmHarness.failStudentWorkCheck = true; });
   await save();
   await refused('G4', third, 'MathMaster could not check whether students have work in this lesson.');
+
+  // G5 ------------------------------------------------------------------------
+  await page.evaluate(([target, classId]) => {
+    const db = window.__mmHarnessStore;
+    db.failServerReads = null;
+    const stored = db.get(target);
+    db.set(`classes/${classId}`, { ...db.get(`classes/${classId}`), courseLevel: 'honors' });
+    db.set(target, {
+      ...stored,
+      rigorVariant: 'honors',
+      sections: stored.sections.map((section) => ({ ...section, questions: (section.questions || []).map((question) => (question.dok > 2 ? { ...question, dok: 2 } : question)) })),
+    });
+  }, [lesson, CLASS.id]);
+  const saveIsOpen = async () => {
+    if (phone) await step('Check');
+    return review.locator('footer').getByRole('button', { name: 'Save Setup' }).isEnabled();
+  };
+  await openSetup();
+  await step('Classes');
+  expect('G5', await review.getByText(/Honors depth|higher-order reasoning/i).count() > 0, 'the review still shows what Honors depth it lacks');
+  await step('Details');
+  const due = review.getByLabel('Regular due date');
+  const [day, time] = (await due.inputValue()).split('T');
+  const nextDay = new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const wasDue = (await get(lesson)).dueAt;
+  await due.fill(`${nextDay}T${time}`, { timeout: PREFLIGHT_MS });
+  const open = await saveIsOpen();
+  await page.screenshot({ path: path.join(ARTIFACTS, `G5-${device.name}.png`) });
+  if (expect('G5', open, `Save Setup can be pressed (${(await review.locator('footer').innerText()).replace(/\s+/g, ' ').slice(0, 120)})`)) {
+    await save();
+    await saved('G5', 'a new due date is saved on an Honors lesson without depth');
+    expect('G5', JSON.stringify((await get(lesson)).dueAt) !== JSON.stringify(wasDue), 'and stored');
+  }
+
+  // G6 ------------------------------------------------------------------------
+  await openSetup();
+  await step('Details');
+  await review.getByLabel(/late due date/i).first().fill(`${day}T00:01`, { timeout: PREFLIGHT_MS });
+  expect('G6', !(await saveIsOpen()), 'a late date before the due date, set in this review, holds Save');
 };
 
 for (const device of DEVICES) {

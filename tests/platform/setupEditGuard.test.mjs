@@ -119,3 +119,10 @@ test('a refused save is said in the review, which stays open', () => {
   assert.match(readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8'), /saveProblem=\{assignmentPreflight\.saveProblem\}/);
   assert.match(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), /<div role="alert" data-preflight-save-problem/);
 });
+
+test('question repairs stay locked until the server has said no student has work', () => {
+  const actions = readFileSync('src/app/teacher/workspaceAssignmentActions.js', 'utf8');
+  const settle = actions.slice(actions.indexOf('const settleQuestionLock = async'), actions.indexOf('const confirmAssignmentPreflight = async'));
+  assert.match(settle, /let questionLock = 'unknown';\s*try \{\s*questionLock = await lessonHasStudentWork\(/, 'a check that fails leaves them locked');
+  assert.equal((settle.match(/questionLock = /g) || []).length, 2, 'nothing else sets it');
+});

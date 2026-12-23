@@ -67,6 +67,10 @@ test('what could not all be read is not called empty', async () => {
 test('a teacher of any one of the lesson\'s classes may ask; another teacher may not', async () => {
   school({ s1: { classId: 'c1' } });
   assert.equal((await ask('co.teacher@harness.example')).hasStudentWork, false);
+  // An address is the same address in any letter case, on either side.
+  store.classes = { ...classes, c2: { teacherOfRecord: 'Co.Teacher@Harness.example ' } };
+  assert.equal((await ask('co.teacher@harness.example')).hasStudentWork, false);
+  assert.equal((await ask('CO.Teacher@harness.example')).hasStudentWork, false);
   masks = [];
   await assert.rejects(ask('new.teacher@harness.example'), (error) => error.code === 'permission-denied');
   assert.equal(masks.length, 0, 'refused before a student record is read');
