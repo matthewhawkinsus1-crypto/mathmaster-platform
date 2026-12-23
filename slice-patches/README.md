@@ -18,6 +18,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five al
 | ANSWER-CHECK-4 (slice A5, part 4) | all eleven others | none: nothing loads it yet | No |
 | ANSWER-CHECK-5 (slice A5, part 5) | ANSWER-CHECK-4 | none: nothing loads it yet | No |
 | ANSWER-CHECK-6 (slice A5, part 6) | ANSWER-CHECK-5 | none: nothing loads it yet | No |
+| ANSWER-CHECK-7 (slice A5, part 7) | ANSWER-CHECK-6 | none: nothing loads it yet | No |
 
 **Not about AI, given to this lane by the integrator:** [`test-warning-after-added-time/`](test-warning-after-added-time/README.md), one patch on `main` `5f52032a5c5c` for a fault students meet in a Test. [`secure-test-on-hold/`](secure-test-on-hold/README.md): a secure Test whose questions are published cannot be given until they have new numbers. [`test-server-marked-only/`](test-server-marked-only/README.md): Pre-Flight refuses a Test question MathMaster cannot mark.
 
@@ -198,6 +199,27 @@ The check now solves **inequalities to graph in x and y**, one, two or three at 
 
 **Gates.** Tree `1d1aa130491f`. Ledger 0, lint 0; the check is in no page. 76 of 76 planted faults fail a test. Full run on that tree: 22,213 tests, 22,211 pass, 0 fail, 2 skipped.
 
+## ANSWER-CHECK-7 (slice A5, part 7)
+
+The check now solves **equations with one root**, such as √(x + 4) + 2 = x, in the step solver and in the sign-and-solution tool. On the same 1,826 questions, **192 are checked** (160 before), 1,634 need a look, none is refused. Of the 42 questions of this kind, 32 are checked.
+
+1. **It solves the equation as written, then puts every candidate back into it.** So it knows which candidate is a solution and which is extraneous.
+2. **The words and the tool must show the same equation.** Another answer is refused. The same answer from another equation goes to the teacher.
+3. **How the words say to work must fit.** "Cube both sides" of a square root, or "check both candidates" when there is one, goes to the teacher.
+4. **The marking must take the whole work,** and refuse an extraneous value kept, a solution dropped, a wrong check and a wrong side.
+5. **A written answer** of "x = 0 or x = 5" when 0 is extraneous is refused.
+6. **Every equation in a hint or a step is worked out.** "x + 4 = x² + 4", "√16 = 8", "0 works" and "both are right" go to the teacher.
+
+Two points audit ten raised on ANSWER-CHECK-6 are closed here: "all points on or above it" is no longer refused, and "the y-intercept is (0, 2)" is held against the line.
+
+**Left to the teacher:** two roots, a root of a square, answers that are not whole numbers or fractions, stories, and the "select the genuine candidates" mode.
+
+**Still not caught:** a wrong hint with its numbers in words ("zero is a solution"). The screen must say that the hints still need reading.
+
+**One older test changed.** It used √(x + 4) + 2 = x as an equation the check cannot read. It can now, so the test says so, and uses two roots and a square for the same guard.
+
+**Gates.** Tree `e685ad888d0a`. Ledger 0, lint 0; the check is in no page. 52 of 52 planted faults fail a test, and the 76 of part 6 still do. Full run: going now.
+
 ## CARDS-PREDICT (after CARDS-CORRECTIONS)
 
 Audit ten found that the `predictFromModel` example passed only because its data is nearly straight. The example now uses audit ten's own scattered points, and the line's 22.3 is marked wrong on `main`. So the action joins `solveLiteral` and `analyzeData` on the list that must be empty before `AUTHORING_CARDS` goes on. The import fault behind it is the one the tool-sample lane is mending. With the switch off, nothing changes.
@@ -245,6 +267,7 @@ f255823de046f07acd03f92394775b9c09f37c5dba7215e2571c8c1609cfc2c6  ANSWER-CHECK-3
 389911bbe1949d33523ebd2b2cf37874a457b7d19abaf5c4fc7bdbb0e6fc911c  ANSWER-CHECK-4.patch
 5f292d839bd750549cba8422122b740d0d3ccf3e4beb5901e8b8725d69c0dae3  ANSWER-CHECK-5.patch
 450a9270dea62f460fbdc0046b0b2d9cd413163782f887aaca198d113cde6db1  ANSWER-CHECK-6.patch
+18d1d22a5c78f576967d0dd772d39fad12299a6d43862072314ed822a52bcce9  ANSWER-CHECK-7.patch
 ```
 
 **The build, compared by file size (783 files).**
