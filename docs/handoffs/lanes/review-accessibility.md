@@ -1227,6 +1227,32 @@ Two changes in the discipline joins mix words waiting for the owner (each Undo's
 
 **Queued on `480698680928`, all thirteen:** `tests/tools`, the plain checks, `tests/platform`, `test:rules`, `test:callable-isolation:emulator`, `test:test-cycle-certification`, then 17 of CI's browser jobs, the two emulator-backed Test Cycle jobs among them.
 
+# Part 21: attendance messages no longer stack (23 December)
+
+**`slice-patches/REPEATED-MESSAGE-REPLACES-THE-LAST-AFTER-QUESTIONS.patch`** (F63, box d). **HELD** for the integrator's word on `src/ui/Toast.jsx`, and the owner's on its bytes. It goes on top of the two question patches, on main `480698680928`.
+
+sha256 `980fc0664d755b8becd028b82e1c85d44d1a2e09199206923fb2c65e0fbe16f4`, tree `459c2efc6335`. All fourteen held patches with the two joins: tree `7494ec038a24`, `ledger:switches` exit 0.
+
+**What changes.** When the same success message comes again, it takes the place of the one already up, and its five seconds start over. No words change. The words are drawn again each time, so a screen reader is told again; the box and its close button stay, so a keyboard on the close button is not lost.
+
+**What stays as it was:**
+- **Errors, warnings and information messages still stack.** Two marks that fail give the same words without the student's name. Folded into one, the second failure would be hidden.
+- **Different success messages still stack.** With `ATTENDANCE-FIRST-MARK-WORDS`, a first mark and a correction say different things, so two can be up.
+- **Every screen that repeats a success message gets this**, not only attendance.
+
+**What one message still covers after the patch,** four marks in three seconds. 1366 wide: 51% to 84% of two students' buttons on Attendance History, all of one student's in Live Classroom. 820: nothing. 390: whatever is at the top of the page. [Before](review-accessibility/f63-four-marks-in-a-row.png), [after](review-accessibility/f63-four-marks-after-the-patch.png).
+
+| First load, compressed, by content | Sign-in | Student Home | Teacher Home |
+|---|---|---|---|
+| This patch adds | +68 | +68 | +68 |
+| With both question patches, against main | +210 | +215 | +211 |
+
+**Checked.** Unit test 5 of 5; 12 deliberate breaks, all caught. New journey P9 in CI's private-controls file, at 1440, 1366, 820 and 390: without the patch four messages up at every size (exit 1), with it one (exit 0, 20 checks). Two more breaks caught there: words not drawn again, and the close button losing the keyboard. Ledger, lint and theme colors exit 0.
+
+**A question for the owner, not cut: should a mark say anything at all when its own row already shows it?** When a teacher marks a student, the row itself changes: the badge says "Late" and the button is filled in (both pictures show it).
+- **Keep the message** (as now, one at a time): the teacher is told it saved and that any extension was looked at. On a laptop it covers part of the page for five seconds.
+- **No message when the save went through:** nothing is covered. The teacher relies on the row. A failure, or an extension that needs a look, would still be said. A screen reader would then need to hear the change from the row, which must be built with it.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

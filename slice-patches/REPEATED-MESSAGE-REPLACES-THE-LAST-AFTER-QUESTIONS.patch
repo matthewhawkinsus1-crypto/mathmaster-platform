@@ -1,0 +1,237 @@
+diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+index c778f408d..a41dea555 100644
+--- a/docs/plans/switch-ledger/src/ui/Toast.jsx.json
++++ b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"5c31eeac03090ab6","at":"+62,12","box":"d","what":"The same success message again takes the place of the last instead of stacking over the page (accessibility review, F63). Errors, warnings and different messages are as they were."},
++{"key":"6acc98d83839d0c6","at":"+229,2","box":"d","what":"The same success message again takes the place of the last instead of stacking over the page (accessibility review, F63). Errors, warnings and different messages are as they were."},
+ {"key":"753133ac933730ce","at":"+150","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."},
+ {"key":"add35d09cafe9066","at":"+41,3","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."},
+ {"key":"c964b7a3c742f85f","at":"+5","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter, or a finger already down."}
+diff --git a/docs/plans/switch-ledger/src/ui/toastTimer.js.json b/docs/plans/switch-ledger/src/ui/toastTimer.js.json
+new file mode 100644
+index 000000000..7ec43663b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/toastTimer.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d68f29e62a6d135b","at":"+56,6","box":"d","what":"The same success message again takes the place of the last instead of stacking over the page (accessibility review, F63). Errors, warnings and different messages are as they were."}
++]
+diff --git a/src/ui/Toast.jsx b/src/ui/Toast.jsx
+index 6e94dea2e..c561e3bb0 100644
+--- a/src/ui/Toast.jsx
++++ b/src/ui/Toast.jsx
+@@ -59,8 +59,18 @@ export function ToastProvider({ children }) {
+       ? { message: options }
+       : (options || {});
+     nextToastId += 1;
+-    const id = nextToastId;
+-    setToasts((current) => [...current, { id, tone, title, message }]);
++    const said = nextToastId;
++    // The same good news again takes the place of the last: attendance marks one after another stacked up over the
++    // buttons of the students still to mark. An error is never folded into another, since each is its own failure.
++    const id = tone === 'success' ? `${title}|${message}` : said;
++    setToasts((current) => (current.some((toast) => toast.id === id)
++      ? current.map((toast) => (toast.id === id ? { ...toast, said } : toast))
++      : [...current, { id, said, tone, title, message }]));
++    const showing = timersRef.current.get(id);
++    if (showing) {
++      showing.restart();
++      return id;
++    }
+ 
+     const ms = Number.isFinite(Number(duration)) ? Number(duration) : (DEFAULT_DURATIONS[tone] ?? 5000);
+     if (ms > 0) {
+@@ -216,7 +226,8 @@ function ToastRow({ toast, onDismiss, onPause = null, onResume = null }) {
+         onResume?.(toast.id, 'focus');
+       }}
+     >
+-      <div className="mm-toast__body">
++      {/* Drawn anew each time it is said, so a screen reader hears it again; the box and its close button stay. */}
++      <div key={toast.said} className="mm-toast__body">
+         {toast.title && <p className="mm-toast__title">{toast.title}</p>}
+         {toast.message && <p className="mm-toast__message">{toast.message}</p>}
+       </div>
+diff --git a/src/ui/toastTimer.js b/src/ui/toastTimer.js
+index 5b76adde6..23a421faa 100644
+--- a/src/ui/toastTimer.js
++++ b/src/ui/toastTimer.js
+@@ -53,6 +53,12 @@ export const createToastTimer = ({
+       holds.delete(reason);
+       run();
+     },
++    /** The same message again: the whole time over, still held by whatever holds it. */
++    restart() {
++      stop();
++      remaining = Math.max(0, Number(ms) || 0);
++      run();
++    },
+     cancel() {
+       done = true;
+       stop();
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index 59c238161..df9306a87 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -44,6 +44,9 @@
+ //       button pressed, so the question's "yes" can be under a double-click with
+ //       nothing moved. For a student who passed, one taking the retest, one ready
+ //       for it and one waiting for a result, each question is still asked.
++//   P9  attendance marks one after another leave one message up, not a pile over
++//       the students still to mark; it is drawn anew each time (a screen reader
++//       hears it), and its close button keeps the keyboard.
+ //   P5  the administrator's staged workflow: the stages, the backfill, the
+ //       cutover (attested), retirement refused until the gates pass and then
+ //       only typed and attested, the strip's dry run and — separately — the
+@@ -666,6 +669,47 @@ const testQuestionJourney = async (viewport) => {
+   await context.close();
+ };
+ 
++/* --------------------------------------------------------------- P9 */
++
++const attendanceMessageJourney = async (viewport) => {
++  const label = `P9 ${viewport.width}`;
++  const context = await deviceContext(viewport);
++  const { page, errors } = await openTeacher(context, 'retired');
++  await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Attendance History"]').evaluate((button) => button.click());
++  const mark = (name) => page.getByRole('main').getByRole('button', { name, exact: true });
++  await mark('Late').first().waitFor({ timeout: 30_000 });
++  const saved = () => page.evaluate(() => window.__mmHarnessStore.paths('studentSupportEvents/').length);
++  const before = await saved();
++  // Each time the words are drawn: what a screen reader is told.
++  await page.evaluate(() => {
++    window.__mmSaid = 0;
++    new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
++      if (node.matches?.('.mm-toast, .mm-toast__body')) window.__mmSaid += 1;
++    }))).observe(document.querySelector('.mm-toast-viewport'), { childList: true, subtree: true });
++  });
++  const messages = page.locator('.mm-toast');
++  let most = 0;
++  for (let at = 0; at < 4; at += 1) {
++    await mark(at % 2 ? 'Late' : 'Present').nth(at).focus();
++    await page.keyboard.press('Enter');
++    for (let wait = 0; wait < 40 && await saved() < before + at + 1; wait += 1) await settle(page, 50);
++    await settle(page, 300);
++    most = Math.max(most, await messages.count());
++  }
++  expect(label, (await saved()) === before + 4, `four marks saved (${await saved() - before})`);
++  expect(label, most === 1, `one message up at a time (${most})`);
++  expect(label, (await page.evaluate(() => window.__mmSaid)) === 4, `each was said (${await page.evaluate(() => window.__mmSaid)})`);
++  // The keyboard on its close button, and one more mark saved meanwhile.
++  await messages.last().getByRole('button').focus();
++  await mark('Present').nth(4).evaluate((button) => button.click());
++  for (let wait = 0; wait < 40 && await saved() < before + 5; wait += 1) await settle(page, 50);
++  await settle(page, 300);
++  expect(label, await page.evaluate(() => Boolean(document.activeElement?.matches('.mm-toast__close'))), 'the close button keeps the keyboard when the same message comes again');
++  expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
++  await page.screenshot({ path: path.join(ARTIFACTS, `p9-${viewport.width}.png`) });
++  await context.close();
++};
++
+ /* --------------------------------------------------------------- P6 */
+ 
+ const extraTimeJourney = async (mode, viewport) => {
+@@ -830,6 +874,7 @@ for (const viewport of VIEWPORTS) {
+   runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
+   runs.push([`P7 ${viewport.width}`, () => earlyPressJourney(viewport)]);
+   runs.push([`P8 ${viewport.width}`, () => testQuestionJourney(viewport)]);
++  runs.push([`P9 ${viewport.width}`, () => attendanceMessageJourney(viewport)]);
+ }
+ const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+ for (const [name, run] of runs) {
+diff --git a/tests/platform/repeatedMessageReplacesTheLast.test.mjs b/tests/platform/repeatedMessageReplacesTheLast.test.mjs
+new file mode 100644
+index 000000000..1ed23016c
+--- /dev/null
++++ b/tests/platform/repeatedMessageReplacesTheLast.test.mjs
+@@ -0,0 +1,89 @@
++// THE SAME GOOD NEWS AGAIN TAKES THE PLACE OF THE LAST (accessibility review, F63; src/ui/Toast.jsx).
++//
++// Four attendance marks in three seconds left four messages up, over the buttons of the students still to mark.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Provider;
++let mount;
++let view;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Provider = (await loader.ssrLoadModule('/src/ui/Toast.jsx')).ToastProvider;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  globalThis.window = { addEventListener() {}, removeEventListener() {} };
++});
++after(async () => { delete globalThis.window; await loader?.close(); });
++beforeEach((t) => { t.mock.timers.enable({ apis: ['setTimeout', 'Date'] }); view = mount(Provider, { children: null }); });
++afterEach(() => view.unmount());
++
++const api = () => view.output.props.value;
++const rows = () => {
++  const all = [];
++  const walk = (node) => {
++    if (Array.isArray(node)) node.forEach(walk);
++    else if (node?.props?.toast) all.push(node);
++    else if (node?.props) walk(node.props.children);
++  };
++  walk(findElement(view.output, (node) => node.props.className === 'mm-toast-viewport'));
++  return all;
++};
++const SAVED = ['Attendance recorded', 'The prior mark stays in the record.'];
++
++test('four marks one after another leave one message up, said four times', () => {
++  const said = new Set();
++  for (let mark = 0; mark < 4; mark += 1) {
++    api().toastSuccess(...SAVED);
++    assert.equal(rows().length, 1);
++    said.add(rows()[0].props.toast.said);
++  }
++  assert.equal(said.size, 4, 'each is new, so a screen reader hears it');
++});
++
++test('its text is drawn anew for each, in the same box: a screen reader hears it, and its close button keeps the keyboard', () => {
++  const toast = readFileSync(new URL('../../src/ui/Toast.jsx', import.meta.url), 'utf8');
++  assert.match(toast, /<div key=\{toast\.said\} className="mm-toast__body">/);
++  assert.equal((toast.match(/<ToastRow key=\{toast\.id\}/g) || []).length, 2);
++});
++
++test('it stays five seconds after the last one, and longer while a hand or the keyboard is on it', (t) => {
++  api().toastSuccess(...SAVED);
++  t.mock.timers.tick(4000);
++  api().toastSuccess(...SAVED);
++  t.mock.timers.tick(4999);
++  assert.equal(rows().length, 1);
++  t.mock.timers.tick(1);
++  assert.equal(rows().length, 0);
++  api().toastSuccess(...SAVED);
++  rows()[0].props.onPause(rows()[0].props.toast.id, 'focus');
++  api().toastSuccess(...SAVED);
++  t.mock.timers.tick(60000);
++  assert.equal(rows().length, 1, 'still held');
++  rows()[0].props.onResume(rows()[0].props.toast.id, 'focus');
++  t.mock.timers.tick(5000);
++  assert.equal(rows().length, 0);
++});
++
++test('one put away comes back when it is said again', () => {
++  api().toastSuccess(...SAVED);
++  rows()[0].props.onDismiss(rows()[0].props.toast.id);
++  assert.equal(rows().length, 0);
++  api().toastSuccess(...SAVED);
++  assert.equal(rows().length, 1);
++});
++
++test('different news, and every error, keeps a message of its own', () => {
++  api().toastSuccess(...SAVED);
++  api().toastSuccess(SAVED[0], 'One extension would have shortened.');
++  api().toastSuccess('Attendance correction saved', SAVED[1]);
++  assert.equal(rows().length, 3);
++  for (const say of ['toastError', 'toastWarning', 'toastInfo']) {
++    const before = rows().length;
++    api()[say]('Could not save', 'Try again.');
++    api()[say]('Could not save', 'Try again.');
++    assert.equal(rows().length, before + 2, say);
++  }
++});
