@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-23, 20:20 UTC: audit three takes the four unread cuts; a second form for the two proctor patches
+
+- **Verdict, audit three, 20:15 UTC, in full:** "Audit three: you were right, none of the four was on my page. All read on 5083a3cd6aac: TAKE once the owner says yes. SECURE-EXAMS-BUTTONS c61bec35c6c4 (7657230ec560): "Submit asks first" is still there; proctorSubmitJourneys passes in both views; three breaks each red. PROCTOR-MONITOR-WORDS 5e68de11cd2f (b921a8bb1cc0): good, but it clashes with the first in the same line and ledger record, so have a second cut ready for whichever lands later. TEKS-WORDS-AFTER-ROW-4-BOTH aadf58f34c40 (fe8883737f28) and ACTION-CENTER-WORDS-AFTER-TABLE 42be09241860 (472ad60169a6) say what B and G say. Their ledger is 0 on their parents and 1 as one stack: two pull requests, or a record that joins them. I have not read TEKS-ROW-4-BOTH: if no audit has, ask for it."
+- **`TEKS-ROW-4-BOTH` `58928eeaad0d` was read by audit one:** CONFIRMED, 09:56 UTC today, in the entry of that time.
+- **The second forms, one for each order,** both on `5083a3cd6aac`, tables in `slice-patches/WORDS-before-after.md`:
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `PROCTOR-MONITOR-WORDS-AFTER-SECURE-EXAMS-BUTTONS` | `a393a3daf399f89929f2d19dda9024022f03bcb8f66a990dd115797436098f6b` | `9a6e46d52fffe65e26f1806a6eabb361dbfc9d4d` |
+| `SECURE-EXAMS-BUTTONS-AFTER-PROCTOR-MONITOR-WORDS` | `1f566214562352dafb70ca7bf2885ba3c79d63a778c2d3bafaae24687006f13c` | `0723d276ce50f242074329fdc0fa4e79786e3ec2` |
+
+- For each: ledger exit 0 on its parent, own tests pass, the proctor tests 8 of 8, lint 0. The two orders give the same files but for the wording of one ledger record. `ProctorLiveMonitor.jsx` is the same as in the joined tree the browser jobs are running on. Audit three is asked to read them.
+- **Second forms land as a pull request of their own,** after the patch they follow: as one stack the ledger exits 1, on its parent 0.
+- **Browser list on tree `c322cfcc440f`:** 2 of 80 done at 20:15, both pass (`browser-large-text/1` and `/2`).
+
 ## 2026-12-23, 20:15 UTC: which patches audit three has read, checked against its page
 
 - **Verdict, audit three, 20:09 UTC, in full:** "Audit three: C 5f67eff6e391: TAKE once the owner says yes. Tree f6b675bc9954 matches, ledger 0, 7 pass. J 158bf53753b9 has the same verdict, sent already. I owe you nothing else."

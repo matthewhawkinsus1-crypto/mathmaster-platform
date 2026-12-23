@@ -422,3 +422,12 @@ The first cut left one of main's tests expecting an old sentence; CI would have 
 **One hint the owner is asked about has changed,** by audit three's reading. Beside "Working difficulty", "how hard the questions are now, from 1 to 5" is now "the hardest questions they get right most of the time, 1 to 5". The number is the highest level at which the student got at least 70% right, of three questions or more; it is not the level of the questions they are given now.
 
 It clashes with `EV-1` (`36a0fefdb5e9`, the coordinator reports lane, held, behind a switch) in the box a student without a level gets: lines 144 to 152 of `StudentLearningProfileView.jsx` on this main. The second to land is cut again. `EV-1` has its own sentence there for when its switch is on; this patch does not reword it.
+
+### L and `SECURE-EXAMS-BUTTONS`: one form for each order
+
+They change the same line of `ProctorLiveMonitor.jsx` and the same ledger record. Land one plainly, then the other in its second form. Both orders give the same screen.
+
+| Lands first | Lands second | sha256 of the second | Tree, on `5083a3cd6aac` |
+| --- | --- | --- | --- |
+| `SECURE-EXAMS-BUTTONS` | `PROCTOR-MONITOR-WORDS-AFTER-SECURE-EXAMS-BUTTONS` | `a393a3daf399f89929f2d19dda9024022f03bcb8f66a990dd115797436098f6b` | `9a6e46d52fffe65e26f1806a6eabb361dbfc9d4d` |
+| `PROCTOR-MONITOR-WORDS` | `SECURE-EXAMS-BUTTONS-AFTER-PROCTOR-MONITOR-WORDS` | `1f566214562352dafb70ca7bf2885ba3c79d63a778c2d3bafaae24687006f13c` | `0723d276ce50f242074329fdc0fa4e79786e3ec2` |
