@@ -1,4 +1,4 @@
-From 0af2365131dac68b730d4d8b2e7f1cc44d1840d6 Mon Sep 17 00:00:00 2001
+From 5036e4fafcff40edcd00554c5831f2e3c20de8ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:29:17 +0000
 Subject: [PATCH] Keep a solution out of the box that asks for its equation
@@ -114,7 +114,7 @@ index 000000000..be07ea67c
 +  assert.equal(await verdict('x=4', 'x+(0)=4'), true);
 +});
 
-base-commit: 0d6225f21b57e6d54c887b8b34fde09e163c5741
+base-commit: b60d3217678c320b864733f0232f8d86731ac17a
 -- 
 2.43.0
 

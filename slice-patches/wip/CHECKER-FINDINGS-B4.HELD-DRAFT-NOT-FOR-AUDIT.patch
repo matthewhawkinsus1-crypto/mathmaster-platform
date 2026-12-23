@@ -1,4 +1,4 @@
-From e1c47f791692c1aa53f923d3040b61ad5167eaf9 Mon Sep 17 00:00:00 2001
+From 2b6596274181f45faa158f34e1291a68924994a8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:29:17 +0000
 Subject: [PATCH] Compare an equation of numbers as written
@@ -162,7 +162,7 @@ index 000000000..4c42b0c1d
 +  }
 +});
 
-base-commit: 0af2365131dac68b730d4d8b2e7f1cc44d1840d6
+base-commit: 5036e4fafcff40edcd00554c5831f2e3c20de8ec
 -- 
 2.43.0
 

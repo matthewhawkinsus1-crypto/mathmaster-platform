@@ -37,10 +37,10 @@ Five more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **E
 | Draft | Tree it gives | sha256 of the file |
 |---|---|---|
 | B1 | `99136a08e4747a1e6e18736247c000c79feacbf8` | `33e8f1882b43cea49a016c6b20eb0cdb134c3190300fa85860b189cbf4180f5e` |
-| B2 | `003722ee3099592c3c18b5074d3ce8bf6dc5bf9e` | `a74c36eb24d4f2e504b0870d91f0d9a5c24c40217ed85935440185b5529bae47` |
-| B3 | `e8e06450c70875d6b2388cf6da45e3937d960615` | `ec0e3b94b475d4c4a6234baf948526a0aa570b397da121365c251dd61c3cc4c6` |
-| B4 | `d541775e7fcf904efda13d2150e373ce441091a9` | `1f94f1f0f0aea25d30c767e02d907fcc0b8cdbee863955fce88c8b104cddd557` |
-| B5 | `bdd40325d4633241f9711ed1d4c830988b576a67` | `6a6d0b862cdc142174f530c8880274f061abb010bd6bcef8bd78e064b95112ad` |
+| B2 | `8e5b71f720951dfb49009042f7ac214a604b3f84` | `bc8638fa5f33801cbf514297500c86b9be26629f7f0b0bed2bc1b809ef2604c1` |
+| B3 | `a5003dfcdc61ab26379d43c21883b68188454390` | `c5f4d3896fbed2e029335a458ff5c1273b5ed3b131f2f1e8d3916eb0d6434bf8` |
+| B4 | `0dceeed991aa6ad4edc55ddb1069d41da57408d9` | `0779eab0cf6786659cf54696c1ba26ee814ba193c64b87921da01e1a053d50ca` |
+| B5 | `2e08c246d929bd96fb2dccec727445bedce8f222` | `15b95828e01b51b819221ca4f0a9a30306deeac56196ed8cd2df1ae609693dec` |
 
 - **The switch ledger passes for each patch against the one before it.** Against main with several applied at once it does not: neighbouring edits join into new hunks. If several go into one pull request, run `node scripts/switch-ledger.mjs --write-pending --prune` there and box the joined hunks.
 - **They stack.** B3 uses a helper B2 adds, and B4 and B5 edit the same lines. B1 stands apart: B2 does not need it.

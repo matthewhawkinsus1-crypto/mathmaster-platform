@@ -1,4 +1,4 @@
-From 0d6225f21b57e6d54c887b8b34fde09e163c5741 Mon Sep 17 00:00:00 2001
+From b60d3217678c320b864733f0232f8d86731ac17a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:27:56 +0000
 Subject: [PATCH] Want a solved inequality solved
@@ -6,13 +6,14 @@ Subject: [PATCH] Want a solved inequality solved
 Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
 ---
  .../shared/answerEquivalence.mjs.json         |  10 +-
- .../notes/checker-findings-b2.md              |  11 ++
+ .../notes/checker-findings-b2.md              |  13 ++
  .../interaction/answerShapeGuard.js.json      |   2 +
  functions/shared/answerEquivalence.mjs        |  85 +++++------
  src/platform/interaction/answerShapeGuard.js  |  10 +-
+ .../helpers/inequalityAnswersStated.mjs       |   5 +-
  .../platform/solvedInequalityAnswer.test.mjs  | 134 ++++++++++++++++++
  tests/platform/solverRace.test.mjs            |  10 +-
- 7 files changed, 208 insertions(+), 54 deletions(-)
+ 8 files changed, 214 insertions(+), 55 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/checker-findings-b2.md
  create mode 100644 tests/platform/solvedInequalityAnswer.test.mjs
 
@@ -50,10 +51,10 @@ index c18cca88e..8242abf77 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/checker-findings-b2.md b/docs/plans/switch-ledger/notes/checker-findings-b2.md
 new file mode 100644
-index 000000000..d490056e5
+index 000000000..84e9fcb12
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/checker-findings-b2.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# CHECKER-FINDINGS-B2: why each box
 +
 +Rows 5, M7, M16 and M46 of `docs/plans/2026-12-22-checker-findings-triage.md`. The owner's page is `docs/plans/2026-12-22-solved-inequality-owner-page.md`. **It needs the owner's own yes: it makes answers wrong that are right today.**
@@ -65,6 +66,8 @@ index 000000000..d490056e5
 +- **Only a typed answer.** The comparison the graphing tools, answer choices and Solver Race use is as it was. A key with two letters, a chain, or a name in function notation is read as before.
 +- **What pays for it.** The one-letter inequality reader in the same file is written more tightly. It read 247,438 texts the same as main's, and it has a test of its own.
 +- **One test moved, `solverRace.test.mjs:556`.** Its title and comment said that assignments and My Math Path keep taking an unsolved inequality, and this patch ends that for typed answers. All its old checks still hold, because the shared comparison is unchanged; the words now say what is true, and one check is added.
++- **A test helper keeps its strictness.** `inequalityAnswersStated.mjs` asks the box's grader whether a hint gives the answer away. It now compares the solutions as well, so a hint may still not state `3 > 2k - 1` for `k < 2`.
++- **To know:** the ungraded "practice one like this" screen compares without the box's settings, so it still takes an unsolved inequality.
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 index e33e2e709..b2e249983 100644
 --- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
@@ -234,6 +237,24 @@ index 25bc97e93..5a666c224 100644
    // A number box takes the value, never the calculation (GR01). The grader
    // refuses `64 − 6` for every key unless the field allows a calculation, so
    // this asks the grader's own question (fieldAllowsArithmetic) and holds back
+diff --git a/tests/platform/helpers/inequalityAnswersStated.mjs b/tests/platform/helpers/inequalityAnswersStated.mjs
+index ca980f35b..788942c60 100644
+--- a/tests/platform/helpers/inequalityAnswersStated.mjs
++++ b/tests/platform/helpers/inequalityAnswersStated.mjs
+@@ -154,9 +154,12 @@ const shownText = (version) => flat([
+   ...(version.testPoint ? [`(${version.testPoint.x}, ${version.testPoint.y})`] : []),
+ ].join('\n'));
+ 
++// An unsolved inequality, `3 > 2k - 1` for `k < 2`, still states the answer to a
++// reader, though its box no longer takes it (CHECKER-FINDINGS-B2): the solutions
++// are compared too, so this reading is as strict as it was.
+ const accepts = (field, written) => {
+   try {
+-    return matchesFieldAnswer(written, field);
++    return matchesFieldAnswer(written, field) || sameLinearInequality(written, String(field.answer));
+   } catch {
+     return false;
+   }
 diff --git a/tests/platform/solvedInequalityAnswer.test.mjs b/tests/platform/solvedInequalityAnswer.test.mjs
 new file mode 100644
 index 000000000..b57e527bc

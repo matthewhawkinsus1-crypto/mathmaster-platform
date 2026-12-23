@@ -1,4 +1,4 @@
-From 85edb82c26b94c4775bdf3c3cbe0d948cf7e08d8 Mon Sep 17 00:00:00 2001
+From 9f1c190d0b5956bc813e0a291d680de5734f0314 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:29:43 +0000
 Subject: [PATCH] Want a point-slope answer in point-slope form
@@ -141,7 +141,7 @@ index 000000000..632359351
 +  assert.equal(matchesFieldAnswer('y-2=-4x+24', { answer: 'y-2=-4(x-6)', inputProfile: 'equation', lineForm: 'any' }), true);
 +});
 
-base-commit: e1c47f791692c1aa53f923d3040b61ad5167eaf9
+base-commit: 2b6596274181f45faa158f34e1291a68924994a8
 -- 
 2.43.0
 

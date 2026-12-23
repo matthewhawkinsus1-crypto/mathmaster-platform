@@ -79,7 +79,9 @@ Newest first. Raised only, unless the row is in this lane's own files.
   - **First load against main, group A included, student and teacher homes:** B1 -249 bytes, B2 -607, B3 -518, B4 -503, B5 -380; compressed with names held still -80, -120, -72, -78, -25. Sign-in 0. B3, B4 and B5 each add to the patch before them and stay below main. B2 pays by writing one reader more tightly: 247,438 texts read the same.
   - **Ledger** exit 0 for each against the patch before it. Lint, build and budget exit 0.
   - **Server functions:** 101, in `checker-findings-build/server-functions.txt`.
-  - **Running now:** the full platform suite on all eight patches, then twelve emulator suites. **Not run:** a browser check on a screen.
+  - **The first full suite found one thing to change in B2, and B2 to B5 are recut.** A test helper, `inequalityAnswersStated.mjs`, asks a box's grader whether a hint gives the answer away, and with B2 a hint could state `3 > 2k - 1` for `k < 2`. The helper now compares the solutions too, so it is as strict as before. No expectation moved and no product code changed.
+  - **That first run:** 22,187 tests, 22,184 pass, 1 fail (the one above), 2 skipped. **Twelve emulator suites on the same product code:** 959 tests, all pass.
+  - **Running now:** the full platform suite again, on the recut. **Not run:** a browser check on a screen.
 
 - **2026-12-23, about 02:50 UTC: every change audit one asked for is in, on main `06dfdc163`.** Trees and sha256: `slice-patches/wip/README.md`. Still drafts.
   - **A1.** A bracket over 1 is a product to multiply out, so `3(2+√5)/1`, `3/1(2+√5)` and `-3(2+√5)/(-1)` are refused. The new reading runs only when main's reading refuses, so it can turn a no into a yes and never the reverse; `(2/1)√3/5` stays right. The hold now says "Write only one number, without brackets around it." The note has the issued-test paragraph for the owner.
