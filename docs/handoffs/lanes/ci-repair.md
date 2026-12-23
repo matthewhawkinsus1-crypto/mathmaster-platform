@@ -381,7 +381,7 @@ CI instead of being skipped. Cost: about half a runner minute per run. With full
 this base that test passes here, 5 of 5, none skipped. A workflow change: it reaches main only
 as a pull request the integrator opens. At audit four.
 
-## Where each patch stands (23 December 2026, 01:27 UTC): five taken, two at audit
+## Where each patch stands (23 December 2026, 01:27 UTC): five taken, one held, one at audit
 
 | Patch (`slice-patches/`) | sha256 | Audit |
 | --- | --- | --- |
@@ -390,7 +390,7 @@ as a pull request the integrator opens. At audit four.
 | `browser-driver-page-trail.patch` | `33ebcaef…` | audit four: take |
 | `browser-driver-page-trail-2.patch` | `f185ff74…` | audit four: take |
 | `tests-affected-shallow-clone.patch` (second cut) | `89212a65…` | audit four: take |
-| `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | at audit eleven; the fault is not shown on a production build, so not ready for the owner |
+| `question-clock-counts-in-full.patch` (second cut) | `a8a33341…` | audit eleven: NOT YET (no fault found in the code; held because nobody has shown a student can reach the fault on a production build) |
 | `platform-tests-full-history.patch` | `dda6c5aa…` | at audit four; owner's yes given (Q255) |
 
 Nothing is on main. Each reaches main only as a pull request the integrator opens on the owner's
