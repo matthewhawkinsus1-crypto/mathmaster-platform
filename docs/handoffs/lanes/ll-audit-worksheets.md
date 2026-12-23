@@ -6,24 +6,28 @@ All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Eve
 
 ## Round four: the finished cut, R4 (read this first)
 
-Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdicts wait for the full suites on 13 and on 4C, which are queued.**
+Rebuilt on 4E, in the README's order. Every sha256 and tree matches it. **Verdicts below. 4B and 4C wait for their own full suite, now running.**
 
-| Patch | sha256 | Tree after |
-| --- | --- | --- |
-| P-PRINT-CODE-APART.R2 | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
-| PT-LOADS-ARE-LISTED (a test; replaces 12T) | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` | `f21e9ed3d5c4` |
-| 5.R4 | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `425ba985c424` |
-| 5B.R4 | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
-| 7.R4 | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `7d8eafbe1369` |
-| 8.R4 | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
-| 9.R4 | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `c827d6440886` |
-| 10.R4 | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `04211515bb2b` |
-| 11.R4 | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
-| 12.R4 | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `707558cad285` |
-| 13.R2 | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `be98ef0e1b7b` |
-| 4B.ON-12.R4 | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
-| 4C.ON-4B-12.R4 | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `3db7746b3061` |
+| Patch | Verdict | sha256 | Tree after |
+| --- | --- | --- | --- |
+| P-PRINT-CODE-APART.R2 | **TAKE, only with the integrator's yes** to `vite.config.js` | `c267a4aea5c50c62c183016f9defba1918573d90a798a1722828c7d809f3139d` | `cf5800a93e50` |
+| PT-LOADS-ARE-LISTED (a test; replaces 12T) | **TAKE**, with P | `a8cc5361b061ef85ca1660056fb4ac7f8b060095151c83e53128e08fbd357419` | `f21e9ed3d5c4` |
+| 5.R4 | **TAKE**, behind P and PT | `ed1fc06a301fa153d247468e79f94abd5857ad2ad352de6bbb5275af9d27988a` | `425ba985c424` |
+| 5B.R4 | **TAKE**, behind P and PT | `2515911473736d1a87aae3f851d70e956211a01eb12582943a57b074cea89247` | `f0f3ea4023af` |
+| 7.R4 | **TAKE**, behind P and PT | `5dde4c6bc5cc9b154bcbc8330570aba2bf3f04be5dd5487bb775c4782daa0bdb` | `7d8eafbe1369` |
+| 8.R4 | **TAKE**, behind P and PT | `f6602fd83eadcc4391ed68719fe0580b50236c581cfa01061374ba95683c5b7d` | `bdd4bdb16f1f` |
+| 9.R4 | **TAKE**, behind P and PT | `d45a8aa574616e581224cd9f5e2b94e5fa6f7f97251ad4c35ec709caecdc5839` | `c827d6440886` |
+| 10.R4 | **TAKE**, behind P and PT | `592fca0871d49eade505f4f70e47c8c26e5ad61a11d27db7bbc48f462502188a` | `04211515bb2b` |
+| 11.R4 | **TAKE**, behind P and PT | `cdff90a5f282d2cf0315477c7177b66b7b9938886aad88a7b692a1483e820856` | `2f289c58d1c9` |
+| 12.R4 | **TAKE**, behind P and PT | `be5f4b31fcfae50d9c75c2b40f285d70d1cc00dedc659c6edd0dee0e0ec088f3` | `707558cad285` |
+| 13.R2 | **TAKE**; a visible change for the owner to decide by itself | `ad3498da5986b0560b56a29d821e7da010c6a3b092e0c4227238abc0dcbdd041` | `be98ef0e1b7b` |
+| 4B.ON-12.R4 | PENDING | `fc2eb0aecf704c89cc7246459d88d0ff0cc19bf0136eb759c5a38c49b239fd2e` | `c532de8c419e` |
+| 4C.ON-4B-12.R4 | PENDING | `8ab02f80d13388cea1e889e0b3192484625ec9611316bd2925ddccea627b362a` | `3db7746b3061` |
 
+- **Full suite on 1 to 13 with P and PT** (tree `be98ef0e1b7b`): 24,273 tests, 24,270 pass, 0 fail, 3 skipped; four shards at exit 0. Lint exit 0. No separate full suite on the trees between.
+- Four more faults planted in what is new in R4 (9's rounding, 7's arrowheads, 13's lines): all red.
+- **Real PDFs of this cut:** four questions, looked at. The other pages were laid out by the product's own code, not drawn to a file. The full set of 171 real PDFs was made on the first cut's patch 7.
+- Seen on the real student screen for the first re-cut of 7 and 8, not again for R4: choices and cards in the same order. 25 lists that come at a later step of a question were never seen on screen.
 - **What round two asked for is done.** The three red tests pass, their files untouched. 9 rounds on the decimal digits: 1.005 gives 1.01, −0.04 gives 0.0. The figures to match and the graph choices have arrowheads.
 - **First load: 0 bytes by content at every step,** no file changed. Check and ledger exit 0 at each. P put on `main` alone leaves the built site identical, 784 files. On 4E, where it stands in this stack, it adds 5,997 bytes on disk and none to the first load. (I first wrote here that it left the site the same on 4E. I had not seen that; it was wrong.)
 - **For whoever clears P: its list can fall behind the source, and nothing goes red.** The plugin now names the sheet's loads in a list.
