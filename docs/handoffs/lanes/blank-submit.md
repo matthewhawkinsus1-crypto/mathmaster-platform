@@ -308,11 +308,11 @@ Raised only.
 `slice-patches/STEP-CREDIT-FOR-PROGRESS.md` (box a; needs a Functions deploy). This is the second cut. The first
 said every solve ended at the same credit; an auditor found honest solves that did not, and they do now.
 
-**For the owner to decide:** in Step Algebra, a student who solves a usual way ends with the same step credit as today.
+**The owner said yes (Q283); it is open as #951.** In Step Algebra, a student who solves a usual way ends with the same step credit as today.
 A few see less partway, so one who stops there can have less: in -3x + 6 = 3, dividing by 3 first shows 0 after that
 move where it was 33, and 90 when solved. A correct step that leads nowhere no longer adds credit. One honest
-habit still ends one step lower: writing x + 2x as 1x + 2x before adding (x + 2x = 9 ends at 67% where it was 83%). Final answers are marked as
-before, and no stored credit changes. The table is in the patch's note.
+habit still ends one step lower: writing x + 2x as 1x + 2x before adding (x + 2x = 9 ends at 67% where it was
+83%). Final answers are marked as before, and no stored credit changes. The table is in the patch's note.
 
 ## Work that reaches the server late
 
@@ -322,7 +322,7 @@ its own:
 | Patch | What it does | Owner's yes |
 | --- | --- | --- |
 | `COUNT-LATE-ARRIVALS` | A read-only count for the owner's own terminal. Run by nobody yet. | none needed to merge a tool; running it is the owner's |
-| `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | none: students and teachers see no change |
+| `REOPENED-WARM-UP` | A fix. When a teacher opens a Warm-Up again after the assignment closed, the server reads that from the assignment. | Q289, yes; open as #948 |
 | `ANSWERS-AFTER-SOLUTIONS` | After a student opens the solutions of closed work, a later answer for it is not counted. | Q278, yes |
 | `LATE-ARRIVALS` | Work that arrives after the close waits for the teacher, unless the server saved the same answer before the close. | Q276 and Q278, yes |
 

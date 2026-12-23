@@ -9,7 +9,7 @@ is accepted, is never called wrong and spends no try, and past a small allowance
 | Tree after it | `e192ce39cde8f722a6d3129e9d61701965cfaf28` |
 | Patch | `STEP-CREDIT-FOR-PROGRESS.patch` |
 | sha256 | `87446024a70fd5407fee87f155afbfc84983da4c650d123d304fbf9cad3fd61c` |
-| Switch ledger | box (a); it waits for the owner's yes |
+| Switch ledger | box (a), the owner's yes to Q283 |
 
 **It needs a Functions deploy.** Going forward only: no stored credit is worked out again.
 
