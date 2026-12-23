@@ -1,0 +1,184 @@
+diff --git a/docs/plans/switch-ledger/notes/question-editor-repair-words.md b/docs/plans/switch-ledger/notes/question-editor-repair-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a63b5368fb054339cd04ee15076a40e949e91182
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-editor-repair-words.md
+@@ -0,0 +1,7 @@
++# The question editor’s repair buttons say what they do (polish walk row 342)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Words, read by teachers who edit a lesson. The one line of the authoring instructions that names the button changes with it; the rest of what is copied for the AI is the same.
++
++**Held by:** `questionEditorPlainWords.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..197b9eef48fe2c447dffb2f280818f439a5ad4f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"df64a0c1b2549179","at":"+436","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 2a4412387b2c6883bedf5583cd3196263ba446c7..8504ebaec86461beca34abbc5c8dc0576ae07cf6 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++{"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e12f03948d03ab70ca0119099fb1d6f40c49ee01
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ffda33c7f5e13ac6","at":"+724","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
++]
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 2f2c75c3a0efa41aed8dedc1c596648384299e0e..6d0fa77559a423f7e65ec9cc9bb73059e7f14ace 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -433,7 +433,7 @@ export default function AssignmentQuestionEditor(props) {
+           )}
+ 
+           <details style={{ marginTop: 12 }}>
+-            <summary style={{ cursor: 'pointer', fontWeight: 900, color: 'var(--mm-primary-text)' }}>Paste JSON instead of uploading a file</summary>
++            <summary style={{ cursor: 'pointer', fontWeight: 900, color: 'var(--mm-primary-text)' }}>Paste the AI’s answer instead of uploading a file</summary>
+             <textarea
+               value={pastedRepair}
+               onChange={(event) => setPastedRepair(event.target.value)}
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 168f92403fe882f318f0655b3d3273c7f581d48f..dded621bcf4c88dcf1cdd39a2d8e1ae5f8e06d65 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -478,15 +478,15 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+         questions: originalQuestions,
+       });
+       if (!navigator.clipboard?.writeText) {
+-        throw new Error('This browser cannot copy the Safe Live Repair Pack prompt automatically. Use a browser with clipboard permission.');
++        throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
+       }
+       await navigator.clipboard.writeText(request);
+       toastSuccess?.(
+-        'Safe Repair Pack prompt copied',
+-        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Import Safe Repair Pack.',
++        'Repair request copied',
++        'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Upload the AI’s repair.',
+       );
+     } catch (packError) {
+-      setError(packError.message || 'MathMaster could not build the Safe Live Repair Pack prompt.');
++      setError(packError.message || 'MathMaster could not build the repair request.');
+     }
+   };
+ 
+@@ -535,7 +535,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+         appendedSections,
+       });
+     } catch (packError) {
+-      setError(packError.message || 'MathMaster could not import this Safe Live Repair Pack.');
++      setError(packError.message || 'MathMaster could not use this repair file.');
+     } finally {
+       setRepairBusy(false);
+       setSaving(false);
+@@ -691,9 +691,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                     onClick={copySafeRepairPackRequest}
+                     disabled={repairBusy || saving}
+                     style={{ padding: '8px 12px', border: '1px solid #81c995', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-success-text)', fontWeight: 900 }}
+-                    title="Copy the exact MathMaster Safe Live Repair Pack contract plus the protected live questions for an AI."
++                    title="Copies these questions, with instructions, for an AI to repair."
+                   >
+-                    Copy Safe Repair Pack Prompt
++                    Copy repair request for AI
+                   </button>
+                   <input
+                     ref={repairPackInputRef}
+@@ -707,9 +707,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                     onClick={() => repairPackInputRef.current?.click()}
+                     disabled={repairBusy || saving}
+                     style={{ padding: '8px 12px', border: 0, borderRadius: 8, background: '#188038', color: '#fff', fontWeight: 900 }}
+-                    title="Import a MathMaster Safe Live Repair Pack, validate every protected question, and save all approved repairs together."
++                    title="Checks every question in the file the AI gave you, then saves the repairs together."
+                   >
+-                    {repairBusy ? 'Checking Repair Pack…' : 'Import Safe Repair Pack'}
++                    {repairBusy ? 'Checking the repair…' : 'Upload the AI’s repair'}
+                   </button>
+                 </>
+               )}
+diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
+index d6c7877ecd83b336cb50872f5cc6a42acbfc86c6..b3756a26f591ea065a6fbd6f1e815cf1d7ba6fb2 100644
+--- a/src/platform/contract/authoringContract.js
++++ b/src/platform/contract/authoringContract.js
+@@ -721,7 +721,7 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
+   '## Live assignment repair boundary',
+   '- Assignment V5 is the creation/draft format. It is NOT the bulk-repair artifact for an assignment that is already live or has student history.',
+   '- If the teacher says students have already received/worked on the assignment, do not return a full repaired Assignment V5 JSON for import over the live assignment.',
+-  '- Use the live Assignment Question Editor → Copy Safe Repair Pack Prompt. That prompt contains the protected before-state and requires kind "mathmasterSafeLiveRepairPack" with replacementQuestions keyed to existing question IDs.',
++  '- Use the live Assignment Question Editor → Copy repair request for AI. That prompt contains the protected before-state and requires kind "mathmasterSafeLiveRepairPack" with replacementQuestions keyed to existing question IDs.',
+   '- Safe live packs may change only MathMaster-approved response-entry mechanics. They may not silently rewrite prompts, mathematics, graphs/tables, standards, question IDs/order, weights, or student state.',
+   '',
+   // Only in the "liveChallenge" slice: an assignment prompt never carries it
+diff --git a/tests/platform/liveQuestionCorrectionWiring.test.mjs b/tests/platform/liveQuestionCorrectionWiring.test.mjs
+index 710bbdf7735c766cc2c9d6a75f86c93b0691cec0..f872802474d4932944c9c81836007a9e720f2bbe 100644
+--- a/tests/platform/liveQuestionCorrectionWiring.test.mjs
++++ b/tests/platform/liveQuestionCorrectionWiring.test.mjs
+@@ -97,7 +97,7 @@ test('automatic grader repair is monotonic and does not require another student
+ 
+ test('question editor exposes one-action Safe Live Repair Pack import and immediate transactional save', () => {
+   const editor = assignmentQuestionEditorSource();
+-  assert.match(editor, /Import Safe Repair Pack/);
++  assert.match(editor, /'Upload the AI’s repair'/);
+   assert.match(editor, /accept=".json,application\/json"/);
+   assert.match(editor, /prepareSafeLiveRepairPack/);
+   assert.match(editor, /await onSave\(\{/);
+diff --git a/tests/platform/questionEditorPlainWords.test.mjs b/tests/platform/questionEditorPlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ed6f7dd786411ee1bf3cdc7e98f878b1735a95b
+--- /dev/null
++++ b/tests/platform/questionEditorPlainWords.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// The question editor's own words to a teacher: no "Safe Live Repair Pack
++// contract", no "JSON". (What is copied for the AI keeps its exact terms.)
++const base = readFileSync('src/AssignmentQuestionEditorBase.jsx', 'utf8');
++const editor = readFileSync('src/AssignmentQuestionEditor.jsx', 'utf8');
++
++test('nothing the editor shows names a repair pack', () => {
++  assert.doesNotMatch(base, /Repair Pack (prompt|contract)|Copy Safe Repair|Import Safe Repair|Checking Repair Pack/i);
++  assert.doesNotMatch(editor, /Paste JSON instead/);
++});
++
++test('the words that send a teacher to a button give that button\'s name', () => {
++  const upload = base.match(/\{repairBusy \? '[^']+' : '([^']+)'\}/)[1];
++  assert.ok(base.includes(`then choose ${upload}.'`), upload);
++  const copy = 'Copy repair request for AI';
++  assert.match(base, new RegExp(`>\\s*${copy}\\s*</button>`));
++  assert.ok(readFileSync('src/platform/contract/authoringContract.js', 'utf8').includes(`Assignment Question Editor → ${copy}.`));
++});
+diff --git a/tests/platform/safeLiveRepairPackContract.test.mjs b/tests/platform/safeLiveRepairPackContract.test.mjs
+index 8834ddd8db596f563619193e8cd8412966036bfe..b63cbb7e9cc803ec27114fafa2d0f4adb2c7df7b 100644
+--- a/tests/platform/safeLiveRepairPackContract.test.mjs
++++ b/tests/platform/safeLiveRepairPackContract.test.mjs
+@@ -56,6 +56,6 @@ test('standard Assignment V5 authoring contract routes live-history repairs to t
+ test('live assignment editor exposes copy-prompt and import actions together', async () => {
+   const source = assignmentQuestionEditorSource();
+   assert.match(source, /buildSafeLiveRepairPackRequest/);
+-  assert.match(source, /Copy Safe Repair Pack Prompt/);
+-  assert.match(source, /Import Safe Repair Pack/);
++  assert.match(source, /Copy repair request for AI/);
++  assert.match(source, /'Upload the AI’s repair'/);
+ });

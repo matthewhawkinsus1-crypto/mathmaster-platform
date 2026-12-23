@@ -1,0 +1,141 @@
+diff --git a/docs/plans/switch-ledger/notes/proctor-buttons.md b/docs/plans/switch-ledger/notes/proctor-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3c51f2dc0b946fb3c06f5407afbf2ca0984bdac
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/proctor-buttons.md
+@@ -0,0 +1,7 @@
++# The proctor monitor offers only what the server accepts (polish walk row 509)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Pause was offered for a test nobody had started, and “+5 min” for a test with no time limit. The server refuses both (`proctorExamAction`). Now Pause shows only while a test is in progress, Unlock only when it is locked, and “+5 min” only when it has a time limit. No words change.
++
++**Held by:** `tests/platform/proctorMonitorButtons.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+index fa30c13037c09d89eb4ff486c2d99a51aeb2b294..d9fb989722157e65679d283d4fbc638b4ffc602b 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"856c7294c75e3d29","at":"+4","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"},
+ {"key":"99387aa2838ae46a","at":"+37","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"a1036d70e48f5245","at":"+54","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"},
+ {"key":"e1d5f25941388816","at":"+5,2","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bb09dc84253ce03d4274f44543cd26e91e10e2f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fd215c60d1b73317","at":"+548,17","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"}
++]
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 6d073a0e736f5f8ccf74ec8687387ab6148f7271..19a0ac5840b616bc2f5e9e11f9f127ce0fda409b 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -1,7 +1,7 @@
+ import React, { useCallback, useEffect, useState } from 'react';
+ import { listProctorExamSessions, proctorExamAction } from '../../services/secureExamService.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName } from '../../platform/studentName.js';
+-import { proctorSessionStatus } from '../../platform/assessment/secureExamNavigationModel.js';
++import { proctorSessionControls, proctorSessionStatus } from '../../platform/assessment/secureExamNavigationModel.js';
+ import { proctorSubmitQuestion } from '../../platform/assessment/proctorSubmitQuestion.js';
+ import { useToast } from '../../ui/Toast.jsx';
+ 
+@@ -51,7 +51,7 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+     if (await confirm(proctorSubmitQuestion(session, rosterStudentLabel(session.studentId, students, session.studentName)))) await act(session, 'forceSubmit');
+   };
+ 
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const locked = String(session.status).startsWith('locked'); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{!terminal && !locked && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} style={{ padding: '8px 12px' }}>Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const { canUnlock, canPause, canAddTime } = proctorSessionControls(session); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{canUnlock && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{canPause && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{canAddTime && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
+index 2eff227b9972fbc380af84a5f1c19957cd1011b9..38d2147ab4138f1885908d7e2ced0063202e1f2e 100644
+--- a/src/platform/assessment/secureExamNavigationModel.js
++++ b/src/platform/assessment/secureExamNavigationModel.js
+@@ -545,6 +545,23 @@ export function proctorSessionStatus(status) {
+   }
+ }
+ 
++/**
++ * The controls the server will accept for a session in the live proctor
++ * monitor (proctorExamAction, functions/testCycleFunctions.js): only a test in
++ * progress can be paused, only a locked one unlocked, and only a test with a
++ * time limit given more time. A button is offered for these and nothing else.
++ * `timed` is said outright by the server; a row without it keeps "+5 min".
++ */
++export function proctorSessionControls(session) {
++  const status = String(session?.status || '');
++  const open = !TERMINAL.has(status);
++  return {
++    canUnlock: status.startsWith('locked'),
++    canPause: status === SESSION_STATUS.IN_PROGRESS,
++    canAddTime: open && session?.timed !== false,
++  };
++}
++
+ /** When this student's results arrive, said once on their list of tests. */
+ export function resultsTimingText(session) {
+   const status = String(session?.status || '');
+diff --git a/tests/platform/proctorMonitorButtons.test.mjs b/tests/platform/proctorMonitorButtons.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a215e298ccd90ff5c4b671c8c1427c96e4c8accc
+--- /dev/null
++++ b/tests/platform/proctorMonitorButtons.test.mjs
+@@ -0,0 +1,50 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { SESSION_STATUS, proctorSessionControls } from '../../src/platform/assessment/secureExamNavigationModel.js';
++
++// The live proctor monitor offered Pause for a test nobody had started and
++// "+5 min" for a test with no time limit. The server refuses both
++// (proctorExamAction), so a teacher pressed a button that could only fail.
++const secureExam = createRequire(import.meta.url)('../../functions/lib/secureExam.js');
++const row = (status, timeLimitSeconds = 3600) => secureExam.publicSession({ examSessionId: 's1', status, timeLimitSeconds }, { teacher: true });
++const offered = (session) => Object.entries(proctorSessionControls(session)).filter(([, on]) => on).map(([name]) => name);
++
++test('each status offers only what the server accepts, on the row the server sends', () => {
++  const timed = Object.fromEntries(Object.values(SESSION_STATUS).map((status) => [status, offered(row(status))]));
++  assert.deepEqual(timed, {
++    not_started: ['canAddTime'],
++    in_progress: ['canPause', 'canAddTime'],
++    locked_proctor: ['canUnlock', 'canAddTime'],
++    locked_integrity: ['canUnlock', 'canAddTime'],
++    submitted: [],
++    force_submitted: [],
++    time_expired: [],
++  });
++});
++
++test('a test with no time limit is never offered more time', () => {
++  for (const status of Object.values(SESSION_STATUS)) {
++    assert.equal(proctorSessionControls(row(status, null)).canAddTime, false, status);
++  }
++  assert.equal(proctorSessionControls({ status: 'in_progress' }).canAddTime, true, 'a row that does not say keeps the button');
++});
++
++test('the rules read are the server\'s own', () => {
++  const server = readFileSync('functions/testCycleFunctions.js', 'utf8');
++  const action = server.slice(server.indexOf('exports.proctorExamAction'), server.indexOf('const TEST_CYCLE_MAX_BATCH_STUDENTS'));
++  assert.match(action, /action === "lock" && session\.status !== "in_progress"/);
++  assert.match(action, /action === "extendTime" && secureExam\.timeLimitSecondsOf\(session\) === null/);
++  assert.match(action, /action === "unlock" && !secureExam\.LOCKED_STATES\.has\(session\.status\)/);
++});
++
++test('each button stands behind its own rule', () => {
++  const monitor = readFileSync('src/components/assessment/ProctorLiveMonitor.jsx', 'utf8');
++  assert.match(monitor, /const \{ canUnlock, canPause, canAddTime \} = proctorSessionControls\(session\);/);
++  for (const [rule, action] of [['canUnlock', 'unlock'], ['canPause', 'lock'], ['canAddTime', 'extendTime']]) {
++    const uses = monitor.split(`act(session, '${action}'`).length - 1;
++    assert.equal(uses, 1, `${action} is pressed from one place`);
++    assert.match(monitor, new RegExp(`\\{${rule} && <button[^>]*disabled=\\{busyId === session\\.examSessionId\\} onClick=\\{\\(\\) => act\\(session, '${action}'`));
++  }
++});

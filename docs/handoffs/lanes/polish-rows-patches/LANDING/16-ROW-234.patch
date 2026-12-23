@@ -1,0 +1,112 @@
+diff --git a/docs/plans/switch-ledger/notes/teams-grade-beside-mathmaster.md b/docs/plans/switch-ledger/notes/teams-grade-beside-mathmaster.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecb96c7ccce043989244b50314c3d97920457a0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teams-grade-beside-mathmaster.md
+@@ -0,0 +1,7 @@
++# My Grades says which grade is on the report card (polish walk row 234)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Two different grades stood side by side with nothing to tell them apart. Words only, and only where the school uses TEAMS grades.
++
++**Held by:** `myTeamsGradeRender.test.mjs`, `studentTargetSizeAndChips.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..43605c44bde0ddec89843c3248e442752b7539e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"58ef2dfd1c6627db","at":"+160","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"}
++]
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 994c99256bf04141bf40e7edd6bb197deeed79d1..019bd1c3b2a18bcb66c6c3e2736501d510a045d8 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -78,7 +78,7 @@ const actionButton = (primary) => ({
+  * "No graded work yet" is printed in words rather than as 0%, for the same
+  * reason the rows never invent a zero.
+  */
+-function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidden, onShowMissing = null }) {
++function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidden, onShowMissing = null, belowTeams = false }) {
+   const missingWarning = missingGradeWarning(summary);
+   const chipStyle = { padding: '6px 10px', borderRadius: 999 };
+   return (
+@@ -97,7 +97,10 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
+           <div style={{ marginTop: 6, fontSize: 'clamp(calc(30 * var(--mm-px)), calc(9vw * var(--mm-text-scale, 1)), calc(44 * var(--mm-px)))', fontWeight: 1000, lineHeight: 1.05, color: 'var(--mm-primary-text)' }}>
+             {hidden ? <HiddenGradeMask dots="•••" /> : summary.score === null ? 'No graded work yet' : `${summary.score}%`}
+           </div>
+-          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Current MathMaster grade</div>
++          <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
++            {/* Under a TEAMS grade there are two numbers: say which is which. */}
++            {belowTeams ? 'MathMaster work only. The grade on your report card is your TEAMS grade, above.' : 'Current MathMaster grade'}
++          </div>
+           {/* D4 / NAV-2: the number leaves missing work out, and Classroom may
+               post it as 0 — so the caveat sits under the number, not in a
+               folded panel. Shown with the grade hidden too: it is a count. */}
+@@ -150,11 +153,11 @@ function PeriodSummary({ courseLabel, periodLabel, summary, hidden, onToggleHidd
+                 background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textDecoration: 'underline',
+               }}
+             >
+-              {summary.missing} missing <span aria-hidden="true">→</span>
++              {summary.missing} missing{belowTeams ? ' in MathMaster' : ''} <span aria-hidden="true">→</span>
+             </button>
+           </li>
+         ) : (
+-          <li data-missing-count={summary.missing} style={{ ...chipStyle, ...(summary.missing > 0 ? { background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' } : { background: 'var(--mm-surface-control)', color: 'var(--mm-text)' }) }}>{summary.missing} missing</li>
++          <li data-missing-count={summary.missing} style={{ ...chipStyle, ...(summary.missing > 0 ? { background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' } : { background: 'var(--mm-surface-control)', color: 'var(--mm-text)' }) }}>{summary.missing} missing{belowTeams ? ' in MathMaster' : ''}</li>
+         )}
+         <li style={{ ...chipStyle, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{summary.pending} pending</li>
+       </ul>
+@@ -647,6 +650,7 @@ export default function StudentGradeCenter({
+           summary={currentSummary || { score: null, graded: 0, missing: 0, pending: 0, excused: 0, closed: 0, inProgress: [], notCountedOther: 0 }}
+           hidden={hidden}
+           onToggleHidden={() => setHidden((current) => !current)}
++          belowTeams={teams?.status === 'ready' && Boolean(teams.grades?.classes?.length)}
+           onShowMissing={currentGroup ? () => setMissingRequest((count) => count + 1) : null}
+         />
+ 
+diff --git a/tests/platform/myTeamsGradeRender.test.mjs b/tests/platform/myTeamsGradeRender.test.mjs
+index 8f80ea120fdb50918f9a77c4a317a83a12e4b73f..adce8074cec7f87032cc85a2aa2e2432807c4222 100644
+--- a/tests/platform/myTeamsGradeRender.test.mjs
++++ b/tests/platform/myTeamsGradeRender.test.mjs
+@@ -284,13 +284,19 @@ test('Grades: My TEAMS grade is first on the screen, from one prop — and nothi
+ 
+     const shown = text(render(ready));
+     assert.match(shown, /My Grades Algebra I — Period 1 — Marking period 3 My TEAMS grade 68 /, 'right under the screen\'s heading');
+-    assert.ok(shown.indexOf('My TEAMS grade') < shown.indexOf('Current MathMaster grade'), 'above the MathMaster grade');
++    assert.ok(shown.indexOf('My TEAMS grade') < shown.indexOf('MathMaster work only.'), 'above the MathMaster grade');
++    // Two grades on one screen: the second says which one counts, and its
++    // "0 missing" says missing where (polish walk, row 234).
++    assert.ok(shown.includes('MathMaster work only. The grade on your report card is your TEAMS grade, above.'));
++    assert.ok(shown.includes('0 missing in MathMaster'));
++    assert.doesNotMatch(shown, /Current MathMaster grade/);
+     assert.ok(shown.includes('What is lowering your grade, biggest first'));
+     assert.ok(shown.includes('Check again'));
+ 
+     // No answer and no sentence from the server: the screen is exactly what it was.
+     const none = render({ status: 'none', grades: null, reason: null, reload: () => {}, whatIf: async () => null });
+-    assert.doesNotMatch(none, /TEAMS/);
++    assert.doesNotMatch(none, /TEAMS|in MathMaster/);
++    assert.match(none, /Current MathMaster grade/);
+     // Nothing to show, and the server says why: its sentence, word for word,
+     // under the card's name, and nothing else of the card.
+     const why = render({ status: 'none', grades: null, reason: TEAMS_FIXTURE_NOT_LINKED, reload: () => {}, whatIf: async () => null });
+diff --git a/tests/platform/studentTargetSizeAndChips.test.mjs b/tests/platform/studentTargetSizeAndChips.test.mjs
+index a8ed7cc9846b39962a797af34b149da9cd0149aa..1242d301f60e1f1c38875849238c121190f5f865 100644
+--- a/tests/platform/studentTargetSizeAndChips.test.mjs
++++ b/tests/platform/studentTargetSizeAndChips.test.mjs
+@@ -20,7 +20,7 @@ test('Log Out is a 44px target that keeps the bar one line', () => {
+ 
+ test('"0 missing" is neutral; only a real missing count is red', () => {
+   const grades = read('src/components/student/StudentGradeCenter.jsx');
+-  const chip = grades.match(/<li data-missing-count=\{summary\.missing\}[\s\S]*?missing<\/li>/)?.[0] || '';
++  const chip = grades.match(/<li data-missing-count=\{summary\.missing\}[\s\S]*?missing\{belowTeams \? ' in MathMaster' : ''\}<\/li>/)?.[0] || '';
+   assert.ok(chip, 'the missing chip');
+   assert.match(chip, /summary\.missing > 0 \? \{ background: 'var\(--mm-error-bg\)', color: 'var\(--mm-error-text\)' \} : \{ background: 'var\(--mm-surface-control\)', color: 'var\(--mm-text\)' \}/);
+ });

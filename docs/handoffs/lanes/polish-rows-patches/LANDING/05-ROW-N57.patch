@@ -1,0 +1,50 @@
+diff --git a/docs/plans/switch-ledger/notes/find-goals.md b/docs/plans/switch-ledger/notes/find-goals.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..38c725a9188521eda5606d7ca8463f84a33603ca
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-goals.md
+@@ -0,0 +1,7 @@
++# Find takes “goals” to Weekly Path (polish walk row N57)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++“goal” found it and “goals” found nothing. New teacher view only. No words on screen change.
++
++**Held by:** `newTeacherView.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9998e7fa64b378b99b1b302ce9b9dccd64d57e0b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"95512043db83a73e","at":"+103","box":"a","what":"Find takes “goals” to Weekly Path (polish walk row N57); waits for the owner's yes; notes/find-goals.md"}
++]
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 4c0b74410b1b1506637c88c654a758583f4d7574..6de5f23c0c51ee8f454bfd0e3d55b236902b69cf 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -100,7 +100,7 @@ export const ALL_TEACHER_PLACES = Object.freeze([
+   Object.freeze({ id: 'plan', label: 'Plan', tabs: Object.freeze([
+     tab('assignments', 'Assignments', 'assignments create assign lessons dates'),
+     tab('library', 'Library', 'library folders repair center stored lessons'),
+-    tab('weeklyPath', 'Weekly Path', 'weekly path goal my math path sessions'),
++    tab('weeklyPath', 'Weekly Path', 'weekly path goal goals weekly goal my math path sessions'),
+     tab('pacing', 'Pacing', 'curriculum pacing skills overrides'),
+   ]) }),
+   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index 1d7c58a0b974342eec1d0bde6898d66942b42829..b80f37677417767464dc8df952aee96587fbb9c2 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -103,6 +103,10 @@ test('Find reaches a screen by its name, its old name, or a feature on it', () =
+   assert.equal(first('join codes'), 'access');
+   assert.equal(first('late pass'), 'rewards');
+   assert.equal(first('class points'), 'rewards');
++  // One goal or many: the weekly goal is set on Weekly Path (polish walk, N57).
++  assert.equal(first('goal'), 'weeklyPath');
++  assert.equal(first('goals'), 'weeklyPath');
++  assert.equal(first('weekly goals'), 'weeklyPath');
+   assert.deepEqual(findScreens('q'), [], 'one letter finds nothing');
+   assert.deepEqual(findScreens('zzzz'), []);
+   assert.ok(findScreens('a', { limit: 2 }).length <= 2);

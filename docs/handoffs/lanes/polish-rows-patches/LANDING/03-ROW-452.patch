@@ -1,0 +1,261 @@
+diff --git a/docs/plans/switch-ledger/notes/class-twin-and-bell-times.md b/docs/plans/switch-ledger/notes/class-twin-and-bell-times.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..46dde287d4454e78e3069719a572f09e0251741e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-twin-and-bell-times.md
+@@ -0,0 +1,7 @@
++# A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Both were saved in green without a word. A second class can still be made: two teachers may each have one. Bell times are refused only for a period ticked “Meets” with a start and no end, an end and no start, or an end not after its start.
++
++**Held by:** `classTwinAndBellTimes.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index 900461ba0c44bfa7a397b965553a6bbb560b2ccd..97bba49bc6c2104267797a1d4e67cdeec8dc4d2f 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
++{"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4308feaae8fdc3a57bb21e9a25e95bb39db5c5bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/bellTimesToFix.js.json b/docs/plans/switch-ledger/src/platform/admin/bellTimesToFix.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..623e4817d351429d6b92900cddf020741fe08ffd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/bellTimesToFix.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"950ea278dc2e6eac","at":"+1,25 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bd10429d3b6746d50e0de5e0fcdcef0b5d0f694a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0438e624d3408169","at":"+1,19 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
++]
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index 0ac8d83f8187543e07fabc25c8a74975222ff0a9..70fcb099e261124cdde666119288f529d84f22e0 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -1,5 +1,7 @@
+ import React, { useCallback, useEffect, useMemo, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService';
++import { classTwin, classTwinQuestion } from '../../platform/admin/classTwin.js';
++import { useToast } from '../../ui/Toast.jsx';
+ import { compareStudentsByName, formatStudentLabel, formatStudentName, studentIdentityIndexFor } from '../../platform/studentName';
+ import {
+   COURSES, COURSE_LEVELS, DEFAULT_PERIODS, REMOVAL_KINDS,
+@@ -68,6 +70,8 @@ export default function ClassesAdmin() {
+ 
+   useEffect(() => { refresh(); }, [refresh]);
+ 
++  const { confirm } = useToast();
++
+   const run = async (key, action, message) => {
+     setBusy(key);
+     setError(null);
+@@ -121,11 +125,17 @@ export default function ClassesAdmin() {
+     teacherOfRecord: record.teacherOfRecord || '',
+   });
+ 
+-  const saveDraft = () => run(
+-    'save-class',
+-    () => teacherAdmin.saveClass(draft),
+-    (result) => `${result.name} saved.${result.rostersUpdated ? ` ${result.rostersUpdated} student record${result.rostersUpdated === 1 ? '' : 's'} moved with it.` : ''}`,
+-  ).then((result) => { if (result) setDraft(EMPTY_CLASS); });
++  const saveDraft = async () => {
++    // A second class of the same name and period may be meant, so it is asked about, not refused.
++    const twin = classTwin(draft, classes);
++    if (twin && !(await confirm(classTwinQuestion(twin)))) return;
++    const result = await run(
++      'save-class',
++      () => teacherAdmin.saveClass(draft),
++      (saved) => `${saved.name} saved.${saved.rostersUpdated ? ` ${saved.rostersUpdated} student record${saved.rostersUpdated === 1 ? '' : 's'} moved with it.` : ''}`,
++    );
++    if (result) setDraft(EMPTY_CLASS);
++  };
+ 
+   const removalKinds = describeRemovalKinds();
+ 
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 085ed30eddb227f9dd8a1f50c6cd57d61d7ec801..8a7f0297dac695e817f22c815ffb1663040376fe 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -7,6 +7,7 @@ import {
+   normalizeSchedule,
+   setScheduleDayTypeOverride,
+ } from '../../assignmentLifecycle.js';
++import { bellTimesToFix } from '../../platform/admin/bellTimesToFix.js';
+ 
+ const buttonBase = {
+   minHeight: 44,
+@@ -83,6 +84,14 @@ export default function ClassScheduleSettings({
+   // for a new Test day. Said here, where the day is chosen, before saving.
+   const lateNotice = lateDayTypeNotice({ schedule, nowValue: today, classPeriods });
+   const [editingDayType, setEditingDayType] = useState(todayState.dayType || 'A');
++  // Said once Save is pressed, and gone as soon as the times are put right.
++  const [saveRefused, setSaveRefused] = useState(false);
++  const toFix = saveRefused ? bellTimesToFix(schedule, todayKey, classPeriods) : '';
++  const save = () => {
++    const refused = Boolean(bellTimesToFix(schedule, todayKey, classPeriods));
++    setSaveRefused(refused);
++    if (!refused) onSave?.();
++  };
+   const dayPeriods = schedule.daySchedules?.[editingDayType]?.periods || {};
+   const todayOverride = schedule.modifiedSchedules?.[todayKey]?.periods || null;
+ 
+@@ -238,7 +247,8 @@ export default function ClassScheduleSettings({
+           </div>
+         </details>
+ 
+-        <button type="button" onClick={onSave} style={{ ...buttonBase, marginTop: 20, border: 0, background: '#1a73e8', color: '#fff' }}>
++        {toFix && <p role="alert" style={{ margin: '20px 0 0', color: 'var(--mm-error-text)', fontWeight: 700, lineHeight: 1.5 }}>{toFix}</p>}
++        <button type="button" onClick={save} style={{ ...buttonBase, marginTop: 20, border: 0, background: '#1a73e8', color: '#fff' }}>
+           Save A/B Schedule
+         </button>
+       </div>
+diff --git a/src/platform/admin/bellTimesToFix.js b/src/platform/admin/bellTimesToFix.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..875865167590cfd8dfa71bf340b4b410634ba801
+--- /dev/null
++++ b/src/platform/admin/bellTimesToFix.js
+@@ -0,0 +1,25 @@
++const problemWith = ({ enabled, start, end } = {}) => {
++  if (!enabled || (!start && !end)) return null;
++  if (!end) return 'has no end time';
++  if (!start) return 'has no start time';
++  // "HH:MM", 24-hour, zero-padded (an <input type="time">'s value), so text order is time order.
++  return end > start ? null : 'needs an end time after its start time';
++};
++
++/**
++ * What to put right before bell times are saved, in words, or '' when there is
++ * nothing. A period that meets with half its times was saved as if all were
++ * well, and then no Warm-Up or DOL opened for it.
++ */
++export const bellTimesToFix = (schedule, todayKey, periods = []) => {
++  const days = [
++    ['on A Day', schedule?.daySchedules?.A?.periods],
++    ['on B Day', schedule?.daySchedules?.B?.periods],
++    ['in today’s special times', schedule?.modifiedSchedules?.[todayKey]?.periods],
++  ];
++  const found = days.flatMap(([day, times]) => periods.flatMap((period) => {
++    const problem = problemWith(times?.[period]);
++    return problem ? [`${period} ${problem} ${day}.`] : [];
++  }));
++  return found.length ? `Not saved. ${found.join(' ')} Fix ${found.length === 1 ? 'this' : 'these'}, then save again.` : '';
++};
+diff --git a/src/platform/admin/classTwin.js b/src/platform/admin/classTwin.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5ff1c560b12a94357e8e31300f25f46eb9f1890
+--- /dev/null
++++ b/src/platform/admin/classTwin.js
+@@ -0,0 +1,19 @@
++const plain = (value) => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
++
++/**
++ * The class already here with this name in this period, or null.
++ *
++ * Asked about, never refused: two teachers may each have a class of one name
++ * in one period. An archived class is out of every list, so it is no twin.
++ */
++export const classTwin = (draft, classes = []) => classes.find((entry) => entry.status !== 'archived'
++  && entry.classId !== draft?.classId
++  && plain(entry.name) && plain(entry.name) === plain(draft?.name)
++  && plain(entry.period) === plain(draft?.period)) || null;
++
++/** What is asked before a second one is saved. */
++export const classTwinQuestion = (twin) => ({
++  title: 'There is already a class like this',
++  message: `“${twin.name}” is already here in ${twin.period || 'no period'}, ${twin.teacherOfRecord ? `taught by ${twin.teacherOfRecord}` : 'with no teacher yet'}. Save a second class with the same name and period?`,
++  confirmLabel: 'Save a second class',
++});
+diff --git a/tests/platform/classTwinAndBellTimes.test.mjs b/tests/platform/classTwinAndBellTimes.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6634b4ef0da2a057ea81950e3b4ce5b6699f4ef4
+--- /dev/null
++++ b/tests/platform/classTwinAndBellTimes.test.mjs
+@@ -0,0 +1,64 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { classTwin, classTwinQuestion } from '../../src/platform/admin/classTwin.js';
++import { bellTimesToFix } from '../../src/platform/admin/bellTimesToFix.js';
++import { CLASS_PERIODS, normalizeSchedule } from '../../src/assignmentLifecycle.js';
++
++// Two mistakes that were saved without a word (polish walk, row 452): a second
++// class with the name and period of one already here, and a period that starts
++// and never ends.
++const geometry = { classId: 'c1', name: 'Geometry', period: 'Period 2', teacherOfRecord: 'a@school.example', status: 'active' };
++
++test('a second class of the same name and period is asked about, however it is typed', () => {
++  assert.equal(classTwin({ classId: '', name: ' geometry ', period: 'Period 2' }, [geometry]), geometry);
++  assert.match(classTwinQuestion(geometry).message, /“Geometry” is already here in Period 2, taught by a@school\.example\./);
++  assert.match(classTwinQuestion({ ...geometry, teacherOfRecord: null }).message, /with no teacher yet\./);
++});
++
++test('nothing is asked for another period, another name, the class itself, an archived class or an empty name', () => {
++  assert.equal(classTwin({ name: 'Geometry', period: 'Period 3' }, [geometry]), null);
++  assert.equal(classTwin({ name: 'Geometry Honors', period: 'Period 2' }, [geometry]), null);
++  assert.equal(classTwin({ classId: 'c1', name: 'Geometry', period: 'Period 2' }, [geometry]), null);
++  assert.equal(classTwin({ name: 'Geometry', period: 'Period 2' }, [{ ...geometry, status: 'archived' }]), null);
++  assert.equal(classTwin({ name: '', period: 'Period 2' }, [{ ...geometry, name: '' }]), null);
++});
++
++const withA = (times) => normalizeSchedule({ daySchedules: { A: { periods: { 'Period 2': times } }, B: { periods: {} } } });
++const check = (schedule) => bellTimesToFix(schedule, '2026-10-06', CLASS_PERIODS);
++
++test('a period that meets with half its times, or times out of order, is named', () => {
++  assert.equal(check(withA({ enabled: true, start: '09:00', end: '' })), 'Not saved. Period 2 has no end time on A Day. Fix this, then save again.');
++  assert.match(check(withA({ enabled: true, start: '', end: '09:50' })), /Period 2 has no start time on A Day\./);
++  assert.match(check(withA({ enabled: true, start: '09:50', end: '09:00' })), /Period 2 needs an end time after its start time on A Day\./);
++  assert.match(check(withA({ enabled: true, start: '09:00', end: '09:00' })), /after its start time/);
++  const today = { ...withA({ enabled: true, start: '09:00', end: '' }), modifiedSchedules: { '2026-10-06': { periods: { 'Period 1': { enabled: true, start: '08:00' } } } } };
++  assert.equal(check(today), 'Not saved. Period 2 has no end time on A Day. Period 1 has no end time in today’s special times. Fix these, then save again.');
++});
++
++// Each on its own, so that a list which leaves one of them out cannot pass.
++test('half-filled times are refused on B Day, and in today’s special times', () => {
++  const half = { enabled: true, start: '09:00', end: '' };
++  const onB = normalizeSchedule({ daySchedules: { A: { periods: {} }, B: { periods: { 'Period 2': half } } } });
++  assert.equal(check(onB), 'Not saved. Period 2 has no end time on B Day. Fix this, then save again.');
++  const special = (date) => ({ ...normalizeSchedule(null), modifiedSchedules: { [date]: { periods: { 'Period 2': half } } } });
++  assert.equal(check(special('2026-10-06')), 'Not saved. Period 2 has no end time in today’s special times. Fix this, then save again.');
++  assert.equal(check(special('2026-10-07')), '', 'another day’s special times are not on this screen');
++});
++
++test('whole times, a period that does not meet, and an untouched schedule save as before', () => {
++  assert.equal(check(withA({ enabled: true, start: '09:00', end: '09:50' })), '');
++  assert.equal(check(withA({ enabled: true, start: '12:50', end: '13:40' })), '');
++  assert.equal(check(withA({ enabled: false, start: '09:00', end: '' })), '');
++  assert.equal(check(normalizeSchedule(null)), '');
++});
++
++test('both screens ask before they save', () => {
++  const classes = readFileSync('src/components/admin/ClassesAdmin.jsx', 'utf8');
++  const save = classes.slice(classes.indexOf('const saveDraft'), classes.indexOf('const removalKinds'));
++  assert.match(save, /const twin = classTwin\(draft, classes\);\s+if \(twin && !\(await confirm\(classTwinQuestion\(twin\)\)\)\) return;[\s\S]*teacherAdmin\.saveClass\(draft\)/);
++  const bells = readFileSync('src/components/teacher/ClassScheduleSettings.jsx', 'utf8');
++  assert.match(bells, /if \(!refused\) onSave\?\.\(\);/);
++  assert.match(bells, /<button type="button" onClick=\{save\}/);
++  assert.equal(bells.split('onSave').length - 1, 2, 'the prop and the one guarded call');
++});

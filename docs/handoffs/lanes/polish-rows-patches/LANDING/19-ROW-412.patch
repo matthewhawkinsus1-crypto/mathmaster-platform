@@ -1,0 +1,54 @@
+diff --git a/docs/plans/switch-ledger/notes/show-progress-at-large-text.md b/docs/plans/switch-ledger/notes/show-progress-at-large-text.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..97334e4426155888d7faca28860bd1a6893cd563
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/show-progress-at-large-text.md
+@@ -0,0 +1,7 @@
++# A phone’s “Show progress” grows with its words (polish walk row 412)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++At 200% text the word ran off the screen. The default size is unchanged.
++
++**Held by:** `showProgressLargeText.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index 9cc7d634bf3759c71ab90d3207127af5c3be30a3..bea12120ac5a5e803dc414e989cbf16553d84e8d 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ ]
+diff --git a/src/App.css b/src/App.css
+index 7820e5956127c98058bc4b0338a3417300a758a1..bd91238b52f844f71fd46b18b69174c2a9085ed5 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -2050,7 +2050,8 @@
+     padding: 4px 8px;
+     font-size: calc(12 * var(--mm-px));
+     white-space: normal;
+-    max-width: 76px;
++    /* Grows with the text: at 200% "progress" ran off the screen. */
++    max-width: calc(76 * var(--mm-px));
+     line-height: 1.1;
+   }
+ 
+diff --git a/tests/platform/showProgressLargeText.test.mjs b/tests/platform/showProgressLargeText.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ee1550cb140bada7c291430b6711244e0b34fc0
+--- /dev/null
++++ b/tests/platform/showProgressLargeText.test.mjs
+@@ -0,0 +1,12 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// At 200% text a phone's "Show progress" was cut at the edge of the screen: its
++// frame stayed 76px while its words grew (polish walk, row 412).
++test('a phone\'s "Show progress" button grows with its words', () => {
++  const rules = [...readFileSync('src/App.css', 'utf8').matchAll(/\.mathmaster-focus-view-button \{([^}]*)\}/g)].map((rule) => rule[1]);
++  const capped = rules.filter((rule) => /max-width/.test(rule));
++  assert.ok(capped.length > 0);
++  capped.forEach((rule) => assert.match(rule, /max-width: calc\(76 \* var\(--mm-px\)\);/));
++});

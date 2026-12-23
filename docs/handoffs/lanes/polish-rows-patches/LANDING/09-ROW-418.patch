@@ -1,0 +1,240 @@
+diff --git a/docs/plans/switch-ledger/notes/import-says-what-was-left-out.md b/docs/plans/switch-ledger/notes/import-says-what-was-left-out.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d346216b047604b696bfdc28303f8a5e5af3aa60
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/import-says-what-was-left-out.md
+@@ -0,0 +1,7 @@
++# Bringing in a lesson says when a picture or a story was left out (polish walk row 418)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++MathMaster shows no pictures from a lesson file, and some question types do not keep a story field. Both were dropped without a word. The lesson still imports exactly as before; the teacher is now told which question lost what, in the message when it arrives and in the review’s authoring notes, which open for this.
++
++**Held by:** `importSaysWhatWasLeftOut.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..61fc0e62cd530901801fb8123fbb5cd5fdc7dcfd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3ae7269600080eba","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
++{"key":"439748543e3c5341","at":"+223,3","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f55a4dfb2ac28e178429b7f29dff806fc18c439
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7ce2f530beba5ecd","at":"+91","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
++{"key":"dbbdb2bb20d02438","at":"+2","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+index 4bee580bfcff411d0e07ab90dead9e8a75694110..24f740e3485b4d512469f8f1daa831eacd522f5e 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5.js.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"1188532ee17f6696","at":"+116,8","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"1eae46daf85bc2e5","at":"+211,3","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"4543e2b1a33152fd","at":"+176","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"a1f3b8b9fcb13b00","at":"+4","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"a3ac71cd23158e6b","at":"+1","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"},
+ {"key":"a6765562c6835fff","at":"+81,4","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"d7ef07d477e249da","at":"+112","box":"d","what":"the import refuses a curve or mode it would lose"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/leftOutOfTheLesson.js.json b/docs/plans/switch-ledger/src/platform/contract/leftOutOfTheLesson.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..41941a843a30580fce17207f42e034574202e523
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/leftOutOfTheLesson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2f269fbb0d6c09ab","at":"+1,49 (added)","box":"a","what":"Bringing in a lesson says when a picture or a story was left out (polish walk row 418); waits for the owner's yes; notes/import-says-what-was-left-out.md"}
++]
+diff --git a/src/AssignmentIntakeBase.jsx b/src/AssignmentIntakeBase.jsx
+index c8d1b56c144504a9692da020df2949d92079bf38..8dc4a2574a90dfadb2380e7b709fb7e43ed0b5eb 100644
+--- a/src/AssignmentIntakeBase.jsx
++++ b/src/AssignmentIntakeBase.jsx
+@@ -1,4 +1,5 @@
+ import { useRef, useState } from 'react';
++import { saysLeftOut } from './platform/contract/leftOutOfTheLesson.js';
+ import {
+   CONTRACT_SCHEMA_NAME,
+   buildAuthoringContract,
+@@ -219,7 +220,9 @@ export default function AssignmentIntake({
+         });
+       } else if (result?.ok) {
+         const repairCount = Array.isArray(result.repairs) ? result.repairs.length : 0;
+-        toastSuccess?.(
++        const leftOut = (result.warnings || []).filter(saysLeftOut);
++        if (leftOut.length) toastError?.('Assignment read, but something is missing', leftOut.join(' '));
++        else toastSuccess?.(
+           'Assignment read',
+           repairCount
+             ? `MathMaster repaired ${repairCount} authoring detail${repairCount === 1 ? '' : 's'} automatically. Review the assignment in Preflight.`
+diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
+index 05894b77f670b0798953cd5fdc0c66799638bf21..f6ae27ea685c2caf8c9edad4f4a9408ca5d3d25f 100644
+--- a/src/components/teacher/RepresentationAudit.jsx
++++ b/src/components/teacher/RepresentationAudit.jsx
+@@ -1,4 +1,5 @@
+ import { useMemo } from 'react';
++import { saysLeftOut } from '../../platform/contract/leftOutOfTheLesson.js';
+ import { REPRESENTATIONS, getQuestionRepresentation } from '../../platform/contract/questionTypeCatalog';
+ 
+ // A JSON file can be perfectly valid and still be the wrong assignment. A lesson
+@@ -87,7 +88,7 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+       )}
+ 
+       {warnings.length > 0 && (
+-        <details>
++        <details open={warnings.some(saysLeftOut)}>
+           <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: palette.text }}>
+             {warnings.length} authoring note{warnings.length === 1 ? '' : 's'}
+           </summary>
+diff --git a/src/platform/contract/authoringIntentV5.js b/src/platform/contract/authoringIntentV5.js
+index 280e7a386943e1b77cd6c3a9b80abf15e29c377a..80ed0065f69a7bdeb5d89c1b631ede3705addcd8 100644
+--- a/src/platform/contract/authoringIntentV5.js
++++ b/src/platform/contract/authoringIntentV5.js
+@@ -1,3 +1,4 @@
++import { leftOutOfTheLesson } from './leftOutOfTheLesson.js';
+ import {
+   AUTHORING_INTENT_V5_ACTIONS as CORE_AUTHORING_INTENT_V5_ACTIONS,
+   compileAuthoringIntentV5 as compileAuthoringIntentV5Core,
+@@ -220,7 +221,9 @@ const allocateCompiledQuestionValues = (compiledResult) => {
+ export const compileAuthoringIntentV5 = (input = {}) => {
+   const prepared = prepareInputForCore(input);
+   const compiled = compileAuthoringIntentV5Core(prepared);
+-  return allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
++  const result = allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
++  const leftOut = leftOutOfTheLesson(input?.sections, result.package?.sections);
++  return leftOut.length ? { ...result, warnings: [...(result.warnings || []), ...leftOut] } : result;
+ };
+ 
+ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
+diff --git a/src/platform/contract/leftOutOfTheLesson.js b/src/platform/contract/leftOutOfTheLesson.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7900cf668a7b664a66da4c8c5067957f17a25425
+--- /dev/null
++++ b/src/platform/contract/leftOutOfTheLesson.js
+@@ -0,0 +1,49 @@
++/*
++ * WHAT AN IMPORTED QUESTION LOST THAT A STUDENT NEEDED.
++ *
++ * MathMaster has no pictures from a lesson file: no screen draws an `image`,
++ * and the compiler dropped it without a word, so students were asked to "use
++ * the picture" with none there. A story told in a field its question type does
++ * not keep went the same way. The lesson still imports; the author is told.
++ */
++const PICTURE_FIELDS = new Set(['image', 'imageUrl', 'imageURL', 'img', 'picture', 'pictureUrl', 'photo']);
++const STORY_FIELDS = ['scenario', 'story', 'stimulus', 'passage'];
++
++const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const words = (value) => (typeof value === 'string' ? value.trim() : '');
++
++const pictureFieldsIn = (value, found = new Set()) => {
++  if (Array.isArray(value)) value.forEach((entry) => pictureFieldsIn(entry, found));
++  else if (isRecord(value)) {
++    Object.entries(value).forEach(([key, entry]) => {
++      if (PICTURE_FIELDS.has(key) && (words(entry) || words(entry?.src) || words(entry?.url))) found.add(key);
++      else pictureFieldsIn(entry, found);
++    });
++  }
++  return found;
++};
++
++const LEFT_OUT = 'was left out of the lesson';
++
++/** Whether a warning is one of these: something a student needed is gone. */
++export const saysLeftOut = (warning) => String(warning || '').includes(LEFT_OUT);
++
++export const leftOutOfTheLesson = (sourceSections, compiledSections) => {
++  const said = [];
++  let number = 0;
++  (Array.isArray(sourceSections) ? sourceSections : []).forEach((section, sectionIndex) => {
++    (Array.isArray(section?.questions) ? section.questions : []).forEach((source, index) => {
++      number += 1;
++      const compiled = compiledSections?.[sectionIndex]?.questions?.[index];
++      if (!isRecord(source) || !compiled) return;
++      const pictures = [...pictureFieldsIn(source)];
++      if (pictures.length) {
++        said.push(`Question ${number}: the picture in "${pictures[0]}" ${LEFT_OUT}. MathMaster cannot show pictures from a lesson file. Describe it in the prompt, or give the numbers as a graph or a table.`);
++      }
++      const kept = JSON.stringify(compiled);
++      STORY_FIELDS.filter((field) => words(source[field]) && !kept.includes(JSON.stringify(words(source[field])).slice(1, -1)))
++        .forEach((field) => said.push(`Question ${number}: the text in "${field}" ${LEFT_OUT}, so students will not see it. Put it in the prompt.`));
++    });
++  });
++  return said;
++};
+diff --git a/tests/platform/importSaysWhatWasLeftOut.test.mjs b/tests/platform/importSaysWhatWasLeftOut.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f89c071445891f0eaff111a62453b775aa135a4b
+--- /dev/null
++++ b/tests/platform/importSaysWhatWasLeftOut.test.mjs
+@@ -0,0 +1,63 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { saysLeftOut } from '../../src/platform/contract/leftOutOfTheLesson.js';
++
++// "Use the picture. How tall is the tree?", and no picture: a lesson whose
++// questions held a picture, or a story its type does not keep, was accepted
++// without a word (polish walk, row 418). It is still accepted; now it says so.
++const PARTS = {
++  prompt: 'Use the picture. How tall is the tree?',
++  primaryStandard: 'A.2A',
++  studentActions: ['multipleResponses'],
++  answerFields: [{ id: 'a', label: 'Height', answer: 5 }, { id: 'b', label: 'Shadow', answer: 6 }],
++};
++const LINE = { prompt: 'Graph the line.', primaryStandard: 'A.3C', studentActions: ['constructLine'], m: 2, b: 1 };
++const read = (...questions) => parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5, assignment: { title: 'P', courseId: 'algebra1' },
++  sections: [{ role: 'warmup', title: 'W', questions: [LINE] }, { role: 'classwork', title: 'C', questions }],
++}));
++const leftOut = (...questions) => read(...questions).warnings.filter(saysLeftOut);
++
++test('a picture is named, by question and by field, and the lesson still imports', () => {
++  for (const [field, value] of [['image', 'tree.png'], ['imageUrl', 'https://school.example/tree.png'], ['image', { src: 'tree.png', alt: 'A tree' }]]) {
++    const result = read({ ...PARTS, [field]: value });
++    assert.equal(result.questions.length, 2);
++    const said = result.warnings.filter(saysLeftOut);
++    assert.equal(said.length, 1);
++    assert.match(said[0], new RegExp(`^Question 2: the picture in "${field}" was left out of the lesson\\.`));
++  }
++});
++
++test('a picture inside a part is found too, and a story is named when no student will see it', () => {
++  const [first] = leftOut({ ...PARTS, answerFields: PARTS.answerFields.map((entry) => ({ ...entry, image: 'part.png' })) });
++  assert.match(first, /picture in "image"/);
++  assert.deepEqual(leftOut({ ...PARTS, scenario: 'A tree casts a shadow at noon.' }), [
++    'Question 2: the text in "scenario" was left out of the lesson, so students will not see it. Put it in the prompt.',
++  ]);
++});
++
++test('nothing is said when nothing was lost', () => {
++  assert.deepEqual(leftOut(PARTS), []);
++  assert.deepEqual(leftOut({ ...PARTS, image: '', scenario: '  ' }), []);
++  const story = 'Water drains from a tank at a steady rate.';
++  assert.deepEqual(leftOut({ prompt: story, scenario: story, ...{ primaryStandard: 'A.2A', studentActions: ['multipleResponses'], answerFields: PARTS.answerFields } }), [], 'the same words are in the prompt');
++});
++
++test('no lesson MathMaster ships loses a picture or a story', () => {
++  const lessons = readdirSync('teacher-import-jsons', { recursive: true }).filter((entry) => String(entry).endsWith('.json'))
++    .map((entry) => readFileSync(`teacher-import-jsons/${entry}`, 'utf8'))
++    .filter((text) => JSON.parse(text).schemaVersion === 5);
++  lessons.forEach((text) => {
++    const parsed = parseAssignmentBlueprintText(text);
++    assert.deepEqual(parsed.warnings.filter(saysLeftOut), [], parsed.assignmentV5.assignment?.title);
++  });
++  assert.ok(lessons.length > 50, `${lessons.length} lessons read`);
++});
++
++test('the teacher reads it when the lesson arrives and again in the review, unfolded', () => {
++  const intake = readFileSync('src/AssignmentIntakeBase.jsx', 'utf8');
++  assert.match(intake, /const leftOut = \(result\.warnings \|\| \[\]\)\.filter\(saysLeftOut\);\s+if \(leftOut\.length\) toastError\?\./);
++  assert.match(readFileSync('src/components/teacher/RepresentationAudit.jsx', 'utf8'), /<details open=\{warnings\.some\(saysLeftOut\)\}>/);
++});

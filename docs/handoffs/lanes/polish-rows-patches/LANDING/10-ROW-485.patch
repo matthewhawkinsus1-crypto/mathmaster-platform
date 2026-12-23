@@ -1,0 +1,271 @@
+diff --git a/docs/plans/switch-ledger/notes/review-on-a-phone.md b/docs/plans/switch-ledger/notes/review-on-a-phone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8df538076de384df8aaf7d2404016c8f3ae9ddd0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-on-a-phone.md
+@@ -0,0 +1,7 @@
++# On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++The adaptive preview is a card for each question on a phone; “Ready to create” waits for the step that creates, which takes the bar from 179px to 123px of 844. No words change.
++
++**Held by:** `reviewOnAPhone.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b604c61acf23c6141ff5fd62784c90b7e6bf1817
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -0,0 +1,13 @@
++[
++{"key":"189a80657190c92e","at":"+97","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"3559c7e1bfa0f6dd","at":"+76","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"392cf23b6f083f70","at":"+117","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"461abedebcc6d710","at":"+74","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"473796f10710934f","at":"+79","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"699b2148201e362d","at":"+68,5","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"82fbdd742392e9cc","at":"+103","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"8c3f00e27f654b8f","at":"+105","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"8d7fe93c76ae04d1","at":"+3","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"d23455d57486f0a9","at":"+87,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"f9d64559cb61a271","at":"+129,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 147f22fe0e9f75bea07805641603c2a11a24f939..67c0eb776222f0d21f9b16d3dbdf9849a031c3f7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+@@ -18,6 +19,7 @@
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 5dab8658d3d40c0c72458c16599aabefeb339578..fa69a5a8a9b4c9e62fddb2179f9100dae8bc609e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/adaptivePreview.css.json b/docs/plans/switch-ledger/src/components/teacher/adaptivePreview.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..af5731d209da67dc881748a44b437e84a71443da
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/adaptivePreview.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3a6ba709c2f5780","at":"+1,39 (added)","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"}
++]
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 5e6913dc0e0b851a0801eab2594436dd697f39e3..4d971c8288618e7ff71b56610211e2950428d02e 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -1,5 +1,6 @@
+ import { Fragment, useMemo, useState } from 'react';
+ import { buildAdaptivePreview } from '../../platform/assignments/adaptivePreview.js';
++import './adaptivePreview.css';
+ 
+ /*
+  * WHAT THREE DIFFERENT STUDENTS WOULD ACTUALLY RECEIVE.
+@@ -64,18 +65,18 @@ export default function AdaptivePreview({
+       </header>
+ 
+       <div role="region" aria-label="Adaptive preview by question" tabIndex={0} style={{ overflowX: 'auto' }}>
+-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12.5 * var(--mm-px))', minWidth: 620 }}>
+-          <thead>
+-            <tr style={{ background: 'var(--mm-surface-sunken)', textAlign: 'left' }}>
+-              <th style={{ padding: '9px 11px' }}>Question</th>
+-              <th style={{ padding: '9px 11px' }}>Authored</th>
++        <table role="table" className="adaptive-preview-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12.5 * var(--mm-px))' }}>
++          <thead role="rowgroup">
++            <tr role="row" style={{ background: 'var(--mm-surface-sunken)', textAlign: 'left' }}>
++              <th role="columnheader" style={{ padding: '9px 11px' }}>Question</th>
++              <th role="columnheader" style={{ padding: '9px 11px' }}>Authored</th>
+               {preview.students.map((student) => (
+-                <th key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
++                <th role="columnheader" key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
+               ))}
+-              <th style={{ padding: '9px 11px', position: 'relative' }}><span className="mm-visually-hidden">Details</span></th>
++              <th role="columnheader" style={{ padding: '9px 11px', position: 'relative' }}><span className="mm-visually-hidden">Details</span></th>
+             </tr>
+           </thead>
+-          <tbody>
++          <tbody role="rowgroup">
+             {preview.rows.map((row) => {
+               const tone = VARY_TONE[String(row.varies)];
+               const expanded = openRow === row.questionId;
+@@ -83,8 +84,8 @@ export default function AdaptivePreview({
+                 // A real Fragment, because a bare <> cannot carry the key React
+                 // needs for a two-row group.
+                 <Fragment key={row.questionId}>
+-                  <tr style={{ borderTop: '1px solid var(--mm-border-soft)', background: row.varies ? 'var(--mm-surface)' : 'var(--mm-surface)' }}>
+-                    <td style={{ padding: '9px 11px', maxWidth: 240 }}>
++                  <tr role="row" style={{ borderTop: '1px solid var(--mm-border-soft)', background: row.varies ? 'var(--mm-surface)' : 'var(--mm-surface)' }}>
++                    <td role="cell" style={{ padding: '9px 11px', maxWidth: 240 }}>
+                       <div style={{ fontWeight: 800 }}>
+                         Q{row.index + 1} · {row.activityRole}
+                       </div>
+@@ -93,13 +94,15 @@ export default function AdaptivePreview({
+                         {row.varies ? 'VARIES' : 'SAME FOR ALL'}
+                       </span>
+                     </td>
+-                    <td style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
++                    <td role="cell" data-label="Authored" style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                       DOK {row.assignedDok} · Band {row.assignedBand}
+                       <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', marginTop: 2 }}>{row.variationMode}</div>
+                     </td>
+                     {row.deliveries.map((delivery) => (
+                       <td
++                        role="cell"
+                         key={delivery.studentId}
++                        data-label={delivery.label}
+                         style={{
+                           padding: '9px 11px',
+                           fontVariantNumeric: 'tabular-nums',
+@@ -111,7 +114,7 @@ export default function AdaptivePreview({
+                         DOK {delivery.dok} · Band {delivery.difficultyBand}
+                       </td>
+                     ))}
+-                    <td style={{ padding: '9px 11px' }}>
++                    <td role="cell" style={{ padding: '9px 11px' }}>
+                       <button
+                         type="button"
+                         onClick={() => setOpenRow(expanded ? null : row.questionId)}
+@@ -123,8 +126,8 @@ export default function AdaptivePreview({
+                     </td>
+                   </tr>
+                   {expanded && (
+-                    <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+-                      <td colSpan={3 + preview.students.length} style={{ padding: '11px 13px' }}>
++                    <tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}>
++                      <td role="cell" colSpan={3 + preview.students.length} style={{ padding: '11px 13px' }}>
+                         <div style={{ display: 'grid', gap: 7 }}>
+                           {row.deliveries.map((delivery) => (
+                             <div key={delivery.studentId} style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 0c1315c565ac7f2cd27bccfcc48a2980c0ecd99c..c2cdb40968aa149d9c8f220ee17059f8dc357ea2 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -2780,7 +2780,8 @@ export const LessonPreflightModal = ({
+           </div>
+         )}
+         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+-          <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
++          {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
++          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+               // While the form gate holds Create back, its line, never "Ready to create".
+               ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
+@@ -2788,7 +2789,7 @@ export const LessonPreflightModal = ({
+             {readiness.total === 0 && answerFormGate.retry && (
+               <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+             )}
+-          </span>
++          </span>}
+ 
+           <div style={{ display: 'flex', gap: 10 }}>
+             {isNarrow && currentIndex > 0 && (
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 58a862f8c8ce991f735b8d40ac5c59cb31211bc6..cedd495fcd1291f44227358088ed49c717df147a 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -260,7 +260,7 @@ function StudentTile({
+ 
+       {live?.assignmentId ? (
+         <>
+-          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
++          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
+             <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
+             {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
+           </div>
+diff --git a/src/components/teacher/adaptivePreview.css b/src/components/teacher/adaptivePreview.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..c87f7ba308c01f2af7070a1b54978414fecc5149
+--- /dev/null
++++ b/src/components/teacher/adaptivePreview.css
+@@ -0,0 +1,39 @@
++/* The adaptive preview is a table of six columns. On a phone (a screen
++   too narrow for it) each question is a card instead: a 630px table in a 324px
++   screen showed its first two columns and cut the rest. */
++.adaptive-preview-table {
++  min-width: 620px;
++}
++
++@media (max-width: 767px) {
++  .adaptive-preview-table {
++    min-width: 0;
++  }
++
++  .adaptive-preview-table,
++  .adaptive-preview-table tbody,
++  .adaptive-preview-table tr,
++  .adaptive-preview-table td {
++    display: block;
++  }
++
++  .adaptive-preview-table td {
++    max-width: none !important;
++    padding: 5px 11px !important;
++    white-space: normal !important;
++  }
++
++  .adaptive-preview-table thead {
++    position: absolute;
++    width: 1px;
++    height: 1px;
++    overflow: hidden;
++    clip-path: inset(50%);
++  }
++
++  .adaptive-preview-table td[data-label]::before {
++    content: attr(data-label) ': ';
++    font-weight: 800;
++    color: var(--mm-text-strong);
++  }
++}
+diff --git a/tests/platform/reviewOnAPhone.test.mjs b/tests/platform/reviewOnAPhone.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dd7f874739679fbf94e8a72c0230d6da8120cca
+--- /dev/null
++++ b/tests/platform/reviewOnAPhone.test.mjs
+@@ -0,0 +1,29 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (path) => readFileSync(`src/components/teacher/${path}`, 'utf8');
++
++// Polish walk, row 485: on a phone a live tile cut the lesson's name before its
++// number, a table ran off the screen, and the review's foot took a fifth of it.
++test('a live tile shows the whole name of the lesson', () => {
++  const monitor = read('LiveClassMonitor.jsx');
++  const line = monitor.slice(0, monitor.indexOf("|| live.assignmentTitle || 'Working'}")).split('<div style=').at(-1);
++  assert.doesNotMatch(line, /ellipsis|nowrap/);
++  assert.match(line, /overflowWrap: 'anywhere'/);
++});
++
++test('the adaptive preview is a card for each question on a phone, and still a table to a screen reader', () => {
++  const css = read('adaptivePreview.css');
++  assert.match(css, /@media \(max-width: 767px\) \{\s*\.adaptive-preview-table \{\s*min-width: 0;/);
++  assert.match(css, /td\[data-label\]::before/);
++  const preview = read('AdaptivePreview.jsx');
++  assert.doesNotMatch(preview, /minWidth: 620/);
++  assert.match(preview, /<table role="table" className="adaptive-preview-table"/);
++  assert.equal((preview.match(/<t[dh]\b/g) || []).length, (preview.match(/role="(cell|columnheader)"/g) || []).length);
++  assert.match(preview, /data-label=\{delivery\.label\}/);
++});
++
++test('on a phone "Ready to create" waits for the step that creates; a problem never waits', () => {
++  assert.match(read('LessonPreflightModal.jsx'), /\{\(!isNarrow \|\| isLastStep \|\| readiness\.total > 0 \|\| answerFormGate\.blocked\) && <span role=/);
++});

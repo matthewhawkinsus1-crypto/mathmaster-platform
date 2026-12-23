@@ -1,0 +1,194 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-one-submit.md b/docs/plans/switch-ledger/notes/recovery-one-submit.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4393fb7a528ab07201bd011cc97abc3d3434b81d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-one-submit.md
+@@ -0,0 +1,7 @@
++# A Recovery question has one Submit (polish walk row 238)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Each question’s button said “Submit — your only try” and only saved. The one that turns the Recovery in is unchanged. The tab is named for the Recovery.
++
++**Held by:** `recoveryOneSubmit.test.mjs`, `studentScreenChange.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 4e73ae64c49cf992088ca2e5ae86455a12f1e098..44cac2a270ce3df70f7fac53f9f83c0ce69e917d 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/shell/useStudentScreenChange.js.json b/docs/plans/switch-ledger/src/app/shell/useStudentScreenChange.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..908b4ceeb985d41f371d24b59db92570f24e85c4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/useStudentScreenChange.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c6ea4019df30d074","at":"+24","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"e025a2f6afa0ba3f","at":"+14","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/pageChrome.jsx.json b/docs/plans/switch-ledger/src/components/common/pageChrome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..21b108d567319a79635f61af875bfc31a3889614
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/pageChrome.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5bf84e0321fdb028","at":"+40","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"5ee6c03883251c62","at":"+45","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d44375a83b5b272d405e3d34e93a3f1f8cc17b5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 2e879f21820bc25b343a296ca6723c79dca61155..501f0f04acd109703c4e4b07b8e9837337784840 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -3448,7 +3448,7 @@ function App() {
+ 
+   const { studentScreenAnnouncement } = useStudentScreenChange({
+     user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
+-    activeTestCycleAssignmentId,
++    activeTestCycleAssignmentId, recoverySession,
+   });
+ 
+   useQuestionReveal({ activeView, activeAssignmentId, currentQuestionIndex, assignmentQuestionStageRef });
+diff --git a/src/app/shell/useStudentScreenChange.js b/src/app/shell/useStudentScreenChange.js
+index 4012486e7c3f8e27cb3476410eec48b03befe778..97398f94b4f683c00cb085bb171c4894a27d463a 100644
+--- a/src/app/shell/useStudentScreenChange.js
++++ b/src/app/shell/useStudentScreenChange.js
+@@ -11,7 +11,7 @@ import { screenAnnouncement, screenChangeMovesFocus, settleScreenChange, student
+ 
+ export function useStudentScreenChange({
+   user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
+-  activeTestCycleAssignmentId,
++  activeTestCycleAssignmentId, recoverySession,
+ }) {
+   // WCAG 2.4.2: the tab names the screen (./components/common/pageChrome.jsx).
+   const documentTitle = pageTitleFor({
+@@ -21,6 +21,7 @@ export function useStudentScreenChange({
+     studentMode: studentDashboardMode,
+     teacherTab,
+     assignmentTitle: assignments.find((item) => item.id === activeAssignmentId)?.title || '',
++    recoveryOpen: Boolean(recoverySession) && recoverySession.assignmentId === assignmentResultRoute?.assignmentId,
+   });
+   useDocumentTitle(documentTitle);
+ 
+diff --git a/src/components/common/pageChrome.jsx b/src/components/common/pageChrome.jsx
+index 00573fb7c5ee715afa6ea542f37e9b640c5c3314..bede2bac6ec71caae157adb48c7274ff8368c925 100644
+--- a/src/components/common/pageChrome.jsx
++++ b/src/components/common/pageChrome.jsx
+@@ -37,11 +37,12 @@ const humanize = (value) => String(value || '')
+   .replace(/^\w/, (letter) => letter.toUpperCase());
+ 
+ /** The document title for what is on screen. Pure. */
+-export const pageTitleFor = ({ signedIn = true, role = null, view = null, studentMode = null, teacherTab = null, assignmentTitle = '' } = {}) => {
++export const pageTitleFor = ({ signedIn = true, role = null, view = null, studentMode = null, teacherTab = null, assignmentTitle = '', recoveryOpen = false } = {}) => {
+   const suffix = 'MathMaster';
+   if (!signedIn) return `Sign in – ${suffix}`;
+   if (role === 'student') {
+     if (view === 'assignment') return `${String(assignmentTitle || '').trim() || 'Assignment'} – ${suffix}`;
++    if (view === 'assignmentResult' && recoveryOpen) return `Recovery – ${suffix}`;
+     if (view === 'assignmentResult') return `Assignment result – ${suffix}`;
+     const screen = STUDENT_MODE_TITLES[studentMode] || humanize(studentMode) || 'Home';
+     return `${screen} – ${suffix}`;
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 4d4002b1292c9d2e9c7b8ff11074e75acc88f965..5f432ced6f4e7a2c8c948898679f22736dfee535 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -216,6 +216,9 @@ function PinnedQuestion({
+   // assignment, so its questions follow the same setting, by the same rules
+   // (an assessment's setting only narrows; QuestionEngine resolves it).
+   assignmentCalculatorMode = null,
++  // The Recovery that is turned in as a whole: here the question's button
++  // only saves, so it says that, never "Submit — your only try".
++  submitLabel = null,
+ }) {
+   // A stored plan item whose pin did not survive normalizeRecoveryRecord (a
+   // pin from another build, a damaged record) is null here. Reading
+@@ -277,6 +280,7 @@ function PinnedQuestion({
+       assignmentId={assignmentId}
+       showStandardBadge={false}
+       hintCostNote={hintCostNote}
++      submitLabel={submitLabel}
+       assignmentCalculatorMode={assignmentCalculatorMode}
+       // Recovery is the student answering again: a multi-part answer opens one
+       // part at a time, as on the assignment (MultiAnswerGrader, part by part;
+@@ -661,7 +665,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+     // Only the student's answer is saved (recoveryAnswerDrafts.js
+     // projectRecoveryAnswer): never the rendered question or its key.
+     if (!saveAnswer(current, response)) {
+-      return { blocked: true, message: 'MathMaster could not save that answer. Check it and press Submit again.' };
++      return { blocked: true, message: 'MathMaster could not save that answer. Check it and press Save answer again.' };
+     }
+     // Nothing about correctness: the Recovery is marked once, on submit.
+     return { isCorrect: false, status: 'attempted', attemptCount: 0, remainingAttempts: maximumAttempts, expired: false };
+@@ -913,6 +917,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+             noteDealt(delivery, rendered);
+             markShown(current.itemId);
+           }}
++          submitLabel="Save answer"
+           onUnavailable={markUnavailable}
+           onGrade={handleGrade}
+           onStepGrade={handleStepGrade}
+diff --git a/tests/platform/recoveryOneSubmit.test.mjs b/tests/platform/recoveryOneSubmit.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..194a98d5fcf31a5f39c1049bc5db1b1ffabcaf19
+--- /dev/null
++++ b/tests/platform/recoveryOneSubmit.test.mjs
+@@ -0,0 +1,27 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// "Submit — your only try" above "Submit Exit ticket Recovery (0/3 saved)", in
++// a tab called "Assignment result" (polish walk, row 238). The first one only
++// saves: the answer can be changed until the Recovery is submitted.
++const runner = readFileSync('src/components/student/SectionRecoveryRunner.jsx', 'utf8');
++
++test('the turned-in Recovery\'s question button saves, and one button submits', () => {
++  const [practice, assessment] = runner.split('<PinnedQuestion').slice(1).map((part) => part.slice(0, part.indexOf('/>')));
++  assert.match(assessment, /\n\s+submitLabel="Save answer"\n/);
++  assert.doesNotMatch(practice, /submitLabel/, 'Practice is marked at each Submit');
++  assert.match(runner, /<QuestionEngine[^]*?\n\s+submitLabel=\{submitLabel\}\n/);
++  assert.match(runner, /could not save that answer\. Check it and press Save answer again\./);
++  assert.match(runner, /`Submit \$\{entry\.label\} \(\$\{answeredCount\}\/\$\{openItems\.length\} saved\)`/);
++});
++
++test('the browser tab names the Recovery while one is open', async () => {
++  const source = readFileSync('src/components/common/pageChrome.jsx', 'utf8');
++  const code = source.slice(source.indexOf('const STUDENT_MODE_TITLES'), source.indexOf('export const useDocumentTitle'));
++  const { pageTitleFor } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
++  const at = { role: 'student', view: 'assignmentResult' };
++  assert.equal(pageTitleFor({ ...at, recoveryOpen: true }), 'Recovery – MathMaster');
++  assert.equal(pageTitleFor(at), 'Assignment result – MathMaster');
++  assert.match(readFileSync('src/app/shell/useStudentScreenChange.js', 'utf8'), /recoveryOpen: Boolean\(recoverySession\) && recoverySession\.assignmentId === assignmentResultRoute\?\.assignmentId,/);
++});
+diff --git a/tests/platform/studentScreenChange.test.mjs b/tests/platform/studentScreenChange.test.mjs
+index c78d5ee90d46f50de6e75d131cee988eb4e0caf1..95cd57ddde55c158e43c0527e500e74d704835c2 100644
+--- a/tests/platform/studentScreenChange.test.mjs
++++ b/tests/platform/studentScreenChange.test.mjs
+@@ -262,7 +262,7 @@ test('NAV-3: App imports the module and runs it on every student screen-key chan
+   // screen key and the tab's title are made of, and draws what it says.
+   const hook = executableSource(appHookSource('useStudentScreenChange'));
+   assert.match(hook, /^import \{ screenAnnouncement, screenChangeMovesFocus, settleScreenChange, studentScreenKey \} from '\.\/screenChange\.js';$/m);
+-  assert.match(app, /const \{ studentScreenAnnouncement \} = useStudentScreenChange\(\{\s*user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,\s*activeTestCycleAssignmentId,\s*\}\);/);
++  assert.match(app, /const \{ studentScreenAnnouncement \} = useStudentScreenChange\(\{\s*user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,\s*activeTestCycleAssignmentId, recoverySession,\s*\}\);/);
+   assert.match(hook, /return \{ studentScreenAnnouncement \};/);
+   const effect = region(hook, 'const pendingStudentScreenRef = useRef(null);', '}, [currentStudentScreenKey]);');
+   // Only a change from an earlier student screen starts one (never the first screen after sign-in).

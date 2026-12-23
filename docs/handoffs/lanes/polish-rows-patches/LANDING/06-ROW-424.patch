@@ -1,0 +1,55 @@
+diff --git a/docs/plans/switch-ledger/notes/administration-says-what-it-is-for.md b/docs/plans/switch-ledger/notes/administration-says-what-it-is-for.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..de8f93cdbefea1d14cd6f7d089b681f3e9f96f07
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/administration-says-what-it-is-for.md
+@@ -0,0 +1,7 @@
++# Administration says what it is for (polish walk row 424)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++One sentence of words, read by administrators.
++
++**Held by:** `administrationPlainWords.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9ea9463124b912df0422bcbde8c559ce38cb3c10
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce29028716f1e44d17885f29242bed882d12d16..0e2e110b948b71ff93931607a0dc315e3a898f68 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -288,7 +288,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
+         {adminMode
+-          ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'
++          ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
+           : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the class code below.'}
+       </p>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
+diff --git a/tests/platform/administrationPlainWords.test.mjs b/tests/platform/administrationPlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b12abafa2874e0fa07d680cbb328ac55dbaf5b8
+--- /dev/null
++++ b/tests/platform/administrationPlainWords.test.mjs
+@@ -0,0 +1,14 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++// The first sentence under "Administration" told an administrator how the page
++// is built ("server-authorized", "audit trail"), not what it is for.
++test('Administration opens by saying what can be done there', () => {
++  const screen = readFileSync('src/SignInAccess.jsx', 'utf8');
++  const heading = screen.indexOf("{adminMode ? 'Administration' : 'Student Access'}");
++  const intro = screen.slice(heading, screen.indexOf('</p>', heading));
++  const said = intro.slice(intro.indexOf('</h2>')).match(/\{adminMode\s+\? '([^']+)'/)[1];
++  assert.match(said, /^Give teachers access, look after student accounts, permanently delete a student’s records/);
++  assert.doesNotMatch(said, /server|authori[sz]ed|erasure|audit trail/i);
++});
