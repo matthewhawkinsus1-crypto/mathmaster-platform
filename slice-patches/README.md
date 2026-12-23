@@ -44,6 +44,23 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `7ce89961f` (19:13, 23 December)
+
+Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed (#951, step credit), or one of its ledger records.
+
+| Patch | Tree on `7ce89961f` |
+|---|---|
+| ASVAB-1, 2, 3, 5, 6, in that order | `e8536838ec46`, `daacc2438c32`, `4fe82b037895`, `1e1173ab4461`, `aadb78b1ba57` |
+| ASVAB-FIVE-ON-MAIN | `b7d81fb09683` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `4d89d3a79bea` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `ec5bf0f7129d`, `cc08981ce925`, `8d931716f4af` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `485f00096f36`; `6e99bf86a9f5` |
+| All of them together | `45b07e31431c` |
+
+**Ran there, with all of them on:** the switch ledger (exit 0, clean), and the ledger's test, the checker's two tests and that `main`'s new step progress test: 72 pass, 0 fail, 0 skipped. **Not run there yet:** the platform, emulator and browser suites.
+
+**Finished on `6cfea1a58`, all together (tree `8b2d04fca43d`):** tests/tools, every plain check, the ledger, lint, build, the first-load check, the tests near these patches, and every emulator and rules suite: 62 of 62 exit 0. The platform suite was left for `716113f5d`, where it is running now (tree `969a429cb4bf`), with CI's whole browser list after it.
+
 ### On `main` `716113f5d` (18:02, 23 December)
 
 Every patch applies as it is. ASVAB-1, 2, 3, 5, 6 in order: `b224f36641f6`, `139796d0cf36`, `5c946a861925`, `557d407c3de2`, `0c71674e6fc7`. ASVAB-FIVE-ON-MAIN `e94b35e55a1a`. The checker `a2771501733e`, 0 new faults through the changed step algebra marking. PATH-A, PATH-B, the sentence: `6a6908ce071b`, `7d7833f4ef8a`, `55edb510c7b1`. The sentence alone `31db897c8f2a`, the settings report alone `b31a6b8b29ec`. All together `969a429cb4bf`: the switch ledger is clean, and that `main`'s new test passes 8 of 8. The long run stays on `6cfea1a58`.

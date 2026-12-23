@@ -12,7 +12,9 @@
 
 ## Where it stands
 
-**The base is now `main` `6cfea1a58` (23 December, 17:09).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches a lesson file, the Path bank's course questions, the release identity or `fakeServer.js`. The ASVAB patches change the ASVAB bank, which did not move. The trees are in [the patch table](../../../slice-patches/README.md).
+**`main` is now `7ce89961f` (23 December, 19:13).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None shares a file with what changed. The switch ledger is clean. The long run is still going on the `main` before it, `716113f5d`; on `6cfea1a58` all 62 commands that ran exit 0. [The trees and what ran](../../../slice-patches/README.md).
+
+**The base before that was `main` `6cfea1a58` (23 December, 17:09).** Every patch here applies on it as it is, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. No patch here touches a lesson file, the Path bank's course questions, the release identity or `fakeServer.js`. The ASVAB patches change the ASVAB bank, which did not move. The trees are in [the patch table](../../../slice-patches/README.md).
 
 **The checker did its job on `main` for the first time.** #941 changed 132 course answers that no rule can work out, and the check went red until somebody read them. They have been read twice, by this lane and by audit two, both AI sessions, and no fault was found. Whoever lands a patch that changes questions will meet the same thing.
 
