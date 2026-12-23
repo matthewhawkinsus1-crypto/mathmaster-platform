@@ -1,6 +1,6 @@
 # Small polish fixes waiting for your yes
 
-23 December 2026, 10:45 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 27, 114 rows.** Groups 17 to 27 are new; 27 was added at 10:45. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
+23 December 2026, 10:35 UTC. **Answered: "Yes to polish 1-5 and 7-9", at about 05:25 UTC.** That is 45 rows; none is merged yet (note 9). **Still to answer: group 6 and groups 10 to 27, 114 rows.** Groups 17 to 27 are new; 27 was added at 10:35. Each fix is built, and a second lane has checked it and written "take". Your yes lets the integrator merge them; it does not deploy anything. The rows are from the [polish list](../handoffs/lanes/polish-walk.md).
 
 **To answer:** "Yes to polish group 1", or "Yes to polish group 1, but not row 38". Words in quotes are new words on the screen. Where no words are quoted, only the look changes.
 
@@ -253,7 +253,7 @@ The student screens lane tested every row but the last together: no failures.
 
 | Row | Today | After | Check |
 |---|---|---|---|
-| 24 (rest) | "Literal Equations" stands over the answer box, and the box says "type expression for y". | "Your answer", and "Type your answer". | `991b99dde6f4`, the student screens audit, as for every row down to 435 |
+| 24 (rest) | "Literal Equations" stands over the answer box, and the box says "type expression for y". | "Your answer", and "Type your answer". | `991b99dde6f4`, the student screens audit, as for every row down to 435. Being cut again to go in after row 414; the words stay |
 | 23 (rest) | The gold card at the end of a section has a Continue button, and so does the bar just below. | The card says "Next: Classwork" and the bar keeps the one button. | `9f99aad585e3`, on the newest main `a28a9fdc6688` |
 | 55 | Home says "Due today" four times for one lesson. | "DO THIS NEXT" on the big card, and "Due today" twice. | `0f4c65723bd7` |
 | 168 | Assignments opens on "Active · 0" and "Nothing in this group" when the only work is new. | It opens on the tab that has the work. | `cec584528d7d` |
@@ -345,7 +345,7 @@ The integrator lead chose one fix for each on 23 December, all from the polish f
 | Row | Today | After | Check |
 |---|---|---|---|
 | 406 | A student who worked in class and then left the lesson reads "Not started" on Home, in red, with "Check the device and the sign-in". | "No assignment open", in amber, with the lesson and "2 answered". The student is not counted among those who need a look, and the box loses its four buttons, such as Watch Practice. **To know:** it cannot say "finished", because Home does not hold grades while a class is on. | `21897d53da5c` |
-| 414 | On a laptop, "y =" stands far to the left of its answer box. | The two stand together in the middle. It touches the same line of the program as row 24 (group 21), so one of the two must be cut again before both go in. | `7cef6ad5f5bb` |
+| 414 | On a laptop, "y =" stands far to the left of its answer box. | The two stand together in the middle. It touches the same line of the program as row 24 (group 21), so row 24 is being cut again to go in after it. | `7cef6ad5f5bb` |
 | 419 | A lesson that closed days ago says in green "Ready: a student who needs it can recover the Warm-Up and the DOL". | "Closed", and "The final submission date has passed, so Recovery is closed." If a student was given more time, it still says "Ready". | `04d653f0c27a` |
 | 420 (rest) | The teacher's list shows a Recovery of 100% and a recorded 90%, with no reason. | "Finished. Recovery 100% recorded at the 90% recovery cap (original 30%)." | `2388f236dbd7` |
 | 441 | Grade Export says "112 finalized grades" and then "No finalized grade could be produced yet". | "Needs review", and "Open the grades to check." | `bea0ca7c4cf4` |
