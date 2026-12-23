@@ -8,7 +8,31 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
-### 23 December 2026, 16:11 UTC: `DEMO-PRACTICE-TESTS`, and THE NINETEEN. Read this one
+### 23 December 2026, 16:16 UTC: the practice tests ON THE EMULATOR. Read this one
+
+**The verdict stands: `DEMO-PRACTICE-TESTS` is TAKE, with `DEMO-ONE-PLACE`.** The real write path does what the demo's in-memory stand-in does. Script: `ll-audit-demo-school/emulator-tests.mjs`. The lane's own `practiceTests.js` was run unchanged, on the nineteen (`4ec66e77fb74`), but each call went signed in, over HTTP, to the functions emulator, which wrote to the Firestore emulator. Made-up students only, in the sealed network.
+
+**The nine tests.** Functions of `testCycleFunctions.js` called, none refused: `createSecureExamSession` 9, `startSecureExamSession` 8, `issueSecureExamQuestion` 70, `saveSecureExamDraft` 70, `recordSecureExamIntegrityEvent` 3, `finalizeSecureExam` 6.
+
+| Written | Emulator | Demo |
+| --- | --- | --- |
+| `examSessions` | 9 | 9 |
+| `examSessions/…/items` | 70 | 70 |
+| `examIntegrityEvents` | 3 | 3 |
+| `grades/…/evidenceEvents`, from the tests | 50: ten for each of the five released | 50, the same students |
+| What the server's trigger then writes: `masteryEvidenceApplications`, `studentMasteryProfiles`, `studentMasteryHistory` | 50, 5, 5 | Not compared: the demo's profiles hold the lessons too |
+
+- **Test by test:** student, exam, state, questions answered, time limit, released or not, times left the window. All nine the same.
+- **Field by field:** the names are the same in every kind of record, but `item.ccmrAuthenticLanguage.structuralRepair`, on 1 of the demo's 70 questions. It belongs to one question of the SAT bank, which was not dealt on the emulator.
+- Nothing that was there before was changed or removed.
+
+**The visitor's part.** `proctorExamAction` (unlock, lock, forceSubmit, releaseFeedback); a test set for Devon Hale with `createSecureExamSession`; then `listStudentSecureExamSessions`, `startSecureExamSession`, `issueSecureExamQuestion`, `submitSecureExamResponse`, `saveSecureExamDraft`, `finalizeSecureExam`, `getStudentSecureExamReview` and `listProctorExamSessions`. All answered. Refused, as they should be: another student reading Devon's test, a student using the proctor's button, and a caller not signed in.
+
+**Not covered:** clock times (the emulator's are now, the demo's are December's), and the marks themselves, because each run is dealt its own questions.
+
+**`forced-colours` with the nineteen, finished:** all four jobs red on `math-fixed-colour`, light, and on nothing else; the second half passes in all four. The same as the preview alone. On `main` `dc8f618d28a3` alone: running.
+
+### 23 December 2026, 16:11 UTC: `DEMO-PRACTICE-TESTS`, and THE NINETEEN
 
 **`DEMO-PRACTICE-TESTS` (`9d0e492417f0ce1f45f40dbbcc5066c00020fdada50873473873d29cc13525e9`): TAKE, only together with `DEMO-ONE-PLACE`** (`963eedc7f70dfbd387f5258fee27c43d37355362ba79ab09443c32df6abb983f`), the nineteenth. I wrote `DEMO-ONE-PLACE`, so audit two reads that one. `DEMO-ONE-SKIP` and the sixteen stay TAKE.
 
@@ -25,7 +49,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 | --- | --- |
 | Break the edit to `demoEveryScreen.mjs` | Exit 0 with the tests; on a build without them exit 1, on the two Tests screens and nothing else |
 | The proctor's buttons, and a test as Devon, on screen, in CI's font | Unlock, Pause and Release work. A five-question TSIA2 test was set for Devon Hale, taken, submitted, and read back by the teacher: 5/5, Released. No page error |
-| No session or mark written by hand | True on reading: every write is a call to `functions/testCycleFunctions.js`. It runs over the demo's in-memory stand-in. **Not run on the emulator** |
+| No session or mark written by hand | True on reading: every write is a call to `functions/testCycleFunctions.js`. It runs over the demo's in-memory stand-in; on the emulator, see the section above |
 
 - **Questions and answers:** the patch adds none. The four practice banks it reads are on `main`, byte for byte.
 - **Nothing** under `src/`, `functions/`, the rules or workflows changes. `ledger:switches`, the whole stack against `main`: exit 0.
