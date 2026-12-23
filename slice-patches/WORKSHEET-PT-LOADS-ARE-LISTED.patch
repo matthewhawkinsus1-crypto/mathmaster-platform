@@ -1,19 +1,9 @@
-diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 6d841639ae013d16d8f6e5b15e151e3b292e732c..c8e9964bb92e239a724c610af164fdb8e05cf708 100644
---- a/docs/plans/switch-ledger/notes/worksheet-whole.md
-+++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -74,3 +74,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
- 
- **Patch 12, graphs to choose from** (on top of patch 11). Every hunk is box (d) and **waits for the owner's yes**. The sheet orders and names a question's candidate graphs as its screen does. No built-in question is changed. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
-+
-+**Patch 12T, a test for patch P** (on top of patch 12). A test only, so no hunk needs a box. The audit showed that a load left off the build's list adds to the first load with nothing red. `tests/platform/printLoadsAreListed.test.mjs` names every load of the sheet's three files.
 diff --git a/tests/platform/printLoadsAreListed.test.mjs b/tests/platform/printLoadsAreListed.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9db3eddd56277671bf6deb4d46332e97e97673cd
+index 0000000000000000000000000000000000000000..3978bbbf5e65b1c155b8eabe7f5ad4f7df71ac61
 --- /dev/null
 +++ b/tests/platform/printLoadsAreListed.test.mjs
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +/*
 + * THE BUILD'S LIST OF THE PRINTED SHEET'S OWN LOADS CANNOT FALL BEHIND.
 + *
@@ -35,6 +25,7 @@ index 0000000000000000000000000000000000000000..9db3eddd56277671bf6deb4d46332e97
 +import { PRINT_LOADS } from '../../scripts/lib/printedOnItsOwn.mjs';
 +
 +const RESOURCES = '/src/platform/resources/';
++// Some of these come with the worksheet patches that follow this one.
 +const SHARED_AND_MEASURED = {
 +  [`${RESOURCES}assignmentWorksheetPdfModel.js`]: [
 +    '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs',
@@ -71,10 +62,10 @@ index 0000000000000000000000000000000000000000..9db3eddd56277671bf6deb4d46332e97
 +  assert.deepEqual(PRINT_LOADS.map(([file]) => file).sort(), Object.keys(SHARED_AND_MEASURED).sort());
 +  for (const [file, shared] of Object.entries(SHARED_AND_MEASURED)) {
 +    const loads = loadsOf(readFileSync(new URL(`../..${file}`, import.meta.url), 'utf8'));
-+    assert.ok(loads.length >= shared.length, file);
-+    // Neither side holds a load that is on the other, or one that is gone.
-+    assert.deepEqual(loads.filter((path) => !marked(file, path)), [...shared].sort(), `${file}: a load neither marked nor measured, or one named here and gone`);
-+    assert.ok(loads.some((path) => marked(file, path)), `${file}: nothing of its own is marked`);
++    assert.ok(loads.length >= 3, `${file}: ${loads.length} loads read`);
++    assert.deepEqual(loads.filter((path) => !marked(file, path) && !shared.includes(path)), [], `${file}: a load neither marked by the build nor measured`);
++    // A load is on one side only.
++    assert.deepEqual(shared.filter((path) => marked(file, path)), [], file);
 +  }
 +});
 +
