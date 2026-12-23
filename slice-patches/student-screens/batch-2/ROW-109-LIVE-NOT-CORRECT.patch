@@ -1,6 +1,6 @@
-From cfdc71b1ff20a67c0f7f49cb075a52c09719f912 Mon Sep 17 00:00:00 2001
+From d04c4b79b1a8e69832d76e5d52fbf2583d92e515 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 15:21:41 +0000
+Date: Wed, 23 Dec 2026 15:27:46 +0000
 Subject: [PATCH] Live Challenge says when an answer is not correct
 
 Polish walk row 109. Waits for the owner's yes.
@@ -89,7 +89,7 @@ index 099fb1fbb..d1a00f7e6 100644
              <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
                Comeback! You missed the last one and got this one. +{result.comebackBonus}
 diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
-index 7628f6e0b..1c74465ee 100644
+index 7628f6e0b..da10295ad 100644
 --- a/tests/browser/liveChallengeChoiceKeyboard.mjs
 +++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
 @@ -24,6 +24,7 @@
@@ -113,7 +113,7 @@ index 7628f6e0b..1c74465ee 100644
 +  try {
 +    await screen.open(page, { app: ORIGIN });
 +    await screen.scenes[0].run(page, { app: ORIGIN }, { first: false });
-+    await page.evaluate(() => window.localStorage.setItem('live-challenge-result-a11y-room-0-1', JSON.stringify({ isCorrect: false, scorePercent: 0, pointsAwarded: 0, totalScore: 1146 })));
++    await page.evaluate(() => window.localStorage.setItem('live-challenge-result-a11y-room~910002-0-1', JSON.stringify({ isCorrect: false, scorePercent: 0, pointsAwarded: 0, totalScore: 1146 })));
 +    await screen.scenes[1].run(page, { app: ORIGIN }, { first: false });
 +    const words = (await page.locator('main, #root').first().innerText()).replace(/\s+/g, ' ');
 +    check(viewport.id, 'a wrong answer says "Not correct"', /Not correct \+0 points · Total 1,146/.test(words) && !/0% credit/.test(words), words.match(/.{0,40}\+0 points.{0,30}/)?.[0] || words.slice(0, 200));

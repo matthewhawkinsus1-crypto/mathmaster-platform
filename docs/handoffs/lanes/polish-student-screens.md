@@ -214,18 +214,18 @@ Checked against main `e9327740ce0d`, the rows' HELD BY words, and 1,083 patch fi
 
 ## On the newest main, `dc8f618d28a3` (15:25 UTC, 23 December)
 
-- **24 of the 26 apply unchanged, same sha256. Two are re-cut**, because main (#936, Live Challenge on a shared device) changed lines beside theirs. git merged the code with no clash; the added and removed code and test lines are the same as before.
+- **24 of the 26 apply unchanged, same sha256. Two are re-cut**, because main (#936, Live Challenge on a shared device) changed lines beside theirs. git merged the code with no clash; the added and removed code and test lines are the same as before, but for one line of ROW-109's own scene. **My first re-cut of ROW-109, `ab6d088c9d0a`, is withdrawn: the audit found its browser scene red.** Main now keeps a round's saved result under a key with the student in it, and my scene still used the old key. The product code was right. One line of the check changed.
 
 | Patch | sha256 | Tree after, alone | Why |
 | --- | --- | --- | --- |
 | ROW-180-WAITING-BUTTONS | `c8644e357d89411885d84fa547077ce9240d5cc8c5bc49c6f18fa26acfc1a223` | `2d6e5740837d` | lines beside its change in `liveChallengeChoiceKeyboard.mjs` moved |
-| ROW-109-LIVE-NOT-CORRECT | `ab6d088c9d0a66ed696b7519059fb6b9ee1c960b8c1522d5b00e3cfe11a5a77a` | `e626265c4c57` | an import beside its own in `LiveChallengeStudent.jsx`, and that file's ledger record |
+| ROW-109-LIVE-NOT-CORRECT | `afe9c8e4297bd1587e4191b041f2d63b48168b4f36504076af86b96d66967e56` | `6b9e7c5f31da` | an import beside its own in `LiveChallengeStudent.jsx`, that file's ledger record, and one line of its own browser scene (below) |
 
 - Both: ledger exit 0, `switchLedger.test.mjs` 14 of 14.
 - **#936's own four platform test files** (`liveChallengeSharedDevice` among them), unedited, with each re-cut alone: 47 of 47, as on main.
-- **My edits to #936's browser check**, `tests/browser/liveChallengeChoiceKeyboard.mjs`, lines on this main: ROW-180 adds a contrast measure (after line 85) and one check that a waiting button can be read (after 112); ROW-109 adds an import (after 26) and one scene for a wrong answer (after 169). **Neither removes or changes a line of main's.** Its browser run is among the 82.
-- **All 26 stacked:** tree `a2e28c1c0acf`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
-- **`ALL-26-STACKED.patch` is cut again:** sha256 `a44690d43dc57ec3e97ba28d6a5ff6fade5d4aee17b94fe2c0cdfb59a6368434`, exactly that tree. **Unaudited join** until the audit reads it; its confirmation below is for the earlier file, `e388b4fbfbe0`.
+- **My edits to #936's browser check**, `tests/browser/liveChallengeChoiceKeyboard.mjs`, lines on this main: ROW-180 adds a contrast measure (after line 85) and one check that a waiting button can be read (after 112); ROW-109 adds an import (after 26) and one scene for a wrong answer (after 169). **Neither removes or changes a line of main's.** **That check on the new stack: exit 0. On main with the stack's copy: exit 1**, at the waiting button (contrast 1.37) and at the wrong answer ("0% credit"), both sizes.
+- **All 26 stacked:** tree `a9f7a54f7263`, `npm run ledger:switches` exit 0, lint exit 0. The same six record joins as before.
+- **`ALL-26-STACKED.patch` is cut again:** sha256 `65a9933c70c3262115e5cdcb3ca8c2efca5e75a02c1663b84e247060a29194a6`, exactly that tree. **Unaudited join** until the audit reads it. (`a44690d43dc5`, which it had confirmed, held the red scene.)
 - **CI's browser jobs:** the run on `0d0883f236ff` in CI's fonts was stopped at 12 of 82, all 12 pass. By the lanes lead's rule for lists under a quarter done it starts again here.
 - **Running here, one after another:** the plain checks with `tests/tools`, the full platform suite, first-load bytes, all 82 browser jobs.
 

@@ -2279,7 +2279,7 @@ index 000000000..fb1060504
 +  </main>,
 +);
 diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
-index 7628f6e0b..5a981548d 100644
+index 7628f6e0b..2895ed9a5 100644
 --- a/tests/browser/liveChallengeChoiceKeyboard.mjs
 +++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
 @@ -24,6 +24,7 @@
@@ -2328,7 +2328,7 @@ index 7628f6e0b..5a981548d 100644
 +  try {
 +    await screen.open(page, { app: ORIGIN });
 +    await screen.scenes[0].run(page, { app: ORIGIN }, { first: false });
-+    await page.evaluate(() => window.localStorage.setItem('live-challenge-result-a11y-room-0-1', JSON.stringify({ isCorrect: false, scorePercent: 0, pointsAwarded: 0, totalScore: 1146 })));
++    await page.evaluate(() => window.localStorage.setItem('live-challenge-result-a11y-room~910002-0-1', JSON.stringify({ isCorrect: false, scorePercent: 0, pointsAwarded: 0, totalScore: 1146 })));
 +    await screen.scenes[1].run(page, { app: ORIGIN }, { first: false });
 +    const words = (await page.locator('main, #root').first().innerText()).replace(/\s+/g, ' ');
 +    check(viewport.id, 'a wrong answer says "Not correct"', /Not correct \+0 points · Total 1,146/.test(words) && !/0% credit/.test(words), words.match(/.{0,40}\+0 points.{0,30}/)?.[0] || words.slice(0, 200));
