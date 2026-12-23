@@ -18,6 +18,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 
 ## Not the container's fault, but it looks like it
 
+- **`warmupReopenDraft.mjs`, alone or with `--family`, red through `in.sh`:** an `in.sh` from before 23 December, 09:55 UTC ran drivers on Chicago time. Take the newer rig, or use `ci.mjs`, which was always on UTC. Not a known red: with the clock right it passes.
 - **Memory.** Two jobs at once are safe on 16 GB, if nothing else runs. With more, sound checks fail or pass their time limit. Before you believe a red, run that job again alone.
 - **`curl: (22)` or `Connection refused` in a log, before a driver starts,** is CI's own step waiting for its server.
 - **`403` from `MetadataLookupWarning`** is the emulator asking whether it runs in the cloud, and being refused.

@@ -30,11 +30,25 @@ node ci.mjs <your checkout> --base origin/main --report        # exit code, seco
 - **Your checkout needs `node_modules` and `functions/node_modules`** (links are fine). It is never written to: each job works in a copy of the files as they are at that moment, uncommitted ones too.
 - **Stopped? Run the same line again.** What passed on exactly these files is not run again. Change one file and everything is new, on purpose.
 - **Each job has its own sealed network, `/tmp` and set of programs,** all gone when it ends, so jobs cannot meet on a port. Before its first step a job proves that an outside address is refused, by the network and by the page block. If not, it runs nothing.
-- One job at a time unless you say `--shards 2`. A command is stopped at CI's own limit for its job; `--limit 90` gives it 90 minutes.
+- One job at a time unless you say `--shards 2`. Each command gets the limit CI gives its whole job, the nightly's too: 45 minutes for each of the four jobs CI splits `warmupReopenJourneys --slow` into (`--nightly`; in one piece it passed 50 minutes here). CI's limit also covers setting up the job, the runner's does not. `--limit 90` gives each command 90 minutes.
+- **The clock is CI's.** No workflow sets `TZ`, and GitHub's Ubuntu machines run on UTC, so every job runs on UTC. If a workflow sets `TZ` for a flow, a job or a step, that step gets it. A job on any machine but Ubuntu is refused. The log names the clock of every step.
 - **Read `KNOWN-LOCAL-RESULTS.md` before you call a red yours, or the container's.**
 - It does not run the jobs that open no browser (the platform suite, lint, build, the emulator suites); `--list` names them. The browser here is the container's, not CI's, so a pass here is strong evidence and CI still decides.
 
 How it was checked, on `main` `2e9ff54b9927`: a changed sentence in the app turned its check red; a command over its limit is reported so; what passed was not run twice; the checkout stayed clean; with a page block that lets requests on, no step ran; and for a changed file it chose the workflows the repository's planner chose, less one that opens no browser.
+
+## Which clock
+
+**Until 23 December, 09:55 UTC, `in.sh` ran everything on Chicago time.** That was right for the walk, whose browser should live in the school's zone, and wrong for the repository's own drivers: `warmupReopenDraft.mjs` works out its own times from the machine's zone and failed for it. If you ran a driver through an older `in.sh` and it went red, run it again.
+
+| What runs | Clock |
+|---|---|
+| `ci.mjs` | the one CI gives that job: UTC today |
+| `in.sh` with a file under `tests/browser/`, `certify-interactive-capabilities.mjs`, or `npm` in the command | UTC, as on CI |
+| `in.sh` with your own script, and the walk | America/Chicago, so a browser that names no zone is in the school's |
+| The rig's servers and emulators | UTC, as the live server functions |
+
+`RIG_TZ=<zone>` before `in.sh` overrides it.
 
 ## Rules
 

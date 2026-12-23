@@ -4,4 +4,8 @@
 RIG=$(cd "$(dirname "$0")" && pwd); export RIG_TREE=${RIG_TREE:-$(cd "$RIG/../../../../.." && pwd)} RIG_WORK=${RIG_WORK:-/tmp/mathmaster-rig}
 [ $# -gt 0 ] || { echo "in.sh: no command given" >&2; exit 97; }
 P=$(head -1 "$RIG_WORK/pids" 2>/dev/null); [[ "$P" =~ ^[0-9]+$ ]] && kill -0 "$P" 2>/dev/null || { echo "REFUSED: the rig is not running: bash $RIG/start.sh" >&2; exit 97; }
-. "$RIG/clean.sh"; exec nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" "$@"
+. "$RIG/clean.sh"
+# The clock. The repository's own drivers run on UTC, as on CI: the browser takes the machine's zone unless a driver names
+# one. Your own script, and the walk, get the school's zone, as a visitor's browser has it. RIG_TZ=<zone> overrides both.
+case " $* " in *tests/browser/*|*scripts/certify-interactive*|*" npm "*) ;; *) TZ=America/Chicago;; esac; export TZ=${RIG_TZ:-$TZ}
+exec nsenter -t "$P" -n env -u NODE_OPTIONS bash "$RIG/sealed.sh" env NODE_OPTIONS="$NODE_OPTIONS" "$@"

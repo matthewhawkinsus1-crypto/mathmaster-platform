@@ -7,13 +7,13 @@ fs.appendFileSync(process.env.REQUEST_LOG, ''); const browser = await chromium.l
 const tried = await page.evaluate(async () => ({ out: await fetch('https://control.example/job', { mode: 'no-cors' }).then(() => true, () => false), online: navigator.onLine })); await browser.close();
 if (tried.out || !tried.online || !/control\.example\/job/.test(fs.readFileSync(process.env.REQUEST_LOG, 'utf8'))) { console.log(`REFUSED: the page block is not proved (${JSON.stringify(tried)}). No step was run.`); process.exit(97); }
 console.log('[rig] sealed network and page block proved');
-const base = { ...process.env, PATH: `/mnt/rig/ci-node:${process.env.PATH}`, RIG_NODE: process.execPath, RIG_LIMIT: String(job.limit), TZ: 'UTC', CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: job.context.github.event_name, RUNNER_TEMP: '/tmp', GITHUB_WORKSPACE: '/mnt/copy', GITHUB_ENV: '/tmp/github-env', GITHUB_OUTPUT: '/tmp/github-output', GITHUB_STEP_SUMMARY: '/tmp/github-summary' };
+const base = { ...process.env, PATH: `/mnt/rig/ci-node:${process.env.PATH}`, RIG_NODE: process.execPath, RIG_LIMIT: String(job.limit), TZ: job.zone, CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: job.context.github.event_name, RUNNER_TEMP: '/tmp', GITHUB_WORKSPACE: '/mnt/copy', GITHUB_ENV: '/tmp/github-env', GITHUB_OUTPUT: '/tmp/github-output', GITHUB_STEP_SUMMARY: '/tmp/github-summary' };
 if (fs.existsSync('/mnt/job/passed')) base.RIG_PASSED = '/mnt/job/passed';
 for (const f of ['env', 'output', 'summary']) fs.writeFileSync(`/tmp/github-${f}`, '');
 let failed = false;
 for (const step of job.steps) {
   if (!holds(step.if, job.context, failed)) { log(`${step.n}\tskipped\t0\t${step.name}`); console.log(`[rig] step skipped: ${step.name}`); continue; }
-  fs.writeFileSync('/tmp/rig-step.sh', step.run); const began = Date.now(); console.log(`\n[rig] step ${step.n}: ${step.name}`);
+  fs.writeFileSync('/tmp/rig-step.sh', step.run); const began = Date.now(); console.log(`\n[rig] step ${step.n}: ${step.name} (clock: ${step.env.TZ || job.zone})`);
   const env = { ...base, ...step.env, PLAYWRIGHT_MODULE: '/mnt/rig/engine.mjs', CHROMIUM_PATH: '/opt/pw-browsers/chromium', ENGINE_NOTES: '/mnt/job/engine-notes.txt', RIG_STEP: String(step.n) }; if (step.env.NODE_OPTIONS) env.NODE_OPTIONS = `${step.env.NODE_OPTIONS} ${base.NODE_OPTIONS}`;
   const flags = step.shell === 'bash' ? ['--noprofile', '--norc', '-eo', 'pipefail'] : ['-e']; // GitHub's own two ways
   const code = spawnSync('bash', [...flags, '/tmp/rig-step.sh'], { cwd: `/mnt/copy/${step.dir}`, env, stdio: 'inherit' }).status ?? 'killed';

@@ -16,6 +16,8 @@ export const readJobs = async ({ tree, modules, event, files = null, baseSha = '
     for (const [id, job] of Object.entries(flow.jobs || {})) {
       const browser = (job.steps || []).some((s) => BROWSER.test(spell(String(s.run || ''))));
       const context = { github: { event_name: event, event: { pull_request: { base: { sha: baseSha } } }, run_id: 'rig', ref: 'refs/rig', job: id, repository: 'rig/rig' }, inputs: { only: plan.only[area] || '', tier: '' }, runner: { temp: '/tmp', os: 'Linux' }, needs: {}, steps: {}, vars: {}, env: {} };
+      // The clock of the machine CI gives the job: GitHub's Ubuntu machines run on UTC. A TZ the workflow sets wins over it, step by step.
+      if (browser && !/^ubuntu-/.test(String(job['runs-on']))) throw new Error(`${file} ${id}: runs on ${job['runs-on']}, whose clock this runner does not know; teach ci-jobs.mjs`);
       const runs = plan.areas[area] && holds(job.if, context, false);
       if (!browser) { if (runs) others.push(`${area}/${id}`); continue; }
       const matrix = job.strategy?.matrix || {}; if (matrix.include || matrix.exclude) throw new Error(`${file} ${id}: a matrix with include or exclude is not handled; teach ci-jobs.mjs`);
@@ -29,7 +31,7 @@ export const readJobs = async ({ tree, modules, event, files = null, baseSha = '
           step.commands = [...spell(step.run).matchAll(new RegExp(COMMAND, 'g'))].map((m) => m[1].trim());
           step.server = /&\s*\n/.test(step.run) && /exit 0/.test(step.run); return step;
         }).filter(Boolean);
-        jobs.push({ name: `${area}/${id}${label ? `/${label}` : ''}`, runs, why: plan.areas[area] ? (runs ? plan.why[area] : `not on ${event}`) : plan.why[area], minutes: job['timeout-minutes'] || 60, context: at, steps, pure: steps.every((s) => s.server || s.commands.length) });
+        jobs.push({ name: `${area}/${id}${label ? `/${label}` : ''}`, runs, why: plan.areas[area] ? (runs ? plan.why[area] : `not on ${event}`) : plan.why[area], minutes: job['timeout-minutes'] || 60, zone: 'UTC', context: at, steps, pure: steps.every((s) => s.server || s.commands.length) });
       }
     }
   }

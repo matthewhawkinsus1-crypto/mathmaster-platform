@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-23, 10:00 UTC: the rig's clock
+
+The student screens lane found `warmupReopenDraft.mjs` red on `main` alone in the rig. The cause was mine: `in.sh` ran everything on Chicago time, and that driver needs CI's UTC. `ci.mjs` was already on UTC and passes it.
+
+- **`in.sh` now runs the repository's drivers on UTC**, and keeps Chicago for the walk and for your own scripts. `ci.mjs` takes the clock from the job in the workflow. `rig/README.md` has the table.
+- **Checked:** the driver passes both ways as CI runs it, and goes red when a scratch copy of the workflow sets `TZ: America/Chicago`. A job on a machine other than Ubuntu is refused.
+- **Also cured:** a stopped `ci.mjs` could leave its job running. Now the job ends with it.
+- **The Chromium control below is not whole on this clock.** About 175 of its commands passed on Chicago time. All the other browser jobs of `main` are being run again on UTC with `ci.mjs`.
+- **Not done:** the rig itself (`start.sh`, now with its emulators on UTC) has not been started since this change.
+
 ## 2026-12-23, 09:35 UTC: one more check that is red here and green on CI
 
 `forcedColorsSelfTest.mjs`, case `math-fixed-colour`, light: red on `main` `2e9ff54b9927` alone, three times of three, as The Balance lane reported. The row, with the likely cause and what it does not cover, is in `rig/KNOWN-LOCAL-RESULTS.md`. Of the 29 accessibility and theme jobs, 16 have finished on `main` and all passed; the forced-colours jobs have not run yet.
