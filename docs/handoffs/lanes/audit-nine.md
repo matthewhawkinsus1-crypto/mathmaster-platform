@@ -84,6 +84,29 @@ Main now also holds #922, #923, #930 to #933, #937 and #939. The teacher view la
 - **The lane's full suite has passed** on the last tree: 22,274 pass, 0 fail, 2 skipped.
 - **Not run by me:** the full suite on these trees. On the older main mine passed.
 
+## Polish lane, batch thirteen (three patches): TAKE all three, with the owner's yes, once a full suite has passed. `GRADES-OPENS-ON-WORK` needs a new cut after #925
+
+`claude/lane-polish-fixes` at `ab3914ee2`; `slice-patches/`. Each alone on main `c9734b4b6bbe`; every sha256 and tree is as the lane printed it.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| `ONE-NEXT-BUTTON` | `a9a29c5a2d55` | `017edc852c82` | TAKE |
+| `PATH-WRONG-CHOICE-NO-TICK` | `320c954ec279` | `5b11e08c59c2` | TAKE |
+| `GRADES-OPENS-ON-WORK` | `9ee8cc3736f6` | `a091f19fb9dd` | TAKE |
+
+- **The six changed test files are fair.** They held the big card, which is gone. Four now ask for exactly one way on, or for none in the results. The held-results test now reads the whole rendered screen instead of one phrase. The sixth only finds the end of a style rule by another mark.
+- **The bar's button has the same rule as the card had**, so no closed question loses its way on. Enter still goes on.
+- **For the owner to know:** the card also carried "Shortcut: press Enter again to continue." and the name of the next question. Both go, as the lane's note says.
+- **The cross never says more than the server did.** It shows only for the answer the server read, goes when the student picks another, and an answer that never reached the server is not marked. The result is cleared before a new question opens.
+- **Nothing graded or saved changes** in any of the three. `GRADES-OPENS-ON-WORK` changes only which lesson is open first.
+- **Ran:** every product line read; ledger exit 0 on each; the three joined on `c9734b4b6bbe` (`06bb9d7a8106` in my scratch copy): lint and build exit 0, 2,352 related tests pass, 0 fail. The lane's three walks pass (34, 44 and 10 checks), and so do `submitAndFinish`, `closedQuestionEnter` and `workBarPrimaryLabel`.
+- **Faults of mine:** five, all caught: the button's words differ for a right answer while results are held; a second Next button; the cross stays on a new choice; a right part marked wrong because the whole was; Grades opens on a lesson nobody began.
+- **After the four pull requests:** the first two stop at ledger records at most. `GRADES-OPENS-ON-WORK` stops in `TeacherWorkspace.jsx` from #925 on, and also in `GradebookAssignmentBar.jsx` after #928.
+- **Running:** my full suite on the lane's landing set with these three on top (`8c99b3e7dcfe`, ledger and lint exit 0).
+- **Not run by me:** first load, a screen reader, a real server.
+
+**The landing files for batches five to twelve** (`slice-patches/landing-five-to-twelve/`): applied in order on `c9734b4b6bbe`, all eight sha256 and trees are as printed, ending at `40ed712c5f5b`, with ledger exit 0 at each. Files 1, 2, 4, 6 and 8 hold exactly the patches I audited, second cuts included; outside `docs/` nothing differs. I did not compare files 3, 5 and 7, which hold patches I did not audit. The lane's full suite on the last tree: 22,273 pass, 0 fail, 2 skipped. The files need new cuts where the lane's README says, once the four pull requests have landed.
+
 ## Polish lane, batch twelve (six patches): TAKE all six, with the owner's yes
 
 `claude/lane-polish-fixes` at `57c44f7ef`, and `805b1df9b` for the second cut of `FAILURE-NOTICES-TITLED-ONCE`; `slice-patches/`. Each alone on main `2e9ff54b9`; every sha256 and tree is as the lane printed it.
