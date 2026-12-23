@@ -7,10 +7,12 @@ From audit four on ROW-405. Lands with ROW-405 or before it. Waits for the owner
 | | |
 | --- | --- |
 | Patch | `EXIT-TICKET-TIMING-NEVER-SET.patch` |
-| sha256 | `75c30ecd5ad7be8f20aae3ed7cbe9b0ebda36db58692682018569c83154bd958` |
-| Base | `main` `5e709c6d28ac` |
-| Resulting tree | `b4f0d1086f6a6a9d10c4085694c9eb903aa23be3` |
+| sha256 | `dc9a58d714733384f597aea1fd2b515adc5a548bee7df86d9dc392caf9924d88` |
+| Base | `main` `dc8f618d28a3` |
+| Resulting tree | `f09122c2f61805acd8ad100724f52ab1fdc79151` |
 | Changed | `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, new `src/platform/assessment/exitTicketTimingSetting.js` |
+
+**Cut again** from `75c30ecd` (base `5e709c6d28ac`), which audit four took. Main's Review guard (Q280) changed two switch-ledger records it writes to, so it no longer applied. Every changed line of code, test, workflow and note is the same; only the ledger records were made again. The integrator, 16:29 UTC: the owner said yes (Q315). The ledger records still say "NEEDS THE OWNER'S YES".
 
 ## Never set stays never set
 
@@ -33,9 +35,9 @@ A lesson published without an exit ticket stores "off", and would keep it if it 
 - `tests/platform/exitTicketTimingNeverSet.test.mjs`: 4 pass. Four faults planted one at a time, each red.
 - `tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs`, the real Review at 1366 and 390: 16 checks pass. With main's two files back: 10 findings.
 - Audit four asked for the browser driver to run in CI: it is now a step in `student-teacher-journeys.yml`, the only change since `617aea7a`.
-- 313 related tests pass. Ledger exit 0, lint 0.
-- First load, compressed / written: student Home +32 / +98 bytes (7,087 left), teacher Home +295 / +496, sign-in -6 / 0.
-- Full platform suite: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
+- On the new base: 1,198 related tests pass, the browser check above passes, and so does the Review guard's own (`setupGuardJourneys.mjs`). Ledger exit 0, lint 0.
+- First load, compressed / written: student Home +36 / +98 bytes (3,880 left), teacher Home +329 / +496, sign-in 0 / 0. On the old base it was +32 and +295.
+- Full platform suite, on the earlier cut: 22,221 tests, 22,219 pass, 0 fail, 2 skipped (the two always skipped).
 - Firestore reads added: none. No stored lesson is changed.
 - ROW-405 as now cut, ROW-480 and the count script all apply on top.
 

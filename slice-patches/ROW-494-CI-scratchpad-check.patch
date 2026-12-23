@@ -1,0 +1,60 @@
+From d4103bc3003ea8d4bc14ddb3996068528ec0e553 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:35:16 +0000
+Subject: [PATCH] The saved scratchpad check runs in CI (polish walk row 494)
+
+tests/browser/scratchpadKept.mjs runs in the app-urls job, and a pull request that changes only that file runs it. Lands on ROW-494-scratchpad-kept. No file under src or functions changes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .github/workflows/student-teacher-journeys.yml  | 7 +++++++
+ scripts/lib/ciAreas.mjs                         | 1 +
+ tests/platform/pass3BrowserDriversInCi.test.mjs | 2 ++
+ 3 files changed, 10 insertions(+)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index f2f207e3b..f95a6dfc2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -819,6 +819,13 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
++      # My Math Path, Corrections and Recovery: a drawing saved with Save & Close
++      # is there when the scratchpad is opened again, for that question only.
++      - name: A saved scratchpad drawing is kept, for its own question only
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/scratchpadKept.mjs
+ 
+   # The student journeys on the plain dev server, in three jobs (one runner took
+   # 17 minutes for them all, then 28): this one, student-teaching and
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6927b4cfe..7338024ea 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -485,6 +485,7 @@ export const CI_AREAS = {
+     'tests/browser/showTheStep*',
+     'tests/browser/readAloudTranslate*',
+     'tests/browser/reviewMyWork*',
++    'tests/browser/scratchpadKept*',
+     // The accommodation review's QA journey, run after its emulator test.
+     'tests/browser/accommodationReviewQa*',
+     // The Question Editor's own checks, and the assignments they build in node.
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..6385228aa 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -86,6 +86,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
++  // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],
+-- 
+2.43.0
+

@@ -1,6 +1,6 @@
-From a26c7b6c90806943cc291f65f88beed435a59727 Mon Sep 17 00:00:00 2001
+From de10f1d594dea0645c288d7a17efe4ce899374fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 12:42:52 +0000
+Date: Wed, 23 Dec 2026 16:33:34 +0000
 Subject: [PATCH] Exit ticket timing nobody set stays unset in Assignment
  Review
 
@@ -26,7 +26,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  create mode 100644 tests/platform/exitTicketTimingNeverSet.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 6f7a3e7a6..b46145b28 100644
+index f2f207e3b..33019ab02 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -59,6 +59,8 @@ name: Student and Teacher Journeys
@@ -38,7 +38,7 @@ index 6f7a3e7a6..b46145b28 100644
  #   teacher signals        tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
  #                          (in the teacher job, SP-2 and SP-2b: a paste,
  #                          leaving the page then a burst of right parts, and
-@@ -345,6 +347,11 @@ jobs:
+@@ -347,6 +349,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
@@ -68,28 +68,40 @@ index 000000000..e9902b1b0
 +
 +Held by `tests/platform/exitTicketTimingNeverSet.test.mjs` and `tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 048a92efc..7d076ac60 100644
+index 7e2f51559..891d21f70 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -1,3 +1,6 @@
+@@ -1,8 +1,11 @@
  [
-+{"key":"0728aa446e0537da","at":"+465","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
+ {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"0728aa446e0537da","at":"+467","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
-+{"key":"a24946a3a57f3e0d","at":"+467,0","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
++{"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 9caabf74e..bcc68da77 100644
+index 1aba51bcb..840e4c84d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,5 +1,7 @@
- [
+@@ -2,6 +2,7 @@
  {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"},
  {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
--{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"}
-+{"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
-+{"key":"ff1820c834ddd797","at":"+870","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"}
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+@@ -11,5 +12,6 @@
+ {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
++{"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"ff1820c834ddd797","at":"+860","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json b/docs/plans/switch-ledger/src/platform/assessment/exitTicketTimingSetting.js.json
 new file mode 100644
@@ -101,7 +113,7 @@ index 000000000..b166e1342
 +{"key":"17ec109bc26f72d7","at":"+1,32 (added)","box":"a","what":"NEEDS THE OWNER'S YES: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md)"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index dd775b26e..0027ea5f1 100644
+index 7db7af4d7..076f0be96 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -30,6 +30,7 @@ import { matchesSmartView } from '../../assignmentSmartViews';
@@ -112,7 +124,7 @@ index dd775b26e..0027ea5f1 100644
  import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
  import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
  import { CLASS_SCOPED_TABS } from '../screenScopes.js';
-@@ -461,10 +462,9 @@ export default function TeacherWorkspace({
+@@ -463,10 +464,9 @@ export default function TeacherWorkspace({
          warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7,
          warmupInstructionDate: assignment.warmup?.instructionDate || '',
          warmupInstructionDatesByClassPeriod: assignment.warmup?.instructionDatesByClassPeriod || {},
@@ -125,7 +137,7 @@ index dd775b26e..0027ea5f1 100644
          dolQuestionIndex: Number.isInteger(assignment.dol?.questionIndex) ? assignment.dol.questionIndex : null,
          publicationStrategy: assignment.publicationSettings?.strategy || 'hybrid',
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index dfee65802..da403925e 100644
+index 15171d3a2..273bd9ff5 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -21,6 +21,7 @@ import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeB
@@ -136,7 +148,7 @@ index dfee65802..da403925e 100644
  import { updateAssignmentClassroomPublications } from '../../classroomApi';
  import { districtScreenOn } from '../../platform/district/districtProfile.js';
  import { emptyQuestionRecord } from '../../attemptPolicy';
-@@ -866,7 +867,7 @@ export function createAssignmentActions(scope) {
+@@ -856,7 +857,7 @@ export function createAssignmentActions(scope) {
        },
        dol: {
          ...(existing.dol || {}),
@@ -373,7 +385,7 @@ index 000000000..036fe5636
 +  assert.equal(exitTicketTimingShown(lesson({ enabled: false }), true).dolInstructionDate, '', 'a lesson with a stored choice opens as before');
 +});
 
-base-commit: 5e709c6d28acea39ecb569e95f1e38ff8e7d5273
+base-commit: dc8f618d28a3abd9c4eacbcfd8cffc52409ca311
 -- 
 2.43.0
 
