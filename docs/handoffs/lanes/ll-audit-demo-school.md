@@ -10,7 +10,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ### 23 December 2026, 19:47 UTC: `main` `5083a3cd6aac`, and the scratch merge the last browser jobs run on. Read this one
 
-**No patch of the twenty needs cutting again.** `main` `5083a3cd6aac` (#901) shares `fakeFirestore.js` and `fixture.js` with the set; all twenty apply with the same bytes. All stay TAKE.
+**One small patch more is needed, only with `main` `7ce89961f5ce` or later: a new pin for the video school (below).** The twenty themselves apply with the same bytes. `main` `5083a3cd6aac` (#901) shares `fakeFirestore.js` and `fixture.js` with the set; none clashes there. **On the preview as it is, all twenty stay TAKE. On this `main` they are TAKE WITH CHANGE: that pin.**
 
 **The scratch merge** (the lead's ruling, 19:52 UTC): for testing only, pushed nowhere. Made by `ll-audit-demo-school/scratch-merge.py` with `5083a3cd6aac 20207741b 0d0883f236ff`: a three-way merge from the `main` whose content the preview holds, `main`'s files first.
 
@@ -29,7 +29,19 @@ Seven files clash, all between `main` and the preview, none through the set:
 
 **For the integrator:** `ledger:switches` on the merge is red, 13 recorded hunks gone and 43 without a box. The findings are the same, byte for byte, without the set.
 
-**On the merge so far:** the school builds with the same 3,630 marks, and all three classes belong to the demo's teacher. The look on screen, both teacher views and the 62 screens, comes before any browser job. Then the 32 moved jobs and the 14 repeats run there, each labelled "scratch merge, tree `6a735a318d23`".
+**The behaviour check, first of all, since #901 changes who sees which class:**
+
+| On the merge with the twenty | Result |
+| --- | --- |
+| The demo's teacher, on Home and in the class picker, new view and today's | All three classes, no error |
+| `demoEveryScreen.mjs`, CI's font | exit 0, 62 screens |
+| The school | Builds; the same 3,630 marks |
+| The ordinary school, eleven forms, `colleague=1` and `colleague=all` among them; the video school's 702 records | The same with and without the set |
+| The demo's tests and their neighbours | **95 of 96** |
+
+**The red: "the video school keeps every record it had"** (`demoSchoolSupportWords.test.mjs`, from `DEMO-TRUE-SCREENS-2`). It pins a fingerprint. Since #951 (`main` `7ce89961f5ce`) the product's grader keeps one more field, `algebraState.progress`, on step-algebra answers: 25 of them, in 11 records of that school. With the field taken out, the records are the old ones exactly; and it is there without the set too. **The change:** `VIDEO_SCHOOL` becomes `702 0a6112725da4ffbca7707118d5c92aaa0c78f6d826ee18256923abb62c4994c6`, in a small patch of its own, last, to go in only with that `main` or a later one. Dropping the field inside the test would loosen it.
+
+Now the 32 moved jobs and the 14 repeats run there, each labelled "scratch merge, tree `6a735a318d23`".
 
 ### 23 December 2026, 17:40 UTC: `DEMO-ONE-AT-A-TIME`, the twentieth: TAKE
 
