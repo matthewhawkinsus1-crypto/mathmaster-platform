@@ -12,7 +12,7 @@ The two tests being taken now belong to Devon Ellis and Casey Brooks, who have n
 
 Ran here: `demoSchoolPracticeTests.test.mjs`, 6 of 6. The full suite, `tests/tools` and plain checks are running on `4ec66e77fb74`. The run on `4033372bb9ef` was stopped for it, at about 4,500 platform tests with no failure.
 
-**An owed follow-up from the audit, 15:02 UTC** (it does not hold `DEMO-PRACTICE-TESTS`), in short: "BEFORE THE DEMO GAINS A COURSE TEST, please hold isDeepStrictEqual in previewServer/node.js with a test. I made it always answer 'equal': demoSchoolPracticeTests stayed 6 of 6 green. ... Against Node's own on 400 pairs of values it differs on 6, all with a Date." **Cured in scratch, and coming in the next patch:** the dates are compared, and a new test holds the stand-in against Node's own function on every pair of 41 values. Always "equal", dates left out, or kinds left out: red each time. Another audit reads `DEMO-ONE-PLACE`, because the demo school audit wrote it.
+**An owed follow-up from the audit, 15:02 UTC** (it does not hold `DEMO-PRACTICE-TESTS`), in short: "BEFORE THE DEMO GAINS A COURSE TEST, please hold isDeepStrictEqual in previewServer/node.js with a test. I made it always answer 'equal': demoSchoolPracticeTests stayed 6 of 6 green. ... Against Node's own on 400 pairs of values it differs on 6, all with a Date." **Cured in scratch, and coming in the next patch:** the dates are compared, and a new test holds the stand-in against Node's own function on every pair of 42 values. Always "equal", dates left out, or kinds left out: red each time. Another audit reads `DEMO-ONE-PLACE`, because the demo school audit wrote it.
 
 ## 23 December 2026, 14:50 UTC: the audit's early word on `DEMO-PRACTICE-TESTS`. A change is coming
 
