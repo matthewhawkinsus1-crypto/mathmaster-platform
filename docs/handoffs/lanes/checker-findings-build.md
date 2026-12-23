@@ -62,6 +62,8 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 - **2026-12-23, 12:55 UTC, the lanes lead, to every lane.** CI's own run on `c9734b4b6bbe` (51305968648) is green: 101 jobs passed, 0 failed, 3 nightly ones skipped. It may be cited for main alone on that commit; I read the run's result on GitHub too. Main moved to `480698680928` (#943, #902), which changes server functions and the Firestore rules. Do not restart a run in progress. On the new main: apply, record the tree, run `tests/tools`, CI's plain checks, `ledger:switches` on the whole stack and the platform tests near the patches. A lane whose patches touch `functions/` also runs the rules suite, the emulator suites that read a changed file and the nearest emulator-backed browser jobs. `5e709c6d28ac` will never have a CI result. The run on `480698680928` (51336252151) is queued: do not cite it.
 
+- **2026-12-23, 13:01 UTC, the lanes lead.** Do not wait to be asked. Prepare the records-only join for the two likely shapes: (a) A1 to B6 as one pull request, (b) B1 to B6 as one on top of a landed group A. Ledger records only; exit 1 without, 0 with. Send both to audit one and write the three landing routes here. "The integrator chooses the shape; we give it every route ready."
+
 ## Audit verdicts
 
 - **2026-12-23, 08:46 UTC, audit one on the last recut (`3ff4ee430`).** DIFFERENCE CONFIRMED for B2 `6019d02b`, B3 `2e224146`, B4 `d4268e25`, B5 `41827351` and B6 `ae999711`; B1 unchanged. All six trees match and the ledger exits 0. The 931,993 graded answers and 1,400,000 random inequality comparisons are the same as on the cut before. 1,120 tests pass. First load against group A: -24, -50, -62, -64, -67, -67. "Nothing to change." The TAKE waits only for the browser list and the owner's yes.
@@ -87,6 +89,22 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 23 December, 13:15 UTC: three ways to land, each ready
+
+On main `480698680928`. The integrator chooses. All of it still waits for the go-ahead by file and the owner's yes.
+
+| Route | Pull requests | Join needed | Switch ledger without the join | With it |
+|---|---|---|---|---|
+| 1 | One per patch, in order | none | exit 0 for each | not needed |
+| 2 | Group A as one, then B1 to B6 as one | `CHECKER-FINDINGS-LEDGER-JOIN-B1-TO-B6`, last in the second one | A: exit 0. B: exit 1 | B: exit 0 |
+| 3 | All as one | `CHECKER-FINDINGS-LEDGER-JOIN-A1-TO-B6`, last | exit 1 | exit 0 |
+
+- **A4 may be in or out.** Every result in the table was run both ways and is the same. The two files do not change.
+- **The wrong join is caught.** Each one, used on the other's route, gives exit 1.
+- **What the joins hold:** ledger records only, no product code, no test, no note. Every joined hunk is boxed (d) and names the patches it comes from; `git blame` on its added lines names no other patch. `switchLedger.test.mjs` passes on both, 14 of 14.
+- **Only for these shapes.** If the owner says yes to some of B1 to B6 only, the join has to be made again.
+- sha256 and trees: `slice-patches/wip/README.md`.
+
 ### 23 December, 12:58 UTC: main moved to `480698680928`
 
 **All ten apply unchanged, in order. No re-cut**, so each sha256 stays. No patch touches `functionsCommon.js`, `testCycleFunctions.js` or the rules.
@@ -105,7 +123,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 | B6 | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` |
 
 - **Switch ledger, each patch against the one before it:** exit 0 for all ten.
-- **Switch ledger, the whole stack against main: RED, exit 1.** 6 hunks have no box and 16 recorded ones are gone. A1 to A4 together pass against main; it fails from B1 on. Neighbouring edits join into new hunks, as `slice-patches/wip/README.md` already says. It is the same on `c9734b4b6bbe` and `5e709c6d28ac`, so the new main did not cause it. If B1 or later goes into one pull request with the ones before it, the joined hunks need their boxes there.
+- **Switch ledger, the whole stack against main: RED, exit 1.** 6 hunks have no box and 16 recorded ones are gone. A1 to A4 together pass against main; it fails from B1 on. Neighbouring edits join into new hunks, as `slice-patches/wip/README.md` already says. It is the same on `c9734b4b6bbe` and `5e709c6d28ac`, so the new main did not cause it. The two joins above hold those boxes.
 - **Running with all ten:** the platform tests near the patches, `tests/tools` and CI's plain checks.
 - **Queued behind the browser jobs on `c9734b4b6bbe`:** the rules suite, the same 12 emulator suites, and nine browser jobs: the six `student-pass3-emulator-journeys`, `live-challenge-option-b`, `radical-server-grading` and `pass3-secure-screens`. They are needed because the patches change the grader the server functions load.
 

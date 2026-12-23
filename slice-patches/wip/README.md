@@ -50,5 +50,23 @@ Six more, on main `e9327740ce0d` with A1, A2 and A3 applied, in this order. **Ea
 | B5 | `c31f782cb4a4e79d66e5ee61ab6daa8092316cfe` | `418273519705765f47b3d63b40088c07bcd32af053e69a960fee0536e4b275a6` |
 | B6 | `a2bc86053184b497ae0ebf0467055102f5bc4d04` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
-- **The switch ledger passes for each patch against the one before it.** Against main with several applied at once it does not: neighbouring edits join into new hunks. If several go into one pull request, run `node scripts/switch-ledger.mjs --write-pending --prune` there and box the joined hunks.
+- **The switch ledger passes for each patch against the one before it.** With several of group B in one pull request it does not: neighbouring edits join into new hunks. The two join patches below hold the records for that. Take one, by the landing route, and never both.
 - **They stack.** B3 uses a helper B2 adds, and B4 and B5 edit the same lines. B6 needs B2. B1 stands apart: B2 does not need it.
+
+## Ledger joins, held: records only, no product code
+
+Made on main `480698680928`. Each goes on last, over B6, in the same pull request. Each is the same file with or without A4.
+
+| Join | For | Changes | sha256 of the file |
+|---|---|---|---|
+| `CHECKER-FINDINGS-LEDGER-JOIN-A1-TO-B6` | A1 to B6 in one pull request | 6 records in, 16 out, in the records of `answerEquivalence.mjs` and `simplifiedPolynomialForm.mjs` | `cbc5ca78dc1d8008ac6bc75a6dfe4fceb38906faad264872d4b9bed8e5887e69` |
+| `CHECKER-FINDINGS-LEDGER-JOIN-B1-TO-B6` | B1 to B6 in one pull request, after group A has landed | 3 records in, 9 out, in the record of `answerEquivalence.mjs` | `6ed823e347970092fef6885e6d0024e45845f937f91e5e0fc527adaba08eb40a` |
+
+| Join | A4 in the stack | Base tree | Tree it gives |
+|---|---|---|---|
+| A1 to B6 | yes | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` | `bbeb79a94e03594ab847fb4cf5ff314634d48761` |
+| A1 to B6 | no | `dc27bb7c67ae0edbb0b85e69cd3334891631d723` | `0330deadee24436b048da85afb05e59bbb38d53a` |
+| B1 to B6 | yes | `77f9c2c4036fe59c1da2d90ba0d00e968acca45d` | `21a0cce5a9d13ad8395db221441941a1e25b07c5` |
+| B1 to B6 | no | `dc27bb7c67ae0edbb0b85e69cd3334891631d723` | `c6f5ccd94efa18a8312d36f39e114d503199439c` |
+
+**Neither fits another shape.** If only some of B1 to B6 are taken, or one of these files changes on main first, make the join again: `docs/handoffs/lanes/checker-findings-build/ledger-join.py` shows how these were made.
