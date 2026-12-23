@@ -33,8 +33,8 @@
 | `EXIT-TICKET-TIMING-ENDS` | `06dfdc163` | `864c9a38683a55e7a1c9dbfec26bc58dbff9bbea2760efb919fe8d270f7104d0` | `1c0f5a8766aad850b703586be492623a8f311441` |
 | `EXIT-TICKET-BACK-UNTIMED` | `44403d0d1` with `EXIT-TICKET-TIMING-ENDS` (tree `7d862e310da7`) | `2d3fe252e63eab0f1ff2e5bbce483ca4fc1395327b981cf48ce78ef2c3d4624e` | `da4bb647041df908adf9051529198fab7c152b87` |
 | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `44403d0d1` | `5c376d7314e69fec5d3c4d0f16165dcb86a2328a1d6717c42a84b5630f304ecf` | `8fc68202acd4dcdc5f5cad7ac2eb8dfea0f1db2f` |
-| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `a22b23cdd3370c2e4a31ea80d5f8f3bfb702b66eb8cc81d119a7e354613c919f` | `b7dbcdbdab2179544fbd289e2821a801d85c1d4b` |
-| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `7d0b16f6499033175e8b2f472d000ee82501c94fab945a690fb51a468bbb8b2e` | `82cb58ea5eb11e6a97cdd34928c96c94dfb9c1e3` |
+| `PASTED-QUESTION-KEEPS-ITS-SECTION` | `44403d0d1` | `cc5b33397b99454985fcfc9721139dc4b1d4c9df6dd9a29626bc22a9f11cbe85` | `68c65220cbd77a46fe26ad603ebf306318a45a32` |
+| `REPAIR-IMPORT-KEEPS-SECTION` | `44403d0d1` with `PASTED-QUESTION-KEEPS-ITS-SECTION` | `d1f79850bc56836cd7afca50ac7af0c8151ff25bbbc608d3116ed35cb75749c1` | `19567d5bdb7d0189856b27dd2bbf1f2fc98bd9a2` |
 | `LIBRARY-FILTERS-SAID` | `e9327740c` | `627bef8f9b88aaca0aa761a609e4840095371b7c96451693fb5296260548505d` | `79f6d7232a6189809d204a417348e544b10efef8` |
 | `HELD-LIBRARY-OPENS-ITS-LESSON` | `e9327740c` | `d13bec4af4388c8756c22ff5b4d70c065295e60cf4e5baa98714dbd362a7df03` | `508cdced90478023a3d17ed666bcae452749f485` |
 
@@ -94,8 +94,8 @@ Done on the real app with its real functions on emulators, on the shared sealed 
 - **Also changed:** why a reply was not taken, for any reason, now shows under the Paste button and is brought into view. It was at the foot of the question list, under the fold at 1366 by 768. And a safe live repair whose only fault was a left-out role is now taken.
 - **The Repair Center's own import** had a smaller version of this: see `REPAIR-IMPORT-KEEPS-SECTION`.
 - **Files:** `src/AssignmentQuestionEditorBase.jsx`, a new `src/platform/assignments/questionReplacementPlacement.js`, tests, the ledger. No server function.
-- **Tests:** `questionReplacementPlacement.test.mjs`, 7, running the editor's real Repair, Paste and Save; twelve planted faults, each red.
-- **Changed again after audit one's TAKE on `eea345318787`, by the lead's ruling:** a question already marked with another section's role is put right by a reply that names its own section's. That is the only difference.
+- **Tests:** `questionReplacementPlacement.test.mjs`, 8, running the editor's real Repair, Paste and Save; thirteen planted faults, each red.
+- **Changed again after audit one's TAKE on `eea345318787`, by the lead's ruling:** a question already marked with another section's role is put right by a reply that names its own section's. In a lesson whose sections have no ids, another section's role is still refused (audit one's change to the cut `a22b23cdd337`, with its own test).
 - **That case on the real app**, 1366 by 768, the wrong mark put there by script: a reply that says "quiz" is accepted and saved as quiz; one that says "warmup" is refused; one that names no role is accepted and the wrong mark stays. `reducedMotionSites.test.mjs` counts one more scroll in this editor, with the reason beside it; it follows the reduced-motion setting. 115 tests in the files that name this code pass.
 
 ## `REPAIR-IMPORT-KEEPS-SECTION`
@@ -185,7 +185,7 @@ Reproduced in the demo school on this main, on the shared sealed rig (`claude/la
 | Full platform run, alone, on the final tree of all eight (`16371313990a`), 23 December 00:30 to 01:16 UTC | 22,127 run: **22,125 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run, alone, on main `06dfdc163` with all nine (tree `5d2c95cc27d6`), 23 December 02:38 to 03:24 UTC | 22,180 run: **22,178 pass, 0 fail, 2 skipped** (exit 0), the same two skipped |
 | Full platform run on main `e9327740c` with all fifteen (tree `1351c8e6a90b`), 23 December 05:13 to 05:52 UTC | 22,217 run: 22,213 pass, **2 fail**, 2 skipped. Both reds were the first cuts of the two Library patches; none in the repair pair |
-| The same with the two Library patches mended (tree `9431a71c82ea`) | **Going. The two Library patches are not delivered until it ends** |
+| The same with the two Library patches mended and audit one's change (tree `5a4e7a0c617d`) | **Going. The repair pair's new cuts and the two Library patches are not delivered until it ends** |
 | Full platform run, alone, on main `44403d0d1` with all thirteen (tree `571396a5fe9c`), 23 December 03:54 to 04:38 UTC | 22,207 run: **22,205 pass, 0 fail, 2 skipped** (exit 0), the same two skipped. One test line was added to `EXIT-TICKET-BACK-UNTIMED` after it began; that file was run alone since, 13 of 13 |
 | Browser, all eight together, every request to another machine blocked and logged | `journeys.mjs`, all 13 journeys at 1366 x 768: pass. The pictures' screens opened again too. No request left for another machine but the rig's own proof calls, all refused |
 | `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in the run on the six. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. First load measured again on these cuts |

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23, 06:07 UTC: audit one on the difference in PASTED-QUESTION-KEEPS-ITS-SECTION
+
+In full: "PASTED-QUESTION-KEEPS-ITS-SECTION a22b23cd…: TAKE WITH ONE SMALL CHANGE. The full verdict is with the lanes lead. In `inItsPlace`, a lesson whose sections have no ids matches the first section, because undefined === undefined. Two Quiz sections and an exit ticket, no ids: the exit ticket question with a reply saying "quiz" is accepted and saved in the Quiz. eea34531… refused it. Use `section.id && section.id === existing.sectionId`, and add that case to the test. I tried it: refused again, your tests pass. Everything else in the difference is right: the mark is mended, a third role and another section's id are refused, a silent reply leaves the mark, and a live question's role still cannot change."
+
+- The change and the test are in; the test is red without it. New cuts: `PASTED` `cc5b33397b99`, and `REPAIR-IMPORT` `d1f79850bc56` on top, whose own lines are the same as in `7d0b16f64990`. The full suite was started again with them.
+
 ## 2026-12-23, 06:05 UTC: the repair pair delivered; the Library pair mended
 
 - **Delivered after a full run:** `PASTED-QUESTION-KEEPS-ITS-SECTION` `a22b23cdd337` (to audit one, the difference) and `REPAIR-IMPORT-KEEPS-SECTION` `7d0b16f64990` (to audit three). The run, all fifteen patches on main `e9327740c`: 22,217 run, 22,213 pass, 2 fail, 2 skipped. **Both reds were my two Library patches**, not this pair. Both cases were driven on a screen.
