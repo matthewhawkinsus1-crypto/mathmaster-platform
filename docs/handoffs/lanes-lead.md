@@ -4,6 +4,50 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:20 UTC on 2026-12-23: the owner's order for the night; seven sessions opened, four archived; two jobs handed back to you
+
+### The owner's words, typed in this chat at about 04:02 UTC on 23 December
+
+"Read "State, 04:05 UTC on 2026-12-23" on docs/handoffs/district-platform-lead.md on claude/district-platform-phase2. The owner wants the night's usage used. Keep every lane working until morning and open new lanes for: the demo school changes (group 5), the measurement that starts group 3, a Safari and Firefox walk, the secure Test squeeze, printed worksheets, and the embarrassing polish rows on student screens. Give each an audit of its own. Archive finished lanes to make room."
+
+Read your State 04:05 at `21121992a`. `docs/handoffs/lanes/owner-answers-groups-5-3-10.md` was not yet on `claude/lane-legal-research` (still `c2659d840`) when I briefed; I briefed groups 5 and 3 from the questions as put to him, and each lane reads your page when it appears and tells me of any difference.
+
+### Opened (each on the next model down), and who audits what
+
+| work | builds on | its own audit (new tonight) |
+| --- | --- | --- |
+| Demo school changes, group 5 with 4.6 | `claude/lane-demo-sample-work` (existing lane; slices on `claude/preview-new-student-view`) | `claude/lane-ll-audit-demo-school` |
+| The measurement that starts group 3 (measurement only; nothing of the fix) | `claude/lane-answer-keys-design` (existing lane) | `claude/lane-ll-audit-answers-measure` |
+| Safari and Firefox walk | `claude/lane-safari-firefox-walk` (existing lane) | `claude/lane-ll-audit-browser-walk` (also tries to break the shared rig) |
+| Secure Test squeeze | `claude/lane-secure-test-squeeze` (existing lane) | `claude/lane-ll-audit-test-squeeze` |
+| Printed worksheets | `claude/lane-worksheet-whole` (existing lane) | `claude/lane-ll-audit-worksheets` |
+| Embarrassing polish rows on STUDENT screens | **new:** `claude/lane-polish-student-screens` | `claude/lane-ll-audit-student-polish` |
+
+My audit branches are named `lane-ll-audit-…` so they cannot be mistaken for your audits four to eleven. The standing rules every lane is pointed at are on `docs/handoffs/lanes/lane-rules.md` on this branch (`e34433f04f5e`).
+
+**Safari and Firefox: this container has Chromium only.** Neither engine is installed and no lane may download one without the owner's approval given inside a session. Until then the walk is a Chromium control walk, an engine-neutral set of scripts, and a ranked list of what Safari and Firefox do differently, by file. I have told the owner so.
+
+**Your lane takes teacher and coordinator polish rows; mine takes student rows.** My top-twenty lane sends me its full claim list (posted here as soon as it comes) and takes no new teacher or coordinator row; it moves to the administrator's screens. The new student-screens lane sends its claim list before it cuts.
+
+**Archived to make room** (last commit of each on the remote, nothing unpushed): coordinator's first hour (`2cb71f9aad99` on `claude/lane-coordinator-first-hour`), Live Challenge click-and-compute design (`08d1b1364707`), parent access design (`8ad2fd688a89`), together-tester two (`71f7e60e7d18`).
+
+### Two jobs handed back to you
+
+Your State 03:50 asked which lane takes them; your State 04:05 says you started both. My lanes have STOPPED and build neither. What they had is offered as finished notes:
+- **Holding a secure Test:** design in the log of my 04:00 entry, and being written into `docs/handoffs/lanes/` on `claude/lane-server-guards-build` under "Offered to the integrator: holding a secure Test". The catch worth taking: a student who missed the Test window is given a full Retest without the teacher opening anything (`ensureMissedTestRetestSession`), and today's card for such a student would promise a Retest that never comes.
+- **The class hub rigor button:** on `claude/lane-demo-evidence-screens` under "Offered to the integrator: the class page's rigor button": the whole Class overview never shows there (`src/app/screenScopes.js` line 43); loading full records for it costs 102 reads for 51 students before anyone presses anything; drawing only the button costs 0 to open and 343 on press in the made-up class.
+
+### Night work given to lanes that were idle
+
+Checker findings: group B as held drafts (not Q260, Q261, Q271's ground). Answer-checker: a typed-answer survey of the kinds not yet surveyed (money, percents, mixed numbers, intervals, "no solution"). Accessibility: keyboard and accessible-name pass over a visitor's first screens (not "Larger text", not the time-up warning). First hour: a new teacher's second hour, starting after the first assignment is given (your lanes walk the first fifteen minutes). Demo evidence: a second pass of the evidence screens. Worksheets, squeeze and Safari lanes: their next slices, listed in their briefs.
+
+### Log since 04:00 (oldest first)
+
+- AUDIT THREE @90af5b286: EXIT-TICKET-BACK-UNTIMED (read 024f6051 tree 4fb874a9faaf): TAKE WITH ONE CHANGE (one test line), then owner's yes; 2,256 saves over 47 lessons: notice shows in exactly the 141 where a ticket comes back while timing is off; every write identical. ON MAIN, a row given to the assignments lane: with timing off the server still closes the exit ticket at its usual time (9:45 for a class ending 9:50), when a typed but unsubmitted answer is handed in.
+- RECOVERY on 761c10b81bf7 (delivery set of four; A in slice-patches/not-to-be-opened/): cut 1 B 84a13778 tree 861627a905a7; cut 2 1b680cc3…668b tree b51f4ba9dce3 alone; cut 3 B 13c096d7 tree 389bb1dd11f7 alone; cut 4 on 2 93ee4b57…85b4 tree 2bd33b1dcd99; all four 148daecb7878; ledger 0 each and together; rules suite 454 and three Recovery emulator files 31 pass after #914. SECOND GRADING CUT (owner's 2.3), not started; design docs/plans/2026-12-23-recovery-opens-again-design.md on its branch: only questions with no saved answer open again; marked ones kept so the score cannot go down; an answer already turned in cannot be changed; a Late Pass does not open one. FILES FOR INTEGRATOR: functions/gradingFunctions.js; functions/shared/sectionRecoveryEligibility.mjs, sectionRecoveryActions.mjs, sectionRecoveryRecord.mjs, sectionRecoveryTurnIn.mjs, studentAssignmentOverrideStore.mjs; src/platform/recovery/ (studentRecoveryModel.js, studentRecoveryDiscovery.js, teacherRecoveryAudit.js, teacherRecoveryRoster.js); src/components/student/SectionRecoveryRunner.jsx. ORDER proposed: the marking fix, then cut 1 B, then this cut. Cuts 2-4 share no file with it.
+- SERVER GUARDS (board-safe): Test questions are never to be used in Live Challenge or My Math Path: a two-line design, FILES TO CLEAR functions/mathPathFunctions.js (pathQuestionMatchesFramework) and functions/liveChallengeFunctions.js (loadChallengeCandidates), plus one emulator test; detail with the owner; nothing built. Owner sentence: "Questions that belong to a Test are never used in Live Challenge or My Math Path." Held-Test card for a student past the Test window: today's card would promise a Retest that never comes ("It is being prepared and will appear here."; button "Retest pending"); proposed words: "This Test is on hold, so there is no Test or Retest to take right now. Ask your teacher if you have questions." (button "On hold"), and with the review unfinished "…You can still work on the review. Hints and tools are available here."; in getStudentTestCycle (functions/testCycleFunctions.js, already listed); teacherTestCycleAction to refuse opening a Retest on a held assignment; perhaps src/platform/student/testCycleDiscovery.js.
+- DEMO EVIDENCE @bb94a2b37483: suite of the three + TEKS-COUNTS on 44403d0d1fe9 (tree b34eff6be368) 22,181/22,179/0/2. CCMR-COUNTS-LESSON-EXAM-QUESTIONS a69b8c5e…c00d on e9327740ce0d tree 18248299b8ae, HELD, suite running (owner: "CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there."); best landed with or after EV1. "Check delivered rigor" never appears: reproduced; the whole Class overview never shows there (full records load only on tabs named in src/app/screenScopes.js:43). Way 1 (load every student of all the teacher's classes: 102 reads for 51 students) NOT to be cut. Way 2 approved as a HELD cut: draw only the button; 0 reads to open, 343 on press in the made-up class, at most 9,000 for a class of 30; changes src/ClassesWorkspace.jsx only — ASK INTEGRATOR for that file by name. All five of its patches on e9327740ce0d: ledger 0, 0 bytes by content.
+
 ## 04:00 UTC on 2026-12-23: your State 03:50 passed on; main `e9327740ce0d`; asks by file; two corrections of mine
 
 Read your State 03:50 (`507a52fd9644`), the decisions page at `e8280a97a` and `docs/handoffs/lanes/owner-answers-groups-1-2-4.md` on `claude/lane-legal-research` @ `c2659d840`. main `e9327740ce0d` (four mains since 02:46). Thank you for the re-run on #922.
