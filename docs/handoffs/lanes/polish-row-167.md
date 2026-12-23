@@ -25,13 +25,19 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 
 **Every patch still applies, same sha256; none touches a file main changed, or its ledger record; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the five step-algebra platform tests main changed pass, 97 of 97. Trees: A `d2ec9ed934be`, B `c358a7b9cba4`, B2 `0f235c5c3e67`, C `2fed95b10bb3`, the bar patch `638c810645e3`, L `0a959bcf5fe8`; A, B, bar, L `841e5656bcb4`; **the whole ruled order `191d9e97daca`**; bell schedule `60e4ec75e849`, Action Center `52fcaf02b02c`.
 
-**Owed on the main that is newest when the browser list below ends** (the lead, 19:20): the browser jobs a build comparison names, the jobs whose server marks a step, and one platform suite and one set of emulator suites on the top of the order.
+**50 of the 51 browser jobs run on this main,** tree `191d9e97daca`, by the lead's rulings of 19:24 and 19:28. I searched each job's drivers, their helpers and the pages they open, ignoring case, for: step algebra, step solver, multi-relation, linear intercepts, `equationWorkspacePlanner`, `stepAlgebraDriver`, Solver Race and the test servers. It followed imports widely, so it names too many jobs rather than too few.
+
+- **40 had not finished on `716113f5d045`,** and every one is named by the search. They run once, here. `question-family-cases` had just begun there and was stopped.
+- **10 that passed there run again here, last:** the student large-text jobs (3), focus not obscured and the keyboard sweeps (6). They open or answer a step-algebra question.
+- **1 stands on `716113f5d045`:** `secured-tool-browser-contract`. The search finds step algebra in its drivers only as questions for tools CI does not ask it to open; CI runs it for the data modeling lab, the regression calculator and four registry tools.
+
+**Owed after them:** one platform suite and one set of emulator suites on the top of the order.
 
 ## The main the browser list runs on, `716113f5d0452951832e8eec3ae37fb07db82e22` (18:02 on 23 December)
 
 **Every patch still applies, same sha256; none touches a file main changed; ledger exits 0 on each and on the whole stack.** Main's new test, `stepAlgebraOddRootPowers`, and `switchLedger` pass on the whole order, 22 of 22. Trees: A `00ba2e916a2f`, B `26ad6bf1d4fe`, B2 `2a5c3635f8d4`, C `32f32d1c8171`, the bar patch `3b888e20d3fa`, L `3a2bed77e107`; A, B, bar, L `760bb44c12be`; **the whole ruled order `74b60151db11`**; bell schedule `af75bd68ae54`, Action Center `e71131704a67`.
 
-**All 51 browser jobs run on this main,** tree `74b60151db11`, by the lead's ruling of 18:25. Two built files differ from the main before: `stepAlgebraEquationVerdict` and `editorPreflightWorker`.
+**Planned for this main, all 51; 11 ran here before the rest moved to the newer one.** tree `74b60151db11`, by the lead's ruling of 18:25. Two built files differ from the main before: `stepAlgebraEquationVerdict` and `editorPreflightWorker`.
 
 - **31 that had not finished run once, here:** the 10 Work View jobs, the 6 keyboard sweeps, the 3 student large-text jobs, focus not obscured, `radical-workshop`, `response-formats`, `student-teaching`, `student-grade-journeys`, `pass3-student-journeys`, `student`, `every-question-renders`, `student-representations`, `question-family-cases`, `capabilities` and `secured-tool-browser-contract`.
 - **16 that had passed run again here,** because their drivers mark a step or open the step solver, the systems workspace, the Representation Bridge or a worked example: `radical-step-algebra` (3), `radical-server-grading`, `step-algebra-operand`, `student-replays`, the keyboard and names job, `student-runtime` 1 to 4, `pass3-student-screens` 1 and 2, `contrast-and-targets`, `live-challenge-option-b` and `pass3-live-challenge-shell`. Where I could not tell, I run it.
@@ -274,7 +280,7 @@ There is no cut of L for after A and B2: it clashes there in that record only, a
 
 **Cited so far, 4 of 31,** passed on the student screens lane's last cut of the 26 alone (tree `2e756e409ab7` on `6cfea1a5890e`, rig `8893149f8`, CI's fonts; its message of 18:18, and earlier on `a9f7a54f7263`): `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-systems-rush-screens`. No red there so far.
 
-**Passed on `74b60151db11` (main `716113f5d045`), 9 of 51, no red (19:16):** the student large-text jobs (3), focus not obscured, the keyboard sweeps at Chromebook size (3) and phone 1 and 2. All of these measure the bottom bar, and the audit asked for them with the bar patch on.
+**Passed on `74b60151db11` (main `716113f5d045`), 11 of 51, no red (19:20):** the student large-text jobs (3), focus not obscured, the keyboard sweeps (6) and `secured-tool-browser-contract`. All but the last measure the bottom bar, and the audit asked for them with the bar patch on.
 
 **Passed before the move to `716113f5d045`, 20 of 51, no red (18:20):**
 
