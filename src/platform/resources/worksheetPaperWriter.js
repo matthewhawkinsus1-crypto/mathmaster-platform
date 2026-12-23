@@ -150,7 +150,7 @@ export const roundedBox = (x, y, width, height, radius = 0) => {
 };
 
 export const writeWorksheetPaper = async ({ title = '', language = 'en-US', fonts = {}, tree = [{ id: 'sheet', tag: 'Document' }], pages = [], deflate = compress } = {}) => {
-  const faces = new Map(Object.entries(fonts).filter(([, file]) => file).map(([key, file]) => [key, { ...readPaperFont(file), codes: new Map() }]));
+  const faces = new Map(Object.entries(fonts).filter(([, file]) => file).sort(([one], [other]) => (one < other ? -1 : 1)).map(([key, file]) => [key, { ...readPaperFont(file), codes: new Map() }]));
   const nodes = new Map(tree.map((node) => [node.id, { ...node, kids: [], linked: false, said: false }]));
   const see = new Map();
   const stencils = [];
@@ -175,10 +175,11 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     return face.codes.get(letter).toString(16).padStart(4, '0');
   };
 
-  const behindFor = (letter) => {
-    if (!behind.has(letter)) behind.set(letter, behind.size);
-    const place = behind.get(letter);
-    return { set: Math.floor(place / BEHIND), code: (1 + (place % BEHIND)).toString(16).padStart(2, '0') };
+  // Its width is the one it has where it is first drawn, so that letters side by side read as one word.
+  const behindFor = (letter, width) => {
+    if (!behind.has(letter)) behind.set(letter, { place: behind.size, width });
+    const { place, width: given } = behind.get(letter);
+    return { set: Math.floor(place / BEHIND), code: (1 + (place % BEHIND)).toString(16).padStart(2, '0'), off: width - given };
   };
 
   const textAt = ({ x, y, matrix }) => {
@@ -211,9 +212,9 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     let name = stencils.find((other) => other.width === width && other.height === height && other.bits.every((byte, index) => byte === bits[index]))?.name;
     if (!name) { name = `D${stencils.length}`; stencils.push({ name, width, height, bits }); }
     // The picture is what is seen. The words are behind it for select and search, as wide as it is, in a font that only says what it reads as.
-    const wide = ((width - 2 * left) / scale / letters.length) * unit;
-    const behind = letters.map((letter) => { const { set, code } = behindFor(letter); return `/Behind${set} ${number(size * unit)} Tf <${code}> Tj`; }).join(' ');
-    return `q BT 3 Tr ${number(wide)} Tc ${place} Tm ${behind} ET Q\nq ${painted} ${place} cm ${matrixNumbers((width / scale) * unit, 0, 0, (height / scale) * unit, (-left / scale) * unit, ((top - height) / scale) * unit)} cm /${name} Do Q`;
+    const wide = Math.max(0, (width - 2 * left) / scale / letters.length);
+    const behind = letters.map((letter) => { const { set, code, off } = behindFor(letter, Math.round((wide * 1000) / size)); return `/Behind${set} ${number(size * unit)} Tf ${number((off * size * unit) / 1000)} Tc <${code}> Tj`; }).join(' ');
+    return `q BT 3 Tr ${place} Tm ${behind} ET Q\nq ${painted} ${place} cm ${matrixNumbers((width / scale) * unit, 0, 0, (height / scale) * unit, (-left / scale) * unit, ((top - height) / scale) * unit)} cm /${name} Do Q`;
   };
 
   const drawShape = ({ path, fill, stroke, width = 1, dash = null, cap = 0, join = 0, evenOdd = false, matrix = null, clip = null }) => {
@@ -296,7 +297,7 @@ export const writeWorksheetPaper = async ({ title = '', language = 'en-US', font
     const letters = [...behind.keys()].slice(set * BEHIND, (set + 1) * BEHIND);
     const [font, reads] = [reserve(), reserve()];
     fontNames.push(`/Behind${set} ${font} 0 R`);
-    object(font, `<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 1/LastChar ${letters.length}/Widths[${letters.map(() => 0).join(' ')}]/ToUnicode ${reads} 0 R>>`);
+    object(font, `<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 1/LastChar ${letters.length}/Widths[${letters.map((letter) => behind.get(letter).width).join(' ')}]/ToUnicode ${reads} 0 R>>`);
     await readsAs(reads, letters, 2);
   }
   for (const [key, face] of faces) {

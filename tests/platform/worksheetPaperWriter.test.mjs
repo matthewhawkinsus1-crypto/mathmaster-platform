@@ -96,8 +96,17 @@ test('a picture of words stands on their line, the right way round, as wide as i
   assert.match(sheet.commands, /1 0 0 1 45 717 cm 6 0 0 3 -1\.5 -0\.75 cm \/D0 Do/);
   const { dict } = sheet.drawn.find((mark) => mark.stencil);
   assert.match(dict, /\/ImageMask true\/Decode\[1 0\]/, 'a bit that is on is ink');
-  // The words behind take the picture's width less its margins: 4 units, 3 points.
-  assert.equal(sheet.runs[0].spacing, 3);
+  // The words behind take the picture's width less its margins: 4 units of a 16-unit letter.
+  assert.deepEqual(sheet.fonts.get('Behind0').widths, [250]);
+  assert.equal(sheet.runs[0].spacing, 0);
+});
+
+test('the letters behind a picture stand side by side, so a name is read as one word', async () => {
+  const wide = (dots) => ({ ...stencil(), width: dots, bits: Uint8Array.from({ length: (dots / 8) * 8 }, () => 0xF0) });
+  const { pages: [sheet] } = readPdf(await write({ pages: [{ marks: [words('ask', '王小', 100, { stencil: wide(32) }), words('ask', '小', 130, { stencil: wide(32) })] }] }));
+  // 32 units for two letters of 16: each a letter's size wide, and none spaced off.
+  assert.deepEqual(sheet.fonts.get('Behind0').widths, [1000, 1000]);
+  assert.deepEqual(sheet.runs.map((run) => run.spacing), [0, 0, 12], 'the same letter drawn twice as wide makes up the rest');
 });
 
 test('a sheet with no font at all, and more letters than one simple font can hold, still reads', async () => {
@@ -159,6 +168,9 @@ test('the same page gives the same file, and writing changes nothing it was give
   const first = await write({ fonts, pages });
   assert.ok(Buffer.from(fonts.words).equals(Buffer.from(untouched.words)));
   assert.deepEqual(await write({ fonts, pages }), first);
+  // Nor does it matter which font came first.
+  const both = [{ marks: [words('ask', 'Light', 100), words('ask', 'Bold', 120, { font: 'bold' })] }];
+  assert.deepEqual(await write({ fonts: { bold: FONTS.bold, words: FONTS.words }, pages: both }), await write({ fonts: { words: FONTS.words, bold: FONTS.bold }, pages: both }));
 });
 
 // The outline of each letter as [its parts' numbers taken out, its bytes], read straight from a font file.
