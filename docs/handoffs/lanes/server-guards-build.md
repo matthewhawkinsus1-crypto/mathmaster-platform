@@ -2,9 +2,71 @@
 
 Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11bfcefb1f`. Orders: the integrator's work order of 21:35 UTC on 2026-12-22, items D3 and D4.
 
+## 2026-12-23, 04:05 UTC: Offered to the integrator: holding a secure Test
+
+**The integrator is building this check itself. This lane builds nothing here.** This is the finished design, for it to use or leave. Read against main `761c10b81bf7`; the card words were checked on main `e9327740ce0d` by running the stage rules with a made-up record. No screen was opened and nothing below has been built or tested.
+
+"The two Tests" means the two files in `functions/seeds/secureAssessments/`. Please confirm that these are the two the owner means: I found no written text that says so.
+
+### What the server refuses
+
+A secure Test is held when both are true:
+
+- its blueprint uses any question family from a held file
+- no student has a session for that assignment yet
+
+The check compares family ids with the held file itself. Families already in the live question bank never reach the bundled copy, so a check made only where that copy is loaded is not enough.
+
+### Where it sits
+
+One helper in `functions/functionsCommon.js`, used in two places:
+
+1. **`runTestCyclePreflight`** adds one error. All five callers already refuse on its errors or pass them on: `assignTestCycleSessions`, `runTestCycleBulkAction` (opening Tests), `attachTestCycleContract`, `preflightTestCycleCandidate`, `preflightTestCycleAssignment`.
+2. **`ensureMissedTestRetestSession`** opens nothing. This function gives a full Retest to a student whose Test window has closed, without a teacher opening anything. It is reached from `getStudentTestCycle`, `teacherTestCycleAction` and the class-wide waive Review, and it does not go through the preflight, so it needs the check itself.
+
+`preflightTestCycleCandidate` must pass the source assignment's id, so that a saved assignment with sessions is recognised. `teacherTestCycleAction` should refuse with the teacher's sentence when it is asked to open a Retest on a held assignment, because the screen tells the teacher one is opened.
+
+### How a Test is marked held
+
+One top-level field, `"held": true`, in its own seed file, so no new place names it. The script under `scripts/content/` that writes the file must write the field too, or the next rebuild drops it. Lifting a hold is a one-line change and a functions release.
+
+### Work already issued: no change
+
+If any student has a session for the assignment, the hold does not apply to it. Starting, resuming, answering, turning in, Corrections, Retests, resets and late students all work as before. No stored record is changed.
+
+An assignment that is published but has no session stays visible and its Review works. Opening its Test, or saving a change through Pre-Flight, is refused.
+
+### Words, for the owner
+
+| Who sees it | Words |
+|---|---|
+| Teacher, on publishing or opening | "This Test is on hold and can't be given yet. Nothing was opened for students." |
+| Student past the Test window, Review finished | "This Test is on hold, so there is no Test or Retest to take right now. Ask your teacher if you have questions." Button: "On hold" |
+| Student past the Test window, Review not finished | "This Test is on hold, so there is no Test or Retest to take right now. You can still work on the review. Hints and tools are available here." |
+
+Without the student words, the card says the Retest "is being prepared and will appear here". While a Test is held, the card should also leave out the "What's on your Retest" list and the Retest dates. The words go in `getStudentTestCycle`.
+
+One thing to check when building: whether the Tests & Exams row can show "Retest being prepared" for a held Test. If it can, `src/platform/student/testCycleDiscovery.js` needs the same words.
+
+### Questions for the owner
+
+1. Are the words above right? I recommend yes.
+2. May late students still be added to a class that is already partly through a held Test? I recommend yes: stopping halfway is worse for the class.
+3. May teachers still preview a held Test? I recommend yes: a preview gives nothing to a student.
+
+### Files
+
+- `functions/functionsCommon.js`: the helper and `runTestCyclePreflight`
+- `functions/testCycleFunctions.js`: `ensureMissedTestRetestSession`, `getStudentTestCycle`, `teacherTestCycleAction`, `preflightTestCycleCandidate`
+- the two seed files, and the two scripts under `scripts/content/` that write them: the one field
+- new: one platform test, one emulator test, switch-ledger records for the two functions files
+- only if the row needs it: `src/platform/student/testCycleDiscovery.js`
+
+`functions/functionsCommon.js` is also the file Guard 1 waits on, below.
+
 ## 2026-12-23, 03:55 UTC
 
-- New job from the lanes lead, 03:52 UTC: a design, by message only, for a server check on secure Tests. The design goes to the lanes lead by message. Nothing is built, and no file is touched, until the integrator clears the files.
+- New job from the lanes lead, 03:52 UTC: a design, by message only, for a server check on secure Tests. The design goes to the lanes lead by message. The integrator has since taken the job; the design is the note above.
 
 ## 2026-12-22, 23:35 UTC
 
