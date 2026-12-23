@@ -28,6 +28,30 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Still open
+
+- **#928 with its fix, joined with #926** (`4d9b05fb27a0`, then `5b1f6b4fe1fd` with the corrected test): waiting for my full platform suite. Nothing else is owed.
+- **The six polish patches:** waiting for my full platform suite. Their browser journeys passed, on main and on top of the join.
+
+## #926 with #918, #923 and #925, and #901 with #923: the merges can be made this way
+
+These are verdicts on how the merges are made, not full audits of those pull requests. They are rehearsals: when one lands, make the merge again on that exact main.
+
+| Merge | Tree on main `5f52032a5` | Verdict |
+| --- | --- | --- |
+| #926 after #918 (`ca3c72083`) | `a10d3dc73db5` | **TAKE** |
+| #926 after #923 (`bac61c04a`) | `8a4ce08cdaa6` | **TAKE** |
+| #926 after #925 (`9daec8848`) | `53b87f8ed84b` | **TAKE.** The lane's tree differs because #925 moved by one commit |
+| #901 with #923 | `a2bb28ff85d4`, either order | **TAKE.** Audit seven ran the full suite: 22,154 tests, 0 failed, 2 skipped |
+
+- **Rebuilt by me.** The files git stops at read exactly as in the lane's diffs, and no line that either side added is lost.
+- **Ran on each #926 merge:** ledger, lint, build, all exit 0; the platform tests either side changes, 112, 205 and 274 pass, 0 fail; the new view's parity journeys at 1366 and 390 px, light, 48 pass, 0 findings.
+- **#923's own journeys** (moving explanations, planes, classwork notes) pass on the merge.
+- **#925's own journeys** pass on the merge, eight of them, with the main teacher journeys and the plain walk of 72 screens. "Open full student record" opens the record in both views.
+- **Not run:** the full platform suite on the three #926 merges; dark, 834 and 768 px.
+- Main has since moved to `06dfdc163`. All of these still merge there without a conflict; nothing was run on it.
+- #926 with #901 is audit seven's.
+
 ## Accessibility: "Assign to class" and the keyboard (patch W)
 
 | Patch | sha256 | Tree | Verdict |
@@ -40,10 +64,6 @@ Opening a lesson's dates and classes from the Library now takes the keyboard the
 - **Ran on this cut:** both views, by keyboard and by mouse, at 1366 and 390 px, light and dark; ledger, lint, build, first load, all exit 0. The accessibility cases passed 24 of 24 on the cut before this one; the lane says W's code is the same.
 - **Faults of mine on the first cut:** "never moves the keyboard" and "never gives it back" were caught. Three about the lesson's own menu were not, so I asked for a case; the lane added two and reports all three now turn red. I did not repeat that.
 - **Not run:** the full platform suite with W.
-
-## Still running
-
-The #928 accessibility fix and its join with #926; #926 with #918, #923 and #925; the six polish patches. No verdict on these until their browser journeys end.
 
 ## P12 to P25 and the new default flip (`683f08743`): the whole stack can go in; the flip stays held
 
