@@ -52,6 +52,30 @@
 
 **On main `2e9ff54b9` (with #929):** all fifteen apply by plain `git am` as they are, each checked alone (`EXIT-TICKET-BACK-UNTIMED` and `REPAIR-IMPORT-KEEPS-SECTION` on the one they sit on), with the ledger at 0. The two Library patches together meet in one ledger record: the second needs it joined by hand, every entry kept.
 
+## Existing checks the fifteen edit
+
+Named by the lead's rule of 09:21 UTC ("EDITING A CHECK"). Every edit, against main `2e9ff54b9927`. "Main's copy" is main's own version of the check run on the code with all fifteen. The six held cuts of 23 December edit none.
+
+| Patch | File, line on main | Old | New | Main's copy |
+| --- | --- | --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | `tests/browser/teacherWorkflow/journeys.mjs` 27, 363 (**a CI browser check**) | nothing about the menu | a new journey L added: every action of the ⋮ menu is on the screen. No old step is changed | running; the result goes here |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | `assignmentCardMenu.test.mjs` 12 | nothing | a new test added | 0 |
+| the same | `repairCenterLegacyAssignment.test.mjs` 2, 9 | a comment | a comment | (next row) |
+| OLDER-LESSON-WORDS | `repairCenterLegacyAssignment.test.mjs` 42 | /does not contain enough course\/TEKS information/ | the whole new sentence, letter for letter | 1, red there only |
+| the same | `repairCenterLegacyAssignment.test.mjs` 61 | an error notice is shown | the notice with its title and that sentence | 0 at that line |
+| the same | `storedAssignmentV5.test.mjs` 114 | the same old words | /has no course saved with it/; the whole sentence is held above | 1, red there only |
+| the same | `tests/browser/accessibilityTeacherScreens.mjs` 103 | a comment | a comment | nothing checked |
+| REVIEW-FIRST-BOX-WORDS | `districtDOL2Import.test.mjs` 78 | does not say "No visual questions" or "Mostly text" | does not say the new words or "Mostly text"; and a lesson of equations does say them | 0 |
+| the same | `threePlaneWorkspacePreflight.test.mjs` 106 | the message shown on failure | the same, reworded | 0 |
+| REVIEW-ASKS-FIRST | `accessibilityNamedControls.test.mjs` 274, 281 | the pictures panel's heading held at level 3, in step 1 | held one level below its new step, Check, with the panels beside it | 1, red there only |
+| REVIEW-TITLE-ONCE | `helpers/preflightOpenPaths.mjs` 64 | the source reads "Library · <title>" | "Library" | 0: no test reads it |
+| EXIT-TICKET-TIMING-ENDS | `helpers/recordingWritesFirebase.mjs` 11 | no transaction | a transaction added for the new test | 0 |
+| HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE | `helpers/wrappedFunctionsHarness.mjs` 395 | a dotted key kept as a field of that name | kept inside its map, as the database does | 0 |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `reducedMotionSites.test.mjs` 75 | the editor scrolls once by the reduced-motion preference | twice: a refused reply is brought into view, by the same preference | 1, red there only |
+| HELD-LIBRARY-OPENS-ITS-LESSON | `teacherScreensAccessibility.test.mjs` 116 | opens the folder and view | opens the folder, the view and the lesson | 1, red there only |
+
+Main's copies ran in 36 files: the edited tests, and every main test that uses an edited helper. In a red test, what comes after the red line did not run in main's copy; it passes in mine.
+
 ## Six held cuts of 23 December, on main `2e9ff54b9927` (being checked, not delivered)
 
 The full suite must be run again: it found two words that existing checks hold, and both words were changed in the patches, not the checks. CI's browser checks run first, by the lead's order. Nothing here is ready for an audit until this line says so. Rows 1, 3, 4, 5 and 6 of the ranked list on the lane's page, and "Grade Transfer" by the lead's yes of 07:24 UTC. Each is on main alone; none has a switch; all are words a teacher sees, so **each waits for the owner's yes**.

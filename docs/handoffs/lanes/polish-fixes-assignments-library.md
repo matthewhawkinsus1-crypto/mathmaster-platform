@@ -8,7 +8,9 @@ The lead, 07:47 UTC, in full: "to every build lane. NEW RULE, on docs/handoffs/l
 
 - **How:** the lead's shared runner (08:22 UTC: "Start with the audited repair pair on 2e9ff54b9927 [...] then LIBRARY-FILTERS-SAID"). I run all fifteen joined on that commit (files `c3e6c1306a0d`, no conflict), which holds both, and split any red to its patch. Main alone is CI's own run 51261092933, cited, not run here.
 - **Part 1, 08:21 to 08:57 UTC: 5 of 5 jobs pass, 25 of 25 commands exit 0:** question-editor, honors-ccmr, teacher, teacher-case-review, pass3-student-journeys.
-- **Part 2, running:** 17 jobs, the certifications and the other teacher journeys. **Part 3, to run:** the other 50 of the 72 jobs CI's planner picks.
+- **A correction to part 1:** ASSIGNMENT-MENU-FITS adds a journey, L, to `journeys.mjs`, so its exit 0 was my copy's. I had not said so. Main's own copy is running on the same code. Every existing check my patches edit is now listed in `slice-patches/assignments-library/README.md`, with main's own copy run on the patched code: red in five tests, each only at the words or behaviour the patch was asked to change.
+- **Part 2, running:** 17 jobs, the certifications and the other teacher journeys; 8 have passed, none has failed. **Part 3, to run:** the other 50 of the 72 jobs CI's planner picks, on the fifteen and the six together.
+- The lead, 09:53 UTC: results through `ci.mjs` stand; `forcedColorsSelfTest.mjs` is red on main alone here in one case (math-fixed-colour, light), and `studentShellLargeText` can time out on main alone. The newer rig is used from part 3 on.
 - What the search has found already, in the six held cuts and not in the fifteen: EDITOR-COUNTS-QUESTIONS dropped a word that `questionEditorSupersession.mjs` reads, and REPAIR-CENTER-PLAIN-WORDS a phrase that a platform test holds. Both patches changed; neither check did. **The six wait:** the full suite and the two question editor checks run on them again first.
 
 ## 2026-12-23, 07:50 UTC: the lead's yes on the five and a sixth
