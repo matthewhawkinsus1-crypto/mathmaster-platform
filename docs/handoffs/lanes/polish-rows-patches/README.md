@@ -113,4 +113,13 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - **Typed into the real box on main and on the patch:** 250 of the built-in answers with brackets, 1,561 ways of spacing them: 26 go from wrong to right, none from right to wrong. Another 277 of my own: 39 and none. In a box for a point or an interval nothing changes in marking.
 - **Seen, not fixed:** a mixed number inside a set, `{3 1/2, 2}`, is now held correctly and still marked wrong for a key of `{3.5, 2}`; `{-1 / 2, 3 / 4}`, with spaces round the slash, is still broken, as it is on main.
 - **Audit ten: TAKE** on the second cut, once the full run is clean. Its own 654 marked typings: 187 wrong to right, 2 right to wrong. **For the owner to know:** those 2 are one case, a set with an absolute value typed with a space, `{1, |x+1|}`. Without the space it is wrong on main too, and no built-in answer is such a set.
-- **Raised by audit ten, on main, not in this patch:** `y = 2|x - 3| + 4` typed with spaces closes the bars after the x and is marked wrong. It could be a row of its own.
+
+## Row 546: absolute value bars typed with spaces
+
+`ROW-546.patch` (`d8e7d69bed12`), on top of `ROW-533-534.patch` (`52bb841b56bb`) on main `716113f5d045`: tree `299507a75b18`; with #954 under both, `73a25832dbdc`. **It waits for audit ten and the owner's yes.** No switch, no Functions deploy, no stored work marked again.
+
+- **True on main:** `y = 2|x - 3| + 4`, `|T - 37| = 3` and `|x + 2| = 5`, typed with spaces, are marked wrong. The space after the x left the bars and the closing bar opened an empty pair.
+- **The fix is only in what the box holds.** The space still leaves the bars, because `|x +3` for |x| + 3 is right today. A closing bar now takes in what was typed since. In a set, a bar that starts an item opens an absolute value, which closes the one case audit ten found, `{1, |x+1|}`; the bar of `{x | x > 3}` is unchanged.
+- **Typed into the real box, main against both patches:** the 61 built-in answers with bars, 1,059 ways: 379 wrong to right, 0 right to wrong. 41 answers of my own with bars, 711 ways: 438 and **4**. The earlier sets again: 26 and 0 of 1,561, 39 and 0 of 277.
+- **Those 4, for the owner to know:** `|x + 2|y`, `|x +2|y`, `|x |y` and `|x+1 |x-2`, each with a space at the end, meant as |x| + 2|y|, |x||y| and |x+1||x-2| with bars never closed. The first two are now held as |x + 2|y, the plain reading of the same characters. No rule gives both.
+- **Seen, not fixed, wrong before and after:** bars typed straight into a denominator or root, `1/|x|` and `sqrt|x|`, land outside it, with or without spaces; bars inside bars with spaces, `|x - |y - 1||`; a mixed number in bars, `|3 1/2|`.
