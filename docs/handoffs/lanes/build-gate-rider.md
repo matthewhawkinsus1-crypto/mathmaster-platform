@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (22 December 2026)
 
-**Built, with the integrator's go-ahead by file.** Five patches in `slice-patches/gate-rider/`, cut on main `44403d0d1fe9`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
+**Built, with the integrator's go-ahead by file.** Five patches in `slice-patches/gate-rider/`, cut on main `44403d0d1fe9`; its README has each sha256, base and tree, what was run on that cut, and how the tool is kept out of Exit Tickets, Quizzes and Tests. Every check passes on that cut; the full platform suite: 22,204 tests, 22,202 pass, 0 fail, 2 skipped. The table below is the earlier cut of the same change on main `3c11bfcef` (scratch commit `b85af855e`, tree `39f4ee84cee48bd317e454cae92d63bbfe3c57b0`).
 
 | Check | Result |
 | --- | --- |
