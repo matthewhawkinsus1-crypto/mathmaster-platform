@@ -132,7 +132,15 @@ Both files, and `submitAndFinish.test.mjs`, then passed: 31 of 31. Batch 2's ful
 
 **Changed since the claims.** Row 388 is held by the lanes lead's ruling. Item 11's second half (two names for the exit ticket) is dropped: the first mention is spelled out on purpose, and tests hold it. Row 176 is not cut: the sentence was written on purpose, so it is a question for the owner: should a class not linked to TEAMS show no TEAMS box at all?
 
-**Row 388, a note for whoever lands `StaarShell.css` first:** not worked out yet.
+**Row 388, a note for whoever lands `StaarShell.css` first.** Read from the code, not tried. References opens at the right (`.staar-floating`, line 546) at the real test's size, 604 by 604, whatever the screen. At 1024 wide that is more than half of it, and the calculator takes most of the rest. I would make the first size smaller between 701 and 1100 wide, and leave 604 above that:
+
+```css
+@media (min-width: 701px) and (max-width: 1100px) {
+  .staar-floating:not(.is-sheet) { width: min(440px, 45vw); height: min(420px, calc(100dvh - 134px)); }
+}
+```
+
+It can still be dragged by its title and made larger from its corner, and its contents already scroll. To check: the sheet's formulas at 440 wide, and 200% text, where a smaller window scrolls more. The question for the owner: may the window open smaller than the real test's on a small screen?
 
 ## Claims, 04:10 UTC on 2026-12-23 (as sent)
 
