@@ -16,6 +16,8 @@ Branch `claude/lane-demo-sample-work` at `5ac5f6ef7`. The eight below keep the h
 
 **Changed at 09:35 UTC, after the look-back below: `DEMO-WORK` and `DEMO-FULL-CLASS` are now TAKE WITH CHANGE.** The change is `CHANGE-4-TWO-CHECKS.patch`, two test files only, put on last. What a visitor sees does not change. The other eight stay TAKE.
 
+**09:40 UTC: the lane has taken it, byte for byte, as an eleventh patch, `DEMO-TWO-CHECKS`** (`284f5044b04076a39b4220ee55278449cb3536088d2ce9abe0e175b1c3ce2d95`, at `22fd75399`), and its page now names the edited check. **So all eleven are TAKE, together, ending at `eea9762b1497f169bdefeab6925d15003c7e6a73` on `e8dc866bb`.** A twelfth, `DEMO-PATH`, is on the branch and is not ready to read; I have not read it.
+
 **Take all ten together, in the lane's order, with that patch on.**
 
 **`DEMO-KEEP-ON-RELOAD`, on screen.** Started from the start page's own button, a goal set as Devon, then the teacher's tab:
