@@ -424,7 +424,9 @@ If the owner refuses the strip, the four alone (`a1cb9750debb`) need a full suit
 | form 2, after sheets | `229992404229` | `18dd15745616` |
 | scratchpad, after sheets | `4a53edbbedaf` | `ac17edc3ff4c` |
 
-**Browser jobs:** all 82 run on `3e9343563d63` (main `716113f5d045`), in CI's fonts; passes on older mains are not carried over. **So far 7 of 82 pass, 0 fail (19:18 UTC):** `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`. The step-algebra jobs run again after that on whatever main is newest then.
+**Browser jobs:** after main's step-credit change the lead lets every job not yet started that may touch step algebra run once, on the newest main. This lane searched each job's driver, its helpers and the test pages it opens. Only one of the 82 (`certify/capabilities`) shows none of the words, so **all 82 run on `1d73a31df128`** (main `7ce89961f5ce`), in CI's fonts, and so do the emulator suites.
+
+Evidence for main `716113f5d045` only (tree `3e9343563d63`), 7 pass, 0 fail by 19:18 UTC: `student-runtime`, `-2`, `-3`, `-4`, `pass3-student-screens`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`. They run again at the end.
 
 ## Where the secure Test patches go: after the sheets (proposed)
 
