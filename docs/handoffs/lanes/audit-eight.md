@@ -254,7 +254,7 @@ From `claude/lane-accessibility-fixes` (`cdf48eefc`), three patches on main `2e9
 | Patch | Verdict |
 | --- | --- |
 | `A11Y-CERTIFY-SIGN-IN`, second cut `c549086bb10b` (tests only) | **TAKE,** once the full suite is clean |
-| `A11Y-LESSON-NOTES-PDF-TEXT`, third cut `cb65c1e72ae1` | **TAKE,** once the full suite is clean, with the owner's yes |
+| `A11Y-LESSON-NOTES-PDF-TEXT`, fourth cut `bd630bf6358f` | **TAKE,** once the full suite on tree `73d1e44c145d` is clean, with the owner's yes. The third cut (`cb65c1e72ae1`) is void: the lane's full suite found it fails `outboundServices.test.mjs`, which I had not run. The one change since adds `purl.org` to the names that are never contacted. `reference` is the right kind: it appears once, as the XML namespace of the PDF's title record. Alone it is tree `0109c881c310`, all three together `375a38cb4f9f`; ledger 0 on both, 136 of 136 related tests on the join |
 | `A11Y-REPORT-GAPS`, second cut `465365946652` | **TAKE,** once the full suite is clean, with the owner's yes |
 
 **Certify sign-in.** The first cut (`da0a73f7a9cc`) is void: one platform test started a browser run by importing its driver, so it could never pass in CI. The second cut reads the driver as text. The certification of the sign-in screen, run by me: 6 states, desktop and phone, 0 violations.
