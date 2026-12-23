@@ -229,7 +229,7 @@ Main moved again, by four files (`functionOperationsMath.mjs`, its ledger record
 
 For patches applied in this order: ROW-24-YOUR-ANSWER, ROW-23-ONE-CONTINUE, ROW-168-ASSIGNMENTS-OPENS-ON-WORK, ROW-55-DUE-TODAY-ONCE, ROW-246-RADICAL-FACTORS, INTERVAL-KEEPS-BOTH-ENDS, ROW-368-PATH-SAYS-NOT-CORRECT, ROW-180-WAITING-BUTTONS, ROW-109-LIVE-NOT-CORRECT, ROW-235-PATH-COULD-NOT, ROW-266-TEST-NOT-TAKEN, SHARES-ADD-TO-100, ROW-210-ROUND-NOT-DRAWN, TIED-MEDAL, FOCUS-ON-ONE-BOX, ROW-212-PRACTICE-SPELLING, PHONE-TASK-FRACTION, GRADES-BOXES-APART, WORDS-START-AT-THE-LEFT, F57-TAB-WHILE-LOADING, BLANK-POWER-RAISED, HISTORY-NO-ANSWERS-YET, PATH-MENU-AT-THE-LEFT, HINT-LINES-AT-THE-LEFT, REWARDS-WAITING-BUTTON, LABEL-BY-ITS-BOX-AFTER-ROW-24.
 
-The join is the same each time: keep every row already in the file, add the patch's own rows, and sort by key. No row is dropped or changed. Then the rows are what the tested stack holds.
+The join is the same each time: keep every row already in the file, add the patch's own rows, and sort by key. In these six joins no row is dropped or changed. (Outside them, LABEL-BY-ITS-BOX-AFTER-ROW-24 itself takes out ROW-24's row `800ae670c6fbdf69` and writes its own, because it changes the same line of code. It applies with no join.) Then the rows are what the tested stack holds.
 
 | Patch | Record file | Clashes with rows of | Rows it adds | Rows before + added |
 | --- | --- | --- | --- | --- |
