@@ -23,7 +23,7 @@ All seven joined: tree `ecc4ef2d5cd2`, ledger 0, 3,075 related tests pass, none 
 **Is each sentence true of what stands beside it? Yes.**
 
 - **Analytics,** "12 students have enough work to count": the number is the students whose work covers enough of the exam to be judged.
-- **Case review:** a pull request's number is gone from ten labels, and nothing else is said.
+- **Case review:** a pull request's number is gone from nine labels and one sentence, and nothing else is said.
 - **Grade Export,** "No final grade yet" and "This grade needs your review": only what the screen writes changes. The stored reason, which the server compares letter for letter, does not; changing that turns a test red.
 - **"Not enough work yet"** for "Establishing Baseline", on teachers' screens only. True, with one remark below.
 - **Parent contacts,** "All classes. Contacts follow a student who changes class.": the server moves a contact's readers to the new class's teacher.
@@ -44,7 +44,7 @@ All seven joined: tree `ecc4ef2d5cd2`, ledger 0, 3,075 related tests pass, none 
 - In the weekly Path grade table that label can stand twice, "Not enough work yet · Not enough work yet", as the old one did.
 - Home's class summary still says "still establishing a baseline".
 
-**Order:** `GRADE-EXPORT-REASON-WORDS` clashes with `GRADE-EXPORT-OPEN-GRADES-NAMES` or `GRADE-EXPORT-NEEDS-REVIEW-WORDS`, `PRACTICE-TEST-MESSAGE-WORDS` with `SECURE-EXAMS-BUTTONS`, and `NOT-ENOUGH-WORK-YET-WORDS` with EV-1, each in a ledger record at least. The second to land is cut again.
+**Order:** `GRADE-EXPORT-REASON-WORDS` clashes with `GRADE-EXPORT-OPEN-GRADES-NAMES`, `PRACTICE-TEST-MESSAGE-WORDS` with `SECURE-EXAMS-BUTTONS`, and `NOT-ENOUGH-WORK-YET-WORDS` with EV-1, each in a ledger record at least. The second to land is cut again.
 
 **Not looked at on screen by me. The lane's:** full suites, browser jobs.
 
