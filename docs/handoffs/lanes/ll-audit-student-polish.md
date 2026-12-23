@@ -4,6 +4,40 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### ASSIGNMENT-SHEET-BESIDE-WORK-VIEW (secure Test squeeze lane), read 2026-12-23: read right, checks owed. TAKE, once the owner says yes and the lane's full suite and CI's checks are in
+
+- sha256 read: `865cb9ee33998454b7b5ef1d3719f57a80ed9686403a6f2e295c0bee52b16122`. Tree after: `ce08054a60353e0b3f994f12ebbaea2908f07a33`, as stated. Ledger 0, lint 0. One file under `src/`, the same one as the other two. The lane measured 0 first-load bytes with all three on; I measured 0 for the first and the second and did not build the third for it.
+- **The three go on together, in this order only:** ASSIGNMENT-SHEET-BESIDE-QUESTION `d64ab764…fd76`, then ASSIGNMENT-SHEET-ON-A-PHONE `0ee4b1bc…5091`, then this one. All three apply cleanly on `e9327740ce0d` and on main `2e9ff54b9`, where the trees are `882c5334fc4a`, `b13dfc502712` and `fa9ca9184dcecd23aaa1c99d9b23e1fd8d3cbd99`. The second does not apply without the first, nor the third without the second.
+
+**It cures a real fault on a Chromebook.** On main, open the sheet and then Work View at 1366 by 768: the sheet lies on Close, on Submit and on every button beside the work. [Main above, the three patches below](ll-audit-student-polish-pictures/sheet-beside-work-view-1366.png).
+
+I opened it on the real assignment screen of the made-up school, main beside all three patches:
+
+| Window | Main, sheet open in Work View | With the three patches |
+| --- | --- | --- |
+| 1366 by 768 | Close and Submit covered | every button free; answer box as wide as before, 490px |
+| 1024 by 768 | Close and Submit covered, answer box partly | every button free; answer box 228px |
+| 768 by 1024 | Close covered; a press on the answer box refused | every button free; answer box 288px |
+| 844 by 390 | Close and Submit covered, answer box partly | every button free; answer box 140px |
+| 667 by 375 | Submit covered; a press on the answer box refused | every button free; answer box 140px |
+
+An answer could be typed at all five. Turning the screen with both open keeps every button free. Closing the sheet gives Work View the whole window again. Nothing scrolls sideways.
+
+- **Its limits:** at 140px the words "Type your answer" are cut in the empty box, and a long answer will scroll inside it.
+- **Tests and faults:** 41 of 41 tests that touch this file; `assignmentReferenceSheetRoom` passes all 36 of its cases. Faults planted: 5, all red, one of them the screen-turning fault that nothing held in the second patch. The one check that was edited still holds the second patch's width outside Work View.
+
+**Not run:** the whole suite and CI's checks (both owed by the lane), the rules suite, build:firebase, a real phone, Firefox, Safari, the dark theme, and a wide math tool in Work View by my own hand (the lane's check covers one).
+
+**The question to put to the owner,** for the three together: when a student opens the reference sheet, may it sit beside the question, or below it on an upright phone, and beside Work View too, so that it no longer covers the answer box, Submit or Close? The question gets narrower while the sheet is open. On a small phone, or with very large text, only the task stays in sight, and the student closes the sheet to see their answer box.
+
+### FINDING, for the lead: how long row 167 B's browser check takes, 2026-12-23
+
+`tests/browser/closedVerdictChip.mjs` with B in it takes **117 seconds here; main's version takes 20.** All 138 checks pass.
+
+- **What is slow:** B goes from 2 screen sizes to 8, one after another, and opens the page 22 times where main opens it 4 times. Opening it takes 53 seconds in all, about 2.4 each. Fixed waits written into the check take 58 seconds. Nothing is stuck, and no single check is slow.
+- **CI's limit holds it.** The check is a step of `browser-accessibility-keyboard-and-names` in `accessibility-certification.yml`. The step has no limit of its own; the job has 30 minutes. On main's last three finished runs I looked at, the job took 14.3 to 17.3 minutes and this step 19 to 21 seconds, the same as here. So B should add about 1.6 minutes and leave the job near 19 of its 30.
+- **If the lead wants it shorter:** the 8 sizes do not depend on each other, so three could run at once with every check kept. That is not needed to land B.
+
 ### Row 167, B and B2: two ways to keep the verdict in sight, one or the other, never both, read 2026-12-23
 
 Read at `claude/lane-polish-row-167-action-center-phone` @ `986145b11`, rebuilt on main `2e9ff54b9`. Trees as stated. For each: ledger 0, lint 0, 0 first-load bytes by content. **The lane's full suite was still running on both.** A, VERDICT-READABLE-IN-DARK `fdacc968…5415`, is unchanged and its TAKE stands.
@@ -516,3 +550,4 @@ Seen on main `e9327740c`, in the demo school (`fullClass=1&demo=1&questions=real
 | My Rewards, phone | The page has a different header from Grades and Assignments: the title is in a card above the buttons, and the student's name is said twice | no | student | not looked up | the same school |
 | Read aloud and screen readers, any question with an open interval among its choices | (0, 5) is spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. Found while reading the interval patch, by running the app's own wording code; not heard on a screen | no | student using Read aloud or a screen reader | `src/platform/language/mathSpeechLabel.js` | made-up intervals; no build needed |
 | The screen shown when an account does not load | The heading "MathMaster could not load your account" takes two lines, and the lines overlap | yes | student, visitor | `src/app/shell/SessionGate.jsx:26` | the rig's made-up school, main `2e9ff54b9` with row 33 |
+| A lesson question with a reference sheet, laptop, References | On the sheet's own Close button the word "Close" runs out over the button's right edge | yes | student, visitor | `src/components/assessment/AssignmentReferenceSheet.jsx`, the header's button | the made-up school at 1366 by 768, main `2e9ff54b9`, with a sheet put on a question for the audit |
