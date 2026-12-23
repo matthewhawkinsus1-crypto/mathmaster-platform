@@ -19,7 +19,7 @@
  *
  * NOT COVERED lists what the sweep cannot open with synthetic data, and why.
  */
-import { SCREENS } from '../accessibilityCertification.mjs';
+import { SCREENS, SIGN_IN_SCREEN } from '../accessibilityCertification.mjs';
 import { NEW_TEACHER_VIEW_SCREENS, openTeacherApp, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
 import { TOOL_CATALOG } from '../../../src/tools/toolCatalog.js';
 
@@ -27,23 +27,8 @@ const STUDENT_ID = '910002';
 const appPage = (origins, query) => `${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1${query}`;
 
 // ---------------------------------------------------------------- sign-in
-const signIn = {
-  id: 'sign-in',
-  group: 'student',
-  core: true,
-  harness: 'app',
-  open: async (page, origins) => {
-    await page.goto(appPage(origins, '&signedOut=1'), { timeout: 180_000 });
-    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
-  },
-  scenes: [
-    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
-    { id: 'teacher', run: async (page) => {
-      await page.getByRole('button', { name: /I'm a teacher/ }).first().click();
-      await page.waitForTimeout(800);
-    } },
-  ],
-};
+// The certification's own screen (accessibilityCertification.mjs SIGN_IN_SCREEN), in the student group.
+const signIn = { ...SIGN_IN_SCREEN, group: 'student', core: true };
 
 // ------------------------------------------------ the student's other pages
 const openStudent = async (page, origins) => {

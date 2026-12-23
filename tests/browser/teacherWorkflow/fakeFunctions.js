@@ -424,6 +424,9 @@ const handlers = {
       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
     };
   },
+  // Signed out (?signedOut=1): the school has no PINs, so every one typed is refused, in the server's own words
+  // (functions/accountsFunctions.js studentSignIn, the first miss).
+  studentSignIn: () => { throw callableError('permission-denied', 'That student ID and PIN do not match. 7 attempts left before a short lockout.'); },
   resolveSignedInRole: () => ({ role: 'teacher' }),
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
