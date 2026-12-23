@@ -106,6 +106,17 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 23 December, 16:49 UTC: one red on `c31cb695c453`, in A2's own test
+
+**`thousandsCommaInEquation.test.mjs`, "a thousands comma inside an equation or an expression is read, in a lesson and on My Math Path (row 11)", fails.** The platform tests main changed: 547 run, 546 pass, 1 fail.
+
+- **The cause is two changes meeting.** The test uses a shipped box, `a2r2-cw-8`, "100a² · 10a =", key `1000a^3`. #941 now marks that box by simplest radical form (`gradingMode: simplestRadicalForm`). That reader does not read a thousands comma, and A2 does not change it.
+- **Nothing right on main turns wrong.** `1,000a^3` is wrong in that box on main alone, before #941 and after it. With A2 it was right on `dc8f618d28a3` and is wrong again on `c31cb695c453`. The screen and the server agree in every case.
+- **One box is affected.** Of the 362 radical-form boxes in the lesson files and 954 in the seed files, it is the only one whose key has a number of four digits or more.
+- **The test is not edited.** The lead has two ways to choose from:
+  1. **A2's product code stays.** The test takes its expression example from a box of its own, and pins the shipped box as refused, as on main, with the reason beside it. A2's words then say: not in a box marked by simplest radical form.
+  2. **The radical reader learns the comma.** That is one more product file for A2, `simplestRadicalFormEquivalence.mjs`, which has no go-ahead by name, and new checks.
+
 ### 23 December, 16:46 UTC: every remaining run moves to `c31cb695c453`
 
 - **The browser list on `dc8f618d28a3` is stopped, by the lead's 16:45 ruling.** No job had finished. The reason: up to 64 of the 70 jobs would have run twice.
