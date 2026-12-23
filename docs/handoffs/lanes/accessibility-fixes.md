@@ -146,6 +146,10 @@ the question-frame lane.
 Mark the part with `data-clutter="hide"`; it does nothing for any other student. Home and Assignments: points, Finished. My Path: the reason lines, the topics. Question frame: the lesson's header but its due
 times, the number buttons, the tools folded into More. **The tries left must stay.** On main's new frame, and on 05-A, 05-C and 05-E, patch Q already hides these.
 
+## From our own report (2026-12-23)
+
+Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automatic run (tests only, nothing found), text in the lesson-notes PDF, and gaps the report named or missed. The 17 points, one by one: `accessibility-report-17-points.md` beside this page.
+
 ## Polish notes (raised only)
 
 - F31, STAAR on a sideways phone: layers in the wrong order.

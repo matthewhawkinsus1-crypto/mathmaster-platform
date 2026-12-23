@@ -1,0 +1,599 @@
+diff --git a/.github/workflows/accessibility-certification.yml b/.github/workflows/accessibility-certification.yml
+index 1f90cd9aa..6972864b3 100644
+--- a/.github/workflows/accessibility-certification.yml
++++ b/.github/workflows/accessibility-certification.yml
+@@ -58,6 +58,14 @@ jobs:
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+         run: npm run certify:accessibility
++      # The lesson-notes PDF, made as the teacher's browser makes it and read back down its structure tree: its title,
++      # language, headings, lists and formulas in reading order (it was a picture of each page and nothing else).
++      - name: The lesson-notes PDF can be read, not only seen (WCAG 1.1.1, 1.3.1, 1.3.2)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++        run: node tests/browser/accessibilityLessonNotesPdf.mjs
+       # The Tab walk of the teacher screens counts nothing unless it can be seen
+       # finding something: thirteen pages, each wrong in one way, or right.
+       - name: The Tab walk finds each planted keyboard defect (TT27)
+diff --git a/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md b/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
+new file mode 100644
+index 000000000..17efe568d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
+@@ -0,0 +1,10 @@
++# Accessibility NP1: the lesson-notes PDF can be read
++
++Box (a) for every hunk: a spoken change (and the footer's grey), and it needs the owner's own yes.
++
++The lesson-notes PDF was a picture of each page. The picture stays, with only its footer darker. The page's text now lies under it, invisible, in reading order: title, headings, paragraphs, lists, and each formula in the words the app's own screens say. It can be searched, selected and read aloud. Notes already made and stored stay pictures until they are made again. Nothing saved, sent or graded changes, and no library is added.
++
++- `src/platform/resources/lessonNotesPdf.js`
++- `src/platform/resources/taggedPdf.js`
++
++Held by `tests/browser/accessibilityLessonNotesPdf.mjs` (red on the code before it) and `tests/platform/taggedPdf.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
+new file mode 100644
+index 000000000..97a5f43a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
+@@ -0,0 +1,15 @@
++[
++{"key":"3469d9fa0b05577a","at":"+69,3","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"43b832b3090e1794","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"44fdbf8872de529d","at":"+219","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"5251ca064ca8cc9b","at":"+216","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"849ece1301fd91ec","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"a5df15294b75973d","at":"+4","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"a9f20e075ef570e2","at":"+222","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"b27e4adf73364920","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"bbfc27c3a3614dce","at":"+117","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the notes' footer is 6:1 on the page, was 3.68:1 (WCAG 1.4.3)"},
++{"key":"bf4c9e3f13215366","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"d812a80252ce8fd6","at":"+35,2","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"e86ccbfb20d1c94e","at":"+212","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"f1352c3218f184a2","at":"+196,0","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
+new file mode 100644
+index 000000000..c0660f896
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c66b7efacdba3d21","at":"+1,182 (added)","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
++]
+diff --git a/src/platform/resources/lessonNotesPdf.js b/src/platform/resources/lessonNotesPdf.js
+index 295e54486..7469cd28f 100644
+--- a/src/platform/resources/lessonNotesPdf.js
++++ b/src/platform/resources/lessonNotesPdf.js
+@@ -1,7 +1,9 @@
+ import html2canvas from 'html2canvas';
+ import { convertLatexToMarkup } from 'mathlive';
+ import 'mathlive/static.css';
++import { mathSpeechLabel } from '../language/mathSpeechLabel.js';
+ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
++import { buildTaggedPdf, readPageText } from './taggedPdf.js';
+ 
+ const PAGE_WIDTH = 816;
+ const PAGE_HEIGHT = 1056;
+@@ -30,6 +32,8 @@ const addMath = (parent, latex, block = true) => {
+   // \frac syntax; stack it the same as everywhere else so a teacher/answer
+   // key PDF never shows a raw slash fraction.
+   wrapper.innerHTML = convertLatexToMarkup(stackDivisions(clean(latex)));
++  // What the PDF's text says where the picture shows the formula: the words the app's own screens give a screen reader.
++  wrapper.dataset.pdfWords = mathSpeechLabel({ value: stackDivisions(clean(latex)) });
+   parent.appendChild(wrapper);
+   return wrapper;
+ };
+@@ -62,7 +66,9 @@ const sectionNode = (section) => {
+     const box = el('div', {
+       border: '1px solid #d7e3f6', background: '#fbfdff', borderRadius: '9px', padding: '10px 12px', marginTop: '8px',
+     });
+-    box.appendChild(el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example'));
++    const title = el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example');
++    title.dataset.pdfTag = 'H3';
++    box.appendChild(title);
+     if (section.workedExample.problem) box.appendChild(el('div', { fontSize: '13px', lineHeight: '1.4', marginBottom: '5px' }, section.workedExample.problem));
+     if (section.workedExample.steps?.length) {
+       const ol = el('ol', { margin: '4px 0 0', paddingLeft: '22px' });
+@@ -71,6 +77,7 @@ const sectionNode = (section) => {
+     }
+     if (section.workedExample.answerLatex) {
+       const answerRow = el('div', { marginTop: '7px', fontSize: '13px' });
++      answerRow.dataset.pdfTag = 'P';
+       answerRow.appendChild(el('strong', {}, 'Result: '));
+       addMath(answerRow, section.workedExample.answerLatex, false);
+       box.appendChild(answerRow);
+@@ -107,9 +114,10 @@ const pageNode = ({ assignment, notes, pageNumber, pageCount, firstPage }) => {
+   page.appendChild(content);
+   const footer = el('footer', {
+     position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: '30px',
+-    display: 'flex', justifyContent: 'space-between', color: '#80868b', fontSize: '10px',
++    display: 'flex', justifyContent: 'space-between', color: '#5f6368', fontSize: '10px',
+     borderTop: '1px solid #e8eaed', paddingTop: '7px',
+   });
++  footer.dataset.pdfArtifact = '';
+   footer.appendChild(el('span', {}, notes.footer || 'MathMaster • Student Notes'));
+   footer.appendChild(el('span', {}, `Page ${pageNumber} of ${pageCount}`));
+   page.appendChild(footer);
+@@ -186,68 +194,11 @@ const dataUrlBytes = (dataUrl) => {
+   return out;
+ };
+ 
+-const asciiBytes = (value) => new TextEncoder().encode(value);
+-
+-const concatBytes = (chunks) => {
+-  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+-  const out = new Uint8Array(total);
+-  let offset = 0;
+-  chunks.forEach((chunk) => { out.set(chunk, offset); offset += chunk.length; });
+-  return out;
+-};
+-
+-const buildImagePdf = (images) => {
+-  const chunks = [];
+-  const offsets = [0];
+-  let byteLength = 0;
+-  const push = (chunk) => {
+-    const bytes = typeof chunk === 'string' ? asciiBytes(chunk) : chunk;
+-    chunks.push(bytes);
+-    byteLength += bytes.length;
+-  };
+-  push('%PDF-1.4\n%MM\n');
+-
+-  const objectCount = 2 + images.length * 3;
+-  const addObject = (id, bodyParts) => {
+-    offsets[id] = byteLength;
+-    push(`${id} 0 obj\n`);
+-    bodyParts.forEach(push);
+-    push('\nendobj\n');
+-  };
+-
+-  addObject(1, [`<< /Type /Catalog /Pages 2 0 R >>`]);
+-  const pageObjectIds = images.map((_, index) => 3 + index * 3);
+-  addObject(2, [`<< /Type /Pages /Count ${images.length} /Kids [${pageObjectIds.map((id) => `${id} 0 R`).join(' ')}] >>`]);
+-
+-  images.forEach((image, index) => {
+-    const pageId = 3 + index * 3;
+-    const imageId = pageId + 1;
+-    const contentId = pageId + 2;
+-    addObject(pageId, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im${index + 1} ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`]);
+-    addObject(imageId, [
+-      `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,
+-      image.bytes,
+-      '\nendstream',
+-    ]);
+-    const command = `q\n612 0 0 792 0 0 cm\n/Im${index + 1} Do\nQ\n`;
+-    addObject(contentId, [`<< /Length ${asciiBytes(command).length} >>\nstream\n${command}endstream`]);
+-  });
+-
+-  const xrefOffset = byteLength;
+-  push(`xref\n0 ${objectCount + 1}\n`);
+-  push('0000000000 65535 f \n');
+-  for (let id = 1; id <= objectCount; id += 1) {
+-    push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+-  }
+-  push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+-  return concatBytes(chunks);
+-};
+-
+ export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {} } = {}) => {
+   if (typeof document === 'undefined') throw new Error('PDF notes can only be generated in the teacher browser.');
+   const { host, pages } = await buildRenderedPages({ assignment, notes: notesPdf });
+   try {
+-    const images = [];
++    const rendered = [];
+     for (const page of pages) {
+       // A 2x raster keeps equations/fractions crisp when Classroom opens the PDF.
+       const canvas = await html2canvas(page, {
+@@ -258,16 +209,17 @@ export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {
+         width: PAGE_WIDTH,
+         height: PAGE_HEIGHT,
+       });
+-      images.push({
++      rendered.push({
+         width: canvas.width,
+         height: canvas.height,
+         bytes: dataUrlBytes(canvas.toDataURL('image/jpeg', 0.96)),
++        text: readPageText(page),
+       });
+     }
+-    const pdfBytes = buildImagePdf(images);
++    const pdfBytes = buildTaggedPdf({ pages: rendered, title: clean(notesPdf.title) || clean(assignment.title) || 'Lesson Notes' });
+     return {
+       blob: new Blob([pdfBytes], { type: 'application/pdf' }),
+-      pageCount: images.length,
++      pageCount: rendered.length,
+       byteLength: pdfBytes.length,
+     };
+   } finally {
+diff --git a/src/platform/resources/taggedPdf.js b/src/platform/resources/taggedPdf.js
+new file mode 100644
+index 000000000..31affd622
+--- /dev/null
++++ b/src/platform/resources/taggedPdf.js
+@@ -0,0 +1,182 @@
++/*
++ * A PDF OF PAGE PICTURES THAT CAN BE READ (WCAG 2.1 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1).
++ *
++ * The lesson-notes PDF is a picture of each page: what is drawn here is that picture, unchanged. Under it goes the
++ * page's text, invisible (text rendering mode 3) and where the picture shows it, so it can be searched, selected and read
++ * aloud, in a structure tree that says what each part is: headings, paragraphs, lists and formulas, in reading order.
++ *
++ * readPageText(page) reads the text off the page's own DOM, the one the picture is taken of, so the two cannot differ.
++ * An element says what it is by its tag name, or by `data-pdf-tag`; `data-pdf-words` are the words of an element that is
++ * drawn and not written (a formula); `data-pdf-artifact` marks what repeats on each page and is not read (its footer).
++ */
++const POINTS_PER_PX = 0.75;
++const PAGE_HEIGHT_POINTS = 792;
++const TAG_OF = { H1: 'H1', H2: 'H2', H3: 'H3', P: 'P', LI: 'LI', UL: 'L', OL: 'L' };
++
++/** The lines a block's own text is drawn on (a formula's marks are not its text): each line's words and its box, in the page's own px. */
++const linesOf = (block, origin) => {
++  const lines = [];
++  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
++  const range = document.createRange();
++  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++    if (node.parentElement.closest('[data-pdf-words]')) continue;
++    for (const match of node.data.matchAll(/\S+\s*/g)) {
++      const word = match[0].replace(/\s+/g, ' ');
++      range.setStart(node, match.index);
++      range.setEnd(node, match.index + match[0].trimEnd().length);
++      const box = range.getClientRects()[0];
++      if (!box?.width) continue;
++      const line = lines[lines.length - 1];
++      if (line && Math.abs(line.bottom - (box.bottom - origin.top)) < box.height / 2) {
++        line.text += word;
++        line.right = box.right - origin.left;
++      } else lines.push({ text: word, left: box.left - origin.left, right: box.right - origin.left, bottom: box.bottom - origin.top, height: box.height });
++    }
++  }
++  return lines;
++};
++
++const boxLine = (element, origin, text) => {
++  const box = element.getBoundingClientRect();
++  return { text, left: box.left - origin.left, right: box.right - origin.left, bottom: box.bottom - origin.top, height: Math.min(box.height, 24) };
++};
++
++const hasOwnText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
++
++/** A rendered page's text as a tree of { tag, lines, words, children }, in reading order. */
++export const readPageText = (page) => {
++  const origin = page.getBoundingClientRect();
++  const read = (element) => {
++    if (element.dataset.pdfArtifact != null) return [];
++    const words = element.dataset.pdfWords;
++    if (words) return [{ tag: 'Formula', words, lines: [boxLine(element.firstElementChild || element, origin, words)], children: [] }];
++    const tag = element.dataset.pdfTag || TAG_OF[element.tagName];
++    if (tag === 'LI') {
++      const list = element.parentElement;
++      const label = list.tagName === 'OL' ? `${[...list.children].indexOf(element) + 1}.` : '•';
++      const lines = linesOf(element, origin);
++      const first = lines[0] || boxLine(element, origin, '');
++      const mark = { ...first, text: `${label} `, left: Math.max(0, first.left - 16), right: Math.max(1, first.left - 4) };
++      return [{ tag, lines: [], children: [{ tag: 'Lbl', lines: [mark], children: [] }, { tag: 'LBody', lines, children: [] }] }];
++    }
++    if (tag === 'L') return [{ tag, lines: [], children: [...element.children].flatMap(read) }];
++    // A line that holds words and a formula ("Result: x = 4") is one paragraph with the formula in it.
++    if (tag || hasOwnText(element)) return [{ tag: tag || 'P', lines: linesOf(element, origin), children: [...element.querySelectorAll('[data-pdf-words]')].flatMap(read) }];
++    return [...element.children].flatMap(read);
++  };
++  return read(page);
++};
++
++const utf16Hex = (text) => {
++  let hex = '';
++  for (let index = 0; index < text.length; index += 1) hex += text.charCodeAt(index).toString(16).padStart(4, '0');
++  return hex;
++};
++const textString = (text) => `<feff${utf16Hex(text)}>`;
++const xmlText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
++const fixed = (value) => String(Math.round(value * 100) / 100);
++
++// One line, invisible, as wide as the picture draws it. Every glyph of the font below is half an em wide.
++const drawLine = (line) => {
++  const size = Math.max(1, line.height * POINTS_PER_PX * 0.8);
++  const natural = line.text.trimEnd().length * size * 0.5;
++  const stretch = natural > 0 ? ((line.right - line.left) * POINTS_PER_PX * 100) / natural : 100;
++  const baseline = PAGE_HEIGHT_POINTS - (line.bottom * POINTS_PER_PX) + size * 0.25;
++  return `/F1 ${fixed(size)} Tf ${fixed(stretch)} Tz 1 0 0 1 ${fixed(line.left * POINTS_PER_PX)} ${fixed(baseline)} Tm <${utf16Hex(line.text)}> Tj\n`;
++};
++
++// A character's code is its own UTF-16 unit, so any character is held, and nothing is embedded: the text is never drawn.
++const TO_UNICODE = `/CIDInit /ProcSet findresource begin
++12 dict begin
++begincmap
++/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
++/CMapName /Adobe-Identity-UCS def
++/CMapType 2 def
++1 begincodespacerange
++<0000> <FFFF>
++endcodespacerange
++1 beginbfrange
++<0000> <FFFF> <0000>
++endbfrange
++endcmap
++CMapName currentdict /CMap defineresource pop
++end
++end
++`;
++
++/**
++ * The PDF: `pages` are { width, height, bytes (a JPEG), text (readPageText) }. Returns its bytes.
++ */
++export const buildTaggedPdf = ({ pages, title, language = 'en-US' }) => {
++  const encoder = new TextEncoder();
++  const bytesOf = (part) => (typeof part === 'string' ? encoder.encode(part) : part);
++  const objects = [];
++  const reserve = () => objects.push(null);
++  const define = (id, ...parts) => { objects[id - 1] = parts.map(bytesOf); };
++  const stream = (id, dictionary, body) => {
++    const bytes = bytesOf(body);
++    define(id, `<< ${dictionary} /Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream');
++  };
++
++  const catalog = reserve();
++  const pageTree = reserve();
++  const [info, metadata, font, descendant, descriptor, unicode, structure, parentTree, root] = Array.from({ length: 9 }, reserve);
++  const pageIds = [];
++  const parents = [];
++  const rootKids = [];
++
++  pages.forEach((page, index) => {
++    const [pageId, imageId, contentId] = [reserve(), reserve(), reserve()];
++    pageIds.push(pageId);
++    const marked = [];
++    let content = `/Artifact BMC\nq\n612 0 0 792 0 0 cm\n/Im1 Do\nQ\nEMC\n`;
++    const element = (node, parent) => {
++      const id = reserve();
++      const kids = [];
++      if (node.lines.length) {
++        const mark = marked.push(id) - 1;
++        kids.push(String(mark));
++        content += `/${node.tag} << /MCID ${mark} >> BDC\nBT\n3 Tr\n${node.lines.map(drawLine).join('')}ET\nEMC\n`;
++      }
++      node.children.forEach((child) => kids.push(`${element(child, id)} 0 R`));
++      const said = node.words ? ` /Alt ${textString(node.words)} /ActualText ${textString(node.words)}` : '';
++      define(id, `<< /Type /StructElem /S /${node.tag} /P ${parent} 0 R /Pg ${pageId} 0 R /K [${kids.join(' ')}]${said} >>`);
++      return id;
++    };
++    page.text.forEach((node) => rootKids.push(element(node, root)));
++    parents.push(marked);
++    define(pageId, `<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Tabs /S /StructParents ${index} /Resources << /XObject << /Im1 ${imageId} 0 R >> /Font << /F1 ${font} 0 R >> >> /Contents ${contentId} 0 R >>`);
++    stream(imageId, `/Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, page.bytes);
++    stream(contentId, '', content);
++  });
++
++  define(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R /Lang (${language}) /MarkInfo << /Marked true >> /StructTreeRoot ${structure} 0 R /ViewerPreferences << /DisplayDocTitle true >> /Metadata ${metadata} 0 R >>`);
++  define(pageTree, `<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] >>`);
++  define(info, `<< /Title ${textString(title)} /Producer (MathMaster) >>`);
++  stream(metadata, '/Type /Metadata /Subtype /XML', `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlText(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`);
++  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /MathMasterText /Encoding /Identity-H /DescendantFonts [${descendant} 0 R] /ToUnicode ${unicode} 0 R >>`);
++  define(descendant, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /MathMasterText /CIDToGIDMap /Identity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 >>`);
++  define(descriptor, '<< /Type /FontDescriptor /FontName /MathMasterText /Flags 4 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 >>');
++  stream(unicode, '', TO_UNICODE);
++  define(structure, `<< /Type /StructTreeRoot /K ${root} 0 R /ParentTree ${parentTree} 0 R /ParentTreeNextKey ${pages.length} >>`);
++  define(root, `<< /Type /StructElem /S /Document /P ${structure} 0 R /K [${rootKids.map((id) => `${id} 0 R`).join(' ')}] >>`);
++  define(parentTree, `<< /Nums [${parents.map((ids, index) => `${index} [${ids.map((id) => `${id} 0 R`).join(' ')}]`).join(' ')}] >>`);
++
++  const chunks = [encoder.encode('%PDF-1.7\n%'), new Uint8Array([0xe2, 0xe3, 0xcf, 0xd3, 0x0a])];
++  let length = chunks[0].length + chunks[1].length;
++  const push = (part) => { const bytes = bytesOf(part); chunks.push(bytes); length += bytes.length; };
++  const offsets = objects.map((parts, index) => {
++    const offset = length;
++    push(`${index + 1} 0 obj\n`);
++    parts.forEach(push);
++    push('\nendobj\n');
++    return offset;
++  });
++  const xref = length;
++  push(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`);
++  push(`trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
++  const out = new Uint8Array(length);
++  let at = 0;
++  chunks.forEach((chunk) => { out.set(chunk, at); at += chunk.length; });
++  return out;
++};
+diff --git a/tests/browser/accessibilityLessonNotesPdf.html b/tests/browser/accessibilityLessonNotesPdf.html
+new file mode 100644
+index 000000000..02864c7d2
+--- /dev/null
++++ b/tests/browser/accessibilityLessonNotesPdf.html
+@@ -0,0 +1,11 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><title>Lesson notes PDF</title></head>
++  <body>
++    <script type="module">
++      import { blobToBase64, generateLessonNotesPdfBlob } from '/src/platform/resources/lessonNotesPdf.js';
++
++      window.lessonNotesPdf = async (input) => blobToBase64((await generateLessonNotesPdfBlob(input)).blob);
++    </script>
++  </body>
++</html>
+diff --git a/tests/browser/accessibilityLessonNotesPdf.mjs b/tests/browser/accessibilityLessonNotesPdf.mjs
+new file mode 100644
+index 000000000..0486da3aa
+--- /dev/null
++++ b/tests/browser/accessibilityLessonNotesPdf.mjs
+@@ -0,0 +1,68 @@
++/*
++ * THE LESSON-NOTES PDF CAN BE READ, AND NOT ONLY SEEN (WCAG 2.1 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1, 1.4.3).
++ *
++ * It was a picture of each page: a screen reader opened it and found nothing. This makes the notes as the teacher's
++ * browser does, and reads the PDF back as a reader does, down its structure tree: its title and language, headings,
++ * paragraphs, lists and formulas, in the order the page shows them, across both pages. The footer, which repeats, is
++ * not in the tree; its text is 4.5:1 or more.
++ *
++ *   AUDIT_ORIGIN (default http://127.0.0.1:5199), PLAYWRIGHT_MODULE / CHROMIUM_PATH as the certification.
++ */
++import assert from 'node:assert/strict';
++import { outlineLines, pdfOutline } from '../platform/helpers/pdfOutline.mjs';
++
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = {};
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++
++const LONG = 'Graph each line by plotting the y-intercept, then use the slope to find a second point. '.repeat(2).trim();
++const NOTES = {
++  title: 'Slope & Intercept', subtitle: 'Algebra I', targetPages: 2, learningGoal: 'Write the equation of a line.',
++  sections: [
++    { heading: 'What slope tells you', content: ['Slope is “rise over run”.'], bullets: ['Positive: the line goes up.', 'x² ≤ 9'], equations: ['m=\\frac{y_2-y_1}{x_2-x_1}'], callout: 'Watch out for the sign.' },
++    { heading: 'From two points', content: [], workedExample: { problem: 'Through (2, 3) and (4, 7).', steps: ['Slope: 2.', 'So b = −1.'], answerLatex: 'y=2x-1' } },
++    { heading: 'Practice', content: Array(12).fill(LONG) },
++    { heading: 'On the second page', content: Array(6).fill(LONG) },
++  ],
++};
++const EXPECTED = [
++  'P MathMaster Student Notes', 'H1 Slope & Intercept', 'P Algebra I', 'P Learning goal: Write the equation of a line.',
++  'H2 What slope tells you', 'P Slope is “rise over run”.',
++  'L', '  LI', '    Lbl •', '    LBody Positive: the line goes up.', '  LI', '    Lbl •', '    LBody x² ≤ 9',
++  'Formula m equals the fraction y sub 2 minus y sub 1 over x sub 2 minus x sub 1 end fraction', 'P Watch out for the sign.',
++  'H2 From two points', 'H3 Worked Example', 'P Through (2, 3) and (4, 7).',
++  'L', '  LI', '    Lbl 1.', '    LBody Slope: 2.', '  LI', '    Lbl 2.', '    LBody So b = −1.',
++  'P Result:', '  Formula y equals 2x minus 1',
++  'H2 Practice', ...Array(12).fill(`P ${LONG}`), 'H2 On the second page', ...Array(6).fill(`P ${LONG}`),
++];
++
++const luminance = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
++  .reduce((sum, v, index) => sum + v * [0.2126, 0.7152, 0.0722][index], 0);
++
++const browser = await chromium.launch(launch);
++let failed = 0;
++const check = (name, run) => {
++  try { run(); console.log(`ok   ${name}`); } catch (error) { failed += 1; console.log(`FAIL ${name}\n     ${error.message.slice(0, 1200)}`); }
++};
++try {
++  const page = await browser.newPage();
++  await page.goto(`${origin}/tests/browser/accessibilityLessonNotesPdf.html`, { timeout: 180_000 });
++  await page.waitForFunction(() => window.lessonNotesPdf, null, { timeout: 180_000 });
++  await page.evaluate(() => {
++    // The footer's colour, read off the page the picture is taken of, which is gone once the PDF is made.
++    new MutationObserver(() => { const footer = document.querySelector('footer'); if (footer) window.footerColour = getComputedStyle(footer).color; })
++      .observe(document.body, { childList: true, subtree: true });
++  });
++  const pdf = Buffer.from(await page.evaluate((notesPdf) => window.lessonNotesPdf({ assignment: { title: 'Lesson 3' }, notesPdf }), NOTES), 'base64');
++  const read = pdfOutline(pdf);
++  check('the PDF names itself and its language (2.4.2, 3.1.1)', () => assert.deepEqual([read.title, read.language, read.marked], ['Slope & Intercept', 'en-US', true]));
++  check('its text is there, in reading order, each part as what it is (1.1.1, 1.3.1, 1.3.2)', () => assert.deepEqual(outlineLines(read.tree), EXPECTED));
++  const footer = (await page.evaluate(() => window.footerColour)).match(/\d+/g).slice(0, 3).map(Number);
++  check('its footer is 4.5:1 or more on the page (1.4.3)', () => assert.ok(1.05 / (luminance(footer) + 0.05) >= 4.5, `rgb(${footer}) is ${(1.05 / (luminance(footer) + 0.05)).toFixed(2)}:1`));
++} finally {
++  await browser.close();
++}
++if (failed) process.exitCode = 1;
++else console.log('accessibilityLessonNotesPdf: all checks passed');
+diff --git a/tests/platform/helpers/pdfOutline.mjs b/tests/platform/helpers/pdfOutline.mjs
+new file mode 100644
+index 000000000..b85d47015
+--- /dev/null
++++ b/tests/platform/helpers/pdfOutline.mjs
+@@ -0,0 +1,64 @@
++/*
++ * What a reader that follows a PDF's structure tree is given (src/platform/resources/taggedPdf.js): the tree walked
++ * from the catalog, each element with the text its marked content holds. Reads only that writer's PDFs (objects in the
++ * open, streams uncompressed), and through the cross-reference table, so a wrong offset is a failure here too.
++ */
++const latin = (bytes) => Buffer.from(bytes).toString('latin1');
++const utf16 = (hex) => hex.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join('');
++
++export const pdfOutline = (bytes) => {
++  const file = latin(bytes);
++  const start = Number(file.match(/startxref\n(\d+)\n%%EOF$/)?.[1]);
++  const table = file.slice(start).match(/^xref\n0 (\d+)\n([\s\S]*?)trailer\n<<([\s\S]*?)>>/);
++  if (!table) throw new Error('the PDF has no cross-reference table where it says');
++  const offsets = table[2].trim().split('\n').map((line) => Number(line.slice(0, 10)));
++  const object = (id) => {
++    const text = file.slice(offsets[id], file.indexOf('\nendobj', offsets[id]));
++    if (!text.startsWith(`${id} 0 obj\n`)) throw new Error(`object ${id} is not at its offset`);
++    return text;
++  };
++  const ref = (text, key) => Number(text.match(new RegExp(`/${key} (\\d+) 0 R`))?.[1]) || null;
++  const said = (text, key) => { const hex = text.match(new RegExp(`/${key} <feff([0-9a-f]*)>`))?.[1]; return hex ? utf16(hex) : null; };
++  const catalog = object(ref(table[3], 'Root'));
++  const infoId = ref(table[3], 'Info');
++  const result = {
++    title: infoId ? said(object(infoId), 'Title') : null,
++    language: catalog.match(/\/Lang \(([^)]*)\)/)?.[1] || null,
++    marked: /\/Marked true/.test(catalog),
++    tree: [],
++    artifacts: 0,
++  };
++  const structure = ref(catalog, 'StructTreeRoot');
++  if (!structure) return result;
++  const contents = new Map();
++  const contentOf = (pageId) => {
++    if (!contents.has(pageId)) {
++      const content = object(ref(object(pageId), 'Contents'));
++      result.artifacts += (content.match(/\/Artifact BMC/g) || []).length;
++      const marks = new Map([...content.matchAll(/<< \/MCID (\d+) >> BDC\n([\s\S]*?)EMC/g)].map(([, mark, drawn]) => {
++        if (!/\n3 Tr\n/.test(drawn)) throw new Error(`mark ${mark} is drawn over the picture`);
++        return [mark, [...drawn.matchAll(/<([0-9a-f]*)> Tj/g)].map(([, hex]) => utf16(hex)).join('').trim()];
++      }));
++      contents.set(pageId, marks);
++    }
++    return contents.get(pageId);
++  };
++  const read = (id) => {
++    const text = object(id);
++    const kids = text.match(/\/K \[([^\]]*)\]/)[1];
++    const node = { tag: text.match(/\/S \/(\w+)/)[1], text: '', children: [] };
++    if (said(text, 'Alt')) node.alt = said(text, 'Alt');
++    for (const [kid, target] of kids.matchAll(/(\d+)(?: 0 R)?/g)) {
++      if (kid.endsWith('R')) node.children.push(read(Number(target)));
++      else node.text += contentOf(ref(text, 'Pg')).get(target);
++    }
++    return node;
++  };
++  result.tree = read(Number(object(structure).match(/\/K (\d+) 0 R/)[1])).children;
++  return result;
++};
++
++/** The tree as one line per element, indented by depth: `H2 What slope tells you`. */
++export const outlineLines = (tree, depth = 0) => tree.flatMap((node) => [
++  `${'  '.repeat(depth)}${node.tag}${node.text ? ` ${node.text}` : ''}`, ...outlineLines(node.children, depth + 1),
++]);
+diff --git a/tests/platform/taggedPdf.test.mjs b/tests/platform/taggedPdf.test.mjs
+new file mode 100644
+index 000000000..a14e64d01
+--- /dev/null
++++ b/tests/platform/taggedPdf.test.mjs
+@@ -0,0 +1,34 @@
++// The lesson-notes PDF was a picture of each page and nothing else (WCAG 2.1 1.1.1, 1.3.1, 1.3.2). The writer that puts
++// the page's text under the picture, in a structure tree. tests/browser/accessibilityLessonNotesPdf.mjs makes the real notes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildTaggedPdf } from '../../src/platform/resources/taggedPdf.js';
++import { outlineLines, pdfOutline } from './helpers/pdfOutline.mjs';
++
++const line = (text, bottom = 100) => ({ text, left: 56, right: 300, bottom, height: 20 });
++const leaf = (tag, text) => ({ tag, lines: [line(text)], children: [] });
++const picture = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x0a, 0x65, 0xff, 0xd9]);
++const page = (text) => ({ width: 1632, height: 2112, bytes: picture, text });
++
++test('a tagged PDF gives its text in reading order, across pages, each part as what it is', () => {
++  const pdf = buildTaggedPdf({
++    title: 'Líneas (y = mx + b) & “más”',
++    pages: [
++      page([leaf('H1', 'Slope'), leaf('P', 'A line with x² ≤ 9 \\ (so)'), { tag: 'L', lines: [], children: [{ tag: 'LI', lines: [], children: [leaf('Lbl', '1. '), leaf('LBody', 'Subtract.')] }] }]),
++      page([leaf('H2', 'More'), { ...leaf('Formula', 'y equals 2x'), words: 'y equals 2x' }]),
++    ],
++  });
++  const read = pdfOutline(pdf);
++  assert.deepEqual(outlineLines(read.tree), ['H1 Slope', 'P A line with x² ≤ 9 \\ (so)', 'L', '  LI', '    Lbl 1.', '    LBody Subtract.', 'H2 More', 'Formula y equals 2x']);
++  assert.equal(read.tree.at(-1).alt, 'y equals 2x');
++  assert.equal(read.title, 'Líneas (y = mx + b) & “más”');
++  assert.equal(read.language, 'en-US');
++  assert.equal(read.marked, true);
++  assert.equal(read.artifacts, 2, 'the picture of each page is marked as decoration, so it is not read beside its text');
++});
++
++test('the picture is kept as it was given, once a page', () => {
++  const pdf = Buffer.from(buildTaggedPdf({ title: 'Notes', pages: [page([]), page([])] }));
++  assert.equal(pdf.toString('latin1').split(Buffer.from(picture).toString('latin1')).length - 1, 2);
++  assert.deepEqual(pdfOutline(pdf).tree, []);
++});

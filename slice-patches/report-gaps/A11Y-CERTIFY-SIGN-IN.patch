@@ -1,0 +1,199 @@
+diff --git a/tests/browser/accessibility/scenes.mjs b/tests/browser/accessibility/scenes.mjs
+index a67c27e17..6458933e4 100644
+--- a/tests/browser/accessibility/scenes.mjs
++++ b/tests/browser/accessibility/scenes.mjs
+@@ -19,7 +19,7 @@
+  *
+  * NOT COVERED lists what the sweep cannot open with synthetic data, and why.
+  */
+-import { SCREENS } from '../accessibilityCertification.mjs';
++import { SCREENS, SIGN_IN_SCREEN } from '../accessibilityCertification.mjs';
+ import { NEW_TEACHER_VIEW_SCREENS, openTeacherApp, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
+ import { TOOL_CATALOG } from '../../../src/tools/toolCatalog.js';
+ 
+@@ -27,23 +27,8 @@ const STUDENT_ID = '910002';
+ const appPage = (origins, query) => `${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1${query}`;
+ 
+ // ---------------------------------------------------------------- sign-in
+-const signIn = {
+-  id: 'sign-in',
+-  group: 'student',
+-  core: true,
+-  harness: 'app',
+-  open: async (page, origins) => {
+-    await page.goto(appPage(origins, '&signedOut=1'), { timeout: 180_000 });
+-    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
+-  },
+-  scenes: [
+-    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
+-    { id: 'teacher', run: async (page) => {
+-      await page.getByRole('button', { name: /I'm a teacher/ }).first().click();
+-      await page.waitForTimeout(800);
+-    } },
+-  ],
+-};
++// The certification's own screen (accessibilityCertification.mjs SIGN_IN_SCREEN), in the student group.
++const signIn = { ...SIGN_IN_SCREEN, group: 'student', core: true };
+ 
+ // ------------------------------------------------ the student's other pages
+ const openStudent = async (page, origins) => {
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index d8a60831a..7fe7f8523 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -26,6 +26,8 @@
+  * THE SCREENS (SCREENS below; tests/platform/accessibilityCertificationContract
+  * pins all seven and both viewports):
+  *
++ *   sign-in
++ *       the same app, signed out: SIGN_IN_SCREEN below, in each state a person meets before they are in.
+  *   student-home, student-assignments, student-grades, my-math-path
+  *       the REAL App.jsx signed in as a synthetic student (the teacher-workflow
+  *       in-memory harness; firebase/* faked), opened from the student nav.
+@@ -368,10 +370,61 @@ export const EXAM_PRACTICE_CHIP_SCREEN = {
+   ],
+ };
+ 
++/*
++ * THE SIGN-IN SCREEN, where every student starts: the signed-out app, in each state a person meets before they are in.
++ * Audited by axe and walked by Tab, and replayed by the contrast review. Not one of SCREENS: the drivers that take that
++ * list (large text, names, landmarks) open a signed-in student. The hand-run sweep (accessibility/scenes.mjs) opens the
++ * same scenes. Not opened: the form that connects a Google account to a student, which needs an account the harness lacks.
++ */
++const signInAlert = async (page) => {
++  await page.getByRole('alert').first().waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(600);
++};
++export const SIGN_IN_SCREEN = {
++  id: 'sign-in',
++  harness: 'app',
++  keyboard: true,
++  open: async (page, origins) => {
++    await page.goto(`${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1&signedOut=1`, { timeout: 180_000 });
++    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
++  },
++  scenes: [
++    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
++    { id: 'refused', run: async (page) => {
++      await page.locator('input[name="studentId"]').fill('910002');
++      await page.locator('input[name="passcode"]').fill('1234');
++      await page.getByRole('button', { name: /^Sign in$/ }).first().click();
++      await signInAlert(page);
++    } },
++    { id: 'first-time', run: async (page) => {
++      await page.getByRole('button', { name: 'First time here?' }).click();
++      await page.locator('input[name="classCode"]').waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++    { id: 'pins-differ', run: async (page) => {
++      await page.locator('input[name="classCode"]').fill('K7M4QP');
++      await page.locator('input[name="passcode"]').fill('4821');
++      await page.locator('input[name="confirmPasscode"]').fill('4822');
++      await page.getByRole('button', { name: 'Set my PIN and sign in' }).click();
++      await signInAlert(page);
++    } },
++    { id: 'teacher', run: async (page) => {
++      await page.getByRole('button', { name: "I'm a teacher" }).click();
++      await page.getByRole('button', { name: 'Use email and password instead' }).waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++    { id: 'teacher-email', run: async (page) => {
++      await page.getByRole('button', { name: 'Use email and password instead' }).click();
++      await page.locator('input[name="email"]').waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++  ],
++};
++
+ // The Math Tools Lab's other 24 tools are certified too (accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), and the
+ // Work Views its tools open (MATH_TOOLS_LAB_WORK_VIEW_SCREEN), in a CI job of their own: see screensToRun. So is the new
+ // teacher view (NEW_TEACHER_VIEW_SCREENS), its Home, every screen of its places and its chrome, in a job of its own too.
+-export const CERTIFIED_SCREENS = [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
++export const CERTIFIED_SCREENS = [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
+ 
+ /*
+  * The screens a run audits. ONLY=<id>[,<id>] names them. A run that names none audits every certified screen but those
+diff --git a/tests/browser/studentShellLargeText.mjs b/tests/browser/studentShellLargeText.mjs
+index 250ce9db0..475ab72f4 100644
+--- a/tests/browser/studentShellLargeText.mjs
++++ b/tests/browser/studentShellLargeText.mjs
+@@ -59,7 +59,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+-import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
++import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, SIGN_IN_SCREEN, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
+ import { MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS, openLabWorkView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
+@@ -282,6 +282,7 @@ const REGISTRY_TOOLS = (() => {
+ const REGISTRY_QUESTION_IDS = { expressionMeaning: 'preview-expression-meaning', matrixLab: 'preview-matrix-lab' };
+ 
+ export const LARGE_TEXT_SCREENS = [
++  SIGN_IN_SCREEN,
+   ...SCREENS,
+   // A Graph Feature Rush round and a Graph the Line round, opened as the live-challenge screen opens, on the school's
+   // clock (accessibilityCertification.mjs LIVE_CHALLENGE_ROUND_SCREENS, which the forced-colours walk reads too).
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0e03b0fd3..87f5e1985 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -424,6 +424,9 @@ const handlers = {
+       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
+     };
+   },
++  // Signed out (?signedOut=1): the school has no PINs, so every one typed is refused, in the server's own words
++  // (functions/accountsFunctions.js studentSignIn, the first miss).
++  studentSignIn: () => { throw callableError('permission-denied', 'That student ID and PIN do not match. 7 attempts left before a short lockout.'); },
+   resolveSignedInRole: () => ({ role: 'teacher' }),
+   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
+     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b410346..834f08c0c 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -9,12 +9,14 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
+ 
+ const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+ import {
+-  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
++  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, SIGN_IN_SCREEN, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
+   servesStubbedServices,
+ } from '../browser/accessibilityCertification.mjs';
+ import {
+   MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS,
+ } from '../browser/accessibilityTeacherScreens.mjs';
++import { SWEEP_SCREENS } from '../browser/accessibility/scenes.mjs';
++import { LARGE_TEXT_SCREENS } from '../browser/studentShellLargeText.mjs';
+ import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+ import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
+ import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
+@@ -46,6 +48,18 @@ test('all seven student screens are certified, each with at least one driven sce
+   assert.ok(SCREENS.find((screen) => screen.id === 'secure-exam').scenes.some((scene) => scene.id === 'question'));
+ });
+ 
++// Every student starts at the sign-in screen, and only the hand-run sweep opened it (2026-12-23).
++test('the sign-in screen is certified in each of its states, by axe, by Tab, at large text, and in the hand-run sweep', () => {
++  assert.ok(screensToRun(new Set()).includes(SIGN_IN_SCREEN), 'a run that names no screen audits it');
++  assert.deepEqual(SIGN_IN_SCREEN.scenes.map((scene) => scene.id), ['student', 'refused', 'first-time', 'pins-differ', 'teacher', 'teacher-email']);
++  for (const scene of SIGN_IN_SCREEN.scenes) {
++    assert.equal(typeof scene.run, 'function', `${sceneLabel(SIGN_IN_SCREEN, scene)} has a driver`);
++    assert.equal(sceneScope(SIGN_IN_SCREEN, scene).keyboard, true, `${sceneLabel(SIGN_IN_SCREEN, scene)} is walked by Tab`);
++  }
++  assert.ok(LARGE_TEXT_SCREENS.includes(SIGN_IN_SCREEN), 'and measured at 200% text, at 320px and with text spacing');
++  assert.equal(SWEEP_SCREENS.find((screen) => screen.id === 'sign-in').scenes, SIGN_IN_SCREEN.scenes, 'the hand-run sweep opens the same scenes');
++});
++
+ // AX17: a math box's placeholder was 1.66:1 and no scene had a box that showed
+ // one. The scene must keep waiting for the placeholder it audits.
+ // THE EXAM-PRACTICE CHIP (student-a11y-2). On a phone held upright its white text was painted dark blue over
+@@ -144,7 +158,8 @@ test('the teacher screens are audited next to the student ones, each scene drive
+   // The run audits the student list, the exam-practice chip's screen (audited, but kept out of the large-text
+   // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), the
+   // new teacher view (2026-12-10, the lead's decision: see its test), and nothing else.
+-  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
++  // Before them all, the sign-in screen (its own test).
++  assert.deepEqual(CERTIFIED_SCREENS, [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
+ });
+ 
+ // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). Axe and the contrast review saw only the Lab's first tool. Each

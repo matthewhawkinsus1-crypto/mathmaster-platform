@@ -1,0 +1,525 @@
+diff --git a/.github/workflows/accessibility-certification.yml b/.github/workflows/accessibility-certification.yml
+index 1f90cd9aa..abc60556a 100644
+--- a/.github/workflows/accessibility-certification.yml
++++ b/.github/workflows/accessibility-certification.yml
+@@ -66,6 +66,14 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/accessibilityKeyboardReachSelfTest.mjs
++      # Gaps the accessibility report named, or missed, each closed and held by what a person meets.
++      - name: Names as shown, marks that stop blinking, wrong cells in words (WCAG 2.5.3, 2.2.2, 1.4.1)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/accessibilityReportGaps.mjs
+       - name: Keep the report and screenshots
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/docs/plans/switch-ledger/notes/accessibility-report-gaps.md b/docs/plans/switch-ledger/notes/accessibility-report-gaps.md
+new file mode 100644
+index 000000000..15708889c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-report-gaps.md
+@@ -0,0 +1,10 @@
++# Accessibility RG: gaps the accessibility report named, or missed
++
++Box (a) for every hunk: a visible or spoken change, and it needs the owner's own yes. Nothing saved, sent or graded changes.
++
++- RG1, Accounts: "Combine with another account…" is called what it shows, then the student (2.5.3).
++- RG2, marks that pulse on their own stop within five seconds and stay drawn: Live Challenge's dots and low clocks, the graph's endpoint mark, Step Algebra's chosen factor (2.2.2).
++- RG3, Graphing 2 and Systems Workspace: hints name the given points and the region, not their colour (1.3.3).
++- RG4, the area model: the message says which cells are wrong, where a red edge alone did; any math box marked wrong now says so to a screen reader (1.4.1, 1.3.3, 3.3.1, 4.1.2).
++
++Held by `tests/browser/accessibilityReportGaps.mjs` and `tests/platform/toolWordsNameNoColourAlone.test.mjs`, red on the code before them.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 000000000..c2beb22b0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"48c92046bcccd409","at":"+318","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
++{"key":"96a482bd283a2256","at":"+271","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+new file mode 100644
+index 000000000..396871262
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"38393e7b6e91e8b9","at":"+917","box":"a","what":"NEEDS THE OWNER'S YES. RG4: a math box marked wrong says so to a screen reader (WCAG 3.3.1, 4.1.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+new file mode 100644
+index 000000000..ea554e9d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ef0ec4c430f7c2c6","at":"+541","box":"a","what":"NEEDS THE OWNER'S YES. RG1: \"Combine with another account\" is said as it is shown, then the student (WCAG 2.5.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+index eecf7d209..27895eb4a 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0239fa5f072532c5","at":"+304","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"c1de73e5c71a22d2","at":"+827,5","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d97b40daef9d7686","at":"+503,3","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+index cedaa0d2d..b304b1658 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"174a82642179841f","at":"+582,3","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"58450cb067ab1e2a","at":"+269","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"7ac77cff93cba264","at":"+905,5","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+new file mode 100644
+index 000000000..eba0c8f3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"057d1a210235c1a3","at":"+1081","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
++{"key":"67dc6bdac5ede3b5","at":"+1094","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index cc0cfea63..28b094ce9 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"371ef2dd14f22cc8","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+new file mode 100644
+index 000000000..2535dc508
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ad1dd027827d26c","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. RG2: Live Challenge's status dot blinks three times and stops (WCAG 2.2.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+new file mode 100644
+index 000000000..e4810dc11
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"cea435a7f533f2d4","at":"+511","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the key names the student's own points, not blue ones (WCAG 1.3.3)"},
++{"key":"e7bde9297ff579b7","at":"+143,3","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the hint names the given points by their label, not by purple (WCAG 1.3.3)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+new file mode 100644
+index 000000000..a49ea0c80
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7e6dacb6d00f3aac","at":"+228","box":"a","what":"NEEDS THE OWNER'S YES. RG4: the area model says which cells are wrong in words, not by a red edge alone (WCAG 1.4.1, 1.3.3, 3.3.1)"},
++{"key":"f44cbb51121f695c","at":"+357,8","box":"a","what":"NEEDS THE OWNER'S YES. RG4: the area model says which cells are wrong in words, not by a red edge alone (WCAG 1.4.1, 1.3.3, 3.3.1)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+new file mode 100644
+index 000000000..b40f24e71
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2ba3d2e525e6876e","at":"+958","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"},
++{"key":"48661150150a9b6c","at":"+493","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"},
++{"key":"906adb51fdf9c3d7","at":"+504","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"}
++]
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6d..9f752f6e2 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -268,7 +268,7 @@
+ .mathmaster-endpoint-pulse {
+   transform-box: fill-box;
+   transform-origin: center;
+-  animation: mathmasterEndpointPulse 1.15s ease-in-out infinite;
++  animation: mathmasterEndpointPulse 1.15s ease-in-out 4;
+ }
+ 
+ @keyframes scratchpadSlideUp {
+@@ -315,7 +315,7 @@
+   outline-offset: 4px;
+   border-radius: 10px;
+   padding: 4px 8px;
+-  animation: algebraTentativePulse 1.3s ease-in-out infinite;
++  animation: algebraTentativePulse 1.3s ease-in-out 3;
+ }
+ 
+ .algebra-factor-tentative.algebra-factor-armed {
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index 04e3d2386..a0838ff7a 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -914,7 +914,7 @@ export default function MathInput({
+         // Enter routing (QuestionEngine) never takes the key from it.
+         data-mm-enter-owner={onSubmit ? 'field' : undefined}
+         aria-label={fieldName}
+-        aria-invalid={ariaInvalid ? 'true' : undefined}
++        aria-invalid={ariaInvalid || inputStatus === 'incorrect' ? 'true' : undefined}
+         aria-describedby={ariaDescribedBy || undefined}
+         math-virtual-keyboard-policy="manual"
+         inputmode={shouldSuppressNativeKeyboard ? 'none' : undefined}
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 3ce290287..8f7f2f6a5 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -538,7 +538,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     </button>
+                   )}
+                   {adminMode && isRootAdmin && !student.mergedInto && (
+-                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
++                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine with another account: ${studentLabel}`} style={quietButton}>Combine with another account…</button>
+                   )}
+                   {adminMode && isRootAdmin && (
+                     <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
+diff --git a/src/components/liveChallenge/GraphFeatureRushRound.jsx b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+index c9ec6e1e7..e61f78ad5 100644
+--- a/src/components/liveChallenge/GraphFeatureRushRound.jsx
++++ b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+@@ -301,7 +301,7 @@ ${arenaLayerCss('.mm-rush-shell')}
+ /* The clock redraws every second: crisp edges only (a blur here would be redrawn with it). */
+ .mm-rush-clock { display: inline-grid; align-items: center; justify-items: end; margin-left: auto; font-size: calc(30 * var(--mm-px)); font-weight: 1000; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 2px 2px 0 rgba(53,227,255,.45); }
+ /* The last ten seconds: red, and a pulse (a transform: the compositor's). */
+-.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out infinite; }
++.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out 4; }
+ /* "Reconnecting…" sits on the bar's lower edge and takes no room in it. In the
+    bar's row it wrapped a phone's bar onto more rows (57 to 122 px high at 390 px
+    wide), so the graph jumped down under the student's finger as the connection
+diff --git a/src/components/liveChallenge/LineGraphRound.jsx b/src/components/liveChallenge/LineGraphRound.jsx
+index 85702557f..435751887 100644
+--- a/src/components/liveChallenge/LineGraphRound.jsx
++++ b/src/components/liveChallenge/LineGraphRound.jsx
+@@ -266,7 +266,7 @@ ${arenaLayerCss('.mm-line-shell')}
+ /* The clock redraws every second: crisp edges only (a blur here would be redrawn with it). */
+ .mm-line-clock { display: inline-grid; align-items: center; justify-items: end; margin-left: auto; font-size: calc(30 * var(--mm-px)); font-weight: 1000; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 2px 2px 0 rgba(53,227,255,.45); }
+ /* The last ten seconds: red, and a pulse (a transform: the compositor's). */
+-.mm-line-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out infinite; }
++.mm-line-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out 4; }
+ /* "Reconnecting…" sits on the bar's lower edge and takes no room in it, as in
+    Graph Feature Rush (.mm-rush-sync). In the bar's row it wrapped a phone's bar
+    onto three rows (57 to 122 px high at 390 and 360 px wide), so the grid jumped
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 65374d2eb..b9708412b 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -1078,7 +1078,7 @@ export default function LiveChallengeArenaProjector({
+           border-radius: 50%;
+           background: #72f1ff;
+           box-shadow: 0 0 0 0 rgba(114,241,255,.45);
+-          animation: mmArenaPulse 1.6s infinite;
++          animation: mmArenaPulse 1.6s 3;
+         }
+         .mm-arena-orb {
+           position: absolute;
+@@ -1091,7 +1091,7 @@ export default function LiveChallengeArenaProjector({
+         }
+         .mm-arena-orb-a { left: -90px; top: -100px; background: #536dfe; }
+         .mm-arena-orb-b { right: -80px; bottom: -110px; background: #8c52ff; }
+-        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out infinite alternate; }
++        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out 4 alternate; }
+         .mm-arena-podium-place {
+           opacity: 0;
+           transform: translateY(22px) scale(.98);
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index c714799c3..5b24fa1e0 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -650,7 +650,7 @@ export function ChallengeRound({
+               fontVariantNumeric: 'tabular-nums',
+               // Redrawn every second: crisp offsets only, no blur.
+               textShadow: urgent ? '2px 2px 0 rgba(255,63,209,.4)' : '2px 2px 0 rgba(53,227,255,.45)',
+-              animation: urgent ? 'challengePulse .9s ease-in-out infinite' : 'none',
++              animation: urgent ? 'challengePulse .9s ease-in-out 5' : 'none',
+             }}
+           >
+             {roundStarted ? (paceMode ? `Elapsed: ${formatClock(elapsedMs)}` : formatClock(remainingMs)) : `Starts in ${Math.ceil(startsInMs / 1000)}`}
+diff --git a/src/components/liveChallenge/challengeShellCss.js b/src/components/liveChallenge/challengeShellCss.js
+index f703b86ec..096403b40 100644
+--- a/src/components/liveChallenge/challengeShellCss.js
++++ b/src/components/liveChallenge/challengeShellCss.js
+@@ -33,7 +33,8 @@ export const SHELL_CSS = `
+   }
+ }
+ .mm-shell-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+-.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out infinite; }
++/* Three beats, 4.2 s: a mark that blinks for more than 5 s needs a way to stop it (WCAG 2.2.2). */
++.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out 3; }
+ @keyframes mmShellCountPop { from { transform: scale(.55); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+ @keyframes mmShellBump { 0% { background: rgba(253,214,99,.55); } 100% { background: transparent; } }
+ @keyframes mmShellFall { to { transform: translateY(105vh) rotate(540deg); opacity: .85; } }
+diff --git a/src/tools/graphing2/Graphing2.jsx b/src/tools/graphing2/Graphing2.jsx
+index ee748b885..77b150aaa 100644
+--- a/src/tools/graphing2/Graphing2.jsx
++++ b/src/tools/graphing2/Graphing2.jsx
+@@ -140,9 +140,9 @@ export const hintsForMode = (mode, target, questionData) => {
+   }
+   if (mode === 'throughPoints') {
+     return [
+-      'The two purple points are already on the line. You need to plot those same two locations yourself.',
+-      'Read each purple point carefully: go across for x first, then up or down for y.',
+-      'Plot your point exactly on top of each purple point, then check that the two readings match.',
++      'The two points labelled “given” are already on the line. You need to plot those same two locations yourself.',
++      'Read each given point carefully: go across for x first, then up or down for y.',
++      'Plot your point exactly on top of each given point, then check that the two readings match.',
+     ];
+   }
+   // A reference-line question assesses the slope itself, so no rung states it
+@@ -508,7 +508,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
+               {givenThrough ? (
+                 <span><svg width="14" height="14" style={{ verticalAlign: 'middle', marginRight: 6 }} aria-hidden="true" data-mm-plane-key=""><circle cx="7" cy="7" r="5.5" fill="none" stroke="#8a3ffc" strokeWidth="2.5" /></svg>The purple ring is the given point {formatPoint([givenThrough.x, givenThrough.y])}: your line must pass through it.</span>
+               ) : null}
+-              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your blue points.</span>
++              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your own points.</span>
+             </p>
+           ) : null}
+         </Panel>
+diff --git a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+index 4733535d6..e3ad6035b 100644
+--- a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
++++ b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+@@ -225,7 +225,7 @@ function MultiplyFactors({ questionData, feedback, submit, clearFeedback = () =>
+         <p style={{color:'var(--mm-text-muted)',marginTop:0}}>Add up the cells. Combine like terms so each kind of term appears once.</p>
+         <MathInput value={product} onChange={setProductText} inputStatus={statusOf(wrong, 'product')} toolProfile="expression" extraKeys={keys} maxWidth={540} placeholder="product" ariaLabel="Product in simplest form" />
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check area model</SubmitText></button>
+-        <Feedback feedback={feedback} success="Every cell and the product are correct." retry="Check each red cell: multiply the signs and the numbers, and add the exponents of the same letter. Then combine like terms."/>
++        <Feedback feedback={feedback} success="Every cell and the product are correct." retry={`${wrongCellsText(wrong, model.rows.length, width)} the signs and the numbers, and add the exponents of the same letter. Then combine like terms.`}/>
+         {/* Written for this item's factors (areaModelHints.js): the same fixed
+             hints on every item gave CW 10's first cell before the last. */}
+         <HintPanel hints={hints} onHintUsed={() => onAction?.("HINT_USED")} />
+@@ -354,6 +354,14 @@ function DivisionMode({ questionData, feedback, submit, onAction }) {
+ const wrongPartIds = (feedback) => new Set(feedback && !feedback.isCorrect
+   ? (feedback.metadata?.parts || []).filter((part) => !part.isCorrect).map((part) => part.id)
+   : []);
++// The area model's wrong cells in words, as they are named to a screen reader: a red edge alone does not say which.
++const wrongCellsText = (wrong, rows, columns) => {
++  const cells = Array.from({ length: rows * columns }, (_, index) => [Math.floor(index / columns) + 1, (index % columns) + 1])
++    .filter(([row, column]) => wrong.has(`term-${row}-${column}`));
++  if (!cells.length) return 'Multiply';
++  if (cells.length === rows * columns) return 'Check every cell: multiply';
++  return `Check ${cells.map(([row, column]) => `row ${row}, column ${column}`).join('; ')}: multiply`;
++};
+ const statusOf = (wrong, id) => (wrong.has(id) ? 'incorrect' : 'neutral');
+ const letterKeys = (letter) => keypadKeys([{ powers: { [letter]: 1 } }]);
+ const entriesOf = (coefficients) => coefficients.map((coefficient, index) => ({ coefficient, power: coefficients.length - 1 - index }));
+diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+index 665408d75..50a7921c0 100644
+--- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
++++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+@@ -490,7 +490,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+       </div>
+       {!choicesMade ? <p className="mm-ineq-note">{[
+         constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
+-        testChoiceMade ? null : 'Decide whether the purple point is in the feasible region.',
++        testChoiceMade ? null : `Decide whether ${formatPoint(testPoint.x, testPoint.y)} is in the feasible region.`,
+       ].filter(Boolean).join(' ')}</p> : null}
+       {feedback ? <div><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill><StepFeedback>{message()}</StepFeedback></div> : null}
+       <HintPanel
+@@ -501,7 +501,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+         ] : [
+           'To test a point, substitute its x and y into each inequality and see whether the statement is true.',
+           'A point has to satisfy every inequality. Failing even one puts it outside the feasible region.',
+-          'For your own point, pick coordinates well inside the green shaded area rather than on a boundary line.',
++          'For your own point, pick coordinates well inside the feasible region rather than on a boundary line.',
+         ]}
+         onHintUsed={() => onAction?.('HINT_USED')}
+       />
+@@ -955,7 +955,7 @@ const MODE_STEPS = {
+   // The process only: which points lie on each line, and what the two lines
+   // show, are the decisions being assessed.
+   linearConstruct: [`Use each equation to find two points on its line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Look at your two lines: decide how many solutions the system has.', 'If they cross, read the crossing point and enter it, then check your graph.'],
+-  inequalities: ['Substitute the purple point into every inequality.', 'Pick your own point from well inside the green overlap.', 'Enter both answers, then check.'],
++  inequalities: ['Substitute the point you are asked about into every inequality.', 'Pick your own point from well inside the overlap of the shading.', 'Enter both answers, then check.'],
+   // The process only. Which style a symbol needs and which side to shade are
+   // the decisions being assessed; they stay in the recorded hints.
+   inequalitiesConstruct: [`Find two points on each boundary line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Decide whether each boundary is solid or dashed.', 'Decide which side of each boundary to shade, then check your graph.'],
+diff --git a/tests/browser/accessibilityReportGaps.mjs b/tests/browser/accessibilityReportGaps.mjs
+new file mode 100644
+index 000000000..375da220f
+--- /dev/null
++++ b/tests/browser/accessibilityReportGaps.mjs
+@@ -0,0 +1,101 @@
++/*
++ * GAPS OUR OWN ACCESSIBILITY REPORT NAMED, OR MISSED (docs/accessibility/VPAT_2.5_WCAG_MathMaster.md), closed and held.
++ *
++ *   2.5.3  a control's spoken name starts with the words it shows: "Combine with another account" (Accounts)
++ *   2.2.2  a mark that blinks on its own stops within five seconds: Live Challenge's status dot, read on the
++ *          teacher's round (the student's screens draw it by the same rule)
++ *   1.4.1, 1.3.3, 3.3.1  the area model says which cells are wrong in words, and to a screen reader, not by red alone
++ *
++ *   TEACHER_HARNESS_ORIGIN (default http://127.0.0.1:5188), AUDIT_ORIGIN (default http://127.0.0.1:5199),
++ *   PLAYWRIGHT_MODULE / CHROMIUM_PATH as the certification.
++ */
++import assert from 'node:assert/strict';
++import { newScreenContext } from './accessibilityCertification.mjs';
++import { TEACHER_SCREENS } from './accessibilityTeacherScreens.mjs';
++
++const origins = {
++  app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
++  audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199',
++};
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = {};
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const onScene = async (screens, screenId, sceneIds, run) => {
++  const screen = screens.find((entry) => entry.id === screenId);
++  const context = await newScreenContext(browser, screen, { viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' });
++  try {
++    const page = await context.newPage();
++    if (screen.open) await screen.open(page, origins);
++    let first = true;
++    for (const id of sceneIds) {
++      await screen.scenes.find((scene) => scene.id === id).run(page, origins, { first });
++      first = false;
++    }
++    return await run(page);
++  } finally {
++    await context.close();
++  }
++};
++
++const stillBlinking = async (page) => {
++  const blinking = () => page.evaluate(() => document.getAnimations()
++    .filter((animation) => animation.animationName === 'mmShellPulse' && animation.playState === 'running').length);
++  const drawn = await page.locator('.mm-shell-pulse').count();
++  await page.waitForTimeout(5000);
++  return { drawn, after5s: await blinking() };
++};
++const blinkStops = ({ drawn, after5s }) => {
++  assert.ok(drawn > 0, 'the screen draws the mark this reads');
++  assert.equal(after5s, 0, `${after5s} mark(s) still blink after five seconds`);
++};
++
++const CASES = {
++  'Accounts: "Combine with another account" is said as it is shown (2.5.3)': () => onScene(TEACHER_SCREENS, 'teacher-admin', ['accounts'], async (page) => {
++    await page.getByRole('button', { name: /^Combine/ }).first().waitFor({ timeout: 60_000 });
++    const names = await page.getByRole('button', { name: /^Combine/ }).evaluateAll((buttons) => buttons.map((button) => ({
++      shown: button.innerText.replace(/…$/, '').trim(), said: button.getAttribute('aria-label') || button.innerText,
++    })));
++    assert.ok(names.length > 1, 'the accounts are listed');
++    for (const { shown, said } of names) assert.ok(said.startsWith(shown), `it shows "${shown}" and is called "${said}"`);
++    assert.equal(new Set(names.map(({ said }) => said)).size, names.length, 'and each still names its student');
++  }),
++  'Live Challenge, the teacher\'s round: the status dot stops blinking (2.2.2)': () => onScene(TEACHER_SCREENS, 'teacher-live-challenge', ['setup', 'lobby', 'round'], async (page) => blinkStops(await stillBlinking(page))),
++  'The area model says which cells are wrong, in words and to a screen reader (1.4.1, 1.3.3, 3.3.1)': async () => {
++    const spec = { mode: 'multiplyArea', leftFactor: 'x + 2', rightFactor: 'x + 3', prompt: 'Multiply.' };
++    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
++    try {
++      const page = await context.newPage();
++      await page.goto(`${origins.audit}/tests/browser/keyboardSweep.html?tool=polynomialWorkshop&spec=${encodeURIComponent(JSON.stringify(spec))}`, { timeout: 180_000 });
++      const box = (name) => page.locator(`math-field[aria-label^="${name}"]`).first();
++      await box('Row 1, column 1').waitFor({ timeout: 180_000 });
++      const typed = { 'Row 1, column 1': 'x^2', 'Row 1, column 2': '3', 'Row 2, column 1': '2x', 'Row 2, column 2': '5', 'Product in simplest form': 'x' };
++      for (const [name, value] of Object.entries(typed)) {
++        await box(name).evaluate((field, text) => { field.setValue(text); field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++      }
++      await page.getByRole('button', { name: /^Submit/ }).first().click();
++      await page.getByText(/multiply the signs and the numbers/).first().waitFor({ timeout: 30_000 });
++      assert.match(await page.locator('body').innerText(), /Check row 1, column 2; row 2, column 2: multiply/);
++      const invalid = await page.locator('math-field[aria-invalid="true"]').evaluateAll((fields) => fields.map((field) => field.getAttribute('aria-label').split(':')[0]));
++      assert.deepEqual(invalid, ['Row 1, column 2', 'Row 2, column 2', 'Product in simplest form']);
++    } finally {
++      await context.close();
++    }
++  },
++};
++
++let failed = 0;
++for (const [name, run] of Object.entries(CASES)) {
++  try {
++    await run();
++    console.log(`ok   ${name}`);
++  } catch (error) {
++    failed += 1;
++    console.log(`FAIL ${name}\n     ${error.message.split('\n').slice(0, 6).join('\n     ')}`);
++  }
++}
++await browser.close();
++if (failed) process.exitCode = 1;
++else console.log('accessibilityReportGaps: all checks passed');
+diff --git a/tests/platform/marksStopBlinking.test.mjs b/tests/platform/marksStopBlinking.test.mjs
+new file mode 100644
+index 000000000..9f1d9dab4
+--- /dev/null
++++ b/tests/platform/marksStopBlinking.test.mjs
+@@ -0,0 +1,27 @@
++// WCAG 2.1 2.2.2: what blinks or pulses on its own for more than five seconds needs a way to stop it. Nothing of ours
++// has one, so nothing of ours pulses without end (2026-12-23: seven marks did).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++const root = new URL('../../src/', import.meta.url);
++// Shown only while something loads, and the caret of a text box: neither is content beside other content.
++const ALLOWED = ['LoginScreen.css mm-auth-spin', 'components/calculator/graphing/graphingCalculator.css gc-blink'];
++const files = readdirSync(root, { recursive: true }).filter((file) => /\.(css|jsx?)$/.test(file));
++const animations = files.flatMap((file) => [...readFileSync(new URL(file, root), 'utf8')
++  .matchAll(/([\w-]+) (\d*\.?\d+)(m?s)\b([^;'"`\n]*)/g)]
++  .filter(([, name]) => /pulse|blink|spin|flash|bump/i.test(name))
++  .map(([, name, time, unit, rest]) => ({ at: `${file} ${name}`, seconds: Number(time) / (unit === 'ms' ? 1000 : 1), rest })));
++
++test('nothing pulses without end', () => {
++  assert.ok(animations.length >= 8, `${animations.length} read`);
++  assert.deepEqual(animations.filter(({ at, rest }) => /\binfinite\b/.test(rest) && !ALLOWED.includes(at)).map(({ at }) => at), []);
++  const endless = files.filter((file) => /animation[^;\n]*\binfinite\b|iterations:\s*Infinity/.test(readFileSync(new URL(file, root), 'utf8')));
++  assert.deepEqual(endless.sort(), ALLOWED.map((entry) => entry.split(' ')[0]).sort());
++});
++
++test('and each that repeats is done within five seconds', () => {
++  const long = animations.map(({ at, seconds, rest }) => ({ at, total: seconds * Number(rest.match(/(?:^|\s)(\d+)(?=\s|$)/)?.[1] || 1) }))
++    .filter(({ total }) => total > 5);
++  assert.deepEqual(long, []);
++});
+diff --git a/tests/platform/toolWordsNameNoColourAlone.test.mjs b/tests/platform/toolWordsNameNoColourAlone.test.mjs
+new file mode 100644
+index 000000000..ad4ca5f8a
+--- /dev/null
++++ b/tests/platform/toolWordsNameNoColourAlone.test.mjs
+@@ -0,0 +1,27 @@
++// WCAG 2.1 1.3.3: a tool's words do not send a student to a part of the figure by its colour alone. The accessibility
++// report said one tool did (Systems Workspace); Graphing 2 and the area model did too (2026-12-23).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++const root = new URL('../../src/tools/', import.meta.url);
++const COLOUR_ALONE = /\b(?:red|green|blue|purple|orange|yellow|gr[ae]y)\s+(?:points?|cells?|overlap|region|area|shaded)\b/gi;
++// The point's coordinates follow at once, so the colour is not what names it.
++const ALSO_NAMED = /^purple point \$\{formatPoint\(/i;
++
++const spoken = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
++const found = (source) => [...spoken(source).matchAll(COLOUR_ALONE)]
++  .filter((match) => !ALSO_NAMED.test(spoken(source).slice(match.index)))
++  .map(([words]) => words);
++
++test('no tool names a point, a cell or a region by its colour alone', () => {
++  const files = readdirSync(root, { recursive: true }).filter((file) => /\.jsx?$/.test(file));
++  assert.ok(files.length > 100, `${files.length} tool files read`);
++  const named = files.flatMap((file) => found(readFileSync(new URL(file, root), 'utf8')).map((words) => `${file}: "${words}"`));
++  assert.deepEqual(named, []);
++});
++
++test('the check sees the words it is for', () => {
++  assert.deepEqual(found("'Check each red cell: multiply' // the green overlap"), ['red cell']);
++  assert.deepEqual(found('`Is the purple point ${formatPoint(x, y)} in it?`'), []);
++});
