@@ -111,7 +111,17 @@ It changes how the step solver judges odd roots (#949). Every open patch of mine
 - **LETTER-ALONE-FINISHES and its words:** tree `85c85c0c4335`, ledger 0, 2,008 platform tests about algebra and marking and 2,031 tool tests, 0 fail.
 - **WHOLE-BANK-CHECKER, the new cut:** tree `a2771501733e`, 148 known faults and 0 new, its 40 checker tests pass.
 
-Built only, nothing run: COMBINED-NINETEEN `a60829a5afb1`, ONE-SUBMIT `150b1526d1d2`, the regression patch on SIMILAR-PROBLEM `96ee98bf5486`, PATH-A with PATH-B and the sentence `55edb510c7b1`, REPORT-SAVED-PATH-SETTINGS `b31a6b8b29ec`, REVIEW-ASKS-FIRST `c447202607fa`, REVIEW-TITLE-ONCE `1b4095212db5`, ASSIGNMENT-MENU-FITS `57a931dbef41`, the repair pair with its record `d4ec77f519a8`, the goal lane's four `d4e314e898bf`.
+**My finished browser runs, done again on it,** because its marking is loaded by the step solver and Pre-Flight. CI's fonts, sealed browser, and no page tried a real host. All pass:
+
+| Tree | Run |
+| --- | --- |
+| COMBINED-NINETEEN, `a60829a5afb1` | Stage 4 at chromebook, laptop and tablet-portrait, 26 tools each; `oneSubmitInWorkView`, 178 checks; the driver's 15 other cases, 72 checks; the accessibility scenes for assignment tools; `studentAccessibleNames`; `figureDescriptions`, 26; `unansweredChoiceGates`, 77 |
+| REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE and ASSIGNMENT-MENU-FITS together, `c5a067c5dbd4` | `setupGuardJourneys`, desktop and phone; journey M at 1366 and 1024 wide |
+| the goal lane's four, `d4e314e898bf` | `accessibilityTeacherStudentDetailTabs`, 44 |
+
+**Not run again there:** the sentence of EXAM-PRACTICE-COMES-LATER on its small page, which opens no solver and marks nothing; Grab the Graph, which no longer applies; and the older looks at patches whose own lanes still owe their browser list.
+
+Built only, nothing run: ONE-SUBMIT alone `150b1526d1d2`, the regression patch on SIMILAR-PROBLEM `96ee98bf5486`, PATH-A with PATH-B and the sentence `55edb510c7b1`, REPORT-SAVED-PATH-SETTINGS `b31a6b8b29ec`, REVIEW-ASKS-FIRST `c447202607fa`, REVIEW-TITLE-ONCE `1b4095212db5` and ASSIGNMENT-MENU-FITS `57a931dbef41` each alone, the repair pair with its record `d4ec77f519a8`.
 
 ## WHOLE-BANK-CHECKER, the cut with main's changed answers read: CONFIRMED, TAKE
 
