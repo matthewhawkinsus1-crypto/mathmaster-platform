@@ -1053,6 +1053,60 @@ What had finished on `2e9ff54b9927` (tree `6cbf5af3597e`), evidence for that com
 
 **For the owner, with ATTENDANCE-HISTORY-KEEPS-PLACE:** on Attendance History, a student's buttons no longer turn gray for the moment a mark saves. They still take no second press until it is saved.
 
+# Part 18: a question answered by the press that asked it (23 December)
+
+Found by audit three on main; cut here as `slice-patches/QUESTION-TAKES-NO-EARLY-PRESS.patch`. **HELD: `src/ui/Toast.jsx` is every screen's, so it lands only on the integrator's word.** Box d. No words change and nothing looks different.
+
+| Cut on | sha256 | Tree after | On all eleven held patches |
+|---|---|---|---|
+| main `c9734b4b6bbe` | `0361ca9c7f7122cee3a3267809b692d1079b5f62bd21681f56da538255b30974` | `b7d323d97cc1` | applies, tree `ace78b874006` |
+
+**The fault, seen on main** (`c9734b4b6bbe`, real app, made-up class, teacher's Grades, "Grant +1 DOL attempt"; 1366x768 with a mouse, 390x844 as a phone):
+
+| What the hand does | Question's part over the button | Main | With the patch |
+|---|---|---|---|
+| Double-click; double tap on the phone | "yes" | **answers yes, the grant is sent** | question stays open, nothing sent |
+| The same | Cancel | question gone unread | stays open |
+| The same | the space around it | stays open | stays open |
+| Enter held on the button | (the keyboard is on Cancel) | question gone unread | stays open |
+| Space held on the button | (the same) | stays open | stays open |
+| Phone: a finger down before the question is drawn, lifted after | "yes" | not run on main | stays open |
+| The same | Cancel | not run on main | stays open |
+
+The finger row was found while cutting. A first version of this patch, which already refused the second press of a double-click, still sent the grant there: that press is the browser's first, so its count is 1. The two-line change on audit three's page rests on the same count.
+
+**What was chosen, and why.** No waiting time: a wait slows every honest answer and is still too short for a slow double-click. The press itself is judged (`src/ui/confirmPress.js`):
+
+- **Mouse:** the browser counts the presses of one double-click. Anything after the first is not an answer.
+- **Touch:** not every browser is sure to count taps that way, so a tap within half a second and 40 px of the one before is also a second tap. So is a finger already down when the question is drawn.
+- **Keyboard:** a held Enter, Space or Escape does nothing more. Space counts only if it went down on the question.
+- **Screen reader or script:** a press the browser counts as 0 is always taken.
+
+The two buttons themselves are unchanged, and no existing test was edited. The guard sits on the layer around the question.
+
+**Its limits.** Someone who knows the question and presses the very same spot again within a double-click's time must press once more: it cannot be told from a double-click. Two separate quick presses of Enter still answer Cancel, never yes, as on main. Tried in Chromium only; Safari on an iPad and Firefox were not.
+
+**How far the fault reached: 27 places,** every one that asks through this component:
+
+| Who | Where | Questions |
+|---|---|---|
+| Teacher (14) | Exit ticket (DOL) controls, `dolClassControls.js:34, 107, 184, 225, 365` | release feedback; unlock, open, restart or reopen the DOL; one more attempt for a class; one more attempt for chosen students; move the DOL or put it back on schedule |
+| | Warm-Up and sections, `warmupSectionControls.js:78, 191` | open, close, reopen or time the Warm-Up; open or close a section for a class |
+| | Library, `assignmentLibraryControls.js:74, 93, 154` | archive or unarchive; pause or resume for students; the same for many at once |
+| | Lesson repair, `workspaceAssignmentActions.js:1318` | repair corrupted questions |
+| | Escape on typed work: Response Inspector, lesson review, Library folder (`escapeAsksFirst.js:27`, counted as 3) | close without keeping what you typed |
+| Teacher, question editor (8) | `AssignmentQuestionEditorBase.jsx:191, 280, 289, 335, 520, 557, 597, 635` | load AI weights; throw a question out; **remove a question for good**; start a live repair; apply repairs; swap an Honors extension; recalculate mastery reports; recalculate live grades |
+| Student (5) | `QuestionEngine.jsx:2014, 2063, 2084` | new problem; start fresh; start over |
+| | `SectionRecoveryRunner.jsx:696, 711` | submit anyway, twice |
+
+Only the grant to one student was pressed for real; the other 26 share its component and were read, not tried. **Not in this component, so neither at fault here nor covered:** ending or managing a test (`TestCycleControls.jsx`, `TestCycleManagement.jsx`), Live Challenge, family messages, TEAMS notices and student log out draw their own questions; `ClassroomManagerV2.jsx`, `DisciplineTracker.jsx:296` and `StepByStepAlgebraCore.jsx:1592` use the browser's own box. Whether their own questions share the fault was not looked at.
+
+**F63 is the same file, another part.** The message that covers buttons is `ToastRow` and its place in `uiKit.css`; the question is a separate layer. One reader can read both, but nothing in this patch moves or changes the message.
+
+**Checked so far.** Unit test 8 of 8; 29 deliberate breaks of the code, all caught. The new journey, P7 in `privateControlsJourneys.mjs` (CI's own private-controls job runs that file): main's component exit 1, patched exit 0. Main's leg was run before the finger rows were added to it. Switch ledger, theme colors: exit 0.
+
+**Still owed:** private-controls whole at CI's four sizes, on main alone and patched; CI's other browser jobs that open this component; `tests/platform`; `tests/tools`; the plain checks; first load by content; the pair with landing file 02, which is not on a branch this lane can see.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

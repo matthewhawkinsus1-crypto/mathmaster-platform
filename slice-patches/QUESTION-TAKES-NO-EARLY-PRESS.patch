@@ -1,0 +1,363 @@
+diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+new file mode 100644
+index 000000000..95d7a7121
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"236e4ac88423b916","at":"+156,3","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter or Space, or a finger still down. A new press is taken at once."},
++{"key":"83d7e5283dce4397","at":"+87,8","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter or Space, or a finger still down. A new press is taken at once."},
++{"key":"b68daccc81d033a0","at":"+41","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter or Space, or a finger still down. A new press is taken at once."},
++{"key":"ea5e6efe59c610ab","at":"+5","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter or Space, or a finger still down. A new press is taken at once."}
++]
+diff --git a/docs/plans/switch-ledger/src/ui/confirmPress.js.json b/docs/plans/switch-ledger/src/ui/confirmPress.js.json
+new file mode 100644
+index 000000000..ff2dc843e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/confirmPress.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"84aa8c147adafb0d","at":"+1,52 (added)","box":"d","what":"A question the app asks (are you sure?) is no longer answered by the press that asked it: the second press of a double-click or double tap, a held Enter or Space, or a finger still down. A new press is taken at once."}
++]
+diff --git a/src/ui/Toast.jsx b/src/ui/Toast.jsx
+index 3bc04e3cb..4d0a58a12 100644
+--- a/src/ui/Toast.jsx
++++ b/src/ui/Toast.jsx
+@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
+ import './uiKit.css';
+ import Dialog from './Dialog.jsx';
+ import { createToastTimer } from './toastTimer.js';
++import { createConfirmPress } from './confirmPress.js';
+ 
+ /*
+  * Replaces window.alert / window.confirm across the app.
+@@ -37,6 +38,7 @@ export function ToastProvider({ children }) {
+   const cancelButtonRef = useRef(null);
+   const previouslyFocusedRef = useRef(null);
+   const confirmOpenedAtRef = useRef(0);
++  const [press] = useState(createConfirmPress);
+ 
+   const dismissToast = useCallback((id) => {
+     setToasts((current) => current.filter((toast) => toast.id !== id));
+@@ -82,6 +84,14 @@ export function ToastProvider({ children }) {
+     };
+   }, []);
+ 
++  // Where and when the page was last pressed: a second tap is known by the first (confirmPress.js).
++  useEffect(() => {
++    const heard = [['pointerdown', press.down], ['pointerup', press.up], ['pointercancel', press.up]];
++    heard.forEach(([type, hear]) => window.addEventListener(type, hear, true));
++    return () => heard.forEach(([type, hear]) => window.removeEventListener(type, hear, true));
++  }, [press]);
++  useEffect(() => { if (confirmState) press.asked(); }, [confirmState, press]);
++
+   const confirm = useCallback((options = {}) => new Promise((resolve) => {
+     previouslyFocusedRef.current = document.activeElement;
+     confirmOpenedAtRef.current = Date.now();
+@@ -143,6 +153,9 @@ export function ToastProvider({ children }) {
+         // the answer (live QA, Algebra I DOL #2).
+         <div
+           role="presentation"
++          onClickCapture={press.click}
++          onKeyDownCapture={press.keyDown}
++          onKeyUpCapture={press.keyUp}
+           onMouseDown={(event) => {
+             if (event.target !== event.currentTarget) return;
+             if (Date.now() - confirmOpenedAtRef.current < CONFIRM_BACKDROP_GRACE_MS) return;
+diff --git a/src/ui/confirmPress.js b/src/ui/confirmPress.js
+new file mode 100644
+index 000000000..40f845303
+--- /dev/null
++++ b/src/ui/confirmPress.js
+@@ -0,0 +1,52 @@
++/*
++ * A QUESTION IS NOT ANSWERED BY THE PRESS THAT ASKED IT.
++ *
++ * "Are you sure?" is drawn while the hand is still busy with the button that asked: the second press of a
++ * double-click lands on whatever the question put there, and a held Enter goes on pressing the button that has the
++ * keyboard. With the button under "yes", one double-click answered yes before anyone could read the question.
++ *
++ * A wait would slow every honest answer, so nothing here waits. It tells the two apart by what the press is:
++ *   mouse     the browser counts the presses of one double-click in `detail`; the second is not a new press
++ *   touch     not every browser counts taps so, so a tap is also a second one when it follows another within half a
++ *             second at the same place; and a finger already down when the question is drawn taps what is under it
++ *             when it lifts
++ *   keyboard  a held key says `repeat`; Space presses when let go, so it counts only if it went down on the question
++ * A press by a screen reader or a script counts 0 presses, and is always taken.
++ */
++const AGAIN_MS = 500;
++const AGAIN_PX = 40;
++
++export const createConfirmPress = () => {
++  let last = null;
++  let again = false;
++  let held = false;
++  let spaceDown = false;
++  return {
++    /** Every pointer press on the page, before and after the question is drawn. */
++    down(event) {
++      again = Boolean(last) && event.pointerType !== 'mouse' && event.timeStamp - last.timeStamp < AGAIN_MS
++        && Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) < AGAIN_PX;
++      held = true;
++      last = { timeStamp: event.timeStamp, clientX: event.clientX, clientY: event.clientY };
++    },
++    /** The pointer let go, or the browser took the press for a scroll. */
++    up() { held = false; },
++    /** The question is drawn: a press still down now began before it. */
++    asked() { again = again || held; },
++    /** On the question, before its buttons hear of it. */
++    click(event) {
++      if (event.detail > 1 || (event.detail && again)) event.stopPropagation();
++      again = false;
++    },
++    keyDown(event) {
++      if (!['Enter', ' ', 'Escape'].includes(event.key)) return;
++      if (event.repeat) event.preventDefault();
++      else spaceDown = event.key === ' ';
++    },
++    keyUp(event) {
++      if (event.key !== ' ') return;
++      if (!spaceDown) event.preventDefault();
++      spaceDown = false;
++    },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index 12636cb59..a25af93c5 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -36,6 +36,10 @@
+ //       saved in one request, the browser writes nothing itself, the private
+ //       record holds exactly that cutoff and no attendance stub, and the
+ //       line under the student now says the lesson is open for them.
++//   P7  a question is not answered by the press that asked it: with the button
++//       under the question's "yes", its Cancel and the space around it, a
++//       double-click (a double tap on a phone) and a held Enter or Space leave
++//       the question open and send nothing; one press after that answers at once.
+ //   P5  the administrator's staged workflow: the stages, the backfill, the
+ //       cutover (attested), retirement refused until the gates pass and then
+ //       only typed and attested, the strip's dry run and — separately — the
+@@ -461,6 +465,101 @@ const dolJourney = async (mode, viewport) => {
+   await context.close();
+ };
+ 
++/* --------------------------------------------------------------- P7 */
++
++// The app chooses where the button and the question are; the journey moves the
++// button (and nothing else) under the part of the question it is asking about.
++const earlyPressJourney = async (viewport) => {
++  const label = `P7 ${viewport.width}`;
++  const context = await deviceContext(viewport);
++  const { page, errors } = await openTeacher(context, 'retired');
++  await sidebar(page, /Classes$/);
++  await page.getByRole('button', { name: /Algebra II — Period 3/ }).first().click();
++  await page.locator('[data-lesson-group="today"]').first().getByRole('button', { name: 'Details' }).click();
++  const hub = page.locator('[data-assignment-hub]');
++  await hub.waitFor();
++  await hub.getByRole('button', { name: /^Grades/ }).click();
++  await settle(page, 1500);
++  await page.locator('table tbody tr').filter({ hasText: `ID ${GRANTED}` }).first().getByRole('button', { name: 'Details' }).click();
++  const grant = page.locator(`[data-dol-student-recovery="${GRANTED}"]`).getByRole('button', { name: /Grant \+1 DOL attempt/ });
++  await grant.waitFor({ timeout: 15_000 });
++  await grant.evaluate((button) => button.scrollIntoView({ block: 'center' }));
++  await page.evaluate(() => window.__mmHarnessStore.resetStats());
++  const dialog = page.getByRole('alertdialog');
++  const touch = viewport.width < 1024;
++  const sent = async () => (await stats(page)).callables.setStudentAssignmentControls || 0;
++  const middle = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
++  const putAway = async () => {
++    if (await dialog.count()) await page.keyboard.press('Escape');
++    await settle(page, 1200);
++    await page.evaluate(() => window.__mmHarnessStore.resetStats());
++  };
++  const stillAsks = async (how) => {
++    await settle(page, 400);
++    expect(label, (await dialog.count()) === 1 && (await sent()) === 0, `${how}: the question is still open and nothing was sent (${await dialog.count()} open, ${await sent()} sent)`);
++    await putAway();
++  };
++
++  await grant.focus();
++  await page.keyboard.press('Enter');
++  await dialog.waitFor();
++  const yes = middle(await dialog.getByRole('button').last().boundingBox());
++  const cancel = middle(await dialog.getByRole('button').first().boundingBox());
++  const box = await dialog.boundingBox();
++  const space = { x: viewport.width / 2, y: box.y / 2 };
++  await putAway();
++
++  for (const [where, at] of [['"yes"', yes], ['Cancel', cancel], ['the space around the question', space]]) {
++    const from = middle(await grant.boundingBox());
++    await grant.evaluate((button, by) => { button.style.cssText += `;position:relative;z-index:2147483000;transform:translate(${by.x}px,${by.y}px)`; }, { x: at.x - from.x, y: at.y - from.y });
++    expect(label, await grant.evaluate((button, point) => button.contains(document.elementFromPoint(point.x, point.y)), at), `the button is under ${where}`);
++    if (touch) {
++      await page.touchscreen.tap(at.x, at.y);
++      await page.touchscreen.tap(at.x, at.y);
++      await stillAsks(`a double tap with the button under ${where}`);
++    }
++    await page.mouse.dblclick(at.x, at.y, { delay: 30 });
++    await stillAsks(`a double-click with the button under ${where}`);
++    // Pressed before the question is drawn (the keyboard asks it meanwhile), let go over it.
++    const finger = touch ? await context.newCDPSession(page) : null;
++    await grant.focus();
++    if (touch) await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
++    else { await page.mouse.move(at.x, at.y); await page.mouse.down(); }
++    await page.keyboard.press('Enter');
++    await dialog.waitFor();
++    if (touch) await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++    else await page.mouse.up();
++    await stillAsks(`a press begun before the question and let go over ${where}`);
++    await grant.evaluate((button) => { button.style.transform = ''; });
++  }
++
++  for (const key of ['Enter', 'Space']) {
++    await grant.focus();
++    for (let times = 0; times < 6; times += 1) { await page.keyboard.down(key); await settle(page, 60); }
++    await page.keyboard.up(key);
++    await stillAsks(`${key} held on the button`);
++  }
++
++  // A press of its own is taken at once: Cancel, by a key still warm from the held one; then "yes".
++  const answer = async (button) => { const at = middle(await button.boundingBox()); return touch ? page.touchscreen.tap(at.x, at.y) : page.mouse.click(at.x, at.y); };
++  await grant.focus();
++  for (let times = 0; times < 4; times += 1) await page.keyboard.down('Enter');
++  await page.keyboard.up('Enter');
++  await dialog.waitFor();
++  await page.keyboard.press('Enter');
++  await dialog.waitFor({ state: 'detached', timeout: 1000 }).catch(() => {});
++  expect(label, (await dialog.count()) === 0 && (await sent()) === 0, `Enter pressed again answers Cancel at once (${await dialog.count()} open, ${await sent()} sent)`);
++  await settle(page, 700);
++  await answer(grant);
++  await dialog.waitFor();
++  await answer(dialog.getByRole('button').last());
++  await dialog.waitFor({ state: 'detached', timeout: 1000 }).catch(() => {});
++  await settle(page, 600);
++  expect(label, (await dialog.count()) === 0 && (await sent()) === 1, `one press on "yes" is taken at once (${await dialog.count()} open, ${await sent()} sent)`);
++  expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
++  await context.close();
++};
++
+ /* --------------------------------------------------------------- P6 */
+ 
+ const extraTimeJourney = async (mode, viewport) => {
+@@ -623,6 +722,7 @@ for (const viewport of VIEWPORTS) {
+     runs.push([`P6 ${mode} ${viewport.width}`, () => extraTimeJourney(mode, viewport)]);
+   }
+   runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
++  runs.push([`P7 ${viewport.width}`, () => earlyPressJourney(viewport)]);
+ }
+ const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+ for (const [name, run] of runs) {
+diff --git a/tests/platform/confirmTakesNoEarlyPress.test.mjs b/tests/platform/confirmTakesNoEarlyPress.test.mjs
+new file mode 100644
+index 000000000..38116dbaa
+--- /dev/null
++++ b/tests/platform/confirmTakesNoEarlyPress.test.mjs
+@@ -0,0 +1,108 @@
++// A QUESTION IS NOT ANSWERED BY THE PRESS THAT ASKED IT (src/ui/confirmPress.js, src/ui/Toast.jsx).
++//
++// One double-click on a button that asks "are you sure?" answered yes when the page had put the button under the
++// question's "yes". The real presses are in tests/browser/teacherWorkflow/privateControlsJourneys.mjs (P7).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createConfirmPress } from '../../src/ui/confirmPress.js';
++
++const press = () => {
++  const rule = createConfirmPress();
++  const at = (timeStamp, clientX = 100, clientY = 100, pointerType = 'touch') => rule.down({ timeStamp, clientX, clientY, pointerType });
++  const taken = (detail) => { let stopped = false; rule.click({ detail, stopPropagation: () => { stopped = true; } }); return !stopped; };
++  const key = (name, on, repeat = false) => { let prevented = false; rule[on]({ key: name, repeat, preventDefault: () => { prevented = true; } }); return !prevented; };
++  return { at, taken, key, rule };
++};
++
++test('a mouse: the later presses of one double-click are not answers, a press of its own is', () => {
++  const { at, taken } = press();
++  at(0, 100, 100, 'mouse');
++  at(120, 100, 100, 'mouse');
++  assert.equal(taken(2), false);
++  assert.equal(taken(3), false);
++  at(200, 100, 100, 'mouse');
++  assert.equal(taken(1), true, 'quick, but the browser says it is a press of its own');
++});
++
++test('a touch screen that counts every tap as one: the second tap at the same place is not an answer', () => {
++  const { at, taken } = press();
++  at(0);
++  at(200, 110, 92);
++  assert.equal(taken(1), false);
++  at(400, 110, 92);
++  assert.equal(taken(1), false, 'nor is a third');
++  at(1000, 110, 92);
++  assert.equal(taken(1), true, 'the next tap after a pause is');
++});
++
++test('a quick tap somewhere else is an answer, and so is one half a second later', () => {
++  const { at, taken } = press();
++  at(0);
++  at(150, 100, 160);
++  assert.equal(taken(1), true);
++  at(1000);
++  at(1500);
++  assert.equal(taken(1), true);
++});
++
++test('a screen reader or a key press is taken, even straight after a second tap', () => {
++  const { at, taken } = press();
++  at(0);
++  at(100);
++  assert.equal(taken(0), true);
++  at(1000);
++  at(1100);
++  assert.equal(taken(1), false);
++  assert.equal(taken(1), true, 'a press with no pointer of its own is judged by itself');
++});
++
++test('a finger down before the question is drawn does not answer when it lifts; one lifted before does not count', () => {
++  const { at, taken, rule } = press();
++  at(0);
++  rule.asked();
++  rule.up();
++  assert.equal(taken(1), false);
++  at(3000);
++  rule.up();
++  assert.equal(taken(1), true, 'the next press is taken');
++  at(6000);
++  rule.up();
++  rule.asked();
++  assert.equal(taken(1), true, 'a press with no pointer of its own, after the one that asked');
++  at(9000);
++  at(9100);
++  rule.up();
++  rule.asked();
++  assert.equal(taken(1), false, 'drawn late, a second tap is still a second tap');
++});
++
++test('a held Enter, Space or Escape does nothing more; a new press does', () => {
++  const { key } = press();
++  for (const name of ['Enter', ' ', 'Escape']) {
++    assert.equal(key(name, 'keyDown', true), false, `${name} held`);
++    assert.equal(key(name, 'keyDown'), true, `${name} pressed`);
++  }
++  assert.equal(key('Tab', 'keyDown', true), true, 'Tab held still moves');
++});
++
++test('Space let go answers only if it went down on the question', () => {
++  const { key } = press();
++  key(' ', 'keyDown', true);
++  assert.equal(key(' ', 'keyUp'), false);
++  key(' ', 'keyDown');
++  key(' ', 'keyDown', true);
++  assert.equal(key(' ', 'keyUp'), true);
++  assert.equal(key(' ', 'keyUp'), false, 'once');
++  assert.equal(key('Enter', 'keyUp'), true);
++});
++
++test('the question listens before its buttons do, and to every press on the page', () => {
++  const toast = readFileSync(new URL('../../src/ui/Toast.jsx', import.meta.url), 'utf8');
++  const layer = toast.slice(toast.indexOf('{confirmState && ('), toast.indexOf('<Dialog'));
++  for (const wired of ['onClickCapture={press.click}', 'onKeyDownCapture={press.keyDown}', 'onKeyUpCapture={press.keyUp}']) assert.ok(layer.includes(wired), wired);
++  assert.match(toast, /\[\['pointerdown', press\.down\], \['pointerup', press\.up\], \['pointercancel', press\.up\]\]/);
++  assert.match(toast, /window\.addEventListener\(type, hear, true\)/);
++  assert.match(toast, /window\.removeEventListener\(type, hear, true\)/);
++  assert.match(toast, /if \(confirmState\) press\.asked\(\);/);
++});
